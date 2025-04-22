@@ -37,7 +37,7 @@ const WeightStationHistory: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [value, setValue] = useState<string | undefined>();
+  // const [value, setValue] = useState<any | undefined>();
   const [rowData, setRowData] = useState<WeightStationHistory[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
@@ -77,9 +77,9 @@ const WeightStationHistory: React.FC = () => {
     { field: "note", headerName: t("note"), editable: false },
   ]);
 
-  const onChangeRadio = (e: RadioChangeEvent) => {
-    setValue(e.target.value);
-  };
+  // const onChangeRadio = (e: RadioChangeEvent) => {
+  //   setValue(e.target.value);
+  // };
 
   const fetchData = async (
     fromDate: string,
@@ -101,30 +101,44 @@ const WeightStationHistory: React.FC = () => {
     }
   };
 
+  // const onFinish = (values: any) => {
+  //   const { DateRange, optionWeightString, cntrNo } = values;
+  //   const optionWeight = Number(optionWeightString); // 👈 chuyển sang number
+  
+  //   console.log("optionWeight", optionWeight);
+  
+  //   if (!DateRange) {
+  //     toast.warning("Vui lòng chọn khoảng thời gian");
+  //     return;
+  //   } else {
+  //     const fromDate = DateRange[0]?.toISOString() ?? "";
+  //     const toDate = DateRange[1]?.toISOString() ?? "";
+  
+  //     fetchData(
+  //       fromDate,
+  //       toDate,
+  //       optionWeight,
+  //       cntrNo
+  //     );
+  //   }
+  // };
+
   const onFinish = (values: any) => {
-    const { cntrNo, DateRange } = values;
-    console.log("DateRange", DateRange);
-
-    const optionWeight = form.getFieldValue("vesselSchedule");
-
-    if (!values.DateRange) {
+    const { DateRange, optionWeight, cntrNo } = values;
+    console.log("optionWeight", optionWeight); // sẽ là 0 hoặc 1
+  
+    if (!DateRange) {
       toast.warning("Vui lòng chọn khoảng thời gian");
       return;
-    } else {
-      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
-      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
-      console.log("fromDate", fromDate);
-      console.log("toDate", toDate);
-
-      fetchData(
-        fromDate,
-        toDate,
-        optionWeight === "yardDropContainerWeighing" ? 0 : 1,
-        cntrNo
-      );
     }
+  
+    const fromDate = DateRange[0]?.toISOString() ?? "";
+    const toDate = DateRange[1]?.toISOString() ?? "";
+  
+    fetchData(fromDate, toDate, optionWeight, cntrNo);
   };
-
+  
+  
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -159,24 +173,27 @@ const WeightStationHistory: React.FC = () => {
               <Row gutter={12}>
                 <Col span={8}>
                   <div className="vessel-schedule">
-                    <Form.Item name="vesselSchedule">
-                      <Radio.Group
-                        onChange={onChangeRadio}
-                        value={value}
-                        className="radioGroup"
-                        defaultValue="emptyReleaseOrder"
-                      >
-                        <CRadio
-                          className="radioFirst"
-                          value={"yardDropContainerWeighing"}
-                        >
-                          {t("yardDropContainerWeighing")}
-                        </CRadio>
-                        <CRadio value={"serviceWeighing"}>
-                          {t("serviceWeighing")}
-                        </CRadio>
-                      </Radio.Group>
-                    </Form.Item>
+                  {/* <Form.Item name="optionWeightString" initialValue={0} > 
+  <Radio.Group className="radioGroup" onChange={onChangeRadio} value={value}>
+    <CRadio className="radioFirst" value="0" >
+      {t("yardDropContainerWeighing")}
+    </CRadio>
+    <CRadio value="1">
+      {t("serviceWeighing")}
+    </CRadio>
+  </Radio.Group>
+</Form.Item> */}
+<Form.Item name="optionWeight" >
+  <Radio.Group className="radioGroup">
+    <CRadio className="radioFirst" value={0}>
+      {t("yardDropContainerWeighing")}
+    </CRadio>
+    <CRadio value={1}>
+      {t("serviceWeighing")}
+    </CRadio>
+  </Radio.Group>
+</Form.Item>
+
                   </div>
                 </Col>
                 <Col span={7}>

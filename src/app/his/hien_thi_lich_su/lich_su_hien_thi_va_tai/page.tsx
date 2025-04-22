@@ -16,42 +16,44 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { getDisplaynDownloadHistory } from "@/services/his/api";
 import { toast } from "react-toastify";
 import InputShip from "@/components/chooseShip";
+import moment from "moment";
 
 // Định nghĩa interface DisplaynDownloadHistory
 export interface DisplaynDownloadHistory {
-  ctnNo: string; // Số ctn
-  changedAt: string; // thay đổi tại
+  cntrNo: string; // Số ctn
+  changeDate: string; // thay đổi tại
   changedBy: string; // Người thay đổi
-  operation: string; // Thao tác
-  confirm: string; // Xác nhận
-  contractNum: string; // Số hợp đồng
-  operator: string; // Hãng khai thác
-  direction: string; // Hướng
-  size: number; // Kích cỡ nội bộ
-  fullEmpty: string; // F/E
-  blNum: string; // Số vận đơn
-  bookingNo: string; // Số booking
-  cargoOwner: string; // Chủ hàng
-  cargoType: string; // Loại hàng
-  cargo: string; // Hàng hóa
-  shipCode: string; // Mã tàu
-  solution: string; // Phương án
-  method: string; // Phương thức
-  weight: string; // Trọng lượng
+  modifiedBy: string; // Thao tác
+  hasCompared: string; // Xác nhận
+  soHopDong: string; // Số hợp đồng
+  oprCD: string; // Hãng khai thác
+  cntrClass: string; // Hướng
+  localSztp: number; // Kích cỡ nội bộ
+  isoSztp: number; // Kích cỡ iso
+  status: string; // F/E
+  blNo: string; // Số vận đơn
+  bookNo: string; // Số booking
+  cusCD: string; // Chủ hàng
+  cargoType: string; // Loại hàng  -- chưa có 
+  cmdCD: string; // Hàng hóa
+  shipCD: string; // Mã tàu
+  cjModeCD: string; // Phương án
+  dMethodCD: string; // Phương thức
+  cmdWeight: string; // Trọng lượng
   vgm: boolean;
-  sealNumber: string; // Số niêm chì
-  sealNumber1: string; // Số niêm chì 1
-  sealNumber2: string; // Số niêm chì 2
-  loadingPort: string; // Cảng xếp
-  dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích
-  domesticOrForeign: string; // Hàng nội/ngoại
-  transferPort: string; // Cảng chuyển
-  deliveryPort: string; // Cảng giao nhận
+  sealNo: string; // Số niêm chì
+  sealNo1: string; // Số niêm chì 1
+  sealNo2: string; // Số niêm chì 2
+  cCangXD: string; // Cảng xếp
+  pod: string; // Cảng dỡ
+  fpod: string; // Cảng đích
+  isLocal: string; // Hàng nội/ngoại
+  transist: string; // Cảng chuyển
+  terminalCD: string; // Cảng giao nhận
   temperature: string; // Nhiệt độ
-  ventilation: string; // Hệ thống thông khí
+  vent: string; // Hệ thống thông khí
   class: string;
-  unNo: string; // UNNO
+  unno: string; // UNNO
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
   oogRight: string; // OOG Phải
@@ -65,88 +67,91 @@ const DisplaynDownloadHistory: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-    const [rowData, setRowData] = useState<DisplaynDownloadHistory[]>([]);
-  
-    const fetchData = async (
-      fromDate: string,
-  toDate: string,
-  shipKey?: string,
-  blNo?: string,
-  bookNo?: string,
-  cntrNo?: string,
-  cntrClass?: string,
-    ) => {
-      try {
-        const res = await getDisplaynDownloadHistory(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
-        const data = res.data.data;
-        setRowData(data);
-        if (data.length === 0) {
-          toast.warning("Không có dữ liệu");
-        } else {
-          toast.success("Lấy dữ liệu thành công");
-        }
-      } catch (error: any) {
-        toast.error(error.message);
-      }
-    };
-  
-    const onFinish = (values: any) => {
-      const { shipKey, blNo, bookNo, cntrNo, cntrClass, DateRange } = values;
-      if (values.DateRange) {
-        const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
-        const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
-        fetchData(shipKey, blNo, bookNo, cntrNo, cntrClass, fromDate, toDate);
-      } else {
-        fetchData(shipKey, blNo, bookNo, cntrNo, cntrClass,);
-      }
-    };
+  const [rowData, setRowData] = useState<any[]>([]);
 
-    const handleSelectedShip = (selectedShip: any) => {
-      form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    };
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    shipKey?: string,
+    blNo?: string,
+    bookNo?: string,
+    cntrNo?: string,
+    cntrClass?: string,
+  ) => {
+    try {
+      const res = await getDisplaynDownloadHistory(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
+      const data = res.data;
+      setRowData(data);
+      // if (data.length === 0) {
+      //   toast.warning("Không có dữ liệu");
+      // } else {
+      //   toast.success("Lấy dữ liệu thành công");
+      // }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { DateRange, shipKey, blNo, bookNo, cntrNo, cntrClass} = values;
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+      fetchData(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
+  };
+
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "changedAt", headerName: t("changedAt"), editable: false },
-    { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "operation", headerName: t("operation"), editable: false },
-    { field: "confirm", headerName: t("confirm"), editable: false },
-    { field: "contractNum", headerName: t("contractNum"), editable: false },
-    { field: "operator", headerName: t("operator"), editable: false },
-    { field: "direction", headerName: t("direction"), editable: false },
-    { field: "size", headerName: t("size"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "blNum", headerName: t("blNum"), editable: false },
-    { field: "bookingNo", headerName: t("bookingNo"), editable: false },
-    { field: "cargoOwner", headerName: t("cargoOwner"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
+    { field: "changeDate", headerName: t("changedAt"), editable: false,
+      type: "date",
+      valueFormatter: (params: any) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+      },
+     },
+    { field: "modifiedBy", headerName: t("changedBy"), editable: false },
+    { field: "modifiedType", headerName: t("operation"), editable: false },
+    { field: "hasCompared", headerName: t("confirm"), editable: false },
+    { field: "soHopDong", headerName: t("contractNum"), editable: false },
+    { field: "oprCD", headerName: t("operator"), editable: false },
+    { field: "cntrClass", headerName: t("direction"), editable: false },
+    { field: "localSztp", headerName: t("size"), editable: false },
+    { field: "isoSztp", headerName: t("size"), editable: false },
+    { field: "status", headerName: t("fullEmpty"), editable: false },
+    { field: "blNo", headerName: t("blNum"), editable: false },
+    { field: "bookNo", headerName: t("bookingNo"), editable: false },
+    { field: "cusCD", headerName: t("cargoOwner"), editable: false },
     { field: "cargoType", headerName: t("cargoType"), editable: false },
-    { field: "cargo", headerName: t("cargo"), editable: false },
-    { field: "shipCode", headerName: t("shipCode"), editable: false },
-    { field: "solution", headerName: t("solution"), editable: false },
-    { field: "method", headerName: t("method"), editable: false },
-    { field: "weight", headerName: t("weight"), editable: false },
+    { field: "cmdCD", headerName: t("cargo"), editable: false },
+    { field: "shipCD", headerName: t("shipCode"), editable: false },
+    { field: "cjModeCD", headerName: t("solution"), editable: false },
+    { field: "dMethodCD", headerName: t("method"), editable: false },
+    { field: "cmdWeight", headerName: t("weight"), editable: false },
     { field: "vgm", headerName: t("vgm"), editable: false },
-    { field: "sealNumber", headerName: t("sealNumber"), editable: false },
-    { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
-    { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
+    { field: "sealNo", headerName: t("sealNumber"), editable: false },
+    { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+    { field: "sealNo2", headerName: t("sealNumber2"), editable: false },
+    { field: "cCangXD", headerName: t("loadingPort"), editable: false },
+    { field: "pod", headerName: t("dischargePort"), editable: false },
     {
-      field: "destinationPort",
+      field: "fpod",
       headerName: t("destinationPort"),
       editable: false,
     },
     {
-      field: "domesticOrForeign",
+      field: "isLocal",
       headerName: t("domesticOrForeign"),
       editable: false,
     },
-    { field: "transferPort", headerName: t("transferPort"), editable: false },
-    { field: "deliveryPort", headerName: t("deliveryPort"), editable: false },
+    { field: "transist", headerName: t("transferPort"), editable: false },
+    { field: "terminalCD", headerName: t("deliveryPort"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
-    { field: "ventilation", headerName: t("ventilation"), editable: false },
+    { field: "vent", headerName: t("ventilation"), editable: false },
     { field: "class", headerName: t("class"), editable: false },
-    { field: "unNo", headerName: t("unNo"), editable: false },
+    { field: "unno", headerName: t("unNo"), editable: false },
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
     { field: "oogRight", headerName: t("oogRight"), editable: false },
@@ -183,16 +188,17 @@ const DisplaynDownloadHistory: React.FC = () => {
             <Form onFinish={onFinish} form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "15%" }}>
-                  <Form.Item name="filterDateRange">
+                  <Form.Item name="DateRange">
                     <CRangePicker
                       placeholder={[t("fromDate"), t("toDate")]}
                       className="input-field"
+                      style={{height: "36px"}}
                     />
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
                   <Form.Item name="shipKey">
-                     <InputShip onSelectShip={handleSelectedShip} />
+                    <InputShip onSelectShip={handleSelectedShip} />
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
@@ -232,6 +238,7 @@ const DisplaynDownloadHistory: React.FC = () => {
                         backgroundColor: "white",
                         color: "#EFB008",
                         width: "100%",
+                        height: "36px"
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -260,7 +267,7 @@ const DisplaynDownloadHistory: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
+            // columnFlex={1}
             />
           </>
         }

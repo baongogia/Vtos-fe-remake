@@ -17,19 +17,18 @@ import moment from "moment";
 import { getQuayJobHis } from "@/services/his/api";
 import { toast } from "react-toastify";
 
-// Định nghĩa interface CraneWork
 export interface CraneWork {
-  ctnNo: string; // Số ctn
-  screen: string; // Màn hình
+  cntrNo: string; 
+  screen: string; // Màn hình  -- Chưa biết 
   updateAt: string; // Ngày cập nhật
   changeBy: string; // Thay đổi bởi
-  operation: string; // Thao tác
-  ship: string; // Tàu
-  year: number; // Năm
-  voy: string; // Chuyến
+  oprCD: string; // Thao tác
+  shipCD: string; // Tàu
+  shipYear: number; // Năm
+  shipVoy: string; // Chuyến
   imVoy: string; // Chuyến nhập
   exVoy: string; // Chuyến xuất
-  direction: string; // Hướng
+  cntrClass: string; // Hướng
   shipPosition: string; // Vị trí tàu
   fullEmpty: string; // F/E
   loadingPort: string; // Cảng xếp
@@ -62,8 +61,8 @@ const CraneWork: React.FC = () => {
   const [rowData, setRowData] = useState<CraneWork[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "screen", headerName: t("screen"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
+    { field: "changeBy", headerName: t("screen"), editable: false },
     {
       field: "updateAt",
       headerName: t("updateAt"),
@@ -73,27 +72,27 @@ const CraneWork: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "changeBy", headerName: t("changeBy"), editable: false },
-    { field: "operation", headerName: t("operation"), editable: false },
-    { field: "ship", headerName: t("ship"), editable: false },
-    { field: "year", headerName: t("year"), editable: false },
-    { field: "voy", headerName: t("voy"), editable: false },
+    { field: "iModifiedBy", headerName: t("changeBy"), editable: false },
+    { field: "modifiedType", headerName: t("operation"), editable: false },
+    { field: "shipCD", headerName: t("ship"), editable: false },
+    { field: "shipYear", headerName: t("year"), editable: false },
+    { field: "shipVoy", headerName: t("voy"), editable: false },
     { field: "imVoy", headerName: t("imVoy"), editable: false },
     { field: "exVoy", headerName: t("exVoy"), editable: false },
-    { field: "direction", headerName: t("direction"), editable: false },
-    { field: "shipPosition", headerName: t("shipPosition"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
+    { field: "cntrClass", headerName: t("direction"), editable: false },
+    { field: "cBay" + "-" + "cRow" + "-" + "cTier", headerName: t("shipPosition"), editable: false },
+    { field: "status", headerName: t("fullEmpty"), editable: false },
+    { field: "poLoading", headerName: t("loadingPort"), editable: false },
+    { field: "poDischarge", headerName: t("dischargePort"), editable: false },
     {
-      field: "destinationPort",
+      field: "fpoDischarge",
       headerName: t("destinationPort"),
       editable: false,
     },
-    { field: "sizeIso", headerName: t("sizeIso"), editable: false },
-    { field: "operator", headerName: t("operator"), editable: false },
-    { field: "workType", headerName: t("workType"), editable: false },
-    { field: "workStatus", headerName: t("workStatus"), editable: false },
+    { field: "isoSztp", headerName: t("sizeIso"), editable: false },
+    { field: "oprCD", headerName: t("operator"), editable: false },
+    { field: "jobTypeRF", headerName: t("workType"), editable: false },
+    { field: "jobStatus", headerName: t("workStatus"), editable: false },
     {
       field: "startDate",
       headerName: t("startDate"),
@@ -104,7 +103,7 @@ const CraneWork: React.FC = () => {
       },
     },
     {
-      field: "completionDate",
+      field: "fdate", 
       headerName: t("completionDate"),
       editable: false,
       valueFormatter: (params) => {
@@ -112,25 +111,25 @@ const CraneWork: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "equipment", headerName: t("equipment"), editable: false },
-    {
-      field: "tractorTruckTitle",
+    { field: "cMaLoaiPT1", headerName: t("equipment"), editable: false },
+    {  
+      field: "cMaLoaiPT2",
       headerName: t("tractorTruckTitle"),
       editable: false,
     },
-    { field: "note", headerName: t("note"), editable: false },
-    { field: "solution", headerName: t("solution"), editable: false },
+    { field: "remark", headerName: t("note"), editable: false },
+    { field: "cjModeCD", headerName: t("solution"), editable: false },
     {
-      field: "exportSolution",
+      field: "cjModeOutCD",
       headerName: t("exportSolution"),
       editable: false,
     },
-    { field: "sealNumber", headerName: t("sealNumber"), editable: false },
-    { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
-    { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
-    { field: "transferPort", headerName: t("transferPort"), editable: false },
-    { field: "ctnCondition", headerName: t("ctnCondition"), editable: false },
-    { field: "weight", headerName: t("weight"), editable: false },
+    { field: "sealNo", headerName: t("sealNumber"), editable: false },
+    { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+    { field: "sealNo2", headerName: t("sealNumber2"), editable: false },
+    { field: "transist", headerName: t("transferPort"), editable: false },
+    { field: "contCondition", headerName: t("ctnCondition"), editable: false },
+    { field: "cmdWeight", headerName: t("weight"), editable: false },
   ]);
 
   const handleSelectedShip = (selectedShip: any) => {
