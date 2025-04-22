@@ -117,7 +117,6 @@ const TransitContainer: React.FC = () => {
   const [ownerOptions, setOwnerOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [keyCago, setKeyCago] = useState<string>("");
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -320,7 +319,7 @@ const TransitContainer: React.FC = () => {
           { field: "cntrNo", label: t("containerNumber") },
           { field: "oprCD", label: t("operator") },
           { field: "localSztp", label: t("size") },
-          { field: "cWeight", label: t("cargoWeight") },
+          { field: "cmdWeight", label: t("cargoWeight") },
           { field: "status", label: t("feType") },
           { field: "fpod", label: t("destinationPort") },
           { field: "cargoTypeCD", label: t("cargoType") },
@@ -336,7 +335,7 @@ const TransitContainer: React.FC = () => {
         }
       });
 
-      if (keyCago === "DR" || keyCago === "DG") {
+      if (data.cargoTypeCD === "DR" || data.cargoTypeCD === "DG") {
         const dangerousFields: Array<{
           field: keyof dtoCntrThru;
           label: string;
@@ -374,7 +373,7 @@ const TransitContainer: React.FC = () => {
 
       return isValid;
     },
-    [t, keyCago]
+    [t]
   );
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
@@ -389,15 +388,10 @@ const TransitContainer: React.FC = () => {
     [localSztpOptions]
   );
   const updateRowDataAndTrackChanges = useCallback(
-    (
-      itemId: string,
-      updatedData: Partial<any>,
-      id?: string,
-      event?: CellValueChangedEvent
-    ) => {
+    (id: string, updatedData: Partial<any>, event?: CellValueChangedEvent) => {
       setRowData((prev) =>
         prev.map((row) =>
-          getItemId(row) === itemId ? { ...row, ...updatedData } : row
+          getItemId(row) === id ? { ...row, ...updatedData } : row
         )
       );
 
@@ -412,15 +406,13 @@ const TransitContainer: React.FC = () => {
             };
             return updatedChanges;
           } else {
-            return [...prev, { id, data: updatedData }];
+            return [...prev];
           }
         });
       }
 
       setEditedRows((prev) => {
-        const existingRowIndex = prev.findIndex(
-          (row) => getItemId(row) === itemId
-        );
+        const existingRowIndex = prev.findIndex((row) => getItemId(row) === id);
 
         if (existingRowIndex !== -1) {
           const updatedRows = [...prev];
@@ -431,7 +423,7 @@ const TransitContainer: React.FC = () => {
           return updatedRows;
         }
 
-        const fullRowData = rowData.find((row) => getItemId(row) === itemId);
+        const fullRowData = rowData.find((row) => getItemId(row) === id);
         if (fullRowData) {
           return [...prev, { ...fullRowData, ...updatedData }];
         }
@@ -555,11 +547,6 @@ const TransitContainer: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-
-      if (fieldName === "cargoTypeCD" && newValue) {
-        setKeyCago(newValue);
-      }
-
       if (fieldName === "cBlock" && newValue) {
         if (!event.data.localSztp) {
           toast.warning("Vui lòng chọn kích cỡ trước khi chọn Block");
@@ -913,13 +900,13 @@ const TransitContainer: React.FC = () => {
         },
       },
       {
-        field: "cWeight",
+        field: "cmdWeight",
         headerClass: "header-with-asterisk",
         headerName: t("cargoWeight"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cWeight", params);
+          return itemErrorCellStyle(itemId, "cmdWeight", params);
         },
       },
       {
@@ -1078,23 +1065,18 @@ const TransitContainer: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      console.log("duplicateCusIDs", duplicateCusIDs);
-
       if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
-
       if (duplicateVPos.length > 0) {
         toast.error("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
         return;
       }
-
       const invalidVPosLength = rowData.some(
         (row) =>
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
-
       if (invalidVPosLength) {
         toast.error(
           "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
@@ -1171,18 +1153,57 @@ const TransitContainer: React.FC = () => {
         console.log("editedRows", editedRows);
         console.log("changedValues", changedValues);
         console.log("newRows", newRows);
-
         if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== null && value !== ""
-                )
-              ) as dtoCntrThru;
-              await addCntrThru(filteredRow);
-            })
-          );
+          const dataNew = newRows.map(async (row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(
+                ([, value]) => value !== null && value !== ""
+              )
+            ) as dtoCntrThru;
+            return filteredRow;
+          });
+          console.log("dataNew", dataNew);
+          const resolvedDataNew = await Promise.all(dataNew);
+          const erro = await addCntrThru(resolvedDataNew);
+          console.log("errreeo", erro.data);
+          if (erro.data.length > 0) {
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.id) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return isInErrorData;
+              })
+            );
+
+            toast.error(
+              `Có ${erro.data.length} dòng lỗi. Vui lòng kiểm tra lại.`
+            );
+            return;
+          }
+
           toast.success(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
@@ -1216,7 +1237,6 @@ const TransitContainer: React.FC = () => {
         setDuplicateVPos([]);
         setChangedValues([]);
         fetchDataCus();
-
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -1266,7 +1286,7 @@ const TransitContainer: React.FC = () => {
           cusCD: null,
           cjModeCD: null,
           dMethodCD: null,
-          cWeight: null,
+          cmdWeight: null,
           cargoTypeCD: null,
           temperature: null,
           unno: null,

@@ -83,11 +83,9 @@ const ProductManifest: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
-  const [keyCago, setKeyCago] = useState<string>("");
   const [form] = Form.useForm();
   // Get item-specific validation errors from Redux store
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -141,9 +139,6 @@ const ProductManifest: React.FC = () => {
     { label: string; value: string }[]
   >([]);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
-
-  // Get validation errors from Redux store
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
 
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
@@ -344,14 +339,11 @@ const ProductManifest: React.FC = () => {
       const errorMessages: string[] = [];
 
       const requiredFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
-        { field: "blNo", label: t("blNumber") },
         { field: "cntrNo", label: t("containerNumber") },
         { field: "isLocal", label: t("isLocal") },
-        { field: "sealNo", label: t("sealNumber") },
         { field: "cargoTypeCD", label: t("cargoTypeCD") },
         { field: "oprCD", label: t("operator") },
         { field: "localSztp", label: t("size") },
-        { field: "cWeight", label: t("cargoWeight") },
         { field: "dMethodCD", label: t("dMethodCD") },
         { field: "transistCD", label: t("transistCD") },
         { field: "status", label: t("feType") },
@@ -368,7 +360,46 @@ const ProductManifest: React.FC = () => {
         }
       });
 
-      if (keyCago === "DR") {
+      if (data.status === "F") {
+        const requiredFields: Array<{ field: keyof dtoMnfLd; label: string }> =
+          [
+            { field: "sealNo", label: t("sealNumber") },
+            { field: "blNo", label: t("blNumber") },
+            { field: "cmdWeight", label: t("cargoWeight") },
+          ];
+        requiredFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
+          }
+        });
+      }
+      if (data.cargoTypeCD === "DG") {
+        const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
+          [
+            { field: "class", label: t("class") },
+            { field: "unno", label: t("unno") },
+          ];
+
+        dangerousFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
+          }
+        });
+      }
+
+      if (data.cargoTypeCD === "DR") {
         const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
           [
             { field: "class", label: t("class") },
@@ -389,7 +420,10 @@ const ProductManifest: React.FC = () => {
         });
       }
 
-      if (keyCago?.includes("OD")) {
+      if (
+        data.cargoTypeCD?.includes("OG") ||
+        data.cargoTypeCD?.includes("OO")
+      ) {
         const oogFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
           { field: "oogLeft", label: t("oogLeft") },
           { field: "oogTop", label: t("oogTop") },
@@ -411,8 +445,8 @@ const ProductManifest: React.FC = () => {
         });
       }
 
-      if (keyCago === "OG") {
-        const ogFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
+      if (data.cargoTypeCD === "OD") {
+        const odFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
           { field: "class", label: t("class") },
           { field: "unno", label: t("unno") },
           { field: "oogLeft", label: t("oogLeft") },
@@ -422,7 +456,7 @@ const ProductManifest: React.FC = () => {
           { field: "oogFront", label: t("oogFront") },
         ];
 
-        ogFields.forEach(({ field, label }) => {
+        odFields.forEach(({ field, label }) => {
           if (
             !validateField(label, data[field], true, field, "string", itemId)
           ) {
@@ -436,7 +470,7 @@ const ProductManifest: React.FC = () => {
       }
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
+          getItemId(row) === itemId
             ? {
                 ...row,
                 isError: !isValid,
@@ -449,7 +483,7 @@ const ProductManifest: React.FC = () => {
 
       return isValid;
     },
-    [t, keyCago]
+    [t]
   );
 
   useEffect(() => {
@@ -485,14 +519,18 @@ const ProductManifest: React.FC = () => {
   );
   const updateRowDataAndTrackChanges = useCallback(
     (
-      itemId: string,
+      id: string,
       updatedData: Partial<any>,
-      id?: string,
+      // id?: string,
       event?: CellValueChangedEvent
     ) => {
+      console.log("itemId", id);
+
+      console.log("updateRowDataAndTrackChanges", updatedData);
+
       setRowData((prev) =>
         prev.map((row) =>
-          getItemId(row) === itemId ? { ...row, ...updatedData } : row
+          getItemId(row) === id ? { ...row, ...updatedData } : row
         )
       );
 
@@ -513,9 +551,7 @@ const ProductManifest: React.FC = () => {
       }
 
       setEditedRows((prev) => {
-        const existingRowIndex = prev.findIndex(
-          (row) => getItemId(row) === itemId
-        );
+        const existingRowIndex = prev.findIndex((row) => getItemId(row) === id);
 
         if (existingRowIndex !== -1) {
           const updatedRows = [...prev];
@@ -526,7 +562,7 @@ const ProductManifest: React.FC = () => {
           return updatedRows;
         }
 
-        const fullRowData = rowData.find((row) => getItemId(row) === itemId);
+        const fullRowData = rowData.find((row) => getItemId(row) === id);
         if (fullRowData) {
           return [...prev, { ...fullRowData, ...updatedData }];
         }
@@ -550,9 +586,6 @@ const ProductManifest: React.FC = () => {
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
 
-      if (fieldName === "cargoTypeCD" && newValue) {
-        setKeyCago(newValue);
-      }
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -693,7 +726,6 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "blNo",
-        headerClass: "header-with-asterisk",
         headerName: t("blNumber"),
         editable: true,
         cellStyle: (params) => {
@@ -780,20 +812,18 @@ const ProductManifest: React.FC = () => {
         },
       },
       {
-        field: "cWeight",
-        headerClass: "header-with-asterisk",
+        field: "cmdWeight",
         headerName: t("cargoWeight"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cWeight", params);
+          return itemErrorCellStyle(itemId, "cmdWeight", params);
         },
       },
       { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "cmdWeight", headerName: t("category"), editable: true },
+      { field: "wgtGrp", headerName: t("category"), editable: true },
       {
         field: "sealNo",
-        headerClass: "header-with-asterisk",
         headerName: t("sealNumber"),
         editable: true,
         cellStyle: (params) => {
@@ -1180,6 +1210,9 @@ const ProductManifest: React.FC = () => {
 
         if (newRows.length > 0) {
           // Bước 5: Thực hiện thêm các hàng mới
+          // Store unitKeys of the rows that will be added
+          // const addedUnitKeys = newRows.map((row) => row.unitKey);
+
           const newEntries = await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(
@@ -1190,12 +1223,20 @@ const ProductManifest: React.FC = () => {
               await createListContainerExport(filteredRow);
             })
           );
+
+          // Remove successfully added rows from editedRows by unitKey
+          // setEditedRows((prev) =>
+          //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
+          // );
+
           toast.success(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
+
         // Bước 6: Thực hiện cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
+          // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
@@ -1204,6 +1245,9 @@ const ProductManifest: React.FC = () => {
               await updateListContainerExport(row.id, updateData);
             })
           );
+          // setChangedValues((prev) =>
+          //   prev.filter((row) => !changedValuesById.includes(row.id))
+          // );
           toast.success(
             mes("success.customersUpdated", { count: changedValues.length })
           );
@@ -1265,9 +1309,9 @@ const ProductManifest: React.FC = () => {
           localSztp: null,
           isoSztp: null,
           status: null,
-          cWeight: null,
-          vgm: false,
           cmdWeight: null,
+          vgm: false,
+          wgtGrp: null,
           sealNo: null,
           sealNo2: null,
           cCangXD: null,
@@ -1403,16 +1447,38 @@ const ProductManifest: React.FC = () => {
         toast.error("An unexpected error occurred during import.");
       }
     },
-    [columnDefs, rowData]
+    [columnDefs, rowData, selectedShipKey]
   );
   usePasteHandler(
     () => rowData,
     (newData) => {
-      setRowData(newData);
+      // Convert string boolean values to actual booleans
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
+
+        // Check for boolean fields based on columnDefs
+        columnDefs.forEach((col) => {
+          const field = col.field as string;
+          if (field && processedItem[field] !== undefined) {
+            // Handle known boolean fields explicitly
+            if (field === "vgm") {
+              if (typeof processedItem[field] === "string") {
+                processedItem[field] =
+                  processedItem[field]?.toString().toLowerCase() === "true" ||
+                  processedItem[field] === "1";
+              }
+            }
+          }
+        });
+
+        return processedItem;
+      });
+
+      setRowData(processedData);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 
-        newData.forEach((newItem) => {
+        processedData.forEach((newItem) => {
           const existingIndex = updatedEditedRows.findIndex(
             (editedItem) => getItemId(editedItem) === getItemId(newItem)
           );
@@ -1432,10 +1498,25 @@ const ProductManifest: React.FC = () => {
     },
     gridRef,
     (changes) => {
+      // Apply the same boolean conversion to changes
+      const processedChanges = changes.map((change) => {
+        if (!change.id || !change.data) return change;
+
+        const processedData = { ...change.data };
+        // Handle known boolean fields
+        if ("vgm" in processedData && typeof processedData.vgm === "string") {
+          processedData.vgm =
+            processedData.vgm?.toString().toLowerCase() === "true" ||
+            processedData.vgm === "1";
+        }
+
+        return { ...change, data: processedData };
+      });
+
       setChangedValues((prevChangedValues) => {
         const updatedChanges = [...prevChangedValues];
 
-        changes.forEach((newChange) => {
+        processedChanges.forEach((newChange) => {
           if (!newChange.id) return;
           const existingIndex = updatedChanges.findIndex(
             (change) => change.id === newChange.id
