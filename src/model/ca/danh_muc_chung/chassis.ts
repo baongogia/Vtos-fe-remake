@@ -1,7 +1,7 @@
 export interface dtoChassis {
   chzGroup: string;
   groupDESC: string;
-  id?: number;
+  id?: string;
   unitKey?: string;
   tareWGT: number;
 }

@@ -188,11 +188,11 @@ const Container: React.FC = () => {
   const onFinish = (values: any) => {
     const { shipKey, cntrNo, DateRange } = values;
     if (values.DateRange) {
-      const fromDate = DateRange[0] ? moment(DateRange[0]).toISOString() : "";
-      const toDate = DateRange[1] ? moment(DateRange[1]).toISOString() : "";
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
       console.log(fromDate, toDate);
+      fetchData(cntrNo, shipKey, fromDate, toDate);
     }
-    fetchData(cntrNo, shipKey);
   };
 
   // Remove horizontal scrollbar
