@@ -1,7 +1,7 @@
 export interface dtoMethodDelivery {
   id?: string;
-  cjModeCD?: string;
-  cjModeName?: string;
+  cjModeCD: string;
+  cjModeName: string;
   cntrClass?: string;
   isImport?: boolean;
   isExport?: boolean;

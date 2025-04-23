@@ -21,7 +21,17 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import ActionButtons from "@/components/action-button";
 import { Modal } from "antd";
 import { useSelector } from "react-redux";
-import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { store } from "@/lib/store";
 
 const Direction = () => {
   const t = useTranslations("Direction");
@@ -32,26 +42,17 @@ const Direction = () => {
   const [editedRows, setEditedRows] = useState<dtoClassMode[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const [rowDataTemp, setrowDataTemp] = useState<dtoClassMode[]>([]);
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
-  const [duplicateNames, setDuplicateNames] = useState<string[]>([]);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   // Search function + getDeliveryMethod
   const fetchDataCus = async () => {
     try {
       const res = await getCntrClass();
       const allData = res.data.data; // Retrieve all data
-      const formattedData: dtoClassMode[] = allData.sort((a: any, b: any) =>
-        a.classCode.localeCompare(b.classCode)
-      );
-
-      setrowDataTemp(formattedData);
       setRowData(allData);
     } catch (error: any) {
       toast.error(error.response.data);
@@ -71,59 +72,50 @@ const Direction = () => {
   //validate
   const validateRowData = useCallback(
     (data: dtoClassMode): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.classCode) || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
-      const newErrors: string[] = [];
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
 
-      // Apply validation checks
-      if (!validateField(t("code"), data.classCode, true, "classCode")) {
-        newErrors.push("classCode");
-        isValid = false;
-      }
-      if (!validateField(t("name"), data.className, true, "className")) {
-        newErrors.push("className");
-        isValid = false;
-      }
+      const requiredFields: Array<{
+        field: keyof dtoClassMode;
+        label: string;
+      }> = [
+        { field: "classCode", label: t("code") },
+        { field: "className", label: t("name") },
+      ];
 
-      setValidationErrors(newErrors);
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.classCode, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
-      // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.classCode === data.classCode
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t, rowStatus]
+    [t]
   );
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
-  }, [validationErrors]);
+  }, []);
 
   //track value changes
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
@@ -132,11 +124,12 @@ const Direction = () => {
     (event: CellValueChangedEvent) => {
       const { newValue } = event;
       const id = event.data.id; // Lấy id của dòng
+      const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
-        if (!id) {
-          return prevChangedValues;
-        }
+        if (!id) return prevChangedValues;
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -159,27 +152,23 @@ const Direction = () => {
         }
       });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.classCode !== event.data.classCode
-        );
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.classCode);
-        const allMethodNames = rowData.map((row) => row.className);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
-        const duplicateMethodNames = allMethodNames.filter(
-          (name, index) => allMethodNames.indexOf(name) !== index
-        );
-
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
-        setDuplicateNames(Array.from(new Set(duplicateMethodNames)));
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
         }
+
         return updatedRows;
       });
     },
@@ -191,22 +180,17 @@ const Direction = () => {
       {
         field: "classCode",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("code") + (validationErrors.includes("classCode") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "classCode")
-            ?.message || "",
-
+        headerName: t("code"),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
-            : null;
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "classCode", params);
         },
         valueSetter: (params) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
             params.data.classCode = params.newValue.toUpperCase();
             return true;
           }
@@ -216,27 +200,15 @@ const Direction = () => {
       {
         field: "className",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("name") + (validationErrors.includes("className") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "className")
-            ?.message || "",
-
+        headerName: t("name"),
         editable: true,
         cellStyle: (params) => {
-          return duplicateNames.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
-            : null;
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "className", params);
         },
       },
     ],
-    [
-      t,
-      duplicateCusIDs,
-      validationErrors,
-      duplicateNames,
-      validationErrorsFromRedux,
-    ]
+    [t, duplicateCusIDs, itemErrorCellStyle]
   );
 
   useEffect(() => {
@@ -257,7 +229,60 @@ const Direction = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
 
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -286,71 +311,73 @@ const Direction = () => {
   //handle Save
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.classCode === row.classCode);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoClassMode[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.classCode === row.classCode &&
-            !row.id &&
-            existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.classCode }))
-        );
+      if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some((existing) => existing.classCode === row.classCode)
+        (row) => !row.id && row.unitKey !== undefined
       );
+
       const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.classCode === row.classCode
-        );
-        if (isUpdated && !updatedRowIds.has(row.classCode)) {
-          updatedRowIds.add(row.classCode);
+        if (row.id) {
+          updatedRowIds.add(row.id);
           return true;
         }
         return false;
       });
 
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
-          // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => invalidRow.classCode === row.classCode
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return;
         }
 
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
+              // delete newRows.unitKey;
               await addCntrClass(row);
             })
           );
@@ -360,7 +387,7 @@ const Direction = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
@@ -374,11 +401,10 @@ const Direction = () => {
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
             editedRows.some(
-              (editedRow) => editedRow.classCode === row.classCode
+              (editedRow) => getItemId(editedRow) === getItemId(row)
             )
               ? { ...row, isError: false, isSaved: true }
               : row
@@ -386,7 +412,9 @@ const Direction = () => {
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setChangedValues([]);
         fetchDataCus();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -395,7 +423,14 @@ const Direction = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    duplicateCusIDs,
+    validateRowData,
+    rowData,
+  ]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
@@ -406,6 +441,7 @@ const Direction = () => {
       const newRows: dtoClassMode[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           classCode: "",
           className: "",
         });
@@ -446,10 +482,12 @@ const Direction = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
-          //   setEditedRows((prevEditedRows) =>
-          //     prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
-          //   );
         }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+          )
+        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {

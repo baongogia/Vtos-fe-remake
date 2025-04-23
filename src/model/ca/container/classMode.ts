@@ -1,6 +1,6 @@
 export interface dtoClassMode {
-    id?: number;
-    classCode: string;
-    className: string;
+  id?: string;
+  classCode: string;
+  className: string;
+  unitKey: string;
 }
-  

@@ -13,8 +13,6 @@ import {
   getCntrSztpMap,
   updateCntrSztpMap,
 } from "@/services/ca/api";
-// import { getOPR } from "@/services/selectTableApi";
-// import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -27,7 +25,17 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { store } from "@/lib/store";
 
 // Define the new MapSize interface
 
@@ -41,17 +49,14 @@ function MapSize() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoCntrSztpMap[]>([]);
-  const [rowDataTemp, setrowDataTemp] = useState<dtoCntrSztpMap[]>([]);
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [operator, setOperator] = useState("");
-
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   // Search function
   const fetchDataCus = useCallback(
     async (oprCD?: string) => {
@@ -72,10 +77,7 @@ function MapSize() {
         }
         const res = await getCntrSztpMap(searchFilter);
         const allData = res.data.data; // Retrieve all data
-        setrowDataTemp(allData);
         setRowData(allData);
-
-        console.log(operator);
 
         if (allData.length <= 0) {
           toast.warning(mes("nofind"));
@@ -86,7 +88,7 @@ function MapSize() {
         toast.error(error.response.data);
       }
     },
-    [mes, operator]
+    [mes]
   );
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -100,74 +102,53 @@ function MapSize() {
 
   const validateRowData = useCallback(
     (data: dtoCntrSztpMap): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.localSztp) || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
-      const newErrors: string[] = [];
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
 
-      // Apply validation checks
-      if (!validateField(t("operator"), data.oprCD, true, "oprCD")) {
-        newErrors.push("oprCD");
-        isValid = false;
-      }
-      if (!validateField(t("size"), data.localSztp, true, "localSztp")) {
-        newErrors.push("localSztp");
-        isValid = false;
-      }
-      if (!validateField(t("isoSize"), data.isoSztp, true, "isoSztp")) {
-        newErrors.push("isoSztp");
-        isValid = false;
-      }
-      if (!validateField(t("SZ_CD"), data.szCD, true, "szCD")) {
-        newErrors.push("szCD");
-        isValid = false;
-      }
-      if (!validateField(t("heigh_CD"), data.heighCD, true, "heighCD")) {
-        newErrors.push("heighCD");
-        isValid = false;
-      }
-      if (!validateField(t("cntrType_CD"), data.cntrType, true, "cntrType")) {
-        newErrors.push("cntrType");
-        isValid = false;
-      }
+      const requiredFields: Array<{
+        field: keyof dtoCntrSztpMap;
+        label: string;
+      }> = [
+        { field: "localSztp", label: t("size") },
+        { field: "isoSztp", label: t("isoSize") },
+        { field: "szCD", label: t("SZ_CD") },
+        { field: "heighCD", label: t("heigh_CD") },
+        { field: "cntrType", label: t("cntrType_CD") },
+      ];
 
-      setValidationErrors(newErrors);
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.oprCD, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
-      // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.oprCD === data.oprCD
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t, rowStatus]
+    [t]
   );
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
-  }, [validationErrors]);
+  }, []);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -181,52 +162,53 @@ function MapSize() {
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const itemId = getItemId(event.data);
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
-        const { newValue } = event;
-        const id = event.data.id; // Lấy id của dòng
-        const unitKey = event.data.unitKey; // Lấy unitKey của dòng
-        const fieldName: any = event.colDef.field; // Tên trường
-        // Cập nhật mảng changedValues
-        setChangedValues((prevChangedValues) => {
-          if (!id) {
-            return prevChangedValues;
-          }
-          const existingItemIndex = prevChangedValues.findIndex(
-            (item) => item.id === id
-          );
-
-          if (existingItemIndex !== -1) {
-            const updatedChangedValues = [...prevChangedValues];
-            updatedChangedValues[existingItemIndex] = {
-              ...updatedChangedValues[existingItemIndex],
-              data: {
-                ...updatedChangedValues[existingItemIndex].data,
-                [fieldName]: newValue,
-              },
-            };
-            return updatedChangedValues;
-          } else {
-            return [
-              ...prevChangedValues,
-              { id, data: { [fieldName]: newValue } },
-            ];
-          }
-        });
-        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.localSztp);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
-
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
         }
+
         return updatedRows;
       });
     },
@@ -237,49 +219,25 @@ function MapSize() {
       {
         field: "oprCD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oprCD")
-            ?.message || "",
-
+        headerName: t("operator"),
         editable: false,
         value: operator,
-        // cellStyle: (params) =>
-        //   params.data.isError && validationErrors.includes("oprCD")
-        //     ? { border: "1px solid orange" }
-        //     : null, // Trả về null nếu không có lỗi
-        // width: 150,
-        // cellEditor: SearchableSelectCellEditor,
-        // cellEditorParams: {
-        //   values: oprOptions,
-        //   allowAddOption: true, // Cho phép thêm option mới
-        //   onValueChange: (newValue: string) => {
-        //     setSelectedValue(newValue); // Lưu giá trị mới vào state
-        //     // Dừng chế độ chỉnh sửa khi giá trị được chọn
-        //     const focusedCell = gridRef.current?.api.getFocusedCell();
-        //     if (focusedCell) {
-        //       gridRef.current?.api.stopEditing();
-        //     }
-        //   },
-        // },
-        // filter: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oprCD", params);
+        },
       },
       {
         field: "localSztp",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "localSztp")
-            ?.message || "",
-
+        headerName: t("size"),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
-            : null;
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
         },
         width: 150,
         valueSetter: (params) => {
@@ -294,17 +252,12 @@ function MapSize() {
       {
         field: "isoSztp",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("isoSize") + (validationErrors.includes("isoSztp") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "isoSztp")
-            ?.message || "",
-
+        headerName: t("isoSize"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("isoSztp")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isoSztp", params);
+        },
         width: 150,
         valueSetter: (params) => {
           if (params.newValue) {
@@ -318,17 +271,12 @@ function MapSize() {
       {
         field: "szCD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("SZ_CD") + (validationErrors.includes("szCD") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "szCD")
-            ?.message || "",
-
+        headerName: t("SZ_CD"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("szCD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "szCD", params);
+        },
         width: 150,
         valueSetter: (params) => {
           if (params.newValue) {
@@ -342,17 +290,12 @@ function MapSize() {
       {
         field: "heighCD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("heigh_CD") + (validationErrors.includes("heighCD") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "heighCD")
-            ?.message || "",
-
+        headerName: t("heigh_CD"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("heighCD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "heighCD", params);
+        },
         width: 150,
         valueSetter: (params) => {
           if (params.newValue) {
@@ -366,18 +309,12 @@ function MapSize() {
       {
         field: "cntrType",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("cntrType_CD") +
-          (validationErrors.includes("cntrType") ? " ⚠️" : ""),
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cntrType")
-            ?.message || "",
-
+        headerName: t("cntrType_CD"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cntrType")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrType", params);
+        },
         width: 150,
         valueSetter: (params) => {
           if (params.newValue) {
@@ -389,7 +326,7 @@ function MapSize() {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs, operator, validationErrorsFromRedux]
+    [t, duplicateCusIDs, operator, itemErrorCellStyle]
   );
 
   useEffect(() => {
@@ -424,72 +361,130 @@ function MapSize() {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
+
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.localSztp === row.localSztp);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoCntrSztpMap[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.localSztp === row.localSztp &&
-            !row.id &&
-            existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.localSztp }))
-        );
+      if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some((existing) => existing.localSztp === row.localSztp)
+        (row) => !row.id && row.unitKey !== undefined
       );
+
       const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.localSztp === row.localSztp
-        );
-        if (isUpdated && !updatedRowIds.has(row.localSztp)) {
-          updatedRowIds.add(row.localSztp);
+        if (row.id) {
+          updatedRowIds.add(row.id);
           return true;
         }
         return false;
       });
 
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
-          // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => invalidRow.localSztp === row.localSztp
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return;
         }
 
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
+              // delete newRows.unitKey;
               await addCntrSztpMap(row);
             })
           );
@@ -499,11 +494,10 @@ function MapSize() {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
-                oprCD: operator,
                 ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
               await updateCntrSztpMap(row.id, updateData);
@@ -514,19 +508,20 @@ function MapSize() {
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
             editedRows.some(
-              (editedRow) => editedRow.localSztp === row.localSztp
+              (editedRow) => getItemId(editedRow) === getItemId(row)
             )
-              ? { operator, ...row, isError: false, isSaved: true }
+              ? { ...row, isError: false, isSaved: true }
               : row
           )
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchDataCus(form.getFieldsValue().opr);
+        setChangedValues([]);
+        fetchDataCus();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -537,13 +532,12 @@ function MapSize() {
     }
   }, [
     editedRows,
-    rowDataTemp,
-    validateRowData,
     mes,
-    fetchDataCus,
-    form,
-    operator,
     changedValues,
+    duplicateCusIDs,
+    validateRowData,
+    rowData,
+    fetchDataCus,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -594,15 +588,18 @@ function MapSize() {
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex((row) => row.id === data.id);
+          const index = remainingRows.findIndex(
+            (row) => row.localSztp === data.localSztp
+          );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
-          // Remove from `editedRows` by `unitKey`
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
-          );
         }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+          )
+        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -613,7 +610,7 @@ function MapSize() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchDataCus]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
