@@ -49,11 +49,12 @@ const Port: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoTerminals[]>([]);
+  // !! Step 1
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-
+  // !! Step 2 - delete unused elements
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const fetchDataCus = async () => {
@@ -82,7 +83,7 @@ const Port: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-
+  // !! Step 3
   const validateRowData = useCallback(
     (data: dtoTerminals): boolean => {
       let isValid = true;
@@ -130,7 +131,7 @@ const Port: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
-
+  // !! Step 4
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -185,7 +186,7 @@ const Port: React.FC = () => {
     ],
     [t, itemErrorCellStyle, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
-
+  // !! Step 5
   useEffect(() => {
     // Apply custom CSS for tooltips
     const styleElement = document.createElement("style");
@@ -221,6 +222,7 @@ const Port: React.FC = () => {
   }, []);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  // !! Step 6
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       const { newValue } = event;
@@ -275,7 +277,7 @@ const Port: React.FC = () => {
     },
     [rowData]
   );
-
+  // !! Step 7
   // Sử dụng hook để hỗ trợ dán dữ liệu
   usePasteHandler(
     () => rowData,
@@ -330,7 +332,7 @@ const Port: React.FC = () => {
       });
     }
   );
-
+  // !! Step 8
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
@@ -453,7 +455,6 @@ const Port: React.FC = () => {
     validateRowData,
     rowData,
   ]);
-
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
@@ -464,6 +465,7 @@ const Port: React.FC = () => {
       const newRows: dtoTerminals[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          // !! Step 10
           unitKey: `${Date.now()}_${i}`,
           nationCD: "",
           portCD: "",
@@ -483,7 +485,7 @@ const Port: React.FC = () => {
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
-
+  // !! Step 11
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
