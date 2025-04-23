@@ -9,30 +9,41 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
+import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import LayoutContent from "@/components/layoutContent";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
+import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrSztpMap, getStateMode } from "@/services/ca/api";
-import "./FinalLoadList.scss";
+import { getCntrSztpMap } from "@/services/ca/api";
 import {
-  addListCntrDetailsExport2,
   deleteListCntrDetailsExport,
-  getCntrDetails,
+  getFinalLoadingList,
   updateListContTab3,
 } from "@/services/om/api";
 import {
-  getCargoTypeTable,
-  getDMGTable,
-  getFPODTable,
+  getDropdownShipper,
   getLocalSZPT,
-  getOPRByShipKey,
-  getPODTable,
-  getPORTCDTable,
-  getTransitMode,
+  getOPRShipKey,
+  getPORTTableByShipKey,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { excelUtils } from "@/utils/client/excelUtils";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -46,7 +57,9 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import "./FinalLoadList.scss";
 
 interface FinalLoadListProps {
   shipKey: string;
@@ -56,14 +69,18 @@ interface FormValues {
   shipKey?: string;
   contType?: string;
   contSize?: string;
-  statusSelected?: number;
-  cjMode?: string;
+  option?: number;
+  cjModeCD?: string;
   cntrNo?: string;
   pod?: string;
   cargoTypeCD?: string;
   oprCD?: string;
   isLocal?: string;
   status?: string;
+}
+
+interface BoardCastChannelNew {
+  quickSearch: string; // Define the type of your bookingAssignItems here
 }
 
 const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
@@ -73,44 +90,73 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [selectedValue, setSelectedValue] = useState<string>("");
-  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const isActionRef = useRef("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [localSztpOptions, setLocalSztpOptions] = useState<
+    { oprCD: string; localSztp: string }[]
+  >([]); // Lưu toàn bộ danh sách localSztp
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
-  const [data] = useState([
-    { code: "F", value: "Full" },
-    { code: "E", value: "Empty" },
+  const [fe] = useState([
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
+  const [cntrClassOptions] = useState([
+    { value: null, label: "" },
+    { value: "3", label: "Export" },
+    { value: "5", label: "Export Storage" },
+  ]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
-  const [cargoOptions, setCargoOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [transitMode, setTransitModes] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [dmgOptions, setDmgOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [stateMode, setstateMode] = useState<
-    { label: string; value: string }[]
-  >([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [transitMode, setTransitModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [dmgOptions, setTerminalOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Cảng giao nhận
+  const [ownerOptions, setOwnerOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
+  const offsetRef = useRef<number>(0);
+
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -120,90 +166,91 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   const fetchAllOptions = useCallback(async () => {
     try {
-      const cargoType = await getCargoTypeTable();
-      const cargoTypes = cargoType.data.data.map((item: any) => ({
-        label: item.description, // Hiển thị tên
-        value: item.code, // Lưu mã
-      }));
-      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
-      setCargoOptions(enhancedCargoTypess);
-      const transitMode = await getTransitMode();
-      setTransitModes(
-        transitMode.data.data.map((item: any) => ({
-          label: item.transitName, // Hiển thị tên
-          value: item.transitCD, // Lưu mã
-        }))
+      await fetchAllDropdownOptions(
+        {
+          setOwnerOptions,
+          setCargoOptions,
+          setTransitModeOptions,
+          setTerminalOptions,
+        },
+        offsetRef,
+        {
+          owner: true,
+          cargo: true,
+          transit: true,
+          terminal: true,
+        }
       );
-      const dmg = await getDMGTable();
-      const dmgs = dmg.data.data.map((item: any) => ({
-        label: item.gnrlNm, // Hiển thị tên
-        value: item.gnrlCode, // Lưu mã
-      }));
-      const enhancedDmgs = [{ value: null, label: "" }, ...dmgs];
-      setDmgOptions(enhancedDmgs);
-      const stateModes = await getStateMode();
-      const stateModess = stateModes.data.data.map((item: any) => ({
-        label: item.stateName, // Hiển thị tên
-        value: item.stateCode, // Lưu mã
-      }));
-      const enhancedStateModes = [{ value: null, lable: "" }, ...stateModess];
-      setstateMode(enhancedStateModes);
-
-      const portCd = await getPORTCDTable();
-      const ports = portCd.data.map((item: any) => item.portCD);
-      const enhancedPort = ["", ...ports];
-      setPortCDOptions(enhancedPort);
-
-      const pod = await getPODTable();
-      const pods = pod.data.map((item: any) => item.portCD);
-      const enhancedPod = ["", ...pods];
-      setPodOptions(enhancedPod);
-
-      const fpol = await getFPODTable();
-      const fPods = fpol.data.map((item: any) => item.portCD);
-      const enhancedfPod = ["", ...fPods];
-      setFPodOptions(enhancedfPod);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
+  const boardCastQuickSearch =
+    useBroadcastChannel<BoardCastChannelNew>("quickSearch");
 
-  const fetchOptions = useCallback(async (selectedValue: string) => {
-    try {
-      if (!selectedValue) {
-        setLocalSZPTOptions([]);
-        return;
+  const {
+    data: ownerOptionsData,
+    isLoading: isLoadingOwnerOptions,
+    handleScroll: handleOwnerScroll,
+  } = useSearchWithInfiniteScroll<
+    { label: string; value: string },
+    BoardCastChannelNew
+  >({
+    getData: async (offset, searchTerm) => {
+      const searchOwnweFilter: any = [
+        { key: "limit", type: "=", value: 15 },
+        { key: "offset", type: "=", value: offset },
+      ];
+
+      try {
+        const response = await getDropdownShipper(
+          searchOwnweFilter,
+          searchTerm && searchTerm.trim() !== "" ? searchTerm : undefined
+        );
+        return response.data.data;
+      } catch (error) {
+        console.error("Error fetching owners:", error);
+        return [];
       }
-      const searchFilter: any = [];
-      if (selectedValue)
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: selectedValue,
-        });
-      const localSztp = await getLocalSZPT(searchFilter);
-      const localSZPTs = localSztp.data.data.map((item: any) => item.localSztp);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...localSZPTs];
-      setLocalSZPTOptions(enhancedOptions);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
+    },
+    broadcastChannel: {
+      message: boardCastQuickSearch.message ?? undefined,
+      searchTermExtractor: (message) => {
+        if (message?.quickSearch) {
+          return message.quickSearch;
+        }
+        return undefined;
+      },
+    },
+  });
+
   useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]);
+    if (ownerOptionsData.length > 0) {
+      setOwnerOptions(ownerOptionsData);
+      offsetRef.current = ownerOptionsData.length;
+    }
+  }, [ownerOptionsData]);
+
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   // Search function
   const fetchData = useCallback(
     async (
-      shipKey?: string,
+      shipKey: string,
       contType?: string,
       contSize?: string,
-      statusSelected?: number,
-      cjMode?: string,
+      option?: number,
+      cjModeCD?: string,
       cntrNo?: string,
-      pod?: string,
+      podFilter?: string,
       cargoTypeCD?: string,
       oprCD?: string,
       isLocal?: string,
@@ -215,12 +262,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       }
       try {
         const searchFilter: any = [];
-        if (shipKey)
+        if (cjModeCD) {
           searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKey,
+            key: "cjModeCD",
           });
+        }
         if (cntrNo) {
           searchFilter.push({
             key: "cntrNo",
@@ -228,11 +274,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             value: cntrNo,
           });
         }
-        if (pod) {
+        if (podFilter) {
           searchFilter.push({
             key: "pod",
             type: FilterOperationType.IContains,
-            value: pod,
+            value: podFilter,
           });
         }
         if (cargoTypeCD) {
@@ -263,33 +309,34 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             value: status,
           });
         }
-        if (statusSelected) {
-          searchFilter.push({
-            key: "statusSelected",
-            type: FilterOperationType.IContains,
-            value: statusSelected,
-          });
-        }
-        const res = await getCntrDetails(
+        const res = await getFinalLoadingList(
           searchFilter,
+          shipKey,
           contSize,
-          cjMode,
-          contType
+          contType,
+          option
         );
-        const data = res.data.data;
+        const allData = res.data.data.data;
         if (isActionRef.current !== "action") {
-          if (data.length <= 0) {
+          if (allData.length <= 0) {
             toast.warning(mes("nofind")); // Không tìm thấy
           } else {
             toast.success(mes("successs")); // Tải dữ liệu thành công
           }
         }
-        const oprCd = await getOPRByShipKey(shipKey);
-        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
-        // Ensure the special item is always included
-        setOprOptions(options);
-        setRowData(data);
-        setrowDataTemp(data);
+        const oprCd = await getOPRShipKey(shipKey);
+        setOprOptions(oprCd.data.data);
+        const portCd = await getPORTTableByShipKey(shipKey, "POL", "2");
+        setPortCDOptions(portCd.data.data);
+        const pod = await await getPORTTableByShipKey(shipKey, "POD", "2");
+        setPodOptions(pod.data.data);
+        const fpol = await getPORTTableByShipKey(shipKey, "FPOD", "2");
+        setFPodOptions(fpol.data.data);
+
+        setRowData(allData);
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
         setContCount(res.data.sumCont);
       } catch (error: any) {
         toast.error("Error fetching data" + error);
@@ -312,8 +359,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       shipKeyFromForm,
       values.contType,
       values.contSize,
-      values.statusSelected,
-      values.cjMode,
+      values.option,
+      values.cjModeCD,
       values.cntrNo,
       values.pod,
       values.cargoTypeCD,
@@ -373,71 +420,159 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
-  }, [validationErrors]);
+  }, [itemErrorsFromRedux]);
 
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  useEffect(() => {
+    const fetchInitialLocalSztp = async () => {
+      try {
+        const response = await getLocalSZPT(); // Gọi API chỉ một lần
+        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      } catch (error) {
+        console.error("Error fetching initial localSztp data:", error);
+      }
+    };
 
+    fetchAllOptions();
+    fetchInitialLocalSztp();
+  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
+
+  const fetchFilteredLocalSZPTOptions = useCallback(
+    (oprCD: string) => {
+      if (!oprCD) return [];
+      return localSztpOptions
+        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
+        .map((item) => item.localSztp); // Trả về danh sách localSztp
+    },
+    [localSztpOptions]
+  );
+  const updateRowDataAndTrackChanges = useCallback(
+    (
+      id: string,
+      updatedData: Partial<any>,
+      // id?: string,
+      event?: CellValueChangedEvent
+    ) => {
+      setRowData((prev) =>
+        prev.map((row) =>
+          getItemId(row) === id ? { ...row, ...updatedData } : row
+        )
+      );
+
+      if (id) {
+        setChangedValues((prev) => {
+          const index = prev.findIndex((item) => item.id === id);
+          if (index !== -1) {
+            const updatedChanges = [...prev];
+            updatedChanges[index].data = {
+              ...updatedChanges[index].data,
+              ...updatedData,
+            };
+            return updatedChanges;
+          } else {
+            return [...prev, { id, data: updatedData }];
+          }
+        });
+      }
+
+      setEditedRows((prev) => {
+        const existingRowIndex = prev.findIndex((row) => getItemId(row) === id);
+
+        if (existingRowIndex !== -1) {
+          const updatedRows = [...prev];
+          updatedRows[existingRowIndex] = {
+            ...updatedRows[existingRowIndex],
+            ...updatedData,
+          };
+          return updatedRows;
+        }
+
+        const fullRowData = rowData.find((row) => getItemId(row) === id);
+        if (fullRowData) {
+          return [...prev, { ...fullRowData, ...updatedData }];
+        }
+        return prev;
+      });
+
+      if (event && gridRef.current && gridRef.current.api) {
+        event.api.refreshCells({
+          rowNodes: [event.node],
+          columns: Object.keys(updatedData),
+        });
+      }
+    },
+    [rowData]
+  );
   // Track value changes
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-      let isoSztp: any;
-      if (fieldName === "localSztp") {
-        const searchFilter: any = [];
-        if (event.data.oprCD) {
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.IContains,
-            value: event.data.oprCD,
-          });
-        }
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const { newValue } = event;
+      const fieldName: any = event.colDef.field;
 
-        if (newValue) {
-          searchFilter.push({
-            key: "localSztp",
-            type: FilterOperationType.IContains,
-            value: newValue,
-          });
-        }
-
+      if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
-          const res = await getCntrSztpMap(searchFilter);
-          if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSztp")) {
-              setValidationErrors((prev) => [...prev, "localSztp"]);
-            }
-            toast.warning("Kích cỡ nội bộ không tồn tại");
-            return;
-          } else {
-            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
-            setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSztp")
-            );
-            console.log(res.data.data);
-            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
-            const updatedRowData = rowData.map((row) => {
-              if (row.id === event.data.id) {
-                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
-                return {
-                  ...row,
-                  isoSztp,
-                };
-              }
-              return row;
-            });
+          const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const localSztp = options.length > 0 ? options[0] : null;
 
-            // Cập nhật dữ liệu vào bảng
-            setRowData(updatedRowData);
+          if (options.length === 0) {
+            updateRowDataAndTrackChanges(itemId, {
+              oprCD: newValue,
+              localSztp,
+            });
+            toast.warning(
+              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+            );
+            return;
           }
+
+          const rowIndex = event.rowIndex ?? -1;
+          if (rowIndex !== -1) {
+            setRowOptions((prev) => ({
+              ...prev,
+              [rowIndex]: options,
+            }));
+          }
+          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
-          console.error("Error validating localSztp:", error);
+          console.error("Lỗi khi lấy localSZPTOptions:", error);
+          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
-      // Cập nhật mảng changedValues
+      if (fieldName === "localSztp" && newValue) {
+        try {
+          const searchFilter = [
+            {
+              key: "oprCD",
+              type: FilterOperationType.IContains,
+              value: event.data.oprCD,
+            },
+            {
+              key: "localSztp",
+              type: FilterOperationType.IContains,
+              value: newValue,
+            },
+          ];
+
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            updateRowDataAndTrackChanges(itemId, { isoSztp: null });
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            return;
+          }
+
+          const isoSztp = res.data.data[0]?.isoSztp || "";
+          updateRowDataAndTrackChanges(itemId, { isoSztp });
+        } catch (error) {
+          console.error("Error validating localSztp:", error);
+          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+        }
+      }
+
       setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -461,26 +596,50 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       });
 
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.code !== event.data.code);
-        updatedRows.push(event.data);
-
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.code);
-        const duplicates = allCusIDs
-          .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String);
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData.map((row) => row.cntrNo!);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
         }
+
         return updatedRows;
       });
     },
-    [rowData, validationErrors]
+    [fetchFilteredLocalSZPTOptions, rowData, updateRowDataAndTrackChanges]
   );
+
+  useEffect(() => {
+    const loadRowOptions = () => {
+      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.oprCD) {
+          // Lọc cục bộ dựa trên dữ liệu đã tải
+          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
+          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
+        } else {
+          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
+        }
+      }
+      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
+    };
+
+    if (rowData.length > 0) {
+      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+    }
+  }, [rowData, fetchFilteredLocalSZPTOptions]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -489,11 +648,31 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        editable: false,
-        cellStyle: (params) => {
+        editable: true,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            params.data.cntrNo = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
+        cellStyle: (params: { value: string }) => {
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
+        },
+        cellRendererSelector: (params: any) => {
+          if (!isValidISOContainerNo(params.value)) {
+            return {
+              component: CustomInvalidCntrNoISORenderer,
+              params: {
+                style: { color: "red" },
+              },
+            };
+          } else {
+            return undefined;
+          }
         },
         field: "cntrNo",
       },
@@ -501,24 +680,82 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         headerName: t("containerStatus"),
         field: "cmStatus",
         editable: false,
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: stateMode.map((item) => item.value),
-        },
-        valueFormatter: (params) => {
-          const found = stateMode.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
       },
       {
         headerName: t("operator"),
         field: "oprCD",
-        editable: false,
-        cellEditor: SearchableSelectCellEditor,
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+        },
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("oprCD")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+        filter: true,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "oprCD")
+            ?.message || "",
+      },
+      {
+        headerName: t("size"),
+        field: "localSztp",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: rowOptions[rowIndex] || [],
+          };
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
+        },
+      },
+      {
+        headerName: t("isoSize"),
+        field: "isoSztp",
+        editable: false,
+        valueGetter: (params: any) => {
+          // Tự động cập nhật isoSztp dựa trên localSztp
+          return params.data.localSztp ? params.data.isoSztp : null;
+        },
+      },
+      {
+        headerName: t("feType"),
+        field: "status",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: fe,
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "cViTri",
+        headerName: t("yardPosition"),
+        editable: true,
+      },
+      { headerName: t("returnStatus"), field: "bTraLai", editable: true },
+      {
+        headerName: t("bookingNumber"),
+        field: "bookingNo",
+        editable: true,
+      },
+      { headerName: t("orderNumber"), field: "eirNo", editable: true },
+      {
+        headerName: t("portOfLoading"),
+        field: "portCD",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: portCDOptions,
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -526,94 +763,79 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             }
           },
         },
-        filter: true,
-      },
-      {
-        headerName: t("size"),
-        field: "localSztp",
-        editable: false,
-        cellEditor: SearchableSelectCellEditor,
-        cellEditorParams: {
-          values: localSZPTOptions,
-        },
-        filter: true,
-      },
-      { headerName: t("isoSize"), field: "isoSztp", editable: false },
-      {
-        headerName: t("feType"),
-        field: "status",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: data.map((item) => item.code),
-        },
-        valueFormatter: (params) => {
-          const found = data.find((item) => item.code === params.value);
-          return found ? found.value : params.value;
-        },
-      },
-      {
-        field: "vPos",
-        headerName: t("yardPosition"),
-        editable: false,
-      },
-      { headerName: t("returnStatus"), field: "bTraLai", editable: true },
-      {
-        headerName: t("bookingNumber"),
-        field: "bookingNo",
-        editable: false,
-      },
-      { headerName: t("orderNumber"), field: "eirNo", editable: false },
-      {
-        headerName: t("portOfLoading"),
-        field: "portCD",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: portCDOptions,
-        },
       },
       {
         headerName: t("dischargePort"),
         field: "pod",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
+          onValueChange: () => {
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         headerName: t("destinationPort"),
-        field: "fpol",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
+        field: "fpod",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
+          onValueChange: () => {
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
-      { headerName: t("cargoWeight"), field: "cmdWeight", editable: false },
-      { headerName: t("vgm"), field: "vgm", editable: false },
-      { headerName: "CLASS", field: "class", editable: false },
-      { headerName: t("unno"), field: "unno", editable: false },
+      { headerName: t("cargoWeight"), field: "cmdWeight", editable: true },
+      { headerName: t("vgm"), field: "vgm", editable: true },
+      { headerName: "CLASS", field: "class", editable: true },
+      { headerName: t("unno"), field: "unno", editable: true },
       {
         headerName: t("temperature"),
         field: "currentTemperature",
-        editable: false,
+        editable: true,
       },
-      { headerName: t("sealNumber"), field: "sealNo", editable: false },
+      { headerName: t("sealNumber"), field: "sealNo", editable: true },
       {
         headerName: t("secondarySealNumber"),
         field: "sealNo1",
-        editable: false,
+        editable: true,
       },
-      { headerName: t("owner"), field: "cusCD", editable: false },
+      {
+        headerName: t("owner"),
+        field: "cusCD",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: ownerOptions,
+          onScroll: (itemIndex: number) =>
+            handleOwnerScroll(itemIndex, ownerOptions.length),
+          isLoading: isLoadingOwnerOptions,
+        },
+        valueFormatter: (params) => {
+          const found = ownerOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
       {
         headerName: t("cargoType"),
         field: "cargoTypeCD",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: cargoOptions.map((item) => item.value),
+          values: cargoOptions,
         },
         valueFormatter: (params) => {
           const found = cargoOptions.find(
@@ -625,15 +847,25 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("direction"),
         field: "cntrClassCD",
-        editable: false,
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: cntrClassOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
         headerName: t("domesticOrForeign"),
         field: "isLocal",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(
@@ -646,16 +878,22 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("customsDeclaration"),
         field: "cTLHQ",
-        editable: false,
+        editable: true,
       },
       {
         headerName: t("transitPort"),
         field: "transistCD",
-        editable: false,
+        editable: true,
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: transitMode.map((item) => item.value),
+          values: transitMode,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = transitMode.find((item) => item.value === params.value);
@@ -665,10 +903,17 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("deliveryPort"),
         field: "terminalCD",
-        editable: false,
-        cellEditor: "agSelectCellEditor",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: dmgOptions.map((item) => item.value),
+          values: dmgOptions,
+          onValueChange: () => {
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = dmgOptions.find((item) => item.value === params.value);
@@ -678,18 +923,23 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     ],
     [
       t,
-      data,
+      fe,
       cargoOptions,
       transitMode,
       dmgOptions,
-      stateMode,
       hangNoiNgoaiOptions,
       portCDOptions,
       podOptions,
       fPodOptions,
       duplicateCusIDs,
-      localSZPTOptions,
+      handleOwnerScroll,
+      isLoadingOwnerOptions,
+      rowOptions,
+      ownerOptions,
       oprOptions,
+      validationErrorsFromRedux,
+      cntrClassOptions,
+      itemErrorCellStyle,
       validationErrors,
     ]
   );
@@ -705,51 +955,46 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
+    console.log("editedRows", editedRows);
+    console.log("changedValues", changedValues);
+    console.log("itemErrorsFromRedux", itemErrorsFromRedux);
+
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cntrNo === row.cntrNo);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoCntrDetails[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cntrNo === row.cntrNo && existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
-        );
+      if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
-      );
+      //newRows nếu có thuộc t unique thì sẽ là hàng mới
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
+
       const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.cntrNo === row.cntrNo
-        );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo || "")) {
-          updatedRowIds.add(row.cntrNo || "");
+        if (row.id) {
+          updatedRowIds.add(row.id);
           return true;
         }
         return false;
       });
-
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
+        let allRowsToValidate: any[] = [];
+
+        // Kiểm tra các dòng mới thêm
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        // Kiểm tra các dòng cập nhật
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -758,59 +1003,63 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                 : row
             )
           );
+
+          // Cuộn đến dòng lỗi đầu tiên nếu có thể
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
           return; // Dừng lại nếu có lỗi
         }
 
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              // Filter out empty or undefined values from the row
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== undefined && value !== ""
-                )
-              ) as dtoCntrDetails;
-              filteredRow.shipKey = shipKey;
-              await addListCntrDetailsExport2(filteredRow);
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        // Bước 6: Thực hiện cập nhật các hàng đã có
+        if (changedValues.length > 0) {
+          // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
-                ...row.data,
-                shipKey: shipKey,
-                cntrClassCD: updatedRows[0]?.cntrClassCD,
-                cntrNo: updatedRows[0]?.cntrNo,
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
               await updateListContTab3(row.id, updateData);
             })
           );
-          setChangedValues([]);
+          // setChangedValues((prev) =>
+          //   prev.filter((row) => !changedValuesById.includes(row.id))
+          // );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
         );
         isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setChangedValues([]);
         fetchData(shipKey);
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -821,12 +1070,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     }
   }, [
     editedRows,
-    rowDataTemp,
+    rowData,
     validateRowData,
     mes,
+    shipKey,
     fetchData,
     changedValues,
-    shipKey,
+    duplicateCusIDs,
+    itemErrorsFromRedux,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -948,6 +1199,9 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       </Modal>
       <LayoutContent
         layoutType={4}
+        option={{
+          floatButton: true,
+        }}
         content1={
           <>
             <div
@@ -974,8 +1228,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                   }}
                   gutter={12}
                 >
-                  <Col className="gutter-row" span={5}>
-                    <Form.Item name="statusSelected" style={{ margin: 0 }}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="option" style={{ margin: 0 }}>
                       <Cselect
                         label={t("status")}
                         style={{
@@ -983,16 +1237,17 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                           height: "36px",
                         }}
                         options={[
-                          { value: "1", label: t("all") },
-                          { value: "2", label: t("inYard") },
-                          { value: "3", label: t("notReturn") },
-                          { value: "4", label: t("notRegister") },
-                          { value: "5", label: t("exported") },
+                          { value: "1", label: t("cancelExport") },
+                          { value: "2", label: t("reconciledList") },
+                          { value: "3", label: t("exported") },
+                          { value: "4", label: t("yetExported") },
+                          { value: "5", label: t("outsideExportList") },
+                          { value: "6", label: t("yetReturnedYard") },
                         ]}
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="cntrNo" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("containernumber")}
@@ -1003,7 +1258,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="pod" style={{ margin: 0 }}>
                       <CPodSelect
                         style={{
@@ -1014,7 +1269,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={4}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
                       <CcargoTypeSelect
                         label={t("protype")}
@@ -1025,7 +1280,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="oprCD" style={{ margin: 0 }}>
                       <CoperatorSelect
                         isOpr
@@ -1042,6 +1297,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                 <Row
                   style={{
                     marginTop: "12px",
+                    marginBottom: "12px",
                   }}
                   gutter={12}
                 >
@@ -1060,7 +1316,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                     {
                       span: 6,
                       title: t("method"),
-                      name: "cjMode",
+                      name: "cjModeCD",
                       options: [
                         { defaultValue: "all", label: "*" },
                         { value: "XTAU", label: t("exportport") },
@@ -1088,7 +1344,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       ],
                     },
                   ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
+                    <Col key={index} className="gutter-row" style={{width: "20%"}}>
                       <div
                         style={{
                           border: "1px solid #d9d9d9",
@@ -1110,40 +1366,42 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       </div>
                     </Col>
                   ))}
-                  <Col className="gutter-row" span={3}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "flex-end",
-                        marginBottom: "12px",
-                        marginTop: "35px",
-                      }}
-                      className=""
-                    >
-                      <Button
-                        htmlType="submit"
-                        className="btn-query"
-                        type="default"
+                  <Col className="gutter-row" style={{width: "20%", display: "flex", flexDirection: "column"}}>
+                    <div style={{width: "100%"}}>
+                    <Form.Item name="contType" style={{ margin: 0 }}>
+                      <Cselect
+                        label={t("contType")}
                         style={{
-                          padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
+                          width: "100%",
+                          height: "36px",
                         }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                      </Button>
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "GP", label: "GP:Dry" },
+                          { value: "RF", label: "RF:Reefer" },
+                          { value: "OT", label: "OT:Open Top" },
+                          { value: "TK", label: "TK:Tank" },
+                          { value: "FR", label: "FR:Flat Rack" },
+                          { value: "PF", label: "PF:Plaform" },
+                          { value: "OS", label: "OS:Open Side" },
+                          { value: "VT", label: "VT:Ventilated" },
+                          { value: "ZZ", label: "ZZ:Other" },
+                        ]}
+                      />
+                    </Form.Item>
                     </div>
                   </Col>
+                  
                 </Row>
-                {/* Query */}
               </Form>
 
               {/* Button */}
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <InputSearch
                   placeholder={t("search")}
@@ -1187,6 +1445,30 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                     style={{ height: "37px" }}
                     className="vertical-divider"
                   ></div>
+                   <div
+                      style={{
+                        display: "flex",
+                      }}
+                      className=""
+                    >
+                      <Button
+                        htmlType="submit"
+                        className="btn-query"
+                        type="default"
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #EFB008",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          color: "#EFB008",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                      </Button>
+                    </div>
 
                   <ActionButtons
                     hideAdd={true}
@@ -1197,6 +1479,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                   />
                 </div>
               </div>
+              </Form>
 
               {/* Table */}
               <AgGridComponent

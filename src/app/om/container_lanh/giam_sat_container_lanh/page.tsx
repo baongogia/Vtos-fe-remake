@@ -478,7 +478,7 @@ function ReeferContainerMonitor() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                marginBottom: "12px",
+                // marginBottom: "12px",
               }}
             >
               <InputSearch

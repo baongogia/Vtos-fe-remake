@@ -9,6 +9,8 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 import { addPartnerSchedulesList, addPartnersList, detelePartnerSchedulesList, detelePartnersList, getPartnerSchedulesList, getPartnersList, updatePartnerSchedulesList, updatePartnersList } from "@/services/edi/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
+// import AntdTimePickerCellEditor from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -242,15 +244,16 @@ function PartnersList() {
     {
       headerName: t("startTime"),
       field: "timeFrom",
-      sortable: true,
-      filter: true,
-      flex: 1,
-      type: "time",
-      cellEditor: DatepickerCellEditor,
-      // cellEditorParams: {
-      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-      //   format: "HH:mm:ss", // Định dạng ngày và giờ
-      // },
+      // sortable: true,
+      // filter: true,
+      // flex: 1,
+      // type: "time",
+      cellEditor: TimePickerCellEditor,
+      cellEditorParams: {
+        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+        format: "HH:mm:ss", // Định dạng ngày và giờ
+      },
+      // cellEditorPopup: true, 
       valueFormatter: (params: any) => {
         const date = moment(params.value);
         return date.isValid() ? date.format("HH:mm:ss") : "";
@@ -263,7 +266,7 @@ function PartnersList() {
       filter: true,
       flex: 1,
       type: "time",
-      cellEditor: DatepickerCellEditor,
+      cellEditor: TimePickerCellEditor,
       cellEditorParams: {
         // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
         format: "HH:mm:ss", // Định dạng ngày và giờ

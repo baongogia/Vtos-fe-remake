@@ -861,6 +861,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       </Modal>
       <LayoutContent
         layoutType={4}
+        option={{
+          floatButton: true,
+        }}
         content1={
           <>
             <div
@@ -878,25 +881,17 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                 className="from-quey"
                 layout="vertical"
               >
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "22px",
-                  }}
-                  className="form-sections"
-                >
                   {/* Select */}
                   <Row
                     style={{
                       display: "flex",
-                      justifyContent: "space-between",
-                      width: "50%",
-                      marginTop: "12px",
+                    justifyContent: "space-between",
+                    marginTop: "12px",
                     }}
                     gutter={12}
                     className="select-row"
                   >
-                    <Col className="gutter-row" span={12}>
+                    <Col className="gutter-row" style={{ width: "20%" }}>
                       <Form.Item name="bookingNo" style={{ margin: 0 }}>
                         <BookingNoSelect
                           label={t("bookingNumber")}
@@ -907,7 +902,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={12}>
+                    <Col className="gutter-row" style={{ width: "20%" }}>
                       <Form.Item name="oprCD" style={{ margin: 0 }}>
                         <CoperatorSelect
                           isOpr
@@ -919,7 +914,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={8}>
+                    <Col className="gutter-row" style={{ width: "20%" }}>
                       <Form.Item name="contType" style={{ margin: 0 }}>
                         <CntrTypeSelect
                           label={t("contype")}
@@ -930,7 +925,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={8}>
+                    <Col className="gutter-row" style={{ width: "20%" }}>
                       <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
                         <CcargoTypeSelect
                           label={t("protype")}
@@ -941,7 +936,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={8}>
+                    <Col className="gutter-row" style={{ width: "20%" }}>
                       <Form.Item name="fpod" style={{ margin: 0 }}>
                         <CportFpodSelect
                           label={t("target")}
@@ -956,10 +951,10 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                   {/* Radio checkbox */}
                   <Row
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
+                      // display: "flex",
                       marginTop: "12px",
-                      width: "50%",
+                      marginBottom: "12px",
+                      // width: "100%",
                     }}
                     gutter={12}
                     className="radio-checkbox-row"
@@ -1017,7 +1012,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                         ],
                       },
                     ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
+                      <Col key={index} className="gutter-row" style={{ width: "20%" }}>
                         <div
                           style={{
                             border: "1px solid #d9d9d9",
@@ -1027,11 +1022,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                           }}
                         >
                           <h4>{item.title}</h4>
-                          <Form.Item name={item.name}>
+                          <Form.Item name={item.name} style={{ margin: 0 }}>
                             <Radio.Group
                               style={{
                                 display: "flex",
-                                flexDirection: "column",
+                                // flexDirection: "column",
                                 gap: "12px",
                               }}
                             >
@@ -1046,7 +1041,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                       </Col>
                     ))}
                   </Row>
-                </div>
 
                 {/* Button */}
                 <div
