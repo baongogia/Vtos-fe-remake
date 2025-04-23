@@ -100,6 +100,7 @@ const WorkerTeam: React.FC = () => {
           { field: "wGroupCD", label: t("workerCode") },
           { field: "wGroupName", label: t("fullName") },
           { field: "departmentCD", label: t("workerCode") },
+          { field: "action", label: t("operationalStatus") },
         ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -237,6 +238,10 @@ const WorkerTeam: React.FC = () => {
         headerName: t("operationalStatus"),
         editable: true,
         headerClass: "header-with-asterisk",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "action", params);
+        },
         width: 230,
       },
       {

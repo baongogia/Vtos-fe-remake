@@ -40,7 +40,7 @@ interface FormValues {
   // shipKeyFromForm?: string;
   pod?: string;
   portCD?: string;
-  fpol?: string;
+  fpod?: string;
   cntrNo?: string;
   eirNo?: string;
   oprCD?: string;
@@ -70,7 +70,7 @@ const ContainerListQuery: React.FC = () => {
       shipKeyFromForm?: string,
       pod?: string,
       portCD?: string,
-      fpol?: string,
+      fpod?: string,
       cntrNo?: string,
       eirNo?: string,
       oprCD?: string,
@@ -115,11 +115,11 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.IContains,
             value: portCD,
           });
-        if (fpol)
+        if (fpod)
           searchFilter.push({
-            key: "fpol",
+            key: "fpod",
             type: FilterOperationType.IContains,
-            value: fpol,
+            value: fpod,
           });
         if (cntrNo)
           searchFilter.push({
@@ -233,7 +233,7 @@ const ContainerListQuery: React.FC = () => {
       shipKeyFromForm,
       values.pod,
       values.portCD,
-      values.fpol,
+      values.fpod,
       values.cntrNo,
       values.eirNo,
       values.oprCD,
@@ -276,7 +276,7 @@ const ContainerListQuery: React.FC = () => {
       { field: "cArea", headerName: t("Region"), editable: false },
       { field: "pod", headerName: t("portOfLoading"), editable: false },
       { field: "portCD", headerName: t("dischargePort"), editable: false },
-      { field: "fpol", headerName: t("destinationPort"), editable: false },
+      { field: "fpod", headerName: t("destinationPort"), editable: false },
       {
         field: "dateIn",
         headerName: t("enteredYardDate"),
@@ -465,7 +465,7 @@ const ContainerListQuery: React.FC = () => {
                   label={`${t("dischargePort")}`}
                 />
               </Form.Item>
-              <Form.Item style={{ width: "100%" }} name="fpol">
+              <Form.Item style={{ width: "100%" }} name="fpod">
                 <CportFpodSelect
                   style={{ width: "100%", height: "36px" }}
                   label={`${t("destinationPort")}`}
@@ -503,6 +503,7 @@ const ContainerListQuery: React.FC = () => {
                   <CoperatorSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("operator")}`}
+                    isOpr
                   />
                 </Form.Item>
                 <Form.Item name="status">

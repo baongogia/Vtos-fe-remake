@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -158,31 +157,31 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const offsetRef = useRef<number>(0);
 
   // load dữ liệu khóa ngoại lên table
-    const fetchAllOptions = useCallback(async () => {
-      try {
-        await fetchAllDropdownOptions(
-          {
-            setOwnerOptions,
-            setCargoOptions,
-            setMethodOptions,
-            setTransitModeOptions,
-            setTerminalOptions,
-            setCommodityOptions,
-          },
-          offsetRef,
-          {
-            owner: true,
-            cargo: true,
-            method: true,
-            transit: true,
-            terminal: true,
-            commodity: true,
-          }
-        );
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    }, []);
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      await fetchAllDropdownOptions(
+        {
+          setOwnerOptions,
+          setCargoOptions,
+          setMethodOptions,
+          setTransitModeOptions,
+          setTerminalOptions,
+          setCommodityOptions,
+        },
+        offsetRef,
+        {
+          owner: true,
+          cargo: true,
+          method: true,
+          transit: true,
+          terminal: true,
+          commodity: true,
+        }
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   const boardCastQuickSearch =
     useBroadcastChannel<BoardCastChannelNew>("quickSearch");
@@ -1636,6 +1635,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       </Modal>
       <LayoutContent
         layoutType={4}
+        option={{
+          floatButton: true,
+        }}
         content1={
           <>
             <div
@@ -1662,7 +1664,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   }}
                   gutter={12}
                 >
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="statusSelected" style={{ margin: 0 }}>
                       <Cselect
                         label={t("status")}
@@ -1681,7 +1683,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     </Form.Item>
                   </Col>
 
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="cntrNo" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("containernumber")}
@@ -1693,7 +1695,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     </Form.Item>
                   </Col>
 
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="pod" style={{ margin: 0 }}>
                       <CPodSelect
                         style={{
@@ -1705,19 +1707,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     </Form.Item>
                   </Col>
 
-                  <Col className="gutter-row" span={4}>
-                    <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
-                      <CcargoTypeSelect
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                        }}
-                        label={t("protype")}
-                      />
-                    </Form.Item>
-                  </Col>
-
-                  <Col className="gutter-row" span={5}>
+                  <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="oprCD" style={{ margin: 0 }}>
                       <CoperatorSelect
                         isOpr
@@ -1732,7 +1722,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 </Row>
 
                 {/* Radio checkbox */}
-                <Row gutter={12} style={{ marginTop: "12px" }}>
+                <Row gutter={12} style={{ marginTop: "12px", marginBottom: "12px" }}>
                   {[
                     {
                       span: 5,
@@ -1779,7 +1769,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       ],
                     },
                   ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
+                    <Col key={index} className="gutter-row" style={{ width: "25%" }}>
                       <div
                         style={{
                           border: "1px solid #d9d9d9",
@@ -1801,95 +1791,38 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       </div>
                     </Col>
                   ))}
-                  <Col className="gutter-row" span={3}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "flex-end",
-                        marginBottom: "12px",
-                        marginTop: "35px",
-                      }}
-                      className=""
-                    >
-                      <Button
-                        htmlType="submit"
-                        className="btn-query"
-                        type="default"
-                        style={{
-                          padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                      </Button>
-                    </div>
-                  </Col>
                 </Row>
 
                 {/* Query */}
               </Form>
 
               {/* Button */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "10px",
-                  flexWrap: "wrap",
-                }}
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
               >
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-boxs"
-                  onInput={onFilterTextBoxChanged}
-                />
                 <div
                   style={{
                     display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
+                    justifyContent: "space-between",
+                    gap: "10px",
+                    flexWrap: "wrap",
                   }}
-                  className=""
                 >
-                  <Button
-                    className="btn-add"
-                    type="primary"
+                  <InputSearch
+                    placeholder={t("search")}
+                    id="filter-text-boxs"
+                    onInput={onFilterTextBoxChanged}
+                  />
+                  <div
                     style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      gap: "12px",
                     }}
-                    onClick={handleExport}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#EFB008";
-                    }}
-                  >
-                    <AiOutlineExport color="#EFB008" size={20} />{" "}
-                    {t("exportExcel")}
-                  </Button>
-
-                  <Upload
-                    accept=".xlsx, .xls"
-                    showUploadList={false}
-                    beforeUpload={(file) => {
-                      handleImportToAdd(file);
-                      return false;
-                    }}
+                    className=""
                   >
                     <Button
                       className="btn-add"
@@ -1903,33 +1836,95 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         backgroundColor: "white",
                         color: "#5DC9EF",
                       }}
+                      onClick={handleExport}
                       onMouseEnter={(e) => {
                         const icon = e.currentTarget.querySelector("svg");
                         if (icon) icon.style.color = "white";
                       }}
                       onMouseLeave={(e) => {
                         const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "#39BF2D";
+                        if (icon) icon.style.color = "#EFB008";
                       }}
                     >
-                      <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                      {t("importExcel")}
+                      <AiOutlineExport color="#EFB008" size={20} />{" "}
+                      {t("exportExcel")}
                     </Button>
-                  </Upload>
 
-                  <div
-                    style={{ height: "37px" }}
-                    className="vertical-divider"
-                  ></div>
+                    <Upload
+                      accept=".xlsx, .xls"
+                      showUploadList={false}
+                      beforeUpload={(file) => {
+                        handleImportToAdd(file);
+                        return false;
+                      }}
+                    >
+                      <Button
+                        className="btn-add"
+                        type="primary"
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #5DC9EF",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          textTransform: "uppercase",
+                          backgroundColor: "white",
+                          color: "#5DC9EF",
+                        }}
+                        onMouseEnter={(e) => {
+                          const icon = e.currentTarget.querySelector("svg");
+                          if (icon) icon.style.color = "white";
+                        }}
+                        onMouseLeave={(e) => {
+                          const icon = e.currentTarget.querySelector("svg");
+                          if (icon) icon.style.color = "#39BF2D";
+                        }}
+                      >
+                        <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                        {t("importExcel")}
+                      </Button>
+                    </Upload>
 
-                  <ActionButtons
-                    onAdd={addRow}
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                    rowSelected={rowSelected}
-                  />
+                    <div
+                      style={{ height: "37px" }}
+                      className="vertical-divider"
+                    ></div>
+
+                    <Col className="gutter-row">
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                        }}
+                        className=""
+                      >
+                        <Button
+                          htmlType="submit"
+                          className="btn-query"
+                          type="default"
+                          style={{
+                            padding: "18px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        </Button>
+                      </div>
+                    </Col>
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={deleteRow}
+                      onSave={onSave}
+                      rowSelected={rowSelected}
+                    />
+                  </div>
                 </div>
-              </div>
+              </Form>
 
               {/* Table */}
               <AgGridComponent

@@ -531,6 +531,29 @@ export const getEmptyToExport = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/empty-to-export${queryString}`);
 };
+
+// Ds cont xuất tàu - Tab3
+export const getFinalLoadingList = (
+  searchFilter: SearchFilter[] = [],
+  shipKey: string,
+  contSize?: string,
+  contType?: string,
+  option?: number
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/final-loading-list?shipKey=${shipKey}&${queryString}`;
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  if (contType !== undefined) {
+    url += `&contType=${contType}`;
+  }
+  if (option !== undefined) {
+    url += `&option=${contType}`;
+  }
+  return api.get(url);
+};
+
 // Lược khai hàng hoá '
 export const getLkhh = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);

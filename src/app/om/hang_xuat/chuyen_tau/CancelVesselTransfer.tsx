@@ -97,7 +97,7 @@ const CancelVesselTransfer: React.FC = () => {
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.IContains,
             value: shipKeyFromForm,
           });
         if (isoSztp)
@@ -155,10 +155,10 @@ const CancelVesselTransfer: React.FC = () => {
           contType
         );
 
-        if (res.data.data.length === 0) {
+        if (res.data.length === 0) {
           toast.info("No data found");
         }
-        const modifiedData = res.data.data.data.map((row: any) => ({
+        const modifiedData = res.data.data.map((row: any) => ({
           ...row,
           totalWeight:
             (Number(row.cWeight) || 0) + (Number(row.cmdWeight) || 0),
@@ -171,7 +171,7 @@ const CancelVesselTransfer: React.FC = () => {
           toast.success(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        toast.error(error.response?.data || "Errorfetching data");
       }
     },
     [mes]

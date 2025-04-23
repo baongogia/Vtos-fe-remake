@@ -5,9 +5,13 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoGateMonitor } from "@/model/om/hang_xuat/gateMonitor";
-import { getGateMonitor2 } from "@/services/om/api";
-import { ColDef } from "@ag-grid-community/core";
+import { getGateMonitor2, updateGateMonitor } from "@/services/om/api";
+import { getItemId } from "@/utils/client/validationHelpers";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -30,6 +34,8 @@ const FastVesselTransfer: React.FC = () => {
   const t = useTranslations("FastVesselTransfer");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
+  const [editedRows, setEditedRows] = useState<dtoGateMonitor[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const fetchData = useCallback(
     async (shipKeyFromForm?: string) => {
@@ -92,6 +98,55 @@ const FastVesselTransfer: React.FC = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, []);
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+    const onCellValueChanged = useCallback(
+      (event: CellValueChangedEvent) => {
+        const { newValue } = event;
+        const id = event.data.id; // Lấy id của dòng
+        const itemId = getItemId(event.data);
+        const fieldName: any = event.colDef.field; // Tên trường
+        // Cập nhật mảng changedValues
+        setChangedValues((prevChangedValues) => {
+          if (!id) {
+            return prevChangedValues;
+          }
+          const existingItemIndex = prevChangedValues.findIndex(
+            (item) => item.id === id
+          );
+  
+          if (existingItemIndex !== -1) {
+            const updatedChangedValues = [...prevChangedValues];
+            updatedChangedValues[existingItemIndex] = {
+              ...updatedChangedValues[existingItemIndex],
+              data: {
+                ...updatedChangedValues[existingItemIndex].data,
+                [fieldName]: newValue,
+              },
+            };
+            return updatedChangedValues;
+          } else {
+            return [
+              ...prevChangedValues,
+              { id, data: { [fieldName]: newValue } },
+            ];
+          }
+        });
+        setEditedRows((prev) => {
+          const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+          updatedRows.push({ ...event.data, [fieldName]: newValue });
+          
+          if (gridRef.current && gridRef.current.api) {
+            gridRef.current.api.refreshCells({
+              force: true,
+              rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+            });
+          }
+          return updatedRows;
+        });
+      },
+      []
+    );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -156,6 +211,52 @@ const FastVesselTransfer: React.FC = () => {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+    // Save data
+    const onSave = useCallback(async () => {
+      if (editedRows.length > 0) {
+        
+        try {
+          
+          // Xử lý cập nhật các hàng đã có
+          if (changedValues.length > 0) {
+            await Promise.all(
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+                };
+                await updateGateMonitor(row.id, updateData);
+              })
+            );
+            toast.success(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          }
+  
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              editedRows.some(
+                (editedRow) => getItemId(editedRow) === getItemId(row)
+              )
+                ? { ...row, isError: false, isSaved: true }
+                : row
+            )
+          );
+          setEditedRows([]);
+          setChangedValues([]);
+          fetchData();
+          store.dispatch(clearAllItemErrors());
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(mes("error.processingRows", { error: errorMessage }));
+        }
+      } else {
+        toast.info(mes("info.noChanges"));
+      }
+    }, [editedRows, mes, changedValues, rowData]);
+  
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -231,7 +332,7 @@ const FastVesselTransfer: React.FC = () => {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                marginBottom: 12,
+                // marginBottom: 12,
               }}
             >
               <InputSearch
@@ -239,12 +340,15 @@ const FastVesselTransfer: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons />
+              <ActionButtons
+              onSave={onSave}
+              />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={0}

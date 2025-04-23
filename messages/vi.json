@@ -2041,11 +2041,13 @@
     "norowdel": "Không có dòng nào được chọn để xóa."
   },
   "FinalLoadList": {
-    "all": "Tất cả",
-    "inYard": "Đã có trong bãi",
-    "notReturn": "Đã có lệnh và chưa về",
-    "notRegister": "Chưa đăng ký lệnh",
+    "contType": "Loại Cont",
+    "cancelExport": "Hủy xuất",
+    "reconciledList": "Danh sách đã đối chiếu",
     "exported": "Đã xuất",
+    "yetExported": "Chưa xuất",
+    "outsideExportList": "Ngoài List xuất",
+    "yetReturnedYard": "Container xuất chưa về bãi",
     "searchCont": "Tìm kiếm cont",
     "totalcont": "Tổng số container",
     "totalteu": "Tổng số TEU",
@@ -6227,6 +6229,8 @@
     "search": "Tìm kiếm ..."
   },
   "LoadingGuidelines": {
+    "title": "Thêm Chỉ dẫn xếp dỡ",
+    "placeholder": "Số dòng bạn muốn thêm",
     "code": "Mã",
     "name": "Tên",
     "search": "Tìm kiếm ..."

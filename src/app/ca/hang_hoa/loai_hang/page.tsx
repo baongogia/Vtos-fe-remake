@@ -325,14 +325,6 @@ const CommodityType: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              // const filteredRow = Object.fromEntries(
-              //   Object.entries(row).filter(
-              //     ([, value]) => value !== undefined && value !== ""
-              //   )
-              // ) as dtoCargoType;
-              // delete filteredRow.unitKey;
-              // await addCargoType(filteredRow);
-
               await addCargoType(row);
             })
           );
@@ -392,6 +384,7 @@ const CommodityType: React.FC = () => {
       const newRows: dtoCargoType[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           code: "",
           description: "",
         });
