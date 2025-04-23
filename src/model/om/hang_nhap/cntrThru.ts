@@ -1,12 +1,14 @@
 export interface dtoCntrThru {
   id?: string | null;
+  cntrThruId?: number | null;
   unitKey?: string | null;
   code?: number | null;
   shipKey: string | null;
-  cntrClass: string | null;
+  cntrClass?: string | null;
   cntrNo: string;
   shipCD?: string | null;
   vPos: string;
+  vNewPos?: string | null;
   shipYear?: string | number | null;
   shipVoy?: string | null;
   cVBay?: string | null;
@@ -36,13 +38,14 @@ export interface dtoCntrThru {
   equSeq?: string | null;
   onYard?: string | null;
   cargoTypeCD?: string | null;
+  cargoType?: string | null;
   class?: string | null;
   term?: string | null;
-  oogTop?: string | null;
-  oogLeft?: string | null;
-  oogRight?: string | null;
-  oogBack?: string | null;
-  oogFront?: string | null;
+  oogTop?: number | null;
+  oogLeft?: number | null;
+  oogRight?: number | null;
+  oogBack?: number | null;
+  oogFront?: number | null;
   tractor?: string | null;
   cBlock?: string | null;
   cBay?: string | null;

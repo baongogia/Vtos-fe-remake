@@ -19,9 +19,9 @@ import {
   getRefeerOnOff,
   updateRFOO,
 } from "@/services/om/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Radio, RadioChangeEvent, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import dayjs from "dayjs";
@@ -31,15 +31,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
-import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 interface FormValues {
-  cntrClassCD?: string;
+  shipKeyFromForm: string;
+  tinhTrang: string;
+  store: boolean;
   fromDate?: string;
   toDate?: string;
   cntrNo?: string;
-  isChecked?: boolean;
-  shipKeyFromForm?: string;
-  unPlugged?: string;
+  cntrClass?: string;
 }
 interface UpdatedRow {
   id: string;
@@ -56,90 +55,57 @@ function PlugUnPlugReeferContainer() {
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsChecked(e.target.checked);
   };
-  const [value, setValue] = useState();
+  const [value, setValue] = useState("all");
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
-  const [isChecked, setIsChecked] = useState(false);
+  const [isChecked, setIsChecked] = useState(true);
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoRfOnOffCommand[]>([]);
-  // const [shipKey, setShipKey] = useState("");
   const [form] = Form.useForm();
+  const isActionRef = useRef("");
 
   // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
     async (
-      shipKeyFromForm?: string,
-      cntrClassCD?: string,
+      shipKeyFromForm: string,
+      tinhTrang: string,
+      store: boolean,
       fromDate?: string,
       toDate?: string,
-      containerNo?: string,
-      chkStore?: boolean,
-      unPlugged?: string
+      cntrNo?: string,
+      cntrClass?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
       try {
-        const searchFilter: any = [];
-        if (shipKeyFromForm)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKeyFromForm,
-          });
-        if (containerNo) {
-          searchFilter.push({
-            key: "cntrNo",
-            type: "ilike",
-            value: containerNo,
-          });
+        const fromDateISO = fromDate
+          ? dayjs(fromDate).toISOString()
+          : undefined;
+        const toDateISO = toDate ? dayjs(toDate).toISOString() : undefined;
+        const res = await getRefeerOnOff(
+          shipKeyFromForm,
+          tinhTrang,
+          store,
+          fromDateISO,
+          toDateISO,
+          cntrNo,
+          cntrClass
+        );
+        const allData = res.data.data;
+        setRowData(allData);
+        if (isActionRef.current !== "action") {
+          if (allData.length <= 0) {
+            toast.warning(mes("nofind")); // Không tìm thấy
+          } else {
+            toast.success(mes("successs")); // Tải dữ liệu thành công
+          }
         }
-        if (unPlugged === "rbNotPlugin") {
-          searchFilter.push({
-            key: "datePlugIn",
-            type: FilterOperationType.EqNull,
-            value: null,
-          });
-        } else if (unPlugged === "rbNotCompleted") {
-          searchFilter.push({
-            key: "datePlugIn",
-            type: FilterOperationType.EqNull,
-            value: null,
-          });
-          searchFilter.push({
-            key: "datePlugOut",
-            type: FilterOperationType.EqNull,
-            value: null,
-          });
-        } else if (unPlugged === "rbNotCorbCompletedmpleted") {
-          searchFilter.push({
-            key: "datePlugOut",
-            type: FilterOperationType.EqNull,
-            value: null,
-          });
-        }
-        const queryParams: any[] = [searchFilter];
-        if (chkStore) {
-          queryParams.push(cntrClassCD);
-          queryParams.push(chkStore);
-        } else {
-          queryParams.push(cntrClassCD);
-          queryParams.push(false);
-          queryParams.push(
-            fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString()
-          );
-          queryParams.push(
-            toDate ? dayjs(toDate).toISOString() : dayjs().toISOString()
-          );
-        }
-        const res = await getRefeerOnOff(...queryParams);
-
-        setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        toast.error(error.response.data);
       }
     },
     [mes]
@@ -203,12 +169,12 @@ function PlugUnPlugReeferContainer() {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
       shipKeyFromForm,
-      values.cntrClassCD,
+      values.tinhTrang,
+      values.store,
       values.fromDate,
       values.toDate,
       values.cntrNo,
-      isChecked,
-      values.unPlugged
+      values.cntrClass
     );
   };
 
@@ -648,7 +614,7 @@ function PlugUnPlugReeferContainer() {
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData();
+        // fetchData(shipKey);
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -657,7 +623,7 @@ function PlugUnPlugReeferContainer() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [fetchData, mes, rowData]);
+  }, [mes, rowData]);
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -679,8 +645,8 @@ function PlugUnPlugReeferContainer() {
             className="from-quey"
             layout="vertical"
             initialValues={{
-              fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
-              toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+              store: isChecked,
+              tinhTrang: "all",
             }}
           >
             <div className="plug-container">
@@ -777,21 +743,18 @@ function PlugUnPlugReeferContainer() {
                 <h4>{t("plugStatus")}</h4>
                 <Row gutter={12}>
                   <Col className="gutter-row" span={24}>
-                    <Form.Item name="unPlugged">
+                    <Form.Item name="tinhTrang">
                       <Radio.Group
                         onChange={onChangeRadio}
                         value={value}
                         className="rows-gap"
-                        defaultValue={null}
                       >
-                        <CRadio value={null}>{t("all")}</CRadio>
-                        <CRadio value={"rbNotPlugin"}>{t("unPlugged")}</CRadio>
-                        <CRadio value={"rbNotCompleted"}>
+                        <CRadio value={"all"}>{t("all")}</CRadio>
+                        <CRadio value={"not_plugin"}>{t("unPlugged")}</CRadio>
+                        <CRadio value={"not_completed"}>
                           {t("notUnplugged")}
                         </CRadio>
-                        <CRadio value={"rbCompleted"}>
-                          {t("notPluggedIn")}
-                        </CRadio>
+                        <CRadio value={"completed"}>{t("notPluggedIn")}</CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </Col>
@@ -799,10 +762,8 @@ function PlugUnPlugReeferContainer() {
 
                 <Row style={{ marginTop: "12px" }}>
                   <Col className="gutter-row" span={10}>
-                    <Form.Item name="isCheck" valuePropName="checked">
-                      <CcheckBox checked={isChecked} onChange={onChange}>
-                        {t("getList")}
-                      </CcheckBox>
+                    <Form.Item name="store" valuePropName="checked">
+                      <CcheckBox onChange={onChange}>{t("getList")}</CcheckBox>
                     </Form.Item>
                   </Col>
                 </Row>
