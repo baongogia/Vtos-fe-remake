@@ -1,80 +1,66 @@
 export interface dtoRfOnOffCommand {
   id?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
+  // createdAt?: string | null;
+  // updatedAt?: string | null;
   code?: number | null;
-  shipKey?: string | null;
-  cntrClass?: string | null;
-  cntrNo?: string | null;
-  seq?: number | null;
-  chuongCam?: string | null;
-  chuongRut?: string | null;
-  shipCode?: string | null;
+  shipKey: string;
+  shipCD?: string | null;
   shipYear?: string | null;
   shipVoy?: string | null;
-  fDate?: string | null;
-  jobTypeRF?: string | null;
-  status?: string | null;
-  isoSztp?: string | null;
-  oprCode?: string | null;
-  cBlock?: string | null;
-  cBay?: string | null;
-  cRow?: string | null;
-  cTier?: string | null;
-  cArea?: string | null;
-  cvBay?: string | null;
-  cvRow?: string | null;
-  cvTier?: string | null;
-  temperature?: string | null;
-  dateIn?: Date | null;
-  dateOut?: Date | null;
-  datePlugIn?: Date | null;
-  datePlugOut?: Date | null;
-  inTemp?: string | null;
-  outTemp?: string | null;
-  note?: string | null;
+  cntrClass?: string | null;
+  cntrNo?: string | null;
+  oprCD?: string | null;
   localSztp?: string | null;
-  uPrice?: string | null;
-  amount?: string | null;
-  vat?: string | null;
-  tAmount?: string | null;
-  draftInvNo?: string | null;
-  time?: string | null;
-  temperature02?: string | null;
-  temperature03?: string | null;
-  expPluginDate?: string | null;
+  isoSztp?: string | null;
+  status?: string | null;
+  cargoType?: string | null;
+  yardLocation?: string | null;
+  shipLocation?: string | null;
+  temperature?: string | null;
+  vent?: number | null;
+  ventUnit?: string | null;
+  dateIn?: Date | null;
+  cCam?: boolean | null;
+  chuongCam?: string | null;
+  inTemp?: string | null;
+  datePlugIn?: Date | null;
+  dateOut?: Date | null;
+  cRut?: boolean | null;
+  chuongRut?: string | null;
+  outTemp?: string | null;
+  datePlugOut?: Date | null;
+  expPluginDate?: Date | null;
+  note?: string | null;
+  fDate?: Date | null;
+  cusCD?: string | null;
   paymentType?: string | null;
   paymentChk?: boolean | null;
-  cntrDetailCD?: number | null;
-  billChk?: boolean | null;
-  vent?: string | null;
-  ventUnit?: string | null;
-  engineStatusPlugIn?: string | null;
-  cableStatusPlugIn?: string | null;
-  notePlugIn?: string | null;
-  engineStatusPlugOut?: string | null;
-  cableStatusPlugOut?: string | null;
-  notePlugOut?: string | null;
-  refNo?: string | null;
-  orderDate?: string | null;
-  ventReality?: string | null;
-  ventUnitReality?: string | null;
-  invNo?: string | null;
+  draftInvNo?: string | null;
+  cntrDetailCD?: string | null;
+  statusSave?: string | null;
   cntrDetail?: ContainerDetail | null;
 }
 
 interface ContainerDetail {
   id?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  code?: number | null;
-  status?: string | null;
-  isoSztp?: string | null;
-  terminalCD?: string | null;
-  shipKey?: string | null;
-  cargoTypeCD?: string | null;
-  cusCD?: string | null;
+  shipKey: string;
+  shipCD?: string | null;
+  shipYear?: string | null;
+  shipVoy?: string | null;
   cntrClassCD?: string | null;
+  oprCD?: string | null;
+  isoSztp?: string | null;
+  localSztp?: string | null;
+  status?: string | null;
+  yardLocation?: string | null;
+  shipLocation?: string | null;
+  temperature?: string | null;
+  vent?: number | null;
+  ventUnit?: string | null;
+  dateIn?: Date | null;
+  datePlugIn?: Date | null;
+  note?: string | null;
+  cargoTypeCD?: string | null;
 }
 
 export interface UpdateRefeerOnOff {
@@ -99,3 +85,5 @@ export interface UpdateRefeerOnOff {
   ventUnit?: string | null;
   cntrDetailCD?: string | null; // Assuming this is a string; modify if needed
 }
+
+

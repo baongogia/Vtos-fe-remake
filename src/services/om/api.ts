@@ -52,15 +52,28 @@ export const getRefeerOnOff = (
   if (cntrClass) {
     url += `&cntrClass=${cntrClass}`;
   }
-
   return api.get(url);
 };
+
+export const getRefeerOnOffDetail = (
+  shipKey: string,
+  cntrNo: string,
+) => {
+  return api.get(`/v1/om/plugin-out-cont?shipKey=${shipKey}&cntrNo=${cntrNo}`);
+};
+
+export const addRFOO = (data: dtoRfOnOffCommand) => {
+  return api.post("/v1/om/plugin-out-cont", data);
+};
+
 export const updateRFOO = (id: string, data: UpdateRefeerOnOff) => {
   return api.put(`/v1/om/plugin-out-cont/${id}`, data);
 };
+
 export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
   return api.post("/v1/om/rf-on-off", data);
 };
+
 export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
   return api.put(`/v1/category/vermass-info/${id}`, data);
 };
@@ -670,4 +683,37 @@ export const getVessel = (searchFilter: SearchFilter[] = []) => {
 //Đối chiếu hàng nhập
 export const updateImportReconcile = (data: any) => {
   return api.put(`/v1/om/manifest-sbp`, data);
+};
+
+// PTI
+export const getPti = (searchFilter: [], cntrNo: string, size: string) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/pti-list-cont?${queryString}`;
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (size !== undefined) {
+    url += `&size=${size}`;
+  }
+  return api.get(url);
+};
+
+export const getPtiRF = (
+  searchFilter: [],
+  cntrNo: string,
+  size: string,
+  checkCondition: boolean
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/pti-list-rf-cont?${queryString}`;
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (size !== undefined) {
+    url += `&size=${size}`;
+  }
+  if (checkCondition !== undefined) {
+    url += `&checkCondition=${checkCondition}`;
+  }
+  return api.get(url);
 };

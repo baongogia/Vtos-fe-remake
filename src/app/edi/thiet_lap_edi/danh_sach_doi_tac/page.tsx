@@ -8,14 +8,11 @@ import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 import { addPartnerSchedulesList, addPartnersList, detelePartnerSchedulesList, detelePartnersList, getPartnerSchedulesList, getPartnersList, updatePartnerSchedulesList, updatePartnersList } from "@/services/edi/api";
-import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
-// import AntdTimePickerCellEditor from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Modal } from "antd";
-import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -244,20 +241,11 @@ function PartnersList() {
     {
       headerName: t("startTime"),
       field: "timeFrom",
-      // sortable: true,
-      // filter: true,
-      // flex: 1,
-      // type: "time",
+      sortable: true,
+      filter: true,
+      flex: 1,
+      type: "time",
       cellEditor: TimePickerCellEditor,
-      cellEditorParams: {
-        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-        format: "HH:mm:ss", // Định dạng ngày và giờ
-      },
-      // cellEditorPopup: true, 
-      valueFormatter: (params: any) => {
-        const date = moment(params.value);
-        return date.isValid() ? date.format("HH:mm:ss") : "";
-      },      
     },
     {
       headerName: t("endTime"),
@@ -267,22 +255,9 @@ function PartnersList() {
       flex: 1,
       type: "time",
       cellEditor: TimePickerCellEditor,
-      cellEditorParams: {
-        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-        format: "HH:mm:ss", // Định dạng ngày và giờ
-      },
-      valueFormatter: (params: any) => {
-        const date = moment(params.value);
-        return date.isValid() ? date.utc().format("hh:mm:ss") : "";
-      },
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.timeTo = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
-      },
+      // cellEditorParams: {
+      //   format: "HH:mm:ss", // Định dạng ngày và giờ
+      // },
     },
     {
       headerName: t("sentTime"),
@@ -291,23 +266,7 @@ function PartnersList() {
       filter: true,
       flex: 1,
       type: "time",
-      cellEditor: DatepickerCellEditor,
-      cellEditorParams: {
-        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-        format: "HH:mm:ss", // Định dạng ngày và giờ
-      },
-      valueFormatter: (params: any) => {
-        const date = moment(params.value);
-        return date.isValid() ? date.utc().format("hh:mm:ss") : "";
-      },
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.sendAt = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
-      },
+      cellEditor: TimePickerCellEditor,
     },
     {
       headerName: t("subject"),
@@ -741,7 +700,7 @@ function PartnersList() {
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchData]);
 
   const deletePartnerScheduleRow = useCallback(async () => {
     const selectedNodes = partnerScheduleGridRef.current?.api.getSelectedNodes();
