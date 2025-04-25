@@ -2,6 +2,7 @@ export interface dtoRfOnOffCommand {
   id?: string | null;
   // createdAt?: string | null;
   // updatedAt?: string | null;
+  unitKey?: string;
   code?: number | null;
   shipKey: string;
   shipCD?: string | null;
@@ -41,7 +42,8 @@ export interface dtoRfOnOffCommand {
   cntrDetail?: ContainerDetail | null;
 }
 
-interface ContainerDetail {
+export interface ContainerDetail {
+  unitKey?: string;
   id?: string | null;
   shipKey: string;
   shipCD?: string | null;
@@ -63,27 +65,43 @@ interface ContainerDetail {
   cargoTypeCD?: string | null;
 }
 
-export interface UpdateRefeerOnOff {
-  cargoType?: string | null;
-  isoSztp?: string | null;
-  expPluginDate?: string | null; // Date in ISO format
-  cntrNo?: string | null;
-  localSztp?: string | null;
-  oprCode?: string | null;
-  cCam?: boolean | null;
-  cRut?: boolean | null;
-  inTemp?: string | null;
-  outTemp?: string | null;
-  datePlugIn?: string | null; // Date in ISO format
-  datePlugOut?: string | null; // Date in ISO format
-  dateOut?: string | null; // Date in ISO format
-  fDate?: string | null; // Date in ISO format
-  chuongCam?: string | null;
-  chuongRut?: string | null;
-  note?: string | null;
-  vent?: number | null;
-  ventUnit?: string | null;
-  cntrDetailCD?: string | null; // Assuming this is a string; modify if needed
+export interface CreateRefeerOnOff {
+  unitKey?: string;
+  id?: string | null;
+  shipKey: string;
+  shipCD: string;
+  shipYear: string;
+  shipVoy: string;
+  data: UpdateRefeerOnOff[];
 }
 
-
+export interface UpdateRefeerOnOff {
+  unitKey?: string;
+  id?: string | null;
+  cntrClass: string;
+  cntrNo: string;
+  oprCode?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
+  status?: string | null;
+  yardLocation?: string;
+  shipLocation?: string;
+  temperature?: string | null;
+  vent?: number | null;
+  ventUnit?: string | null;
+  dateIn: Date;
+  cCam: boolean;
+  chuongCam: string;
+  inTemp: string;
+  datePlugIn: Date;
+  dateOut: Date;
+  cRut: boolean;
+  chuongRut: string;
+  outTemp: string;
+  datePlugOut: Date;
+  note?: string | null;
+  cntrDetailCD: string;
+  paymentType?: string | null;
+  paymentChk: boolean;
+  fDate?: Date | null;
+}

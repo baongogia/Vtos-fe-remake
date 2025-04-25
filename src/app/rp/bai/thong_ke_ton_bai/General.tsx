@@ -282,16 +282,10 @@ function General({ filter, activeTabKey }: DetailProps) {
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, [sidebarOptions]);
-
-  
+  }, [sidebarOptions, mes]);
 
   const onFinish = () => {
     if (!filter) return;
-    // const dateTime = values.dateTime;
-
-    console.log("🚀 shipKey updated:", filter.shipKey);
-    console.log("🚀 Calling fetchDataCus");
 
     const searchFilter = Object.entries(filter)
       .filter(([, value]) => value !== undefined && value !== "")
