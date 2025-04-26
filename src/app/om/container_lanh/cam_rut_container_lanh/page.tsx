@@ -16,7 +16,6 @@ import {
 } from "@/model/om/container_lanh/rfOnOffCommand";
 import {
   addRFOO,
-  deteleRefeerOnOff,
   getRefeerOnOff,
   getRefeerOnOffDetail,
   updateRFOO,
@@ -68,11 +67,12 @@ function PlugUnPlugReeferContainer() {
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsChecked(e.target.checked);
   };
-  const [value, setValue] = useState<string | undefined>(undefined); // mặc định là "Tất cả"
+  const [value, setValue] = useState<string>("all"); // default là all
   const onChangeRadio = (e: RadioChangeEvent) => {
     const selectedValue = e.target.value;
-    setValue(selectedValue === "all" ? undefined : selectedValue);
+    setValue(selectedValue); // 👈 giữ nguyên string (gồm cả 'all')
   };
+  
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [shipKeySave, setShipKeySave] = useState("");
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
@@ -80,14 +80,15 @@ function PlugUnPlugReeferContainer() {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [editedRows, setEditedRows] = useState<any[]>([]);
+  const [cntrDetail, setCntrDetail] = useState("");
 
 
   // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
     async (
       shipKey: string,
-      tinhTrang: string,
       store: boolean,
+      tinhTrang?: string,
       fromDate?: string,
       toDate?: string,
       cntrNo?: string,
@@ -104,8 +105,8 @@ function PlugUnPlugReeferContainer() {
         const toDateISO = toDate ? dayjs(toDate).toISOString() : undefined;
         const res = await getRefeerOnOff(
           shipKey,
-          tinhTrang,
           store,
+          tinhTrang,
           fromDateISO,
           toDateISO,
           cntrNo,
@@ -143,7 +144,7 @@ function PlugUnPlugReeferContainer() {
     const fieldName: any = event.colDef.field;
     const newValue = event.newValue;
     const itemId = getItemId(event.data);
-  
+
     setChangedValues((prevChangedValues) => {
       const existingIndex = prevChangedValues.findIndex(item => item.id === id);
       if (existingIndex !== -1) {
@@ -159,11 +160,11 @@ function PlugUnPlugReeferContainer() {
       }
       return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
     });
-  
+
     setEditedRows((prev) => {
       const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
       const updated = { ...event.data, [fieldName]: newValue };
-  
+
       // Disable logic: nếu check cCam thì cRut phải false, và ngược lại
       if (fieldName === "cCam") {
         if (newValue === true) {
@@ -177,7 +178,7 @@ function PlugUnPlugReeferContainer() {
           updated.inTemp = "";
         }
       }
-  
+
       if (fieldName === "cRut") {
         if (newValue === true) {
           updated.datePlugOut = new Date();
@@ -190,9 +191,9 @@ function PlugUnPlugReeferContainer() {
           updated.outTemp = "";
         }
       }
-  
+
       updatedRows.push(updated);
-  
+
       if (gridRef.current?.api) {
         gridRef.current.api.refreshCells({
           force: true,
@@ -201,19 +202,20 @@ function PlugUnPlugReeferContainer() {
       }
       return updatedRows;
     });
-  
+
     // Fetch container detail when cntrNo is changed
     if (fieldName === 'cntrNo' && newValue) {
       try {
         const res = await getRefeerOnOffDetail(shipKeySave, newValue);
         const detailData = res.data;
-  
+
         if (detailData) {
           setRowData((prevData) =>
             prevData.map((row) =>
               row.id === id ? { ...row, ...detailData } : row
             )
           );
+          setCntrDetail(detailData.cntrDetailCD);
         } else {
           toast.warning('Không tìm thấy dữ liệu container!');
         }
@@ -222,8 +224,8 @@ function PlugUnPlugReeferContainer() {
       }
     }
   }, [shipKeySave]);
-  
-  
+
+
 
   // Validate row data
   const validateRowData = useCallback(
@@ -348,8 +350,8 @@ function PlugUnPlugReeferContainer() {
 
     fetchData(
       shipKey,
-      values.tinhTrang,
-      !!value,
+      isChecked,
+      value === "all" ? undefined : value,
       fromDate,
       toDate,
       values.cntrNo,
@@ -363,13 +365,13 @@ function PlugUnPlugReeferContainer() {
       { field: "shipCode", headerName: t("shipNo"), editable: false },
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("trip"), editable: false },
-      { field: "huong", headerName: t("direction"), editable: false },
+      { field: "cntrClassCD", headerName: t("direction"), editable: false },
       {
         field: "cntrNo",
         headerName: t("containerNo"),
         editable: true,
       },
-      { field: "oprCode", headerName: t("operator"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("size"), editable: true },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
@@ -388,19 +390,19 @@ function PlugUnPlugReeferContainer() {
         field: "yardLocation",
         headerName: t("yardPosition"),
         editable: false,
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
+        // valueGetter: (params: any) => {
+        //   const { cBlock, cBay, cRow, cTier } = params.data;
+        //   return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        // },
       },
       {
         field: "shipLocation",
         headerName: t("shipPosition"),
         editable: false,
-        valueGetter: (params: any) => {
-          const { cvBay, cvRow, cvTier } = params.data;
-          return [cvBay, cvRow, cvTier].filter(Boolean).join("-");
-        },
+        // valueGetter: (params: any) => {
+        //   const { cvBay, cvRow, cvTier } = params.data;
+        //   return [cvBay, cvRow, cvTier].filter(Boolean).join("-");
+        // },
       },
       { field: "temperature", headerName: t("setUpTem"), editable: false },
       {
@@ -418,18 +420,28 @@ function PlugUnPlugReeferContainer() {
         field: "dateIn",
         headerName: t("yardDate"),
         editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
       {
         field: "cCam",
-  headerName: t("plug"),
-  editable: (params) => !params.data?.cRut, // Disable nếu đã chọn cRut
-  cellEditor: "agCheckboxCellEditor",
-  headerClass: "header-with-asterisk",
-  // cellStyle: (params) => {
-  //   const itemId = params.data ? getItemId(params.data) : "";
-  //   return itemErrorCellStyle(itemId, "cCam", params);
-  // },
+        headerName: t("plug"),
+        editable: (params) => !params.data?.cRut, // Disable nếu đã chọn cRut
+        cellEditor: "agCheckboxCellEditor",
+        headerClass: "header-with-asterisk",
+        // cellStyle: (params) => {
+        //   const itemId = params.data ? getItemId(params.data) : "";
+        //   return itemErrorCellStyle(itemId, "cCam", params);
+        // },
       },
+      {
+        field: "chuongCam",
+        headerName: t("plugDirection"),
+        editable: true,
+      },
+      { field: "inTemp", headerName: t("plugTem"), editable: true },
       {
         field: "datePlugIn",
         headerName: t("plugDate"),
@@ -449,45 +461,25 @@ function PlugUnPlugReeferContainer() {
         //   return itemErrorCellStyle(itemId, "datePlugIn", params);
         // },
       },
-      {
-        field: "chuongCam",
-        headerName: t("plugDirection"),
-        editable: true,
-      },
-      { field: "inTemp", headerName: t("plugTem"), editable: true },
+      
       {
         field: "dateOut",
         headerName: t("yardOutDate"),
         editable: true,
-      },
-      {
-        field: "cRut",
-  headerName: t("plugOut"),
-  editable: (params) => !params.data?.cCam, // Disable nếu đã chọn cCam
-  cellEditor: "agCheckboxCellEditor",
-  headerClass: "header-with-asterisk",
-  cellStyle: (params) => {
-    const itemId = params.data ? getItemId(params.data) : "";
-    return itemErrorCellStyle(itemId, "cRut", params);
-  },
-      },
-      {
-        field: "datePlugOut",
-        headerName: t("plugOutDate"),
-        editable: true,
-        headerClass: "header-with-asterisk",
-        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+      },
+      {
+        field: "cRut",
+        headerName: t("plugOut"),
+        editable: (params) => !params.data?.cCam, // Disable nếu đã chọn cCam
+        cellEditor: "agCheckboxCellEditor",
+        headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "datePlugOut", params);
+          return itemErrorCellStyle(itemId, "cRut", params);
         },
       },
       {
@@ -504,12 +496,32 @@ function PlugUnPlugReeferContainer() {
         },
       },
       {
-        field: "fDate",
+        field: "datePlugOut",
+        headerName: t("plugOutDate"),
+        editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+        // cellStyle: (params) => {
+        //   const itemId = params.data ? getItemId(params.data) : "";
+        //   return itemErrorCellStyle(itemId, "datePlugOut", params);
+        // },
+      },
+      
+      {
+        field: "expPluginDate",
         headerName: t("usageDate"),
         editable: true,
       },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "cntrDetail.cusCD", headerName: t("customer"), editable: false },
+      { field: "cusCD", headerName: t("customer"), editable: false },
       {
         field: "paymentType",
         headerName: t("paymentMethod"),
@@ -517,6 +529,8 @@ function PlugUnPlugReeferContainer() {
       },
       { field: "paymentChk", headerName: t("payment"), editable: true },
       { field: "draftInvNo", headerName: t("fareNote"), editable: false },
+      { field: "statusSave", headerName: t("statusSave"), editable: false },
+
     ],
     [t, itemErrorCellStyle]
   );
@@ -527,30 +541,30 @@ function PlugUnPlugReeferContainer() {
       toast.info(mes("info.noChanges"));
       return;
     }
-  
+
     const allRowsToValidate = [...editedRows];
     // const invalidRows: any[] = [];
     const invalidRows = allRowsToValidate.filter(
       (row) => !validateRowData(row)
     );
-  
+
     for (const row of allRowsToValidate) {
       const { isoSztp, cargoTypeCD, datePlugIn, datePlugOut, dateOut, temperature, vent, ventUnit } = row;
-  
+
       // Cảnh báo isoSztp không chứa "R"
       if (isoSztp?.[2] !== "R") {
         row._statusWarning = "Kiểm tra loại container.";
         invalidRows.push(row);
         continue;
       }
-  
+
       // Kiểm tra loại hàng
       if (!["DR", "RF", "RO"].includes(cargoTypeCD)) {
         row._statusWarning = "Kiểm tra loại hàng.";
         invalidRows.push(row);
         continue;
       }
-  
+
       // Validate ngày plugIn < plugOut < hạn điện
       if (
         row.cCam &&
@@ -563,13 +577,13 @@ function PlugUnPlugReeferContainer() {
         invalidRows.push(row);
         continue;
       }
-  
+
       if (row.cRut && datePlugOut && dateOut && new Date(datePlugOut) >= new Date(dateOut)) {
         row._statusWarning = "Ngày rút phải nhỏ hơn hạn điện.";
         invalidRows.push(row);
         continue;
       }
-  
+
       // Nếu thiếu các field quan trọng, confirm trước khi lưu
       if ((temperature == null || vent == null || ventUnit == null)) {
         const confirm = window.confirm(
@@ -578,7 +592,7 @@ function PlugUnPlugReeferContainer() {
         if (!confirm) return;
       }
     }
-  
+
     if (invalidRows.length > 0) {
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -587,7 +601,7 @@ function PlugUnPlugReeferContainer() {
             : row
         )
       );
-  
+
       const firstInvalidRowIndex = rowData.findIndex(
         (row) => getItemId(row) === getItemId(invalidRows[0])
       );
@@ -598,14 +612,14 @@ function PlugUnPlugReeferContainer() {
     }
 
     try {
-      
+
       // Lưu dòng mới
       const newRows = editedRows.filter((row) => !row.id);
       if (newRows.length > 0) {
         await Promise.all(newRows.map(addRFOO));
         toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
       }
-  
+
       // Lưu dòng đã cập nhật
       if (changedValues.length > 0) {
         await Promise.all(
@@ -620,7 +634,7 @@ function PlugUnPlugReeferContainer() {
         );
         toast.success(mes("success.customersUpdated", { count: changedValues.length }));
       }
-  
+
       // Làm mới
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -629,16 +643,16 @@ function PlugUnPlugReeferContainer() {
             : row
         )
       );
-  
+
       setEditedRows([]);
       setChangedValues([]);
-            fetchData(shipKeySave, value ?? "default", isChecked);
+      fetchData(shipKeySave, isChecked, value);
       store.dispatch(clearAllItemErrors());
     } catch (error: any) {
       toast.error(error);
     }
   };
-  
+
 
   // Add new rows
   const addRow = useCallback(() => {
@@ -649,12 +663,12 @@ function PlugUnPlugReeferContainer() {
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const now = Date.now();
-  
+
       const newRows: CreateRefeerOnOff[] = [];
-  
+
       for (let i = 0; i < newRowsCount; i++) {
         const unitKey = `${now}_${i}`;
-  
+
         const newRow: CreateRefeerOnOff = {
           unitKey,
           shipKey: "",
@@ -686,7 +700,7 @@ function PlugUnPlugReeferContainer() {
               chuongRut: "",
               outTemp: "",
               datePlugOut: new Date(),
-              cntrDetailCD: "",
+              cntrDetailCD: cntrDetail,
               note: null,
               paymentType: null,
               paymentChk: false,
@@ -694,10 +708,10 @@ function PlugUnPlugReeferContainer() {
             },
           ],
         };
-  
+
         newRows.push(newRow);
       }
-  
+
       setRowData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
       toast.success(mes("success.rowsAdded", { count: newRowsCount }));
@@ -705,7 +719,7 @@ function PlugUnPlugReeferContainer() {
       toast.error(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
-  
+
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
@@ -727,43 +741,42 @@ function PlugUnPlugReeferContainer() {
     setIsClient(true);
   }, []);
 
-  const deleteRow = useCallback(async () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  // const deleteRow = useCallback(async () => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = [...rowData];
+  //   if (selectedNodes && selectedNodes.length > 0) {
+  //     const selectedData = selectedNodes.map((node) => node.data);
+  //     const remainingRows = [...rowData];
 
-      try {
-        for (const data of selectedData) {
-          if (data.id) {
-            // Xóa thông qua API nếu có id
-            await deteleRefeerOnOff(data.id);
-            const tinhTrang = value === "all" ? undefined : value;
-            fetchData(shipKeySave, tinhTrang ?? "default", isChecked);
-          }
-          // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex(
-            (row) => row.unitKey === data.unitKey
-          );
-          if (index !== -1) {
-            remainingRows.splice(index, 1);
-          }
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
-          );
-        }
-        setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-      } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
-      }
-    } else {
-      toast.warning(mes("warning.noRowsSelected"));
-    }
-  }, [rowData, mes, fetchData, shipKeySave, value, isChecked]);
+  //     try {
+  //       for (const data of selectedData) {
+  //         if (data.id) {
+  //           // Xóa thông qua API nếu có id
+  //           await deteleRefeerOnOff(data.id);
+  //           fetchData(shipKeySave, isChecked, value);
+  //         }
+  //         // Dù có id hay không, cũng xóa dòng khỏi rowData
+  //         const index = remainingRows.findIndex(
+  //           (row) => row.unitKey === data.unitKey
+  //         );
+  //         if (index !== -1) {
+  //           remainingRows.splice(index, 1);
+  //         }
+  //         setEditedRows((prevEditedRows) =>
+  //           prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+  //         );
+  //       }
+  //       setRowData(remainingRows);
+  //       toast.success(mes("success.rowsDeleted"));
+  //     } catch (error: any) {
+  //       toast.error(
+  //         mes("error.deletingRows", { error: error.response?.data?.message })
+  //       );
+  //     }
+  //   } else {
+  //     toast.warning(mes("warning.noRowsSelected"));
+  //   }
+  // }, [rowData, mes, fetchData, shipKeySave, value, isChecked]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -891,16 +904,16 @@ function PlugUnPlugReeferContainer() {
                   <Row gutter={12} style={{ width: "80%" }}>
                     <Col className="gutter-row" span={24}>
                       <Form.Item name="tinhTrang">
-                      <Radio.Group
-  onChange={onChangeRadio}
-  value={value === "all" ? undefined : value}
-  className="rows-gap"
->
-  <CRadio value="all">{t("all")}</CRadio>
-  <CRadio value="not_plugin">{t("unPlugged")}</CRadio>
-  <CRadio value="not_completed">{t("notUnplugged")}</CRadio>
-  <CRadio value="completed">{t("notPluggedIn")}</CRadio>
-</Radio.Group>
+                        <Radio.Group
+                          onChange={onChangeRadio}
+                          value={value}
+                          className="rows-gap"
+                        >
+                          <CRadio value="all" >{t("all")}</CRadio>
+                          <CRadio value="not_plugin">{t("unPlugged")}</CRadio>
+                          <CRadio value="not_completed">{t("notUnplugged")}</CRadio>
+                          <CRadio value="completed">{t("notPluggedIn")}</CRadio>
+                        </Radio.Group>
 
                       </Form.Item>
                     </Col>
@@ -953,7 +966,7 @@ function PlugUnPlugReeferContainer() {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons onDelete={deleteRow} onSave={onSave} onAdd={addRow} />
+              <ActionButtons onSave={onSave} onAdd={addRow} />
             </div>
             <AgGridComponent
               rowData={rowData}

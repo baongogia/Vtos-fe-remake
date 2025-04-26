@@ -33,14 +33,17 @@ export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
 //cắm rút container lạnh
 export const getRefeerOnOff = (
   shipKey: string,
-  tinhTrang: string,
   store: boolean,
+  tinhTrang?: string,
   fromDate?: string,
   toDate?: string,
   cntrNo?: string,
   cntrClass?: string
 ) => {
-  let url = `/v1/om/plugin-out-cont?shipKey=${shipKey}&tinhTrang=${tinhTrang}&store=${store}&offset=0&limit=500000`;
+  let url = `/v1/om/plugin-out-cont?shipKey=${shipKey}&store=${store}&offset=0&limit=500000`;
+  if (tinhTrang !== undefined) {
+    url += `&tinhTrang=${tinhTrang}`;
+  }
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
