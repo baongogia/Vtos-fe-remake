@@ -1484,6 +1484,7 @@
     "paymentMethod": "Hình thức thanh toán",
     "payment": "Thanh toán",
     "fareNote": "Phiếu tính cước",
+    "statusSave": "Tình trạng lưu",
     "dataSaved": "Dữ liệu đã được lưu thành công!",
     "rowsAdded": "{count} hàng đã được thêm",
     "invalidRowCount": "Số lượng dòng không hợp lệ",

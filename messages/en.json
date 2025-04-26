@@ -1474,6 +1474,7 @@
     "paymentMethod": "Payment Method",
     "payment": "Payment",
     "fareNote": "Fare Note",
+    "statusSave": "Status Save",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
