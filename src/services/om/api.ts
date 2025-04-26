@@ -9,6 +9,7 @@ import {
 } from "@/model/om/container/vermassInfoCommand";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
+  CreateRefeerOnOff,
   dtoRfOnOffCommand,
   UpdateRefeerOnOff,
 } from "@/model/om/container_lanh/rfOnOffCommand";
@@ -59,10 +60,10 @@ export const getRefeerOnOffDetail = (
   shipKey: string,
   cntrNo: string,
 ) => {
-  return api.get(`/v1/om/plugin-out-cont?shipKey=${shipKey}&cntrNo=${cntrNo}`);
+  return api.get(`/v1/om/plugin-out-cont/detail?shipKey=${shipKey}&cntrNo=${cntrNo}`);
 };
 
-export const addRFOO = (data: dtoRfOnOffCommand) => {
+export const addRFOO = (data: CreateRefeerOnOff) => {
   return api.post("/v1/om/plugin-out-cont", data);
 };
 
@@ -685,14 +686,14 @@ export const updateImportReconcile = (data: any) => {
   return api.put(`/v1/om/manifest-sbp`, data);
 };
 
-// PTI
-export const getPti = (searchFilter: [], cntrNo: string, size: string) => {
+//  PTI
+export const getPti = (searchFilter: [], cntrNo?: string, size?: string) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/pti-list-cont?${queryString}`;
-  if (cntrNo !== undefined) {
+  if (cntrNo) {
     url += `&cntrNo=${cntrNo}`;
   }
-  if (size !== undefined) {
+  if (size) {
     url += `&size=${size}`;
   }
   return api.get(url);
@@ -700,19 +701,19 @@ export const getPti = (searchFilter: [], cntrNo: string, size: string) => {
 
 export const getPtiRF = (
   searchFilter: [],
-  cntrNo: string,
-  size: string,
-  checkCondition: boolean
+  cntrNo?: string,
+  size?: string,
+  checkCondition?: boolean
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/pti-list-rf-cont?${queryString}`;
-  if (cntrNo !== undefined) {
+  if (cntrNo) {
     url += `&cntrNo=${cntrNo}`;
   }
-  if (size !== undefined) {
+  if (size) {
     url += `&size=${size}`;
   }
-  if (checkCondition !== undefined) {
+  if (checkCondition) {
     url += `&checkCondition=${checkCondition}`;
   }
   return api.get(url);
