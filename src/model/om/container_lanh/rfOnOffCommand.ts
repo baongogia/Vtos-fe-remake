@@ -73,6 +73,7 @@ export interface CreateRefeerOnOff {
   shipYear: string;
   shipVoy: string;
   data: UpdateRefeerOnOff[];
+  isNew?: boolean;
 }
 
 export interface UpdateRefeerOnOff {
