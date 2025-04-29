@@ -70,8 +70,8 @@ export const addRFOO = (data: CreateRefeerOnOff) => {
   return api.post("/v1/om/plugin-out-cont", data);
 };
 
-export const updateRFOO = (id: string, data: UpdateRefeerOnOff) => {
-  return api.put(`/v1/om/plugin-out-cont/${id}`, data);
+export const updateRFOO = (data: UpdateRefeerOnOff) => {
+  return api.put("/v1/om/plugin-out-cont", data);
 };
 
 export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {

@@ -72,11 +72,15 @@ export interface CreateRefeerOnOff {
   shipCD: string;
   shipYear: string;
   shipVoy: string;
-  data: UpdateRefeerOnOff[];
-  isNew?: boolean;
+  data: DataRefeerOnOff[];
 }
 
 export interface UpdateRefeerOnOff {
+  data: DataUpdateRefeerOnOff[];
+}
+
+export interface DataRefeerOnOff {
+  isNew?: boolean;
   unitKey?: string;
   id?: string | null;
   cntrClass: string;
@@ -105,4 +109,18 @@ export interface UpdateRefeerOnOff {
   paymentType?: string | null;
   paymentChk: boolean;
   fDate?: Date | null;
+}
+
+export interface DataUpdateRefeerOnOff {
+  rfOnOffId: number;
+  cCam?: boolean;
+  inTemp?: string;
+  datePlugIn?: Date;
+  chuongCam?: string;
+  cRut?: boolean;
+  outTemp?: string;
+  datePlugOut?: Date;
+  dateOut: Date;
+  chuongRut?: string;
+  note?: string | null;
 }
