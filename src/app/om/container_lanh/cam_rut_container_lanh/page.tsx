@@ -38,6 +38,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 interface FormValues {
   shipKey: string;
   tinhTrang: string;
@@ -83,6 +84,22 @@ function PlugUnPlugReeferContainer() {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+
+  const [huongCamOptions] = useState([
+    { value: "Gate In", label: "Gate In" },
+    { value: "Discharging", label: "Discharging" },
+    { value: "Shift Plug In", label: "Shift Plug In" },
+    { value: "Stuffing Plug In", label: "Stuffing Plug In" },
+    { value: "PTI Plugin", label: "PTI Plugin" },
+  ]);
+
+  const [huongRutOptions] = useState([
+    { value: "Gate Out", label: "Gate Out" },
+    { value: "Loading", label: "Loading" },
+    { value: "Shift Plug Out", label: "Shift Plug Out" },
+    { value: "Stuffing Plug Out", label: "Stuffing Plug Out" },
+    { value: "PTI Plugout", label: "PTI Plugout" },
+  ]);
 
   const fetchData = useCallback(
     async (
@@ -164,7 +181,7 @@ function PlugUnPlugReeferContainer() {
 
     setEditedRows((prev) => {
       const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-      let updated = { ...event.data, [fieldName]: newValue };
+      let updated = { ...event.data, [fieldName]: newValue };      
 
       // Ràng buộc logic cho cắm/rút
       if (fieldName === "cCam") {
@@ -172,7 +189,7 @@ function PlugUnPlugReeferContainer() {
           updated = {
             ...updated,
             datePlugIn: new Date().toISOString(),
-            inTemp: event.data.temperature ?? "",
+            inTemp: event.data.temperature,
             cRut: false,
             datePlugOut: null,
             outTemp: "",
@@ -184,28 +201,30 @@ function PlugUnPlugReeferContainer() {
             inTemp: "",
           };
         }
-      
-        // **Bổ sung**: đẩy luôn vào grid
-        event.node.setData(updated);
-        gridRef.current?.api.refreshCells({
-          force: true,
-          rowNodes: [event.node],
-        });
       }
-      
 
       if (fieldName === "cRut") {
         if (newValue === true) {
-          updated.datePlugOut = new Date(); // Ngày rút là ngày hiện tại
-          updated.outTemp = event.data.temperature ?? ""; // Nhiệt độ rút lấy từ nhiệt độ thiết lập
-          updated.cCam = false; // Auto bỏ chọn cắm
-          updated.datePlugIn = null;
-          updated.inTemp = "";
+          updated = {
+            ...updated,
+            datePlugOut: new Date().toISOString(),
+            outTemp: event.data.temperature ,
+            cCam: false,
+            // datePlugIn: null,
+            // inTemp: "",
+          };
         } else {
-          updated.datePlugOut = null;
-          updated.outTemp = "";
+          updated = {
+            ...updated,
+            datePlugOut: null,
+            outTemp: "",
+          };
         }
       }
+
+      // Update grid data immediately
+    event.node.setData(updated);
+    gridRef.current?.api.refreshCells({ force: true, rowNodes: [event.node] });
 
       // Kiểm tra ngày cắm < ngày rút < hạn điện
       if (
@@ -265,6 +284,28 @@ function PlugUnPlugReeferContainer() {
         }
       }
 
+      // Store changed values for save payload
+    setChangedValues(prev => {
+      const idx = prev.findIndex(item => item.id === id);
+      const dataToSave = {
+        cCam: updated.cCam,
+        inTemp: updated.inTemp,
+        datePlugIn: updated.datePlugIn,
+        chuongCam: updated.chuongCam,
+        cRut: updated.cRut,
+        outTemp: updated.outTemp,
+        datePlugOut: updated.datePlugOut,
+        chuongRut: updated.chuongRut,
+        note: updated.note,
+      };
+      if (idx !== -1) {
+        const copy = [...prev];
+        copy[idx] = { id, data: dataToSave };
+        return copy;
+      }
+      return [...prev, { id, data: dataToSave }];
+    });
+
       return updatedRows;
     });
 
@@ -310,7 +351,6 @@ function PlugUnPlugReeferContainer() {
   }, [shipKeySave]);
 
 
-
   // Validate row data
   const validateRowData = useCallback(
     (data: dtoRfOnOffCommand): boolean => {
@@ -332,7 +372,7 @@ function PlugUnPlugReeferContainer() {
           { field: "inTemp", label: t("plugTem") },
           { field: "datePlugIn", label: t("plugDate") },
           { field: "dateOut", label: t("yardOutDate") },
-          { field: "datePlugOut", label: t("plugOutDate") },
+          // { field: "datePlugOut", label: t("plugOutDate") },
         ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -489,13 +529,14 @@ function PlugUnPlugReeferContainer() {
           return itemErrorCellStyle(itemId, "shipYear", params);
         },
       },
-      { field: "shipVoy", headerName: t("trip"), editable: false,
+      {
+        field: "shipVoy", headerName: t("trip"), editable: false,
         headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "shipVoy", params);
         },
-       },
+      },
       {
         field: "cntrClass", headerName: t("direction"), editable: false,
         headerClass: "header-with-asterisk",
@@ -516,7 +557,7 @@ function PlugUnPlugReeferContainer() {
       },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "localSztp", headerName: t("size"), editable: false },
-      { field: "isoSztp", headerName: t("isoSize"), editable: false},
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       {
         field: "status",
         headerName: t("status"),
@@ -553,7 +594,7 @@ function PlugUnPlugReeferContainer() {
         headerName: t("plug"),
         editable: (params) => !params.data?.cRut, // Disable nếu đã chọn cRut
         cellEditor: "agCheckboxCellEditor",
-  cellRenderer: "agCheckboxCellRenderer",
+        cellRenderer: "agCheckboxCellRenderer",
       },
       {
         field: "chuongCam",
@@ -563,6 +604,16 @@ function PlugUnPlugReeferContainer() {
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "chuongCam", params);
+        },
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: huongCamOptions,
+        },
+        valueFormatter: (params) => {
+          const found = huongCamOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
       },
       {
@@ -616,12 +667,22 @@ function PlugUnPlugReeferContainer() {
         headerName: t("plugOut"),
         editable: (params) => !params.data?.cCam, // Disable nếu đã chọn cCam
         cellEditor: "agCheckboxCellEditor",
-  cellRenderer: "agCheckboxCellRenderer",
+        cellRenderer: "agCheckboxCellRenderer",
       },
       {
         field: "chuongRut",
         headerName: t("plugOutDirection"),
         editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: huongRutOptions,
+        },
+        valueFormatter: (params) => {
+          const found = huongRutOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
         field: "outTemp", headerName: t("plugOutTem"), editable: true,
@@ -630,7 +691,7 @@ function PlugUnPlugReeferContainer() {
         field: "datePlugOut",
         headerName: t("plugOutDate"),
         editable: true,
-        headerClass: "header-with-asterisk",
+        // headerClass: "header-with-asterisk",
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
           // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
@@ -661,7 +722,7 @@ function PlugUnPlugReeferContainer() {
       { field: "draftInvNo", headerName: t("fareNote"), editable: false },
       { field: "statusSave", headerName: t("statusSave"), editable: false },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, huongCamOptions, huongRutOptions]
   );
 
   // Trạng thái lưu trữ các dòng đã thay đổi
@@ -738,10 +799,10 @@ function PlugUnPlugReeferContainer() {
             rfOnOffId: row.id,
             cCam: row.data.cCam,
             inTemp: row.data.inTemp,
-            datePlugIn: row.data.cCam === false ? null : row.data.datePlugIn,
+            datePlugIn: row.data.datePlugIn,
             chuongCam: row.data.chuongCam,
             cRut: row.data.cRut,
-            outTemp: row.data.outTemp,
+            outTemp: row.data.cRut ? row.data.outTemp : null,
             datePlugOut: row.data.cRut === false ? null : row.data.datePlugOut,
             dateOut: row.data.dateOut,
             chuongRut: row.data.chuongRut,

@@ -1,11 +1,8 @@
 /* eslint-disable react/jsx-key */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -14,26 +11,27 @@ import { dtoReportReeferInYard } from "@/model/om/container_lanh/reportReeferInY
 import { getReportReeferInYard } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Checkbox, Col, Form, InputNumber, Modal, Row } from "antd";
-import dayjs, { Dayjs } from "dayjs";
+import { Button, Checkbox, Col, Form, Row } from "antd";
+import dayjs from "dayjs";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import utc from "dayjs/plugin/utc";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 dayjs.extend(utc);
 interface FormValues {
-  fromDate?: string;
-  toDate?: string;
-  oprCode?: string;
-  cntrClass?: string;
-  paymentType?: string;
-  paymentChk?: boolean;
-  checkedValues?: string[];
-  status?: string;
-  plugType?: number;
+  fromDate: string,
+  toDate: string,
+  typePlug: string,
+  size: string,
+  status?: string,
+  cntrClass?: string,
+  httt?: string,
+  oprCD?: string,
+  isPaid?: boolean,
+  paymentObject?: string,
 }
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
@@ -41,8 +39,6 @@ function ReportReeferContOutput() {
   const [cusType, setCusType] = useState("");
   const [rowData, setRowData] = useState<dtoReportReeferInYard[]>([]);
   const [form] = Form.useForm();
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const options = ["20", "40", "45"];
   const defaultCheckedValues = ["All", ...options];
@@ -61,67 +57,29 @@ function ReportReeferContOutput() {
 
   const fetchReeferContMonitor = useCallback(
     async (
-      fromDate?: string,
-      toDate?: string,
-      oprCode?: string,
-      cntrClass?: string,
-      paymentType?: string,
-      paymentChk?: boolean,
-      checkedValues?: string[],
+      fromDate: string,
+      toDate: string,
+      typePlug: string,
+      size: string,
       status?: string,
-      plugType?: number
+      cntrClass?: string,
+      httt?: string,
+      oprCD?: string,
+      isPaid?: boolean,
+      paymentObject?: string,
     ) => {
       try {
-        // Loại bỏ "All" ra khỏi checkedValues
-        const filteredCheckedValues = checkedValues?.filter(
-          (value) => value !== "All"
-        );
-        console.log(filteredCheckedValues);
-
-        const searchFilter: any = [];
-
-        if (oprCode)
-          searchFilter.push({
-            key: "oprCode",
-            type: FilterOperationType.IContains,
-            value: oprCode,
-          });
-        if (paymentType)
-          searchFilter.push({
-            key: "paymentType",
-            type: FilterOperationType.Contains,
-            value: paymentType,
-          });
-        if (cntrClass)
-          searchFilter.push({
-            key: "cntrClass",
-            type: FilterOperationType.Contains,
-            value: cntrClass,
-          });
-        if (paymentChk)
-          searchFilter.push({
-            key: "paymentChk",
-            type: FilterOperationType.Eq,
-            value: true,
-          });
-        if (paymentChk === false)
-          searchFilter.push({
-            key: "paymentChk",
-            type: FilterOperationType.Eq,
-            value: false,
-          });
-        if (status)
-          searchFilter.push({
-            key: "status",
-            type: FilterOperationType.Contains,
-            value: status,
-          });
         const res = await getReportReeferInYard(
-          searchFilter,
-          fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString(),
-          toDate ? dayjs(toDate).toISOString() : dayjs().toISOString(),
-          plugType ? plugType : 1,
-          filteredCheckedValues
+          fromDate,
+          toDate,
+          typePlug,
+          size,
+          status,
+          cntrClass,
+          httt,
+          oprCD,
+          isPaid,
+          paymentObject,
         );
 
         setRowData(res.data.data);
@@ -131,6 +89,7 @@ function ReportReeferContOutput() {
     },
     []
   );
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -140,20 +99,22 @@ function ReportReeferContOutput() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
   const onFinish = (values: FormValues) => {
     console.log(values);
-    const calculatedFromDate: Dayjs | undefined = dayjs(values.fromDate).utc();
-    const calculatedToDate: Dayjs | undefined = dayjs(values.toDate).utc();
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
     fetchReeferContMonitor(
-      calculatedFromDate?.toISOString(), // Chuyển đổi giá trị
-      calculatedToDate?.toISOString(), // Chuyển đổi giá trị
-      values.oprCode,
-      values.cntrClass,
-      values.paymentType,
-      values.paymentChk,
-      checkedValues,
+      fromDate, // Chuyển đổi giá trị
+      toDate, // Chuyển đổi giá trị
+      values.typePlug,
+      values.size,
       values.status,
-      values.plugType
+      values.cntrClass,
+      values.httt,
+      values.oprCD,
+      values.isPaid,
+      values.paymentObject,
     );
   };
   // Updated column definitions
@@ -226,21 +187,8 @@ function ReportReeferContOutput() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback(() => {}, []);
+  const onCellValueChanged = useCallback(() => { }, []);
 
-  const onSave = useCallback(() => {}, []);
-
-  const addRow = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
-
-  const handleModalOk = useCallback(() => {}, []);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
-
-  const deleteRow = useCallback(() => {}, []);
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -253,21 +201,6 @@ function ReportReeferContOutput() {
 
   return (
     <div>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -287,59 +220,42 @@ function ReportReeferContOutput() {
                 <Row gutter={12}>
                   <Col className="gutter-row" span={12}>
                     <Form.Item
-                      name="fromDate"
-                      rules={[
-                        ({ getFieldValue }) => ({
-                          validator(_, value) {
-                            const endDate = getFieldValue("datePlugOut");
-                            if (!value || !endDate || value.isBefore(endDate)) {
-                              return Promise.resolve();
-                            }
-                            return Promise.reject(
-                              new Error("Ngày vào không thể lớn hơn ngày ra")
-                            );
-                          },
-                        }),
-                      ]}
+                      name="filterDateRange"
+                      style={{ width: "100%" }}
+                    // rules={[
+                    //   {
+                    //     validator(_, value) {
+                    //       if (!value || value.length !== 2) {
+                    //         return Promise.resolve(); // Không cần kiểm tra nếu chưa chọn đủ
+                    //       }
+                    //       const [fromDate, toDate] = value;
+                    //       if (!fromDate || !toDate || fromDate.isBefore(toDate)) {
+                    //         return Promise.resolve();
+                    //       }
+                    //       return Promise.reject(
+                    //         new Error("Ngày vào không thể lớn hơn hoặc bằng ngày ra")
+                    //       );
+                    //     },
+                    //   },
+                    // ]}
                     >
-                      <CdatePicker
-                        label="Từ ngày"
-                        placeholder="date"
-                        showTime
-                        style={{ width: "100%", height: "36px" }}
-                        format="YYYY-MM-DD  HH:mm:ss"
-                      />
+                      <CRangePicker
+                        placeholder={[t("fromDate"), t("toDate")]}
+                        className="input-field"
+                        onChange={(dates) => {
+                          if (dates && dates[0] && dates[1]) {
+                            // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                            const fromDate = dates[0].toISOString();
+                            const toDate = dates[1].toISOString();
+                            // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                            form.setFieldsValue({
+                              fromDate,
+                              toDate,
+                            });
+                          }
+                        }} />
                     </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item
-                      name="toDate"
-                      rules={[
-                        ({ getFieldValue }) => ({
-                          validator(_, value) {
-                            const startDate = getFieldValue("datePlugIn");
-                            if (
-                              !value ||
-                              !startDate ||
-                              value.isAfter(startDate)
-                            ) {
-                              return Promise.resolve();
-                            }
-                            return Promise.reject(
-                              new Error("Ngày ra không thể bé hơn ngày vào")
-                            );
-                          },
-                        }),
-                      ]}
-                    >
-                      <CdatePicker
-                        placeholder="date"
-                        label="Đến ngày"
-                        showTime
-                        style={{ width: "100%", height: "36px" }}
-                        format="YYYY-MM-DD HH:mm:ss"
-                      />
-                    </Form.Item>
+
                   </Col>
                 </Row>
                 <Row gutter={12}>
@@ -354,7 +270,7 @@ function ReportReeferContOutput() {
                     </h4>
                   </Col>
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="plugType">
+                    <Form.Item name="typePlug">
                       <Cselect
                         placeholder={t("sType")}
                         style={{ width: "100%", height: "36px" }}
@@ -369,7 +285,7 @@ function ReportReeferContOutput() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="localSztp">
+                    <Form.Item name="size">
                       <Row>
                         <Checkbox.Group
                           value={checkedValues}
@@ -378,14 +294,14 @@ function ReportReeferContOutput() {
                         >
                           {/* Checkbox "Tất cả" */}
                           <Col span={24} style={{ marginBottom: "8px" }}>
-                            <Checkbox value="All">Tất cả</Checkbox>
+                            <Checkbox value="ALL">Tất cả</Checkbox>
                           </Col>
                           {/* Checkbox các lựa chọn */}
                           {options.map((option) => (
                             <Col key={option} span={7} className="gutter-row">
                               <Checkbox
                                 value={option}
-                                disabled={checkedValues.includes("All")}
+                                disabled={checkedValues.includes("ALL")}
                               >
                                 {option}
                               </Checkbox>
@@ -530,11 +446,6 @@ function ReportReeferContOutput() {
                 placeholder={t("search")}
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
               />
             </div>
             <AgGridComponent

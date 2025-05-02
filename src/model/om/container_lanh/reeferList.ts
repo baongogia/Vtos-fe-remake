@@ -39,6 +39,7 @@ interface CntrRfDtl {
 
 export interface dtoReeferList {
   id: string;
+  unitKey?: string | null;
   createdAt: string;
   updatedAt: string;
   code: number;
@@ -186,4 +187,27 @@ export interface dtoReeferList {
   cmStatus: string | null;
   isRF: boolean;
   rfOnOff: RFOnOff | null;
+}
+
+export interface UpdateReeferList {
+  containers: DataUpdateReeferList[];
+}
+
+export interface DataUpdateReeferList {
+  unitKey?: string;
+  id?: string | null;
+  cntrDetailId: bigint;
+  shipKey?: string;
+  cntrClassCD?: string;
+  cntrNo?: string;
+  isRF: boolean;
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  cusCD?: string;
+  cmStatus?: string;
+  viTriBai?: string;
+  isoSztp?: string;
+  status?: string;
+  temperature?: string;
 }
