@@ -10,93 +10,65 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReeferList } from "@/model/om/container_lanh/reeferList";
-import { getReeferList } from "@/services/om/api";
+import { getReeferList, updateReeferList } from "@/services/om/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
+import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { store } from "@/lib/store";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 interface FormValues {
-  shipKeyFromForm?: string;
-  cntrClassCD?: string;
-  oprCD?: string;
-  cmStatus?: string;
-  isChecked?: string;
-  huongCam?: string;
+  isStore?: boolean,
+  shipKey?: string,
+  cntrClass?: string,
+  oprCD?: string,
+  huongCam?: string,
+  cmStatus?: string,
 }
 
 function ReeferList() {
-  // const mes = useTranslations("HandleNotion");
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ReeferList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoReeferList[]>([]);
-  const [isChecked, setIsChecked] = useState(false);
+  const [isStore, setIsStore] = useState(false);
   const [form] = Form.useForm();
   const onChange: CheckboxProps["onChange"] = (e) => {
-    setIsChecked(e.target.checked);
+    setIsStore(e.target.checked);
   };
 
   const [rowData, setRowData] = useState<dtoReeferList[]>([]);
-
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
+  const [duplicateChzGroup, setDuplicateChzGroup] = useState<string[]>([]);
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const fetchData = useCallback(
     async (
-      shipKeyFromForm?: string,
-      cntrClassCD?: string,
+      isStore?: boolean,
+      shipKey?: string,
+      cntrClass?: string,
       oprCD?: string,
+      huongCam?: string,
       cmStatus?: string,
-      isChecked?: boolean,
-      huongCam?: string
     ) => {
-      if (isChecked) {
-        shipKeyFromForm = "";
-      }
       try {
-        const searchFilter: any = [];
-        if (shipKeyFromForm)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKeyFromForm,
-          });
-        if (cntrClassCD)
-          searchFilter.push({
-            key: "cntrClassCD",
-            type: FilterOperationType.IContains,
-            value: cntrClassCD,
-          });
-        if (oprCD)
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.IContains,
-            value: oprCD,
-          });
-        if (cmStatus)
-          searchFilter.push({
-            key: "cmStatus",
-            type: FilterOperationType.IContains,
-            value: cmStatus,
-          });
-        // Tạo đối số gọi API với isChecked và huongCam chỉ khi có giá trị
-        console.log({ isChecked });
-
-        const queryParams: any[] = [searchFilter];
-        if (isChecked) {
-          queryParams.push(isChecked);
-        }
-        if (huongCam !== undefined) {
-          queryParams.push(huongCam);
-        }
-        const res = await getReeferList(...queryParams);
-
+        const res = await getReeferList(isStore, shipKey, cntrClass, oprCD, huongCam, cmStatus);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -104,21 +76,24 @@ function ReeferList() {
     },
     []
   );
+
+  // Handle ship selection and update shipKey
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
+
   const onFinish = (values: FormValues) => {
-    console.log(values);
-    const shipKeyFromForm = form.getFieldValue("shipKey");
+    const shipKey = form.getFieldValue("shipKey");
     fetchData(
-      shipKeyFromForm,
-      values.cntrClassCD,
+      isStore,
+      shipKey,
+      values.cntrClass,
       values.oprCD,
-      values.cmStatus,
-      isChecked,
-      values.huongCam
+      values.huongCam,
+      values.cmStatus
     );
   };
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -128,13 +103,177 @@ function ReeferList() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+    const onCellValueChanged = useCallback(
+      (event: CellValueChangedEvent) => {
+        const { newValue } = event;
+        const id = event.data.id; // Lấy id của dòng
+        const itemId = getItemId(event.data);
+        const fieldName: any = event.colDef.field; // Tên trường
+        // Cập nhật mảng changedValues
+        setChangedValues((prevChangedValues) => {
+          if (!id) {
+            return prevChangedValues;
+          }
+          const existingItemIndex = prevChangedValues.findIndex(
+            (item) => item.id === id
+          );
+  
+          if (existingItemIndex !== -1) {
+            const updatedChangedValues = [...prevChangedValues];
+            updatedChangedValues[existingItemIndex] = {
+              ...updatedChangedValues[existingItemIndex],
+              data: {
+                ...updatedChangedValues[existingItemIndex].data,
+                [fieldName]: newValue,
+              },
+            };
+            return updatedChangedValues;
+          } else {
+            return [
+              ...prevChangedValues,
+              { id, data: { [fieldName]: newValue } },
+            ];
+          }
+        });
+        setEditedRows((prev) => {
+          const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+          updatedRows.push({ ...event.data, [fieldName]: newValue });
+          // Detect duplicates by cusCDacross all rows
+          const allChzGroup = rowData.map((row) => row.cntrNo);
+          const duplicates = allChzGroup.filter(
+            (id, index) => allChzGroup.indexOf(id) !== index
+          );
+  
+          // Update duplicateChzGroup with only duplicate IDs
+          setDuplicateChzGroup(Array.from(new Set(duplicates)));
+  
+          if (gridRef.current && gridRef.current.api) {
+            gridRef.current.api.refreshCells({
+              force: true,
+              rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+            });
+          }
+          return updatedRows;
+        });
+      },
+      [rowData]
+    );
+  
+    // Sử dụng hook để hỗ trợ dán dữ liệu
+    usePasteHandler(
+      () => rowData,
+      (newData) => {
+        setRowData(newData);
+        setEditedRows((prevEditedRows) => {
+          const updatedEditedRows = [...prevEditedRows];
+  
+          newData.forEach((newItem) => {
+            const existingIndex = updatedEditedRows.findIndex(
+              (editedItem) => getItemId(editedItem) === getItemId(newItem)
+            );
+  
+            if (existingIndex !== -1) {
+              updatedEditedRows[existingIndex] = {
+                ...updatedEditedRows[existingIndex],
+                ...newItem,
+              };
+            } else {
+              updatedEditedRows.push(newItem);
+            }
+          });
+  
+          return updatedEditedRows;
+        });
+      },
+      gridRef,
+      (changes) => {
+        setChangedValues((prevChangedValues) => {
+          const updatedChanges = [...prevChangedValues];
+  
+          changes.forEach((newChange) => {
+            if (!newChange.id) return;
+            const existingIndex = updatedChanges.findIndex(
+              (change) => change.id === newChange.id
+            );
+  
+            if (existingIndex !== -1) {
+              updatedChanges[existingIndex] = {
+                ...updatedChanges[existingIndex],
+                data: {
+                  ...updatedChanges[existingIndex].data,
+                  ...newChange.data,
+                },
+              };
+            } else {
+              updatedChanges.push(newChange);
+            }
+          });
+  
+          return updatedChanges;
+        });
+      }
+    );
+
+  // Validate row data
+  const validateRowData = useCallback(
+    (data: dtoReeferList): boolean => {
+      let isValid = true;
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
+
+      const requiredFields: Array<{
+        field: keyof dtoReeferList;
+        label: string;
+      }> = [
+          { field: "cntrNo", label: t("containerNo") },
+        ];
+
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          getItemId(row) === itemId
+            ? {
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
+            : row
+        )
+      );
+      return isValid;
+    },
+    [t]
+  );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "shipCD", headerName: t("shipNo"), editable: true },
       { field: "shipYear", headerName: t("year"), editable: true },
       { field: "shipVoy", headerName: t("trip"), editable: true },
       { field: "cntrClassCD", headerName: t("direction"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      {
+        field: "cntrNo", headerName: t("containerNo"), editable: true,
+        cellStyle: (params) => {
+          if (duplicateChzGroup.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrNo", params);
+        },
+      },
       { field: "contCondition", headerName: t("status"), editable: true },
       { field: "cusCD", headerName: t("owner"), editable: true },
       {
@@ -149,28 +288,35 @@ function ReeferList() {
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("fe"), editable: true },
       { field: "temperature", headerName: t("tempe"), editable: true },
-      { field: "rfOnOff.datePlugIn", headerName: t("dateOut"), editable: true },
-      { field: "rfOnOff.inTemp", headerName: t("temPlug"), editable: true },
+      { field: "datePlugIn", headerName: t("dateOut"), editable: true },
+      { field: "inTemp", headerName: t("temPlug"), editable: true },
       {
-        field: "rfOnOff.datePlugOut",
+        field: "datePlugOut",
         headerName: t("unplugDate"),
         editable: true,
       },
-      { field: "rfOnOff.outTemp", headerName: t("temUnplug"), editable: true },
+      { field: "outTemp", headerName: t("temUnplug"), editable: true },
       {
-        field: "rfOnOff.cntrRfDtl.checkDate",
+        field: "checkDate",
         headerName: t("testDate"),
         editable: true,
       },
       {
-        field: "rfOnOff.temperature",
+        field: "temperature",
         headerName: t("testTem"),
         editable: true,
       },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "isRF", headerName: t("lsrf"), editable: true },
+      {
+        field: "isRF", headerName: t("lsrf"), editable: true,
+        headerClass: "header-with-asterisk",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isRF", params);
+        },
+      },
     ],
-    [t]
+    [t, duplicateChzGroup, itemErrorCellStyle]
   );
 
   useEffect(() => {
@@ -183,35 +329,133 @@ function ReeferList() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.id === event.data.id);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.id === event.data.id ? { ...event.data } : row
-        );
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      if (duplicateChzGroup.length > 0) {
+        toast.error(mes("error.duplicateIDs"));
+        return;
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey !== undefined
+      );
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+      const updatedRows = editedRows.filter((row) => {
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
+
+        if (invalidRows.length > 0) {
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return;
+        }
+
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          const payload = {
+            containers: changedValues.map((row: any) => ({
+              cntrDetailId: row.id,
+              shipKey: row.data.shipKey,
+              cntrClassCD: row.data.cntrClassCD,
+              cntrNo: row.data.cntrNo,
+              isRF: row.data.isRF,
+              shipCD: row.data.shipCD,
+              shipYear: row.data.shipYear,
+              shipVoy: row.data.shipVoy,
+              cusCD: row.data.cusCD,
+              cmStatus: row.data.cmStatus,
+              viTriBai: row.data.viTriBai,
+              isoSztp: row.data.isoSztp,
+              status: row.data.status,
+              temperature: row.data.temperature,
+            }))
+          };
+          await updateReeferList(payload);
+          toast.success(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        setDuplicateChzGroup([]);
+        setChangedValues([]);
+        fetchData();
+        store.dispatch(clearAllItemErrors());
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+      // } else {
+      //   toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, changedValues, duplicateChzGroup, mes, fetchData, rowData, validateRowData]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Show modal
   }, []);
 
-  const handleModalOk = useCallback(() => {}, []);
+  const handleModalOk = useCallback(() => { }, []);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Hide modal
   }, []);
 
-  const deleteRow = useCallback(() => {}, []);
+  const deleteRow = useCallback(() => { }, []);
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -256,21 +500,21 @@ function ReeferList() {
               }}
               gutter={12}
             >
-              <Col className="gutter-row" span={1.5} md={24} lg={1.5}>
-                <CcheckBox checked={isChecked} onChange={onChange}>
+              <Col className="gutter-row" span={2}>
+                <CcheckBox checked={isStore} onChange={onChange}>
                   {t("saveyard")}
                 </CcheckBox>
               </Col>
-              <Col className="gutter-row" span={4} md={24} lg={4}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="shipKey">
                   <InputShip
-                    disabled={isChecked ? true : false}
+                    disabled={isStore ? true : false}
                     onSelectShip={handleSelectShip}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item name="cntrClassCD">
+                <Form.Item name="cntrClass">
                   <CntrClassSelect
                     label={t("shipBrand")}
                     style={{ width: "100%", height: "36px" }}
@@ -332,6 +576,7 @@ function ReeferList() {
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",
+                    width: "100%",
                   }}
                 >
                   {t("query")}
@@ -346,7 +591,7 @@ function ReeferList() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                marginBottom: "12px",
+                // marginBottom: "12px",
               }}
             >
               <InputSearch

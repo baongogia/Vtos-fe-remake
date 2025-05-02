@@ -22,6 +22,7 @@ import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { UpdateReeferList } from "@/model/om/container_lanh/reeferList";
 const limit = "limit=5000";
 console.log(limit);
 
@@ -135,18 +136,37 @@ export const getReeferContMonitor = (searchFilter: SearchFilter[] = []) => {
 };
 //5.9 Sản lượng cắm rút container lạnh
 export const getReportReeferInYard = (
-  searchFilter: SearchFilter[] = [],
-  fromDate?: string,
-  toDate?: string,
-  plugType?: number,
-  cntrSize?: string[]
+  fromDate: string,
+  toDate: string,
+  typePlug: string,
+  size: string,
+  status?: string,
+  cntrClass?: string,
+  httt?: string,
+  oprCD?: string,
+  isPaid?: boolean,
+  paymentObject?: string,
 ) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/om/report-reefer-in-yard${queryString}&fromDate=${fromDate}&toDate=${toDate}&plugType=${plugType}&cntrSize=${encodeURIComponent(
-      JSON.stringify(cntrSize)
-    )}`
-  );
+  let url = `/v1/om/report-rf-in-yard-new?&fromDate=${fromDate}&toDate=${toDate}&typePlug=${typePlug}&size=${size}`;
+  if (status !== undefined) {
+    url += `&status=${status}`;
+  }
+  if (cntrClass !== undefined) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (httt !== undefined) {
+    url += `&httt=${httt}`;
+  }
+  if (oprCD !== undefined) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (isPaid !== undefined) {
+    url += `&isPaid=${isPaid}`;
+  }
+  if (paymentObject !== undefined) {
+    url += `&paymentObject=${paymentObject}`;
+  }
+  return api.get(url);
 };
 
 export const addCntrRfDtl = (data: dtoRfOnOffCommand) => {
@@ -595,21 +615,39 @@ export const getContainerListQueryParams = (
 };
 //ds container xuất tàu tab1,2 param
 export const getReeferList = (
-  searchFilter: SearchFilter[] = [],
-  luuBai?: boolean,
-  huongCam?: string
+  isStore?: boolean,
+  shipKey?: string,
+  cntrClass?: string,
+  oprCD?: string,
+  huongCam?: string,
+  cmStatus?: string,
 ) => {
-  const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/reefer-cont-list${queryString}`;
-  if (luuBai !== undefined) {
-    url += `&luuBai=${luuBai}`;
+  let url = `/v1/om/rf-cont-list?`;
+  if (isStore !== undefined) {
+    url += `isStore=${isStore}`;
+  }
+  if (shipKey !== undefined) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (cntrClass !== undefined) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCD !== undefined) {
+    url += `&oprCD=${oprCD}`;
   }
   if (huongCam !== undefined) {
     url += `&huongCam=${huongCam}`;
   }
-
+  if (cmStatus !== undefined) {
+    url += `&cmStatus=${cmStatus}`;
+  }
   return api.get(url);
 };
+
+export const updateReeferList = (data: UpdateReeferList) => {
+  return api.put("/v1/om/rf-cont-list", data);
+};
+
 export const updateEmptyToExport = (data: dtoEmptyToExport) => {
   return api.put("/v1/om/empty-to-export", data);
 };
