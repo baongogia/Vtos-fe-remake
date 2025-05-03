@@ -94,7 +94,6 @@ interface SidebarOptions {
 }
 
 interface FormValues {
-  // shipKeyFromForm?: string;
   dateTime: Date,
   storageDay?: number,
   shipKey?: string,
@@ -112,12 +111,10 @@ interface FormValues {
   contCondition?: string[],
   portCode?: string,
   fpod?: string,
-  // sidebarOpts?: SidebarOptions
 }
 
 interface DetailProps {
   filter: FormValues;
-  // onSubmit: number;
   activeTabKey: string;
 }
 
@@ -202,14 +199,6 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   const fetchDataCus = useCallback(async (
     searchFilter: any[],
-    // blockArea: string,
-    // operationCd: string,
-    // contClass: string,
-    // shipK: string,
-    // carType: string,
-    // contCond: string,
-    // pod: string,
-    // portCd: string,
     dateTime: Date,
     storageDay?: number,
     shipKey?: string,
@@ -228,8 +217,6 @@ function General({ filter, activeTabKey }: DetailProps) {
     portCode?: string,
     fpod?: string,
     sidebarOpts?: typeof sidebarOptions
-
-    // filter: FormValues
   ) => {
     if (!searchFilter.some((f: any) => f.key === "shipKey")) {
       if (!toast.isActive("selectShipFirst")) {
@@ -253,7 +240,6 @@ function General({ filter, activeTabKey }: DetailProps) {
         sidebarOpts?.contCond || "",
         sidebarOpts?.pod || "",
         sidebarOpts?.portCd || "",
-        // ...sidebarOptions,
         dateTime,
         storageDay || undefined,
         shipKey || undefined,
@@ -271,9 +257,7 @@ function General({ filter, activeTabKey }: DetailProps) {
         contCondition || undefined,
         portCode || undefined,
         fpod || undefined,
-        // { ...sidebarParams }
       );
-      // setRowData(res.data.data);
       if (res.data && res.data?.data) {
         setRowData(res.data.data);
       } else {
@@ -282,7 +266,7 @@ function General({ filter, activeTabKey }: DetailProps) {
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, [sidebarOptions, mes]);
+  }, [mes]);
 
   const onFinish = () => {
     if (!filter) return;
@@ -291,22 +275,9 @@ function General({ filter, activeTabKey }: DetailProps) {
       .filter(([, value]) => value !== undefined && value !== "")
       .map(([key, value]) => ({ key, type: FilterOperationType.IContains, value }));
 
-    // if (shipKey) {
-    //   searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: filter.shipKey });
-    // }
-
     if (activeTabKey === "2") {
       fetchDataCus(
         searchFilter,
-        // values.blockArea,
-        // values.operationCd,
-        // values.contClass,
-        // values.shipK,
-        // values.carType,
-        // values.contCond,
-        // values.pod,
-        // values.portCd,
-        // ...sidebarOptions,
         filter.dateTime,
         filter.storageDay,
         filter.shipKey,

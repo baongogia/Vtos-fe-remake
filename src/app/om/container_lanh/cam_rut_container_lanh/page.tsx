@@ -51,7 +51,7 @@ interface FormValues {
 
 interface ChangedValue {
   id: string; // id là kiểu number
-  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
+  data: Record<string, any>;
 }
 
 function PlugUnPlugReeferContainer() {
@@ -181,7 +181,8 @@ function PlugUnPlugReeferContainer() {
 
     setEditedRows((prev) => {
       const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-      let updated = { ...event.data, [fieldName]: newValue };      
+      let updated = { ...event.data, [fieldName]: newValue };
+      // const changedFields: Record<string, any> = { [fieldName]: newValue };    
 
       // Ràng buộc logic cho cắm/rút
       if (fieldName === "cCam") {
@@ -193,38 +194,77 @@ function PlugUnPlugReeferContainer() {
             cRut: false,
             datePlugOut: null,
             outTemp: "",
+            chuongCam: updated.chuongCam ?? null,
           };
         } else {
           updated = {
             ...updated,
-            datePlugIn: null,
-            inTemp: "",
-          };
-        }
-      }
-
-      if (fieldName === "cRut") {
-        if (newValue === true) {
-          updated = {
-            ...updated,
-            datePlugOut: new Date().toISOString(),
-            outTemp: event.data.temperature ,
-            cCam: false,
             // datePlugIn: null,
             // inTemp: "",
-          };
-        } else {
-          updated = {
-            ...updated,
-            datePlugOut: null,
-            outTemp: "",
+            chuongCam: null,
           };
         }
       }
 
+      // if (fieldName === "cRut") {
+      //   if (newValue === true) {
+      //     updated = {
+      //       ...updated,
+      //       datePlugOut: new Date().toISOString(),
+      //       outTemp: event.data.temperature ,
+      //       cCam: false,
+      //       chuongRut: updated.chuongRut ?? null,
+      //     };
+      //   } else {
+      //     updated = {
+      //       ...updated,
+      //       datePlugOut: null,
+      //       outTemp: "",
+      //       chuongRut: null,
+      //     };
+      //   }
+      // }
+
+      if (fieldName === "cRut") {
+        const isRut = newValue === true;
+        const newDatePlugOut = isRut ? new Date().toISOString() : null;
+        const newOutTemp = isRut ? event.data.temperature : "";
+
+        // 1) Cập nhật row trong grid
+        updated = {
+          ...updated,
+          cRut: isRut,
+          datePlugOut: newDatePlugOut,
+          outTemp: newOutTemp,
+          cCam: false,
+          chuongRut: isRut ? updated.chuongRut ?? null : null,
+        };
+
+        // 2) Đẩy luôn cả outTemp và datePlugOut vào changedValues
+        setChangedValues(prev => {
+          const idx = prev.findIndex(item => item.id === id);
+          const change = {
+            cRut: isRut,
+            datePlugOut: newDatePlugOut,
+            outTemp: newOutTemp
+          };
+          if (idx !== -1) {
+            const copy = [...prev];
+            copy[idx] = {
+              id,
+              data: { ...copy[idx].data, ...change }
+            };
+            return copy;
+          } else {
+            return [...prev, { id, data: change }];
+          }
+        });
+      }
+
+
       // Update grid data immediately
-    event.node.setData(updated);
-    gridRef.current?.api.refreshCells({ force: true, rowNodes: [event.node] });
+      event.node.setData(updated);
+      gridRef.current?.api.refreshCells({ force: true, rowNodes: [event.node] });
 
       // Kiểm tra ngày cắm < ngày rút < hạn điện
       if (
@@ -284,27 +324,9 @@ function PlugUnPlugReeferContainer() {
         }
       }
 
-      // Store changed values for save payload
-    setChangedValues(prev => {
-      const idx = prev.findIndex(item => item.id === id);
-      const dataToSave = {
-        cCam: updated.cCam,
-        inTemp: updated.inTemp,
-        datePlugIn: updated.datePlugIn,
-        chuongCam: updated.chuongCam,
-        cRut: updated.cRut,
-        outTemp: updated.outTemp,
-        datePlugOut: updated.datePlugOut,
-        chuongRut: updated.chuongRut,
-        note: updated.note,
-      };
-      if (idx !== -1) {
-        const copy = [...prev];
-        copy[idx] = { id, data: dataToSave };
-        return copy;
-      }
-      return [...prev, { id, data: dataToSave }];
-    });
+      // if ((fieldName === 'datePlugOut' || fieldName === 'datePlugIn') && (newValue === "" || newValue === undefined)) {
+      //   updated[fieldName] = null;
+      // }
 
       return updatedRows;
     });
@@ -368,7 +390,7 @@ function PlugUnPlugReeferContainer() {
           { field: "cntrClass", label: t("direction") },
           { field: "cntrNo", label: t("containerNo") },
           { field: "dateIn", label: t("yardDate") },
-          { field: "chuongCam", label: t("plugDirection") },
+          // { field: "chuongCam", label: t("plugDirection") },
           { field: "inTemp", label: t("plugTem") },
           { field: "datePlugIn", label: t("plugDate") },
           { field: "dateOut", label: t("yardOutDate") },
@@ -592,7 +614,8 @@ function PlugUnPlugReeferContainer() {
       {
         field: "cCam",
         headerName: t("plug"),
-        editable: (params) => !params.data?.cRut, // Disable nếu đã chọn cRut
+        editable: true,
+        // editable: (params) => !params.data?.cRut, // Disable nếu đã chọn cRut
         cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
@@ -600,11 +623,11 @@ function PlugUnPlugReeferContainer() {
         field: "chuongCam",
         headerName: t("plugDirection"),
         editable: true,
-        headerClass: "header-with-asterisk",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "chuongCam", params);
-        },
+        // headerClass: "header-with-asterisk",
+        // cellStyle: (params) => {
+        //   const itemId = params.data ? getItemId(params.data) : "";
+        //   return itemErrorCellStyle(itemId, "chuongCam", params);
+        // },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: huongCamOptions,
@@ -636,7 +659,7 @@ function PlugUnPlugReeferContainer() {
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
           // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+          format: "DD/MM/YYYY HH:mm:ss",
         },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
@@ -655,7 +678,7 @@ function PlugUnPlugReeferContainer() {
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
           // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+          format: "DD/MM/YYYY HH:mm:ss",
         },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
@@ -665,7 +688,8 @@ function PlugUnPlugReeferContainer() {
       {
         field: "cRut",
         headerName: t("plugOut"),
-        editable: (params) => !params.data?.cCam, // Disable nếu đã chọn cCam
+        editable: true,
+        // editable: (params) => !params.data?.cCam, // Disable nếu đã chọn cCam
         cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
@@ -794,22 +818,15 @@ function PlugUnPlugReeferContainer() {
 
       // Lưu dòng đã cập nhật
       if (updatedRows.length > 0) {
-        const payload = {
+        const formattedPayload = {
           data: changedValues.map((row: any) => ({
             rfOnOffId: row.id,
-            cCam: row.data.cCam,
-            inTemp: row.data.inTemp,
-            datePlugIn: row.data.datePlugIn,
-            chuongCam: row.data.chuongCam,
-            cRut: row.data.cRut,
-            outTemp: row.data.cRut ? row.data.outTemp : null,
-            datePlugOut: row.data.cRut === false ? null : row.data.datePlugOut,
-            dateOut: row.data.dateOut,
-            chuongRut: row.data.chuongRut,
-            note: row.data.note,
-          }))
+            dateOut: row.data.dateOut ?? null,
+            datePlugOut: row.data.datePlugOut ?? null,
+            ...row.data, // Spread other fields
+          })),
         };
-        await updateRFOO(payload); // Giờ truyền payload dạng object có "data"
+        await updateRFOO(formattedPayload); // Giờ truyền payload dạng object có "data"
         toast.success(mes("success.customersUpdated", { count: changedValues.length }));
       }
 
