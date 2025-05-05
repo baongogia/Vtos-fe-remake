@@ -149,7 +149,8 @@ export const getReportReeferInYard = (
 ) => {
   let url = `/v1/om/report-rf-in-yard-new?&fromDate=${fromDate}&toDate=${toDate}&typePlug=${typePlug}`;
   if (size !== undefined && size.length > 0) {
-    url += size.map((id) => `&size=${id}`).join("&");
+    // url += size.map((id) => `&size=${id}`).join("&");
+    url += "&" + size.map((id) => `size=${id}`).join("&");
   }
   if (status !== undefined) {
     url += `&status=${status}`;
@@ -170,6 +171,10 @@ export const getReportReeferInYard = (
     url += `&paymentObject=${paymentObject}`;
   }
   return api.get(url);
+};
+
+export const getPayerType = (payerType: string) => {
+  return api.get(`/v1/om/payer-by-type?payerType=${payerType}`);
 };
 
 export const addCntrRfDtl = (data: dtoRfOnOffCommand) => {
