@@ -25,7 +25,7 @@ interface FormValues {
   fromDate: string,
   toDate: string,
   typePlug: string,
-  size: string,
+  size: string[],
   status?: string,
   cntrClass?: string,
   httt?: string,
@@ -41,7 +41,7 @@ function ReportReeferContOutput() {
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const options = ["20", "40", "45"];
-  const defaultCheckedValues = ["All", ...options];
+  const defaultCheckedValues = ["ALL", ...options];
   // Khai báo kiểu dữ liệu của checkedValues là string[]
   const [checkedValues, setCheckedValues] =
     useState<string[]>(defaultCheckedValues);
@@ -60,7 +60,7 @@ function ReportReeferContOutput() {
       fromDate: string,
       toDate: string,
       typePlug: string,
-      size: string,
+      size: string[],
       status?: string,
       cntrClass?: string,
       httt?: string,

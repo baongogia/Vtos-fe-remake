@@ -46,7 +46,6 @@ function ReeferList() {
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsStore(e.target.checked);
   };
-
   const [rowData, setRowData] = useState<dtoReeferList[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
@@ -57,6 +56,7 @@ function ReeferList() {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [isRFValue, setIsRFValue] = useState(false);
 
   const fetchData = useCallback(
     async (
@@ -105,116 +105,118 @@ function ReeferList() {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
-    const onCellValueChanged = useCallback(
-      (event: CellValueChangedEvent) => {
-        const { newValue } = event;
-        const id = event.data.id; // Lấy id của dòng
-        const itemId = getItemId(event.data);
-        const fieldName: any = event.colDef.field; // Tên trường
-        // Cập nhật mảng changedValues
-        setChangedValues((prevChangedValues) => {
-          if (!id) {
-            return prevChangedValues;
-          }
-          const existingItemIndex = prevChangedValues.findIndex(
-            (item) => item.id === id
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const isRF = event.data.isRF;
+      const itemId = getItemId(event.data);
+      const fieldName: any = event.colDef.field; // Tên trường
+      setIsRFValue(isRF);
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by cusCDacross all rows
+        const allChzGroup = rowData.map((row) => row.cntrNo);
+        const duplicates = allChzGroup.filter(
+          (id, index) => allChzGroup.indexOf(id) !== index
+        );
+
+        // Update duplicateChzGroup with only duplicate IDs
+        setDuplicateChzGroup(Array.from(new Set(duplicates)));
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
           );
-  
-          if (existingItemIndex !== -1) {
-            const updatedChangedValues = [...prevChangedValues];
-            updatedChangedValues[existingItemIndex] = {
-              ...updatedChangedValues[existingItemIndex],
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
               data: {
-                ...updatedChangedValues[existingItemIndex].data,
-                [fieldName]: newValue,
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
               },
             };
-            return updatedChangedValues;
           } else {
-            return [
-              ...prevChangedValues,
-              { id, data: { [fieldName]: newValue } },
-            ];
+            updatedChanges.push(newChange);
           }
         });
-        setEditedRows((prev) => {
-          const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-          updatedRows.push({ ...event.data, [fieldName]: newValue });
-          // Detect duplicates by cusCDacross all rows
-          const allChzGroup = rowData.map((row) => row.cntrNo);
-          const duplicates = allChzGroup.filter(
-            (id, index) => allChzGroup.indexOf(id) !== index
-          );
-  
-          // Update duplicateChzGroup with only duplicate IDs
-          setDuplicateChzGroup(Array.from(new Set(duplicates)));
-  
-          if (gridRef.current && gridRef.current.api) {
-            gridRef.current.api.refreshCells({
-              force: true,
-              rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
-            });
-          }
-          return updatedRows;
-        });
-      },
-      [rowData]
-    );
-  
-    // Sử dụng hook để hỗ trợ dán dữ liệu
-    usePasteHandler(
-      () => rowData,
-      (newData) => {
-        setRowData(newData);
-        setEditedRows((prevEditedRows) => {
-          const updatedEditedRows = [...prevEditedRows];
-  
-          newData.forEach((newItem) => {
-            const existingIndex = updatedEditedRows.findIndex(
-              (editedItem) => getItemId(editedItem) === getItemId(newItem)
-            );
-  
-            if (existingIndex !== -1) {
-              updatedEditedRows[existingIndex] = {
-                ...updatedEditedRows[existingIndex],
-                ...newItem,
-              };
-            } else {
-              updatedEditedRows.push(newItem);
-            }
-          });
-  
-          return updatedEditedRows;
-        });
-      },
-      gridRef,
-      (changes) => {
-        setChangedValues((prevChangedValues) => {
-          const updatedChanges = [...prevChangedValues];
-  
-          changes.forEach((newChange) => {
-            if (!newChange.id) return;
-            const existingIndex = updatedChanges.findIndex(
-              (change) => change.id === newChange.id
-            );
-  
-            if (existingIndex !== -1) {
-              updatedChanges[existingIndex] = {
-                ...updatedChanges[existingIndex],
-                data: {
-                  ...updatedChanges[existingIndex].data,
-                  ...newChange.data,
-                },
-              };
-            } else {
-              updatedChanges.push(newChange);
-            }
-          });
-  
-          return updatedChanges;
-        });
-      }
-    );
+
+        return updatedChanges;
+      });
+    }
+  );
 
   // Validate row data
   const validateRowData = useCallback(
@@ -274,16 +276,16 @@ function ReeferList() {
           return itemErrorCellStyle(itemId, "cntrNo", params);
         },
       },
-      { field: "contCondition", headerName: t("status"), editable: true },
+      { field: "cmStatus", headerName: t("status"), editable: true },
       { field: "cusCD", headerName: t("owner"), editable: true },
       {
-        field: "yardPosition",
+        field: "viTriBai",
         headerName: t("yardPosition"),
         editable: true,
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
+        // valueGetter: (params: any) => {
+        //   const { cBlock, cBay, cRow, cTier } = params.data;
+        //   return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        // },
       },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("fe"), editable: true },
@@ -302,13 +304,13 @@ function ReeferList() {
         editable: true,
       },
       {
-        field: "temperature",
+        field: "cNhietDoKiemTra",
         headerName: t("testTem"),
         editable: true,
       },
       { field: "note", headerName: t("note"), editable: true },
       {
-        field: "isRF", headerName: t("lsrf"), editable: true,
+        field: "isRF", headerName: "IsRF", editable: true,
         headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -389,29 +391,16 @@ function ReeferList() {
               );
             }
           }
-
           return;
         }
-
 
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           const payload = {
             containers: changedValues.map((row: any) => ({
               cntrDetailId: row.id,
-              shipKey: row.data.shipKey,
-              cntrClassCD: row.data.cntrClassCD,
-              cntrNo: row.data.cntrNo,
-              isRF: row.data.isRF,
-              shipCD: row.data.shipCD,
-              shipYear: row.data.shipYear,
-              shipVoy: row.data.shipVoy,
-              cusCD: row.data.cusCD,
-              cmStatus: row.data.cmStatus,
-              viTriBai: row.data.viTriBai,
-              isoSztp: row.data.isoSztp,
-              status: row.data.status,
-              temperature: row.data.temperature,
+              isRF: isRFValue,
+              note: row.data.note,
             }))
           };
           await updateReeferList(payload);
@@ -443,7 +432,7 @@ function ReeferList() {
       // } else {
       //   toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, changedValues, duplicateChzGroup, mes, fetchData, rowData, validateRowData]);
+  }, [editedRows, changedValues, duplicateChzGroup, mes, fetchData, rowData, validateRowData, isRFValue]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Show modal
@@ -500,7 +489,7 @@ function ReeferList() {
               }}
               gutter={12}
             >
-              <Col className="gutter-row" span={2}>
+              <Col className="gutter-row" span={2} style={{ textAlign: "center" }}>
                 <CcheckBox checked={isStore} onChange={onChange}>
                   {t("saveyard")}
                 </CcheckBox>
@@ -526,6 +515,7 @@ function ReeferList() {
                   <Cselect
                     label={t("shipStatus")}
                     style={{ width: "100%", height: "36px" }}
+                    allowClear
                     options={[
                       { value: null, label: "*" },
                       { value: "R", label: "Reserved" },
@@ -553,6 +543,7 @@ function ReeferList() {
                   <Cselect
                     label={t("plugDirection")}
                     style={{ width: "100%", height: "36px" }}
+                    allowClear
                     options={[
                       { value: null, label: "*" },
                       { value: "VC", label: "Gate In" },
@@ -570,13 +561,14 @@ function ReeferList() {
                   htmlType="submit"
                   icon={<AiOutlineLoading3Quarters />}
                   style={{
-                    padding: "18px",
+                    // padding: "18px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",
                     width: "100%",
+                    height: "36px",
                   }}
                 >
                   {t("query")}

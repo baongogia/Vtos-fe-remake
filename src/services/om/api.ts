@@ -139,7 +139,7 @@ export const getReportReeferInYard = (
   fromDate: string,
   toDate: string,
   typePlug: string,
-  size: string,
+  size: string[],
   status?: string,
   cntrClass?: string,
   httt?: string,
@@ -147,7 +147,10 @@ export const getReportReeferInYard = (
   isPaid?: boolean,
   paymentObject?: string,
 ) => {
-  let url = `/v1/om/report-rf-in-yard-new?&fromDate=${fromDate}&toDate=${toDate}&typePlug=${typePlug}&size=${size}`;
+  let url = `/v1/om/report-rf-in-yard-new?&fromDate=${fromDate}&toDate=${toDate}&typePlug=${typePlug}`;
+  if (size !== undefined && size.length > 0) {
+    url += size.map((id) => `&size=${id}`).join("&");
+  }
   if (status !== undefined) {
     url += `&status=${status}`;
   }
