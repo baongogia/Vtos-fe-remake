@@ -3,9 +3,6 @@
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
@@ -26,6 +23,8 @@ import { GrView } from "react-icons/gr";
 import { RiArrowGoBackFill } from "react-icons/ri";
 import "./index.scss";
 import ColorPicker, { Color } from "antd/lib/color-picker";
+import { toast } from "react-toastify";
+import { getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getVesselCode } from "@/services/yard/api";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự
@@ -64,8 +63,11 @@ export interface SelectBarge {
 const MainScreen: React.FC = () => {
   const t = useTranslations("MainScreen");
   const [form] = Form.useForm();
+  const [formBlockPre] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
-  const gridRef = useRef<AgGridReact>(null);
+  const gridRefSequence = useRef<AgGridReact>(null);
+  const gridRefBlockPreplan = useRef<AgGridReact>(null);
+  const gridRefBarge = useRef<AgGridReact>(null);
   const [color, setColor] = useState<Color>(); // Màu mặc định
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
@@ -80,41 +82,102 @@ const MainScreen: React.FC = () => {
     borderRadius: "4px",
     padding: "5px",
   };
-  // const [value, setValue] = useState<string | undefined>();
-  // const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
   const [isModalVisibleSelectBarge, setIsModalVisibleSelectBarge] =
     useState(false); // Hiển thị Modal Chọn Sà lan
   const [size, setSize] = useState<"20" | "40" | "45" | "48">("20");
   const [isOverlayVisible, setIsOverlayVisible] = useState(false); // Trạng thái hiển thị overlay
+  const [vesselCode, setVesselCode] = useState("");
+  const [vessel, setVessel] = useState<any[]>([]);
+  const [distinctPod, setDistinctPod] = useState<any[]>([]);
+  const [distinctFpod, setDistinctFpod] = useState<any[]>([]);
+  const [distinctOpr, setDistinctOpr] = useState<any[]>([]);
+  const [distinctLaneCode, setDistinctLaneCode] = useState<any[]>([]);
+  const [soundGrade, setSoundGrade] = useState<any[]>([]);
+  const [rowDataBlockPreplan, setRowDataBlockPreplan] = useState<BlockPreplanView[]>([]);
+  const [rowDataSequence, setRowDataSequence] = useState<Sequence[]>([]);
+  const [vesselBlockPreplanSelect, setVesselBlockPreplanSelect] = useState<any[]>([]);
+  const [vesselBlockPreplan, setVesselBlockPreplan] = useState("");
+  const [classBlockPreplan, setClassBlockPreplan] = useState("");
 
-  const [rowDataBlockPreplan] = useState<BlockPreplanView[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      seq: index + 1,
-      block: `A${index + 1}`, // Block định dạng A1, A2...
-      cBay: `(01 ,07 ,09 ,05 ,03 ,11 )`, // Giá trị cố định như mẫu
-      cRow: `(01 ,02 ,03 ,04 ,05 )`, // Giá trị cố định như mẫu
-      color: `#FF80FF80`, // Màu sắc cố định
-      size: `${index % 2 === 0 ? 20 : 40}`, // Xen kẽ 20 và 40
-      hcCHK: `${index % 2 === 0 ? "FALSE" : "TRUE"}`, // Xen kẽ TRUE và FALSE
-      type: `DRY`, // Cố định là DRY
-      fullEmpty: `FULL`, // Cố định là FULL
-      shipID: `DH/2023/${String(index + 1).padStart(4, "0")}`, // Mã tàu định dạng DH/2023/000X
-      cargoType: `GENERAL`, // Cố định là GENERAL
-      blNo: `*`, // Cố định là *
-      ctnCondition: `*`, // Cố định là *
-      ptnrCode: `MSK`, // Cố định là MSK
-      slotStacking: `${index}`, // Giá trị index
-      planed: `0`, // Giá trị cố định
-    }))
+  const fetchSelection = useCallback(
+    async (
+      vesselCode?: string
+    ) => {
+      try {
+        const resVessel = await getVesselCode();
+        setVessel(resVessel.data);
+
+        const resPod = await getDistinctPod(vesselCode);
+        setDistinctPod(resPod.data);
+
+        const resFpod = await getDistinctFpod(vesselCode);
+        setDistinctFpod(resFpod.data);
+
+        const resOpr = await getDistinctOpr(vesselCode);
+        setDistinctOpr(resOpr.data);
+
+        const resLaneCode = await getDistinctLaneCode();
+        setDistinctLaneCode(resLaneCode.data);
+
+        const resSoundGrade = await getSoundGrade();
+        setSoundGrade(resSoundGrade.data);
+
+        const resVesselBlockPreplan = await getPreBlockVessel();
+        setVesselBlockPreplanSelect(resVesselBlockPreplan.data);
+
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
   );
 
-  const [rowDataSequence] = useState<Sequence[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      cBay: `(01 ,07 ,09 ,05 ,03 ,11 )`, // Giá trị cố định như mẫu
-      seq: index + 1,
-    }))
+  const fetchData = useCallback(
+    async (
+      shipCd?: string,
+      cntrClass?: string,
+    ) => {
+      try {
+        const resBlockPreplan = await getBlockPreplan(shipCd, cntrClass);
+        setRowDataBlockPreplan(resBlockPreplan.data.data.data);
+
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
   );
+
+  useEffect(() => {
+    fetchSelection(vesselCode);
+  }, [vesselCode, fetchSelection, fetchData]);
+
+  const onFinish = () => {
+    fetchData(vesselBlockPreplan, classBlockPreplan)
+  };
+
+  const onRowSelect = async () => {
+      const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
+      if (!selectedRows || selectedRows.length === 0) {
+        toast.warning("No row selected.");
+        return;
+      }
+  
+      const rowData = selectedRows[0];
+      const block = rowData.block;
+      const cbay = rowData.cbay;
+      const seq = rowData.seq;
+
+        try {
+          const responseShipSchedule = await getPreBlockSetupSeq(block, cbay, seq);
+          // const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+          setRowDataSequence(responseShipSchedule.data);          
+        } catch (error: any) {
+          console.error("Error fetching ship schedule:", error);
+          toast.error("Unable to fetch ship schedule data.");
+        }
+    };
 
   const [rowDataBarge] = useState<SelectBarge[]>(
     Array.from({ length: 10 }, (_, index) => ({
@@ -131,33 +194,32 @@ const MainScreen: React.FC = () => {
   const [columnDefsBlockPreplan] = useState<ColDef[]>([
     { field: "seq", headerName: t("seq"), editable: false },
     { field: "block", headerName: t("block"), editable: false },
-    { field: "cBay", headerName: t("cBay"), editable: false },
-    { field: "cRow", headerName: t("cRow"), editable: false },
-    // { field: "color", headerName: t("color"), editable: false },
+    { field: "cbay", headerName: t("cBay"), editable: false },
+    { field: "crow", headerName: t("cRow"), editable: false },
     {
       headerName: t("color"),
       field: "color",
       cellStyle: (params: { value: string }) => ({
-        backgroundColor: params.value,
-        color: params.value,
+        backgroundColor: "#" + params.value,
+        color: "#FFFFFF",
       }),
     },
-    { field: "size", headerName: t("size"), editable: false },
-    { field: "hcCHK", headerName: t("hcCHK"), editable: false },
-    { field: "type", headerName: t("type"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "shipID", headerName: t("shipID"), editable: false },
+    { field: "sz", headerName: t("size"), editable: false },
+    { field: "hcChk", headerName: t("hcCHK"), editable: false },
+    { field: "tp", headerName: t("type"), editable: false },
+    { field: "fe", headerName: t("fullEmpty"), editable: false },
+    { field: "shipID", headerName: t("shipID"), editable: false },  // 
     { field: "cargoType", headerName: t("cargoType"), editable: false },
     { field: "blNo", headerName: t("blNo"), editable: false },
-    { field: "ctnCondition", headerName: t("ctnCondition"), editable: false },
+    { field: "cntrCond", headerName: t("ctnCondition"), editable: false },
     { field: "ptnrCode", headerName: t("ptnrCode"), editable: false },
     { field: "slotStacking", headerName: t("slotStacking"), editable: false },
     { field: "planed", headerName: t("planed"), editable: false },
   ]);
 
   const [columnDefsSequence] = useState<ColDef[]>([
-    { field: "cBay", headerName: t("cBay"), editable: false },
-    { field: "seq", headerName: t("seq"), editable: false },
+    { field: "cbay", headerName: t("cBay"), editable: false },
+    { field: "equSeq", headerName: t("seq"), editable: false },
   ]);
 
   const [columnDefsBarge] = useState<ColDef[]>([
@@ -594,9 +656,8 @@ const MainScreen: React.FC = () => {
                     return (
                       <div
                         key={`cell-${row.BNO2}-${tier.RNO}`}
-                        className={`grid-cell ${
-                          isSelected ? "selected-cell" : ""
-                        }`}
+                        className={`grid-cell ${isSelected ? "selected-cell" : ""
+                          }`}
                         style={{
                           width: "40px",
                           height: "40px",
@@ -604,8 +665,8 @@ const MainScreen: React.FC = () => {
                           backgroundColor: cellData
                             ? cellData.COLOR
                             : isSelected
-                            ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
-                            : "#FFF",
+                              ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
+                              : "#FFF",
                         }}
                         onMouseDown={() =>
                           handleMouseDown(blockName, row.BNO2, tier.RNO)
@@ -674,12 +735,12 @@ const MainScreen: React.FC = () => {
           <AgGridComponent
             rowData={rowDataBarge}
             columnDefs={columnDefsBarge}
-            gridRef={gridRef}
+            gridRef={gridRefBarge}
             maxRowsVisible={5}
           />
         </Modal>
         <div style={{ width: "20%", gap: "12px" }}>
-          <Form form={form} layout="vertical">
+          <Form form={form} layout="vertical" >
             <div className="filter-container">
               <div className="setting-form" style={{ padding: "10px 12px" }}>
                 <div className="row-action">
@@ -742,16 +803,37 @@ const MainScreen: React.FC = () => {
                       label={t("vesselCode")}
                       style={{ height: "36px" }}
                       showSearch
+                      allowClear
                       options={[
-                        { value: "all", label: "*" },
-                        { value: "1", label: "SLLE" },
+                        { key: "0", value: null, label: "*" },
+                        ...vessel.map((vessel, index) => {
+                          return {
+                            key: `${vessel}-${index}`,
+                            value: vessel,
+                            label: vessel,
+                          };
+                        }),
                       ]}
+                      onChange={(value) => {
+                        setVesselCode(value);
+                      }}
                     />
                   </Form.Item>
                   <Form.Item name="oprCD" style={{ width: "50%" }}>
-                    <CoperatorSelect
+                    <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("operator")}`}
+                      label={`${t("operator")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctOpr.map((opr, index) => {
+                          return {
+                            key: `${opr}-${index}`,
+                            value: opr,
+                            label: opr,
+                          };
+                        }),
+                      ]}
                     />
                   </Form.Item>
                 </div>
@@ -814,15 +896,37 @@ const MainScreen: React.FC = () => {
                 </div>
                 <div className="row-group">
                   <Form.Item name="pod" style={{ width: "50%" }}>
-                    <CPodSelect
+                    <Cselect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("portOfLoading")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctPod.map((pod, index) => {
+                          return {
+                            key: `${pod}-${index}`,
+                            value: pod,
+                            label: pod,
+                          };
+                        }),
+                      ]}
                     />
                   </Form.Item>
-                  <Form.Item name="fpol" style={{ width: "50%" }}>
-                    <CportFpodSelect
+                  <Form.Item name="fpod" style={{ width: "50%" }}>
+                    <Cselect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("destinationPort")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctFpod.map((fpod, index) => {
+                          return {
+                            key: `${fpod}-${index}`,
+                            value: fpod,
+                            label: fpod,
+                          };
+                        }),
+                      ]}
                     />
                   </Form.Item>
                 </div>
@@ -832,7 +936,16 @@ const MainScreen: React.FC = () => {
                       label={t("laneCode")}
                       style={{ height: "36px" }}
                       showSearch
-                      options={[{ value: "all", label: "*" }]}
+                      allowClear
+                      options={[
+                        ...distinctLaneCode.map((laneCode, index) => {
+                          return {
+                            key: `${laneCode}-${index}`,
+                            value: laneCode,
+                            label: laneCode,
+                          };
+                        }),
+                      ]}
                     />
                   </Form.Item>
                   <Form.Item name="soundGrade" style={{ width: "50%" }}>
@@ -840,13 +953,15 @@ const MainScreen: React.FC = () => {
                       label={t("soundGrade")}
                       style={{ height: "36px" }}
                       showSearch
+                      allowClear
                       options={[
-                        { value: "all", label: "*" },
-                        { value: "A", label: "A" },
-                        { value: "B", label: "B" },
-                        { value: "C", label: "C" },
-                        { value: "D", label: "D" },
-                        { value: "T", label: "T" },
+                        ...soundGrade.map((soundGrade, index) => {
+                          return {
+                            key: `${soundGrade}-${index}`,
+                            value: soundGrade,
+                            label: soundGrade,
+                          };
+                        }),
                       ]}
                     />
                   </Form.Item>
@@ -880,17 +995,20 @@ const MainScreen: React.FC = () => {
               <div className="setting-form">
                 <h4>{t("size")}</h4>
                 <div style={{ display: "flex" }}>
-                  <Form.Item name="size">
-                    <Radio.Group
-                      value={size}
-                      onChange={(e) => setSize(e.target.value)}
-                    >
-                      <Radio.Button value="20">{"20'"}</Radio.Button>
-                      <Radio.Button value="40">{"40'"}</Radio.Button>
-                      <Radio.Button value="45">{"45'"}</Radio.Button>
-                      <Radio.Button value="48">{"48'"}</Radio.Button>
-                    </Radio.Group>
-                  </Form.Item>
+                  <div style={{ width: "80%" }}>
+                    <Form.Item name="size">
+                      <Radio.Group
+                        value={size}
+                        onChange={(e) => setSize(e.target.value)}
+                      >
+                        <Radio.Button value="20">{"20'"}</Radio.Button>
+                        <Radio.Button value="40">{"40'"}</Radio.Button>
+                        <Radio.Button value="45">{"45'"}</Radio.Button>
+                        <Radio.Button value="48">{"48'"}</Radio.Button>
+                      </Radio.Group>
+                    </Form.Item>
+                  </div>
+
 
                   <div className="hc-switch">
                     <span>HC</span>
@@ -919,14 +1037,6 @@ const MainScreen: React.FC = () => {
                     {t("blockPreplanView")}
                   </Button>
                 </div>
-                {/* <div >
-                                <Form.Item name="timeRadio">
-                                    <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue={null}>
-                                        <CRadio value={"updatedAt"}>{t("updateTime")}</CRadio>
-                                        <CRadio value={"weightDate"}>{t("weightDate")}</CRadio>
-                                    </Radio.Group>
-                                </Form.Item>
-                            </div> */}
               </div>
             </div>
           </Form>
@@ -948,7 +1058,7 @@ const MainScreen: React.FC = () => {
               <AgGridComponent
                 rowData={rowDataSequence}
                 columnDefs={columnDefsSequence}
-                gridRef={gridRef}
+                gridRef={gridRefSequence}
                 maxRowsVisible={5}
                 columnFlex={1}
               />
@@ -991,17 +1101,27 @@ const MainScreen: React.FC = () => {
                 {t("setupSEQ")} {/* Statistics */}
               </Button>
             </div>
-            <Form form={form} layout="vertical">
+            <Form form={formBlockPre} layout="vertical" onFinish={onFinish}>
               <div className="filter2-container">
                 <Form.Item name="vesselCode" style={{ width: "50%" }}>
                   <Cselect
                     label={t("vesselCode")}
                     style={{ height: "36px" }}
                     showSearch
+                    allowClear
                     options={[
-                      { value: "all", label: "*" },
-                      { value: "1", label: "SLLE" },
+                      { key: "0", value: null, label: "*" },
+                      ...vesselBlockPreplanSelect.map((vessel, index) => {
+                        return {
+                          key: `${vessel}-${index}`,
+                          value: vessel.shipCD,
+                          label: vessel.shipCD,
+                        };
+                      }),
                     ]}
+                    onChange={(value) => {
+                      setVesselBlockPreplan(value);
+                    }}
                   />
                 </Form.Item>
 
@@ -1009,6 +1129,9 @@ const MainScreen: React.FC = () => {
                   <CntrClassSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("enterdirection")}`}
+                    onChange={(value) => {
+                      setClassBlockPreplan(value);
+                    }}
                   />
                 </Form.Item>
 
@@ -1037,8 +1160,11 @@ const MainScreen: React.FC = () => {
             <AgGridComponent
               rowData={rowDataBlockPreplan}
               columnDefs={columnDefsBlockPreplan}
-              gridRef={gridRef}
+              gridRef={gridRefBlockPreplan}
               maxRowsVisible={12}
+              onSelectionChanged={() => {
+                onRowSelect();
+              }}
             />
           </div>
         )}

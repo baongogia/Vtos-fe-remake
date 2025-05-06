@@ -309,11 +309,114 @@ export const updateGroupFactor = (prtyItems: any[]) => {
   return api.put(`/v1/yardPlanning/group-factor`, { prtyItems });
 };
 
+// Hien thi toan block
 export const geBlockAllData = () => {
   return api.get("/v1/yardPlanning/hien-thi-toan-block");
 };
+
 export const geBlockDetail = (params = { offset: 1, limit: 15 }) => {
   return api.get(
     `/v1/yardPlanning/hien-thi-toan-block/container-info?offset=${params.offset}`
   );
 };
+
+export const blockCoordinate = (
+  id: string,
+  coordinates: {
+    x: number;
+    y: number;
+  }
+) => {
+  return api.put(
+    `/v1/yardPlanning/hien-thi-toan-block/block-coordinate/${id}`,
+    {
+      x: coordinates.x,
+      y: coordinates.y,
+    }
+  );
+};
+
+export const areaCoordinate = (
+  id: string,
+  coordinates: {
+    x: number;
+    y: number;
+  }
+) => {
+  return api.put(`/v1/yardPlanning/hien-thi-toan-block/area-coordinate/${id}`, {
+    x: coordinates.x,
+    y: coordinates.y,
+  });
+};
+
+
+// Lập pre Planning 
+
+export const getVesselCode = () => {
+  return api.get(`/v1/yardPlanning/distinct-vessel-code`);
+};
+
+export const getDistinctPod = (
+  vesselCode?: string
+) => {
+  let url = `/v1/yardPlanning/distinct-pod?`;
+  if (vesselCode) {
+    url += `vesselCode=${vesselCode}`;
+  }
+  return api.get(url);
+};
+
+export const getDistinctFpod = (
+  vesselCode?: string
+) => {
+  let url = `/v1/yardPlanning/distinct-fpod?`;
+  if (vesselCode) {
+    url += `vesselCode=${vesselCode}`;
+  }
+  return api.get(url);
+};
+
+export const getDistinctOpr = (
+  vesselCode?: string
+) => {
+  let url = `/v1/yardPlanning/distinct-opr?`;
+  if (vesselCode) {
+    url += `vesselCode=${vesselCode}`;
+  }
+  return api.get(url);
+};
+
+export const getDistinctLaneCode = () => {
+  return api.get(`/v1/yardPlanning/distinct-lane-code`);
+};
+
+export const getSoundGrade = () => {
+  return api.get(`/v1/yardPlanning/sound-grade`);
+};
+
+export const getBlockPreplan = (
+  shipCd?: string,
+  cntrClass?: string,
+) => {
+  let url = `/v1/yardPlanning/pre-planning/pre-block-rank?`;
+  if (shipCd) {
+    url += `shipCd=${shipCd}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  return api.get(url);
+};
+
+export const getPreBlockVessel = () => {
+  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/vessel`);
+};
+
+export const getPreBlockSetupSeq = (
+  block: string,
+  bayList: string,
+  seq: number,
+) => {
+  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/setup-seq?block=${block}&bayList=${bayList}&seq=${seq}`);
+};
+
