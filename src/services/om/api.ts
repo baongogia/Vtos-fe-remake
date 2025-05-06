@@ -60,11 +60,10 @@ export const getRefeerOnOff = (
   return api.get(url);
 };
 
-export const getRefeerOnOffDetail = (
-  shipKey: string,
-  cntrNo: string,
-) => {
-  return api.get(`/v1/om/plugin-out-cont/detail?shipKey=${shipKey}&cntrNo=${cntrNo}`);
+export const getRefeerOnOffDetail = (shipKey: string, cntrNo: string) => {
+  return api.get(
+    `/v1/om/plugin-out-cont/detail?shipKey=${shipKey}&cntrNo=${cntrNo}`
+  );
 };
 
 export const addRFOO = (data: CreateRefeerOnOff) => {
@@ -130,10 +129,51 @@ export const updateRFConfig = (id: string, data: dtoRFConfig) => {
   return api.put(`/v1/om/rf-config/${id}`, data);
 };
 //Giám giát container lạnh
-export const getReeferContMonitor = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/reefer-cont-monitor${queryString}`);
+export const getReeferContMonitor = (
+  dateTime: string,
+  isDelivery: boolean,
+  oprCD?: string,
+  cntrNo?: string,
+  block?: Array<string>,
+  area?: Array<string>
+) => {
+  let url = `/v1/om/reefer-cont-monitor?`;
+  if (dateTime) {
+    url += `&dateTime=${dateTime}`;
+  }
+  if (typeof isDelivery !== "undefined") {
+    url += `&isDelivery=${isDelivery}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (block) {
+    url += `&block=${block}`;
+  }
+  if (area) {
+    url += `&area=${area}`;
+  }
+  return api.get(url);
 };
+export const updateReeferContMonitor = (
+  data: [
+    {
+      cntrRfDtlId: number;
+      temperature: string;
+      engineStatus: string;
+      cableStatus: string;
+      measureVent: string;
+      ventUnit: string;
+      note: string;
+    }
+  ]
+) => {
+  return api.put(`/v1/om/reefer-cont-monitor`, data);
+};
+
 //5.9 Sản lượng cắm rút container lạnh
 export const getReportReeferInYard = (
   fromDate: string,
@@ -145,7 +185,7 @@ export const getReportReeferInYard = (
   httt?: string,
   oprCD?: string,
   isPaid?: boolean,
-  paymentObject?: string,
+  paymentObject?: string
 ) => {
   let url = `/v1/om/report-rf-in-yard-new?&fromDate=${fromDate}&toDate=${toDate}&typePlug=${typePlug}`;
   if (size !== undefined && size.length > 0) {
@@ -628,7 +668,7 @@ export const getReeferList = (
   cntrClass?: string,
   oprCD?: string,
   huongCam?: string,
-  cmStatus?: string,
+  cmStatus?: string
 ) => {
   let url = `/v1/om/rf-cont-list?`;
   if (isStore !== undefined) {
