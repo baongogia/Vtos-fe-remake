@@ -8,7 +8,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReportReeferInYard } from "@/model/om/container_lanh/reportReeferInYard";
-import { getReportReeferInYard } from "@/services/om/api";
+import { getPayerType, getReportReeferInYard } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Row } from "antd";
@@ -41,15 +41,16 @@ function ReportReeferContOutput() {
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const options = ["20", "40", "45"];
-  const defaultCheckedValues = ["ALL", ...options];
+  const defaultCheckedValues = ["ALL"];
   // Khai báo kiểu dữ liệu của checkedValues là string[]
   const [checkedValues, setCheckedValues] =
     useState<string[]>(defaultCheckedValues);
+  const [operators, setOperators] = useState<any[]>([]);
 
   // Hàm xử lý khi giá trị thay đổi
   const handleCheckboxChange = (values: string[]) => {
-    if (values.includes("All")) {
-      setCheckedValues(["All", ...options]);
+    if (values.includes("ALL")) {
+      setCheckedValues(["ALL", ...options]);
     } else {
       setCheckedValues(values);
     }
@@ -90,6 +91,26 @@ function ReportReeferContOutput() {
     []
   );
 
+  const fetchPayerType = useCallback(
+    async (
+      payerType: string
+    ) => {
+      try {
+        const res = await getPayerType(payerType);
+        setOperators(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (cusType) {
+      fetchPayerType(cusType);
+    }
+  }, [cusType, fetchPayerType]);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -101,14 +122,13 @@ function ReportReeferContOutput() {
   }, []);
 
   const onFinish = (values: FormValues) => {
-    console.log(values);
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchReeferContMonitor(
       fromDate, // Chuyển đổi giá trị
       toDate, // Chuyển đổi giá trị
       values.typePlug,
-      values.size,
+      checkedValues,
       values.status,
       values.cntrClass,
       values.httt,
@@ -117,6 +137,7 @@ function ReportReeferContOutput() {
       values.paymentObject,
     );
   };
+
   // Updated column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -216,9 +237,9 @@ function ReportReeferContOutput() {
           >
             <div className="report-container">
               <div className="report-container__section1">
-                <h4 style={{ marginBottom: "12px" }}>{t("time")}</h4>
+                {/* <h4 style={{ marginBottom: "12px" }}>{t("time")}</h4> */}
                 <Row gutter={12}>
-                  <Col className="gutter-row" span={12}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item
                       name="filterDateRange"
                       style={{ width: "100%" }}
@@ -255,36 +276,69 @@ function ReportReeferContOutput() {
                           }
                         }} />
                     </Form.Item>
-
                   </Col>
-                </Row>
-                <Row gutter={12}>
-                  <Col className="gutter-row" span={12}>
-                    <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                      {t("type")}
-                    </h4>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                      {t("containerSize")}
-                    </h4>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="typePlug">
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="status">
                       <Cselect
-                        placeholder={t("sType")}
+                        label="Full/Empty"
                         style={{ width: "100%", height: "36px" }}
-                        defaultValue={1}
                         options={[
-                          { value: 1, label: t("currentlyPlugged") },
-                          { value: 2, label: t("unplugged") },
-                          { value: 3, label: t("plugged") },
-                          { value: 4, label: t("pluggedIn") },
+                          { value: null, label: "*" },
+                          { value: "F", label: "Full" },
+                          { value: "E", label: "Empty" },
                         ]}
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={12}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="cntrClass">
+                      <CntrClassSelect
+                        label={t("selectDirection")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="httt">
+                      <Cselect
+                        label={t("selectPayment")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "M", label: "Tiền Mặt" },
+                          { value: "C", label: "Trả Sau" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col style={{width: "20%"}}>
+                                  <Form.Item name="oprCD">
+                                    <CoperatorSelect
+                                    isOpr
+                                      style={{ width: "100%", height: 36 }}
+                                      label={t("shipBrand")}
+                                    />
+                                  </Form.Item>
+                                </Col>
+                </Row>
+                <Row gutter={12}>
+                  
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="typePlug">
+                      <Cselect
+                        label={t("sType")}
+                        style={{ width: "100%", height: "36px" }}
+                        defaultValue="PLUGINUNPLUGOUT"
+                        options={[
+                          { value: "PLUGINUNPLUGOUT", label: t("currentlyPlugged") },
+                          { value: "PLUGOUT", label: t("unplugged") },
+                          { value: "PLUGIN", label: t("plugged") },
+                          { value: "CAMDIENTRONGKY", label: t("pluggedIn") },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="size">
                       <Row>
                         <Checkbox.Group
@@ -292,10 +346,18 @@ function ReportReeferContOutput() {
                           defaultValue={defaultCheckedValues}
                           onChange={handleCheckboxChange}
                         >
+                          <Col span={24} style={{ display: "flex", alignItems: "center" }}>
+                          <Col className="gutter-row" span={12}>
+                    <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
+                      {t("containerSize")}
+                    </h4>
+                  </Col>
                           {/* Checkbox "Tất cả" */}
-                          <Col span={24} style={{ marginBottom: "8px" }}>
+                          <Col span={12} >
                             <Checkbox value="ALL">Tất cả</Checkbox>
                           </Col>
+                          </Col>
+                          
                           {/* Checkbox các lựa chọn */}
                           {options.map((option) => (
                             <Col key={option} span={7} className="gutter-row">
@@ -311,52 +373,8 @@ function ReportReeferContOutput() {
                       </Row>
                     </Form.Item>
                   </Col>
-                </Row>
-              </div>
-              <div className="report-container__section2">
-                <h4 style={{ marginBottom: "12px" }}>{"F/E"}</h4>
-                <Row gutter={12}>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="status">
-                      <Cselect
-                        label="Full/Empty"
-                        style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: null, label: "*" },
-                          { value: "F", label: "Full" },
-                          { value: "E", label: "Empty" },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="cntrClass">
-                      <CntrClassSelect
-                        label={t("selectDirection")}
-                        style={{ width: "100%", height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="paymentType">
-                      <Cselect
-                        label={t("selectPayment")}
-                        style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: null, label: "*" },
-                          { value: "C", label: "Tiền Mặt" },
-                          { value: "M", label: "Trả Sau" },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                </Row>
-                <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                  {t("payment")}
-                </h4>
-                <Row gutter={12}>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="paymentChk">
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="isPaid">
                       <Cselect
                         placeholder={t("selectMethod")}
                         style={{ width: "100%", height: "36px" }}
@@ -368,7 +386,7 @@ function ReportReeferContOutput() {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={8}>
+                  <Col className="gutter-row" style={{width: "20%"}}>
                     <Form.Item name="cusType">
                       <Cselect
                         label={t("selectObjectType")}
@@ -391,20 +409,26 @@ function ReportReeferContOutput() {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="oprCode">
-                      <CoperatorSelect
-                        isAll
-                        vatFormat
-                        cusType={cusType}
-                        label={t("selectType")}
+                  <Col className="gutter-row" style={{width: "20%"}}>
+                    <Form.Item name="paymentObject">
+                      <Cselect
+                        placeholder={t("selectType")}
                         style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { key: "0", value: null, label: "*" },
+                          ...operators.map((operator, index) => {
+                            return {
+                              key: `${operator.value}-${index}`,
+                              value: operator.value,
+                              label: operator.label,
+                            };
+                          }),
+                        ]}
                       />
                     </Form.Item>
                   </Col>
                   <Col
                     className="gutter-row"
-                    span={24}
                     style={{
                       display: "flex",
                       justifyContent: "flex-end",
