@@ -12,10 +12,15 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
-import { getReeferContMonitor, getRFConfig } from "@/services/om/api";
+import {
+  getReeferContMonitor,
+  getRFConfig,
+  updateReeferContMonitor,
+} from "@/services/om/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
   Button,
   Col,
@@ -32,6 +37,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+
 interface FormValues {
   oprCD?: string;
   cYard?: string;
@@ -40,10 +46,12 @@ interface FormValues {
   cntrNo?: string;
   dailyCheckHour?: string;
   checkDate?: string;
-  delivery?: string;
+  delivery: boolean;
 }
+
 function ReeferContainerMonitor() {
   const t = useTranslations("ReeferContainerMonitor");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCntrRfDtl[]>([]);
   const [rowData, setRowData] = useState<dtoCntrRfDtl[]>([]);
@@ -52,13 +60,14 @@ function ReeferContainerMonitor() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
+  // Fetch RFConfig data
   const fetchRFConfig = useCallback(async () => {
     try {
       const res = await getRFConfig();
 
       const sortedData = res.data.data.sort(
         (a: dtoRFConfig, b: dtoRFConfig) => {
-          const timeA = a.dailyCheckTime ?? Number.POSITIVE_INFINITY; // Place undefined values at the end
+          const timeA = a.dailyCheckTime ?? Number.POSITIVE_INFINITY;
           const timeB = b.dailyCheckTime ?? Number.POSITIVE_INFINITY;
           return timeA - timeB;
         }
@@ -72,78 +81,34 @@ function ReeferContainerMonitor() {
   useEffect(() => {
     fetchRFConfig();
   }, [fetchRFConfig]);
+  // Fetch Reefer Container Monitor data
   const fetchReeferContMonitor = useCallback(
     async (
-      oprCD: string = "",
-      cYard: string = "",
-      cBlock: string = "",
-      cArea: string = "",
-      cntrNo: string = "",
-      dailyCheckHour: string = "",
-      checkDate: string = "",
-      delivery: string = ""
+      dateTime: string,
+      isDelivery: boolean,
+      oprCD?: string,
+      cntrNo?: string,
+      block?: Array<string>,
+      area?: Array<string>
     ) => {
       try {
-        const searchFilter: any = [];
-
-        if (oprCD)
-          searchFilter.push({
-            key: "cntrDetailMaster.oprCD",
-            type: FilterOperationType.IContains,
-            value: oprCD,
-          });
-        if (cYard) searchFilter.push({ key: "cYard", type: "=", value: cYard });
-        if (cBlock)
-          searchFilter.push({ key: "cBlock", type: "=", value: cBlock });
-        if (cArea) searchFilter.push({ key: "cArea", type: "=", value: cArea });
-        if (dailyCheckHour)
-          searchFilter.push({
-            key: "cntrRfDTL.dailyCheckHour",
-            type: FilterOperationType.IContains,
-            value: dailyCheckHour,
-          });
-        if (checkDate)
-          searchFilter.push({
-            key: "cntrDetailMaster.dateIn",
-            type: FilterOperationType.Lte,
-            value: new Date(checkDate).toISOString(),
-          });
-        if (delivery) {
-          searchFilter.push({
-            key: "cntrDetailMaster.cmStatus",
-            type: FilterOperationType.IContains,
-            value: "D",
-          });
-          searchFilter.push({
-            key: "cntrDetailMaster.dateOut",
-            type: FilterOperationType.NeNull,
-            value: "",
-          });
-          searchFilter.push({
-            key: "cntrDetailMaster.dateOut",
-            type: FilterOperationType.Gte,
-            value:
-              checkDate && dailyCheckHour
-                ? new Date(`${checkDate}T${dailyCheckHour}`).toISOString() // Chuyển đổi thành DateTime ISO
-                : new Date().toISOString(), // Giá trị mặc định là ngày giờ hiện tại nếu `checkDate` hoặc `dailyCheckHour` không có giá trị
-          });
-        }
-        if (cntrNo)
-          searchFilter.push({
-            key: "cntrDetailMaster.cntrNo",
-            type: "ilike",
-            value: cntrNo,
-          });
-
-        const res = await getReeferContMonitor(searchFilter);
-
-        setRowData(res.data.data);
+        const res = await getReeferContMonitor(
+          dateTime,
+          isDelivery,
+          oprCD,
+          cntrNo,
+          block,
+          area
+        );
+        setRowData(res.data);
+        toast.success("Data fetched successfully");
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        toast.error(error.message);
       }
     },
     []
   );
+  // Disable scroll
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -153,54 +118,51 @@ function ReeferContainerMonitor() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "huong", headerName: t("direction"), editable: true },
+      { field: "cntrClass", headerName: t("direction"), editable: true },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
-        field: "cntrDetailMaster.cusCD",
+        field: "oprCD",
         headerName: t("operator"),
         editable: true,
       }, // Nested field example
       { field: "status", headerName: t("status"), editable: true },
       {
-        field: "cntrDetailMaster.vesselSchedule.vessel.shipName",
+        field: "shipName",
         headerName: t("shipName"),
         editable: true,
       }, // Nested field example
       {
-        field: "cntrDetailMaster.vesselSchedule.imVoy",
+        field: "imVoy",
         headerName: t("imVoy"),
         editable: true,
       },
       {
-        field: "cntrDetailMaster.vesselSchedule.exVoy",
+        field: "exVoy",
         headerName: t("outVoy"),
         editable: true,
       },
       {
-        field: "yardPosition",
+        field: "yardPos",
         headerName: t("yardPosition"),
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
         editable: true,
       },
       {
-        field: "cntrDetailMaster.cargoTypeCD",
+        field: "cmdCD",
         headerName: t("product"),
         editable: true,
       },
       { field: "temperature", headerName: t("setUpTem"), editable: true },
       {
-        field: "cntrRfDTL.temperature",
+        field: "rfTemperature",
         headerName: t("plugTem"),
         editable: true,
       }, // Nested field example
       {
-        field: "cntrRfDTL.checkDate",
+        field: "datePlugIn",
         headerName: t("plugDate"),
         editable: true,
         valueFormatter: (params) => {
@@ -208,36 +170,38 @@ function ReeferContainerMonitor() {
         },
       },
       {
-        field: "cntrRfDTL.engineStatus",
+        field: "engineStatus",
         headerName: t("comStatus"),
         editable: true,
       },
       {
-        field: "cntrRfDTL.cableStatus",
+        field: "cableStatus",
         headerName: t("plugStatus"),
         editable: true,
       },
       {
-        field: "cntrRfDTL.measuredVent",
+        field: "measuredVent",
         headerName: t("param"),
         editable: true,
       },
-      { field: "cntrRfDTL.ventUnit", headerName: t("unit"), editable: true },
+      { field: "ventUnit", headerName: t("unit"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
     ],
     [t]
   );
 
   const onFinish = (values: FormValues) => {
+    const checkDate = values.checkDate
+      ? moment(values.checkDate).toISOString()
+      : moment().toISOString();
+
     fetchReeferContMonitor(
+      checkDate,
+      values.delivery || false,
       values.oprCD,
-      values.cYard,
-      values.cBlock,
-      values.cArea,
       values.cntrNo,
-      values.dailyCheckHour,
-      values.checkDate,
-      values.delivery
+      values.cBlock ? [values.cBlock] : undefined,
+      values.cArea ? [values.cArea] : undefined
     );
   };
 
@@ -263,11 +227,139 @@ function ReeferContainerMonitor() {
     });
   }, []);
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+  const validateRowData = useCallback(
+    (data: dtoCntrRfDtl): boolean => {
+      let isValid = true;
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
+
+      const requiredFields: Array<{
+        field: keyof dtoCntrRfDtl;
+        label: string;
+      }> = [];
+
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
+
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t]
+  );
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey !== undefined
+      );
+      console.log({ editedRows });
+
+      const updatedRows = editedRows.filter((row) => {
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
+        }
+        return false;
+      });
+      console.log({ updatedRows });
+
+      try {
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
+
+        if (invalidRows.length > 0) {
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+
+          if (gridRef.current?.api && invalidRows.length > 0) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return;
+        }
+
+        if (allRowsToValidate.length > 0) {
+          await updateReeferContMonitor([
+            {
+              cntrRfDtlId: allRowsToValidate[0].cntrRfDtlId || 0,
+              temperature: String(allRowsToValidate[0].temperature || ""),
+              engineStatus: String(allRowsToValidate[0].engineStatus || ""),
+              cableStatus: String(allRowsToValidate[0].cableStatus || ""),
+              measureVent: String(allRowsToValidate[0].measuredVent || ""),
+              ventUnit: String(allRowsToValidate[0].ventUnit || ""),
+              note: String(allRowsToValidate[0].note || ""),
+            },
+          ]);
+          toast.success(
+            mes("success.customersUpdated", { count: allRowsToValidate.length })
+          );
+        }
+
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, mes, rowData, validateRowData]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
@@ -330,18 +422,20 @@ function ReeferContainerMonitor() {
       message.warning(t("noRowsSelected"));
     }
   }, [rowData, t]);
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
   if (!isClient) {
     return null;
   }
 
   return (
-    <div>
+    <>
       <Modal
         title={t("addRows")}
         visible={isModalVisible}
@@ -357,6 +451,7 @@ function ReeferContainerMonitor() {
           style={{ marginLeft: "5px" }}
         />
       </Modal>
+
       <LayoutContent
         layoutType={3}
         content1={
@@ -375,7 +470,6 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="checkDate">
                       <CdatePicker
-                        format="YYYY-MM-DD"
                         defaultValue={dayjs()}
                         label={t("selectDate")}
                         style={{ width: "100%", height: "36px" }}
@@ -388,7 +482,7 @@ function ReeferContainerMonitor() {
                         label={t("selectTime")}
                         style={{ width: "97%", height: "36px" }}
                         options={hour
-                          .filter((item) => item.dailyCheckTime !== undefined) // Loại bỏ các phần tử không có dailyCheckTime
+                          .filter((item) => item.dailyCheckTime !== undefined)
                           .map((item) => ({
                             value: item.dailyCheckTime!,
                             label: item.dailyCheckTime!.toString(),
@@ -448,6 +542,9 @@ function ReeferContainerMonitor() {
                         checkedChildren="Delivery"
                         unCheckedChildren="Undelivery"
                         style={{ marginTop: "7px" }}
+                        onChange={(value) => {
+                          form.setFieldsValue({ delivery: value });
+                        }}
                       />
                     </Form.Item>
                     <Button
@@ -502,7 +599,7 @@ function ReeferContainerMonitor() {
           </>
         }
       />
-    </div>
+    </>
   );
 }
 

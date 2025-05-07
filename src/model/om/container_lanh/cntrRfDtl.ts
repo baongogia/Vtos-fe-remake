@@ -55,6 +55,8 @@ export interface CntrRfDtl {
 }
 
 export interface dtoCntrRfDtl {
+  unitKey?: string | null;
+  cntrRfDtlId?: string | null;
   id?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
