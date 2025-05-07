@@ -21,6 +21,13 @@ import {
   blockCoordinate,
   areaCoordinate,
 } from "@/services/yard/api";
+
+interface AreaData {
+  id: string;
+  x: number;
+  y: number;
+  deg: number;
+}
 import { toast } from "react-toastify";
 
 type Color = Extract<
@@ -293,6 +300,7 @@ export default function DisplayEntireBlock() {
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
   const [selectedBay, setSelectedBay] = useState<number | null>(null);
   const [loadedBlocks, setLoadedBlocks] = useState<Record<string, boolean>>({});
+  console.log({ loadedBlocks });
 
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
@@ -333,6 +341,8 @@ export default function DisplayEntireBlock() {
   };
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
+  const [areaData, setAreaData] = useState<AreaData[]>([]);
+  console.log(" DisplayEntireBlock ~ areaData:", areaData);
 
   const fetchContainerData = async (offset = 0, limit = 15) => {
     try {
@@ -378,10 +388,16 @@ export default function DisplayEntireBlock() {
     setIsLoading(true);
     try {
       const res = await geBlockAllData();
-      const data = res.data;
+      const data = res.data?.[0];
+
+      const blocks = data?.blocks ?? [];
+      const areas = data?.areas ?? [];
+
+      setDataAllBlock(blocks);
+      setAreaData(areas);
 
       // Transform block data
-      data.forEach((item: any) => {
+      blocks.forEach((item: any) => {
         item.mxbay = Number(item.mxbay);
         item.mxrow = Number(item.mxrow);
         item.mxtier = Number(item.mxtier);
@@ -393,7 +409,7 @@ export default function DisplayEntireBlock() {
       const blockLoadState: Record<string, boolean> = {};
       const bayLoadState: Record<string, Record<number, boolean>> = {};
 
-      data.forEach((block: BlockData) => {
+      blocks.forEach((block: BlockData) => {
         blockLoadState[block.id] = false;
         bayLoadState[block.block] = {};
         for (let i = 1; i <= block.mxbay; i++) {
@@ -403,17 +419,15 @@ export default function DisplayEntireBlock() {
 
       setLoadedBlocks(blockLoadState);
       setLoadedBays(bayLoadState);
-      setDataAllBlock(data);
 
       // Load initial container data (offset 0)
       await fetchContainerData(0, containerPagination.limit);
 
       // Load blocks gradually
-      data.forEach((block: BlockData, blockIndex: number) => {
+      blocks.forEach((block: BlockData, blockIndex: number) => {
         setTimeout(() => {
           setLoadedBlocks((prev) => ({ ...prev, [block.id]: true }));
 
-          // Load bays gradually for each block
           for (let bayIndex = 1; bayIndex <= block.mxbay; bayIndex++) {
             setTimeout(() => {
               setLoadedBays((prev) => ({
@@ -423,9 +437,9 @@ export default function DisplayEntireBlock() {
                   [bayIndex]: true,
                 },
               }));
-            }, bayIndex * 150); // Each bay loads with a delay
+            }, bayIndex * 150);
           }
-        }, blockIndex * 300); // Each block loads with a delay
+        }, blockIndex * 300);
       });
 
       setTimeout(() => setIsLoading(false), 500);
@@ -484,29 +498,6 @@ export default function DisplayEntireBlock() {
     { color: "lightgray", name: "KLM", quantity: 1430 },
   ];
   // Area Data
-  const [areaData, setAreaData] = useState([
-    {
-      id: "1",
-      area: "APRON",
-      x: 0,
-      y: 0,
-      capacity: 1000,
-    },
-    {
-      id: "2",
-      area: "OOG",
-      x: 0,
-      y: 60,
-      capacity: 100,
-    },
-    {
-      id: "3",
-      area: "STOCK",
-      x: 0,
-      y: 120,
-      capacity: 500,
-    },
-  ]);
   // Handle Drag
   const handleDragStart = (e: DraggableEvent, data: DraggableData) => {
     dragStartPosition.current = { x: data.x, y: data.y };
@@ -527,8 +518,8 @@ export default function DisplayEntireBlock() {
             if (index === blockIndex) {
               // Call API to update block coordinate
               blockCoordinate(String(block.id), {
-                x: Math.max(0, data.x),
-                y: Math.max(0, data.y),
+                x: data.x.toString(),
+                y: data.y.toString(),
               });
               return {
                 ...block,
@@ -557,11 +548,11 @@ export default function DisplayEntireBlock() {
       if (deltaX > 5 || deltaY > 5) {
         setIsDragging(true);
         setAreaData((prevAreas) =>
-          prevAreas.map((area, index) => {
+          prevAreas?.map((area, index) => {
             if (index === areaIndex) {
               areaCoordinate(String(area.id), {
-                x: Math.max(0, data.x),
-                y: Math.max(0, data.y),
+                x: data.x.toString(),
+                y: data.y.toString(),
               });
               return {
                 ...area,
@@ -666,7 +657,7 @@ export default function DisplayEntireBlock() {
             ) : (
               <>
                 {/* Display all block */}
-                {(dataAllBlock ?? []).map((block: BlockData, index: any) => (
+                {(dataAllBlock ?? []).map((block: BlockData, index: number) => (
                   <Draggable
                     key={block.id}
                     disabled={!isDraggable}
@@ -721,8 +712,8 @@ export default function DisplayEntireBlock() {
                         }}
                       >
                         {[...Array(Number(block?.mxbay) || 0)].map(
-                          (_, bayIndex) => {
-                            const isLoaded =
+                          (_, bayIndex: number) => {
+                            const isLoaded: boolean =
                               loadedBays[block.block]?.[bayIndex + 1] || false;
                             return (
                               <div
@@ -778,51 +769,52 @@ export default function DisplayEntireBlock() {
                 ))}
 
                 {/* Display all area */}
-                {areaData.map((area, index) => (
-                  <Draggable
-                    key={area.id}
-                    disabled={!isDraggable}
-                    position={{ x: area.x, y: area.y }}
-                    axis="both"
-                    onDrag={handleDragArea(index)}
-                    onStart={handleDragStart}
-                    onStop={handleDragEnd}
-                  >
-                    <div
-                      style={{
-                        position: "relative",
-                        cursor: isDraggable ? "grab" : "default",
-                      }}
+                {areaData &&
+                  areaData.map((area: AreaData, index: number) => (
+                    <Draggable
+                      key={area.id}
+                      disabled={!isDraggable}
+                      position={{ x: area.x, y: area.y }}
+                      axis="both"
+                      onDrag={handleDragArea(index)}
+                      onStart={handleDragStart}
+                      onStop={handleDragEnd}
                     >
                       <div
-                        key={area.id}
                         style={{
-                          position: "absolute",
-                          width: 80,
-                          height: 45,
-                          border: "1px solid black",
-                          borderRight: "none",
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          fontWeight: "bold",
+                          position: "relative",
+                          cursor: isDraggable ? "grab" : "default",
                         }}
                       >
-                        {area.area}
+                        <div
+                          key={area.id}
+                          style={{
+                            position: "absolute",
+                            width: 80,
+                            height: 45,
+                            border: "1px solid black",
+                            borderRight: "none",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {area.id}
+                        </div>
+                        <div
+                          key={area.id}
+                          style={{
+                            height: 45,
+                            width: area.deg * 3,
+                            border: "1px dashed black",
+                            position: "absolute",
+                            left: 80,
+                          }}
+                        ></div>
                       </div>
-                      <div
-                        key={area.id}
-                        style={{
-                          height: 45,
-                          width: area.capacity,
-                          border: "1px dashed black",
-                          position: "absolute",
-                          left: 80,
-                        }}
-                      ></div>
-                    </div>
-                  </Draggable>
-                ))}
+                    </Draggable>
+                  ))}
               </>
             )}
           </>
