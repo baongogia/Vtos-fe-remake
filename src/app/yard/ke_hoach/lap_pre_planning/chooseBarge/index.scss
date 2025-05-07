@@ -1,0 +1,19 @@
+.input-container {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.modal-container {
+  position: relative;
+  &__search {
+    position: relative !important;
+    top: 0px !important;
+    right: 0px !important;
+  }
+}
+

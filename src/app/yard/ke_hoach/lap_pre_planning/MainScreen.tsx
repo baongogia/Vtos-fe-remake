@@ -7,7 +7,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Form, Modal, Radio, Switch } from "antd";
+import { Button, Form, Modal, Segmented, Switch } from "antd";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React, {
@@ -24,7 +24,8 @@ import { RiArrowGoBackFill } from "react-icons/ri";
 import "./index.scss";
 import ColorPicker, { Color } from "antd/lib/color-picker";
 import { toast } from "react-toastify";
-import { getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getVesselCode } from "@/services/yard/api";
+import { getBlNo, getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getStatistic, getVesselCode } from "@/services/yard/api";
+import ChooseBarge, { SelectBarge } from "./chooseBarge";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự
@@ -50,24 +51,20 @@ export interface Sequence {
   seq: number;
 }
 
-export interface SelectBarge {
-  bargeCode: string;
-  bargeYear: number;
-  bargeVoy: string;
-  serviceIn: string;
-  shippingLine: string;
-  atb: string;
-  atd: string;
+interface FormValues {
+  shipCD: string,
+  status: string,
+  size: string,
 }
 
 const MainScreen: React.FC = () => {
   const t = useTranslations("MainScreen");
+  const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [formBlockPre] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const gridRefSequence = useRef<AgGridReact>(null);
   const gridRefBlockPreplan = useRef<AgGridReact>(null);
-  const gridRefBarge = useRef<AgGridReact>(null);
   const [color, setColor] = useState<Color>(); // Màu mặc định
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
@@ -83,8 +80,7 @@ const MainScreen: React.FC = () => {
     padding: "5px",
   };
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
-  const [isModalVisibleSelectBarge, setIsModalVisibleSelectBarge] =
-    useState(false); // Hiển thị Modal Chọn Sà lan
+  useState(false); // Hiển thị Modal Chọn Sà lan
   const [size, setSize] = useState<"20" | "40" | "45" | "48">("20");
   const [isOverlayVisible, setIsOverlayVisible] = useState(false); // Trạng thái hiển thị overlay
   const [vesselCode, setVesselCode] = useState("");
@@ -99,10 +95,18 @@ const MainScreen: React.FC = () => {
   const [vesselBlockPreplanSelect, setVesselBlockPreplanSelect] = useState<any[]>([]);
   const [vesselBlockPreplan, setVesselBlockPreplan] = useState("");
   const [classBlockPreplan, setClassBlockPreplan] = useState("");
+  const [feStatus, setFeStatus] = useState<"F" | "E" | "*">("F");
+  const [bargeCD, setBargeCD] = useState("");
+  const [bargeYear, setBargeYear] = useState("");
+  const [bargeVoy, setBargeVoy] = useState("");
+  const [blNo, setBlNo] = useState<any[]>([]);
 
   const fetchSelection = useCallback(
     async (
-      vesselCode?: string
+      bargeCD: string,
+      bargeYear: string,
+      bargeVoy: string,
+      vesselCode?: string,
     ) => {
       try {
         const resVessel = await getVesselCode();
@@ -126,6 +130,9 @@ const MainScreen: React.FC = () => {
         const resVesselBlockPreplan = await getPreBlockVessel();
         setVesselBlockPreplanSelect(resVesselBlockPreplan.data);
 
+        const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
+        setBlNo(resBlNo.data);
+
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -133,7 +140,7 @@ const MainScreen: React.FC = () => {
     []
   );
 
-  const fetchData = useCallback(
+  const fetchDataBlockPreView = useCallback(
     async (
       shipCd?: string,
       cntrClass?: string,
@@ -149,47 +156,64 @@ const MainScreen: React.FC = () => {
     []
   );
 
-  useEffect(() => {
-    fetchSelection(vesselCode);
-  }, [vesselCode, fetchSelection, fetchData]);
+  const fetchDataStatistic = useCallback(
+    async (
+      shipCD: string,
+      status: string,
+      size: string,
+    ) => {
+      try {
+        const resBlockPreplan = await getStatistic(shipCD, status, size);
+        setRowDataBlockPreplan(resBlockPreplan.data);
+        return resBlockPreplan.data;
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
 
-  const onFinish = () => {
-    fetchData(vesselBlockPreplan, classBlockPreplan)
+  useEffect(() => {
+    fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
+  }, [bargeCD, bargeYear, bargeVoy, vesselCode, fetchSelection, fetchDataBlockPreView]);
+
+  const onFinish = async (values: FormValues) => {
+    if (isOverlayVisible === true) {
+      fetchDataBlockPreView(vesselBlockPreplan, classBlockPreplan);
+    } else {
+      try {
+        const result = await fetchDataStatistic(values.shipCD, feStatus, size);
+        form.setFieldsValue({ qty: result });
+        console.log("Result:", result);
+
+      } catch (error) {
+        console.error("Failed to fetch statistic:", error);
+      }
+    }
   };
 
+
   const onRowSelect = async () => {
-      const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
-      if (!selectedRows || selectedRows.length === 0) {
-        toast.warning("No row selected.");
-        return;
-      }
-  
-      const rowData = selectedRows[0];
-      const block = rowData.block;
-      const cbay = rowData.cbay;
-      const seq = rowData.seq;
+    const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
+    if (!selectedRows || selectedRows.length === 0) {
+      toast.warning("No row selected.");
+      return;
+    }
 
-        try {
-          const responseShipSchedule = await getPreBlockSetupSeq(block, cbay, seq);
-          // const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
-          setRowDataSequence(responseShipSchedule.data);          
-        } catch (error: any) {
-          console.error("Error fetching ship schedule:", error);
-          toast.error("Unable to fetch ship schedule data.");
-        }
-    };
+    const rowData = selectedRows[0];
+    const block = rowData.block;
+    const cbay = rowData.cbay;
+    const seq = rowData.seq;
 
-  const [rowDataBarge] = useState<SelectBarge[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      bargeCode: `SLLE`, // Giá trị cố định như mẫu
-      bargeYear: 2023, // Giá trị cố định như mẫu
-      bargeVoy: `000${index + 1}`, // Tạo giá trị biến đổi theo index
-      serviceIn: `HAAL`, // Giá trị cố định như mẫu
-      shippingLine: `SOC`, // Giá trị cố định như mẫu
-      atb: `05-11-2023 09:50:59`, // Giá trị cố định như mẫu
-      atd: `05-11-2023 09:50:59`, // Giá trị cố định như mẫu
-    }))
-  );
+    try {
+      const responseShipSchedule = await getPreBlockSetupSeq(block, cbay, seq);
+      // const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+      setRowDataSequence(responseShipSchedule.data);
+    } catch (error: any) {
+      console.error("Error fetching ship schedule:", error);
+      toast.error("Unable to fetch ship schedule data.");
+    }
+  };
 
   const [columnDefsBlockPreplan] = useState<ColDef[]>([
     { field: "seq", headerName: t("seq"), editable: false },
@@ -222,15 +246,7 @@ const MainScreen: React.FC = () => {
     { field: "equSeq", headerName: t("seq"), editable: false },
   ]);
 
-  const [columnDefsBarge] = useState<ColDef[]>([
-    { field: "bargeCode", headerName: t("bargeCode"), editable: false },
-    { field: "bargeYear", headerName: t("bargeYear"), editable: false },
-    { field: "bargeVoy", headerName: t("bargeVoy"), editable: false },
-    { field: "serviceIn", headerName: t("serviceIn"), editable: false },
-    { field: "shippingLine", headerName: t("shippingLine"), editable: false },
-    { field: "atb", headerName: "ATB", editable: false },
-    { field: "atd", headerName: "ATD", editable: false },
-  ]);
+
 
   // const onChangeRadio = (e: RadioChangeEvent) => {
   //     setValue(e.target.value);
@@ -250,15 +266,18 @@ const MainScreen: React.FC = () => {
     setIsModalVisibleSetupSEQ(false); // Đóng modal
   }, []);
 
-  // Modal Setup SEQ
-  const showModalSelectBarge = useCallback(() => {
-    setIsModalVisibleSelectBarge(true);
-  }, []);
+  // Select Barge 
+  const handleSelectShip = (selectedShip: SelectBarge) => {
+    if (selectedShip && selectedShip.shipCD) {
+      // form.setFieldsValue({ shipKey: selectedShip.shipCD });
+      setBargeCD(selectedShip.shipCD);
+      setBargeYear(selectedShip.shipYear);
+      setBargeVoy(selectedShip.shipVoy);
 
-  const handleModalCancelSelectBarge = useCallback(() => {
-    // Xử lý khi nhấn Cancel trên Modal
-    setIsModalVisibleSelectBarge(false); // Đóng modal
-  }, []);
+    } else {
+      toast.warning(mes("warning.selectShipFirst"));
+    }
+  };
   //dòng
   const YP_HNO = [
     { id: "283A69F6-2467-40BC-B201-5A951511476F", BLOCK: "B2", BNO2: "01" },
@@ -726,21 +745,8 @@ const MainScreen: React.FC = () => {
   return (
     <>
       <div className="mainScreen-area">
-        <Modal
-          title={t("selectBarge")}
-          visible={isModalVisibleSelectBarge}
-          // onOk={handleModalOk}
-          onCancel={handleModalCancelSelectBarge}
-        >
-          <AgGridComponent
-            rowData={rowDataBarge}
-            columnDefs={columnDefsBarge}
-            gridRef={gridRefBarge}
-            maxRowsVisible={5}
-          />
-        </Modal>
         <div style={{ width: "20%", gap: "12px" }}>
-          <Form form={form} layout="vertical" >
+          <Form form={form} layout="vertical" onFinish={onFinish}>
             <div className="filter-container">
               <div className="setting-form" style={{ padding: "10px 12px" }}>
                 <div className="row-action">
@@ -773,24 +779,7 @@ const MainScreen: React.FC = () => {
                   </div>
 
                   <div>
-                    <Button
-                      onClick={showModalSelectBarge}
-                      className="btn-query"
-                      htmlType="submit"
-                      style={{
-                        height: "36px",
-                        border: "1px solid #5dc9ef",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#5dc9ef",
-                        opacity: "1",
-                        // width: "100%"
-                      }}
-                    >
-                      {/* <FaSortAmountDown size={20} /> */}
-                      {t("selectBarge")} {/* Statistics */}
-                    </Button>
+                    <ChooseBarge onSelectShip={handleSelectShip} />
                   </div>
                 </div>
               </div>
@@ -798,7 +787,7 @@ const MainScreen: React.FC = () => {
               <div className="setting-form">
                 <h4>Setting</h4>
                 <div className="row-group">
-                  <Form.Item name="vesselCode" style={{ width: "50%" }}>
+                  <Form.Item name="shipCD" style={{ width: "50%" }}>
                     <Cselect
                       label={t("vesselCode")}
                       style={{ height: "36px" }}
@@ -843,7 +832,17 @@ const MainScreen: React.FC = () => {
                       label={t("blNo")}
                       style={{ height: "36px" }}
                       showSearch
-                      options={[{ value: "all", label: "*" }]}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...blNo.map((blNo, index) => {
+                          return {
+                            key: `${blNo}-${index}`,
+                            value: blNo,
+                            label: blNo,
+                          };
+                        }),
+                      ]}
                     />
                   </Form.Item>
                   <Form.Item name="type" style={{ width: "50%" }}>
@@ -883,6 +882,9 @@ const MainScreen: React.FC = () => {
                     <CFESelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("feType")}`}
+                      disabled
+                      defaultValue="F"
+                      onChange={(value: any) => setFeStatus(value)}
                     />
                   </Form.Item>
                   <Form.Item name="wgtGroup" style={{ width: "50%" }}>
@@ -987,25 +989,27 @@ const MainScreen: React.FC = () => {
                 </div>
                 <div style={{ width: "100%" }} className="qty-note">
                   <Form.Item name="qty">
-                    <CInputLabel label={t("qty")} />
+                    <CInputLabel label={t("qty")} disabled />
                   </Form.Item>
                   <span>(VESSEL CODE, FE, SIZE, CLASS)</span>
                 </div>
               </div>
               <div className="setting-form">
                 <h4>{t("size")}</h4>
-                <div style={{ display: "flex" }}>
-                  <div style={{ width: "80%" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "22px", justifyContent: "center" }}>
+                  <div style={{ width: "max-content" }}>
                     <Form.Item name="size">
-                      <Radio.Group
-                        value={size}
-                        onChange={(e) => setSize(e.target.value)}
-                      >
-                        <Radio.Button value="20">{"20'"}</Radio.Button>
-                        <Radio.Button value="40">{"40'"}</Radio.Button>
-                        <Radio.Button value="45">{"45'"}</Radio.Button>
-                        <Radio.Button value="48">{"48'"}</Radio.Button>
-                      </Radio.Group>
+                      <Segmented
+                        options={[
+                          { value: "20", label: "20'" },
+                          { value: "40", label: "40'" },
+                          { value: "45", label: "45'" },
+                          { value: "48", label: "48'" },
+                        ]}
+                        className="segmented-grid"
+                        defaultValue="20"
+                        onChange={(size: any) => setSize(size)}
+                      />
                     </Form.Item>
                   </div>
 
