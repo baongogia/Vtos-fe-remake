@@ -78,7 +78,7 @@
   .hc-switch {
     display: flex;
     align-items: center;
-    margin-left: 50px;
+    // margin-left: 50px;
   }
 
   .hc-switch span {
@@ -114,4 +114,15 @@
     display: flex;
     gap: 12px;
   }
+
+  .segmented-grid .ant-segmented-group {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  
+  .ant-segmented{ 
+    border: 1px solid #cbd4e1;
+  }
+  
 }
