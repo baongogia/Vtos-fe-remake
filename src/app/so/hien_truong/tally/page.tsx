@@ -27,11 +27,23 @@ import {
   Row,
   Table,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import "./index.scss";
+import { toast } from "react-toastify";
+import {
+  getTallyBay,
+  getTauChuyen,
+  getThietBi,
+  getToDoiCongNhan,
+} from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 export default function Tally() {
+  // Initialize form
+  const [form] = Form.useForm();
+  const dispatch = useDispatch<AppDispatch>();
+
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
   const [selectedBay, setSelectedBay] = useState<any>(null);
@@ -45,11 +57,6 @@ export default function Tally() {
   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
   // Add this near your other state declarations
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
-  // Initialize form
-  const [form] = Form.useForm();
-
-  const dispatch = useDispatch<AppDispatch>();
-
   const [api, contextHolder] = notification.useNotification();
 
   const [jobData] = useState<any>([
@@ -388,92 +395,53 @@ export default function Tally() {
     },
   ]);
 
-  const [ships] = useState<dtoShipSchedule[]>([
-    {
-      id: "1",
-      shipKey: "CONC20250102145118",
-      laneCD: "JSCL", //JSCL
-      shipName: "Tàu COSCO",
-      shipCD: "CONC",
-      shipVoy: "1",
-      shipYear: "2025",
-    },
-    {
-      id: "2",
-      shipKey: "2",
-      laneCD: "MSC",
-      shipName: "Tàu MSC ANNA",
-      shipCD: "MSC002",
-      shipVoy: "V002",
-      shipYear: "2023",
-    },
-    {
-      id: "3",
-      shipKey: "3",
-      laneCD: "MAE",
-      shipName: "Tàu MAERSK",
-      shipCD: "MAE003",
-      shipVoy: "V003",
-      shipYear: "2023",
-    },
-    {
-      id: " 4",
-      shipKey: "4",
-      laneCD: "CSC",
-      shipName: "Tàu CSCL GLOBE",
-      shipCD: "CSC004",
-      shipVoy: "V004",
-      shipYear: "2023",
-    },
-    {
-      id: "5",
-      shipKey: "5",
-      laneCD: "EVE",
-      shipName: "Tàu EVERGREEN",
-      shipCD: "EVE005",
-      shipVoy: "V005",
-      shipYear: "2023",
-    },
-  ]);
+  const [ships, setShips] = useState<dtoShipSchedule[]>([]);
+  const [workerTeams, setWorkerTeams] = useState<any[]>([]);
+  const [equipments, setEquipments] = useState<any[]>([]);
+  const [bays, setBays] = useState<any[]>([]);
 
-  const [workerTeams] = useState([
-    { id: 1, name: "Tổ Bốc xếp A", code: "TBX001" },
-    { id: 2, name: "Tổ Bốc xếp B", code: "TBX002" },
-  ]);
+  const fetchAllData = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      const shipCD = selectedShip?.shipCD;
 
-  const [equipments] = useState([
-    { id: 1, name: "Cẩu RTG 01", code: "RTG001" },
-    { id: 2, name: "Cẩu RTG 02", code: "RTG002" },
-    { id: 3, name: "Cẩu QC 01", code: "QC001" },
-    { id: 4, name: "Cẩu QC 02", code: "QC002" },
-    { id: 5, name: "Xe nâng 01", code: "XN001" },
-    { id: 6, name: "Xe nâng 02", code: "XN002" },
-    { id: 7, name: "Xe đầu kéo 01", code: "XDK001" },
-    { id: 8, name: "Xe đầu kéo 02", code: "XDK002" },
-    { id: 9, name: "Cẩu khung 01", code: "CK001" },
-    { id: 10, name: "Cẩu khung 02", code: "CK002" },
-  ]);
+      if (shipCD) {
+        searchFilter.push({
+          key: "shipCD",
+          type: FilterOperationType.Ilike,
+          value: shipCD,
+        });
+      }
+      const TauChuyen = await getTauChuyen();
+      const ToDoiCongNhan = await getToDoiCongNhan();
+      const ThietBi = await getThietBi();
+      const Bay = await getTallyBay(searchFilter);
 
-  const [bays] = useState([
-    { id: "1", bayAmount: "01", hatchAmount: 1, maxHoldTier: 5 },
-    { id: "2", bayAmount: "02", hatchAmount: 1, maxHoldTier: 5 },
-    { id: "3", bayAmount: "03", hatchAmount: 1, maxHoldTier: 5 },
-    { id: "4", bayAmount: "05", hatchAmount: 2, maxHoldTier: 5 },
-    { id: "5", bayAmount: "06", hatchAmount: 2, maxHoldTier: 5 },
-    { id: "6", bayAmount: "07", hatchAmount: 2, maxHoldTier: 5 },
-    { id: "7", bayAmount: "09", hatchAmount: 3, maxHoldTier: 5 },
-    { id: "8", bayAmount: "10", hatchAmount: 3, maxHoldTier: 5 },
-    { id: "9", bayAmount: "11", hatchAmount: 3, maxHoldTier: 5 },
-    { id: "10", bayAmount: "13", hatchAmount: 4, maxHoldTier: 5 },
-    { id: "11", bayAmount: "14", hatchAmount: 4, maxHoldTier: 5 },
-    { id: "12", bayAmount: "15", hatchAmount: 4, maxHoldTier: 5 },
-  ]);
+      const dataTauChuyen = TauChuyen.data.data;
+      const dataToDoiCongNhan = ToDoiCongNhan.data.data;
+      const dataThietBi = ThietBi.data.data;
+      const dataBay = Bay.data.data;
+
+      setShips(dataTauChuyen);
+      setWorkerTeams(dataToDoiCongNhan);
+      setEquipments(dataThietBi);
+      setBays(dataBay);
+
+      toast.success("Dữ liệu đã được tải thành công!");
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  }, [selectedShip]);
+
+  useEffect(() => {
+    fetchAllData();
+  }, [fetchAllData]);
 
   // Table columns
   const shipColumns = [
     { title: "Tên tàu", dataIndex: "shipName", key: "shipName" },
     { title: "Mã tàu", dataIndex: "shipCD", key: "shipCD" },
-    { title: "Chuyến", dataIndex: "shipVoy", key: "shipVoy" },
+    { title: "Chuyến", dataIndex: "imExVoy", key: "imExVoy" },
   ];
 
   // Open modal to show all lists
@@ -523,60 +491,64 @@ export default function Tally() {
     }, 300); //tắt trong 300ms
   };
 
-  // Reorganize bays by hatch (khoang)
+  // Group bays by simulated hatch assignment, include only odd cBay, and pair with even cBay (original logic)
   const getBaysByHatch = () => {
-    // Group bays by hatchAmount
     const hatchGroups: Record<number, any[]> = {};
+    let hatchIndex = 1;
 
-    // First, group all bays by their hatchAmount
-    bays.forEach((bay) => {
-      const hatchAmount = bay.hatchAmount;
-      if (!hatchGroups[hatchAmount]) {
-        hatchGroups[hatchAmount] = [];
-      }
+    for (let i = 0; i < bays.length; i++) {
+      const bay = bays[i];
+      const bayNum = parseInt(bay.cBay);
+      if (isNaN(bayNum)) continue;
 
-      // Only add odd-numbered bays to the display
-      const bayNum = parseInt(bay.bayAmount);
+      // Only process odd-numbered bays
       if (bayNum % 2 === 1) {
-        hatchGroups[hatchAmount].push(bay);
+        const pairedBay = bays.find((b) => parseInt(b.cBay) === bayNum - 1);
+
+        if (!hatchGroups[hatchIndex]) {
+          hatchGroups[hatchIndex] = [];
+        }
+
+        hatchGroups[hatchIndex].push({
+          ...bay,
+          _pairedBay: pairedBay || "null",
+        });
+
+        hatchIndex++;
       }
-    });
+    }
 
-    // Convert to array of objects sorted by hatch number
-    return Object.entries(hatchGroups)
-      .map(([hatch, baysInHatch]) => {
-        // Sort bays by bayAmount within each hatch
-        const sortedBays = [...(baysInHatch as any[])].sort(
-          (a, b) => parseInt(a.bayAmount) - parseInt(b.bayAmount)
-        );
-
-        return {
-          hatch: parseInt(hatch),
-          bays: sortedBays,
-        };
-      })
-      .sort((a, b) => a.hatch - b.hatch);
+    return Object.entries(hatchGroups).map(([hatch, baysInHatch]) => ({
+      hatch: parseInt(hatch),
+      bays: baysInHatch,
+    }));
   };
+
+  console.log(getBaysByHatch());
 
   // Get the paired bay for any bay (used for displaying 03[02], etc.)
-  const getPairedBay = (bay: any): any => {
-    const bayNum = parseInt(bay.bayAmount);
-    // Only odd-numbered bays in second group have pairs
-    if (bayNum % 2 === 1) {
-      // Find the paired bay with number = current bay - 1
-      return bays.find((b) => parseInt(b.bayAmount) === bayNum - 1) || null;
-    }
-    return null;
-  };
+  const getPairedBay = useCallback(
+    (bay: any): any => {
+      const bayNum = parseInt(bay.cBay);
+      if (bayNum % 2 === 1) {
+        return bays.find((b) => parseInt(b.cBay) === bayNum - 1) || null;
+      }
+      return null;
+    },
+    [bays]
+  );
 
-  // Display format for paired bays
-  const formatBayWithPair = (bay: any): string => {
-    const pairedBay = getPairedBay(bay);
-    if (pairedBay) {
-      return `${bay.bayAmount}[${pairedBay.bayAmount}]`;
-    }
-    return bay.bayAmount;
-  };
+  // Display format for paired bays using getPairedBay
+  const formatBayWithPair = useCallback(
+    (bay: any): string => {
+      const pairedBay = getPairedBay(bay);
+      if (pairedBay) {
+        return `${bay.cBay}[${pairedBay}]`;
+      }
+      return bay.cBay;
+    },
+    [getPairedBay]
+  );
 
   // Enhanced Bay Selection handling
   const handleBaySelection = (bay: any) => {
@@ -598,6 +570,7 @@ export default function Tally() {
       });
     }, 300);
   };
+  console.log(getBaysByHatch());
 
   // Enhanced save and close with animation timing
   const handleSave = () => {
@@ -605,9 +578,9 @@ export default function Tally() {
       ship: selectedShip
         ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
         : "",
-      shipVoy: selectedShip ? selectedShip.shipVoy : "",
-      workerTeam: selectedWorkerTeam ? selectedWorkerTeam.name : "",
-      equipment: selectedEquipment ? selectedEquipment.name : "",
+      shipVoy: selectedShip ? selectedShip.imExVoy : "",
+      workerTeam: selectedWorkerTeam ? selectedWorkerTeam.wGroupName : "",
+      equipment: selectedEquipment ? selectedEquipment.equType1 : "",
     });
 
     // Add a small delay for animation to complete
@@ -673,9 +646,11 @@ export default function Tally() {
     selectedShip,
     selectedWorkerTeam,
     dispatch,
+    formatBayWithPair,
     selectedEquipment,
     selectedBay,
   ]);
+
   return (
     <>
       {contextHolder}
@@ -939,7 +914,7 @@ export default function Tally() {
                       >
                         <div className="tally-card-title">{team.name}</div>
                         <div className="tally-card-subtitle">
-                          Mã: {team.code}
+                          Mã: {team.wGroupName}
                         </div>
                       </Card>
                     </Col>
@@ -969,7 +944,7 @@ export default function Tally() {
                       >
                         <div className="tally-card-title">{equipment.name}</div>
                         <div className="tally-card-subtitle">
-                          Mã: {equipment.code}
+                          Mã: {equipment.equType1}
                         </div>
                       </Card>
                     </Col>
@@ -999,7 +974,9 @@ export default function Tally() {
                 <Col span={8}>
                   <strong className="tally-summary-label">Tổ đã chọn:</strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedWorkerTeam ? selectedWorkerTeam.name : "Chưa chọn"}
+                    {selectedWorkerTeam
+                      ? selectedWorkerTeam.wGroupName
+                      : "Chưa chọn"}
                   </span>
                 </Col>
                 <Col span={8}>
@@ -1007,7 +984,9 @@ export default function Tally() {
                     Thiết bị đã chọn:
                   </strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedEquipment ? selectedEquipment.name : "Chưa chọn"}
+                    {selectedEquipment
+                      ? selectedEquipment.equType1
+                      : "Chưa chọn"}
                   </span>
                 </Col>
               </Row>
@@ -1039,7 +1018,7 @@ export default function Tally() {
                     Khoang {hatchGroup.hatch}
                   </div>
                   <div className="tally-hatch-bays">
-                    {hatchGroup.bays.map((bay) => (
+                    {hatchGroup.bays.map((bay: any) => (
                       <Card
                         key={bay.id}
                         hoverable
@@ -1051,10 +1030,7 @@ export default function Tally() {
                             : ""
                         }`}
                       >
-                        {parseInt(bay.bayAmount) % 4 === 3 ||
-                        parseInt(bay.bayAmount) % 10 === 7
-                          ? formatBayWithPair(bay)
-                          : bay.bayAmount}
+                        {formatBayWithPair(bay)}
                       </Card>
                     ))}
                   </div>

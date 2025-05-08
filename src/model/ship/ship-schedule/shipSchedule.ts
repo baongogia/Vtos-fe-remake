@@ -1,5 +1,6 @@
 export interface dtoShipSchedule {
   id?: string | null;
+  imExVoy?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   shipCD?: string | null;

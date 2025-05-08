@@ -323,8 +323,8 @@ export const geBlockDetail = (params = { offset: 1, limit: 15 }) => {
 export const blockCoordinate = (
   id: string,
   coordinates: {
-    x: number;
-    y: number;
+    x: string;
+    y: string;
   }
 ) => {
   return api.put(
@@ -339,8 +339,8 @@ export const blockCoordinate = (
 export const areaCoordinate = (
   id: string,
   coordinates: {
-    x: number;
-    y: number;
+    x: string;
+    y: string;
   }
 ) => {
   return api.put(`/v1/yardPlanning/hien-thi-toan-block/area-coordinate/${id}`, {
@@ -349,16 +349,13 @@ export const areaCoordinate = (
   });
 };
 
-
-// Lập pre Planning 
+// Lập pre Planning
 
 export const getVesselCode = () => {
   return api.get(`/v1/yardPlanning/distinct-vessel-code`);
 };
 
-export const getDistinctPod = (
-  vesselCode?: string
-) => {
+export const getDistinctPod = (vesselCode?: string) => {
   let url = `/v1/yardPlanning/distinct-pod?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
@@ -366,9 +363,7 @@ export const getDistinctPod = (
   return api.get(url);
 };
 
-export const getDistinctFpod = (
-  vesselCode?: string
-) => {
+export const getDistinctFpod = (vesselCode?: string) => {
   let url = `/v1/yardPlanning/distinct-fpod?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
@@ -376,9 +371,7 @@ export const getDistinctFpod = (
   return api.get(url);
 };
 
-export const getDistinctOpr = (
-  vesselCode?: string
-) => {
+export const getDistinctOpr = (vesselCode?: string) => {
   let url = `/v1/yardPlanning/distinct-opr?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
@@ -394,10 +387,7 @@ export const getSoundGrade = () => {
   return api.get(`/v1/yardPlanning/sound-grade`);
 };
 
-export const getBlockPreplan = (
-  shipCd?: string,
-  cntrClass?: string,
-) => {
+export const getBlockPreplan = (shipCd?: string, cntrClass?: string) => {
   let url = `/v1/yardPlanning/pre-planning/pre-block-rank?`;
   if (shipCd) {
     url += `shipCd=${shipCd}`;
@@ -415,8 +405,29 @@ export const getPreBlockVessel = () => {
 export const getPreBlockSetupSeq = (
   block: string,
   bayList: string,
-  seq: number,
+  seq: number
 ) => {
-  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/setup-seq?block=${block}&bayList=${bayList}&seq=${seq}`);
+  return api.get(
+    `/v1/yardPlanning/pre-planning/pre-block-rank/setup-seq?block=${block}&bayList=${bayList}&seq=${seq}`
+  );
 };
 
+export const getStatistic = (shipCD: string, status: string, size: string) => {
+  return api.get(
+    `/v1/yardPlanning/statistic-qty?shipCD=${shipCD}&status=${status}&size=${size}`
+  );
+};
+
+export const getBarge = () => {
+  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/select-barge`);
+};
+
+export const getBlNo = (
+  bargeCD: string,
+  bargeYear: string,
+  bargeCallSeq: string
+) => {
+  return api.get(
+    `/v1/yardPlanning/distinct-bl-no?bargeCD=${bargeCD}&bargeYear=${bargeYear}&bargeCallSeq=${bargeCallSeq}`
+  );
+};
