@@ -159,13 +159,17 @@ export const getBlockOtp = () => {
 };
 
 export const getBlockData = (block: string) => {
-  return api.get(`/v1/yardPlanning/seqmodel-by-block?block=${block}`);
+  return api.get(`/v1/yardPlanning/sequence-setup/seqmodel-by-block?block=${block}`);
 };
 export const getBRT = (block: string) => {
-  return api.get(`/v1/yardPlanning/bay-row-view?block=${block}`);
+  return api.get(`/v1/yardPlanning/sequence-setup/bay-row-view?block=${block}`);
 };
 export const getBayRef = (block: string) => {
-  return api.get(`/v1/yardPlanning/bayref?block=${block}`);
+  return api.get(`/v1/yardPlanning/sequence-setup/bayref?block=${block}`);
+};
+
+export const updateBayRef = (data: any) => {
+  return api.put(`v1/yardPlanning/sequence-setup`, data);
 };
 
 // Kế hoạch vùng

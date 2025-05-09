@@ -128,22 +128,6 @@ const ChooseBarge: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   return (
     <>
-      {/* <Button
-                            onClick={showModal}
-                            className="btn-query"
-                            htmlType="submit"
-                            style={{
-                              height: "36px",
-                              border: "1px solid #5dc9ef",
-                              borderRadius: "4px",
-                              fontWeight: "bold",
-                              backgroundColor: "white",
-                              color: "#5dc9ef",
-                              opacity: "1",
-                            }}
-                          >
-                            {t("selectBarge")}
-                          </Button> */}
       <CInputLabel
         label={t("selectBarge")}
         value={inputValue}
