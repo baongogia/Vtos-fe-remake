@@ -288,6 +288,13 @@ const dataDetail2: ContainerData[] = [
 ];
 
 export default function DisplayEntireBlock() {
+  // Temp refs for dragging
+  const tempBlockPosition = useRef<{ [key: number]: { x: number; y: number } }>(
+    {}
+  );
+  const tempAreaPosition = useRef<{ [key: number]: { x: number; y: number } }>(
+    {}
+  );
   const [color, setColor] = useState<Color>();
   const dragStartPosition = useRef({ x: 0, y: 0 });
   const [isDraggable, setIsDraggable] = useState(false);
@@ -503,80 +510,58 @@ export default function DisplayEntireBlock() {
     dragStartPosition.current = { x: data.x, y: data.y };
     setIsDragging(false);
   };
-  const handleDragEnd = () => {
-    setTimeout(() => setIsDragging(false), 100);
-  };
   const handleBlockDrag =
     (blockIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      const deltaX = Math.abs(data.x - dragStartPosition.current.x);
-      const deltaY = Math.abs(data.y - dragStartPosition.current.y);
-
-      if (deltaX > 5 || deltaY > 5) {
-        setIsDragging(true);
-        setDataAllBlock((prevBlocks) =>
-          (prevBlocks ?? []).map((block, index) => {
-            if (index === blockIndex) {
-              // Call API to update block coordinate
-              blockCoordinate(String(block.id), {
-                x: data.x.toString(),
-                y: data.y.toString(),
-              });
-              return {
-                ...block,
-                x: Math.max(0, data.x),
-                y: Math.max(0, data.y),
-              };
-            }
-            return block;
-          })
-        );
-      } else {
-        setDataAllBlock((prevBlocks) =>
-          (prevBlocks ?? []).map((block, index) =>
-            index === blockIndex
-              ? { ...block, x: Math.max(0, data.x), y: Math.max(0, data.y) }
-              : block
-          )
-        );
-      }
+      tempBlockPosition.current[blockIndex] = { x: data.x, y: data.y };
     };
+
   const handleDragArea =
     (areaIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      const deltaX = Math.abs(data.x - dragStartPosition.current.x);
-      const deltaY = Math.abs(data.y - dragStartPosition.current.y);
-
-      if (deltaX > 5 || deltaY > 5) {
-        setIsDragging(true);
-        setAreaData((prevAreas) =>
-          prevAreas?.map((area, index) => {
-            if (index === areaIndex) {
-              areaCoordinate(String(area.id), {
-                x: data.x.toString(),
-                y: data.y.toString(),
-              });
-              return {
-                ...area,
-                x: Math.max(0, data.x),
-                y: Math.max(0, data.y),
-              };
-            }
-            return area;
-          })
-        );
-      } else {
-        setAreaData((prevAreas) =>
-          prevAreas.map((area, index) =>
-            index === areaIndex
-              ? {
-                  ...area,
-                  x: Math.max(0, data.x),
-                  y: Math.max(0, data.y),
-                }
-              : area
-          )
-        );
-      }
+      tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
     };
+
+  const handleDragEnd = () => {
+    setDataAllBlock((prevBlocks) =>
+      (prevBlocks ?? []).map((block, index) => {
+        const pos = tempBlockPosition.current[index];
+        if (pos) {
+          blockCoordinate(String(block.id), {
+            x: pos.x.toString(),
+            y: pos.y.toString(),
+          });
+          return { ...block, x: Math.max(0, pos.x), y: Math.max(0, pos.y) };
+        }
+        return block;
+      })
+    );
+
+    setAreaData((prevAreas) => {
+      const updatedAreas = prevAreas.map((area, index) => {
+        const pos = tempAreaPosition.current[index];
+        if (pos) {
+          // Gọi API trước khi cập nhật state
+          areaCoordinate(String(area.id), {
+            x: pos.x.toString(),
+            y: pos.y.toString(),
+          });
+          return { ...area, x: Math.max(0, pos.x), y: Math.max(0, pos.y) };
+        }
+        return area;
+      });
+      // Sau khi cập nhật state, mới reset tempAreaPosition
+      setTimeout(() => {
+        tempAreaPosition.current = {};
+      }, 0);
+      return updatedAreas;
+    });
+
+    // Reset tempBlockPosition sau khi setDataAllBlock xong
+    setTimeout(() => {
+      tempBlockPosition.current = {};
+    }, 0);
+
+    setIsDragging(false);
+  };
   // Operator
   const oprNum = (backgroundColor: string, oprCD: string, number: number) => {
     return (
@@ -787,7 +772,6 @@ export default function DisplayEntireBlock() {
                         }}
                       >
                         <div
-                          key={area.id}
                           style={{
                             position: "absolute",
                             width: 80,
@@ -803,7 +787,6 @@ export default function DisplayEntireBlock() {
                           {area.id}
                         </div>
                         <div
-                          key={area.id}
                           style={{
                             height: 45,
                             width: area.deg * 3,

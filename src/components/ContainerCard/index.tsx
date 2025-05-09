@@ -28,7 +28,7 @@ const ContainerCard = ({
         placement="top"
         overlayClassName="container-tooltip"
       >
-        <div className="status-badge badge">{job.Job_Status}</div>
+        <div className="status-badge badge">{job.status}</div>
       </Tooltip>
 
       <Tooltip
@@ -37,7 +37,7 @@ const ContainerCard = ({
         overlayClassName="container-tooltip"
       >
         <div className={`job-type-badge badge ${loading ? "loading" : ""}`}>
-          {loading ? <div className="spinner"></div> : job.Job_Type_RF}
+          {loading ? <div className="spinner"></div> : job.jobTypeRF}
         </div>
       </Tooltip>
 
@@ -52,8 +52,10 @@ const ContainerCard = ({
       >
         <div className="sequence-badges">
           <div className="sequence-badge badge">
-            <div className="seq-item cntr">{job.CntrSeq || "..."}</div>
-            <div className="seq-item hatch">{job.HatchSeq || "..."}</div>
+            <div className="seq-item cntr">
+              {job.cntrJobSeq.toString() || "..."}
+            </div>
+            <div className="seq-item hatch">{job.hatchSeq || "..."}</div>
           </div>
         </div>
       </Tooltip>
@@ -61,10 +63,10 @@ const ContainerCard = ({
       <div className="container-card-content">
         {/* Container number (split display) */}
         <div className="container-number">
-          {job.CntrNo ? (
+          {job.cntrNo ? (
             <>
-              <span className="prefix">{job.CntrNo.substring(0, 4)}</span>
-              <span className="suffix">{job.CntrNo.substring(4)}</span>
+              <span className="prefix">{job.cntrNo.substring(0, 4)}</span>
+              <span className="suffix">{job.cntrNo.substring(4)}</span>
             </>
           ) : (
             "N/A"
@@ -81,7 +83,7 @@ const ContainerCard = ({
                 placement="top"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.OprID || "N/A"}</span>
+                <span className="detail-value">{job.oprCD || "N/A"}</span>
               </Tooltip>
 
               <Tooltip
@@ -89,7 +91,7 @@ const ContainerCard = ({
                 placement="top"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.ISO_SZTP || "N/A"}</span>
+                <span className="detail-value">{job.isoSztp || "N/A"}</span>
               </Tooltip>
 
               <Tooltip
@@ -97,14 +99,14 @@ const ContainerCard = ({
                 placement="top"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.Status || "N/A"}</span>
+                <span className="detail-value">{job.status || "N/A"}</span>
               </Tooltip>
               <Tooltip
                 title="Phương án"
                 placement="top"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.CJMODE_CD || "N/A"}</span>
+                <span className="detail-value">{job.cjModeCD || "N/A"}</span>
               </Tooltip>
             </div>
           </div>
@@ -118,7 +120,7 @@ const ContainerCard = ({
                 overlayClassName="container-tooltip"
               >
                 <span className="detail-value">
-                  {job.POLoading.substring(2, 5) || "N/A"}
+                  {job.poLoading?.substring(2, 5) || "N/A"}
                 </span>
               </Tooltip>
               <Tooltip
@@ -127,7 +129,7 @@ const ContainerCard = ({
                 overlayClassName="container-tooltip"
               >
                 <span className="detail-value">
-                  {job.PODischarge.substring(2, 5) || "N/A"}
+                  {job.poDischarge?.substring(2, 5) || "N/A"}
                 </span>
               </Tooltip>
 
@@ -136,7 +138,7 @@ const ContainerCard = ({
                 placement="top"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.CMDWeight || "N/A"}</span>
+                <span className="detail-value">{job.cmdWeight || "N/A"}</span>
               </Tooltip>
 
               <Tooltip
@@ -175,7 +177,7 @@ const ContainerCard = ({
                 placement="bottom"
                 overlayClassName="container-tooltip"
               >
-                <span className="detail-value">{job.REMARK || "..."}</span>
+                <span className="detail-value">{job.remark || "..."}</span>
               </Tooltip>
             </div>
           </div>

@@ -63,6 +63,7 @@
 .hover-col:hover {
   cursor: pointer;
 }
+
 .print-container {
   display: flex;
   flex-direction: column;
@@ -166,7 +167,8 @@
     }
   }
   .nap__ham {
-    margin-right: 90px;
+    margin-right: 180px;
+    gap: 0 !important;
   }
   .row-boong-main {
     display: flex;
@@ -225,9 +227,10 @@
     display: flex;
     align-items: center;
   }
+
   .modal-grid-horizontal {
     display: flex;
-
+    justify-content: center;
     gap: 2px;
   }
 
@@ -248,8 +251,8 @@
 
   .modal-cell_nap {
     width: 8px * 4; /* Adjust size as needed */
-    // height: 6px * 4;
-    border: 4px solid #d9d9d9;
+    height: 1px;
+    border: 2px solid #d9d9d9;
   }
   .modal-cell.danger,
   .modal-cell_nap.danger {

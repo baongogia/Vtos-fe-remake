@@ -32,7 +32,8 @@ import { useDispatch } from "react-redux";
 import "./index.scss";
 import { toast } from "react-toastify";
 import {
-  getTallyBay,
+  getBay,
+  getCongViec,
   getTauChuyen,
   getThietBi,
   getToDoiCongNhan,
@@ -59,342 +60,7 @@ export default function Tally() {
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   const [api, contextHolder] = notification.useNotification();
 
-  const [jobData] = useState<any>([
-    {
-      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
-      ID: "10435",
-      ShipKey: "BDNA20250305163526",
-      CntrClass: "1",
-      CntrNo: "AVIU2210377",
-      CNTR_JOB_SEQ: "0",
-      ShipID: "BDNA",
-      ShipYear: "2025",
-      ShipVoy: "0009",
-      Status: "F",
-      POLoading: "VNTTS",
-      PODischarge: "VNTTS",
-      FPODischarge: "HKHKG",
-      ISO_SZTP: "22G0",
-      OprID: "OCL",
-      Job_Type_RF: "AA",
-      Job_Status: "A",
-      CreateDate: "2025-03-05 16:45:48.507",
-      StartDate: null,
-      Fdate: null,
-      cVBay: "03",
-      cVRow: "04",
-      cVTier: "84",
-      cBlock: null,
-      cBay: null,
-      cRow: null,
-      cTier: null,
-      BAY_IDX: null,
-      ROW_IDX: null,
-      cArea: null,
-      cMaLoaiPT1: "GW03",
-      cMaLoaiPT2: null,
-      PAYMENT_TYPE: "C",
-      INV_NO: null,
-      GROUP_ID: null,
-      WORKER_ID: null,
-      REMARK: null,
-      GROUP_BX_ID: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      BERTH_NO: null,
-      OOG_TOP: ".00",
-      OOG_LEFT: ".00",
-      OOG_RIGHT: ".00",
-      OOG_BACK: ".00",
-      OOG_FRONT: ".00",
-      OLD_VSL_CODE: null,
-      OLD_YEAR: null,
-      OLD_CALL_SEQ: null,
-      TIME_TYPE_ID: null,
-      ASSIGNMENT_ID: null,
-      PRE_VOTES_NO: null,
-      OnYard: null,
-      HatchSeq: "1",
-      BAY_SEQ: null,
-      EquSeq: "1",
-      CntrSeq: "1",
-      RS: null,
-      CJMODE_CD: "Đảo chuyển",
-      CJMODE_OUT_CD: null,
-      SealNo: "1",
-      SealNo1: null,
-      SealNo2: null,
-      BILL_CHK: "0",
-      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
-      Transist: null,
-      TERMINAL_CD: null,
-      ExVoy: "0009N",
-      ImVoy: "0009N",
-      CreatedBy: "NGOCNTK",
-      ModifiedBy: null,
-      insert_time: "2025-03-05 16:45:48.507",
-      update_time: "2025-03-05 16:45:48.507",
-      YARD_ID: "TTS",
-      cVBay_Old: null,
-      cVRow_Old: null,
-      cVTier_Old: null,
-      ContCondition: null,
-      CMDWeight: "20.00",
-      DRAFT_INV_NO: null,
-    },
-    {
-      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
-      ID: "10435",
-      ShipKey: "BDNA20250305163526",
-      CntrClass: "1",
-      CntrNo: "AVIU2210396",
-      CNTR_JOB_SEQ: "0",
-      ShipID: "BDNA",
-      ShipYear: "2025",
-      ShipVoy: "0009",
-      Status: "F",
-      POLoading: "VNTTS",
-      PODischarge: "VNTTS",
-      FPODischarge: "HKHKG",
-      ISO_SZTP: "22G0",
-      OprID: "OCL",
-      Job_Type_RF: "aa",
-      Job_Status: "A",
-      CreateDate: "2025-03-05 16:45:48.507",
-      StartDate: null,
-      Fdate: null,
-      cVBay: "03",
-      cVRow: "04",
-      cVTier: "82",
-      cBlock: null,
-      cBay: null,
-      cRow: null,
-      cTier: null,
-      BAY_IDX: null,
-      ROW_IDX: null,
-      cArea: null,
-      cMaLoaiPT1: "GW03",
-      cMaLoaiPT2: null,
-      PAYMENT_TYPE: "C",
-      INV_NO: null,
-      GROUP_ID: null,
-      WORKER_ID: null,
-      REMARK: null,
-      GROUP_BX_ID: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      BERTH_NO: null,
-      OOG_TOP: ".00",
-      OOG_LEFT: ".00",
-      OOG_RIGHT: ".00",
-      OOG_BACK: ".00",
-      OOG_FRONT: ".00",
-      OLD_VSL_CODE: null,
-      OLD_YEAR: null,
-      OLD_CALL_SEQ: null,
-      TIME_TYPE_ID: null,
-      ASSIGNMENT_ID: null,
-      PRE_VOTES_NO: null,
-      OnYard: null,
-      HatchSeq: "1",
-      BAY_SEQ: null,
-      EquSeq: "1",
-      CntrSeq: "1",
-      RS: null,
-      CJMODE_CD: "Đảo chuyển",
-      CJMODE_OUT_CD: null,
-      SealNo: "1",
-      SealNo1: null,
-      SealNo2: null,
-      BILL_CHK: "0",
-      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
-      Transist: null,
-      TERMINAL_CD: null,
-      ExVoy: "0009N",
-      ImVoy: "0009N",
-      CreatedBy: "NGOCNTK",
-      ModifiedBy: null,
-      insert_time: "2025-03-05 16:45:48.507",
-      update_time: "2025-03-05 16:45:48.507",
-      YARD_ID: "TTS",
-      cVBay_Old: null,
-      cVRow_Old: null,
-      cVTier_Old: null,
-      ContCondition: null,
-      CMDWeight: "20.00",
-      DRAFT_INV_NO: null,
-    },
-    {
-      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
-      ID: "10435",
-      ShipKey: "BDNA20250305163526",
-      CntrClass: "1",
-      CntrNo: "AVIU2210397",
-      CNTR_JOB_SEQ: "0",
-      ShipID: "BDNA",
-      ShipYear: "2025",
-      ShipVoy: "0009",
-      Status: "F",
-      POLoading: "VNTTS",
-      PODischarge: "VNTTS",
-      FPODischarge: "HKHKG",
-      ISO_SZTP: "22G0",
-      OprID: "OCL",
-      Job_Type_RF: "AA",
-      Job_Status: "A",
-      CreateDate: "2025-03-05 16:45:48.507",
-      StartDate: null,
-      Fdate: null,
-      cVBay: "03",
-      cVRow: "02",
-      cVTier: "86",
-      cBlock: null,
-      cBay: null,
-      cRow: null,
-      cTier: null,
-      BAY_IDX: null,
-      ROW_IDX: null,
-      cArea: null,
-      cMaLoaiPT1: "GW03",
-      cMaLoaiPT2: null,
-      PAYMENT_TYPE: "C",
-      INV_NO: null,
-      GROUP_ID: null,
-      WORKER_ID: null,
-      REMARK: null,
-      GROUP_BX_ID: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      BERTH_NO: null,
-      OOG_TOP: ".00",
-      OOG_LEFT: ".00",
-      OOG_RIGHT: ".00",
-      OOG_BACK: ".00",
-      OOG_FRONT: ".00",
-      OLD_VSL_CODE: null,
-      OLD_YEAR: null,
-      OLD_CALL_SEQ: null,
-      TIME_TYPE_ID: null,
-      ASSIGNMENT_ID: null,
-      PRE_VOTES_NO: null,
-      OnYard: null,
-      HatchSeq: "1",
-      BAY_SEQ: null,
-      EquSeq: "1",
-      CntrSeq: "1",
-      RS: null,
-      CJMODE_CD: "Đảo chuyển",
-      CJMODE_OUT_CD: null,
-      SealNo: "1",
-      SealNo1: null,
-      SealNo2: null,
-      BILL_CHK: "0",
-      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
-      Transist: null,
-      TERMINAL_CD: null,
-      ExVoy: "0009N",
-      ImVoy: "0009N",
-      CreatedBy: "NGOCNTK",
-      ModifiedBy: null,
-      insert_time: "2025-03-05 16:45:48.507",
-      update_time: "2025-03-05 16:45:48.507",
-      YARD_ID: "TTS",
-      cVBay_Old: null,
-      cVRow_Old: null,
-      cVTier_Old: null,
-      ContCondition: null,
-      CMDWeight: "20.00",
-      DRAFT_INV_NO: null,
-    },
-    ,
-    {
-      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
-      ID: "10435",
-      ShipKey: "BDNA20250305163526",
-      CntrClass: "1",
-      CntrNo: "AVIU2210393",
-      CNTR_JOB_SEQ: "0",
-      ShipID: "BDNA",
-      ShipYear: "2025",
-      ShipVoy: "0009",
-      Status: "F",
-      POLoading: "VNTTS",
-      PODischarge: "VNTTS",
-      FPODischarge: "HKHKG",
-      ISO_SZTP: "40G0",
-      OprID: "OCL",
-      Job_Type_RF: "AA",
-      Job_Status: "A",
-      CreateDate: "2025-03-05 16:45:48.507",
-      StartDate: null,
-      Fdate: null,
-      cVBay: "02",
-      cVRow: "02",
-      cVTier: "82",
-      cBlock: null,
-      cBay: null,
-      cRow: null,
-      cTier: null,
-      BAY_IDX: null,
-      ROW_IDX: null,
-      cArea: null,
-      cMaLoaiPT1: "GW03",
-      cMaLoaiPT2: null,
-      PAYMENT_TYPE: "C",
-      INV_NO: null,
-      GROUP_ID: null,
-      WORKER_ID: null,
-      REMARK: null,
-      GROUP_BX_ID: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      BERTH_NO: null,
-      OOG_TOP: ".00",
-      OOG_LEFT: ".00",
-      OOG_RIGHT: ".00",
-      OOG_BACK: ".00",
-      OOG_FRONT: ".00",
-      OLD_VSL_CODE: null,
-      OLD_YEAR: null,
-      OLD_CALL_SEQ: null,
-      TIME_TYPE_ID: null,
-      ASSIGNMENT_ID: null,
-      PRE_VOTES_NO: null,
-      OnYard: null,
-      HatchSeq: "1",
-      BAY_SEQ: null,
-      EquSeq: "1",
-      CntrSeq: "1",
-      RS: null,
-      CJMODE_CD: "Đảo chuyển",
-      CJMODE_OUT_CD: null,
-      SealNo: "1",
-      SealNo1: null,
-      SealNo2: null,
-      BILL_CHK: "0",
-      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
-      Transist: null,
-      TERMINAL_CD: null,
-      ExVoy: "0009N",
-      ImVoy: "0009N",
-      CreatedBy: "NGOCNTK",
-      ModifiedBy: null,
-      insert_time: "2025-03-05 16:45:48.507",
-      update_time: "2025-03-05 16:45:48.507",
-      YARD_ID: "TTS",
-      cVBay_Old: null,
-      cVRow_Old: null,
-      cVTier_Old: null,
-      ContCondition: null,
-      CMDWeight: "20.00",
-      DRAFT_INV_NO: null,
-    },
-  ]);
-
+  const [jobData, setJobData] = useState<any>([]);
   const [ships, setShips] = useState<dtoShipSchedule[]>([]);
   const [workerTeams, setWorkerTeams] = useState<any[]>([]);
   const [equipments, setEquipments] = useState<any[]>([]);
@@ -402,36 +68,51 @@ export default function Tally() {
 
   const fetchAllData = useCallback(async () => {
     try {
-      const searchFilter: any = [];
       const shipCD = selectedShip?.shipCD;
+      const shipKey = selectedShip?.shipKey;
+      const searchFilterBay = shipCD
+        ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
+        : [];
 
-      if (shipCD) {
-        searchFilter.push({
-          key: "shipCD",
+      const searchFilterJob: any = [];
+
+      if (isAutoGetJob) {
+        searchFilterJob.push({
+          key: "cMaLoaiPT1",
           type: FilterOperationType.Ilike,
-          value: shipCD,
+          value: selectedEquipment?.equNo,
         });
+      } else if (selectedBay) {
+        searchFilterJob.push({
+          key: "cVBay",
+          type: FilterOperationType.Ilike,
+          value: selectedBay.bayAmount,
+        });
+        if (shipKey) {
+          searchFilterJob.push({
+            key: "shipKey",
+            type: FilterOperationType.Ilike,
+            value: shipKey,
+          });
+        }
       }
-      const TauChuyen = await getTauChuyen();
-      const ToDoiCongNhan = await getToDoiCongNhan();
-      const ThietBi = await getThietBi();
-      const Bay = await getTallyBay(searchFilter);
 
-      const dataTauChuyen = TauChuyen.data.data;
-      const dataToDoiCongNhan = ToDoiCongNhan.data.data;
-      const dataThietBi = ThietBi.data.data;
-      const dataBay = Bay.data.data;
-
-      setShips(dataTauChuyen);
-      setWorkerTeams(dataToDoiCongNhan);
-      setEquipments(dataThietBi);
-      setBays(dataBay);
-
-      toast.success("Dữ liệu đã được tải thành công!");
+      const [TauChuyen, ToDoiCongNhan, ThietBi, Bay, Job] = await Promise.all([
+        getTauChuyen(),
+        getToDoiCongNhan(),
+        getThietBi(),
+        getBay(searchFilterBay),
+        getCongViec(searchFilterJob),
+      ]);
+      setShips(TauChuyen.data.data);
+      setWorkerTeams(ToDoiCongNhan.data.data);
+      setEquipments(ThietBi.data.data);
+      setBays(Bay.data.data);
+      setJobData(Job.data.data);
     } catch (error: any) {
       toast.error(error.message);
     }
-  }, [selectedShip]);
+  }, [selectedShip, selectedBay, isAutoGetJob, selectedEquipment]);
 
   useEffect(() => {
     fetchAllData();
@@ -491,61 +172,63 @@ export default function Tally() {
     }, 300); //tắt trong 300ms
   };
 
-  // Group bays by simulated hatch assignment, include only odd cBay, and pair with even cBay (original logic)
+  // Reorganize bays by hatch (khoang)
   const getBaysByHatch = () => {
+    // Group bays by hatchAmount
     const hatchGroups: Record<number, any[]> = {};
-    let hatchIndex = 1;
 
-    for (let i = 0; i < bays.length; i++) {
-      const bay = bays[i];
-      const bayNum = parseInt(bay.cBay);
-      if (isNaN(bayNum)) continue;
-
-      // Only process odd-numbered bays
-      if (bayNum % 2 === 1) {
-        const pairedBay = bays.find((b) => parseInt(b.cBay) === bayNum - 1);
-
-        if (!hatchGroups[hatchIndex]) {
-          hatchGroups[hatchIndex] = [];
-        }
-
-        hatchGroups[hatchIndex].push({
-          ...bay,
-          _pairedBay: pairedBay || "null",
-        });
-
-        hatchIndex++;
+    // First, group all bays by their hatchAmount
+    bays?.forEach((bay) => {
+      const hatchAmount = bay.hatchAmount;
+      if (!hatchGroups[hatchAmount]) {
+        hatchGroups[hatchAmount] = [];
       }
-    }
 
-    return Object.entries(hatchGroups).map(([hatch, baysInHatch]) => ({
-      hatch: parseInt(hatch),
-      bays: baysInHatch,
-    }));
+      // Only add odd-numbered bays to the display
+      const bayNum = parseInt(bay.bayAmount);
+      if (bayNum % 2 === 1) {
+        hatchGroups[hatchAmount].push(bay);
+      }
+    });
+
+    // Convert to array of objects sorted by hatch number
+    return Object.entries(hatchGroups)
+      .map(([hatch, baysInHatch]) => {
+        // Sort bays by bayAmount within each hatch
+        const sortedBays = [...(baysInHatch as any[])].sort(
+          (a, b) => parseInt(a.bayAmount) - parseInt(b.bayAmount)
+        );
+
+        return {
+          hatch: parseInt(hatch),
+          bays: sortedBays,
+        };
+      })
+      .sort((a, b) => a.hatch - b.hatch);
   };
-
-  console.log(getBaysByHatch());
 
   // Get the paired bay for any bay (used for displaying 03[02], etc.)
   const getPairedBay = useCallback(
     (bay: any): any => {
-      const bayNum = parseInt(bay.cBay);
+      const bayNum = parseInt(bay.bayAmount);
+      // Only odd-numbered bays in second group have pairs
       if (bayNum % 2 === 1) {
-        return bays.find((b) => parseInt(b.cBay) === bayNum - 1) || null;
+        // Find the paired bay with number = current bay - 1
+        return bays.find((b) => parseInt(b.bayAmount) === bayNum - 1) || null;
       }
       return null;
     },
     [bays]
   );
 
-  // Display format for paired bays using getPairedBay
+  // Display format for paired bays
   const formatBayWithPair = useCallback(
     (bay: any): string => {
       const pairedBay = getPairedBay(bay);
       if (pairedBay) {
-        return `${bay.cBay}[${pairedBay}]`;
+        return `${bay.bayAmount}[${pairedBay.bayAmount}]`;
       }
-      return bay.cBay;
+      return bay.bayAmount;
     },
     [getPairedBay]
   );
@@ -570,7 +253,6 @@ export default function Tally() {
       });
     }, 300);
   };
-  console.log(getBaysByHatch());
 
   // Enhanced save and close with animation timing
   const handleSave = () => {
@@ -580,9 +262,9 @@ export default function Tally() {
         : "",
       shipVoy: selectedShip ? selectedShip.imExVoy : "",
       workerTeam: selectedWorkerTeam ? selectedWorkerTeam.wGroupName : "",
-      equipment: selectedEquipment ? selectedEquipment.equType1 : "",
+      equipment: selectedEquipment ? selectedEquipment.equNo : "",
     });
-
+    toast.success("Đã chọn tàu thành công");
     // Add a small delay for animation to complete
     setTimeout(() => {
       setIsOpenModal(false);
@@ -600,12 +282,12 @@ export default function Tally() {
     } else {
       setSelectedJobIndex(index);
       setSelectedJob({
-        cntrNo: jobData[index].CntrNo,
+        cntrNo: jobData[index].cntrNo,
         cVBay: jobData[index].cVBay,
         cVRow: jobData[index].cVRow,
         cVTier: jobData[index].cVTier,
-        Job_Type_RF: jobData[index].Job_Type_RF,
-        isoSztp: jobData[index].ISO_SZTP,
+        Job_Type_RF: jobData[index].jobTypeRF,
+        isoSztp: jobData[index].isoSztp,
       });
     }
 
@@ -614,7 +296,7 @@ export default function Tally() {
       // Here you would normally do something with the selected container
       api.info({
         message: "Container Selected",
-        description: `Selected container ${jobData[index].CntrNo}`,
+        description: `Selected container ${jobData[index].cntrNo}`,
         placement: "topRight",
         duration: 2,
       });
@@ -795,7 +477,7 @@ export default function Tally() {
         }
         content2={
           <>
-            <Row gutter={[5, 5]}>
+            <Row gutter={[5, 12]}>
               <Col span={24}>
                 <InputNumKeyboard key={1} />
               </Col>
@@ -823,7 +505,10 @@ export default function Tally() {
                     />
                   ))
                 ) : (
-                  <div className="tally-no-data">
+                  <div
+                    style={{ marginTop: 12, textAlign: "center" }}
+                    className="tally-no-data"
+                  >
                     Không có dữ liệu container
                   </div>
                 )}
@@ -944,7 +629,7 @@ export default function Tally() {
                       >
                         <div className="tally-card-title">{equipment.name}</div>
                         <div className="tally-card-subtitle">
-                          Mã: {equipment.equType1}
+                          Mã: {equipment.equNo}
                         </div>
                       </Card>
                     </Col>
@@ -968,7 +653,7 @@ export default function Tally() {
                 <Col span={8}>
                   <strong className="tally-summary-label">Chuyến:</strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedShip ? selectedShip.shipVoy : "Chưa chọn"}
+                    {selectedShip ? selectedShip.imExVoy : "Chưa chọn"}
                   </span>
                 </Col>
                 <Col span={8}>
@@ -984,9 +669,7 @@ export default function Tally() {
                     Thiết bị đã chọn:
                   </strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedEquipment
-                      ? selectedEquipment.equType1
-                      : "Chưa chọn"}
+                    {selectedEquipment ? selectedEquipment.equNo : "Chưa chọn"}
                   </span>
                 </Col>
               </Row>
@@ -1018,7 +701,7 @@ export default function Tally() {
                     Khoang {hatchGroup.hatch}
                   </div>
                   <div className="tally-hatch-bays">
-                    {hatchGroup.bays.map((bay: any) => (
+                    {hatchGroup.bays?.map((bay: any) => (
                       <Card
                         key={bay.id}
                         hoverable
@@ -1030,7 +713,10 @@ export default function Tally() {
                             : ""
                         }`}
                       >
-                        {formatBayWithPair(bay)}
+                        {parseInt(bay.bayAmount) % 4 === 3 ||
+                        parseInt(bay.bayAmount) % 10 === 7
+                          ? formatBayWithPair(bay)
+                          : bay.bayAmount}
                       </Card>
                     ))}
                   </div>

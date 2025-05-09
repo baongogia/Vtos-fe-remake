@@ -589,21 +589,11 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
         }
       }
     }
-    console.log(
-      "updatedContainer40IncrementedData",
-      updatedContainer40IncrementedData
-    );
 
     // Update state with the modified arrays
     setContainer20(updatedContainer20);
     setContainer40IncrementedData(updatedContainer40IncrementedData);
   }, [jobData]);
-
-  console.log("container20", container20);
-  console.log("container40", container40);
-  console.log("container40IncrementedData", container40IncrementedData);
-  console.log("jobData", jobData);
-  console.log("isStatus", isStatus);
 
   useEffect(() => {
     updateReduxState();
