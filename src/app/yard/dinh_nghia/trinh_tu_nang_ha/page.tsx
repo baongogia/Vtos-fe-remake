@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
 import RowView from "./Row";
 import BayView from "./Bay";
-import { getBlockData, getBlockOtp } from "@/services/yard/api";
+import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
 import { toast } from "react-toastify";
 import Cselect from "@/components/basicUI/Cselect";
 
@@ -24,7 +24,20 @@ export default function LiftOnOffOrder() {
   const [blockOptions, setBlockOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [typeCd, setTypeCd] = useState([]);
+  const [detail, setDetail] = useState([]);
   const [blockData, setBlockData] = useState([]);
+  const [bays, setBays] = useState<
+  {
+    block: string;
+    bay: string;
+    row: string;
+    tier: string;
+    bayIdx: string;
+    rowIdx: string;
+    seq: string;
+  }[]
+>([]);
   // Fetch data
   const fetchBlockOptions = async () => {
     try {
@@ -40,6 +53,8 @@ export default function LiftOnOffOrder() {
     try {
       const res = await getBlockData(selectedBlock);
       setBlockData(res.data);
+      setTypeCd(res.data.typeCd);
+      setDetail(res.data.detail);
       if (res.data.length > 0) {
         toast.success(mes("success.successLoaded"));
       } else {
@@ -151,6 +166,18 @@ export default function LiftOnOffOrder() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
+  const saveSequence = async () => {
+    const payload = {
+      seqmodels: [{ typeCd: typeCd, detail: detail }],
+      bays: bays,
+    };
+  
+    await updateBayRef(payload);
+    toast.success("Đã lưu!");
+  };
+
+  
   return (
     <LayoutContent
       layoutType={13}
@@ -174,6 +201,8 @@ export default function LiftOnOffOrder() {
           {selectView()}
           {/* Button */}
           <Col style={{ display: "flex", justifyContent: "flex-end" }} span={9}>
+          <Cbutton onClick={saveSequence}>Lưu thứ tự</Cbutton>
+
             <Cbutton
               style={{
                 display: "flex",
@@ -212,7 +241,7 @@ export default function LiftOnOffOrder() {
       content3={
         <div style={{ height: "75vh" }}>
           {viewMode === "Bay" ? (
-            <BayView BLOCK={selectedBlock} />
+            <BayView BLOCK={selectedBlock} setBays={setBays}/>
           ) : (
             <RowView BLOCK={selectedBlock} />
           )}

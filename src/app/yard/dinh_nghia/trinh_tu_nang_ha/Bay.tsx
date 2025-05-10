@@ -1,14 +1,28 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { Typography } from "antd";
-import { AiOutlineUnlock } from "react-icons/ai";
 import { getBayRef, getBRT } from "@/services/yard/api";
 import { toast } from "react-toastify";
 import "./style.scss";
 
 type BayViewProps = {
   BLOCK: string;
+  setBays: React.Dispatch<
+    React.SetStateAction<
+      {
+        block: string;
+        bay: string;
+        row: string;
+        tier: string;
+        bayIdx: string;
+        rowIdx: string;
+        seq: string;
+      }[]
+    >
+  >;
 };
+
 interface DrawRow {
   mxBay: number;
   mxRow: number;
@@ -26,9 +40,15 @@ interface Data {
   rowIdx: number;
 }
 
-const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
+const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   const { Text } = Typography;
   const hasShownToast = useRef(false);
+  const normalizeRow = (r: string) => r.padStart(2, "0");
+
+  const [selectedCells, setSelectedCells] = useState<
+    { row: string; bay: number; tier: number; refNo: number; rowIdx: number; bayIdx: number }[]
+  >([]);
+
   // Get data
   const [drawRow, setDrawRow] = useState<DrawRow>({
     mxBay: 0,
@@ -57,7 +77,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
           mxTier: Number(allData.mxtier),
           bay: Array.isArray(allData.bay) ? allData.bay : [],
           row: Array.isArray(allData.row)
-            ? [...allData.row, { rno: "01" }, { rno: "02" }, { rno: "03" }]
+            ? [...allData.row]
             : [],
         };
       });
@@ -69,30 +89,34 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
   const getData = async (block: string) => {
     try {
       const res = await getBayRef(block);
-      const additionalData: Data[] = [
-        {
-          typeCd: "RS",
-          bay: "1(2)",
-          row: "01",
-          tier: 5,
-          refNo: 5,
-          bayIdx: 1,
-          rowIdx: 1,
-        },
-      ];
-      setData([...res.data, ...additionalData]);
+
+      const formatted: Data[] = res.data.map((item: any) => ({
+        ...item,
+        // ép kiểu số nếu cần
+        tier: Number(item.tier),
+        bayIdx: Number(item.bayIdx),
+        rowIdx: Number(item.rowIdx),
+        // chuẩn hoá row về 2 ký tự
+        row: normalizeRow(item.row),
+      }));
+      setData(formatted);
+      console.log("BayRef data:", formatted);
     } catch (e) {
       console.log(e);
     }
   };
   // Handle select cells
   const [isSelecting, setIsSelecting] = useState(false);
-  const [selectedCells, setSelectedCells] = useState<
-    { row: string; bay: number; tier: number; number: number }[]
-  >([]);
+  // const [selectedCells, setSelectedCells] = useState<Data[]>([]);
   const [tempSelectedCells, setTempSelectedCells] = useState<
     { row: string; bay: number; tier: number }[]
   >([]);
+
+  
+
+
+
+
 
   const [startPoint, setStartPoint] = useState<{
     row: string;
@@ -107,15 +131,15 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
   const uniqueRows =
     getUniqueRows(data).length > 0
       ? Array.from(
-          new Set([...getUniqueRows(data), ...drawRow.row.map((r) => r.rno)])
-        )
+        new Set([...getUniqueRows(data), ...drawRow.row.map((r) => r.rno)])
+      )
       : drawRow.row.map((r) => r.rno);
 
   // Bắt đầu quét
-  const handleMouseDown = (row: string, bay: number, tier: number) => {
-    setStartPoint({ row, bay, tier });
-    setIsSelecting(true);
-  };
+  // const handleMouseDown = (row: string, bay: number, tier: number) => {
+  //   setStartPoint({ row, bay, tier });
+  //   setIsSelecting(true);
+  // };
   // Tiếp tục quét khi di chuột
   const handleMouseEnter = (row: string, bay: number, tier: number) => {
     if (isSelecting && startPoint) {
@@ -153,6 +177,28 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
       });
     }
   };
+
+  const handleCellClick = (row: string, bayIdx: number, tier: number) => {
+    // Tìm max refNo trong bay đó (cả dữ liệu gốc lẫn đã chọn)
+    const existingInBay = data
+      .filter((d) => d.bayIdx === bayIdx)
+      .map((d) => d.refNo);
+    const newInBay = selectedCells
+      .filter((c) => c.bayIdx === bayIdx)
+      .map((c) => c.refNo);
+
+    const maxRef = Math.max(0, ...existingInBay, ...newInBay);
+    const nextRef = maxRef + 1;
+
+    // Lấy rowIdx từ drawRow.row
+    const rowIdx = drawRow.row.findIndex((r) => r.rno === row);
+
+    setSelectedCells((prev) => [
+      ...prev,
+      { row, bay: bayIdx, tier, refNo: nextRef, rowIdx, bayIdx },
+    ]);
+  };
+
   // Kết thúc quét
   const handleMouseUp = () => {
     setIsSelecting(false);
@@ -188,14 +234,14 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
         // Lấy số lớn nhất của toàn bộ Bay (bao gồm tất cả Row và Tier trong Bay)
         const maxNumberInBay = updatedCells
           .filter((cell) => cell.bay === bayKey)
-          .reduce((max, cell) => Math.max(max, cell.number), 0);
+          .reduce((max, cell) => Math.max(max, cell.refNo), 0);
 
         // Kiểm tra số đã tồn tại trong Bay
         const usedNumbers = new Set([
           ...Array.from(existingNumbersInBay),
           ...updatedCells
             .filter((cell) => cell.bay === bayKey)
-            .map((cell) => cell.number),
+            .map((cell) => cell.refNo),
         ]);
 
         let nextNumber = maxNumberInBay > 0 ? maxNumberInBay + 1 : 1;
@@ -214,25 +260,27 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
           ) {
             updatedCells.push({
               ...cell,
-              number: nextNumber,
+              refNo: nextNumber,
+              rowIdx: drawRow.row.findIndex((r) => r.rno === cell.row),
+              bayIdx: cell.bay,
             });
             usedNumbers.add(nextNumber);
           }
         });
       });
-
+      updateBays();
       return updatedCells;
     });
 
     setTempSelectedCells([]);
   };
   // Kiểm tra ô có được chọn không và lấy số của nó
-  const getCellNumber = (row: string, bay: number, tier: number) => {
-    const cell = selectedCells.find(
-      (cell) => cell.row === row && cell.bay === bay && cell.tier === tier
-    );
-    return cell ? cell.number : "";
-  };
+  // const getCellNumber = (row: string, bay: number, tier: number) => {
+  //   const cell = selectedCells.find(
+  //     (cell) => cell.row === row && cell.bay === bay && cell.tier === tier
+  //   );
+  //   return cell ? cell.refNo : "";
+  // };
   // Show data
   useEffect(() => {
     if (!BLOCK) {
@@ -243,9 +291,26 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
       return;
     }
     hasShownToast.current = false;
-    getBayRowTier(BLOCK);
-    getData(BLOCK);
+
+    // Xóa dữ liệu cũ
+    setDrawRow({
+      mxBay: 0,
+      mxRow: 0,
+      mxTier: 0,
+      bay: [],
+      row: [],
+    });
+    setData([]);
+    setSelectedCells([]);
+    setTempSelectedCells([]);
+
+    // Tải dữ liệu mới
+    (async () => {
+      await getBayRowTier(BLOCK);
+      await getData(BLOCK);
+    })();
   }, [BLOCK]);
+
 
   // Render bay component
   const renderBay = ({
@@ -259,9 +324,11 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
       <div
         style={{
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          gap: 24,
+          padding: "24px",
+          // gap: 24,
         }}
       >
         {/* Tiêu đề */}
@@ -273,7 +340,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
             {title}
           </Text>
           <br />
-          <AiOutlineUnlock size={20} />
+          {/* <AiOutlineUnlock size={20} /> */}
         </div>
 
         <div>
@@ -284,6 +351,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
                 display: "flex",
                 flexDirection: "column",
                 marginRight: 12,
+                gap: "8px"
               }}
             >
               {/* Tier */}
@@ -293,7 +361,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
                   <div
                     key={tierIndex}
                     style={{
-                      height: 57,
+                      height: 40,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -329,24 +397,33 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
                     return (
                       <div
                         key={`${row}-${tier}`}
-                        className={`baycell ${cellData ? "filled" : ""} ${
-                          getCellNumber(row, bayIdx, tier) ? "selected" : ""
-                        } ${
-                          tempSelectedCells.some(
-                            (cell) =>
-                              cell.row === row &&
-                              cell.tier === tier &&
-                              cell.bay === bayIdx
-                          )
-                            ? "highlight"
-                            : ""
-                        }`}
-                        onMouseDown={() => handleMouseDown(row, bayIdx, tier)}
+                        // className={`baycell ${cellData ? "filled" : ""} ${getCellNumber(row, bayIdx, tier) ? "selected" : ""
+                        //   } ${tempSelectedCells.some(
+                        //     (cell) =>
+                        //       cell.row === row &&
+                        //       cell.tier === tier &&
+                        //       cell.bay === bayIdx
+                        //   )
+                        //     ? "highlight"
+                        //     : ""
+                        //   }`}
+                        className={`baycell ${cellData ? "filled" : ""}`}
+                        onClick={() => handleCellClick(row, bayIdx, tier)}
+                        // onMouseDown={() => handleMouseDown(row, bayIdx, tier)}
                         onMouseEnter={() => handleMouseEnter(row, bayIdx, tier)}
                         onMouseUp={handleMouseUp}
                       >
-                        {getCellNumber(row, bayIdx, tier) ||
-                          (cellData ? cellData.refNo : "")}
+                        {/* {getCellNumber(row, bayIdx, tier) ||
+                          (cellData ? cellData.refNo : "")} */}
+                        {(() => {
+                          const matching = selectedCells.filter(
+                            (c) => c.row === row && c.bay === bayIdx && c.tier === tier
+                          );
+                          if (matching.length > 0) {
+                            return matching[matching.length - 1].refNo; // lấy refNo mới nhất
+                          }
+                          return cellData?.refNo || "";
+                        })()}
                       </div>
                     );
                   });
@@ -361,7 +438,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
               marginTop: 8,
               display: "flex",
               justifyContent: "flex-end",
-              gap: "0px",
+              gap: "8px",
             }}
           >
             {Array.from({ length: drawRow.mxRow }, (_, rowIdx) => {
@@ -370,7 +447,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
                 <div
                   key={`col-number-${rowIdx}`}
                   style={{
-                    width: 57,
+                    width: 40,
                     textAlign: "center",
                     fontSize: 16,
                     fontWeight: "bold",
@@ -386,6 +463,20 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
     );
   };
 
+  const updateBays = () => {
+    const formattedBays = selectedCells.map((cell) => ({
+      block: BLOCK || "",
+      bay: cell.bay.toString(),
+      row: cell.row,
+      tier: cell.tier.toString(),
+      bayIdx: cell.bayIdx.toString(),
+      rowIdx: cell.rowIdx.toString(),
+      seq: cell.refNo.toString(),
+    }));
+  
+    setBays(formattedBays);
+  };
+
   return (
     <div
       style={{
@@ -396,11 +487,9 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK }) => {
       {Array.from({ length: drawRow.mxBay }, (_, index) => (
         <div key={index}>
           {renderBay({
-            title: `Bay ${drawRow.bay[index]?.bno2.length === 1 ? 0 : ""}${
-              drawRow.bay[index]?.bno2
-            }(${drawRow.bay[index]?.bno4.length === 1 ? 0 : ""}${
-              drawRow.bay[index]?.bno4
-            })`,
+            title: `Bay ${drawRow.bay[index]?.bno2.length === 1 ? 0 : ""}${drawRow.bay[index]?.bno2
+              }(${drawRow.bay[index]?.bno4.length === 1 ? 0 : ""}${drawRow.bay[index]?.bno4
+              })`,
             bayIndex: index,
           })}
         </div>
