@@ -12,7 +12,6 @@ import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   getBayDesignByShipCD,
-  getGCWORKDo,
   getOutBound,
   getShipDesign,
 } from "@/services/ship-planning/api";
@@ -24,6 +23,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
+import { Button, Col, Input, Modal, Row } from "antd";
+import { getTractor } from "@/services/so/api";
+import Cselect from "../basicUI/Cselect";
 interface BlockData {
   portCD: string;
   backColor: string;
@@ -72,16 +74,27 @@ const dataNap = { rowNap: 118, tierNap: 2 };
 interface BayDetailProps {
   selectedBayToDisplay?: string | null;
   jobData?: any;
+  contData?: any;
+  equipment?: any;
 }
 
-function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
+function BayDetail({
+  selectedBayToDisplay,
+  jobData,
+  contData,
+  equipment,
+}: BayDetailProps) {
   const dispatch = useDispatch();
+  const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
+  const [selectedContainerDetail, setSelectedContainerDetail] =
+    useState<SavedDataGC | null>(null);
   const { DECK, COVER, HOLD } = BayDesign;
   const [dataBay, setDataBay] = useState<BayData[]>([]);
   const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [isStatus, setIsStatus] = useState<boolean>(true);
   const { shipData } = useSelector(selectShipData);
+  const [tractor, setTractor] = useState<any>([]);
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
@@ -95,6 +108,29 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
     [bay: string]: { [pos: number]: string };
   }>({});
   const [blockData, setBlockData] = useState<BlockData[]>([]);
+
+  const fetchTractor = async () => {
+    try {
+      const searchFilter: any = [];
+      if (equipment)
+        searchFilter.push({
+          key: "craneNo",
+          type: FilterOperationType.Ilike,
+          value: equipment,
+        });
+
+      const response = await getTractor(searchFilter);
+      const tractorData = response.data.data;
+      const tractorList = tractorData.map((item: any) => ({
+        tractorCD: item.truckNo,
+        tractorName: item.truckNo,
+      }));
+      setTractor(tractorList);
+    } catch (error) {
+      console.error("Error fetching tractor data:", error);
+    }
+  };
+
   const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipKey || !shipData?.laneCD) return;
@@ -104,8 +140,10 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
       console.error("Error fetching destination pod:", error);
     }
   };
+
   useEffect(() => {
     fetchDataFilter();
+    fetchTractor();
   }, [shipData?.shipKey]);
 
   const findMaxLengths = () => {
@@ -172,9 +210,6 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
         type: FilterOperationType.Contains,
         value: shipData.shipVoy,
       });
-    const resGC = await getGCWORKDo(searchFilter);
-
-    setGC_WORK(resGC.data.data);
     setAllBayDataGC(
       res.data.data.map((item: SavedDataGC) => ({
         ...item,
@@ -182,6 +217,10 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
       }))
     );
   };
+
+  useEffect(() => {
+    setGC_WORK(contData);
+  }, [contData]);
 
   useEffect(() => {
     getBayDesign();
@@ -226,7 +265,6 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
         (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
       );
     setSelectedBay(sortedOddBays);
-
     const tempSelectedDivsMap: { [bay: string]: Set<string> } = {};
     const tempBlockedDivsMap: { [bay: string]: Set<string> } = {};
     const tempDangeredDivsMap: { [bay: string]: Set<string> } = {};
@@ -322,7 +360,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
       }
     ).filter((item): item is SavedDataGC => item !== null);
     setMatchingItems(foundItems);
-  }, [allBayDataGC]);
+  }, [allBayDataGC, GC_WORK]);
 
   useEffect(() => {
     const container20Items = matchingItems.filter((item) =>
@@ -333,6 +371,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
     );
     setContainer20(container20Items);
     setContainer40(container40Items);
+    setContainer20((prev) => [...prev]);
   }, [matchingItems, selectedBay]);
 
   const [container40IncrementedData, setContainer40IncrementedData] = useState<
@@ -614,7 +653,6 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
           <div key={currBay} className="section__bay">
             <div className="modal-content-container  no-copy">
               <div className="boogn-mainn">
-                {/* <div className="boong-title">D</div> */}
                 <div className="row-boong-main">
                   <div
                     className="row-boong"
@@ -740,10 +778,25 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                           (item) =>
                                             item.cBay === currBay &&
                                             item.position === key && (
-                                              <React.Fragment
+                                              <div
                                                 key={`${
                                                   item.id || item.cntrNo
                                                 }-${key}`}
+                                                onClick={() => {
+                                                  if (jobData) {
+                                                    setSelectedContainerDetail(
+                                                      item
+                                                    );
+                                                    setIsContainerModalVisible(
+                                                      true
+                                                    );
+                                                  }
+                                                }}
+                                                style={{
+                                                  cursor: jobData
+                                                    ? "pointer"
+                                                    : "default",
+                                                }}
                                               >
                                                 <div
                                                   style={{
@@ -846,6 +899,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                     backgroundColor: isStatus
                                                       ? "red"
                                                       : "green",
+                                                    opacity: 0.3,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
                                                       : "none",
@@ -1013,7 +1067,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                 >
                                                   {item.isoSztp}
                                                 </div>
-                                              </React.Fragment>
+                                              </div>
                                             )
                                         )
                                       ) : container40IncrementedData.some(
@@ -1025,7 +1079,22 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                           (item) =>
                                             item.cBay === currBay &&
                                             item.position === key && (
-                                              <React.Fragment
+                                              <div
+                                                onClick={() => {
+                                                  if (jobData) {
+                                                    setSelectedContainerDetail(
+                                                      item
+                                                    );
+                                                    setIsContainerModalVisible(
+                                                      true
+                                                    );
+                                                  }
+                                                }}
+                                                style={{
+                                                  cursor: jobData
+                                                    ? "pointer"
+                                                    : "default",
+                                                }}
                                                 key={`${
                                                   item.id || item.cntrNo
                                                 }-${key}-inc`}
@@ -1131,6 +1200,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                     backgroundColor: isStatus
                                                       ? "red"
                                                       : "green",
+                                                    opacity: 0.3,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
                                                       : "none",
@@ -1298,7 +1368,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                 >
                                                   {item.isoSztp}
                                                 </div>
-                                              </React.Fragment>
+                                              </div>
                                             )
                                         )
                                       ) : container40DecrementedData.some(
@@ -1311,6 +1381,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                             position: "relative",
                                             width: "100%",
                                             height: "100%",
+                                            overflow: "hidden",
                                           }}
                                         >
                                           {/* Đường chéo 1 */}
@@ -1404,7 +1475,6 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
               </div>
 
               <div className="tier-ham-main">
-                {/* <div className="ham_title">H</div> */}
                 <div className="row-ham-main">
                   <div className="modal-grid-horizontal">
                     {Array.from({ length: data.row }).map((_, rowIndex) => {
@@ -1482,6 +1552,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                     position: "relative",
                                     width: "100%",
                                     height: "100%",
+                                    overflow: "hidden",
                                   }}
                                 >
                                   {container20.some(
@@ -1493,7 +1564,22 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                       (item) =>
                                         item.cBay === currBay &&
                                         item.position === key && (
-                                          <React.Fragment
+                                          <div
+                                            onClick={() => {
+                                              if (jobData) {
+                                                setSelectedContainerDetail(
+                                                  item
+                                                );
+                                                setIsContainerModalVisible(
+                                                  true
+                                                );
+                                              }
+                                            }}
+                                            style={{
+                                              cursor: jobData
+                                                ? "pointer"
+                                                : "default",
+                                            }}
                                             key={`${
                                               item.id || item.cntrNo
                                             }-${key}`}
@@ -1596,6 +1682,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                 backgroundColor: isStatus
                                                   ? "red"
                                                   : "green",
+                                                opacity: 0.3,
                                                 display: item.Job_Type_RF
                                                   ? "flex"
                                                   : "none",
@@ -1758,7 +1845,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                             >
                                               {item.isoSztp}
                                             </div>
-                                          </React.Fragment>
+                                          </div>
                                         )
                                     )
                                   ) : container40IncrementedData.some(
@@ -1770,7 +1857,22 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                       (item) =>
                                         item.cBay === currBay &&
                                         item.position === key && (
-                                          <React.Fragment
+                                          <div
+                                            onClick={() => {
+                                              if (jobData) {
+                                                setSelectedContainerDetail(
+                                                  item
+                                                );
+                                                setIsContainerModalVisible(
+                                                  true
+                                                );
+                                              }
+                                            }}
+                                            style={{
+                                              cursor: jobData
+                                                ? "pointer"
+                                                : "default",
+                                            }}
                                             key={`${
                                               item.id || item.cntrNo
                                             }-${key}-inc`}
@@ -1873,6 +1975,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                                 backgroundColor: isStatus
                                                   ? "red"
                                                   : "green",
+                                                opacity: 0.3,
                                                 display: item.Job_Type_RF
                                                   ? "flex"
                                                   : "none",
@@ -2035,7 +2138,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                             >
                                               {item.isoSztp}
                                             </div>
-                                          </React.Fragment>
+                                          </div>
                                         )
                                     )
                                   ) : container40DecrementedData.some(
@@ -2048,6 +2151,7 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                                         position: "relative",
                                         width: "100%",
                                         height: "100%",
+                                        overflow: "hidden",
                                       }}
                                     >
                                       {/* Đường chéo 1 */}
@@ -2100,7 +2204,12 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
                   </div>
                 </div>
 
-                <div className="tier-ham">
+                <div
+                  style={{
+                    transform: "translateX(-34px)",
+                  }}
+                  className="tier-ham"
+                >
                   {cBayHamTier[currBay] &&
                     Object.entries(cBayHamTier[currBay]).map(
                       ([rowIndex, value]) => (
@@ -2115,6 +2224,153 @@ function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
           </div>
         ))}
       </div>
+
+      <Modal
+        open={isContainerModalVisible}
+        onCancel={() => setIsContainerModalVisible(false)}
+        footer={null}
+        centered
+        title={selectedContainerDetail?.cntrNo || "Chi tiết container"}
+        width={800}
+        bodyStyle={{ backgroundColor: "#f0f6ff", borderRadius: 8 }}
+      >
+        {selectedContainerDetail && (
+          <div style={{ padding: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={12}>
+                <Input
+                  value={`${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`}
+                  readOnly
+                  style={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    backgroundColor: "#eaf1ff",
+                    borderRadius: 6,
+                    borderColor: "#448ef7",
+                  }}
+                  suffix={<span className="anticon">&#x21bb;</span>}
+                />
+              </Col>
+
+              <Col span={12}>
+                <Input
+                  value="Vị trí tàu (cũ)"
+                  readOnly
+                  style={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    backgroundColor: "#eaf1ff",
+                    borderRadius: 6,
+                    borderColor: "#448ef7",
+                  }}
+                />
+              </Col>
+
+              <Col span={8}>
+                <Input
+                  value="APRON"
+                  readOnly
+                  style={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    backgroundColor: "#eaf1ff",
+                    borderRadius: 6,
+                    borderColor: "#448ef7",
+                  }}
+                />
+              </Col>
+
+              <Col span={8}>
+                <Cselect
+                  placeholder="Xe đầu kéo"
+                  style={{ width: "100%" }}
+                  options={tractor.map((t: any) => ({
+                    label: t.tractorName,
+                    value: t.tractorCD,
+                  }))}
+                ></Cselect>
+              </Col>
+
+              <Col span={8}>
+                <Cselect
+                  placeholder="Trạng thái container"
+                  style={{ width: "100%" }}
+                ></Cselect>
+              </Col>
+
+              <Col span={8}>
+                <Input
+                  value="23"
+                  readOnly
+                  style={{
+                    textAlign: "center",
+                    backgroundColor: "#eaf1ff",
+                    borderRadius: 6,
+                    borderColor: "#448ef7",
+                  }}
+                />
+              </Col>
+
+              <Col span={8}>
+                <Input
+                  placeholder="Số niêm chì 1"
+                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
+                />
+              </Col>
+
+              <Col span={8}>
+                <Input
+                  placeholder="Số niêm chì 2"
+                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
+                />
+              </Col>
+
+              <Col span={24}>
+                <Input.TextArea
+                  placeholder="Ghi chú..."
+                  autoSize
+                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
+                />
+              </Col>
+
+              <Col span={24}>
+                <Row justify="end" gutter={[12, 12]}>
+                  <Col>
+                    <Button
+                      style={{
+                        backgroundColor: "#f0f6ff",
+                        borderColor: "#448ef7",
+                        color: "#448ef7",
+                      }}
+                    >
+                      APRON
+                    </Button>
+                  </Col>
+                  <Col>
+                    <Button
+                      style={{
+                        backgroundColor: "#f0f6ff",
+                        borderColor: "#448ef7",
+                        color: "#448ef7",
+                      }}
+                    >
+                      Bắt đầu
+                    </Button>
+                  </Col>
+                  <Col>
+                    <Button
+                      type="primary"
+                      style={{ backgroundColor: "#448ef7" }}
+                    >
+                      Hoàn tất
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            </Row>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
