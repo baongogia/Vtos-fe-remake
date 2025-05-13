@@ -172,6 +172,10 @@ export const updateBayRef = (data: any) => {
   return api.put(`v1/yardPlanning/sequence-setup`, data);
 };
 
+export const deleteBayRef = (id: string) => {
+  return api.delete(`/v1/yardPlanning/sequence-setup/${id}`);
+};
+
 // Kế hoạch vùng
 
 export const getSettingList = (

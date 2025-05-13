@@ -1,10 +1,25 @@
-import React, { useEffect, useState } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./style.scss";
 import { getBayRef, getBRT } from "@/services/yard/api";
 import { toast } from "react-toastify";
 
 type RowViewProps = {
   BLOCK: string;
+  setBays: React.Dispatch<
+    React.SetStateAction<
+      {
+        block: string;
+        bay: string;
+        row: string;
+        tier: string;
+        bayIdx: string;
+        rowIdx: string;
+        seq: number | null;
+      }[]
+    >
+  >;
 };
 
 interface DrawRow {
@@ -25,10 +40,12 @@ interface Data {
   rowIdx: number;
 }
 
-const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
+const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
+  const hasShownToast = useRef(false);
   const [selectedCells, setSelectedCells] = useState<
-    { row: string; bay: number; tier: number; number: number }[]
+    { row: string; bay: number; tier: number; refNo: number; rowIdx: number; bayIdx: number }[]
   >([]);
+  const normalizeRow = (r: string) => r.padStart(2, "0");
   const [isSelecting, setIsSelecting] = useState(false);
   const [startPoint, setStartPoint] = useState<{
     row: string;
@@ -46,65 +63,76 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
     bay: [],
     row: [],
   });
-  const getBayRowTier = async (block: string) => {
-    try {
-      const res = await getBRT(block);
-      const allData = res.data;
-
-      setDrawRow({
-        mxBay: Number(allData.mxbay),
-        mxRow: Number(allData.mxrow),
-        mxTier: Number(allData.mxtier),
-        bay: Array.isArray(allData.bay) ? allData.bay : [],
-        row: Array.isArray(allData.row)
-          ? [
-              ...allData.row,
-              {
-                rno: "01",
-              },
-              {
-                rno: "02",
-              },
-              {
-                rno: "03",
-              },
-            ]
-          : [],
-      });
-    } catch (e) {
-      console.log(e);
-    }
-  };
-  // Data ve chi tiet
   const [data, setData] = useState<Data[]>([]);
-  const getData = async (block: string) => {
-    try {
-      const res = await getBayRef(block);
-      const additionalData: Data[] = [
-        {
-          typeCd: "RS",
-          bay: "1(2)",
-          row: "01",
-          tier: 5,
-          refNo: 5,
-          bayIdx: 1,
-          rowIdx: 1,
-        },
-      ];
-      setData([...res.data, ...additionalData]);
-    } catch (e) {
-      console.log(e);
-    }
-  };
+
   // Show data
   useEffect(() => {
     if (!BLOCK) {
-      toast.error("Please select a block", { toastId: "blockError" });
+      if (!hasShownToast.current) {
+        toast.error("Please select a block", { toastId: "blockError" });
+        hasShownToast.current = true;
+      }
       return;
     }
-    getBayRowTier(BLOCK);
-    getData(BLOCK);
+    hasShownToast.current = false;
+
+    // Xóa dữ liệu cũ
+    setDrawRow({
+      mxBay: 0,
+      mxRow: 0,
+      mxTier: 0,
+      bay: [],
+      row: [],
+    });
+    setData([]);
+    setSelectedCells([]);
+    setTempSelectedCells([]);
+
+    // Tải dữ liệu mới
+    (async () => {
+      try {
+        const brt = await getBRT(BLOCK);
+        const { mxbay, mxrow, mxtier, bay, row } = brt.data;
+        setDrawRow({ mxBay: +mxbay, mxRow: +mxrow, mxTier: +mxtier, bay, row });
+      } catch (e) {
+        console.error(e);
+      }
+      try {
+        const br = await getBayRef(BLOCK);
+        const formatted = br.data.map((it: any) => ({
+          ...it,
+          tier: +it.tier,
+          bayIdx: +it.bayIdx,
+          rowIdx: +it.rowIdx,
+          row: normalizeRow(it.row),
+        }));
+        setData(formatted);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
   }, [BLOCK]);
+
+  const updateBaysList = useCallback((cells: typeof selectedCells) => {
+    const formatted = cells.map((cell) => {
+      const rowNumber = parseInt(cell.row, 10);
+      return {
+        block: BLOCK,
+        bay: cell.bay.toString() + "(" + (cell.bay + 1).toString() + ")",
+        row: rowNumber.toString(),
+        tier: cell.tier.toString(),
+        bayIdx: cell.bayIdx.toString(),
+        rowIdx: (cell.rowIdx + 1).toString(),
+        seq: cell.refNo,
+      };
+    });
+    setBays(formatted);
+  }, [BLOCK, setBays]);
+
+  useEffect(() => {
+    updateBaysList(selectedCells);
+  }, [selectedCells, updateBaysList]);
+
 
   // Lọc dữ liệu theo loại
   const getUniqueRows = (filteredData: Data[]) => {
@@ -113,8 +141,8 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
   const uniqueRows =
     getUniqueRows(data).length > 0
       ? Array.from(
-          new Set([...getUniqueRows(data), ...drawRow.row.map((r) => r.rno)])
-        )
+        new Set([...getUniqueRows(data), ...drawRow.row.map((r) => r.rno)])
+      )
       : drawRow.row.map((r) => r.rno);
 
   // Bắt đầu quét
@@ -156,6 +184,28 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
       setTempSelectedCells(tempCells);
     }
   };
+
+  const handleCellClick = (row: string, bayIdx: number, tier: number) => {
+    // Tìm max refNo trong bay đó (cả dữ liệu gốc lẫn đã chọn)
+    const existingInBay = data
+      .filter((d) => d.bayIdx === bayIdx)
+      .map((d) => d.refNo);
+    const newInBay = selectedCells
+      .filter((c) => c.bayIdx === bayIdx)
+      .map((c) => c.refNo);
+
+    const maxRef = Math.max(0, ...existingInBay, ...newInBay);
+    const nextRef = maxRef + 1;
+
+    // Lấy rowIdx từ drawRow.row
+    const rowIdx = drawRow.row.findIndex((r) => r.rno === row);
+
+    setSelectedCells((prev) => [
+      ...prev,
+      { row, bay: bayIdx, tier, refNo: nextRef, rowIdx, bayIdx },
+    ]);
+  };
+
   // Kết thúc quét
   const handleMouseUp = () => {
     setIsSelecting(false);
@@ -185,13 +235,13 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
         );
         const maxNumberInBay = updatedCells
           .filter((cell) => cell.row === rowKey)
-          .reduce((max, cell) => Math.max(max, cell.number), 0);
+          .reduce((max, cell) => Math.max(max, cell.refNo), 0);
 
         const usedNumbers = new Set([
           ...Array.from(existingCellsInRow),
           ...updatedCells
             .filter((cell) => cell.row === rowKey)
-            .map((cell) => cell.number),
+            .map((cell) => cell.refNo),
         ]);
 
         let nextNumber = maxNumberInBay > 0 ? maxNumberInBay + 1 : 1;
@@ -209,7 +259,9 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
             }
             updatedCells.push({
               ...cell,
-              number: nextNumber,
+              refNo: nextNumber,
+              rowIdx: drawRow.row.findIndex((r) => r.rno === cell.row),
+              bayIdx: cell.bay,
             });
             usedNumbers.add(nextNumber);
           }
@@ -227,7 +279,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
     const cell = selectedCells.find(
       (cell) => cell.row === row && cell.bay === bay && cell.tier === tier
     );
-    return cell ? cell.number : "";
+    return cell ? cell.refNo : "";
   };
 
   return (
@@ -243,7 +295,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
                 gridTemplateRows: `repeat(${drawRow.mxTier}, 40px) auto`,
               }}
             >
-              {[...Array(drawRow.mxTier)].map((_, tierIndex) => {
+              {[...Array(drawRow.mxTier)].map((_, tierIndex: any) => {
                 const tier = drawRow.mxTier - tierIndex;
 
                 return (
@@ -265,10 +317,8 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
                       return (
                         <div
                           key={`${row}-${tier}-${bayIdx}`}
-                          className={`cell ${cellData ? "filled" : ""} ${
-                            getCellNumber(row, bayIdx, tier) ? "selected" : ""
-                          } ${
-                            tempSelectedCells.some(
+                          className={`cell ${cellData ? "filled" : ""} ${getCellNumber(row, bayIdx, tier) ? "selected" : ""
+                            } ${tempSelectedCells.some(
                               (cell) =>
                                 cell.row === row &&
                                 cell.bay === bayIdx &&
@@ -276,12 +326,13 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK }) => {
                             )
                               ? "highlight"
                               : ""
-                          }`}
+                            }`}
                           onMouseDown={() => handleMouseDown(row, bayIdx, tier)}
                           onMouseEnter={() =>
                             handleMouseEnter(row, bayIdx, tier)
                           }
                           onMouseUp={handleMouseUp}
+                          onClick={() => handleCellClick(row, bayIdx, tier)}
                         >
                           {getCellNumber(row, bayIdx, tier) ||
                             (cellData ? cellData.refNo : "")}

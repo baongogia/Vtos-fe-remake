@@ -18,13 +18,12 @@ export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
-
   const [viewMode, setViewMode] = useState<"Bay" | "Row">("Bay");
   const [selectedBlock, setSelectedBlock] = useState<string>("");
   const [blockOptions, setBlockOptions] = useState<{ label: string; value: string }[]>([]);
   const [blockData, setBlockData] = useState<{ typeCd: string; block: string; detail: string }[]>([]);
   const [editedRows, setEditedRows] = useState<{ typeCd: string; detail: string; rowIndex: number }[]>([]);
-  const [bays, setBays] = useState<{ block: string; bay: string; row: string; tier: string; bayIdx: string; rowIdx: string; seq: string; }[]>([]);
+  const [bays, setBays] = useState<{ block: string; bay: string; row: string; tier: string; bayIdx: string; rowIdx: string; seq: number | null; }[]>([]);
 
   const fetchBlockOptions = async () => {
     try {
@@ -50,6 +49,7 @@ export default function LiftOnOffOrder() {
 
   const columnDefs = [
     { headerName: t("typecd"), field: "typeCd", editable: true },
+    { headerName: t("block"), field: "block", editable: false },
     { headerName: t("detail"), field: "detail", editable: true },
   ];
 
@@ -62,6 +62,7 @@ export default function LiftOnOffOrder() {
         width: 200,
         height: 40,
         backgroundColor: "#fff",
+        display: "flex",
       }}
       span={4}
     >
@@ -173,10 +174,12 @@ export default function LiftOnOffOrder() {
       }
       content2={
         <AgGridComponent
-        gridRef={gridRef}
+          gridRef={gridRef}
           rowData={blockData}
           columnDefs={columnDefs}
           onCellValueChanged={(params) => {
+            if (params.rowIndex === null) return; // 👈 Thêm kiểm tra null
+
             const updatedData = [...blockData];
             updatedData[params.rowIndex] = {
               ...updatedData[params.rowIndex],
@@ -184,18 +187,31 @@ export default function LiftOnOffOrder() {
               detail: params.data.detail,
             };
             setBlockData(updatedData);
-            setEditedRows((prev) => {
-              const exists = prev.find(r => r.rowIndex === params.rowIndex);
+
+            setEditedRows((prev: any) => {
+              const exists = prev.find((r: any) => r.rowIndex === params.rowIndex);
               if (exists) {
-                return prev.map(r =>
+                return prev.map((r: any) =>
                   r.rowIndex === params.rowIndex
-                    ? { ...r, typeCd: params.data.typeCd, detail: params.data.detail }
+                    ? {
+                      ...r,
+                      typeCd: params.data.typeCd,
+                      detail: params.data.detail,
+                    }
                     : r
                 );
               }
-              return [...prev, { rowIndex: params.rowIndex, typeCd: params.data.typeCd, detail: params.data.detail }];
+              return [
+                ...prev,
+                {
+                  rowIndex: params.rowIndex, // đã kiểm tra null nên an toàn
+                  typeCd: params.data.typeCd,
+                  detail: params.data.detail,
+                },
+              ];
             });
           }}
+
         />
       }
       content3={
@@ -203,7 +219,7 @@ export default function LiftOnOffOrder() {
           {viewMode === "Bay" ? (
             <BayView BLOCK={selectedBlock} setBays={setBays} />
           ) : (
-            <RowView BLOCK={selectedBlock} />
+            <RowView BLOCK={selectedBlock} setBays={setBays}/>
           )}
         </div>
       }
