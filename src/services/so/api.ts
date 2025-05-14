@@ -33,6 +33,18 @@ export const getCongViec = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/so/cong-viec?${queryString}`);
 };
 
-export const getTractor = () => {
-  return api.get("/v1/so/tractor");
+export const getContByBay = (shipKey: string, cVBay: string) => {
+  let url = `/v1/so/cont-by-bay?`;
+  if (shipKey) {
+    url += `shipKey=${shipKey}`;
+  }
+  if (cVBay) {
+    url += `&cVBay=${cVBay}`;
+  }
+  return api.get(url);
+};
+
+export const getTractor = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/tractor?${queryString}`);
 };

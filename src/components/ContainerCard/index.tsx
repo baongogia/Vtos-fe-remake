@@ -53,7 +53,7 @@ const ContainerCard = ({
         <div className="sequence-badges">
           <div className="sequence-badge badge">
             <div className="seq-item cntr">
-              {job.cntrJobSeq.toString() || "..."}
+              {job.cntrJobSeq?.toString() || "..."}
             </div>
             <div className="seq-item hatch">{job.hatchSeq || "..."}</div>
           </div>

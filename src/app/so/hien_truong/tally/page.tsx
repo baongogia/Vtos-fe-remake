@@ -34,6 +34,7 @@ import { toast } from "react-toastify";
 import {
   getBay,
   getCongViec,
+  getContByBay,
   getTauChuyen,
   getThietBi,
   getToDoiCongNhan,
@@ -44,7 +45,6 @@ export default function Tally() {
   // Initialize form
   const [form] = Form.useForm();
   const dispatch = useDispatch<AppDispatch>();
-
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
   const [selectedBay, setSelectedBay] = useState<any>(null);
@@ -56,6 +56,7 @@ export default function Tally() {
   const [selectedShip, setSelectedShip] = useState<dtoShipSchedule>();
   const [selectedWorkerTeam, setSelectedWorkerTeam] = useState<any>(null);
   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
+
   // Add this near your other state declarations
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   const [api, contextHolder] = notification.useNotification();
@@ -65,54 +66,22 @@ export default function Tally() {
   const [workerTeams, setWorkerTeams] = useState<any[]>([]);
   const [equipments, setEquipments] = useState<any[]>([]);
   const [bays, setBays] = useState<any[]>([]);
+  const [contByBay, setContByBay] = useState<any[]>([]);
 
   const fetchAllData = useCallback(async () => {
     try {
-      const shipCD = selectedShip?.shipCD;
-      const shipKey = selectedShip?.shipKey;
-      const searchFilterBay = shipCD
-        ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
-        : [];
-
-      const searchFilterJob: any = [];
-
-      if (isAutoGetJob) {
-        searchFilterJob.push({
-          key: "cMaLoaiPT1",
-          type: FilterOperationType.Ilike,
-          value: selectedEquipment?.equNo,
-        });
-      } else if (selectedBay) {
-        searchFilterJob.push({
-          key: "cVBay",
-          type: FilterOperationType.Ilike,
-          value: selectedBay.bayAmount,
-        });
-        if (shipKey) {
-          searchFilterJob.push({
-            key: "shipKey",
-            type: FilterOperationType.Ilike,
-            value: shipKey,
-          });
-        }
-      }
-
-      const [TauChuyen, ToDoiCongNhan, ThietBi, Bay, Job] = await Promise.all([
+      const [TauChuyen, ToDoiCongNhan, ThietBi] = await Promise.all([
         getTauChuyen(),
         getToDoiCongNhan(),
         getThietBi(),
-        getBay(searchFilterBay),
-        getCongViec(searchFilterJob),
       ]);
       setShips(TauChuyen.data.data);
       setWorkerTeams(ToDoiCongNhan.data.data);
       setEquipments(ThietBi.data.data);
-      setBays(Bay.data.data);
-      setJobData(Job.data.data);
     } catch (error: any) {
       toast.error(error.message);
     }
-  }, [selectedShip, selectedBay, isAutoGetJob, selectedEquipment]);
+  }, []);
 
   useEffect(() => {
     fetchAllData();
@@ -233,13 +202,36 @@ export default function Tally() {
     [getPairedBay]
   );
 
+  // Get container by bay
+  const getContainerByBay = useCallback(
+    async (shipKey: string, cVBay: string) => {
+      if (shipKey && cVBay) {
+        try {
+          const res = await getContByBay(shipKey, cVBay);
+          const gcWork = res.data.gcWork || [];
+          const quayJob = res.data.quayJob || [];
+          const allData = [...gcWork, ...quayJob];
+
+          if (res.status === 200) {
+            setContByBay(allData);
+          } else {
+            toast.error("Không có dữ liệu container");
+          }
+        } catch (error: any) {
+          toast.error(error.message);
+        }
+      }
+    },
+    []
+  );
+
   // Enhanced Bay Selection handling
   const handleBaySelection = (bay: any) => {
     setSelectedBay(bay);
     form.setFieldsValue({
       bay: formatBayWithPair(bay),
     });
-
+    getContainerByBay(selectedShip?.shipKey || "", bay.bayAmount || "");
     // Add a small delay before closing for better visual feedback
     setTimeout(() => {
       setIsBayModalOpen(false);
@@ -255,7 +247,7 @@ export default function Tally() {
   };
 
   // Enhanced save and close with animation timing
-  const handleSave = () => {
+  const handleSave = async () => {
     form.setFieldsValue({
       ship: selectedShip
         ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
@@ -264,7 +256,58 @@ export default function Tally() {
       workerTeam: selectedWorkerTeam ? selectedWorkerTeam.wGroupName : "",
       equipment: selectedEquipment ? selectedEquipment.equNo : "",
     });
-    toast.success("Đã chọn tàu thành công");
+
+    // Only fetch Bay and Job when all required selections are made
+    if (selectedShip && selectedWorkerTeam && selectedEquipment) {
+      const shipCD = selectedShip?.shipCD;
+      const shipKey = selectedShip?.shipKey;
+
+      const searchFilterBay = shipCD
+        ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
+        : [];
+
+      const searchFilterJob: any = [];
+
+      if (isAutoGetJob) {
+        searchFilterJob.push({
+          key: "cMaLoaiPT1",
+          type: FilterOperationType.Ilike,
+          value: selectedEquipment?.equNo,
+        });
+      } else {
+        if (selectedBay) {
+          searchFilterJob.push({
+            key: "cVBay",
+            type: FilterOperationType.Ilike,
+            value: selectedBay.bayAmount,
+          });
+        }
+        if (shipKey) {
+          searchFilterJob.push({
+            key: "shipKey",
+            type: FilterOperationType.Ilike,
+            value: shipKey,
+          });
+        }
+      }
+
+      try {
+        const [Bay, Job] = await Promise.all([
+          getBay(searchFilterBay),
+          getCongViec(searchFilterJob),
+        ]);
+        setBays(Bay.data.data);
+        setJobData(Job.data.data);
+      } catch (error: any) {
+        toast.error(error.message);
+      }
+    }
+
+    if (!selectedBay) {
+      toast.success("Vui lòng chọn Bay");
+    } else {
+      toast.success("Đã chọn tàu, tổ công nhân và thiết bị");
+    }
     // Add a small delay for animation to complete
     setTimeout(() => {
       setIsOpenModal(false);
@@ -521,12 +564,15 @@ export default function Tally() {
             <BayDetail
               jobData={selectedJob}
               selectedBayToDisplay={selectedBay?.bayAmount}
+              contData={contByBay}
+              equipment={selectedEquipment}
             />
           </div>
         }
         key={1}
       />
 
+      {/* Modal choose ship */}
       <Modal
         title={
           <div className="tally-modal-title">
@@ -545,7 +591,7 @@ export default function Tally() {
             onClick={handleSave}
             className="tally-save-btn"
             disabled={
-              !selectedShip && !selectedWorkerTeam && !selectedEquipment
+              !(selectedShip && selectedWorkerTeam && selectedEquipment)
             }
           >
             Lưu
@@ -677,7 +723,7 @@ export default function Tally() {
           </Col>
         </Row>
       </Modal>
-
+      {/* Modal select bay */}
       <Modal
         title={<div className="tally-modal-title">Chọn Bay</div>}
         open={isBayModalOpen}
