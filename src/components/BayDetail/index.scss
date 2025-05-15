@@ -328,12 +328,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: blink 1s infinite; // Add blinking animation to the container
+  animation: blink 1s infinite;
 
   svg {
-    filter: drop-shadow(
-      0 0 3px rgba(255, 255, 255, 0.5)
-    ); // Add a glow effect to the icon
-    font-size: 28px; // Make icon larger
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+    color: #0000ff !important;
+    font-size: 28px;
   }
 }

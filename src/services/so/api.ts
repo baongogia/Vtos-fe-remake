@@ -48,3 +48,19 @@ export const getTractor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/so/tractor?${queryString}`);
 };
+
+// CHE
+export const getThietBiChe = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/thiet-bi-che?${queryString}`);
+};
+
+export const getBlockChe = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/block?${queryString}`);
+};
+
+export const getBayChe = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/bay-che?${queryString}`);
+};

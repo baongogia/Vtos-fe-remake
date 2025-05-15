@@ -323,6 +323,11 @@ export default function Tally() {
       setSelectedJobIndex(null);
       setSelectedJob(null);
     } else {
+      handleBaySelection({
+        id: jobData[index].bayId,
+        bayAmount: jobData[index].cVBay,
+        hatchAmount: jobData[index].hatchAmount,
+      });
       setSelectedJobIndex(index);
       setSelectedJob({
         cntrNo: jobData[index].cntrNo,
