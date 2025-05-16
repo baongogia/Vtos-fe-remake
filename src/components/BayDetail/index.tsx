@@ -23,9 +23,12 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { Button, Col, Input, Modal, Row } from "antd";
+import { Button, Col, Form, Input, Modal, Row } from "antd";
 import { getTractor } from "@/services/so/api";
 import Cselect from "../basicUI/Cselect";
+import CInputLabel from "../basicUI/CInputLabel";
+import { IoReloadCircle } from "react-icons/io5";
+
 interface BlockData {
   portCD: string;
   backColor: string;
@@ -68,15 +71,15 @@ export interface SavedDataGC extends SavedData {
   isStatus?: boolean;
 }
 
-const data = { row: 24, tier: 17 };
-const dataNap = { rowNap: 118, tierNap: 2 };
-
 interface BayDetailProps {
   selectedBayToDisplay?: string | null;
   jobData?: any;
   contData?: any;
   equipment?: any;
 }
+
+const data = { row: 24, tier: 17 };
+const dataNap = { rowNap: 118, tierNap: 2 };
 
 function BayDetail({
   selectedBayToDisplay,
@@ -109,7 +112,7 @@ function BayDetail({
   }>({});
   const [blockData, setBlockData] = useState<BlockData[]>([]);
 
-  const fetchTractor = async () => {
+  const fetchTractor = useCallback(async () => {
     try {
       const searchFilter: any = [];
       if (equipment)
@@ -129,9 +132,9 @@ function BayDetail({
     } catch (error) {
       console.error("Error fetching tractor data:", error);
     }
-  };
+  }, [equipment]);
 
-  const fetchDataFilter = async () => {
+  const fetchDataFilter = useCallback(async () => {
     try {
       if (!shipData?.shipKey || !shipData?.laneCD) return;
       const responseBlock = await getOutBound(shipData.laneCD);
@@ -139,12 +142,12 @@ function BayDetail({
     } catch (error) {
       console.error("Error fetching destination pod:", error);
     }
-  };
+  }, [shipData?.laneCD, shipData?.shipKey]);
 
   useEffect(() => {
     fetchDataFilter();
     fetchTractor();
-  }, [shipData?.shipKey]);
+  }, [shipData?.shipKey, fetchTractor, fetchDataFilter]);
 
   const findMaxLengths = () => {
     let maxCBayTierLength = 0;
@@ -185,7 +188,7 @@ function BayDetail({
     }))
   );
 
-  const getBayDesign = async () => {
+  const getBayDesign = useCallback(async () => {
     if (!shipData?.shipCD) return;
     const res = await getBayDesignByShipCD(shipData.shipCD);
     setBayDesign(res.data.data);
@@ -216,7 +219,7 @@ function BayDetail({
         poDischarge: item.poDischarge ?? "",
       }))
     );
-  };
+  }, [shipData]);
 
   useEffect(() => {
     setGC_WORK(contData);
@@ -224,7 +227,7 @@ function BayDetail({
 
   useEffect(() => {
     getBayDesign();
-  }, [shipData?.shipCD, shipData?.shipVoy, shipData?.shipYear]);
+  }, [shipData?.shipCD, shipData?.shipVoy, shipData?.shipYear, getBayDesign]);
 
   useEffect(() => {
     const cBay: SavedData[] = bayDesign;
@@ -423,7 +426,7 @@ function BayDetail({
     ) {
       setContainer40IncrementedData(incrementedData);
     }
-  }, [container40, allBayDataGC]);
+  }, [container40, allBayDataGC, container40IncrementedData]);
 
   useEffect(() => {
     const decrementedData: SavedDataGC[] = container40
@@ -474,7 +477,13 @@ function BayDetail({
     dispatch(saveContainer40(container40));
     dispatch(saveContainer40IncrementedData(container40IncrementedData));
     dispatch(saveContainer40DecrementedData(container40DecrementedData));
-  }, [container20, container40, container40DecrementedData, dispatch]);
+  }, [
+    container20,
+    container40,
+    container40DecrementedData,
+    container40IncrementedData,
+    dispatch,
+  ]);
 
   useEffect(() => {
     // Deep copy the current arrays to avoid mutating state directly
@@ -568,7 +577,6 @@ function BayDetail({
               item.cRow === cVRow &&
               item.cTier === cVTier
           );
-          console.log("matchIndex", matchIndex);
 
           if (matchIndex !== -1) {
             // Add job properties to the matched container
@@ -630,9 +638,16 @@ function BayDetail({
     }
 
     // Update state with the modified arrays
-    setContainer20(updatedContainer20);
-    setContainer40IncrementedData(updatedContainer40IncrementedData);
-  }, [jobData]);
+    const hasChanged20 =
+      JSON.stringify(updatedContainer20) !== JSON.stringify(container20);
+    const hasChanged40 =
+      JSON.stringify(updatedContainer40IncrementedData) !==
+      JSON.stringify(container40IncrementedData);
+
+    if (hasChanged20) setContainer20(updatedContainer20);
+    if (hasChanged40)
+      setContainer40IncrementedData(updatedContainer40IncrementedData);
+  }, [jobData, container20, container40IncrementedData]);
 
   useEffect(() => {
     updateReduxState();
@@ -898,8 +913,8 @@ function BayDetail({
                                                     borderRadius: "50%", // Make it a circle
                                                     backgroundColor: isStatus
                                                       ? "red"
-                                                      : "green",
-                                                    opacity: 0.3,
+                                                      : "white",
+                                                    opacity: 0.5,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
                                                       : "none",
@@ -2204,12 +2219,7 @@ function BayDetail({
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    transform: "translateX(-34px)",
-                  }}
-                  className="tier-ham"
-                >
+                <div className="tier-ham">
                   {cBayHamTier[currBay] &&
                     Object.entries(cBayHamTier[currBay]).map(
                       ([rowIndex, value]) => (
@@ -2230,144 +2240,181 @@ function BayDetail({
         onCancel={() => setIsContainerModalVisible(false)}
         footer={null}
         centered
-        title={selectedContainerDetail?.cntrNo || "Chi tiết container"}
         width={800}
         bodyStyle={{ backgroundColor: "#f0f6ff", borderRadius: 8 }}
       >
         {selectedContainerDetail && (
           <div style={{ padding: 16 }}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <Input
-                  value={`${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`}
-                  readOnly
-                  style={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    backgroundColor: "#eaf1ff",
-                    borderRadius: 6,
-                    borderColor: "#448ef7",
-                  }}
-                  suffix={<span className="anticon">&#x21bb;</span>}
-                />
-              </Col>
+            <div
+              style={{
+                marginBottom: 12,
+                fontWeight: "bold",
+                fontSize: 20,
+                backgroundColor: "rgba(68, 142, 247, 0.4)",
+                padding: 8,
+                textAlign: "center",
+                borderRadius: 6,
+              }}
+            >
+              {selectedContainerDetail?.cntrNo}
+            </div>
+            <Form layout="vertical">
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Input
+                    value={`${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`}
+                    readOnly
+                    style={{
+                      height: 36,
+                      backgroundColor: "#eaf1ff",
+                      borderRadius: 6,
+                      borderColor: "#448ef7",
+                    }}
+                    suffix={<IoReloadCircle size={20} />}
+                  />
+                </Col>
 
-              <Col span={12}>
-                <Input
-                  value="Vị trí tàu (cũ)"
-                  readOnly
-                  style={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    backgroundColor: "#eaf1ff",
-                    borderRadius: 6,
-                    borderColor: "#448ef7",
-                  }}
-                />
-              </Col>
+                <Col span={12}>
+                  <Input
+                    value="Vị trí tàu (cũ)"
+                    readOnly
+                    style={{
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      height: 36,
+                      backgroundColor: "#eaf1ff",
+                      borderRadius: 6,
+                      borderColor: "#448ef7",
+                    }}
+                  />
+                </Col>
 
-              <Col span={8}>
-                <Input
-                  value="APRON"
-                  readOnly
-                  style={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    backgroundColor: "#eaf1ff",
-                    borderRadius: 6,
-                    borderColor: "#448ef7",
-                  }}
-                />
-              </Col>
+                <Col span={8}>
+                  <Input
+                    value="APRON"
+                    readOnly
+                    style={{
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      height: 36,
+                      backgroundColor: "#eaf1ff",
+                      borderRadius: 6,
+                      borderColor: "#448ef7",
+                    }}
+                  />
+                </Col>
 
-              <Col span={8}>
-                <Cselect
-                  placeholder="Xe đầu kéo"
-                  style={{ width: "100%" }}
-                  options={tractor.map((t: any) => ({
-                    label: t.tractorName,
-                    value: t.tractorCD,
-                  }))}
-                ></Cselect>
-              </Col>
+                <Col span={8}>
+                  <Cselect
+                    placeholder="Xe đầu kéo"
+                    style={{ width: "100%", height: 36 }}
+                    options={tractor.map((t: any) => ({
+                      label: t.tractorName,
+                      value: t.tractorCD,
+                    }))}
+                  ></Cselect>
+                </Col>
 
-              <Col span={8}>
-                <Cselect
-                  placeholder="Trạng thái container"
-                  style={{ width: "100%" }}
-                ></Cselect>
-              </Col>
+                <Col span={8}>
+                  <Cselect
+                    placeholder="Trạng thái container"
+                    style={{ width: "100%", height: 36 }}
+                  ></Cselect>
+                </Col>
 
-              <Col span={8}>
-                <Input
-                  value="23"
-                  readOnly
-                  style={{
-                    textAlign: "center",
-                    backgroundColor: "#eaf1ff",
-                    borderRadius: 6,
-                    borderColor: "#448ef7",
-                  }}
-                />
-              </Col>
+                <Col span={8}>
+                  <Input
+                    value="23"
+                    readOnly
+                    style={{
+                      textAlign: "center",
+                      backgroundColor: "#eaf1ff",
+                      borderColor: "#448ef7",
+                      height: 36,
+                      borderRadius: 6,
+                    }}
+                  />
+                </Col>
 
-              <Col span={8}>
-                <Input
-                  placeholder="Số niêm chì 1"
-                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
-                />
-              </Col>
+                <Col span={8}>
+                  <CInputLabel
+                    label="Số niêm chì 1"
+                    style={{
+                      borderRadius: 6,
+                      borderColor: "#448ef7",
+                      height: 36,
+                    }}
+                  />
+                </Col>
 
-              <Col span={8}>
-                <Input
-                  placeholder="Số niêm chì 2"
-                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
-                />
-              </Col>
+                <Col span={8}>
+                  <CInputLabel
+                    label="Số niêm chì 2"
+                    style={{
+                      borderRadius: 6,
+                      borderColor: "#448ef7",
+                      height: 36,
+                    }}
+                  />
+                </Col>
 
-              <Col span={24}>
-                <Input.TextArea
-                  placeholder="Ghi chú..."
-                  autoSize
-                  style={{ borderRadius: 6, borderColor: "#448ef7" }}
-                />
-              </Col>
+                <Col span={24}>
+                  <textarea
+                    placeholder="Ghi chú..."
+                    style={{
+                      borderRadius: 6,
+                      width: "100%",
+                      textIndent: 8,
+                      paddingTop: 8,
+                      borderColor: "#448ef7",
+                      minHeight: 72,
+                    }}
+                  />
+                </Col>
 
-              <Col span={24}>
-                <Row justify="end" gutter={[12, 12]}>
-                  <Col>
-                    <Button
-                      style={{
-                        backgroundColor: "#f0f6ff",
-                        borderColor: "#448ef7",
-                        color: "#448ef7",
-                      }}
-                    >
-                      APRON
-                    </Button>
-                  </Col>
-                  <Col>
-                    <Button
-                      style={{
-                        backgroundColor: "#f0f6ff",
-                        borderColor: "#448ef7",
-                        color: "#448ef7",
-                      }}
-                    >
-                      Bắt đầu
-                    </Button>
-                  </Col>
-                  <Col>
-                    <Button
-                      type="primary"
-                      style={{ backgroundColor: "#448ef7" }}
-                    >
-                      Hoàn tất
-                    </Button>
-                  </Col>
-                </Row>
-              </Col>
-            </Row>
+                <Col span={24}>
+                  <Row justify="end" gutter={[12, 12]}>
+                    <Col>
+                      <Button
+                        style={{
+                          backgroundColor: "#f0f6ff",
+                          borderColor: "#448ef7",
+                          color: "#448ef7",
+                          fontWeight: "bold",
+                          height: 36,
+                        }}
+                      >
+                        APRON
+                      </Button>
+                    </Col>
+                    <Col>
+                      <Button
+                        style={{
+                          backgroundColor: "#f0f6ff",
+                          borderColor: "#448ef7",
+                          color: "#448ef7",
+                          height: 36,
+                        }}
+                      >
+                        Bắt đầu
+                      </Button>
+                    </Col>
+                    <Col>
+                      <Button
+                        type="primary"
+                        style={{ backgroundColor: "#448ef7", height: 36 }}
+                        onClick={() => {
+                          setIsContainerModalVisible(false);
+                          setSelectedContainerDetail(null);
+                        }}
+                      >
+                        Hoàn tất
+                      </Button>
+                    </Col>
+                  </Row>
+                </Col>
+              </Row>
+            </Form>
           </div>
         )}
       </Modal>
