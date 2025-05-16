@@ -1,18 +1,19 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 
 // Tally
 export const getTauChuyen = () => {
-  return api.get("/v1/so/ship");
+  return api.get("/v1/so/tally/ship");
 };
 
 export const getToDoiCongNhan = () => {
-  return api.get("/v1/so/to-doi-cong-nhan");
+  return api.get("/v1/so/tally/to-doi-cong-nhan");
 };
 
 export const getThietBi = () => {
-  return api.get("/v1/so/thiet-bi");
+  return api.get("/v1/so/tally/thiet-bi");
 };
 
 export const getTallyBay = (shipCD?: string) => {
@@ -25,16 +26,16 @@ export const getTallyBay = (shipCD?: string) => {
 
 export const getBay = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/bay?${queryString}`);
+  return api.get(`/v1/so/tally/bay?${queryString}`);
 };
 
 export const getCongViec = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/cong-viec?${queryString}`);
+  return api.get(`/v1/so/tally/cong-viec?${queryString}`);
 };
 
 export const getContByBay = (shipKey: string, cVBay: string) => {
-  let url = `/v1/so/cont-by-bay?`;
+  let url = `/v1/so/tally/cont-by-bay?`;
   if (shipKey) {
     url += `shipKey=${shipKey}`;
   }
@@ -46,7 +47,15 @@ export const getContByBay = (shipKey: string, cVBay: string) => {
 
 export const getTractor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/tractor?${queryString}`);
+  return api.get(`/v1/so/tally/tractor?${queryString}`);
+};
+
+export const updateAPRON = (id: string, data: any) => {
+  return api.put(`/v1/so/tally/apron/${id}`, data);
+};
+
+export const completeJob = (id: string, data: any) => {
+  return api.put(`/v1/so/tally/complete-job/${id}`, data);
 };
 
 // CHE

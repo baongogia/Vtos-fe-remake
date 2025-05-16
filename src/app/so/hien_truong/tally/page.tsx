@@ -330,12 +330,14 @@ export default function Tally() {
       });
       setSelectedJobIndex(index);
       setSelectedJob({
+        id: jobData[index].id,
         cntrNo: jobData[index].cntrNo,
         cVBay: jobData[index].cVBay,
         cVRow: jobData[index].cVRow,
         cVTier: jobData[index].cVTier,
         Job_Type_RF: jobData[index].jobTypeRF,
         isoSztp: jobData[index].isoSztp,
+        status: jobData[index].jobStatus,
       });
     }
 
@@ -565,14 +567,14 @@ export default function Tally() {
           </>
         }
         content3={
-          <div>
-            <BayDetail
-              jobData={selectedJob}
-              selectedBayToDisplay={selectedBay?.bayAmount}
-              contData={contByBay}
-              equipment={selectedEquipment}
-            />
-          </div>
+          <BayDetail
+            jobData={selectedJob}
+            selectedBayToDisplay={selectedBay?.bayAmount}
+            contData={contByBay}
+            equipment={selectedEquipment}
+            workerCD={selectedWorkerTeam?.wGroupName}
+            vesselType={selectedShip?.vesselType}
+          />
         }
         key={1}
       />
