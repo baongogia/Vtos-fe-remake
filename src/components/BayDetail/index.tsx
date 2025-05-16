@@ -24,10 +24,11 @@ import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
 import { Button, Col, Form, Input, Modal, Row } from "antd";
-import { getTractor } from "@/services/so/api";
+import { completeJob, getTractor, updateAPRON } from "@/services/so/api";
 import Cselect from "../basicUI/Cselect";
 import CInputLabel from "../basicUI/CInputLabel";
 import { IoReloadCircle } from "react-icons/io5";
+import { toast } from "react-toastify";
 
 interface BlockData {
   portCD: string;
@@ -69,6 +70,15 @@ export interface SavedDataGC extends SavedData {
   nTlCnt?: number | null;
   Job_Type_RF?: string | null;
   isStatus?: boolean;
+  shipKey?: string;
+  vesselType?: string;
+  modifiedBy?: string;
+  workerId?: string;
+  deviceCode?: string;
+  yardId?: string;
+  positionOld?: string | null;
+  positionNew?: string | null;
+  rowguid: string;
 }
 
 interface BayDetailProps {
@@ -76,6 +86,8 @@ interface BayDetailProps {
   jobData?: any;
   contData?: any;
   equipment?: any;
+  workerCD?: string;
+  vesselType?: string;
 }
 
 const data = { row: 24, tier: 17 };
@@ -86,18 +98,22 @@ function BayDetail({
   jobData,
   contData,
   equipment,
+  workerCD,
+  vesselType,
 }: BayDetailProps) {
   const dispatch = useDispatch();
+  const [form] = Form.useForm();
+  const { DECK, COVER, HOLD } = BayDesign;
+  const { shipData } = useSelector(selectShipData);
+  const [tractor, setTractor] = useState<any>([]);
+  const [dataBay, setDataBay] = useState<BayData[]>([]);
+  const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
+  const [isStatus, setIsStatus] = useState<boolean>(true);
+  const [blockData, setBlockData] = useState<BlockData[]>([]);
+  const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
     useState<SavedDataGC | null>(null);
-  const { DECK, COVER, HOLD } = BayDesign;
-  const [dataBay, setDataBay] = useState<BayData[]>([]);
-  const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
-  const [selectedBay, setSelectedBay] = useState<string[]>([]);
-  const [isStatus, setIsStatus] = useState<boolean>(true);
-  const { shipData } = useSelector(selectShipData);
-  const [tractor, setTractor] = useState<any>([]);
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
@@ -110,7 +126,231 @@ function BayDetail({
   const [cBayHamTier, setCBayHamTier] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
-  const [blockData, setBlockData] = useState<BlockData[]>([]);
+
+  const handleAPRON = async () => {
+    if (!selectedContainerDetail) return;
+    if (selectedContainerDetail?.contCondition !== "A") {
+      toast.info("Job không ở trạng thái A!");
+      return;
+    }
+    if (selectedContainerDetail?.Job_Type_RF !== "DS") return;
+    const values = form.getFieldsValue();
+    const payload = {
+      shipKey: shipData?.shipKey || "",
+      cntrNo: selectedContainerDetail.cntrNo,
+      jobTypeRF: selectedContainerDetail.Job_Type_RF,
+      sealNo: values.sealNo || "",
+      sealNo1: values.sealNo1 || "",
+      sealNo2: values.sealNo2 || "",
+      isoSztp: selectedContainerDetail.isoSztp || "",
+      vesselType: vesselType,
+      remark: values.remark || "",
+      contCondition: selectedContainerDetail.contCondition,
+      workerCD: workerCD,
+      cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+      cMaLoaiPT2: values.tractorCD || "",
+      isApron: true,
+    };
+
+    try {
+      const res = await updateAPRON(jobData.id, payload);
+      if (res.status === 200) {
+        toast.success("Cập nhật thành công!");
+        setIsContainerModalVisible(false);
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+    }
+  };
+
+  const handleStart = async () => {
+    if (!selectedContainerDetail) return;
+    if (selectedContainerDetail.contCondition === "A") {
+      const jobType = selectedContainerDetail.Job_Type_RF;
+      const values = form.getFieldsValue();
+
+      // Đảm bảo chọn xe đầu kéo
+      if (!values.tractorCD || values.tractorCD.length === 0) {
+        toast.info("Vui lòng chọn xe đầu kéo!");
+        return;
+      }
+
+      switch (jobType) {
+        case "DS": {
+          const payload = {
+            shipKey: shipData?.shipKey || "",
+            cntrNo: selectedContainerDetail.cntrNo,
+            jobTypeRF: selectedContainerDetail.Job_Type_RF,
+            sealNo: values.sealNo || "",
+            sealNo1: values.sealNo1 || "",
+            sealNo2: values.sealNo2 || "",
+            isoSztp: selectedContainerDetail.isoSztp || "",
+            vesselType: vesselType,
+            remark: values.remark || "",
+            contCondition: selectedContainerDetail.contCondition,
+            workerCD: workerCD,
+            cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+            cMaLoaiPT2: values.tractorCD.trim() || "",
+            isApron: false,
+          };
+          try {
+            const res = await updateAPRON(jobData.id, payload);
+            if (res.status === 200) {
+              toast.success("Bắt đầu thành công!");
+              setIsContainerModalVisible(false);
+            }
+          } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+          }
+          break;
+        }
+        case "LD":
+        case "SL": {
+          const payload = {
+            shipKey: shipData?.shipKey || "",
+            cntrNo: selectedContainerDetail.cntrNo,
+            jobTypeRF: selectedContainerDetail.Job_Type_RF,
+            sealNo: values.sealNo || "",
+            sealNo1: values.sealNo1 || "",
+            sealNo2: values.sealNo2 || "",
+            isoSztp: selectedContainerDetail.isoSztp || "",
+            vesselType: vesselType,
+            remark: values.remark || "",
+            contCondition: selectedContainerDetail.contCondition,
+            workerCD: workerCD,
+            cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+            cMaLoaiPT2: values.tractorCD || "",
+            isApron: false,
+          };
+          try {
+            const res = await updateAPRON(jobData.id, payload);
+            if (res.status === 200) {
+              toast.success("Bắt đầu thành công!");
+              setIsContainerModalVisible(false);
+            }
+          } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    } else {
+      toast.info("Job không ở trạng thái A!");
+      return;
+    }
+  };
+
+  const handleComplete = async () => {
+    if (!selectedContainerDetail) return;
+    const jobType = jobData.Job_Type_RF;
+    const jobStatus = jobData.status;
+    const cntrNo = selectedContainerDetail.cntrNo;
+    const shipKey = shipData?.shipKey;
+
+    const values = form.getFieldsValue();
+    const tractorCD = values.tractorCD;
+    const remark = values.remark || "";
+    const positionOld = values.oldPosition;
+    const positionNew = values.positionNew;
+
+    const payload = {
+      shipKey: shipKey,
+      cntrNo: cntrNo,
+      jobTypeRF: jobType,
+      positionOld: positionOld,
+      positionNew: positionNew,
+      workerCD: workerCD,
+      vesselType: vesselType,
+      cMaLoaiPT1: selectedContainerDetail?.deviceCode || "",
+      cMaLoaiPT2: tractorCD || "",
+      remark: remark,
+    };
+
+    if (jobStatus === "B") {
+      if (
+        typeof tractorCD !== "undefined" &&
+        (!tractorCD || tractorCD.length === 0)
+      ) {
+        toast.info("Vui lòng chọn xe đầu kéo!");
+        return;
+      }
+      if (
+        selectedContainerDetail?.Job_Type_RF === "DS" &&
+        (positionOld === "" || positionNew === "")
+      ) {
+        toast.info("Vui lòng chọn vị trí!");
+        return;
+      }
+
+      switch (jobType) {
+        case "DS":
+        case "LD":
+        case "SL": {
+          completeJob(jobData.id || "", payload);
+          break;
+        }
+        default:
+          break;
+      }
+    } else {
+      switch (jobType) {
+        case "SD":
+          if (tractorCD && tractorCD.length > 0) {
+            const res = await completeJob(jobData.id || "", payload);
+            if (res.status === 200) {
+              toast.success("Hoàn thành công việc!");
+              setIsContainerModalVisible(false);
+            }
+          } else {
+            toast.info("Vui lòng chọn xe đầu kéo!");
+            return;
+          }
+          break;
+        case "SL":
+          if (tractorCD && tractorCD.length > 0) {
+            const res = await completeJob(jobData.id || "", payload);
+            if (res.status === 200) {
+              toast.success("Hoàn thành công việc!");
+              setIsContainerModalVisible(false);
+            }
+          } else {
+            toast.info("Vui lòng chọn xe đầu kéo!");
+            return;
+          }
+          break;
+        case "SS":
+          const res = await completeJob(jobData.id || "", payload);
+          if (res.status === 200) {
+            toast.success("Hoàn thành công việc!");
+            setIsContainerModalVisible(false);
+          }
+          break;
+        case "DS":
+        case "LD":
+          toast.info("Job không ở trạng thái B!");
+          return;
+        default:
+          break;
+      }
+    }
+  };
+
+  // Update the form values when the modal is opened
+  useEffect(() => {
+    if (isContainerModalVisible && selectedContainerDetail) {
+      form.setFieldsValue({
+        positionNew: selectedContainerDetail
+          ? `${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`
+          : "",
+        oldPosition: "",
+        apronLabel: "APRON",
+        containerStatus: selectedContainerDetail?.contCondition || undefined,
+        weight: selectedContainerDetail?.cmdWeight || "",
+      });
+    }
+  }, [isContainerModalVisible, selectedContainerDetail, form]);
 
   const fetchTractor = useCallback(async () => {
     try {
@@ -119,7 +359,7 @@ function BayDetail({
         searchFilter.push({
           key: "craneNo",
           type: FilterOperationType.Ilike,
-          value: equipment,
+          value: equipment.equNo,
         });
 
       const response = await getTractor(searchFilter);
@@ -798,7 +1038,11 @@ function BayDetail({
                                                   item.id || item.cntrNo
                                                 }-${key}`}
                                                 onClick={() => {
-                                                  if (jobData) {
+                                                  if (
+                                                    jobData &&
+                                                    item.cntrNo ===
+                                                      jobData.cntrNo
+                                                  ) {
                                                     setSelectedContainerDetail(
                                                       item
                                                     );
@@ -808,9 +1052,12 @@ function BayDetail({
                                                   }
                                                 }}
                                                 style={{
-                                                  cursor: jobData
-                                                    ? "pointer"
-                                                    : "default",
+                                                  cursor:
+                                                    jobData &&
+                                                    item.cntrNo ===
+                                                      jobData.cntrNo
+                                                      ? "pointer"
+                                                      : "default",
                                                 }}
                                               >
                                                 <div
@@ -1096,7 +1343,11 @@ function BayDetail({
                                             item.position === key && (
                                               <div
                                                 onClick={() => {
-                                                  if (jobData) {
+                                                  if (
+                                                    jobData &&
+                                                    item.cntrNo ===
+                                                      jobData.cntrNo
+                                                  ) {
                                                     setSelectedContainerDetail(
                                                       item
                                                     );
@@ -1106,9 +1357,12 @@ function BayDetail({
                                                   }
                                                 }}
                                                 style={{
-                                                  cursor: jobData
-                                                    ? "pointer"
-                                                    : "default",
+                                                  cursor:
+                                                    jobData &&
+                                                    item.cntrNo ===
+                                                      jobData.cntrNo
+                                                      ? "pointer"
+                                                      : "default",
                                                 }}
                                                 key={`${
                                                   item.id || item.cntrNo
@@ -1581,7 +1835,10 @@ function BayDetail({
                                         item.position === key && (
                                           <div
                                             onClick={() => {
-                                              if (jobData) {
+                                              if (
+                                                jobData &&
+                                                item.cntrNo === jobData.cntrNo
+                                              ) {
                                                 setSelectedContainerDetail(
                                                   item
                                                 );
@@ -1591,9 +1848,11 @@ function BayDetail({
                                               }
                                             }}
                                             style={{
-                                              cursor: jobData
-                                                ? "pointer"
-                                                : "default",
+                                              cursor:
+                                                jobData &&
+                                                item.cntrNo === jobData.cntrNo
+                                                  ? "pointer"
+                                                  : "default",
                                             }}
                                             key={`${
                                               item.id || item.cntrNo
@@ -1874,7 +2133,10 @@ function BayDetail({
                                         item.position === key && (
                                           <div
                                             onClick={() => {
-                                              if (jobData) {
+                                              if (
+                                                jobData &&
+                                                item.cntrNo === jobData.cntrNo
+                                              ) {
                                                 setSelectedContainerDetail(
                                                   item
                                                 );
@@ -1884,9 +2146,11 @@ function BayDetail({
                                               }
                                             }}
                                             style={{
-                                              cursor: jobData
-                                                ? "pointer"
-                                                : "default",
+                                              cursor:
+                                                jobData &&
+                                                item.cntrNo === jobData.cntrNo
+                                                  ? "pointer"
+                                                  : "default",
                                             }}
                                             key={`${
                                               item.id || item.cntrNo
@@ -2258,118 +2522,148 @@ function BayDetail({
             >
               {selectedContainerDetail?.cntrNo}
             </div>
-            <Form layout="vertical">
+
+            <Form layout="vertical" form={form}>
               <Row gutter={[16, 16]}>
                 <Col span={12}>
-                  <Input
-                    value={`${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`}
-                    readOnly
-                    style={{
-                      height: 36,
-                      backgroundColor: "#eaf1ff",
-                      borderRadius: 6,
-                      borderColor: "#448ef7",
-                    }}
-                    suffix={<IoReloadCircle size={20} />}
-                  />
+                  <Form.Item name="positionNew" style={{ margin: 0 }}>
+                    <Input
+                      style={{
+                        height: 36,
+                        backgroundColor: "#eaf1ff",
+                        borderRadius: 6,
+                        borderColor: "#448ef7",
+                      }}
+                      suffix={<IoReloadCircle size={20} />}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={12}>
-                  <Input
-                    value="Vị trí tàu (cũ)"
-                    readOnly
-                    style={{
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      height: 36,
-                      backgroundColor: "#eaf1ff",
-                      borderRadius: 6,
-                      borderColor: "#448ef7",
-                    }}
-                  />
+                  <Form.Item name="oldPosition" style={{ margin: 0 }}>
+                    <Input
+                      placeholder="Vị trí tàu (cũ)"
+                      style={{
+                        fontWeight: "bold",
+                        textAlign: "center",
+                        height: 36,
+                        backgroundColor: "#eaf1ff",
+                        borderRadius: 6,
+                        borderColor: "#448ef7",
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <Input
-                    value="APRON"
-                    readOnly
-                    style={{
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      height: 36,
-                      backgroundColor: "#eaf1ff",
-                      borderRadius: 6,
-                      borderColor: "#448ef7",
-                    }}
-                  />
+                  <Form.Item name="apronLabel" style={{ margin: 0 }}>
+                    <Input
+                      readOnly
+                      style={{
+                        fontWeight: "bold",
+                        textAlign: "center",
+                        height: 36,
+                        backgroundColor: "#eaf1ff",
+                        borderRadius: 6,
+                        borderColor: "#448ef7",
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <Cselect
-                    placeholder="Xe đầu kéo"
-                    style={{ width: "100%", height: 36 }}
-                    options={tractor.map((t: any) => ({
-                      label: t.tractorName,
-                      value: t.tractorCD,
-                    }))}
-                  ></Cselect>
+                  <Form.Item name="tractorCD" style={{ margin: 0 }}>
+                    <Cselect
+                      placeholder="Xe đầu kéo"
+                      style={{ width: "100%", height: 36 }}
+                      options={tractor.map((t: any) => ({
+                        label: t.tractorName,
+                        value: t.tractorCD,
+                      }))}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <Cselect
-                    placeholder="Trạng thái container"
-                    style={{ width: "100%", height: 36 }}
-                  ></Cselect>
+                  <Form.Item name="containerStatus" style={{ margin: 0 }}>
+                    <Cselect
+                      placeholder="Trạng thái container"
+                      style={{ width: "100%", height: 36 }}
+                      options={[
+                        {
+                          label: "A",
+                          value: "A",
+                        },
+                        {
+                          label: "B",
+                          value: "B",
+                        },
+                        {
+                          label: "C",
+                          value: "C",
+                        },
+                        {
+                          label: "D",
+                          value: "D",
+                        },
+                      ]}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <Input
-                    value="23"
-                    readOnly
-                    style={{
-                      textAlign: "center",
-                      backgroundColor: "#eaf1ff",
-                      borderColor: "#448ef7",
-                      height: 36,
-                      borderRadius: 6,
-                    }}
-                  />
+                  <Form.Item name="weight" style={{ margin: 0 }}>
+                    <Input
+                      readOnly
+                      style={{
+                        textAlign: "center",
+                        backgroundColor: "#eaf1ff",
+                        borderColor: "#448ef7",
+                        height: 36,
+                        borderRadius: 6,
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <CInputLabel
-                    label="Số niêm chì 1"
-                    style={{
-                      borderRadius: 6,
-                      borderColor: "#448ef7",
-                      height: 36,
-                    }}
-                  />
+                  <Form.Item name="sealNo1" style={{ margin: 0 }}>
+                    <CInputLabel
+                      label="Số niêm chì 1"
+                      style={{
+                        borderRadius: 6,
+                        borderColor: "#448ef7",
+                        height: 36,
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={8}>
-                  <CInputLabel
-                    label="Số niêm chì 2"
-                    style={{
-                      borderRadius: 6,
-                      borderColor: "#448ef7",
-                      height: 36,
-                    }}
-                  />
+                  <Form.Item name="sealNo2" style={{ margin: 0 }}>
+                    <CInputLabel
+                      label="Số niêm chì 2"
+                      style={{
+                        borderRadius: 6,
+                        borderColor: "#448ef7",
+                        height: 36,
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={24}>
-                  <textarea
-                    placeholder="Ghi chú..."
-                    style={{
-                      borderRadius: 6,
-                      width: "100%",
-                      textIndent: 8,
-                      paddingTop: 8,
-                      borderColor: "#448ef7",
-                      minHeight: 72,
-                    }}
-                  />
+                  <Form.Item name="remark" style={{ margin: 0 }}>
+                    <Input.TextArea
+                      placeholder="Ghi chú..."
+                      style={{
+                        borderRadius: 6,
+                        width: "100%",
+                        borderColor: "#448ef7",
+                        minHeight: 72,
+                      }}
+                    />
+                  </Form.Item>
                 </Col>
 
                 <Col span={24}>
@@ -2383,6 +2677,7 @@ function BayDetail({
                           fontWeight: "bold",
                           height: 36,
                         }}
+                        onClick={handleAPRON}
                       >
                         APRON
                       </Button>
@@ -2395,6 +2690,7 @@ function BayDetail({
                           color: "#448ef7",
                           height: 36,
                         }}
+                        onClick={handleStart}
                       >
                         Bắt đầu
                       </Button>
@@ -2403,10 +2699,7 @@ function BayDetail({
                       <Button
                         type="primary"
                         style={{ backgroundColor: "#448ef7", height: 36 }}
-                        onClick={() => {
-                          setIsContainerModalVisible(false);
-                          setSelectedContainerDetail(null);
-                        }}
+                        onClick={handleComplete}
                       >
                         Hoàn tất
                       </Button>

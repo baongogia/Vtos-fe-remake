@@ -2,6 +2,7 @@ export interface dtoShipSchedule {
   id?: string | null;
   imExVoy?: string | null;
   createdAt?: string | null;
+  vesselType?: string;
   updatedAt?: string | null;
   shipCD?: string | null;
   shipYear?: string | null;
