@@ -24,7 +24,7 @@ import { RiArrowGoBackFill } from "react-icons/ri";
 import "./index.scss";
 import ColorPicker, { Color } from "antd/lib/color-picker";
 import { toast } from "react-toastify";
-import { getBlNo, getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getStatistic, getVesselCode } from "@/services/yard/api";
+import { getBlNo, getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getLockField, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getStatistic, getVesselCode } from "@/services/yard/api";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
 
 export interface BlockPreplanView {
@@ -100,6 +100,8 @@ const MainScreen: React.FC = () => {
   const [bargeYear, setBargeYear] = useState("");
   const [bargeVoy, setBargeVoy] = useState("");
   const [blNo, setBlNo] = useState<any[]>([]);
+  const [lockField, setLockField] = useState<any>({});
+
 
   const fetchSelection = useCallback(
     async (
@@ -109,6 +111,9 @@ const MainScreen: React.FC = () => {
       vesselCode?: string,
     ) => {
       try {
+        const resLock = await getLockField();
+        setLockField(resLock.data);
+
         const resVessel = await getVesselCode();
         setVessel(resVessel.data);
 
@@ -175,7 +180,9 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
-  }, [bargeCD, bargeYear, bargeVoy, vesselCode, fetchSelection, fetchDataBlockPreView]);
+    console.log("lock", lockField);
+    
+  }, [lockField, bargeCD, bargeYear, bargeVoy, vesselCode, fetchSelection, fetchDataBlockPreView]);
 
   const onFinish = async (values: FormValues) => {
     if (isOverlayVisible === true) {
@@ -806,6 +813,7 @@ const MainScreen: React.FC = () => {
                       onChange={(value) => {
                         setVesselCode(value);
                       }}
+                      disabled={lockField.isLockVessel === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="oprCD" style={{ width: "50%" }}>
@@ -823,6 +831,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockOpr === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -843,6 +852,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockBl === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="type" style={{ width: "50%" }}>
@@ -858,6 +868,7 @@ const MainScreen: React.FC = () => {
                         { value: "tank", label: t("tank") },
                         { value: "flatRack", label: t("flatRack") },
                       ]}
+                      disabled={lockField.isLockType === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -868,12 +879,14 @@ const MainScreen: React.FC = () => {
                       style={{ height: "36px" }}
                       showSearch
                       options={[{ value: "all", label: "*" }]}
+                      disabled={lockField.isLockCargo === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="classMode" style={{ width: "50%" }}>
                     <CntrClassSelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("enterdirection")}`}
+                      disabled={lockField.isLockClass === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -882,9 +895,9 @@ const MainScreen: React.FC = () => {
                     <CFESelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("feType")}`}
-                      disabled
                       defaultValue="F"
                       onChange={(value: any) => setFeStatus(value)}
+                      disabled={lockField.isLockFe === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="wgtGroup" style={{ width: "50%" }}>
@@ -893,6 +906,7 @@ const MainScreen: React.FC = () => {
                       style={{ height: "36px" }}
                       showSearch
                       options={[{ value: "all", label: "*" }]}
+                      disabled={lockField.isLockWgtGrp === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -912,6 +926,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockPod === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="fpod" style={{ width: "50%" }}>
@@ -929,6 +944,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockFpod === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -948,6 +964,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockLaneCode === true ? false : true}
                     />
                   </Form.Item>
                   <Form.Item name="soundGrade" style={{ width: "50%" }}>
@@ -965,6 +982,7 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
+                      disabled={lockField.isLockSoundGrade === true ? false : true}
                     />
                   </Form.Item>
                 </div>
@@ -1009,6 +1027,7 @@ const MainScreen: React.FC = () => {
                         className="segmented-grid"
                         defaultValue="20"
                         onChange={(size: any) => setSize(size)}
+                        disabled={lockField.isLockSize === true ? false : true}
                       />
                     </Form.Item>
                   </div>
@@ -1017,7 +1036,7 @@ const MainScreen: React.FC = () => {
                   <div className="hc-switch">
                     <span>HC</span>
                     <Form.Item name="hc">
-                      <Switch defaultChecked onChange={onChange} />
+                      <Switch defaultChecked onChange={onChange} disabled={lockField.isLockHcChk === true ? false : true}/>
                     </Form.Item>
                   </div>
                 </div>

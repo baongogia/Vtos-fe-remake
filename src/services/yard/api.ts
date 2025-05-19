@@ -359,6 +359,10 @@ export const areaCoordinate = (
 
 // Lập pre Planning
 
+export const getLockField = () => {
+  return api.get(`/v1/yardPlanning/lock-field`);
+};
+
 export const getVesselCode = () => {
   return api.get(`/v1/yardPlanning/distinct-vessel-code`);
 };
