@@ -5,27 +5,9 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Form, Modal, Segmented, Switch } from "antd";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AiOutlineLineChart } from "react-icons/ai";
-import { FaSortAmountDown } from "react-icons/fa";
-import { GrView } from "react-icons/gr";
-import { RiArrowGoBackFill } from "react-icons/ri";
-import "./index.scss";
-import ColorPicker, { Color } from "antd/lib/color-picker";
-import { toast } from "react-toastify";
 import {
   getBlNo,
+  getBlockName,
   getBlockPreplan,
   getDistinctFpod,
   getDistinctLaneCode,
@@ -39,7 +21,26 @@ import {
   getStatistic,
   getVesselCode,
 } from "@/services/yard/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Form, Modal, Segmented, Switch } from "antd";
+import ColorPicker, { Color } from "antd/lib/color-picker";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
+import { AiOutlineLineChart } from "react-icons/ai";
+import { FaSortAmountDown } from "react-icons/fa";
+import { GrView } from "react-icons/gr";
+import { RiArrowGoBackFill } from "react-icons/ri";
+import { toast } from "react-toastify";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
+import "./index.scss";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự
@@ -89,12 +90,14 @@ const MainScreen: React.FC = () => {
   const gridRefSequence = useRef<AgGridReact>(null);
   const gridRefBlockPreplan = useRef<AgGridReact>(null);
   const [color, setColor] = useState<Color>(); // Màu mặc định
+  
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
     () =>
       typeof color === "string" ? color : color?.toHexString() || "#ffffff",
     [color]
   );
+
 
   // CSS cho nút
   const imgStyle: React.CSSProperties = {
@@ -128,32 +131,133 @@ const MainScreen: React.FC = () => {
   const [bargeVoy, setBargeVoy] = useState("");
   const [blNo, setBlNo] = useState<any[]>([]);
   const [lockField, setLockField] = useState<any>({});
-  const [YpHno, setYpHno] = useState<LayoutData[]>([]);
-  const [YpVno, setYpVno] = useState<LayoutData[]>([]);
+  const [YP_HNO, setYpHno] = useState<LayoutData[]>([]);
+  const [YP_VNO, setYpVno] = useState<LayoutData[]>([]);
+ const [blockNameMain , setBlockNameMain] = useState<string[]>([]); // Danh sách tên block
 
-  const fetchLayout = useCallback(async () => {
+  const [loadedBlocks, setLoadedBlocks] = useState<string[]>([]);
+
+  const fetBlockName = async () => {
     try {
-      const response = await getLayoutPrePlanning();
-      const data = response.data.data;
-      setYpHno(data);
-      setYpVno(data);
+      const response = await getBlockName();
+      const blockData = response.data;
+      setBlockNameMain(blockData);
+      fetchLayout(blockData);
     } catch (error: any) {
-      toast.error(error.response.message || "Error fetching data");
+      console.error("Lỗi khi tải dữ liệu cho block A3:", error);
     }
-  }, []);
-
-  // const YP_HNO = YpHno.filter((item) => item.bno2).map((item) => ({
-  //   id: item.idHno,
-  //   BLOCK: item.block,
-  //   BNO2: item.bno2,
-  // }));
-
-  // const YP_VNO = YpVno.filter((item) => item.rno).map((item) => ({
-  //   id: item.idVno,
-  //   BLOCK: item.block,
-  //   RNO: item.rno,
-  // }));
-
+  }
+  // Hàm fetch layout từ API với loading từng block
+  const fetchLayout = async (blockNameMain:string[]) => {
+    try {
+      // Khởi tạo trạng thái loading cho tất cả các block
+      const initialLoadingState: {[key: string]: boolean} = {};
+      blockNameMain.forEach(block => {
+        initialLoadingState[block] = true;
+      });
+      
+      // Sử dụng Set để theo dõi các block đã được xử lý
+      const processedBlocks = new Set<string>();
+      
+      // Xử lý các block một cách tuần tự để tránh gọi API đồng thời
+      for (let i = 0; i < blockNameMain.length; i++) {
+        const blockName = blockNameMain[i];
+        
+        // Bỏ qua nếu block đã được xử lý
+        if (processedBlocks.has(blockName)) {
+          console.log(`Block ${blockName} đã được xử lý trước đó, bỏ qua...`);
+          continue;
+        }
+        
+        // Đánh dấu block này đã được xử lý
+        processedBlocks.add(blockName);
+        
+        
+        try {
+          console.log(`Bắt đầu tải dữ liệu cho block ${blockName}...`);
+          
+          // Gọi API lấy dữ liệu cho block
+          const response = await getLayoutPrePlanning(blockName);
+          
+          // Kiểm tra dữ liệu trả về
+          if (response && response.data) {
+            const blockData = response.data;
+            console.log(`Xử lý dữ liệu cho block ${blockName}...`);
+            const hnoData = blockData.ypHnoBno2;
+            const vnoData = blockData.ypVno;
+            console.log("Dữ liệu HNO:", hnoData);
+            console.log("Dữ liệu VNO:", vnoData);
+            
+            // Tạo các Set để lưu trữ giá trị đã xử lý
+            // const processedBno2Keys = new Set<string>();
+            // const processedRnoKeys = new Set<string>();
+            
+            // // Xử lý dữ liệu HNO và loại bỏ các bản ghi trùng bno2 trong cùng một block
+            // const hnoData = blockData
+            //   .filter((item: any) => item.bno2)
+            //   .filter((item: any) => {
+            //     const key = `${item.block}-${item.bno2}`;
+            //     if (processedBno2Keys.has(key)) return false;
+            //     processedBno2Keys.add(key);
+            //     return true;
+            //   })
+            //   .map((item: any) => ({
+            //     idHno: item.idHno,
+            //     block: item.block,
+            //     bno2: item.bno2,
+            //   }));
+            
+            // // Xử lý dữ liệu VNO và loại bỏ các bản ghi trùng rno trong cùng một block
+            // const vnoData = blockData
+            //   .filter((item: any) => item.rno)
+            //   .filter((item: any) => {
+            //     const key = `${item.block}-${item.rno}`;
+            //     if (processedRnoKeys.has(key)) return false;
+            //     processedRnoKeys.add(key);
+            //     return true;
+            //   })
+            //   .map((item: any) => ({
+            //     idVno: item.idVno,
+            //     block: item.block,
+            //     rno: item.rno,
+            //   }));
+              
+            // Cập nhật state một lần và đánh dấu block đã tải xong
+            // Sử dụng callback để đảm bảo cập nhật dựa trên state mới nhất
+            setYpHno(prevHno => {
+              // Lọc ra các dữ liệu không thuộc block hiện tại
+              const filteredData = prevHno.filter(item => item.block !== blockName);
+              return [...filteredData, ...hnoData];
+            });
+            
+            setYpVno(prevVno => {
+              // Lọc ra các dữ liệu không thuộc block hiện tại
+              const filteredData = prevVno.filter(item => item.block !== blockName);
+              return [...filteredData, ...vnoData];
+            });
+            
+            // Đánh dấu block này đã tải xong ngay lập tức sau khi cập nhật dữ liệu
+            // để giao diện hiển thị ngay mà không đợi các block khác
+            setLoadedBlocks(prev => [...prev, blockName]);
+            
+            console.log(`Block ${blockName} đã tải xong thành công!`);
+            
+            // Không cần delay, để mỗi block hiển thị ngay khi sẵn sàng
+          } else {
+            console.log(`Không có dữ liệu cho block ${blockName}`);
+          }
+        } catch (error: any) {
+          console.error(`Lỗi khi tải dữ liệu cho block ${blockName}:`, error);
+        }
+      }
+      
+      console.log("Tất cả các block đã được tải xong");
+    } catch (error: any) {
+      toast.error(error.response?.message || "Lỗi khi tải dữ liệu layout");
+      console.error("Lỗi trong fetchLayout:", error);
+    }
+  };
+  // Hàm fetch dữ liệu tùy chọn từ các API
   const fetchSelection = useCallback(
     async (
       bargeCD: string,
@@ -162,30 +266,39 @@ const MainScreen: React.FC = () => {
       vesselCode?: string
     ) => {
       try {
+        // Lấy cấu hình khóa trường
         const resLock = await getLockField();
         setLockField(resLock.data);
 
+        // Lấy danh sách tàu
         const resVessel = await getVesselCode();
         setVessel(resVessel.data);
 
+        // Lấy danh sách cảng đích
         const resPod = await getDistinctPod(vesselCode);
         setDistinctPod(resPod.data);
 
+        // Lấy danh sách cảng đích cuối cùng
         const resFpod = await getDistinctFpod(vesselCode);
         setDistinctFpod(resFpod.data);
 
+        // Lấy danh sách nhà khai thác
         const resOpr = await getDistinctOpr(vesselCode);
         setDistinctOpr(resOpr.data);
 
+        // Lấy danh sách mã làn
         const resLaneCode = await getDistinctLaneCode();
         setDistinctLaneCode(resLaneCode.data);
 
+        // Lấy danh sách cấp âm thanh
         const resSoundGrade = await getSoundGrade();
         setSoundGrade(resSoundGrade.data);
 
+        // Lấy danh sách tàu cho block preplan
         const resVesselBlockPreplan = await getPreBlockVessel();
         setVesselBlockPreplanSelect(resVesselBlockPreplan.data);
 
+        // Lấy danh sách vận đơn
         const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
         setBlNo(resBlNo.data);
       } catch (error: any) {
@@ -195,6 +308,7 @@ const MainScreen: React.FC = () => {
     []
   );
 
+  // Hàm lấy dữ liệu block preplan
   const fetchDataBlockPreView = useCallback(
     async (shipCd?: string, cntrClass?: string) => {
       try {
@@ -207,6 +321,7 @@ const MainScreen: React.FC = () => {
     []
   );
 
+  // Hàm lấy dữ liệu thống kê
   const fetchDataStatistic = useCallback(
     async (shipCD: string, status: string, size: string) => {
       try {
@@ -222,31 +337,27 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
-    fetchLayout();
+    fetBlockName();
   }, [
-    fetchLayout,
-    bargeCD,
-    bargeYear,
-    bargeVoy,
-    vesselCode,
-    fetchSelection,
-    fetchDataBlockPreView,
   ]);
 
+  // Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
     if (isOverlayVisible === true) {
+      // Nếu đang ở màn hình overlay, gọi API block preplan
       fetchDataBlockPreView(vesselBlockPreplan, classBlockPreplan);
     } else {
       try {
+        // Nếu đang ở màn hình chính, gọi API thống kê
         const result = await fetchDataStatistic(values.shipCD, feStatus, size);
         form.setFieldsValue({ qty: result });
-        console.log("Result:", result);
       } catch (error) {
         console.error("Failed to fetch statistic:", error);
       }
     }
   };
 
+  // Xử lý khi chọn hàng trong bảng
   const onRowSelect = async () => {
     const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
@@ -260,8 +371,8 @@ const MainScreen: React.FC = () => {
     const seq = rowData.seq;
 
     try {
+      // Gọi API lấy dữ liệu thứ tự setup
       const responseShipSchedule = await getPreBlockSetupSeq(block, cbay, seq);
-      // const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
       setRowDataSequence(responseShipSchedule.data);
     } catch (error: any) {
       console.error("Error fetching ship schedule:", error);
@@ -329,67 +440,11 @@ const MainScreen: React.FC = () => {
       toast.warning(mes("warning.selectShipFirst"));
     }
   };
-  //dòng
-  const YP_HNO = [
-    { id: "283A69F6-2467-40BC-B201-5A951511476F", BLOCK: "B2", BNO2: "01" },
-    { id: "305DA644-A3B0-4D92-9C7B-05EA79598A4A", BLOCK: "B2", BNO2: "03" },
-    { id: "2878DF46-EEB7-4D60-BC5B-AB332E675E3F", BLOCK: "B2", BNO2: "05" },
-    { id: "3783ED12-1ED5-4976-AC6C-FEFB8DC668EB", BLOCK: "B2", BNO2: "07" },
-    { id: "7EE4C6FB-D27D-4021-B0CB-3CE290BCBE62", BLOCK: "B2", BNO2: "09" },
-    { id: "1437D2F0-6CE7-4BD4-8B3E-4C5A7A94C5CD", BLOCK: "B2", BNO2: "11" },
-    { id: "2830262F-AC36-4F44-84DF-EE5CE5268AE3", BLOCK: "B2", BNO2: "13" },
-    { id: "435455AD-FAF3-4DDD-91BF-F0E8C6E01F95", BLOCK: "B2", BNO2: "15" },
-    { id: "F935A493-91DD-497D-B31E-329B506190D4", BLOCK: "B2", BNO2: "17" },
-    { id: "863D4744-6A14-4D14-A5D2-77CFD29D6D4A", BLOCK: "B2", BNO2: "19" },
-    { id: "3DBDE8B5-E2D7-4FF8-9F57-0534C390D521", BLOCK: "B2", BNO2: "21" },
-    { id: "A73D5D13-CBC3-4A51-A476-2E8350A94FD1", BLOCK: "B2", BNO2: "23" },
-    { id: "C9914E82-9C3F-4112-A321-C7C11588C70A", BLOCK: "B2", BNO2: "25" },
-    { id: "2099AF22-63BE-44B2-8E3C-DBD4B234F192", BLOCK: "B2", BNO2: "27" },
-    { id: "7F67475A-75AB-42F3-9BFD-8E2583D71BA0", BLOCK: "B2", BNO2: "29" },
-    { id: "EB698E8C-5813-4B17-89C5-0D906E632124", BLOCK: "B2", BNO2: "31" },
-    { id: "777F8A4A-EFB0-4454-BA5F-B23ABA7687FB", BLOCK: "B2", BNO2: "33" },
-    { id: "0D7F4E7C-2349-4F11-BE54-3E4A86147B25", BLOCK: "B2", BNO2: "35" },
-    { id: "A182E4E0-CD29-4D29-B164-737F87DAC0B1", BLOCK: "B2", BNO2: "37" },
-    { id: "16C30DD9-6752-43A6-898B-FE5467E4D014", BLOCK: "B2", BNO2: "39" },
-    // New items for BLOCK A3
-    { id: "DDAA91C5-CA4B-4E20-8D9F-2E5E53BF2370", BLOCK: "A3", BNO2: "01" },
-    { id: "292F89D0-F239-438E-AB1A-ABC04654A4F6", BLOCK: "A3", BNO2: "03" },
-    { id: "06327A3C-19C3-447A-ACC8-0B9FCF2FB1F5", BLOCK: "A3", BNO2: "05" },
-    { id: "E6458A3B-594D-42EB-9652-43BC1BBD40F3", BLOCK: "A3", BNO2: "07" },
-    { id: "ECF52C11-E4A3-46C7-B741-58AE1F8EFF83", BLOCK: "A3", BNO2: "09" },
-    { id: "5728F461-DF20-451C-B5EF-71D3F90E4140", BLOCK: "A3", BNO2: "11" },
-    { id: "94ABD402-8B9C-417A-9312-A0E9A31D467B", BLOCK: "A3", BNO2: "13" },
-    { id: "A12AC809-D349-4202-B71C-AEA0C8D9184F", BLOCK: "A3", BNO2: "15" },
-    { id: "8C7CE9D4-6F5C-4135-8854-9AAA23EABFEB", BLOCK: "A3", BNO2: "17" },
-    { id: "417A6E80-3C5B-48C4-A498-C1695324A8DE", BLOCK: "A3", BNO2: "19" },
-    { id: "80142019-204A-48B4-ADE6-369E65F91CCB", BLOCK: "A3", BNO2: "21" },
-    { id: "CE4270A2-E6D3-4895-B492-5779D3E97431", BLOCK: "A3", BNO2: "23" },
-    { id: "5684D6AD-63A6-4D3D-A976-6F22FD09CD27", BLOCK: "A3", BNO2: "25" },
-    { id: "8D972796-8F34-4D76-8F71-C359541C2BB8", BLOCK: "A3", BNO2: "27" },
-    { id: "1A2B3C4D-5678-1234-89AB-CDEF45678901", BLOCK: "A3", BNO2: "29" },
-    { id: "2B3C4D5E-6789-2345-90BC-DEF123450202", BLOCK: "A3", BNO2: "31" },
-    { id: "3C4D5E6F-7890-3456-01CD-EF234560303", BLOCK: "A3", BNO2: "33" },
-    { id: "4D5E6F7G-8901-4567-12DE-F34567040404", BLOCK: "A3", BNO2: "35" },
-  ];
-
-  //cột
-  const YP_VNO = [
-    { id: "5C7C96C8-E807-4BC0-ABE6-51511F6AA8BA", BLOCK: "B2", RNO: "01" },
-    { id: "EF054E14-D98E-48E3-82DC-894CB96E16C5", BLOCK: "B2", RNO: "02" },
-    { id: "D87103CF-A270-4124-9EBE-D8CB00F52BE0", BLOCK: "B2", RNO: "03" },
-    { id: "B6F172F6-14F7-4BAF-AA91-58E5D0A4D206", BLOCK: "B2", RNO: "04" },
-    { id: "BC6B4678-BCA2-424B-B2EC-3469C30422D1", BLOCK: "B2", RNO: "05" },
-    // New items for BLOCK B3
-    { id: "FCB80F6F-D6B3-400D-BD22-74A69ED4E438", BLOCK: "A3", RNO: "01" },
-    { id: "35D0372D-713A-4C17-8749-EA54C818E368", BLOCK: "A3", RNO: "02" },
-    { id: "9F85EC12-4F54-4BBC-83A4-38C6A44E9C03", BLOCK: "A3", RNO: "03" },
-    { id: "1BBE5E55-098C-4400-A1AD-7C7439E5035A", BLOCK: "A3", RNO: "04" },
-    { id: "0CB92A5E-483F-407F-9C38-6EF8948834C7", BLOCK: "A3", RNO: "05" },
-  ];
+ 
   const [YP_PREPLAN, setYP_PREPLAN] = useState<any[]>([
     {
       id: "6D805E8E-69FA-4D1B-9143-1B098D14DBF4",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "01",
       CROW: "01",
       COLOR: "#FF80FF80",
@@ -397,7 +452,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "1EA21DF1-A4E3-4A7F-91DF-84CCAB92DF8B",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "01",
       CROW: "02",
       COLOR: "#FF80FF80",
@@ -405,7 +460,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "3DF7DA70-53D2-4010-9897-1B276E4850C0",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "01",
       CROW: "03",
       COLOR: "#FF80FF80",
@@ -413,7 +468,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "5203F098-0FD4-42D4-BD01-F738557A3116",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "01",
       CROW: "04",
       COLOR: "#FF80FF80",
@@ -421,7 +476,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "C86A73CE-3B95-44E7-8028-4CDDA1360D6B",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "01",
       CROW: "05",
       COLOR: "#FF80FF80",
@@ -429,7 +484,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "DCE25134-0443-482D-9E9F-F5B359C15282",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "03",
       CROW: "01",
       COLOR: "#FF80FF80",
@@ -437,7 +492,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "56F4DFA3-448C-4072-B974-B834AAC0EA8D",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "03",
       CROW: "02",
       COLOR: "#FF80FF80",
@@ -445,7 +500,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "8D91502E-B003-4DDF-A4C9-62EF3CF355A9",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "03",
       CROW: "03",
       COLOR: "#FF80FF80",
@@ -453,7 +508,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "0C7C00E9-B61A-4C28-A62D-B147F01A0449",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "03",
       CROW: "04",
       COLOR: "#FF80FF80",
@@ -461,7 +516,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "6D679154-DA2E-4268-BF5C-1B48739BEF53",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "03",
       CROW: "05",
       COLOR: "#FF80FF80",
@@ -469,7 +524,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "BDC4E928-0FEA-4A4F-B157-DE17731AC737",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "05",
       CROW: "01",
       COLOR: "#FF80FF80",
@@ -477,7 +532,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "7CF7BAC6-27CA-47C8-B399-144D387B6DEE",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "05",
       CROW: "02",
       COLOR: "#FF80FF80",
@@ -485,7 +540,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "7800BFD7-D464-4483-B612-FCB6769114BA",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "05",
       CROW: "03",
       COLOR: "#FF80FF80",
@@ -493,7 +548,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "43E658A3-6C73-4E4B-B1B4-F3A552B4DE7C",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "05",
       CROW: "04",
       COLOR: "#FF80FF80",
@@ -501,7 +556,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "D566387A-2AD4-4B51-97CF-E162AD2BE728",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "05",
       CROW: "05",
       COLOR: "#FF80FF80",
@@ -509,7 +564,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "17376EEF-95EC-4790-9D26-9F1485303AD5",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "07",
       CROW: "01",
       COLOR: "#FF80FF80",
@@ -517,7 +572,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "9314CF8A-32E0-491B-BBB5-6EE8AE88A64C",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "07",
       CROW: "02",
       COLOR: "#FF80FF80",
@@ -525,7 +580,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "C28B485F-6117-462F-8B80-168F88377988",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "07",
       CROW: "03",
       COLOR: "#FF80FF80",
@@ -533,7 +588,7 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "876A5E2A-6D0B-47B8-8625-61F134256F6E",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "07",
       CROW: "04",
       COLOR: "#FF80FF80",
@@ -541,21 +596,13 @@ const MainScreen: React.FC = () => {
     },
     {
       id: "2E72E6A3-44FB-4A42-A785-01350A400AB8",
-      BLOCK: "A3",
+      block: "A3",
       CBAY: "07",
       CROW: "05",
       COLOR: "#FF80FF80",
       SZ: "20",
     },
   ]);
-
-  //   const blocks = [
-  //     { name: "A0", rows: 5, tiers: 3 },
-  //     { name: "A1", rows: 3, tiers: 3 },
-  //     { name: "A2", rows: 4, tiers: 4 },
-  //     { name: "A3", rows: 4, tiers: 5 },
-  //   ];
-  const blockNames = Array.from(new Set(YP_HNO.map((item) => item.BLOCK)));
   const [isDragging, setIsDragging] = useState(false);
   const [selectionArea, setSelectionArea] = useState<{
     blockName: string | null;
@@ -571,11 +618,57 @@ const MainScreen: React.FC = () => {
     endTier: null,
   });
   const renderBlock = (blockName: any) => {
+    // Kiểm tra xem block này đã tải xong chưa
+    if (!loadedBlocks.includes(blockName)) {
+      // Hiển thị trạng thái loading nếu block chưa tải xong
+      return (
+        <div 
+          key={blockName}
+          style={{ 
+            margin: "20px 0", 
+            display: "flex", 
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "200px",
+            backgroundColor: "#f5f5f5",
+            borderRadius: "8px",
+            padding: "20px"
+          }}
+        >
+          <h2>{blockName}</h2>
+          <div style={{ marginTop: "20px", textAlign: "center" }}>
+            <div className="loading-spinner" style={{ 
+              borderRadius: "50%",
+              width: "40px",
+              height: "40px",
+              margin: "0 auto",
+              fontSize: "10px",
+              position: "relative",
+              border: "3px solid rgba(93, 201, 239, 0.3)",
+              borderTop: "3px solid #5dc9ef",
+              animation: "spin 1s linear infinite"
+            }}></div>
+            <p style={{ marginTop: "15px" }}>Đang tải dữ liệu block {blockName}...</p>
+          </div>
+        </div>
+      );
+    }
+    
     // Lấy dữ liệu liên quan đến block từ YP_HNO và YP_VNO
-    const rows = YP_HNO.filter((item) => item.BLOCK === blockName);
-    const tiers = YP_VNO.filter((item) => item.BLOCK === blockName);
-    const preplanData = YP_PREPLAN.filter((item) => item.BLOCK === blockName);
+    const rows = YP_HNO.filter((item) => item.block === blockName);
+    const tiers = YP_VNO.filter((item) => item.block === blockName); 
+    const preplanData = YP_PREPLAN.filter((item) => item.block === blockName);
+    
+    // Xử lý sự kiện khi bắt đầu kéo chuột trên ô
     const handleMouseDown = (blockName: string, row: string, tier: string) => {
+      // Kiểm tra nếu màu là trắng (#ffffff) thì hiển thị thông báo và không cho quét
+      if (bgColor === "#ffffff") {
+        toast.warning("Vui lòng chọn màu để quét vùng chọn!");
+        return;
+      }
+      
+      // Thiết lập trạng thái bắt đầu kéo
       setIsDragging(true);
       setSelectionArea({
         blockName,
@@ -586,9 +679,12 @@ const MainScreen: React.FC = () => {
       });
     };
 
+    // Xử lý sự kiện khi di chuyển chuột trong quá trình kéo
     const handleMouseMove = (blockName: string, row: string, tier: string) => {
+      // Nếu không đang kéo hoặc đã chuyển sang block khác thì bỏ qua
       if (!isDragging || selectionArea.blockName !== blockName) return;
 
+      // Cập nhật vùng chọn theo vị trí chuột hiện tại
       setSelectionArea((prev) => ({
         ...prev,
         endRow: row,
@@ -596,49 +692,80 @@ const MainScreen: React.FC = () => {
       }));
     };
 
+    // Xử lý sự kiện khi thả chuột sau khi kéo xong
     const handleMouseUp = () => {
+      // Kiểm tra không phải đang kéo thì bỏ qua
       if (!isDragging) return;
+
+      // Kiểm tra lại nếu màu là trắng thì không xử lý
+      if (bgColor === "#ffffff") {
+        setIsDragging(false);
+        setSelectionArea({
+          blockName: null,
+          startRow: null,
+          endRow: null,
+          startTier: null,
+          endTier: null,
+        });
+        toast.warning("Vui lòng chọn màu khác trắng để quét vùng chọn!");
+        return;
+      }
 
       const { blockName, startRow, endRow, startTier, endTier } = selectionArea;
 
       if (blockName && startRow && endRow && startTier && endTier) {
+        // Lọc các hàng (rows) trong vùng chọn
         const selectedRows = rows
           .filter(
             (row) =>
-              row.BLOCK === blockName &&
-              parseInt(row.BNO2) >= parseInt(startRow) &&
-              parseInt(row.BNO2) <= parseInt(endRow)
+              row.block === blockName &&
+              parseInt(row.bno2) >= parseInt(startRow) &&
+              parseInt(row.bno2) <= parseInt(endRow)
           )
-          .map((row) => row.BNO2);
+          .map((row) => row.bno2);
 
+        // Lọc các cột (tiers) trong vùng chọn
         const selectedTiers = tiers
           .filter(
             (tier) =>
-              tier.BLOCK === blockName &&
-              parseInt(tier.RNO) >= parseInt(startTier) &&
-              parseInt(tier.RNO) <= parseInt(endTier)
+              tier.block === blockName &&
+              parseInt(tier.rno) >= parseInt(startTier) &&
+              parseInt(tier.rno) <= parseInt(endTier)
           )
-          .map((tier) => tier.RNO);
+          .map((tier) => tier.rno);
 
-        // Cập nhật YP_PREPLAN
-        const updatedPreplan = [...YP_PREPLAN];
+        // Lọc bỏ các ô đã tồn tại trong vùng chọn để tránh trùng lặp
+        const filteredPreplan = YP_PREPLAN.filter(item => {
+          // Kiểm tra ô này có nằm trong vùng đã chọn không
+          const isInSelection = 
+            item.block === blockName &&
+            selectedRows.includes(String(item.CBAY)) && 
+            selectedTiers.includes(String(item.CROW));
+          
+          // Giữ lại các ô KHÔNG nằm trong vùng chọn
+          return !isInSelection;
+        });
 
+        // Thêm các ô mới với màu đã chọn vào danh sách
         selectedRows.forEach((row) => {
           selectedTiers.forEach((tier) => {
-            updatedPreplan.push({
-              BLOCK: blockName,
+            filteredPreplan.push({
+              // Tạo ID ngẫu nhiên để tránh trùng lặp
+              id: `${blockName}-${row}-${tier}-${Date.now()}-${Math.random().toString(36).substring(2,9)}`,
+              block: blockName,
               CBAY: row,
               CROW: tier,
-              COLOR: bgColor.startsWith("#") ? bgColor : `#${bgColor}`,
-              SZ: "20", // Kích thước mặc định hoặc theo logic của bạn
+              COLOR: bgColor, // Màu đã chọn từ ColorPicker
+              SZ: size, // Kích thước container từ state
             });
           });
         });
 
-        setYP_PREPLAN(updatedPreplan);
+        // Cập nhật danh sách plan với dữ liệu mới
+        setYP_PREPLAN(filteredPreplan);
       }
 
-      // Reset trạng thái kéo
+      // Reset trạng thái kéo chuột sau khi hoàn thành
       setIsDragging(false);
       setSelectionArea({
         blockName: null,
@@ -681,7 +808,7 @@ const MainScreen: React.FC = () => {
             >
               {tiers.map((tier, tierIndex) => (
                 <div
-                  key={`tier-${tierIndex}`}
+                  key={`${blockName}-tier-${tierIndex}-${tier.rno}`}
                   style={{
                     height: "40px",
                     display: "flex",
@@ -690,7 +817,7 @@ const MainScreen: React.FC = () => {
                     fontWeight: "bold",
                   }}
                 >
-                  {tier.RNO} {/* Số thứ tự của Tier */}
+                  {tier.rno} {/* Số thứ tự của Tier */}
                 </div>
               ))}
             </div>
@@ -706,11 +833,11 @@ const MainScreen: React.FC = () => {
                   gap: "2px",
                 }}
               >
-                {tiers.map((tier) =>
-                  rows.map((row) => {
+                {tiers.map((tier, tierIndex) =>
+                  rows.map((row, rowIndex) => {
                     // Tìm dữ liệu COLOR từ YP_PREPLAN
                     const cellData = preplanData.find(
-                      (item) => item.CBAY === row.BNO2 && item.CROW === tier.RNO
+                      (item) => item.CBAY === row.bno2 && item.CROW === tier.rno
                     );
                     const isSelected =
                       selectionArea.blockName === blockName &&
@@ -718,14 +845,14 @@ const MainScreen: React.FC = () => {
                       selectionArea.endRow &&
                       selectionArea.startTier &&
                       selectionArea.endTier &&
-                      parseInt(row.BNO2) >= parseInt(selectionArea.startRow) &&
-                      parseInt(row.BNO2) <= parseInt(selectionArea.endRow) &&
-                      parseInt(tier.RNO) >= parseInt(selectionArea.startTier) &&
-                      parseInt(tier.RNO) <= parseInt(selectionArea.endTier);
+                      parseInt(row.bno2) >= parseInt(selectionArea.startRow) &&
+                      parseInt(row.bno2) <= parseInt(selectionArea.endRow) &&
+                      parseInt(tier.rno) >= parseInt(selectionArea.startTier) &&
+                      parseInt(tier.rno) <= parseInt(selectionArea.endTier);
 
                     return (
                       <div
-                        key={`cell-${row.BNO2}-${tier.RNO}`}
+                        key={`${blockName}-cell-${rowIndex}-${tierIndex}-${row.bno2}-${tier.rno}`}
                         className={`grid-cell ${
                           isSelected ? "selected-cell" : ""
                         }`}
@@ -738,14 +865,29 @@ const MainScreen: React.FC = () => {
                             : isSelected
                             ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
                             : "#FFF",
+                          // Thêm overlay hiển thị màu vùng chọn phủ lên ô đã có dữ liệu
+                          position: "relative"
                         }}
                         onMouseDown={() =>
-                          handleMouseDown(blockName, row.BNO2, tier.RNO)
+                          handleMouseDown(blockName, row.bno2, tier.rno)
                         } // Bắt đầu kéo
                         onMouseMove={() =>
-                          handleMouseMove(blockName, row.BNO2, tier.RNO)
+                          handleMouseMove(blockName, row.bno2, tier.rno)
                         } // Kéo qua ô
                       >
+                        {isSelected && cellData && (
+                          <div 
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              width: "100%",
+                              height: "100%",
+                              backgroundColor: "rgba(0, 123, 255, 0.3)",
+                              zIndex: 2
+                            }}
+                          ></div>
+                        )}
                         {cellData && cellData.SZ !== "20" ? cellData.SZ : ""}{" "}
                         {/* Hiển thị SZ nếu không phải "20" */}
                       </div>
@@ -764,7 +906,7 @@ const MainScreen: React.FC = () => {
               >
                 {rows.map((row, rowIndex) => (
                   <div
-                    key={`row-label-${rowIndex}`}
+                    key={`${blockName}-row-${rowIndex}-${row.bno2}`}
                     style={{
                       width: "40px",
                       height: "20px",
@@ -775,7 +917,7 @@ const MainScreen: React.FC = () => {
                       fontWeight: "bold",
                     }}
                   >
-                    {row.BNO2} {/* Hiển thị giá trị BNO2 */}
+                    {row.bno2} {/* Hiển thị giá trị bno2 */}
                   </div>
                 ))}
               </div>
@@ -1125,8 +1267,13 @@ const MainScreen: React.FC = () => {
         </div>
 
         <div style={{ width: "80%", paddingLeft: "100px" }}>
-          {/* <Image quality={100} width={1000} height={700} src="/assets/image/block.png" alt="qq" /> */}
-          {blockNames.map((blockName) => renderBlock(blockName))}
+          {/* Thay đổi cách hiển thị block */}
+          {/* Hiển thị tất cả các block trong blockNameMain, không phụ thuộc vào blockNames */}
+          {blockNameMain.map((blockName) => (
+            <React.Fragment key={blockName}>
+              {renderBlock(blockName)}
+            </React.Fragment>
+          ))}
         </div>
 
         {isOverlayVisible && (
