@@ -7,8 +7,29 @@
   .grid-cell {
     border: 1px solid #ccc;
     background-color: #fff;
+    cursor: pointer; /* Thêm cursor pointer để chỉ ra ô có thể click */
+    
     &.selected-cell {
-      background-color: rgba(0, 123, 255, 0.3); // Màu vùng quét
+      background-color: rgba(0, 123, 255, 0.3); /* Màu vùng quét */
+      position: relative;
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border: 2px dashed #0056b3; /* Đường viền đứt để hiển thị vùng chọn */
+        pointer-events: none; /* Không làm ảnh hưởng sự kiện chuột */
+        z-index: 5;
+      }
+    }
+    /* Add highlighting for cells being dragged/selected */
+    &.ag-cell-range-selected:not(.ag-cell-range-single-cell) {
+      background-color: rgba(0, 123, 255, 0.3) !important;
+    }
+    &.ag-cell-range-selected {
+      background-color: rgba(0, 123, 255, 0.3) !important;
     }
   }
 
@@ -124,5 +145,37 @@
   .ant-segmented{ 
     border: 1px solid #cbd4e1;
   }
-  
+}
+
+/* Add global styles to override AG Grid default selection behavior */
+.ag-theme-alpine .ag-cell-range-selected:not(.ag-cell-focus),
+.ag-theme-alpine .ag-body-viewport:not(.ag-has-focus) .ag-cell-range-single-cell:not(.ag-cell-inline-editing) {
+  background-color: rgba(0, 123, 255, 0.3) !important;
+}
+
+/* Make the selection more visible during dragging */
+.ag-cell.ag-selection-fill-top,
+.ag-cell.ag-selection-fill-right,
+.ag-cell.ag-selection-fill-bottom,
+.ag-cell.ag-selection-fill-left {
+  border-color: #0077ff !important;
+  border-width: 2px !important;
+}
+
+/* Animation cho spinner loading */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  font-size: 10px;
+  position: relative;
+  border: 3px solid rgba(93, 201, 239, 0.3);
+  border-top: 3px solid #5dc9ef;
+  animation: spin 1s linear infinite;
 }
