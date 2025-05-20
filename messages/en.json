@@ -4769,7 +4769,8 @@
     "bargeYear": "Year",
     "bargeVoy": "Voyage",
     "serviceIn": "Service in",
-    "shippingLine": "Shipping line"
+    "shippingLine": "Shipping line",
+    "setupSEQ": "Setup Sequence"
   },
   "BlockGrading": {
     "block": "Block",

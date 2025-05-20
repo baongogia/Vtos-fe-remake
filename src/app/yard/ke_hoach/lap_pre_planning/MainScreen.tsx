@@ -24,7 +24,21 @@ import { RiArrowGoBackFill } from "react-icons/ri";
 import "./index.scss";
 import ColorPicker, { Color } from "antd/lib/color-picker";
 import { toast } from "react-toastify";
-import { getBlNo, getBlockPreplan, getDistinctFpod, getDistinctLaneCode, getDistinctOpr, getDistinctPod, getLockField, getPreBlockSetupSeq, getPreBlockVessel, getSoundGrade, getStatistic, getVesselCode } from "@/services/yard/api";
+import {
+  getBlNo,
+  getBlockPreplan,
+  getDistinctFpod,
+  getDistinctLaneCode,
+  getDistinctOpr,
+  getDistinctPod,
+  getLayoutPrePlanning,
+  getLockField,
+  getPreBlockSetupSeq,
+  getPreBlockVessel,
+  getSoundGrade,
+  getStatistic,
+  getVesselCode,
+} from "@/services/yard/api";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
 
 export interface BlockPreplanView {
@@ -46,20 +60,29 @@ export interface BlockPreplanView {
   planed: string;
 }
 
+export interface LayoutData {
+  idHno: string;
+  idVno: string;
+  block: string;
+  bno2: string;
+  bno4: string;
+  rno: string;
+}
+
 export interface Sequence {
   cBay: string;
   seq: number;
 }
 
 interface FormValues {
-  shipCD: string,
-  status: string,
-  size: string,
+  shipCD: string;
+  status: string;
+  size: string;
 }
 
 const MainScreen: React.FC = () => {
-  const t = useTranslations("MainScreen");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("MainScreen");
   const [form] = Form.useForm();
   const [formBlockPre] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
@@ -90,9 +113,13 @@ const MainScreen: React.FC = () => {
   const [distinctOpr, setDistinctOpr] = useState<any[]>([]);
   const [distinctLaneCode, setDistinctLaneCode] = useState<any[]>([]);
   const [soundGrade, setSoundGrade] = useState<any[]>([]);
-  const [rowDataBlockPreplan, setRowDataBlockPreplan] = useState<BlockPreplanView[]>([]);
+  const [rowDataBlockPreplan, setRowDataBlockPreplan] = useState<
+    BlockPreplanView[]
+  >([]);
   const [rowDataSequence, setRowDataSequence] = useState<Sequence[]>([]);
-  const [vesselBlockPreplanSelect, setVesselBlockPreplanSelect] = useState<any[]>([]);
+  const [vesselBlockPreplanSelect, setVesselBlockPreplanSelect] = useState<
+    any[]
+  >([]);
   const [vesselBlockPreplan, setVesselBlockPreplan] = useState("");
   const [classBlockPreplan, setClassBlockPreplan] = useState("");
   const [feStatus, setFeStatus] = useState<"F" | "E" | "*">("F");
@@ -101,14 +128,38 @@ const MainScreen: React.FC = () => {
   const [bargeVoy, setBargeVoy] = useState("");
   const [blNo, setBlNo] = useState<any[]>([]);
   const [lockField, setLockField] = useState<any>({});
+  const [YpHno, setYpHno] = useState<LayoutData[]>([]);
+  const [YpVno, setYpVno] = useState<LayoutData[]>([]);
 
+  const fetchLayout = useCallback(async () => {
+    try {
+      const response = await getLayoutPrePlanning();
+      const data = response.data.data;
+      setYpHno(data);
+      setYpVno(data);
+    } catch (error: any) {
+      toast.error(error.response.message || "Error fetching data");
+    }
+  }, []);
+
+  // const YP_HNO = YpHno.filter((item) => item.bno2).map((item) => ({
+  //   id: item.idHno,
+  //   BLOCK: item.block,
+  //   BNO2: item.bno2,
+  // }));
+
+  // const YP_VNO = YpVno.filter((item) => item.rno).map((item) => ({
+  //   id: item.idVno,
+  //   BLOCK: item.block,
+  //   RNO: item.rno,
+  // }));
 
   const fetchSelection = useCallback(
     async (
       bargeCD: string,
       bargeYear: string,
       bargeVoy: string,
-      vesselCode?: string,
+      vesselCode?: string
     ) => {
       try {
         const resLock = await getLockField();
@@ -137,7 +188,6 @@ const MainScreen: React.FC = () => {
 
         const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
         setBlNo(resBlNo.data);
-
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -146,14 +196,10 @@ const MainScreen: React.FC = () => {
   );
 
   const fetchDataBlockPreView = useCallback(
-    async (
-      shipCd?: string,
-      cntrClass?: string,
-    ) => {
+    async (shipCd?: string, cntrClass?: string) => {
       try {
         const resBlockPreplan = await getBlockPreplan(shipCd, cntrClass);
         setRowDataBlockPreplan(resBlockPreplan.data.data.data);
-
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -162,11 +208,7 @@ const MainScreen: React.FC = () => {
   );
 
   const fetchDataStatistic = useCallback(
-    async (
-      shipCD: string,
-      status: string,
-      size: string,
-    ) => {
+    async (shipCD: string, status: string, size: string) => {
       try {
         const resBlockPreplan = await getStatistic(shipCD, status, size);
         setRowDataBlockPreplan(resBlockPreplan.data);
@@ -180,9 +222,16 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
-    console.log("lock", lockField);
-    
-  }, [lockField, bargeCD, bargeYear, bargeVoy, vesselCode, fetchSelection, fetchDataBlockPreView]);
+    fetchLayout();
+  }, [
+    fetchLayout,
+    bargeCD,
+    bargeYear,
+    bargeVoy,
+    vesselCode,
+    fetchSelection,
+    fetchDataBlockPreView,
+  ]);
 
   const onFinish = async (values: FormValues) => {
     if (isOverlayVisible === true) {
@@ -192,13 +241,11 @@ const MainScreen: React.FC = () => {
         const result = await fetchDataStatistic(values.shipCD, feStatus, size);
         form.setFieldsValue({ qty: result });
         console.log("Result:", result);
-
       } catch (error) {
         console.error("Failed to fetch statistic:", error);
       }
     }
   };
-
 
   const onRowSelect = async () => {
     const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
@@ -239,7 +286,7 @@ const MainScreen: React.FC = () => {
     { field: "hcChk", headerName: t("hcCHK"), editable: false },
     { field: "tp", headerName: t("type"), editable: false },
     { field: "fe", headerName: t("fullEmpty"), editable: false },
-    { field: "shipID", headerName: t("shipID"), editable: false },  // 
+    { field: "shipID", headerName: t("shipID"), editable: false }, //
     { field: "cargoType", headerName: t("cargoType"), editable: false },
     { field: "blNo", headerName: t("blNo"), editable: false },
     { field: "cntrCond", headerName: t("ctnCondition"), editable: false },
@@ -252,8 +299,6 @@ const MainScreen: React.FC = () => {
     { field: "cbay", headerName: t("cBay"), editable: false },
     { field: "equSeq", headerName: t("seq"), editable: false },
   ]);
-
-
 
   // const onChangeRadio = (e: RadioChangeEvent) => {
   //     setValue(e.target.value);
@@ -273,14 +318,13 @@ const MainScreen: React.FC = () => {
     setIsModalVisibleSetupSEQ(false); // Đóng modal
   }, []);
 
-  // Select Barge 
+  // Select Barge
   const handleSelectShip = (selectedShip: SelectBarge) => {
     if (selectedShip && selectedShip.shipCD) {
       // form.setFieldsValue({ shipKey: selectedShip.shipCD });
       setBargeCD(selectedShip.shipCD);
       setBargeYear(selectedShip.shipYear);
       setBargeVoy(selectedShip.shipVoy);
-
     } else {
       toast.warning(mes("warning.selectShipFirst"));
     }
@@ -682,8 +726,9 @@ const MainScreen: React.FC = () => {
                     return (
                       <div
                         key={`cell-${row.BNO2}-${tier.RNO}`}
-                        className={`grid-cell ${isSelected ? "selected-cell" : ""
-                          }`}
+                        className={`grid-cell ${
+                          isSelected ? "selected-cell" : ""
+                        }`}
                         style={{
                           width: "40px",
                           height: "40px",
@@ -691,8 +736,8 @@ const MainScreen: React.FC = () => {
                           backgroundColor: cellData
                             ? cellData.COLOR
                             : isSelected
-                              ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
-                              : "#FFF",
+                            ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
+                            : "#FFF",
                         }}
                         onMouseDown={() =>
                           handleMouseDown(blockName, row.BNO2, tier.RNO)
@@ -964,7 +1009,9 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
-                      disabled={lockField.isLockLaneCode === true ? false : true}
+                      disabled={
+                        lockField.isLockLaneCode === true ? false : true
+                      }
                     />
                   </Form.Item>
                   <Form.Item name="soundGrade" style={{ width: "50%" }}>
@@ -982,7 +1029,9 @@ const MainScreen: React.FC = () => {
                           };
                         }),
                       ]}
-                      disabled={lockField.isLockSoundGrade === true ? false : true}
+                      disabled={
+                        lockField.isLockSoundGrade === true ? false : true
+                      }
                     />
                   </Form.Item>
                 </div>
@@ -1014,7 +1063,14 @@ const MainScreen: React.FC = () => {
               </div>
               <div className="setting-form">
                 <h4>{t("size")}</h4>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "22px", justifyContent: "center" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "22px",
+                    justifyContent: "center",
+                  }}
+                >
                   <div style={{ width: "max-content" }}>
                     <Form.Item name="size">
                       <Segmented
@@ -1032,11 +1088,14 @@ const MainScreen: React.FC = () => {
                     </Form.Item>
                   </div>
 
-
                   <div className="hc-switch">
                     <span>HC</span>
                     <Form.Item name="hc">
-                      <Switch defaultChecked onChange={onChange} disabled={lockField.isLockHcChk === true ? false : true}/>
+                      <Switch
+                        defaultChecked
+                        onChange={onChange}
+                        disabled={lockField.isLockHcChk === true ? false : true}
+                      />
                     </Form.Item>
                   </div>
                 </div>

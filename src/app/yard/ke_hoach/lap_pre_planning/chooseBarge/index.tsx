@@ -67,7 +67,7 @@ const ChooseBarge: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   useEffect(() => {
     fetchDataCus();
-  }, [fetchDataCus]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -156,7 +156,7 @@ const ChooseBarge: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
           </Cbutton>,
         ]}
       >
-        <div style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="modal-container__search">
             <InputSearch
               placeholder={t("search")}
