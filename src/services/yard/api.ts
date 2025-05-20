@@ -159,7 +159,9 @@ export const getBlockOtp = () => {
 };
 
 export const getBlockData = (block: string) => {
-  return api.get(`/v1/yardPlanning/sequence-setup/seqmodel-by-block?block=${block}`);
+  return api.get(
+    `/v1/yardPlanning/sequence-setup/seqmodel-by-block?block=${block}`
+  );
 };
 export const getBRT = (block: string) => {
   return api.get(`/v1/yardPlanning/sequence-setup/bay-row-view?block=${block}`);
@@ -397,6 +399,10 @@ export const getDistinctLaneCode = () => {
 
 export const getSoundGrade = () => {
   return api.get(`/v1/yardPlanning/sound-grade`);
+};
+
+export const getLayoutPrePlanning = () => {
+  return api.get("/v1/yardPlanning/pre-planning/pre-planning-layout");
 };
 
 export const getBlockPreplan = (shipCd?: string, cntrClass?: string) => {
