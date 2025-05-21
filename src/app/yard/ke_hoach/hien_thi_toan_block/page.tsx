@@ -349,7 +349,6 @@ export default function DisplayEntireBlock() {
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
   const [areaData, setAreaData] = useState<AreaData[]>([]);
-  console.log(" DisplayEntireBlock ~ areaData:", areaData);
 
   const fetchContainerData = async (offset = 0, limit = 15) => {
     try {
@@ -450,7 +449,6 @@ export default function DisplayEntireBlock() {
       });
 
       setTimeout(() => setIsLoading(false), 500);
-      toast.success("Nạp dữ liệu thành công");
     } catch (error) {
       console.log(error);
       setIsLoading(false);

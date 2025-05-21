@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { Button, Card, Col, Form, Input, Row, Segmented, Tooltip } from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
@@ -8,6 +8,8 @@ import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 import LayoutContent from "@/components/layoutContent";
 import { toast } from "react-toastify";
+import { getBayMap, getContInBay } from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 const mockData = {
   YARDJOB: [
@@ -64,98 +66,21 @@ const mockData = {
   ],
 };
 
-const bayMapData = { row: "8", tier: "5" };
-
-const containerData = {
-  main: [
-    {
-      ID: "67538",
-      CntrNo: "THUU2323233",
-      OprID: "OCL",
-      ISO_SZTP: "22G0",
-      Status: "E",
-      ContCondition: "A",
-      cBlock: "A",
-      cBay: "02",
-      cRow: "03",
-      cTier: "1",
-      TruckNo: "GDTW5343",
-      CMDWeight: "4.00",
-      POD: null,
-      CntrClass: "1",
-      contCode: "H",
-    },
-    {
-      ID: "67551",
-      CntrNo: "NHFY2424244",
-      OprID: "OCL",
-      ISO_SZTP: "22G0",
-      Status: "E",
-      ContCondition: null,
-      cBlock: "A",
-      cBay: "01",
-      cRow: "01",
-      cTier: "1",
-      TruckNo: "GDTW5343",
-      CMDWeight: "4.00",
-      POD: "VNNDV",
-      CntrClass: "2",
-      contCode: "H",
-    },
-  ],
-  tail: [
-    {
-      ID: "67538",
-      CntrNo: "THUU2323233",
-      OprID: "OCL",
-      ISO_SZTP: "22G0",
-      Status: "E",
-      ContCondition: "A",
-      cBlock: "A",
-      cBay: "02",
-      cRow: "04",
-      cTier: "2",
-      TruckNo: "GDTW5343",
-      CMDWeight: "4.00",
-      POD: null,
-      CntrClass: "1",
-      contCode: "H",
-    },
-    {
-      ID: "67551",
-      CntrNo: "NHFY2424244",
-      OprID: "OCL",
-      ISO_SZTP: "22G0",
-      Status: "E",
-      ContCondition: null,
-      cBlock: "A",
-      cBay: "01",
-      cRow: "01",
-      cTier: "3",
-      TruckNo: "GDTW5343",
-      CMDWeight: "4.00",
-      POD: "VNNDV",
-      CntrClass: "2",
-      contCode: "H",
-    },
-  ],
-};
-
 interface ContainerData {
   ID: string;
-  CntrNo: string;
-  OprID: string;
-  ISO_SZTP: string;
-  Status: string;
-  ContCondition: string | null;
+  cntrNo: string;
+  oprCD: string;
+  isoSztp: string;
+  status: string;
+  contCondition: string | null;
   cBlock: string;
   cBay: string;
   cRow: string;
   cTier: string;
   TruckNo: string;
-  CMDWeight: string;
-  POD: string | null;
-  CntrClass: string | null;
+  cmdWeight: string;
+  pod: string | null;
+  cntrClassCD: string | null;
   contCode: string | null;
   cYardJob?: string;
   isFromCard?: boolean;
@@ -163,18 +88,53 @@ interface ContainerData {
 
 function CHE() {
   const [form] = Form.useForm();
-  // const t = useTranslations("CHE");
-  const [yardJobs] = useState(mockData.YARDJOB);
-  const bayList = Array.from(
-    new Set(yardJobs.map((job) => job.cBay).filter(Boolean))
-  ).sort((a, b) => parseInt(a) - parseInt(b));
-  const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
-  const [selectedContainer, setSelectedContainer] =
-    useState<ContainerData | null>(null);
   const [equip, setEquip] = useState("");
   const [block, setBlock] = useState("");
   const [bay, setBay] = useState("");
+  const [yardJobs] = useState(mockData.YARDJOB);
+  const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
   const [hasFetchedJob, setHasFetchedJob] = useState(false);
+
+  const [bayMapData, setBayMapData] = useState<{
+    tier: string;
+    row: string;
+  } | null>(null);
+  const [containerData, setContainerData] = useState([]);
+  const bayList = Array.from(
+    new Set(yardJobs.map((job) => job.cBay).filter(Boolean))
+  ).sort((a, b) => parseInt(a) - parseInt(b));
+  const [selectedContainer, setSelectedContainer] =
+    useState<ContainerData | null>(null);
+
+  const fetchBayMap = useCallback(async () => {
+    try {
+      if (block && bay) {
+        const searchFilter: any = [];
+        searchFilter.push({
+          key: "block",
+          type: FilterOperationType.Ilike,
+          value: block,
+        });
+        searchFilter.push({
+          key: "bay",
+          type: FilterOperationType.Ilike,
+          value: bay,
+        });
+        const bayRes = await getBayMap(searchFilter);
+        setBayMapData(bayRes.data.data);
+        const contRes = await getContInBay(block, bay.slice(0, 2));
+        if (contRes.data.data) {
+          setContainerData(contRes.data.data);
+        }
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  }, [block, bay]);
+
+  useEffect(() => {
+    fetchBayMap();
+  }, [block, fetchBayMap]);
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -202,7 +162,7 @@ function CHE() {
   const renderBayMap = (
     tier: string,
     row: string,
-    containerData: { main: ContainerData[]; tail: ContainerData[] }
+    containerData: ContainerData[]
   ) => {
     const tierNum = parseInt(tier, 10);
     const rowNum = parseInt(row, 10);
@@ -244,88 +204,175 @@ function CHE() {
 
           {/* Lưới chính */}
           <div style={{ display: "flex", flexDirection: "column" }}>
-            {
-              [...Array(tierNum)]
-                .map((_, tierIndex) => (
-                  <div key={tierIndex} style={{ display: "flex" }}>
-                    {[...Array(rowNum)].map((_, rowIndex) => {
-                      const mainData = containerData.main.find(
-                        (container) =>
-                          parseInt(container.cTier) === tierIndex + 1 &&
-                          parseInt(container.cRow) === rowIndex + 1
-                      );
+            {[...Array(tierNum)]
+              .map((_, tierIndex) => (
+                <div key={tierIndex} style={{ display: "flex" }}>
+                  {[...Array(rowNum)].map((_, rowIndex) => {
+                    const Data = containerData.find(
+                      (container) =>
+                        parseInt(container.cTier) === tierIndex + 1 &&
+                        parseInt(container.cRow) === rowIndex + 1
+                    );
 
-                      const tailData = containerData.tail.find(
-                        (container) =>
-                          parseInt(container.cTier) === tierIndex + 1 &&
-                          parseInt(container.cRow) === rowIndex + 1
-                      );
+                    return (
+                      <div
+                        key={rowIndex}
+                        className="grid-cell"
+                        onClick={() => {
+                          if (selectedContainer) {
+                            // Kiểm tra xem container đã được gán chưa
+                            const hasAssigned = containerData.some(
+                              (c) => c.cntrNo === selectedContainer.cntrNo
+                            );
 
-                      return (
-                        <div
-                          key={rowIndex}
-                          className="grid-cell"
-                          onClick={() => {
-                            if (selectedContainer) {
-                              // Kiểm tra xem container đã được gán chưa
-                              const hasAssigned = containerData.main.some(
-                                (c) => c.CntrNo === selectedContainer.CntrNo
+                            if (hasAssigned) {
+                              // Di chuyển container nếu đã gán trước đó
+                              containerData = containerData.filter(
+                                (c) => c.cntrNo !== selectedContainer.cntrNo
                               );
-
-                              if (hasAssigned) {
-                                // Di chuyển container nếu đã gán trước đó
-                                containerData.main = containerData.main.filter(
-                                  (c) => c.CntrNo !== selectedContainer.CntrNo
-                                );
-                              }
-
-                              containerData.main.push({
-                                ...selectedContainer,
-                                cTier: (tierIndex + 1).toString(),
-                                cRow: (rowIndex + 1).toString(),
-                                cYardJob: selectedContainer.cYardJob,
-                                isFromCard: true,
-                              });
-
-                              toast.success("Thay đổi công việc thành công");
-                              setFilteredJobs((prev) => [...prev]);
                             }
-                          }}
-                          style={{
-                            width: "180px",
-                            height: "80px",
-                            border: "1px solid #3eb5e0",
-                            display: "flex",
-                            flexDirection: "column",
-                            background: tailData
-                              ? "rgb(220, 220, 220)"
-                              : "white", // Nếu là tail thì tô xám
-                            fontFamily: "Arial, sans-serif",
-                            fontSize: "16px",
-                            position: "relative",
-                            justifyContent: "space-between",
-                            overflow: "hidden",
-                          }}
-                        >
-                          {mainData ? (
-                            <>
-                              {/* Container Number */}
-                              <div
+
+                            containerData.push({
+                              ...selectedContainer,
+                              cTier: (tierIndex + 1).toString(),
+                              cRow: (rowIndex + 1).toString(),
+                              cYardJob: selectedContainer.cYardJob,
+                              isFromCard: true,
+                            });
+
+                            toast.success("Thay đổi công việc thành công");
+                            setFilteredJobs((prev) => [...prev]);
+                          }
+                        }}
+                        style={{
+                          width: "180px",
+                          height: "80px",
+                          border: "1px solid #3eb5e0",
+                          display: "flex",
+                          flexDirection: "column",
+                          fontFamily: "Arial, sans-serif",
+                          fontSize: "16px",
+                          position: "relative",
+                          justifyContent: "space-between",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {Data ? (
+                          <>
+                            {/* Container Number */}
+                            <div
+                              style={{
+                                backgroundColor: "lightblue",
+                                width: "90%",
+                                position: "relative",
+                                left: "-1vw",
+                                top: "0",
+                                borderRight: "1px solid #0056b3",
+                                borderBottom: "1px solid #0056b3",
+                                padding: "0.2em 0.1em",
+                                display: "inline-block",
+                                transform: "skew(-30deg)",
+                                fontSize: "20px",
+                                fontWeight: "bold",
+                                paddingLeft: "1vw",
+                                zIndex: 1,
+                              }}
+                            >
+                              <strong
                                 style={{
-                                  backgroundColor: "lightblue",
-                                  width: "90%",
-                                  position: "relative",
-                                  left: "-1vw",
-                                  top: "0",
-                                  borderRight: "1px solid #0056b3",
-                                  borderBottom: "1px solid #0056b3",
-                                  padding: "0.2em 0.1em",
-                                  display: "inline-block",
-                                  transform: "skew(-30deg)",
                                   fontSize: "20px",
                                   fontWeight: "bold",
-                                  paddingLeft: "1vw",
-                                  zIndex: 1,
+                                  alignSelf: "flex-start",
+                                  transform: "skew(30deg)",
+                                  display: "inline-block",
+                                }}
+                              >
+                                {Data.cntrNo}
+                              </strong>
+                            </div>
+
+                            {Data?.isFromCard ? (
+                              <div
+                                style={{
+                                  backgroundColor: containerData.some(
+                                    (c) =>
+                                      parseInt(c.cTier) === tierIndex + 2 &&
+                                      parseInt(c.cRow) === rowIndex + 1 &&
+                                      c.isoSztp !== Data?.isoSztp
+                                  )
+                                    ? "rgba(255, 0, 0, 0.5)"
+                                    : "rgba(0, 128, 0, 0.5)",
+                                }}
+                                className="che-icon"
+                              >
+                                {["LO", "GO", "YO"].includes(
+                                  Data.cYardJob as string
+                                ) ? (
+                                  <FaChevronUp color="white" size={50} />
+                                ) : (
+                                  <FaChevronDown color="white" size={50} />
+                                )}
+                              </div>
+                            ) : null}
+
+                            {/* Operator & ISO Code */}
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                width: "100%",
+                              }}
+                            >
+                              <span style={{ fontWeight: "bold" }}>
+                                {Data.oprCD}
+                              </span>
+                              <span>{Data.isoSztp}</span>
+                              <span>
+                                {Data.status}
+                                <span style={{ fontWeight: "bold" }}>
+                                  ({Data.contCondition ?? "-"})
+                                </span>
+                              </span>
+                            </div>
+
+                            {/* Status & Condition */}
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                alignContent: "center",
+                              }}
+                            >
+                              <span
+                                style={{ fontWeight: "bold", width: "40%" }}
+                              >
+                                {Data.pod ?? ""}
+                              </span>
+                              <span style={{ width: "25%" }}>
+                                {Data.cmdWeight}
+                              </span>
+                              <span style={{ width: "20%" }}>
+                                {Data.cntrClassCD === "1"
+                                  ? "IM"
+                                  : Data.cntrClassCD === "2"
+                                  ? "EX"
+                                  : ""}
+                              </span>
+                              <div
+                                style={{
+                                  fontWeight: "bold",
+                                  backgroundColor: "lightblue",
+                                  width: "33px",
+                                  textAlign: "end",
+                                  position: "relative",
+                                  right: "-0.5em",
+                                  bottom: "0px",
+                                  borderTop: "1px solid #0056b3",
+                                  borderLeft: "1px solid #0056b3",
+                                  padding: "0.2em 0.5em",
+                                  transform: "skew(-30deg)",
+                                  display: "inline-block",
                                 }}
                               >
                                 <strong
@@ -337,148 +384,49 @@ function CHE() {
                                     display: "inline-block",
                                   }}
                                 >
-                                  {mainData.CntrNo}
+                                  {Data.contCode ?? ""}
                                 </strong>
                               </div>
-
-                              {mainData?.isFromCard ? (
-                                <div
-                                  style={{
-                                    backgroundColor: containerData.main.some(
-                                      (c) =>
-                                        parseInt(c.cTier) === tierIndex + 2 &&
-                                        parseInt(c.cRow) === rowIndex + 1 &&
-                                        c.ISO_SZTP !== mainData?.ISO_SZTP
-                                    )
-                                      ? "rgba(255, 0, 0, 0.5)"
-                                      : "rgba(0, 128, 0, 0.5)",
-                                  }}
-                                  className="che-icon"
-                                >
-                                  {["LO", "GO", "YO"].includes(
-                                    mainData.cYardJob as string
-                                  ) ? (
-                                    <FaChevronUp color="white" size={50} />
-                                  ) : (
-                                    <FaChevronDown color="white" size={50} />
-                                  )}
-                                </div>
-                              ) : null}
-
-                              {/* Operator & ISO Code */}
-                              <div
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  width: "100%",
-                                }}
-                              >
-                                <span style={{ fontWeight: "bold" }}>
-                                  {mainData.OprID}
-                                </span>
-                                <span>{mainData.ISO_SZTP}</span>
-                                <span>
-                                  {mainData.Status}
-                                  <span style={{ fontWeight: "bold" }}>
-                                    ({mainData.ContCondition ?? "-"})
-                                  </span>
-                                </span>
-                              </div>
-
-                              {/* Status & Condition */}
-                              <div
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  width: "100%",
-                                  alignContent: "center",
-                                }}
-                              >
-                                <span
-                                  style={{ fontWeight: "bold", width: "40%" }}
-                                >
-                                  {mainData.POD ?? ""}
-                                </span>
-                                <span style={{ width: "25%" }}>
-                                  {mainData.CMDWeight}
-                                </span>
-                                <span style={{ width: "20%" }}>
-                                  {mainData.CntrClass === "1"
-                                    ? "IM"
-                                    : mainData.CntrClass === "2"
-                                    ? "EX"
-                                    : ""}
-                                </span>
-                                <div
-                                  style={{
-                                    fontWeight: "bold",
-                                    backgroundColor: "lightblue",
-                                    width: "33px",
-                                    textAlign: "end",
-                                    position: "relative",
-                                    right: "-0.5em",
-                                    bottom: "0px",
-                                    borderTop: "1px solid #0056b3",
-                                    borderLeft: "1px solid #0056b3",
-                                    padding: "0.2em 0.5em",
-                                    transform: "skew(-30deg)",
-                                    display: "inline-block",
-                                  }}
-                                >
-                                  <strong
-                                    style={{
-                                      fontSize: "20px",
-                                      fontWeight: "bold",
-                                      alignSelf: "flex-start",
-                                      transform: "skew(30deg)",
-                                      display: "inline-block",
-                                    }}
-                                  >
-                                    {mainData.contCode ?? ""}
-                                  </strong>
-                                </div>
-                              </div>
-                            </>
-                          ) : tailData ? (
-                            <div
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: "24px",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: "194px",
-                                  height: "1px",
-                                  backgroundColor: "gray",
-                                  transform: "rotate(23deg)",
-                                  transformOrigin: "-1px 0px",
-                                }}
-                              ></div>
-                              <div
-                                style={{
-                                  width: "193px",
-                                  height: "1px",
-                                  backgroundColor: "gray",
-                                  transform: "rotate(-23deg)",
-                                  transformOrigin: "96% 38px",
-                                }}
-                              ></div>
                             </div>
-                          ) : (
-                            <></>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))
-                .reverse() /* Đảo ngược để lấy từ dưới lên */
-            }
+                          </>
+                        ) : (
+                          // <div
+                          //   style={{
+                          //     width: "100%",
+                          //     height: "100%",
+                          //     alignItems: "center",
+                          //     justifyContent: "center",
+                          //     fontSize: "24px",
+                          //     fontWeight: "bold",
+                          //   }}
+                          // >
+                          //   <div
+                          //     style={{
+                          //       width: "194px",
+                          //       height: "1px",
+                          //       backgroundColor: "gray",
+                          //       transform: "rotate(23deg)",
+                          //       transformOrigin: "-1px 0px",
+                          //     }}
+                          //   ></div>
+                          //   <div
+                          //     style={{
+                          //       width: "193px",
+                          //       height: "1px",
+                          //       backgroundColor: "gray",
+                          //       transform: "rotate(-23deg)",
+                          //       transformOrigin: "96% 38px",
+                          //     }}
+                          //   ></div>
+                          // </div>
+                          <div className=""></div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))
+              .reverse()}
           </div>
         </div>
 
@@ -811,7 +759,7 @@ function CHE() {
                         onClick={() => setSelectedContainer(job)}
                         style={{
                           boxShadow:
-                            selectedContainer?.CntrNo === job.CntrNo
+                            selectedContainer?.cntrNo === job.cntrNo
                               ? "0 0 10px #0056b3"
                               : "",
                         }}
@@ -828,7 +776,7 @@ function CHE() {
                             className="job-type-badge badge"
                             style={{
                               backgroundColor:
-                                selectedContainer?.CntrNo === job.CntrNo
+                                selectedContainer?.cntrNo === job.cntrNo
                                   ? "#0056b3"
                                   : "",
                             }}
@@ -986,12 +934,9 @@ function CHE() {
         }
         content3={
           <div style={{ overflowX: "auto" }}>
-            {equip === "Thiết bị A" &&
-            block === "Block 1" &&
-            bay === "Bay A" ? (
-              renderBayMap(bayMapData.tier, bayMapData.row, containerData)
-            ) : (equip === "Thiết bị A" && block === "APRON") ||
-              block === "MR" ? (
+            {equip && block && bay && bayMapData ? (
+              renderBayMap("7", "3", containerData)
+            ) : (equip && block === "APRON") || block === "MR" ? (
               <div
                 style={{
                   display: "flex",
@@ -1051,11 +996,11 @@ function CHE() {
                     </Button>
                   </div>
                 </div>
-                {renderBayMap(bayMapData.tier, bayMapData.row, containerData)}
+                {bayMapData
+                  ? renderBayMap(bayMapData.tier, bayMapData.row, containerData)
+                  : ""}
               </div>
-            ) : (
-              <></>
-            )}
+            ) : null}
           </div>
         }
       />

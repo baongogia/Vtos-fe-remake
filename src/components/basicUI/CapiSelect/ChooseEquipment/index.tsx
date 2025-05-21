@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Modal, List, Typography, Input } from "antd";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
@@ -8,6 +8,8 @@ import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../../Cbutton";
 import "./index.scss";
+import { getBayChe, getBlockChe, getThietBiChe } from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface InputEquipmentProps {
   onSelectEquip?: (selectedDevice: any) => void;
@@ -24,9 +26,9 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   const mes = useTranslations("HandleNotion");
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
-  const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
-  const [selectedBay, setSelectedBay] = useState<string | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState<string>("");
+  const [selectedBlock, setSelectedBlock] = useState<string>("");
+  const [selectedBay, setSelectedBay] = useState<string>("");
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
@@ -37,20 +39,55 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   };
 
   // Danh sách dữ liệu (có thể thay thế bằng API)
-  const devices = ["Thiết bị A", "Thiết bị B", "Thiết bị C"];
-  const blocksByDevice: Record<string, string[]> = {
-    "Thiết bị A": ["Block 1", "Block 2", "APRON", "MR"],
-    "Thiết bị B": ["Block 3", "Block 4"],
-    "Thiết bị C": ["Block 5", "Block 6"],
-  };
-  const baysByBlock: Record<string, string[]> = {
-    "Block 1": ["Bay A", "Bay B"],
-    "Block 2": ["Bay C", "Bay D"],
-    "Block 3": ["Bay E", "Bay F"],
-    "Block 4": ["Bay G", "Bay H"],
-    "Block 5": ["Bay I", "Bay J"],
-    "Block 6": ["Bay K", "Bay L"],
-  };
+  const [devices, setDevices] = useState<string[]>([]);
+  const [blocksByDevice, setBlockByDevice] = useState<Record<string, string[]>>(
+    {}
+  );
+  const [baysByBlock, setBaysByBlock] = useState<Record<string, string[]>>({});
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      // Fetch thiết bị
+      const equipmentsRes = await getThietBiChe("RS");
+      const deviceList =
+        equipmentsRes?.data?.data?.map((item: any) => item.equNo) || [];
+      setDevices(deviceList);
+
+      if (selectedDevice) {
+        const blocksRes = await getBlockChe(selectedDevice);
+        const blockList =
+          blocksRes?.data?.map((item: any) => item.iLocation) || [];
+        setBlockByDevice((prev) => ({
+          ...prev,
+          [selectedDevice]: blockList,
+        }));
+
+        if (selectedBlock) {
+          const searchFilter: any = [
+            {
+              key: "block",
+              type: FilterOperationType.Ilike,
+              value: selectedBlock,
+            },
+          ];
+          const baysRes = await getBayChe(searchFilter);
+          const bayList = Array.from(
+            new Set(baysRes?.data?.data?.map((item: any) => item.bay) || [])
+          ) as string[];
+          setBaysByBlock((prev) => ({
+            ...prev,
+            [selectedBlock]: bayList,
+          }));
+        }
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  }, [selectedDevice, selectedBlock]);
+
+  React.useEffect(() => {
+    fetchAllOptions();
+  }, [fetchAllOptions]);
 
   const handleOk = () => {
     if (onSelectEquip && selectedDevice) {
@@ -93,7 +130,6 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             onClick={showModal}
           />
         }
-        // disabled={disabled}
       />
       {/* Modal */}
       <Modal
@@ -134,36 +170,51 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             {t("titleModal")}
           </h2>
           {/* Content */}
-          <div style={{ display: "flex", gap: "20px", width: "100%" }}>
-            {/* Danh sách Thiết bị */}
-            <div style={{ flex: 1 }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "12px",
+              width: "100%",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <Typography.Title style={{ color: "white" }} level={4}>
                 {t("device")}
               </Typography.Title>
-              <List
-                dataSource={devices}
-                style={{ border: "1px solid #fff", borderRadius: "4px" }}
-                renderItem={(item) => (
-                  <List.Item
-                    onClick={() => {
-                      setSelectedDevice(item);
-                      setInputValue(item);
-                      setSelectedBlock(null);
-                      setSelectedBay(null);
-                    }}
-                    style={{
-                      cursor: "pointer",
-                      paddingLeft: "12px",
-                      borderBottom: "1px solid #fff",
-                      background:
-                        selectedDevice === item ? "white" : "transparent",
-                      color: selectedDevice === item ? "#0056b3" : "white",
-                    }}
-                  >
-                    {item}
-                  </List.Item>
-                )}
-              />
+              {/* Danh sách Thiết bị */}
+              <div
+                style={{
+                  flex: 1,
+                  maxHeight: 400,
+                  overflow: "auto",
+                  border: "1px solid #fff",
+                  borderRadius: "4px",
+                }}
+              >
+                <List
+                  dataSource={devices}
+                  renderItem={(item) => (
+                    <List.Item
+                      onClick={() => {
+                        setSelectedDevice(item);
+                        setInputValue(item);
+                        setSelectedBlock("");
+                        setSelectedBay("");
+                      }}
+                      style={{
+                        cursor: "pointer",
+                        paddingLeft: "12px",
+                        borderBottom: "1px solid #fff",
+                        background:
+                          selectedDevice === item ? "white" : "transparent",
+                        color: selectedDevice === item ? "#0056b3" : "white",
+                      }}
+                    >
+                      {item}
+                    </List.Item>
+                  )}
+                />
+              </div>
             </div>
 
             {/* Danh sách Block (hiện khi chọn Thiết bị) */}
@@ -179,7 +230,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                     <List.Item
                       onClick={() => {
                         setSelectedBlock(item);
-                        setSelectedBay(null);
+                        setSelectedBay("");
                       }}
                       style={{
                         cursor: "pointer",
@@ -203,27 +254,38 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 <Typography.Title style={{ color: "white" }} level={4}>
                   Bay
                 </Typography.Title>
-                <List
-                  style={{ border: "1px solid #fff", borderRadius: "4px" }}
-                  dataSource={baysByBlock[selectedBlock] || []}
-                  renderItem={(item) => (
-                    <List.Item
-                      onClick={() => {
-                        setSelectedBay(item);
-                      }}
-                      style={{
-                        cursor: "pointer",
-                        paddingLeft: "12px",
-                        borderBottom: "1px solid #fff",
-                        background:
-                          selectedBay === item ? "white" : "transparent",
-                        color: selectedBay === item ? "#0056b3" : "white",
-                      }}
-                    >
-                      {item}
-                    </List.Item>
-                  )}
-                />
+                {/* Danh sách Bay */}
+                <div
+                  style={{
+                    flex: 1,
+                    maxHeight: 400,
+                    overflow: "auto",
+                    border: "1px solid #fff",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <List
+                    style={{}}
+                    dataSource={baysByBlock[selectedBlock] || []}
+                    renderItem={(item) => (
+                      <List.Item
+                        onClick={() => {
+                          setSelectedBay(item);
+                        }}
+                        style={{
+                          cursor: "pointer",
+                          paddingLeft: "12px",
+                          borderBottom: "1px solid #fff",
+                          background:
+                            selectedBay === item ? "white" : "transparent",
+                          color: selectedBay === item ? "#0056b3" : "white",
+                        }}
+                      >
+                        {item}
+                      </List.Item>
+                    )}
+                  />
+                </div>
               </div>
             )}
           </div>
