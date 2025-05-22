@@ -401,9 +401,16 @@ export const getSoundGrade = () => {
   return api.get(`/v1/yardPlanning/sound-grade`);
 };
 
-export const getLayoutPrePlanning = (block:string) => {
-  return api.get(`/v1/yardPlanning/pre-planning/pre-planning-layout?block=${block}`);
+export const getLayoutPrePlanning = (block: string) => {
+  return api.get(
+    `/v1/yardPlanning/pre-planning/pre-planning-layout?block=${block}`
+  );
 };
+
+export const getColorBlock = () => {
+  return api.get(`/v1/yardPlanning/pre-planning/pre-planning-color-by-block`);
+};
+
 export const getBlockName = () => {
   return api.get(`/v1/yardPlanning/list-block`);
 };
