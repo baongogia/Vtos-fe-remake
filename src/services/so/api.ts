@@ -59,17 +59,39 @@ export const completeJob = (id: string, data: any) => {
 };
 
 // CHE
-export const getThietBiChe = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/thiet-bi-che?${queryString}`);
+export const getThietBiChe = (equType: string) => {
+  return api.get(`/v1/so/che/thiet-bi?equType=${equType}`);
 };
 
-export const getBlockChe = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/block?${queryString}`);
+export const getBlockChe = (equPre: string) => {
+  return api.get(`/v1/so/che/block?equPre=${equPre}`);
 };
 
 export const getBayChe = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/bay-che?${queryString}`);
+  return api.get(`/v1/so/che/bay?${queryString}`);
+};
+
+export const getBayMap = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/che/bay-map?${queryString}`);
+};
+
+export const getContInBay = (block: string, bay: string) => {
+  let url = `/v1/so/che/cont-on-bay?`;
+  if (block) {
+    url += `block=${block}`;
+  }
+  if (bay) {
+    url += `&bay=${bay}`;
+  }
+  return api.get(url);
+};
+
+export const getContInArea = (area: string) => {
+  return api.get(`/v1/so/che/cont-in-area?area=${area}`);
+};
+
+export const getAllJobList = (area: string) => {
+  return api.get(`/v1/so/che/all-job-list?area=${area}`);
 };
