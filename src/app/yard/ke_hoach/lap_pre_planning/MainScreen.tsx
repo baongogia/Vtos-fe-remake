@@ -9,6 +9,7 @@ import {
   getBlNo,
   getBlockName,
   getBlockPreplan,
+  getColorBlock,
   getDistinctFpod,
   getDistinctLaneCode,
   getDistinctOpr,
@@ -32,7 +33,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-  useState
+  useState,
 } from "react";
 import { AiOutlineLineChart } from "react-icons/ai";
 import { FaSortAmountDown } from "react-icons/fa";
@@ -41,6 +42,7 @@ import { RiArrowGoBackFill } from "react-icons/ri";
 import { toast } from "react-toastify";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
 import "./index.scss";
+import { FcDeleteRow } from "react-icons/fc";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự
@@ -90,7 +92,16 @@ const MainScreen: React.FC = () => {
   const gridRefSequence = useRef<AgGridReact>(null);
   const gridRefBlockPreplan = useRef<AgGridReact>(null);
   const [color, setColor] = useState<Color>(); // Màu mặc định
-  
+  const [isDeleteMode, setIsDeleteMode] = useState(false); // State for delete mode
+
+  // Function to toggle between delete and add modes
+  const toggleDeleteMode = () => {
+    setIsDeleteMode((prev) => !prev);
+    toast.info(
+      isDeleteMode ? "Switched to Add Mode" : "Switched to Delete Mode"
+    );
+  };
+
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
     () =>
@@ -98,13 +109,20 @@ const MainScreen: React.FC = () => {
     [color]
   );
 
-
   // CSS cho nút
   const imgStyle: React.CSSProperties = {
     backgroundColor: bgColor,
     borderRadius: "4px",
     padding: "5px",
   };
+
+  // New styles for delete button with dynamic class
+  const deleteButtonStyle: React.CSSProperties = {
+    borderRadius: "4px",
+    padding: "5px",
+    cursor: "pointer",
+  };
+
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
   useState(false); // Hiển thị Modal Chọn Sà lan
   const [size, setSize] = useState<"20" | "40" | "45" | "48">("20");
@@ -131,12 +149,14 @@ const MainScreen: React.FC = () => {
   const [bargeVoy, setBargeVoy] = useState("");
   const [blNo, setBlNo] = useState<any[]>([]);
   const [lockField, setLockField] = useState<any>({});
-  const [YP_HNO, setYpHno] = useState<LayoutData[]>([]);
-  const [YP_VNO, setYpVno] = useState<LayoutData[]>([]);
- const [blockNameMain , setBlockNameMain] = useState<string[]>([]); // Danh sách tên block
-
+  const [YP_HNO, setYpHno] = useState<LayoutData[]>([]); //bay
+  const [YP_VNO, setYpVno] = useState<LayoutData[]>([]); // row
+  const [bno4, setBno4] = useState<LayoutData[]>([]); //bay cont40
+  const [blockNameMain, setBlockNameMain] = useState<string[]>([]); // Danh sách tên block
+  const [YP_PREPLAN, setYP_PREPLAN] = useState<{ [key: string]: any[] }>();
+  const [initialYP_PREPLAN, setInitialYP_PREPLAN] = useState<{}>();
   const [loadedBlocks, setLoadedBlocks] = useState<string[]>([]);
-
+  const [isSaving, setIsSaving] = useState(false); // Trạng thái lưu
   const fetBlockName = async () => {
     try {
       const response = await getBlockName();
@@ -146,102 +166,87 @@ const MainScreen: React.FC = () => {
     } catch (error: any) {
       console.error("Lỗi khi tải dữ liệu cho block A3:", error);
     }
-  }
+  };
+  const fetchColorBlock = async () => {
+    try {
+      const response = await getColorBlock();
+      const blockData = response.data;
+      setYP_PREPLAN(blockData);
+      setInitialYP_PREPLAN(blockData);
+      fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
+      fetBlockName();
+    } catch (error: any) {
+      console.error("Lỗi khi tải dữ liệu cho block :", error);
+    }
+  };
+  console.log("YP_PREPLAN", YP_PREPLAN);
+
   // Hàm fetch layout từ API với loading từng block
-  const fetchLayout = async (blockNameMain:string[]) => {
+  const fetchLayout = async (blockNameMain: string[]) => {
     try {
       // Khởi tạo trạng thái loading cho tất cả các block
-      const initialLoadingState: {[key: string]: boolean} = {};
-      blockNameMain.forEach(block => {
+      const initialLoadingState: { [key: string]: boolean } = {};
+      blockNameMain.forEach((block) => {
         initialLoadingState[block] = true;
       });
-      
+
       // Sử dụng Set để theo dõi các block đã được xử lý
       const processedBlocks = new Set<string>();
-      
+
       // Xử lý các block một cách tuần tự để tránh gọi API đồng thời
       for (let i = 0; i < blockNameMain.length; i++) {
         const blockName = blockNameMain[i];
-        
+
         // Bỏ qua nếu block đã được xử lý
         if (processedBlocks.has(blockName)) {
           console.log(`Block ${blockName} đã được xử lý trước đó, bỏ qua...`);
           continue;
         }
-        
+
         // Đánh dấu block này đã được xử lý
         processedBlocks.add(blockName);
-        
-        
+
         try {
-          console.log(`Bắt đầu tải dữ liệu cho block ${blockName}...`);
-          
           // Gọi API lấy dữ liệu cho block
           const response = await getLayoutPrePlanning(blockName);
-          
+
           // Kiểm tra dữ liệu trả về
           if (response && response.data) {
             const blockData = response.data;
-            console.log(`Xử lý dữ liệu cho block ${blockName}...`);
             const hnoData = blockData.ypHnoBno2;
             const vnoData = blockData.ypVno;
-            console.log("Dữ liệu HNO:", hnoData);
-            console.log("Dữ liệu VNO:", vnoData);
-            
-            // Tạo các Set để lưu trữ giá trị đã xử lý
-            // const processedBno2Keys = new Set<string>();
-            // const processedRnoKeys = new Set<string>();
-            
-            // // Xử lý dữ liệu HNO và loại bỏ các bản ghi trùng bno2 trong cùng một block
-            // const hnoData = blockData
-            //   .filter((item: any) => item.bno2)
-            //   .filter((item: any) => {
-            //     const key = `${item.block}-${item.bno2}`;
-            //     if (processedBno2Keys.has(key)) return false;
-            //     processedBno2Keys.add(key);
-            //     return true;
-            //   })
-            //   .map((item: any) => ({
-            //     idHno: item.idHno,
-            //     block: item.block,
-            //     bno2: item.bno2,
-            //   }));
-            
-            // // Xử lý dữ liệu VNO và loại bỏ các bản ghi trùng rno trong cùng một block
-            // const vnoData = blockData
-            //   .filter((item: any) => item.rno)
-            //   .filter((item: any) => {
-            //     const key = `${item.block}-${item.rno}`;
-            //     if (processedRnoKeys.has(key)) return false;
-            //     processedRnoKeys.add(key);
-            //     return true;
-            //   })
-            //   .map((item: any) => ({
-            //     idVno: item.idVno,
-            //     block: item.block,
-            //     rno: item.rno,
-            //   }));
-              
-            // Cập nhật state một lần và đánh dấu block đã tải xong
+            const bno4Data = blockData.ypHnoBno4;
             // Sử dụng callback để đảm bảo cập nhật dựa trên state mới nhất
-            setYpHno(prevHno => {
+            setYpHno((prevHno) => {
               // Lọc ra các dữ liệu không thuộc block hiện tại
-              const filteredData = prevHno.filter(item => item.block !== blockName);
+              const filteredData = prevHno.filter(
+                (item) => item.block !== blockName
+              );
               return [...filteredData, ...hnoData];
             });
-            
-            setYpVno(prevVno => {
+
+            setYpVno((prevVno) => {
               // Lọc ra các dữ liệu không thuộc block hiện tại
-              const filteredData = prevVno.filter(item => item.block !== blockName);
+              const filteredData = prevVno.filter(
+                (item) => item.block !== blockName
+              );
               return [...filteredData, ...vnoData];
             });
-            
+
+            setBno4((prevBno4) => {
+              // Lọc ra các dữ liệu không thuộc block hiện tại
+              const filteredData = prevBno4.filter(
+                (item) => item.block !== blockName
+              );
+              return [...filteredData, ...bno4Data];
+            });
+
             // Đánh dấu block này đã tải xong ngay lập tức sau khi cập nhật dữ liệu
             // để giao diện hiển thị ngay mà không đợi các block khác
-            setLoadedBlocks(prev => [...prev, blockName]);
-            
+            setLoadedBlocks((prev) => [...prev, blockName]);
+
             console.log(`Block ${blockName} đã tải xong thành công!`);
-            
+
             // Không cần delay, để mỗi block hiển thị ngay khi sẵn sàng
           } else {
             console.log(`Không có dữ liệu cho block ${blockName}`);
@@ -250,7 +255,7 @@ const MainScreen: React.FC = () => {
           console.error(`Lỗi khi tải dữ liệu cho block ${blockName}:`, error);
         }
       }
-      
+
       console.log("Tất cả các block đã được tải xong");
     } catch (error: any) {
       toast.error(error.response?.message || "Lỗi khi tải dữ liệu layout");
@@ -336,10 +341,8 @@ const MainScreen: React.FC = () => {
   );
 
   useEffect(() => {
-    fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);
-    fetBlockName();
-  }, [
-  ]);
+    fetchColorBlock();
+  }, []);
 
   // Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
@@ -440,169 +443,7 @@ const MainScreen: React.FC = () => {
       toast.warning(mes("warning.selectShipFirst"));
     }
   };
- 
-  const [YP_PREPLAN, setYP_PREPLAN] = useState<any[]>([
-    {
-      id: "6D805E8E-69FA-4D1B-9143-1B098D14DBF4",
-      block: "A3",
-      CBAY: "01",
-      CROW: "01",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "1EA21DF1-A4E3-4A7F-91DF-84CCAB92DF8B",
-      block: "A3",
-      CBAY: "01",
-      CROW: "02",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "3DF7DA70-53D2-4010-9897-1B276E4850C0",
-      block: "A3",
-      CBAY: "01",
-      CROW: "03",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "5203F098-0FD4-42D4-BD01-F738557A3116",
-      block: "A3",
-      CBAY: "01",
-      CROW: "04",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "C86A73CE-3B95-44E7-8028-4CDDA1360D6B",
-      block: "A3",
-      CBAY: "01",
-      CROW: "05",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "DCE25134-0443-482D-9E9F-F5B359C15282",
-      block: "A3",
-      CBAY: "03",
-      CROW: "01",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "56F4DFA3-448C-4072-B974-B834AAC0EA8D",
-      block: "A3",
-      CBAY: "03",
-      CROW: "02",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "8D91502E-B003-4DDF-A4C9-62EF3CF355A9",
-      block: "A3",
-      CBAY: "03",
-      CROW: "03",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "0C7C00E9-B61A-4C28-A62D-B147F01A0449",
-      block: "A3",
-      CBAY: "03",
-      CROW: "04",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "6D679154-DA2E-4268-BF5C-1B48739BEF53",
-      block: "A3",
-      CBAY: "03",
-      CROW: "05",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "BDC4E928-0FEA-4A4F-B157-DE17731AC737",
-      block: "A3",
-      CBAY: "05",
-      CROW: "01",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "7CF7BAC6-27CA-47C8-B399-144D387B6DEE",
-      block: "A3",
-      CBAY: "05",
-      CROW: "02",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "7800BFD7-D464-4483-B612-FCB6769114BA",
-      block: "A3",
-      CBAY: "05",
-      CROW: "03",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "43E658A3-6C73-4E4B-B1B4-F3A552B4DE7C",
-      block: "A3",
-      CBAY: "05",
-      CROW: "04",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "D566387A-2AD4-4B51-97CF-E162AD2BE728",
-      block: "A3",
-      CBAY: "05",
-      CROW: "05",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "17376EEF-95EC-4790-9D26-9F1485303AD5",
-      block: "A3",
-      CBAY: "07",
-      CROW: "01",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "9314CF8A-32E0-491B-BBB5-6EE8AE88A64C",
-      block: "A3",
-      CBAY: "07",
-      CROW: "02",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "C28B485F-6117-462F-8B80-168F88377988",
-      block: "A3",
-      CBAY: "07",
-      CROW: "03",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "876A5E2A-6D0B-47B8-8625-61F134256F6E",
-      block: "A3",
-      CBAY: "07",
-      CROW: "04",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-    {
-      id: "2E72E6A3-44FB-4A42-A785-01350A400AB8",
-      block: "A3",
-      CBAY: "07",
-      CROW: "05",
-      COLOR: "#FF80FF80",
-      SZ: "20",
-    },
-  ]);
+
   const [isDragging, setIsDragging] = useState(false);
   const [selectionArea, setSelectionArea] = useState<{
     blockName: string | null;
@@ -622,52 +463,143 @@ const MainScreen: React.FC = () => {
     if (!loadedBlocks.includes(blockName)) {
       // Hiển thị trạng thái loading nếu block chưa tải xong
       return (
-        <div 
+        <div
           key={blockName}
-          style={{ 
-            margin: "20px 0", 
-            display: "flex", 
+          style={{
+            margin: "20px 0",
+            display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             minHeight: "200px",
             backgroundColor: "#f5f5f5",
             borderRadius: "8px",
-            padding: "20px"
+            padding: "20px",
           }}
         >
           <h2>{blockName}</h2>
           <div style={{ marginTop: "20px", textAlign: "center" }}>
-            <div className="loading-spinner" style={{ 
-              borderRadius: "50%",
-              width: "40px",
-              height: "40px",
-              margin: "0 auto",
-              fontSize: "10px",
-              position: "relative",
-              border: "3px solid rgba(93, 201, 239, 0.3)",
-              borderTop: "3px solid #5dc9ef",
-              animation: "spin 1s linear infinite"
-            }}></div>
-            <p style={{ marginTop: "15px" }}>Đang tải dữ liệu block {blockName}...</p>
+            <div
+              className="loading-spinner"
+              style={{
+                borderRadius: "50%",
+                width: "40px",
+                height: "40px",
+                margin: "0 auto",
+                fontSize: "10px",
+                position: "relative",
+                border: "3px solid rgba(93, 201, 239, 0.3)",
+                borderTop: "3px solid #5dc9ef",
+                animation: "spin 1s linear infinite",
+              }}
+            ></div>
+            <p style={{ marginTop: "15px" }}>
+              Đang tải dữ liệu block {blockName}...
+            </p>
           </div>
         </div>
       );
     }
-    
+
     // Lấy dữ liệu liên quan đến block từ YP_HNO và YP_VNO
-    const rows = YP_HNO.filter((item) => item.block === blockName);
-    const tiers = YP_VNO.filter((item) => item.block === blockName); 
-    const preplanData = YP_PREPLAN.filter((item) => item.block === blockName);
-    
+    // Chọn rows dựa trên size: nếu size khác 20 thì sử dụng rowsBno4, ngược lại sử dụng rows thông thường
+    const rows =
+      size === "20"
+        ? YP_HNO.filter((item) => item.block === blockName)
+        : bno4.filter((item) => item.block === blockName);
+
+    const tiers = YP_VNO.filter((item) => item.block === blockName);
+    // Sửa lại để lấy dữ liệu từ khóa blockName trong đối tượng YP_PREPLAN
+    const preplanData = YP_PREPLAN?.[blockName] || [];
+
     // Xử lý sự kiện khi bắt đầu kéo chuột trên ô
     const handleMouseDown = (blockName: string, row: string, tier: string) => {
+      if (isDeleteMode) {
+        // Start area selection for deletion
+        setIsDragging(true);
+        setSelectionArea({
+          blockName,
+          startRow: row,
+          endRow: row,
+          startTier: tier,
+          endTier: tier,
+        });
+
+        // For single click deletion, handle immediately
+        const currentBlockData = [...(YP_PREPLAN?.[blockName] || [])];
+
+        // Find the container at this position
+        const containerIndex = currentBlockData.findIndex((item) => {
+          return item.cBay === row && item.cRow === tier;
+        });
+
+        if (containerIndex !== -1) {
+          // Remove the container
+          currentBlockData.splice(containerIndex, 1);
+
+          // Update the preplan data with the specific block's updated data
+          setYP_PREPLAN((prevState) => ({
+            ...prevState,
+            [blockName]: currentBlockData,
+          }));
+
+          // Show notification
+          toast.success(`Container at ${blockName}-${row}-${tier} removed`);
+        }
+        return;
+      }
+
       // Kiểm tra nếu màu là trắng (#ffffff) thì hiển thị thông báo và không cho quét
       if (bgColor === "#ffffff") {
         toast.warning("Vui lòng chọn màu để quét vùng chọn!");
         return;
       }
-      
+
+      // Fix: Kiểm tra xem ô hiện tại có container với size không khớp không
+      const cellData = preplanData.find((item) => {
+        const currentRowField = size === "20" ? row.toString() : row.toString();
+        const containerRowField = item.cBay.toString();
+
+        // Check for exact match at the position
+        if (containerRowField === currentRowField && item.cRow === tier) {
+          return true;
+        }
+
+        // Check for size 40 container starting at previous bay when viewing size 20
+        if (size === "20" && item.sz === "40") {
+          const prevBay = (parseInt(containerRowField) - 1)
+            .toString()
+            .padStart(2, "0");
+          if (prevBay === row && item.cRow === tier) {
+            return true;
+          }
+        }
+
+        // Check for size 20 container when viewing at a position that could be part of a size 40
+        if (size !== "20" && item.sz === "20") {
+          const nextBay = (parseInt(containerRowField) + 1)
+            .toString()
+            .padStart(2, "0");
+          if (nextBay === row && item.cRow === tier) {
+            return true;
+          }
+        }
+
+        return false;
+      });
+
+      // Nếu đã có container với size khác với size hiện tại, không cho phép quét
+      if (
+        cellData &&
+        ((size === "20" && cellData.sz !== "20") ||
+          (size !== "20" && cellData.sz !== "40"))
+      ) {
+        toast.warning(
+          `Không thể quét lên container size ${cellData.sz} khi đang chọn size ${size}`
+        );
+        return;
+      }
+
       // Thiết lập trạng thái bắt đầu kéo
       setIsDragging(true);
       setSelectionArea({
@@ -697,72 +629,158 @@ const MainScreen: React.FC = () => {
       // Kiểm tra không phải đang kéo thì bỏ qua
       if (!isDragging) return;
 
-      // Kiểm tra lại nếu màu là trắng thì không xử lý
-      if (bgColor === "#ffffff") {
-        setIsDragging(false);
-        setSelectionArea({
-          blockName: null,
-          startRow: null,
-          endRow: null,
-          startTier: null,
-          endTier: null,
-        });
-        toast.warning("Vui lòng chọn màu khác trắng để quét vùng chọn!");
-        return;
-      }
-
       const { blockName, startRow, endRow, startTier, endTier } = selectionArea;
 
-      if (blockName && startRow && endRow && startTier && endTier) {
-        // Lọc các hàng (rows) trong vùng chọn
-        const selectedRows = rows
-          .filter(
-            (row) =>
-              row.block === blockName &&
-              parseInt(row.bno2) >= parseInt(startRow) &&
-              parseInt(row.bno2) <= parseInt(endRow)
-          )
-          .map((row) => row.bno2);
+      if (
+        isDeleteMode &&
+        blockName &&
+        startRow &&
+        endRow &&
+        startTier &&
+        endTier
+      ) {
+        // Get current block data
+        const currentBlockData = [...(YP_PREPLAN?.[blockName] || [])];
 
-        // Lọc các cột (tiers) trong vùng chọn
-        const selectedTiers = tiers
-          .filter(
-            (tier) =>
-              tier.block === blockName &&
-              parseInt(tier.rno) >= parseInt(startTier) &&
-              parseInt(tier.rno) <= parseInt(endTier)
-          )
-          .map((tier) => tier.rno);
+        // Find all containers in the selected area
+        const containersToRemove = currentBlockData.filter((item) => {
+          // Check if container is within the selection area
+          const rowInRange =
+            parseInt(item.cBay) >= parseInt(startRow) &&
+            parseInt(item.cBay) <= parseInt(endRow);
+          const tierInRange =
+            parseInt(item.cRow) >= parseInt(startTier) &&
+            parseInt(item.cRow) <= parseInt(endTier);
 
-        // Lọc bỏ các ô đã tồn tại trong vùng chọn để tránh trùng lặp
-        const filteredPreplan = YP_PREPLAN.filter(item => {
-          // Kiểm tra ô này có nằm trong vùng đã chọn không
-          const isInSelection = 
-            item.block === blockName &&
-            selectedRows.includes(String(item.CBAY)) && 
-            selectedTiers.includes(String(item.CROW));
-          
-          // Giữ lại các ô KHÔNG nằm trong vùng chọn
-          return !isInSelection;
+          return rowInRange && tierInRange;
         });
 
-        // Thêm các ô mới với màu đã chọn vào danh sách
+        if (containersToRemove.length > 0) {
+          // Remove all containers in the selected area
+          const updatedBlockData = currentBlockData.filter((item) => {
+            // Keep containers NOT in the selection area
+            const rowInRange =
+              parseInt(item.cBay) >= parseInt(startRow) &&
+              parseInt(item.cBay) <= parseInt(endRow);
+            const tierInRange =
+              parseInt(item.cRow) >= parseInt(startTier) &&
+              parseInt(item.cRow) <= parseInt(endTier);
+
+            return !(rowInRange && tierInRange);
+          });
+
+          // Update state with filtered data
+          setYP_PREPLAN((prevState) => ({
+            ...prevState,
+            [blockName]: updatedBlockData,
+          }));
+
+          // Show notification
+          toast.success(
+            `Removed ${containersToRemove.length} containers from ${blockName}`
+          );
+        }
+      } else if (
+        !isDeleteMode &&
+        blockName &&
+        startRow &&
+        endRow &&
+        startTier &&
+        endTier
+      ) {
+        // Get the existing containers for this block
+        const currentBlockData = [...(YP_PREPLAN?.[blockName] || [])];
+
+        // Calculate min/max to handle user dragging in any direction
+        const minRow = Math.min(parseInt(startRow), parseInt(endRow));
+        const maxRow = Math.max(parseInt(startRow), parseInt(endRow));
+        const minTier = Math.min(parseInt(startTier), parseInt(endTier));
+        const maxTier = Math.max(parseInt(startTier), parseInt(endTier));
+
+        // Get the current block rows and tiers from YP_HNO and YP_VNO
+        const blockRows =
+          size === "20"
+            ? YP_HNO.filter((item) => item.block === blockName)
+            : bno4.filter((item) => item.block === blockName);
+
+        const blockTiers = YP_VNO.filter((item) => item.block === blockName);
+
+        // Create arrays of all row and tier values in the selection
+        const selectedRows = blockRows
+          .filter((row) => {
+            const rowValue =
+              size === "20" ? parseInt(row.bno2) : parseInt(row.bno4);
+            return rowValue >= minRow && rowValue <= maxRow;
+          })
+          .map((row) => (size === "20" ? row.bno2 : row.bno4));
+
+        const selectedTiers = blockTiers
+          .filter((tier) => {
+            const tierValue = parseInt(tier.rno);
+            return tierValue >= minTier && tierValue <= maxTier;
+          })
+          .map((tier) => tier.rno);
+
+        // Track which positions already have containers
+        const updatedPositions = new Set();
+
+        // First, update existing containers in the selection area
+        for (let i = 0; i < currentBlockData.length; i++) {
+          const item = currentBlockData[i];
+
+          // Check if this container is in the selected area
+          if (
+            selectedRows.includes(item.cBay) &&
+            selectedTiers.includes(item.cRow)
+          ) {
+            // Update the existing container with the new color
+            currentBlockData[i] = {
+              ...item,
+              color: bgColor.substring(1), // Remove # from hex color
+            };
+
+            // Mark this position as updated
+            updatedPositions.add(`${item.cBay}-${item.cRow}`);
+          }
+        }
+
+        // Now add new containers for any positions that didn't have existing ones
         selectedRows.forEach((row) => {
           selectedTiers.forEach((tier) => {
-            filteredPreplan.push({
-              // Tạo ID ngẫu nhiên để tránh trùng lặp
-              id: `${blockName}-${row}-${tier}-${Date.now()}-${Math.random().toString(36).substring(2,9)}`,
-              block: blockName,
-              CBAY: row,
-              CROW: tier,
-              COLOR: bgColor, // Màu đã chọn từ ColorPicker
-              SZ: size, // Kích thước container từ state
-            });
+            const positionKey = `${row}-${tier}`;
+
+            // Skip positions that already have containers
+            if (!updatedPositions.has(positionKey)) {
+              // Create a new container for this position
+              currentBlockData.push({
+                id: `${blockName}-${row}-${tier}-${Date.now()}-${Math.random()
+                  .toString(36)
+                  .substring(2, 9)}`,
+                cBay: row,
+                cRow: tier,
+                color: bgColor.substring(1),
+                sz: size,
+              });
+            }
           });
         });
 
-        // Cập nhật danh sách plan với dữ liệu mới
-        setYP_PREPLAN(filteredPreplan);
+        // Update the state with the modified data
+        setYP_PREPLAN((prevState) => ({
+          ...prevState,
+          [blockName]: currentBlockData,
+        }));
+
+        // Show success notification
+        const newContainersCount =
+          selectedRows.length * selectedTiers.length - updatedPositions.size;
+        const updatedContainersCount = updatedPositions.size;
+
+        if (newContainersCount > 0 || updatedContainersCount > 0) {
+          toast.success(
+            `Block ${blockName}: Added ${newContainersCount} new containers, updated ${updatedContainersCount} existing containers`
+          );
+        }
       }
 
       // Reset trạng thái kéo chuột sau khi hoàn thành
@@ -835,18 +853,37 @@ const MainScreen: React.FC = () => {
               >
                 {tiers.map((tier, tierIndex) =>
                   rows.map((row, rowIndex) => {
-                    // Tìm dữ liệu COLOR từ YP_PREPLAN
-                    const cellData = preplanData.find(
-                      (item) => item.CBAY === row.bno2 && item.CROW === tier.rno
-                    );
+                    // Tìm dữ liệu color từ YP_PREPLAN cho blockName cụ thể
+                    // Sử dụng trường bno4 khi size khác 20, ngược lại sử dụng bno2
+                    const cellData = preplanData.find((item) => {
+                      const rowField = size === "20" ? row.bno2 : row.bno4;
+                      return (
+                        (item.cBay === rowField && item.cRow === tier.rno) ||
+                        (size === "20"
+                          ? (parseInt(item.cBay) - 1)
+                              .toString()
+                              .padStart(2, "0") === rowField &&
+                            item.sz === "40" &&
+                            item.cRow === tier.rno
+                          : (parseInt(item.cBay) + 1)
+                              .toString()
+                              .padStart(2, "0") === rowField &&
+                            item.sz === "20" &&
+                            item.cRow === tier.rno)
+                      );
+                    });
+
                     const isSelected =
                       selectionArea.blockName === blockName &&
                       selectionArea.startRow &&
                       selectionArea.endRow &&
                       selectionArea.startTier &&
                       selectionArea.endTier &&
-                      parseInt(row.bno2) >= parseInt(selectionArea.startRow) &&
-                      parseInt(row.bno2) <= parseInt(selectionArea.endRow) &&
+                      // Sử dụng trường phù hợp với size để so sánh
+                      parseInt(size === "20" ? row.bno2 : row.bno4) >=
+                        parseInt(selectionArea.startRow) &&
+                      parseInt(size === "20" ? row.bno2 : row.bno4) <=
+                        parseInt(selectionArea.endRow) &&
                       parseInt(tier.rno) >= parseInt(selectionArea.startTier) &&
                       parseInt(tier.rno) <= parseInt(selectionArea.endTier);
 
@@ -855,41 +892,84 @@ const MainScreen: React.FC = () => {
                         key={`${blockName}-cell-${rowIndex}-${tierIndex}-${row.bno2}-${tier.rno}`}
                         className={`grid-cell ${
                           isSelected ? "selected-cell" : ""
+                        } ${
+                          isDeleteMode && cellData ? "delete-mode-cell" : ""
                         }`}
                         style={{
                           width: "40px",
                           height: "40px",
                           border: "1px solid black",
                           backgroundColor: cellData
-                            ? cellData.COLOR
+                            ? (size === "20" && cellData.sz === "20") ||
+                              (size !== "20" && cellData.sz === "40")
+                              ? isDeleteMode && isSelected
+                                ? "rgba(255, 71, 71, 0.7)" // Highlight with red for delete selection
+                                : `#${cellData.color}` // Normal display with color
+                              : "rgba(211, 211, 211, 0.5)" // Light gray for non-matching size containers
                             : isSelected
-                            ? "rgba(0, 123, 255, 0.3)" // Màu vùng quét
+                            ? isDeleteMode
+                              ? "rgba(255, 99, 71, 0.3)" // Light red for empty cells in delete mode
+                              : "rgba(0, 123, 255, 0.3)" // Blue for regular selection
                             : "#FFF",
                           // Thêm overlay hiển thị màu vùng chọn phủ lên ô đã có dữ liệu
-                          position: "relative"
+                          position: "relative",
+                          cursor:
+                            isDeleteMode && cellData
+                              ? "not-allowed"
+                              : "pointer",
+                          transition: "all 0.2s ease", // Smooth transition for visual effects
                         }}
                         onMouseDown={() =>
-                          handleMouseDown(blockName, row.bno2, tier.rno)
+                          handleMouseDown(
+                            blockName,
+                            size === "20" ? row.bno2 : row.bno4,
+                            tier.rno
+                          )
                         } // Bắt đầu kéo
                         onMouseMove={() =>
-                          handleMouseMove(blockName, row.bno2, tier.rno)
+                          handleMouseMove(
+                            blockName,
+                            size === "20" ? row.bno2 : row.bno4,
+                            tier.rno
+                          )
                         } // Kéo qua ô
                       >
                         {isSelected && cellData && (
-                          <div 
+                          <div
                             style={{
                               position: "absolute",
                               top: 0,
                               left: 0,
                               width: "100%",
                               height: "100%",
-                              backgroundColor: "rgba(0, 123, 255, 0.3)",
-                              zIndex: 2
+                              backgroundColor: isDeleteMode
+                                ? "rgba(249, 10, 18, 0.5)" // Red overlay for delete mode
+                                : "rgba(0, 123, 255, 0.3)", // Blue overlay for add mode
+                              zIndex: 2,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
                             }}
-                          ></div>
+                          >
+                            {isDeleteMode && (
+                              <div
+                                style={{
+                                  fontSize: "16px",
+                                  fontWeight: "bold",
+                                  color: "white",
+                                }}
+                              >
+                                ×
+                              </div>
+                            )}
+                          </div>
                         )}
-                        {cellData && cellData.SZ !== "20" ? cellData.SZ : ""}{" "}
-                        {/* Hiển thị SZ nếu không phải "20" */}
+                        {/* Only show size "20" when current size is not "20", or show other sizes when current size is "20" */}
+                        {cellData &&
+                          ((size === "20" && cellData.sz !== "20") ||
+                            (size !== "20" && cellData.sz === "20")) &&
+                          cellData.sz}
+                        {/* Hiển thị sz nếu không phải "20" */}
                       </div>
                     );
                   })
@@ -906,7 +986,9 @@ const MainScreen: React.FC = () => {
               >
                 {rows.map((row, rowIndex) => (
                   <div
-                    key={`${blockName}-row-${rowIndex}-${row.bno2}`}
+                    key={`${blockName}-row-${rowIndex}-${
+                      size === "20" ? row.bno2 : row.bno4
+                    }`}
                     style={{
                       width: "40px",
                       height: "20px",
@@ -917,7 +999,8 @@ const MainScreen: React.FC = () => {
                       fontWeight: "bold",
                     }}
                   >
-                    {row.bno2} {/* Hiển thị giá trị bno2 */}
+                    {size === "20" ? row.bno2 : row.bno4}{" "}
+                    {/* Hiển thị giá trị bno2 hoặc bno4 tùy vào size */}
                   </div>
                 ))}
               </div>
@@ -926,6 +1009,96 @@ const MainScreen: React.FC = () => {
         </div>
       </div>
     );
+  };
+
+  // Function to handle saving changes
+  const handleSave = () => {
+    if (!initialYP_PREPLAN || !YP_PREPLAN) {
+      toast.error("No data to save");
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      // Arrays to store the containers to be added, updated, or deleted
+      const containersToAdd: any[] = [];
+      const containersToUpdate: any[] = [];
+      const containersToDelete: any[] = [];
+
+      // Get all block names from both objects
+      const allBlocks = new Set([
+        ...Object.keys(initialYP_PREPLAN),
+        ...Object.keys(YP_PREPLAN),
+      ]);
+
+      // Process each block
+      allBlocks.forEach((blockName) => {
+        const initialBlockContainers =
+          (initialYP_PREPLAN as any)[blockName] || [];
+        const currentBlockContainers = YP_PREPLAN[blockName] || [];
+
+        // Find containers to add or update
+        currentBlockContainers.forEach((currentContainer: any) => {
+          // Check if this container exists in the initial data
+          const initialContainer = initialBlockContainers.find(
+            (container: any) => container.id === currentContainer.id
+          );
+
+          if (!initialContainer) {
+            // Container doesn't exist in initial data - it's new
+            containersToAdd.push({
+              ...currentContainer,
+              blockName,
+            });
+          } else {
+            // Container exists - check if it has changed
+            if (
+              JSON.stringify(initialContainer) !==
+              JSON.stringify(currentContainer)
+            ) {
+              containersToUpdate.push({
+                ...currentContainer,
+                blockName,
+              });
+            }
+          }
+        });
+
+        // Find containers to delete
+        initialBlockContainers.forEach((initialContainer: any) => {
+          const stillExists = currentBlockContainers.some(
+            (container: any) => container.id === initialContainer.id
+          );
+
+          if (!stillExists) {
+            // Container existed in initial data but not in current data - it's deleted
+            containersToDelete.push({
+              ...initialContainer,
+              blockName,
+            });
+          }
+        });
+      });
+
+      console.log("Containers to add:", containersToAdd);
+      console.log("Containers to update:", containersToUpdate);
+      console.log("Containers to delete:", containersToDelete);
+
+      // Here you would send the data to your backend API
+      // For now, we'll just show a success message
+      toast.success(
+        `Changes identified: ${containersToAdd.length} to add, ${containersToUpdate.length} to update, ${containersToDelete.length} to delete`
+      );
+
+      // Update initialYP_PREPLAN to match current state after saving
+      setInitialYP_PREPLAN({ ...YP_PREPLAN });
+    } catch (error) {
+      console.error("Error while saving:", error);
+      toast.error("Failed to save changes");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   useEffect(() => {
@@ -938,14 +1111,23 @@ const MainScreen: React.FC = () => {
 
   return (
     <>
-      <div className="mainScreen-area">
+      <div className={`mainScreen-area ${isDeleteMode ? "delete-mode" : ""}`}>
+        {/* Mode indicator */}
+        {/* <div
+          className={`mode-indicator ${
+            isDeleteMode ? "delete-mode" : "add-mode"
+          }`}
+        >
+          {isDeleteMode ? "Delete Mode" : "Add Mode"}
+        </div> */}
+
         <div style={{ width: "20%", gap: "12px" }}>
           <Form form={form} layout="vertical" onFinish={onFinish}>
             <div className="filter-container">
               <div className="setting-form" style={{ padding: "10px 12px" }}>
                 <div className="row-action">
                   <div className="design-area">
-                    <div style={{ padding: "0px" }}>
+                    <div style={{ padding: "0px", cursor: "pointer" }}>
                       <Form.Item name="profile">
                         <Image
                           quality={100}
@@ -956,18 +1138,42 @@ const MainScreen: React.FC = () => {
                         />
                       </Form.Item>
                     </div>
-                    <div style={{ padding: "0px" }}>
+                    <div style={{ padding: "0px", cursor: "pointer" }}>
                       <Form.Item name="color">
-                        <ColorPicker value={color} onChange={setColor}>
+                        <ColorPicker
+                          value={color}
+                          onChange={setColor}
+                          disabled={isDeleteMode} // Disable color picker when in delete mode
+                        >
                           <Image
                             quality={100}
                             width={30}
                             height={30}
                             src="/assets/image/action/tsColor.png"
                             alt="color-icon"
-                            style={imgStyle} // Thay đổi màu nền của nút
+                            style={{
+                              ...imgStyle,
+                              opacity: isDeleteMode ? 0.5 : 1, // Dim the color icon when in delete mode
+                            }}
                           />
                         </ColorPicker>
+                      </Form.Item>
+                    </div>
+                    <div
+                      style={{ padding: "0px", cursor: "pointer" }}
+                      onClick={toggleDeleteMode}
+                    >
+                      <Form.Item name="delete">
+                        <FcDeleteRow
+                          size={30}
+                          style={deleteButtonStyle}
+                          className={isDeleteMode ? "delete-mode-active" : ""}
+                          title={
+                            isDeleteMode
+                              ? "Switch to Add Mode"
+                              : "Switch to Delete Mode"
+                          }
+                        />
                       </Form.Item>
                     </div>
                   </div>
@@ -1259,6 +1465,17 @@ const MainScreen: React.FC = () => {
                   >
                     <GrView size={20} />
                     {t("blockPreplanView")}
+                  </Button>
+                </div>
+              </div>
+              <div className="setting-form" style={{ padding: "10px 12px" }}>
+                <div className="row-action">
+                  <Button
+                    onClick={handleSave}
+                    loading={isSaving}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? "Đang lưu..." : "Lưu"}
                   </Button>
                 </div>
               </div>

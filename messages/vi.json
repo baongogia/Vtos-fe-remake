@@ -4770,7 +4770,11 @@
     "bargeYear": "Năm",
     "bargeVoy": "Chuyến",
     "serviceIn": "Dịch vụ vào",
-    "shippingLine": "Hãng tàu"
+    "shippingLine": "Hãng tàu",
+    "selectShip": "Chọn tàu",
+    "choose": "Chọn",
+    "cancel": "Hủy",
+    "search": "Tìm kiếm"
   },
   "MenuConfiguration": {
     "menu": "Danh sách",

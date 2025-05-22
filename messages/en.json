@@ -4770,7 +4770,11 @@
     "bargeVoy": "Voyage",
     "serviceIn": "Service in",
     "shippingLine": "Shipping line",
-    "setupSEQ": "Setup Sequence"
+    "setupSEQ": "Setup Sequence",
+    "selectShip": "Select Ship",
+    "choose": "Choose",
+    "cancel": "Cancel",
+    "search": "Search"
   },
   "BlockGrading": {
     "block": "Block",
