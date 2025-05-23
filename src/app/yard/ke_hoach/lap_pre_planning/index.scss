@@ -1,9 +1,9 @@
 .mainScreen-area {
   width: 100%;
-  height: 100%;
   display: flex;
   gap: 12px;
   position: relative;
+
   .grid-cell {
     border: 1px solid #ccc;
     background-color: #fff;
@@ -73,7 +73,20 @@
 
   .design-area {
     display: flex;
+    justify-content: center;
+    align-items: center;
     gap: 12px;
+  }
+
+  .btn-save-pre {
+    height: 36px;
+    border: 1px solid rgb(185, 231, 248);
+    border-radius: 4px;
+    font-weight: bold;
+    background-color: #5dc9ef;
+    color: black;
+    opacity: 1;
+    width: 100%;
   }
 
   .row-group {
@@ -140,6 +153,15 @@
     display: grid !important;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
+  }
+
+  :where(.css-dev-only-do-not-override-15ynnpj).ant-segmented
+    .ant-segmented-item-selected {
+    background-color: #7ac7eb !important;
+  }
+
+  .segmented-grid .ant-segmented-thumb {
+    background: #7ac7eb !important; /* Màu nền khối trượt */
   }
 
   .ant-segmented {

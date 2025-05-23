@@ -6,6 +6,8 @@ import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import {
+  createPrePlanning,
+  deletePrePlanning,
   getBlNo,
   getBlockName,
   getBlockPreplan,
@@ -21,10 +23,11 @@ import {
   getSoundGrade,
   getStatistic,
   getVesselCode,
+  updatePrePlanning,
 } from "@/services/yard/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Form, Modal, Segmented, Switch } from "antd";
+import { Button, Col, Form, Modal, Row, Segmented, Spin, Switch } from "antd";
 import ColorPicker, { Color } from "antd/lib/color-picker";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -42,7 +45,6 @@ import { RiArrowGoBackFill } from "react-icons/ri";
 import { toast } from "react-toastify";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
 import "./index.scss";
-import { FcDeleteRow } from "react-icons/fc";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự
@@ -93,7 +95,7 @@ const MainScreen: React.FC = () => {
   const gridRefBlockPreplan = useRef<AgGridReact>(null);
   const [color, setColor] = useState<Color>(); // Màu mặc định
   const [isDeleteMode, setIsDeleteMode] = useState(false); // State for delete mode
-
+  const [isOverallLoading, setIsOverallLoading] = useState(false);
   // Function to toggle between delete and add modes
   const toggleDeleteMode = () => {
     setIsDeleteMode((prev) => !prev);
@@ -118,9 +120,10 @@ const MainScreen: React.FC = () => {
 
   // New styles for delete button with dynamic class
   const deleteButtonStyle: React.CSSProperties = {
-    borderRadius: "4px",
-    padding: "5px",
     cursor: "pointer",
+    scale: "1.2",
+    transform: "translateY(2px)",
+    marginRight: 5,
   };
 
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
@@ -154,9 +157,11 @@ const MainScreen: React.FC = () => {
   const [bno4, setBno4] = useState<LayoutData[]>([]); //bay cont40
   const [blockNameMain, setBlockNameMain] = useState<string[]>([]); // Danh sách tên block
   const [YP_PREPLAN, setYP_PREPLAN] = useState<{ [key: string]: any[] }>();
-  const [initialYP_PREPLAN, setInitialYP_PREPLAN] = useState<{}>();
+  const [initialYP_PREPLAN, setInitialYP_PREPLAN] = useState<object>();
   const [loadedBlocks, setLoadedBlocks] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false); // Trạng thái lưu
+  const [isPickingColor, setIsPickingColor] = useState(false);
+
   const fetBlockName = async () => {
     try {
       const response = await getBlockName();
@@ -169,6 +174,7 @@ const MainScreen: React.FC = () => {
   };
   const fetchColorBlock = async () => {
     try {
+      setIsOverallLoading(true);
       const response = await getColorBlock();
       const blockData = response.data;
       setYP_PREPLAN(blockData);
@@ -179,7 +185,7 @@ const MainScreen: React.FC = () => {
       console.error("Lỗi khi tải dữ liệu cho block :", error);
     }
   };
-  console.log("YP_PREPLAN", YP_PREPLAN);
+  // console.log("YP_PREPLAN", YP_PREPLAN);
 
   // Hàm fetch layout từ API với loading từng block
   const fetchLayout = async (blockNameMain: string[]) => {
@@ -243,9 +249,12 @@ const MainScreen: React.FC = () => {
 
             // Đánh dấu block này đã tải xong ngay lập tức sau khi cập nhật dữ liệu
             // để giao diện hiển thị ngay mà không đợi các block khác
-            setLoadedBlocks((prev) => [...prev, blockName]);
+            setLoadedBlocks((prev) => {
+              if (prev.length >= 1) setIsOverallLoading(false);
+              return [...prev, blockName];
+            });
 
-            console.log(`Block ${blockName} đã tải xong thành công!`);
+            // console.log(`Block ${blockName} đã tải xong thành công!`);
 
             // Không cần delay, để mỗi block hiển thị ngay khi sẵn sàng
           } else {
@@ -256,7 +265,7 @@ const MainScreen: React.FC = () => {
         }
       }
 
-      console.log("Tất cả các block đã được tải xong");
+      // console.log("Tất cả các block đã được tải xong");
     } catch (error: any) {
       toast.error(error.response?.message || "Lỗi khi tải dữ liệu layout");
       console.error("Lỗi trong fetchLayout:", error);
@@ -919,13 +928,18 @@ const MainScreen: React.FC = () => {
                               : "pointer",
                           transition: "all 0.2s ease", // Smooth transition for visual effects
                         }}
-                        onMouseDown={() =>
+                        onMouseDown={() => {
+                          if (isPickingColor && cellData && cellData.color) {
+                            setColor(cellData.color);
+                            setIsPickingColor(false);
+                            return;
+                          }
                           handleMouseDown(
                             blockName,
                             size === "20" ? row.bno2 : row.bno4,
                             tier.rno
-                          )
-                        } // Bắt đầu kéo
+                          );
+                        }}
                         onMouseMove={() =>
                           handleMouseMove(
                             blockName,
@@ -1011,8 +1025,8 @@ const MainScreen: React.FC = () => {
     );
   };
 
-  // Function to handle saving changes
-  const handleSave = () => {
+  //! Function to handle saving changes
+  const handleSave = async () => {
     if (!initialYP_PREPLAN || !YP_PREPLAN) {
       toast.error("No data to save");
       return;
@@ -1085,12 +1099,108 @@ const MainScreen: React.FC = () => {
       console.log("Containers to update:", containersToUpdate);
       console.log("Containers to delete:", containersToDelete);
 
-      // Here you would send the data to your backend API
-      // For now, we'll just show a success message
-      toast.success(
-        `Changes identified: ${containersToAdd.length} to add, ${containersToUpdate.length} to update, ${containersToDelete.length} to delete`
-      );
+      // Example: transform containersToAdd to match API payload structure
+      const payloadAdd = containersToAdd.map((item) => ({
+        block: item.blockName,
+        bay: item.cBay,
+        row: item.cRow,
+        shipCD: "*",
+        ptnrCode: "*",
+        sz: item.sz,
+        hcChk: "NonHC",
+        pod: "*",
+        laneCD: "*",
+        dmgCond: "",
+        dispatchMode: "",
+        fe: "",
+        owner: "",
+        cntrCond: "",
+        tp: "",
+        ixCd: "",
+        cargoType: "",
+        fdest: "",
+        wgtGrp: "",
+        fpod: "",
+        blNo: "",
+        cBay: item.cBay,
+        cRow: item.cRow,
+        color: item.color,
+      }));
+      const updatePayload = containersToUpdate.map((item) => ({
+        ypPrePlanId: item.id,
+        block: item.blockName,
+        bay: item.cBay,
+        row: item.cRow,
+        shipCD: "*",
+        ptnrCode: "*",
+        sz: item.sz,
+        hcChk: "NonHC",
+        pod: "*",
+        laneCD: "*",
+        dmgCond: "",
+        dispatchMode: "",
+        fe: "",
+        owner: "",
+        cntrCond: "",
+        tp: "",
+        ixCd: "",
+        cargoType: "",
+        fdest: "",
+        wgtGrp: "",
+        fpod: "",
+        blNo: "",
+        cBay: item.cBay,
+        cRow: item.cRow,
+        color: item.color,
+      }));
+      const deletePayload = containersToDelete.map((item) => ({
+        ypPreplanId: Number(item.id),
+      }));
 
+      // Add
+      if (payloadAdd.length > 0) {
+        try {
+          const res = await createPrePlanning(payloadAdd);
+          if (res.data) {
+            toast.success(`Thêm ${payloadAdd.length} container thành công!`);
+          }
+        } catch (error: any) {
+          toast.error(
+            error?.response?.data?.message || "Lỗi khi thêm container"
+          );
+        }
+      }
+
+      // Update
+      if (updatePayload.length > 0) {
+        try {
+          const res = await updatePrePlanning(updatePayload);
+          if (res.data) {
+            toast.success(
+              `Cập nhật ${updatePayload.length} container thành công!`
+            );
+          }
+        } catch (error: any) {
+          toast.error(
+            error?.response?.data?.message || "Lỗi khi cập nhật container"
+          );
+        }
+      }
+
+      // Delete
+      if (deletePayload.length > 0) {
+        try {
+          const res = await deletePrePlanning(deletePayload);
+
+          if (res.status === 204) {
+            toast.success(`Xóa ${deletePayload.length} container thành công!`);
+          }
+        } catch (error: any) {
+          toast.error(
+            error?.response?.data?.message || "Lỗi khi xóa container"
+          );
+        }
+      }
       // Update initialYP_PREPLAN to match current state after saving
       setInitialYP_PREPLAN({ ...YP_PREPLAN });
     } catch (error) {
@@ -1105,451 +1215,179 @@ const MainScreen: React.FC = () => {
     setIsClient(true);
   }, []);
 
+  useEffect(() => {
+    const originalOverflowX = document.body.style.overflowX;
+    document.body.style.overflowX = "unset";
+    return () => {
+      document.body.style.overflowX = originalOverflowX;
+    };
+  }, []);
+
   if (!isClient) {
     return null;
   }
-
-  return (
-    <>
-      <div className={`mainScreen-area ${isDeleteMode ? "delete-mode" : ""}`}>
-        {/* Mode indicator */}
-        {/* <div
+  /* Mode indicator */
+  {
+    /* <div
           className={`mode-indicator ${
             isDeleteMode ? "delete-mode" : "add-mode"
           }`}
         >
           {isDeleteMode ? "Delete Mode" : "Add Mode"}
-        </div> */}
-
-        <div style={{ width: "20%", gap: "12px" }}>
-          <Form form={form} layout="vertical" onFinish={onFinish}>
-            <div className="filter-container">
-              <div className="setting-form" style={{ padding: "10px 12px" }}>
-                <div className="row-action">
-                  <div className="design-area">
-                    <div style={{ padding: "0px", cursor: "pointer" }}>
-                      <Form.Item name="profile">
-                        <Image
-                          quality={100}
-                          width={20}
-                          height={20}
-                          src="/assets/image/action/tsContextHelp.png"
-                          alt="qq"
-                        />
-                      </Form.Item>
-                    </div>
-                    <div style={{ padding: "0px", cursor: "pointer" }}>
-                      <Form.Item name="color">
+        </div> */
+  }
+  return (
+    <div className={`mainScreen-area ${isDeleteMode ? "delete-mode" : ""}`}>
+      <div
+        style={{
+          width: "20%",
+          gap: "12px",
+          position: "sticky",
+          top: 12,
+          alignSelf: "flex-start",
+          zIndex: 10,
+          background: "#fff",
+          boxShadow: "0 2px 8px #eaf5fa33",
+        }}
+      >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
+          <div className="filter-container">
+            <div className="setting-form" style={{ padding: "10px 12px" }}>
+              <div className="row-action">
+                <div className="design-area">
+                  <div style={{ padding: "0px", cursor: "pointer" }}>
+                    <Form.Item name="profile">
+                      <Image
+                        quality={100}
+                        width={25}
+                        height={25}
+                        style={{ scale: "1.2" }}
+                        src="/assets/image/action/tsContextHelp.png"
+                        alt="qq"
+                      />
+                    </Form.Item>
+                  </div>
+                  <div style={{ padding: "0px", cursor: "pointer" }}>
+                    <Form.Item name="color">
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
                         <ColorPicker
                           value={color}
                           onChange={setColor}
-                          disabled={isDeleteMode} // Disable color picker when in delete mode
+                          disabled={isDeleteMode || isPickingColor}
                         >
                           <Image
                             quality={100}
-                            width={30}
-                            height={30}
+                            width={35}
+                            height={35}
                             src="/assets/image/action/tsColor.png"
                             alt="color-icon"
                             style={{
                               ...imgStyle,
                               opacity: isDeleteMode ? 0.5 : 1, // Dim the color icon when in delete mode
+                              scale: "1.2",
+                              backgroundColor: "transparent",
                             }}
                           />
                         </ColorPicker>
-                      </Form.Item>
-                    </div>
-                    <div
-                      style={{ padding: "0px", cursor: "pointer" }}
-                      onClick={toggleDeleteMode}
-                    >
-                      <Form.Item name="delete">
-                        <FcDeleteRow
-                          size={30}
-                          style={deleteButtonStyle}
-                          className={isDeleteMode ? "delete-mode-active" : ""}
-                          title={
-                            isDeleteMode
-                              ? "Switch to Add Mode"
-                              : "Switch to Delete Mode"
-                          }
-                        />
-                      </Form.Item>
-                    </div>
+                        {color && (
+                          <span
+                            style={{
+                              fontFamily: "monospace",
+                              color: "#222",
+                              fontWeight: 600,
+                              background: "#f6fbfe",
+                              borderRadius: 4,
+                              padding: "2px 8px",
+                              fontSize: 15,
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: 15,
+                                height: 15,
+                                borderRadius: "25%",
+                                display: "inline-block",
+                                backgroundColor:
+                                  typeof color === "string"
+                                    ? `#${color}`
+                                    : color?.toHexString(),
+                              }}
+                            ></div>
+                            {typeof color === "string"
+                              ? `#${color}`
+                              : color.toHexString()}
+                          </span>
+                        )}
+                      </div>
+                    </Form.Item>
                   </div>
-
-                  <div>
-                    <ChooseBarge onSelectShip={handleSelectShip} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="setting-form">
-                <h4>Setting</h4>
-                <div className="row-group">
-                  <Form.Item name="shipCD" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("vesselCode")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...vessel.map((vessel, index) => {
-                          return {
-                            key: `${vessel}-${index}`,
-                            value: vessel,
-                            label: vessel,
-                          };
-                        }),
-                      ]}
-                      onChange={(value) => {
-                        setVesselCode(value);
-                      }}
-                      disabled={lockField.isLockVessel === true ? false : true}
-                    />
-                  </Form.Item>
-                  <Form.Item name="oprCD" style={{ width: "50%" }}>
-                    <Cselect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("operator")}`}
-                      allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...distinctOpr.map((opr, index) => {
-                          return {
-                            key: `${opr}-${index}`,
-                            value: opr,
-                            label: opr,
-                          };
-                        }),
-                      ]}
-                      disabled={lockField.isLockOpr === true ? false : true}
-                    />
-                  </Form.Item>
-                </div>
-                <div className="row-group">
-                  <Form.Item name="blNo" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("blNo")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...blNo.map((blNo, index) => {
-                          return {
-                            key: `${blNo}-${index}`,
-                            value: blNo,
-                            label: blNo,
-                          };
-                        }),
-                      ]}
-                      disabled={lockField.isLockBl === true ? false : true}
-                    />
-                  </Form.Item>
-                  <Form.Item name="type" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("type")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      options={[
-                        { value: "all", label: "*" },
-                        { value: "dry", label: t("dry") },
-                        { value: "reefer", label: t("reefer") },
-                        { value: "openTop", label: t("openTop") },
-                        { value: "tank", label: t("tank") },
-                        { value: "flatRack", label: t("flatRack") },
-                      ]}
-                      disabled={lockField.isLockType === true ? false : true}
-                    />
-                  </Form.Item>
-                </div>
-                <div className="row-group">
-                  <Form.Item name="cargo" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("cargo")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      options={[{ value: "all", label: "*" }]}
-                      disabled={lockField.isLockCargo === true ? false : true}
-                    />
-                  </Form.Item>
-                  <Form.Item name="classMode" style={{ width: "50%" }}>
-                    <CntrClassSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("enterdirection")}`}
-                      disabled={lockField.isLockClass === true ? false : true}
-                    />
-                  </Form.Item>
-                </div>
-                <div className="row-group">
-                  <Form.Item name="status" style={{ width: "50%" }}>
-                    <CFESelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("feType")}`}
-                      defaultValue="F"
-                      onChange={(value: any) => setFeStatus(value)}
-                      disabled={lockField.isLockFe === true ? false : true}
-                    />
-                  </Form.Item>
-                  <Form.Item name="wgtGroup" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("weightGroup")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      options={[{ value: "all", label: "*" }]}
-                      disabled={lockField.isLockWgtGrp === true ? false : true}
-                    />
-                  </Form.Item>
-                </div>
-                <div className="row-group">
-                  <Form.Item name="pod" style={{ width: "50%" }}>
-                    <Cselect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("portOfLoading")}`}
-                      allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...distinctPod.map((pod, index) => {
-                          return {
-                            key: `${pod}-${index}`,
-                            value: pod,
-                            label: pod,
-                          };
-                        }),
-                      ]}
-                      disabled={lockField.isLockPod === true ? false : true}
-                    />
-                  </Form.Item>
-                  <Form.Item name="fpod" style={{ width: "50%" }}>
-                    <Cselect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("destinationPort")}`}
-                      allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...distinctFpod.map((fpod, index) => {
-                          return {
-                            key: `${fpod}-${index}`,
-                            value: fpod,
-                            label: fpod,
-                          };
-                        }),
-                      ]}
-                      disabled={lockField.isLockFpod === true ? false : true}
-                    />
-                  </Form.Item>
-                </div>
-                <div className="row-group">
-                  <Form.Item name="laneCode" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("laneCode")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      allowClear
-                      options={[
-                        ...distinctLaneCode.map((laneCode, index) => {
-                          return {
-                            key: `${laneCode}-${index}`,
-                            value: laneCode,
-                            label: laneCode,
-                          };
-                        }),
-                      ]}
-                      disabled={
-                        lockField.isLockLaneCode === true ? false : true
-                      }
-                    />
-                  </Form.Item>
-                  <Form.Item name="soundGrade" style={{ width: "50%" }}>
-                    <Cselect
-                      label={t("soundGrade")}
-                      style={{ height: "36px" }}
-                      showSearch
-                      allowClear
-                      options={[
-                        ...soundGrade.map((soundGrade, index) => {
-                          return {
-                            key: `${soundGrade}-${index}`,
-                            value: soundGrade,
-                            label: soundGrade,
-                          };
-                        }),
-                      ]}
-                      disabled={
-                        lockField.isLockSoundGrade === true ? false : true
-                      }
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "100%" }}>
-                  <Button
-                    className="btn-query"
-                    htmlType="submit"
-                    style={{
-                      height: "36px",
-                      border: "1px solid #b9e7f8",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#b9e7f8",
-                      color: "black",
-                      opacity: "1",
-                      width: "100%",
-                    }}
-                  >
-                    <AiOutlineLineChart size={20} />
-                    {t("statitic")} {/* Statistics */}
-                  </Button>
-                </div>
-                <div style={{ width: "100%" }} className="qty-note">
-                  <Form.Item name="qty">
-                    <CInputLabel label={t("qty")} disabled />
-                  </Form.Item>
-                  <span>(VESSEL CODE, FE, SIZE, CLASS)</span>
-                </div>
-              </div>
-              <div className="setting-form">
-                <h4>{t("size")}</h4>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "22px",
-                    justifyContent: "center",
-                  }}
-                >
-                  <div style={{ width: "max-content" }}>
-                    <Form.Item name="size">
-                      <Segmented
-                        options={[
-                          { value: "20", label: "20'" },
-                          { value: "40", label: "40'" },
-                          { value: "45", label: "45'" },
-                          { value: "48", label: "48'" },
-                        ]}
-                        className="segmented-grid"
-                        defaultValue="20"
-                        onChange={(size: any) => setSize(size)}
-                        disabled={lockField.isLockSize === true ? false : true}
+                  <div style={{ padding: "0px", cursor: "pointer" }}>
+                    <Form.Item name="pickColor">
+                      <Image
+                        quality={100}
+                        width={30}
+                        height={30}
+                        src="/assets/image/action/tsPickColor.png"
+                        alt="pick-color"
+                        style={{
+                          borderRadius: "50%",
+                          border: isPickingColor
+                            ? "2px solid #5dc9ef"
+                            : "2px solid transparent",
+                          background: "#fff",
+                          marginLeft: 6,
+                          scale: "1.2",
+                          opacity: isDeleteMode ? 0.4 : 1,
+                          cursor: isDeleteMode ? "not-allowed" : "pointer",
+                        }}
+                        onClick={() =>
+                          !isDeleteMode && setIsPickingColor((prev) => !prev)
+                        }
+                        title="Lấy màu từ ô đã có màu"
                       />
                     </Form.Item>
                   </div>
-
-                  <div className="hc-switch">
-                    <span>HC</span>
-                    <Form.Item name="hc">
-                      <Switch
-                        defaultChecked
-                        onChange={onChange}
-                        disabled={lockField.isLockHcChk === true ? false : true}
+                  <div
+                    style={{ padding: "0px", cursor: "pointer" }}
+                    onClick={toggleDeleteMode}
+                  >
+                    <Form.Item name="delete">
+                      <Image
+                        quality={100}
+                        width={35}
+                        height={35}
+                        src="/assets/image/action/tsDelete.png"
+                        alt="delete-icon"
+                        style={deleteButtonStyle}
+                        className={isDeleteMode ? "delete-mode-active" : ""}
+                        title={
+                          isDeleteMode
+                            ? "Switch to Add Mode"
+                            : "Switch to Delete Mode"
+                        }
                       />
                     </Form.Item>
                   </div>
                 </div>
-                <div style={{ width: "100%" }}>
-                  <Button
-                    onClick={() => setIsOverlayVisible(true)}
-                    className="btn-query"
-                    htmlType="submit"
-                    style={{
-                      height: "36px",
-                      border: "1px solid #b9e7f8",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#b9e7f8",
-                      color: "black",
-                      opacity: "1",
-                      width: "100%",
-                    }}
-                  >
-                    <GrView size={20} />
-                    {t("blockPreplanView")}
-                  </Button>
-                </div>
               </div>
-              <div className="setting-form" style={{ padding: "10px 12px" }}>
-                <div className="row-action">
-                  <Button
-                    onClick={handleSave}
-                    loading={isSaving}
-                    disabled={isSaving}
-                  >
-                    {isSaving ? "Đang lưu..." : "Lưu"}
-                  </Button>
-                </div>
+              <div>
+                <ChooseBarge onSelectShip={handleSelectShip} />
               </div>
             </div>
-          </Form>
-        </div>
 
-        <div style={{ width: "80%", paddingLeft: "100px" }}>
-          {/* Thay đổi cách hiển thị block */}
-          {/* Hiển thị tất cả các block trong blockNameMain, không phụ thuộc vào blockNames */}
-          {blockNameMain.map((blockName) => (
-            <React.Fragment key={blockName}>
-              {renderBlock(blockName)}
-            </React.Fragment>
-          ))}
-        </div>
-
-        {isOverlayVisible && (
-          <div className="mainScreen-area2">
-            <Modal
-              title={t("setupSEQ")}
-              visible={isModalVisibleSetupSEQ}
-              // onOk={handleModalOk}
-              onCancel={handleModalCancelSetupSEQ}
-            >
-              <AgGridComponent
-                rowData={rowDataSequence}
-                columnDefs={columnDefsSequence}
-                gridRef={gridRefSequence}
-                maxRowsVisible={5}
-                columnFlex={1}
-              />
-            </Modal>
-            <div className="overlay-header">
-              <Button
-                onClick={() => setIsOverlayVisible(false)}
-                className="btn-query"
-                style={{
-                  height: "36px",
-                  border: "1px solid #5dc9ef",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#5dc9ef",
-                  opacity: "1",
-                  // width: "100%"
-                }}
-              >
-                <RiArrowGoBackFill size={20} />
-                {t("back")} {/* Nút Đóng */}
-              </Button>
-
-              <Button
-                onClick={showModalSetupSEQ}
-                className="btn-query"
-                htmlType="submit"
-                style={{
-                  height: "36px",
-                  border: "1px solid #5dc9ef",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#5dc9ef",
-                  opacity: "1",
-                  // width: "100%"
-                }}
-              >
-                <FaSortAmountDown size={20} />
-                {t("setupSEQ")} {/* Statistics */}
-              </Button>
-            </div>
-            <Form form={formBlockPre} layout="vertical" onFinish={onFinish}>
-              <div className="filter2-container">
-                <Form.Item name="vesselCode" style={{ width: "50%" }}>
+            <div className="setting-form">
+              <h4>Setting</h4>
+              <div className="row-group">
+                <Form.Item name="shipCD" style={{ width: "50%" }}>
                   <Cselect
                     label={t("vesselCode")}
                     style={{ height: "36px" }}
@@ -1557,65 +1395,455 @@ const MainScreen: React.FC = () => {
                     allowClear
                     options={[
                       { key: "0", value: null, label: "*" },
-                      ...vesselBlockPreplanSelect.map((vessel, index) => {
+                      ...vessel.map((vessel, index) => {
                         return {
                           key: `${vessel}-${index}`,
-                          value: vessel.shipCD,
-                          label: vessel.shipCD,
+                          value: vessel,
+                          label: vessel,
                         };
                       }),
                     ]}
                     onChange={(value) => {
-                      setVesselBlockPreplan(value);
+                      setVesselCode(value);
                     }}
+                    disabled={Boolean(lockField.isLockVessel)}
                   />
                 </Form.Item>
-
+                <Form.Item name="oprCD" style={{ width: "50%" }}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("operator")}`}
+                    allowClear
+                    options={[
+                      { key: "0", value: null, label: "*" },
+                      ...distinctOpr.map((opr, index) => {
+                        return {
+                          key: `${opr}-${index}`,
+                          value: opr,
+                          label: opr,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockOpr)}
+                  />
+                </Form.Item>
+              </div>
+              <div className="row-group">
+                <Form.Item name="blNo" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("blNo")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    allowClear
+                    options={[
+                      { key: "0", value: null, label: "*" },
+                      ...blNo.map((blNo, index) => {
+                        return {
+                          key: `${blNo}-${index}`,
+                          value: blNo,
+                          label: blNo,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockBl)}
+                  />
+                </Form.Item>
+                <Form.Item name="type" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("type")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    options={[
+                      { value: "all", label: "*" },
+                      { value: "dry", label: t("dry") },
+                      { value: "reefer", label: t("reefer") },
+                      { value: "openTop", label: t("openTop") },
+                      { value: "tank", label: t("tank") },
+                      { value: "flatRack", label: t("flatRack") },
+                    ]}
+                    disabled={Boolean(lockField.isLockType)}
+                  />
+                </Form.Item>
+              </div>
+              <div className="row-group">
+                <Form.Item name="cargo" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("cargo")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    options={[{ value: "all", label: "*" }]}
+                    disabled={Boolean(lockField.isLockCargo)}
+                  />
+                </Form.Item>
                 <Form.Item name="classMode" style={{ width: "50%" }}>
                   <CntrClassSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("enterdirection")}`}
-                    onChange={(value) => {
-                      setClassBlockPreplan(value);
-                    }}
+                    disabled={Boolean(lockField.isLockClass)}
                   />
                 </Form.Item>
+              </div>
+              <div className="row-group">
+                <Form.Item name="status" style={{ width: "50%" }}>
+                  <CFESelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("feType")}`}
+                    defaultValue="F"
+                    onChange={(value: any) => setFeStatus(value)}
+                    disabled={Boolean(lockField.isLockFe)}
+                  />
+                </Form.Item>
+                <Form.Item name="wgtGroup" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("weightGroup")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    options={[{ value: "all", label: "*" }]}
+                    disabled={Boolean(lockField.isLockWgtGrp)}
+                  />
+                </Form.Item>
+              </div>
+              <div className="row-group">
+                <Form.Item name="pod" style={{ width: "50%" }}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("portOfLoading")}`}
+                    allowClear
+                    options={[
+                      { key: "0", value: null, label: "*" },
+                      ...distinctPod.map((pod, index) => {
+                        return {
+                          key: `${pod}-${index}`,
+                          value: pod,
+                          label: pod,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockPod)}
+                  />
+                </Form.Item>
+                <Form.Item name="fpod" style={{ width: "50%" }}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("destinationPort")}`}
+                    allowClear
+                    options={[
+                      { key: "0", value: null, label: "*" },
+                      ...distinctFpod.map((fpod, index) => {
+                        return {
+                          key: `${fpod}-${index}`,
+                          value: fpod,
+                          label: fpod,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockFpod)}
+                  />
+                </Form.Item>
+              </div>
+              <div className="row-group">
+                <Form.Item name="laneCode" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("laneCode")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    allowClear
+                    options={[
+                      ...distinctLaneCode.map((laneCode, index) => {
+                        return {
+                          key: `${laneCode}-${index}`,
+                          value: laneCode,
+                          label: laneCode,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockLaneCode)}
+                  />
+                </Form.Item>
+                <Form.Item name="soundGrade" style={{ width: "50%" }}>
+                  <Cselect
+                    label={t("soundGrade")}
+                    style={{ height: "36px" }}
+                    showSearch
+                    allowClear
+                    options={[
+                      ...soundGrade.map((soundGrade, index) => {
+                        return {
+                          key: `${soundGrade}-${index}`,
+                          value: soundGrade,
+                          label: soundGrade,
+                        };
+                      }),
+                    ]}
+                    disabled={Boolean(lockField.isLockSoundGrade)}
+                  />
+                </Form.Item>
+              </div>
+              <div style={{ width: "100%" }}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  style={{
+                    height: "36px",
+                    border: "1px solid #b9e7f8",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "#5dc9ef",
+                    color: "black",
+                    opacity: "1",
+                    width: "100%",
+                  }}
+                >
+                  <AiOutlineLineChart size={20} />
+                  {t("statitic")} {/* Statistics */}
+                </Button>
+              </div>
+              <div style={{ width: "100%" }} className="qty-note">
+                <Form.Item name="qty">
+                  <CInputLabel label={t("qty")} disabled />
+                </Form.Item>
+                <span>(VESSEL CODE, FE, SIZE, CLASS)</span>
+              </div>
+            </div>
+            <div className="setting-form">
+              <h4>{t("size")}</h4>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "22px",
+                  justifyContent: "center",
+                }}
+              >
+                <div style={{ width: "max-content" }}>
+                  <Form.Item name="size">
+                    <Segmented
+                      options={[
+                        { value: "20", label: "20'" },
+                        { value: "40", label: "40'" },
+                        { value: "45", label: "45'" },
+                        { value: "48", label: "48'" },
+                      ]}
+                      className="segmented-grid"
+                      defaultValue="20"
+                      onChange={(size: any) => setSize(size)}
+                      disabled={Boolean(lockField.isLockSize)}
+                    />
+                  </Form.Item>
+                </div>
 
-                <div>
-                  <Button
-                    className="btn-query"
-                    htmlType="submit"
-                    style={{
-                      height: "36px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      opacity: "1",
-                      width: "100%",
-                    }}
-                  >
-                    <AiOutlineLineChart size={20} />
-                    {t("query")} {/* Statistics */}
-                  </Button>
+                <div className="hc-switch">
+                  <span>HC</span>
+                  <Form.Item name="hc">
+                    <Switch
+                      defaultChecked
+                      onChange={onChange}
+                      disabled={Boolean(lockField.isLockHcChk)}
+                    />
+                  </Form.Item>
                 </div>
               </div>
-            </Form>
-
-            <AgGridComponent
-              rowData={rowDataBlockPreplan}
-              columnDefs={columnDefsBlockPreplan}
-              gridRef={gridRefBlockPreplan}
-              maxRowsVisible={12}
-              onSelectionChanged={() => {
-                onRowSelect();
-              }}
-            />
+              <div style={{ width: "100%" }}>
+                <Row gutter={12}>
+                  <Col span={18}>
+                    <Button
+                      onClick={() => setIsOverlayVisible(true)}
+                      className="btn-query"
+                      htmlType="submit"
+                      style={{
+                        height: "36px",
+                        border: "1px solid #b9e7f8",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "#5dc9ef",
+                        color: "black",
+                        opacity: "1",
+                        width: "100%",
+                      }}
+                    >
+                      <GrView size={20} />
+                      {t("blockPreplanView")}
+                    </Button>
+                  </Col>
+                  <Col span={6}>
+                    <Button
+                      onClick={handleSave}
+                      loading={isSaving}
+                      disabled={isSaving}
+                      className="btn-save-pre"
+                    >
+                      {isSaving ? <Spin /> : "Lưu"}
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
+            </div>
           </div>
-        )}
+        </Form>
       </div>
-    </>
+
+      <div style={{ width: "80%", paddingLeft: "100px" }}>
+        {/* Thay đổi cách hiển thị block */}
+        {/* Hiển thị tất cả các block trong blockNameMain, không phụ thuộc vào blockNames */}
+        {blockNameMain.map((blockName) => (
+          <React.Fragment key={blockName}>
+            {renderBlock(blockName)}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Xem trước kế hoạch block */}
+      {isOverlayVisible && (
+        <div className="mainScreen-area2">
+          <Modal
+            title={t("setupSEQ")}
+            visible={isModalVisibleSetupSEQ}
+            onCancel={handleModalCancelSetupSEQ}
+          >
+            <AgGridComponent
+              rowData={rowDataSequence}
+              columnDefs={columnDefsSequence}
+              gridRef={gridRefSequence}
+              maxRowsVisible={5}
+              columnFlex={1}
+            />
+          </Modal>
+          <div className="overlay-header">
+            <Button
+              onClick={() => setIsOverlayVisible(false)}
+              className="btn-query"
+              style={{
+                height: "36px",
+                border: "1px solid #5dc9ef",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "#5dc9ef",
+                opacity: "1",
+              }}
+            >
+              <RiArrowGoBackFill size={20} />
+              {t("back")} {/* Nút Đóng */}
+            </Button>
+
+            <Button
+              onClick={showModalSetupSEQ}
+              className="btn-query"
+              htmlType="submit"
+              style={{
+                height: "36px",
+                border: "1px solid #5dc9ef",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "#5dc9ef",
+                opacity: "1",
+              }}
+            >
+              <FaSortAmountDown size={20} />
+              {t("setupSEQ")} {/* Statistics */}
+            </Button>
+          </div>
+          <Form form={formBlockPre} layout="vertical" onFinish={onFinish}>
+            <div className="filter2-container">
+              <Form.Item name="vesselCode" style={{ width: "50%" }}>
+                <Cselect
+                  label={t("vesselCode")}
+                  style={{ height: "36px" }}
+                  showSearch
+                  allowClear
+                  options={[
+                    { key: "0", value: null, label: "*" },
+                    ...vesselBlockPreplanSelect.map((vessel, index) => {
+                      return {
+                        key: `${vessel}-${index}`,
+                        value: vessel.shipCD,
+                        label: vessel.shipCD,
+                      };
+                    }),
+                  ]}
+                  onChange={(value) => {
+                    setVesselBlockPreplan(value);
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item name="classMode" style={{ width: "50%" }}>
+                <CntrClassSelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("enterdirection")}`}
+                  onChange={(value) => {
+                    setClassBlockPreplan(value);
+                  }}
+                />
+              </Form.Item>
+
+              <div>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  style={{
+                    height: "36px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    opacity: "1",
+                    width: "100%",
+                  }}
+                >
+                  <AiOutlineLineChart size={20} />
+                  {t("query")} {/* Statistics */}
+                </Button>
+              </div>
+            </div>
+          </Form>
+
+          <AgGridComponent
+            rowData={rowDataBlockPreplan}
+            columnDefs={columnDefsBlockPreplan}
+            gridRef={gridRefBlockPreplan}
+            maxRowsVisible={12}
+            onSelectionChanged={() => {
+              onRowSelect();
+            }}
+          />
+        </div>
+      )}
+      {/* First loading */}
+      {isOverallLoading && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "80vw",
+            height: "100vh",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 24,
+            fontWeight: "bold",
+          }}
+        >
+          <div
+            className="loading-spinner"
+            style={{
+              borderRadius: "50%",
+              width: "80px",
+              height: "80px",
+              border: "8px solid rgba(93, 201, 239, 0.3)",
+              borderTop: "8px solid #5dc9ef",
+              animation: "spin 1s linear infinite",
+              marginRight: "20px",
+            }}
+          />
+          Đang tải toàn bộ dữ liệu các block...
+        </div>
+      )}
+    </div>
   );
 };
 

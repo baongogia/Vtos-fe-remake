@@ -459,3 +459,17 @@ export const getBlNo = (
     `/v1/yardPlanning/distinct-bl-no?bargeCD=${bargeCD}&bargeYear=${bargeYear}&bargeCallSeq=${bargeCallSeq}`
   );
 };
+
+export const createPrePlanning = (data: any) => {
+  return api.post(`v1/yardPlanning/pre-planning/pre-planning-color`, data);
+};
+
+export const updatePrePlanning = (data: any) => {
+  return api.put(`/v1/yardPlanning/pre-planning/pre-planning-color`, data);
+};
+
+export const deletePrePlanning = (data: any) => {
+  return api.delete(`/v1/yardPlanning/pre-planning/pre-planning-color`, {
+    data,
+  });
+};

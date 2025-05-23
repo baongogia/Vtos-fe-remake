@@ -49,9 +49,18 @@ const Cselect: React.FC<MySelectProps> = ({
     <div
       className={`custom-select-container ${
         isLabelFloating || defaultValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`}
+      } ${disabled ? "" : "disabled"}`}
     >
-      {label && <label className="floating-label">{label}</label>}
+      {label && (
+        <label
+          className="floating-label"
+          style={{
+            backgroundColor: isFocused ? "#fff" : "transparent",
+          }}
+        >
+          {label}
+        </label>
+      )}
       <Select
         allowClear={allowClear}
         defaultValue={defaultValue}
