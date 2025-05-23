@@ -59,7 +59,7 @@ const CFESelect: React.FC<MySelectProps> = ({
     <div
       className={`custom-select-container ${
         isLabelFloating || defaultValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`}
+      } ${disabled ? "" : "disabled"}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select

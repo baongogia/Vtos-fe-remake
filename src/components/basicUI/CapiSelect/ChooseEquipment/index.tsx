@@ -27,7 +27,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<string>("");
-  const [selectedBlock, setSelectedBlock] = useState<string>("");
+  const [selectedBlock, setSelectedBlock] = useState<{
+    location: string;
+    type: string;
+  } | null>(null);
   const [selectedBay, setSelectedBay] = useState<string>("");
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,7 +59,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       if (selectedDevice) {
         const blocksRes = await getBlockChe(selectedDevice);
         const blockList =
-          blocksRes?.data?.map((item: any) => item.iLocation) || [];
+          blocksRes?.data?.map((item: any) => ({
+            location: item.iLocation,
+            type: item.iType,
+          })) || [];
         setBlockByDevice((prev) => ({
           ...prev,
           [selectedDevice]: blockList,
@@ -67,7 +73,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             {
               key: "block",
               type: FilterOperationType.Ilike,
-              value: selectedBlock,
+              value: selectedBlock.location,
             },
           ];
           const baysRes = await getBayChe(searchFilter);
@@ -76,7 +82,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
           ) as string[];
           setBaysByBlock((prev) => ({
             ...prev,
-            [selectedBlock]: bayList,
+            [selectedBlock as any]: bayList,
           }));
         }
       }
@@ -100,7 +106,9 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       onSelectBay(selectedBay);
     }
     setInputValue(
-      `${selectedDevice || ""} - ${selectedBlock || ""} - ${selectedBay || ""}`
+      `${selectedDevice || ""} - ${selectedBlock?.location || ""}  ${
+        selectedBay ? `- ${selectedBay}` : ""
+      }`
     );
     setIsModalOpen(false);
     toast.success(mes("successs"));
@@ -198,7 +206,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                       onClick={() => {
                         setSelectedDevice(item);
                         setInputValue(item);
-                        setSelectedBlock("");
+                        setSelectedBlock(null);
                         setSelectedBay("");
                       }}
                       style={{
@@ -226,10 +234,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 <List
                   style={{ border: "1px solid #fff", borderRadius: "4px" }}
                   dataSource={blocksByDevice[selectedDevice] || []}
-                  renderItem={(item) => (
+                  renderItem={(item: any) => (
                     <List.Item
                       onClick={() => {
-                        setSelectedBlock(item);
+                        setSelectedBlock(item as any);
                         setSelectedBay("");
                       }}
                       style={{
@@ -237,11 +245,16 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                         paddingLeft: "12px",
                         borderBottom: "1px solid #fff",
                         background:
-                          selectedBlock === item ? "white" : "transparent",
-                        color: selectedBlock === item ? "#0056b3" : "white",
+                          selectedBlock?.location === item.location
+                            ? "white"
+                            : "transparent",
+                        color:
+                          selectedBlock?.location === item.location
+                            ? "#0056b3"
+                            : "white",
                       }}
                     >
-                      {item}
+                      {item.location}
                     </List.Item>
                   )}
                 />
@@ -249,7 +262,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             )}
 
             {/* Danh sách Bay (hiện khi chọn Block) */}
-            {selectedBlock && (
+            {selectedBlock?.type === "Block" && (
               <div style={{ flex: 1 }}>
                 <Typography.Title style={{ color: "white" }} level={4}>
                   Bay
@@ -266,7 +279,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 >
                   <List
                     style={{}}
-                    dataSource={baysByBlock[selectedBlock] || []}
+                    dataSource={baysByBlock[selectedBlock as any] || []}
                     renderItem={(item) => (
                       <List.Item
                         onClick={() => {

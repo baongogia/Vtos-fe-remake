@@ -8,7 +8,12 @@ import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 import LayoutContent from "@/components/layoutContent";
 import { toast } from "react-toastify";
-import { getBayMap, getContInBay } from "@/services/so/api";
+import {
+  getAllJobList,
+  getBayMap,
+  getContInArea,
+  getContInBay,
+} from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 const mockData = {
@@ -86,43 +91,66 @@ interface ContainerData {
   isFromCard?: boolean;
 }
 
+interface AreaData {
+  capacity: number;
+  capacityUsed: number;
+  capacityLeft: number;
+}
+
 function CHE() {
   const [form] = Form.useForm();
-  const [equip, setEquip] = useState("");
-  const [block, setBlock] = useState("");
   const [bay, setBay] = useState("");
+  const [equip, setEquip] = useState("");
   const [yardJobs] = useState(mockData.YARDJOB);
-  const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
+  const [selectedArea, setSelectedArea] = useState("");
+  const [containerData, setContainerData] = useState([]);
   const [hasFetchedJob, setHasFetchedJob] = useState(false);
+  const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
+  const [containerAreaData, setContainerAreaData] = useState<AreaData>();
+  const [selectedContainer, setSelectedContainer] =
+    useState<ContainerData | null>(null);
 
+  const [block, setBlock] = useState<{
+    location: string;
+    type: string;
+  } | null>(null);
   const [bayMapData, setBayMapData] = useState<{
     tier: string;
     row: string;
   } | null>(null);
-  const [containerData, setContainerData] = useState([]);
   const bayList = Array.from(
     new Set(yardJobs.map((job) => job.cBay).filter(Boolean))
   ).sort((a, b) => parseInt(a) - parseInt(b));
-  const [selectedContainer, setSelectedContainer] =
-    useState<ContainerData | null>(null);
 
   const fetchBayMap = useCallback(async () => {
     try {
+      if (selectedArea) {
+        const areaRes = await getContInArea(selectedArea);
+        if (areaRes.data.data) {
+          setContainerData(areaRes.data.data.data);
+          setContainerAreaData(areaRes.data.total);
+        }
+        const jobRes = await getAllJobList(selectedArea);
+        if (jobRes.data.data) {
+          setFilteredJobs(jobRes.data.data);
+          setHasFetchedJob(true);
+        }
+        return;
+      }
+
       if (block && bay) {
-        const searchFilter: any = [];
-        searchFilter.push({
-          key: "block",
-          type: FilterOperationType.Ilike,
-          value: block,
-        });
-        searchFilter.push({
-          key: "bay",
-          type: FilterOperationType.Ilike,
-          value: bay,
-        });
+        const searchFilter: any = [
+          {
+            key: "block",
+            type: FilterOperationType.Ilike,
+            value: block.location,
+          },
+          { key: "bay", type: FilterOperationType.Ilike, value: bay },
+        ];
         const bayRes = await getBayMap(searchFilter);
-        setBayMapData(bayRes.data.data);
-        const contRes = await getContInBay(block, bay.slice(0, 2));
+        setBayMapData(bayRes.data);
+
+        const contRes = await getContInBay(block.location, bay.slice(0, 2));
         if (contRes.data.data) {
           setContainerData(contRes.data.data);
         }
@@ -130,20 +158,27 @@ function CHE() {
     } catch (error: any) {
       toast.error(error.message);
     }
-  }, [block, bay]);
+  }, [block, bay, selectedArea]);
 
   useEffect(() => {
     fetchBayMap();
-  }, [block, fetchBayMap]);
+  }, [block, bay, selectedArea, fetchBayMap]);
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
     setEquip(selectedEquip);
   };
 
-  const handleSelectBlock = (selectedBlock: string) => {
-    form.setFieldsValue({ block: selectedBlock });
-    setBlock(selectedBlock);
+  const handleSelectBlock = (selectedBlock: any) => {
+    if (selectedBlock.type === "Area") {
+      form.setFieldsValue({ area: selectedBlock.location, block: "Block" });
+      setSelectedArea(selectedBlock.location);
+      setBlock(null);
+    } else {
+      form.setFieldsValue({ block: selectedBlock.location, area: "Bay" });
+      setBlock(selectedBlock);
+      setSelectedArea("");
+    }
   };
 
   const handleSelectBay = (selectedBay: string) => {
@@ -747,9 +782,7 @@ function CHE() {
               </Col>
 
               {/* Danh sách công việc */}
-              {equip === "Thiết bị A" &&
-              block === "Block 1" &&
-              bay === "Bay A" ? (
+              {equip && block?.location && bay ? (
                 <Col span={24}>
                   <Form.Item name="operationCode" style={{ margin: 0 }}>
                     {filteredJobs.map((job: any, index: any) => (
@@ -935,8 +968,9 @@ function CHE() {
         content3={
           <div style={{ overflowX: "auto" }}>
             {equip && block && bay && bayMapData ? (
-              renderBayMap("7", "3", containerData)
-            ) : (equip && block === "APRON") || block === "MR" ? (
+              renderBayMap(bayMapData.row, bayMapData.tier, containerData)
+            ) : (equip && selectedArea === "APRON") ||
+              selectedArea === "OOG" ? (
               <div
                 style={{
                   display: "flex",
@@ -948,25 +982,26 @@ function CHE() {
                   style={{
                     width: "67.3vw",
                     height: 140,
-                  }}
-                ></div>
-                <div
-                  style={{
-                    width: "67.3vw",
-                    height: 140,
                     backgroundColor: "rgb(35, 85, 173)",
                     borderRadius: 8,
                     display: "flex",
                     alignItems: "center",
                     padding: 12,
                     justifyContent: "space-between",
-                    position: "fixed",
                   }}
                 >
-                  <div style={{ color: "white", fontWeight: "500" }}>
-                    <p>Sức chứa: 10000</p>
-                    <p> Sử dụng: 38</p>
-                    <p>Còn lại: 9962</p>
+                  <div
+                    style={{
+                      color: "white",
+                      fontWeight: "500",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 8,
+                    }}
+                  >
+                    <p>Sức chứa: {containerAreaData?.capacity}</p>
+                    <p> Sử dụng: {containerAreaData?.capacityUsed}</p>
+                    <p>Còn lại: {containerAreaData?.capacityLeft}</p>
                   </div>
                   <div
                     style={{
@@ -996,8 +1031,8 @@ function CHE() {
                     </Button>
                   </div>
                 </div>
-                {bayMapData
-                  ? renderBayMap(bayMapData.tier, bayMapData.row, containerData)
+                {bayMapData && containerAreaData
+                  ? renderBayMap(bayMapData.row, bayMapData.tier, containerData)
                   : ""}
               </div>
             ) : null}
