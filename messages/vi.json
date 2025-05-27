@@ -4205,7 +4205,8 @@
   "LiftOnOffOrder": {
     "lockBlock": "Khóa Block",
     "typecd": "Loại CD",
-    "detail": "Chi tiết"
+    "detail": "Chi tiết",
+    "saveOrder": "Lưu lệnh"
   },
   "Container": {
     "ctnNo": "Số container",
