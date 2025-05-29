@@ -135,10 +135,9 @@ export default function LiftOnOffOrder() {
 
     try {
       await updateBayRef(payload);
-      toast.success(mes("success.saveSuccess"));
-    } catch (err) {
-      console.error(err);
-      toast.error(mes("error.saveFailed"));
+      toast.success(mes("success.updateInfor"));
+    } catch (error: any) {
+      toast.error(mes("error.updateInfor"), error);
     }
   };
 
@@ -161,7 +160,7 @@ export default function LiftOnOffOrder() {
             />
           </Col>
           {selectView()}
-          <Col style={{ display: "flex", justifyContent: "flex-end" }} span={9}>
+          <Col style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }} span={9}>
             <Cbutton onClick={saveSequence}>{t("saveOrder")}</Cbutton>
             <Cbutton
               style={{ display: "flex", alignItems: "center", padding: 12, gap: 8 }}

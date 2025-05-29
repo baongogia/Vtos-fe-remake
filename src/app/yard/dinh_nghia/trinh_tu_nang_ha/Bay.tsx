@@ -56,6 +56,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   });
   const [data, setData] = useState<Data[]>([]);
   const [isSelecting, setIsSelecting] = useState(false);
+  // const [rightClick, setRightClick] = useState<boolean>(false);
   const [tempSelectedCells, setTempSelectedCells] = useState<
     { row: string; bay: number; tier: number }[]
   >([]);
@@ -111,6 +112,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   };
 
   const handleCellClick = (row: string, bayIdx: number, tier: number) => {
+    // setRightClick(false);
     // Tìm max refNo trong bay đó (cả dữ liệu gốc lẫn đã chọn)
     const existingInBay = data
       .filter((d) => d.bayIdx === bayIdx)
@@ -132,27 +134,57 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   };
 
   const handleCellRightClick = (
-    e: React.MouseEvent<HTMLDivElement, MouseEvent>,
+    // e: React.MouseEvent<HTMLDivElement, MouseEvent>,
     row: string,
     bayIdx: number,
     tier: number
   ) => {
-    e.preventDefault(); // Ngăn context menu mặc định
+    // e.preventDefault(); // Ngăn context menu mặc định
+  
+    // setSelectedCells((prev) => {
+    //   // Tìm ô bị xóa
+    //   const targetCell = prev.find(
+    //     (c) => c.row === row && c.bay === bayIdx && c.tier === tier
+    //   );
+  
+    //   if (!targetCell) return prev;
+  
+    //   // Lùi số seq cho các ô sau ô bị xóa
+    //   const updatedCells = prev
+    //     .filter((c) => !(c.row === row && c.bay === bayIdx && c.tier === tier)) // Loại bỏ ô bị xóa
+    //     .map((c) => {
+    //       if (c.bay === bayIdx && c.refNo > targetCell.refNo) {
+    //         return { ...c, refNo: c.refNo - 1 }; // Lùi số seq
+    //       }
+    //       return c;
+    //     });
+  
+    //   return updatedCells;
+    // });
 
-    setSelectedCells((prev) => {
-      const updated = prev.filter(
-        (c) => !(c.row === row && c.bay === bayIdx && c.tier === tier)
-      );
-      return updated;
-    });
+    if (tier !== drawRow.mxTier) return;
 
+  // tìm refNo của ô đang xóa
+  const removed = selectedCells.find(c => c.row===row && c.bayIdx===bayIdx && c.tier===tier);
+  if (!removed) return;
+
+  const remRef = removed.refNo;
+
+  // loại bỏ ô đó và shift tất cả refNo > remRef xuống 1
+  setSelectedCells(prev =>
+    prev
+      .filter(c => !(c.row===row && c.bayIdx===bayIdx && c.tier===tier))
+      .map(c =>
+        c.bayIdx===bayIdx && c.refNo>remRef
+          ? {...c, refNo: c.refNo-1}
+          : c
+      )
+  );
+  
     // Thêm vào danh sách để gửi null xuống API (nếu cần)
-    setRemovedCells((prev) => [
-      ...prev,
-      { row, bayIdx, tier }
-    ]);
+    setRemovedCells((prev) => [...prev, { row, bayIdx, tier }]);
   };
-
+  
 
   // Kết thúc quét
   const handleMouseUp = () => {
@@ -284,13 +316,13 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
       rowIdx: drawRow.row.findIndex((r) => r.rno === cell.row),
       bay: cell.bayIdx,
     }))];
-  
+
     const formatted = allCells.map((cell) => {
       const rowNumber = parseInt(cell.row, 10);
       const isRemoved = removedCells.some(
         (r) => r.row === cell.row && r.bayIdx === cell.bay && r.tier === cell.tier
       );
-  
+
       return {
         block: BLOCK,
         bay: (cell.bay + 1).toString() + "(" + (cell.bay + 2).toString() + ")",
@@ -301,7 +333,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
         seq: isRemoved ? null : cell.refNo,
       };
     });
-  
+
     setBays(formatted);
   }, [BLOCK, setBays, removedCells, drawRow]);
 
@@ -395,10 +427,25 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
                       <div
                         key={`${row}-${tier}`}
                         className={`baycell ${cellData ? "filled" : ""}`}
+                        // className={`baycell ${selectedCells.some(c => c.row===row && c.bayIdx===bayIdx && c.tier===tier)
+                        //     ? "filled"
+                        //     : ""
+                        // }`}
                         onClick={() => handleCellClick(row, bayIdx, tier)}
                         onMouseEnter={() => handleMouseEnter(row, bayIdx, tier)}
                         onMouseUp={handleMouseUp}
-                        onContextMenu={(e) => handleCellRightClick(e, row, bayIdx, tier)}
+                        // onContextMenu={(e) => handleCellRightClick(e, row, bayIdx, tier)}
+                        onMouseDown={e => {
+                          // nếu là Right‑Click (button===2) thì gọi handler xóa
+                          if (e.button === 2) {
+                            e.preventDefault();
+                            handleCellRightClick(row, bayIdx, tier);
+                          }
+                        }}
+                        onContextMenu={e => {
+                          // chặn menu chuột phải mặc định
+                          e.preventDefault();
+                        }}
                       >
                         {(() => {
                           const matching = selectedCells.filter(

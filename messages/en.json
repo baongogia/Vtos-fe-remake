@@ -4189,7 +4189,8 @@
   "LiftOnOffOrder": {
     "lockBlock": "Lock Block",
     "typecd": "Type_CD",
-    "detail": "Detail"
+    "detail": "Detail",
+    "saveOrder": "Save Order"
   },
   "Container": {
     "ctnNo": "Container number",
