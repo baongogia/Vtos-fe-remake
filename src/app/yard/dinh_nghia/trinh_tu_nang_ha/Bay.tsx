@@ -45,7 +45,14 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   const hasShownToast = useRef(false);
   const normalizeRow = (r: string) => r.padStart(2, "0");
   const [selectedCells, setSelectedCells] = useState<
-    { row: string; bay: number; tier: number; refNo: number; rowIdx: number; bayIdx: number }[]
+    {
+      row: string;
+      bay: number;
+      tier: number;
+      refNo: number;
+      rowIdx: number;
+      bayIdx: number;
+    }[]
   >([]);
   const [drawRow, setDrawRow] = useState<DrawRow>({
     mxBay: 0,
@@ -71,7 +78,6 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
   const [removedCells, setRemovedCells] = useState<
     { row: string; bayIdx: number; tier: number }[]
   >([]);
-
 
   // Tiếp tục quét khi di chuột
   const handleMouseEnter = (row: string, bay: number, tier: number) => {
@@ -133,58 +139,52 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
     ]);
   };
 
-  const handleCellRightClick = (
-    // e: React.MouseEvent<HTMLDivElement, MouseEvent>,
-    row: string,
-    bayIdx: number,
-    tier: number
-  ) => {
-    // e.preventDefault(); // Ngăn context menu mặc định
-  
-    // setSelectedCells((prev) => {
-    //   // Tìm ô bị xóa
-    //   const targetCell = prev.find(
-    //     (c) => c.row === row && c.bay === bayIdx && c.tier === tier
-    //   );
-  
-    //   if (!targetCell) return prev;
-  
-    //   // Lùi số seq cho các ô sau ô bị xóa
-    //   const updatedCells = prev
-    //     .filter((c) => !(c.row === row && c.bay === bayIdx && c.tier === tier)) // Loại bỏ ô bị xóa
-    //     .map((c) => {
-    //       if (c.bay === bayIdx && c.refNo > targetCell.refNo) {
-    //         return { ...c, refNo: c.refNo - 1 }; // Lùi số seq
-    //       }
-    //       return c;
-    //     });
-  
-    //   return updatedCells;
-    // });
-
+  const handleCellRightClick = (row: string, bayIdx: number, tier: number) => {
     if (tier !== drawRow.mxTier) return;
 
-  // tìm refNo của ô đang xóa
-  const removed = selectedCells.find(c => c.row===row && c.bayIdx===bayIdx && c.tier===tier);
-  if (!removed) return;
+    // tìm refNo của ô đang xóa
+    const removed = selectedCells.find(
+      (c) => c.row === row && c.bayIdx === bayIdx && c.tier === tier
+    );
+    if (!removed) return;
 
-  const remRef = removed.refNo;
+    const remRef = removed.refNo;
 
-  // loại bỏ ô đó và shift tất cả refNo > remRef xuống 1
-  setSelectedCells(prev =>
-    prev
-      .filter(c => !(c.row===row && c.bayIdx===bayIdx && c.tier===tier))
-      .map(c =>
-        c.bayIdx===bayIdx && c.refNo>remRef
-          ? {...c, refNo: c.refNo-1}
-          : c
-      )
-  );
-  
+    // loại bỏ ô đó và shift tất cả refNo > remRef xuống 1, and updateBaysList inside updater
+    setSelectedCells((prev) => {
+      const updated = prev
+        .filter(
+          (c) => !(c.row === row && c.bayIdx === bayIdx && c.tier === tier)
+        )
+        .map((c) =>
+          c.bayIdx === bayIdx && c.refNo > remRef
+            ? { ...c, refNo: c.refNo - 1 }
+            : c
+        );
+      updateBaysList(updated);
+      return updated;
+    });
+
     // Thêm vào danh sách để gửi null xuống API (nếu cần)
     setRemovedCells((prev) => [...prev, { row, bayIdx, tier }]);
+
+    // Fetch updated bay data after removal
+    (async () => {
+      try {
+        const br = await getBayRef(BLOCK);
+        const formatted = br.data.map((it: any) => ({
+          ...it,
+          tier: +it.tier,
+          bayIdx: +it.bayIdx,
+          rowIdx: +it.rowIdx,
+          row: normalizeRow(it.row),
+        }));
+        setData(formatted);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
   };
-  
 
   // Kết thúc quét
   const handleMouseUp = () => {
@@ -309,33 +309,41 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
     })();
   }, [BLOCK]);
 
-  const updateBaysList = useCallback((cells: typeof selectedCells) => {
-    const allCells = [...cells, ...removedCells.map(cell => ({
-      ...cell,
-      refNo: null,
-      rowIdx: drawRow.row.findIndex((r) => r.rno === cell.row),
-      bay: cell.bayIdx,
-    }))];
+  const updateBaysList = useCallback(
+    (cells: typeof selectedCells) => {
+      const allCells = [
+        ...cells,
+        ...removedCells.map((cell) => ({
+          ...cell,
+          refNo: null,
+          rowIdx: drawRow.row.findIndex((r) => r.rno === cell.row),
+          bay: cell.bayIdx,
+        })),
+      ];
 
-    const formatted = allCells.map((cell) => {
-      const rowNumber = parseInt(cell.row, 10);
-      const isRemoved = removedCells.some(
-        (r) => r.row === cell.row && r.bayIdx === cell.bay && r.tier === cell.tier
-      );
+      const formatted = allCells.map((cell) => {
+        const rowNumber = parseInt(cell.row, 10);
+        const isRemoved = removedCells.some(
+          (r) =>
+            r.row === cell.row && r.bayIdx === cell.bay && r.tier === cell.tier
+        );
 
-      return {
-        block: BLOCK,
-        bay: (cell.bay + 1).toString() + "(" + (cell.bay + 2).toString() + ")",
-        row: rowNumber.toString(),
-        tier: cell.tier.toString(),
-        bayIdx: cell.bayIdx.toString(),
-        rowIdx: (cell.rowIdx + 1).toString(),
-        seq: isRemoved ? null : cell.refNo,
-      };
-    });
+        return {
+          block: BLOCK,
+          bay:
+            (cell.bay + 1).toString() + "(" + (cell.bay + 2).toString() + ")",
+          row: rowNumber.toString(),
+          tier: cell.tier.toString(),
+          bayIdx: cell.bayIdx.toString(),
+          rowIdx: (cell.rowIdx + 1).toString(),
+          seq: isRemoved ? null : cell.refNo,
+        };
+      });
 
-    setBays(formatted);
-  }, [BLOCK, setBays, removedCells, drawRow]);
+      setBays(formatted);
+    },
+    [BLOCK, setBays, removedCells, drawRow]
+  );
 
   useEffect(() => {
     updateBaysList(selectedCells);
@@ -380,7 +388,7 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
                 display: "flex",
                 flexDirection: "column",
                 marginRight: 12,
-                gap: "8px"
+                gap: "8px",
               }}
             >
               {/* Tier */}
@@ -426,30 +434,46 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
                     return (
                       <div
                         key={`${row}-${tier}`}
-                        className={`baycell ${cellData ? "filled" : ""}`}
-                        // className={`baycell ${selectedCells.some(c => c.row===row && c.bayIdx===bayIdx && c.tier===tier)
-                        //     ? "filled"
-                        //     : ""
-                        // }`}
+                        className={`baycell ${
+                          removedCells.some(
+                            (r) =>
+                              r.row === row &&
+                              r.bayIdx === bayIdx &&
+                              r.tier === tier
+                          )
+                            ? ""
+                            : (() => {
+                                const matched = selectedCells.find(
+                                  (c) =>
+                                    c.row === row &&
+                                    c.bayIdx === bayIdx &&
+                                    c.tier === tier
+                                );
+                                return matched?.refNo || cellData?.refNo
+                                  ? "filled"
+                                  : "";
+                              })()
+                        }`}
                         onClick={() => handleCellClick(row, bayIdx, tier)}
                         onMouseEnter={() => handleMouseEnter(row, bayIdx, tier)}
                         onMouseUp={handleMouseUp}
-                        // onContextMenu={(e) => handleCellRightClick(e, row, bayIdx, tier)}
-                        onMouseDown={e => {
-                          // nếu là Right‑Click (button===2) thì gọi handler xóa
+                        onMouseDown={(e) => {
                           if (e.button === 2) {
                             e.preventDefault();
                             handleCellRightClick(row, bayIdx, tier);
                           }
                         }}
-                        onContextMenu={e => {
-                          // chặn menu chuột phải mặc định
+                        onContextMenu={(e) => {
                           e.preventDefault();
+                          handleCellRightClick(row, bayIdx, tier);
                         }}
                       >
                         {(() => {
                           const matching = selectedCells.filter(
-                            (c) => c.row === row && c.bay === bayIdx && c.tier === tier
+                            (c) =>
+                              c.row === row &&
+                              c.bay === bayIdx &&
+                              c.tier === tier
                           );
                           if (matching.length > 0) {
                             return matching[matching.length - 1].refNo; // lấy refNo mới nhất
@@ -495,7 +519,6 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
     );
   };
 
-
   return (
     <div
       style={{
@@ -506,9 +529,11 @@ const BayView: React.FC<BayViewProps> = ({ BLOCK, setBays }) => {
       {Array.from({ length: drawRow.mxBay }, (_, index) => (
         <div key={index}>
           {renderBay({
-            title: `Bay ${drawRow.bay[index]?.bno2.length === 1 ? 0 : ""}${drawRow.bay[index]?.bno2
-              }(${drawRow.bay[index]?.bno4.length === 1 ? 0 : ""}${drawRow.bay[index]?.bno4
-              })`,
+            title: `Bay ${drawRow.bay[index]?.bno2.length === 1 ? 0 : ""}${
+              drawRow.bay[index]?.bno2
+            }(${drawRow.bay[index]?.bno4.length === 1 ? 0 : ""}${
+              drawRow.bay[index]?.bno4
+            })`,
             bayIndex: index,
           })}
         </div>
