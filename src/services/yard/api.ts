@@ -294,24 +294,13 @@ export const deleteSetting = (id: string) => {
 };
 
 // Tieu chi gom nhom
-export const getGroupingCriteria = (
-  isFull: boolean,
-  factor: string,
-  gfName: Array<string>
-) => {
+export const getGroupingCriteria = (factor: string) => {
   let url = `/v1/yardPlanning/group-factor?`;
-  if (isFull) {
-    url += `isFull=${isFull}`;
-  }
+
   if (factor) {
     url += `&factor=${factor}`;
   }
-  if (gfName.length > 0) {
-    const gfNameParams = gfName
-      .map((name) => `gfName=${encodeURIComponent(name)}`)
-      .join("&");
-    url += `&${gfNameParams}`;
-  }
+
   return api.get(url);
 };
 
@@ -472,4 +461,9 @@ export const deletePrePlanning = (data: any) => {
   return api.delete(`/v1/yardPlanning/pre-planning/pre-planning-color`, {
     data,
   });
+};
+
+//Tiêu chí gom nhóm
+export const SaveGroupingCriteriaByType = (data: any) => {
+  return api.put(`/v1/yardPlanning/group-factor`, data);
 };

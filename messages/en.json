@@ -4184,13 +4184,17 @@
     "priority": "Priority",
     "required": "Required",
     "loaded_container": "Loaded Container",
-    "empty_container": "Empty Container"
+    "empty_container": "Empty Container",
+    "selected": "Choose",
+    "save": "Save",
+    "save_success": "Succsessfully Save!!"
   },
   "LiftOnOffOrder": {
     "lockBlock": "Lock Block",
     "typecd": "Type_CD",
     "detail": "Detail",
-    "saveOrder": "Save Order"
+    "saveOrder": "Save Order",
+    "deleteOrder": "Delete Seq"
   },
   "Container": {
     "ctnNo": "Container number",

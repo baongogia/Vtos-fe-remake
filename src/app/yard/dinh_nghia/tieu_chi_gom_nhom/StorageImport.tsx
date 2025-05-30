@@ -1,118 +1,105 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { AgGridReact } from "@ag-grid-community/react";
-import React, { useEffect, useRef, useState } from "react";
 import Cbutton from "@/components/basicUI/Cbutton";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getGroupingCriteria } from "@/services/yard/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
-import { getGroupingCriteria, updateGroupFactor } from "@/services/yard/api";
+import { useEffect, useRef, useState } from "react";
 import "./style.scss";
-import { toast } from "react-toastify";
 
 type GroupingCriteriaItem = {
   gfName: string;
   priority?: number | null;
-  chkMandatory: boolean;
-};
-
-type ApiItem = {
-  priority: number | null;
-  required: boolean;
+  mandatory: boolean;
 };
 
 export default function StorageImport() {
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("GroupingCriteria");
-
   const [fullContData, setFullContData] = useState<GroupingCriteriaItem[]>([]);
   const [emptyContData, setEmptyContData] = useState<GroupingCriteriaItem[]>(
     []
   );
-  const [selectedRows, setSelectedRows] = useState<{ [key: string]: boolean }>(
-    {}
-  );
+  const [loading, setLoading] = useState<boolean>(false);
 
+  // Lấy dữ liệu từ API
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const res = await getGroupingCriteria("STORAGEIMPORT");
+      setFullContData(res.data.groupFactorFull || []);
+      setEmptyContData(res.data.groupFactorEmpty || []);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const criteriaMapping: { [key: string]: string } = {
-      SZ: "Container Size",
-      HC_CHK: "Hi Cubic",
-      PTNR_CODE: "Operator",
-      TP: "Container Type",
-      CARGO_TYPE: "Cargo Type",
-    };
-
-    const fullCriteria = ["SZ", "HC_CHK", "PTNR_CODE", "TP", "CARGO_TYPE"];
-    const emptyCriteria = ["SZ", "HC_CHK", "PTNR_CODE", "TP"];
-
-    const fetchData = async (
-      isFull: boolean,
-      criteriaList: string[],
-      setData: React.Dispatch<React.SetStateAction<GroupingCriteriaItem[]>>
-    ) => {
-      try {
-        const res = await getGroupingCriteria(
-          isFull,
-          "localExport",
-          criteriaList
-        );
-        const allData = res.data;
-
-        const apiDataMap = new Map<string, ApiItem>(
-          allData.map(
-            (item: {
-              gfName: string;
-              priority: number;
-              chkMandatory: string;
-            }) => [
-              item.gfName,
-              {
-                priority: item.priority !== undefined ? item.priority : null,
-                required: item.chkMandatory === "Y",
-              },
-            ]
-          )
-        );
-
-        const transformedData = criteriaList.map((gfName) => {
-          const apiItem = apiDataMap.get(gfName);
-          return {
-            gfName,
-            name:
-              criteriaMapping[gfName as keyof typeof criteriaMapping] || gfName,
-            priority: apiItem?.priority ?? null,
-            chkMandatory: apiItem?.required ?? false,
-            selected: apiItem?.required ?? false,
-          };
-        });
-
-        setData(transformedData);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchData(true, fullCriteria, setFullContData);
-    fetchData(false, emptyCriteria, setEmptyContData);
+    fetchData();
   }, []);
+  // Xử lý sự kiện thay đổi checkbox
+  const handleCheckboxChange = (
+    params: any,
+    containerType: "Full" | "Empty"
+  ) => {
+    // Determine if we're selecting (currently has no priority) or deselecting
+    const isSelecting = params.priority === null;
 
-  const handleCheckboxChange = (gfName: string) => {
-    setSelectedRows((prev) => ({
-      ...prev,
-      [gfName]: !prev[gfName],
-    }));
+    const setData =
+      containerType === "Full" ? setFullContData : setEmptyContData;
 
     // Cập nhật dữ liệu bảng để phản ánh trạng thái disable
-    setFullContData((prevData) =>
-      prevData.map((item) =>
-        item.gfName === gfName
-          ? {
+    setData((prevData) => {
+      // Find max priority value
+      const maxPriority = Math.max(
+        ...prevData
+          .map((item) => Number(item.priority))
+          .filter((p) => !isNaN(p) && p !== null),
+        -1
+      );
+
+      if (isSelecting) {
+        // CASE: Selecting - set priority to max+1
+        return prevData.map((item) => {
+          if (item.gfName === params.gfName) {
+            return {
               ...item,
-              priority: !selectedRows[gfName] ? item.priority ?? 1 : null,
-              chkMandatory: !selectedRows[gfName] ? true : false,
-            }
-          : item
-      )
-    );
+              priority: maxPriority + 1,
+              mandatory: true,
+            };
+          }
+          return item;
+        });
+      } else {
+        // CASE: Deselecting - remove priority and adjust others
+        const currentPriority = Number(params.priority);
+
+        return prevData.map((item) => {
+          if (item.gfName === params.gfName) {
+            // Reset the current item
+            return {
+              ...item,
+              priority: null,
+              mandatory: false,
+            };
+          } else if (
+            item.priority !== null &&
+            Number(item.priority) > currentPriority
+          ) {
+            // Decrement priority for items with higher priority
+            return {
+              ...item,
+              priority: Number(item.priority) - 1,
+            };
+          }
+          return item;
+        });
+      }
+    });
 
     setTimeout(() => {
       gridRef.current?.api.refreshCells({
@@ -120,29 +107,65 @@ export default function StorageImport() {
       });
     }, 0);
   };
-  // Cấu hình cột
+
+  // Xử lý sự kiện thay đổi checkbox cho mandatory
+  const handleRequiredChange = (
+    params: any,
+    containerType: "Full" | "Empty"
+  ) => {
+    const currentItem = params;
+    const currentPriority = Number(currentItem.priority);
+    const isChecking = currentItem.mandatory !== "Y";
+
+    const setData =
+      containerType === "Full" ? setFullContData : setEmptyContData;
+
+    setData((prevData: any) => {
+      return prevData.map((item: any) => {
+        if (item.gfName === currentItem.gfName) {
+          return {
+            ...item,
+            mandatory: isChecking ? "Y" : "N",
+            priority: isChecking ? 0 : null, // Set to 0 when checking, null when unchecking
+          };
+        } else if (
+          isChecking &&
+          item.priority !== null &&
+          Number(item.priority) > currentPriority
+        ) {
+          // When unchecking, decrement priorities of ALL items with higher priority
+          return {
+            ...item,
+            priority: Number(item.priority) - 1,
+          };
+        }
+        return item;
+      });
+    });
+
+    setTimeout(() => {
+      gridRef.current?.api.refreshCells({
+        force: true,
+      });
+    }, 0);
+  };
+
+  // Cấu hình cột Full Container
   const columnDefs = [
     {
       headerName: t("selected"),
-      field: "selected",
-      flex: 1,
-      cellRendererFramework: (params: any) => (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            cursor: "pointer",
-          }}
-        >
-          <input
-            title="selected"
-            type="checkbox"
-            checked={params.data.selected || false}
-            onChange={() => handleCheckboxChange(params)}
+      field: "gfName",
+      width: 120,
+      editable: false,
+      cellRenderer: (params: any) => {
+        return (
+          <Checkbox
+            checked={params.data.priority !== null ? true : false}
+            onChange={() => handleCheckboxChange(params.data, "Full")}
+            disabled={params.data.gfName === "SZ" ? true : false}
           />
-        </div>
-      ),
+        );
+      },
       cellStyle: {
         display: "flex",
         justifyContent: "center",
@@ -153,90 +176,135 @@ export default function StorageImport() {
       headerName: t("item"),
       field: "name",
       sortable: true,
-      flex: 8,
+      editable: false,
+      flex: 6,
       cellStyle: { display: "flex", alignItems: "center", justifyContent: "" },
     },
     {
       headerName: t("priority"),
       field: "priority",
       sortable: true,
-      flex: 2,
-      editable: true,
+      flex: 4,
+      editable: false,
       cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
-        cursor: params.data.selected ? "pointer" : "not-allowed",
+        backgroundColor: params.data.priority !== null ? "white" : "#f0f0f0",
+        cursor: params.data.priority !== null ? "pointer" : "not-allowed",
       }),
     },
     {
       headerName: t("required"),
-      field: "chkMandatory",
-      flex: 2,
-      editable: (params: any) => !!params.data.selected,
+      field: "mandatory",
+      flex: 4,
+      editable: false,
+      cellRenderer: (params: any) => {
+        return (
+          <Checkbox
+            checked={params.data.mandatory === "Y" ? true : false}
+            onChange={() => handleRequiredChange(params.data, "Full")}
+            disabled={
+              params.data.priority === null || params.data.gfName === "SZ"
+            }
+          />
+        );
+      },
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
+  ];
+
+  // Cấu hình cột Empty Container
+  const columnDefsEmpty = [
+    {
+      headerName: t("selected"),
+      field: "gfName",
+      width: 120,
+      editable: false,
+      cellRenderer: (params: any) => {
+        return (
+          <Checkbox
+            checked={params.data.priority !== null ? true : false}
+            onChange={() => handleCheckboxChange(params.data, "Empty")}
+            disabled={params.data.gfName === "SZ" ? true : false}
+          />
+        );
+      },
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
+    {
+      headerName: t("item"),
+      field: "name",
+      sortable: true,
+      editable: false,
+      flex: 6,
+      cellStyle: { display: "flex", alignItems: "center", justifyContent: "" },
+    },
+    {
+      headerName: t("priority"),
+      field: "priority",
+      sortable: true,
+      flex: 4,
+      editable: false,
       cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
-        cursor: params.data.selected ? "pointer" : "not-allowed",
+        backgroundColor: params.data.priority !== null ? "white" : "#f0f0f0",
+        cursor: params.data.priority !== null ? "pointer" : "not-allowed",
       }),
     },
+    {
+      headerName: t("required"),
+      field: "mandatory",
+      flex: 4,
+      editable: false,
+      cellRenderer: (params: any) => {
+        return (
+          <Checkbox
+            checked={params.data.mandatory === "Y" ? true : false}
+            onChange={() => handleRequiredChange(params.data, "Empty")}
+            disabled={
+              params.data.priority === null || params.data.gfName === "SZ"
+            }
+          />
+        );
+      },
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
   ];
+  // Xử lý sự kiện thay đổi giá trị của cell
   const handleCellValueChanged = async (event: any) => {
-    const updatedRow = { ...event.data };
-    const previousRow = event.oldValue;
-    // When change
-    const hasOtherChanges =
-      event.colDef.field !== "selected" &&
-      previousRow !== updatedRow[event.colDef.field];
+    console.log("Cell value changed:", event);
+  };
 
-    // Cập nhật giá trị priority
-    if (event.colDef.field === "chkMandatory") {
-      if (updatedRow.chkMandatory) {
-        const currentPriorities = fullContData
-          .map((item) => Number(item.priority))
-          .filter((priority) => !isNaN(priority));
-
-        const maxPriority = currentPriorities.length
-          ? Math.max(...currentPriorities)
-          : 0;
-
-        updatedRow.priority = (maxPriority + 1).toString();
-      } else {
-        updatedRow.priority = "";
-      }
-    }
-    setFullContData((prevData) =>
-      prevData.map((item) =>
-        item.gfName === updatedRow.gfName
-          ? { ...item, priority: updatedRow.priority }
-          : item
-      )
-    );
-    // Update row
-    if (hasOtherChanges) {
-      try {
-        const feValue = fullContData.some(
-          (item) => item.gfName === updatedRow.gfName
-        )
-          ? "F"
-          : "E";
-        const payload = {
-          ixCD: "3",
-          fe: feValue,
-          gfName: updatedRow.gfName,
-          priority: updatedRow.priority.toString(),
-          mandatory: updatedRow.chkMandatory,
-          cyType: "C",
-        };
-        await updateGroupFactor([payload]);
-
-        toast.success("Row updated successfully!");
-      } catch (error: any) {
-        toast.error(error.response?.data?.message);
-      }
+  const handleSave = async () => {
+    setLoading(true);
+    try {
+      // Add type attribute to each item and combine into one array
+      const combinedData = [
+        ...fullContData.map((item) => ({ ...item, fe: "F" })),
+        ...emptyContData.map((item) => ({ ...item, fe: "E" })),
+      ];
+      // Create the prtyItems object with the combined data
+      const prtyItems = { prtyItems: combinedData };
+      console.log("Data:", prtyItems);
+    } catch (error) {
+      console.error("Error saving data:", error);
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -249,6 +317,7 @@ export default function StorageImport() {
           <div className="custom-header">{t("loaded_container")}</div>
           <div style={{ paddingTop: 35 }} className="">
             <AgGridComponent
+              loading={loading}
               rowData={fullContData}
               columnDefs={columnDefs}
               onCellValueChanged={handleCellValueChanged}
@@ -265,8 +334,9 @@ export default function StorageImport() {
           <div className="custom-header">{t("empty_container")}</div>
           <div style={{ paddingTop: 35 }} className="">
             <AgGridComponent
+              loading={loading}
               rowData={emptyContData}
-              columnDefs={columnDefs}
+              columnDefs={columnDefsEmpty}
               onCellValueChanged={handleCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
@@ -291,7 +361,23 @@ export default function StorageImport() {
             letterSpacing: "1px",
             padding: "0 24px",
           }}
-          origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+          onClick={() => {
+            handleSave();
+          }}
+          origin={{ bgcolor: "#5DC9EF", hoverBgColor: "#02b8fa" }}
+        >
+          {t("save")}
+        </Cbutton>
+        <Cbutton
+          style={{
+            textTransform: "uppercase",
+            letterSpacing: "1px",
+            padding: "0 24px",
+          }}
+          onClick={() => {
+            fetchData();
+          }}
+          origin={{ bgcolor: "red", hoverBgColor: "#FC9595" }}
         >
           {t("reset")}
         </Cbutton>
