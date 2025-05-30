@@ -2,17 +2,21 @@
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { getGroupingCriteria } from "@/services/yard/api";
+import {
+  getGroupingCriteria,
+  SaveGroupingCriteriaByType,
+} from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import "./style.scss";
+import { toast } from "react-toastify";
 
 type GroupingCriteriaItem = {
   gfName: string;
   priority?: number | null;
-  mandatory: boolean;
+  mandatory: string;
   selected?: boolean;
 };
 
@@ -69,7 +73,7 @@ export default function PrePlan() {
             return {
               ...item,
               priority: maxPriority + 1,
-              mandatory: true,
+              mandatory: "N",
             };
           }
           return item;
@@ -84,7 +88,7 @@ export default function PrePlan() {
             return {
               ...item,
               priority: null,
-              mandatory: false,
+              mandatory: "N",
             };
           } else if (
             item.priority !== null &&
@@ -226,19 +230,31 @@ export default function PrePlan() {
     setLoading(true);
     try {
       // Add type attribute to each item and combine into one array
+      // tôi muốn priority chuyên tất cả về String
+      const fullContDataMain = fullContData.map((item) => ({
+        ...item,
+        priority: item.priority !== null ? String(item.priority) : null,
+      }));
+      const emptyContDataMain = emptyContData.map((item) => ({
+        ...item,
+        priority: item.priority !== null ? String(item.priority) : null,
+      }));
       const combinedData = [
-        ...fullContData.map((item) => ({ ...item, fe: "F" })),
-        ...emptyContData.map((item) => ({ ...item, fe: "E" })),
+        ...fullContDataMain.map((item) => ({ ...item, fe: "F" })),
+        ...emptyContDataMain.map((item) => ({ ...item, fe: "E" })),
       ];
       // Create the prtyItems object with the combined data
       const prtyItems = { prtyItems: combinedData };
-      console.log("Data:", prtyItems);
+      await SaveGroupingCriteriaByType(prtyItems);
+      fetchData(); // Refresh data after saving
+      toast.success(t("save_success"));
     } catch (error) {
       console.error("Error saving data:", error);
     } finally {
       setLoading(false);
     }
   };
+
   return (
     <>
       <div style={{ display: "flex", gap: 12 }} className="">
@@ -266,6 +282,7 @@ export default function PrePlan() {
           justifyContent: "flex-end",
           width: "100%",
           marginRight: 6,
+          gap: 12,
           marginTop: 12,
         }}
         className=""

@@ -31,12 +31,11 @@ export default function LiftOnOffOrder() {
   >([]);
   const [bays, setBays] = useState<
     {
+      typeCd?: string;
       block: string;
       bay: string;
       row: string;
       tier: string;
-      bayIdx: string;
-      rowIdx: string;
       refNo: number | null;
     }[]
   >([]);
@@ -68,9 +67,9 @@ export default function LiftOnOffOrder() {
   };
 
   const columnDefs = [
-    { headerName: t("typecd"), field: "typeCd", editable: true },
-    { headerName: "Block", field: "block", editable: false },
-    { headerName: t("detail"), field: "detail", editable: true },
+    { headerName: t("typecd"), field: "typeCd", editable: true, width: 130 },
+    { headerName: "Block", field: "block", editable: false, width: 130 },
+    { headerName: t("detail"), field: "detail", editable: true, width: 130 },
   ];
 
   const selectView = () => (
