@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 interface ShipData {
+  id: string;
   shipCD: string;
   shipYear: string;
   shipVoy: string;
@@ -88,6 +89,7 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
         areaPriorityList: updatedData
           .filter((item: any) => (item.seq ?? 0) > 0)
           .map((item: any) => ({
+            id: shipData.id,
             area: item.area,
             areaCode: shipData.code,
             seq: item.seq,
