@@ -124,6 +124,7 @@ const MainScreen: React.FC = () => {
     scale: "1.2",
     transform: "translateY(2px)",
     marginRight: 5,
+    backgroundColor: "transparent",
   };
 
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
@@ -1245,8 +1246,8 @@ const MainScreen: React.FC = () => {
           position: "sticky",
           top: 12,
           alignSelf: "flex-start",
-          zIndex: 10,
-          background: "#fff",
+          zIndex: 1,
+          // background: "#fff",
           boxShadow: "0 2px 8px #eaf5fa33",
         }}
       >
@@ -1817,10 +1818,10 @@ const MainScreen: React.FC = () => {
           style={{
             position: "fixed",
             top: 0,
-            left: 0,
-            width: "80vw",
+            left: 150,
+            width: "100vw",
             height: "100vh",
-            zIndex: 9999,
+            zIndex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1828,19 +1829,9 @@ const MainScreen: React.FC = () => {
             fontWeight: "bold",
           }}
         >
-          <div
-            className="loading-spinner"
-            style={{
-              borderRadius: "50%",
-              width: "80px",
-              height: "80px",
-              border: "8px solid rgba(93, 201, 239, 0.3)",
-              borderTop: "8px solid #5dc9ef",
-              animation: "spin 1s linear infinite",
-              marginRight: "20px",
-            }}
-          />
-          Đang tải toàn bộ dữ liệu các block...
+          <div style={{ scale: 2.5 }} className="">
+            <Spin size="large" />
+          </div>
         </div>
       )}
     </div>

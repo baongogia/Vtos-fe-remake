@@ -4126,7 +4126,9 @@
     "plan": "Plan",
     "pod": "Port of Discharge",
     "fpod": "Final Port of Discharge",
-    "reset": "Reset"
+    "reset": "Reset",
+    "bg_color": "Background Color",
+    "force_color": "Force Color"
   },
   "WeightGrouping": {
     "journey": "Journey",

@@ -119,7 +119,11 @@ const ContainerListByRegion: React.FC = () => {
                 <Form.Item name="area">
                   <Cselect
                     label={t("area")}
-                    style={{ width: "350px", height: "36px" }}
+                    style={{
+                      width: "350px",
+                      height: "36px",
+                      borderRadius: "4px",
+                    }}
                     showSearch
                     options={area}
                     onChange={(value) => {

@@ -188,7 +188,7 @@ export default function SubAreaDefine() {
                     style={{
                       display: "flex",
                       gap: 8,
-                      backgroundColor: "white",
+                      backgroundColor: "",
                       fontWeight: 600,
                       paddingRight: 8,
                     }}

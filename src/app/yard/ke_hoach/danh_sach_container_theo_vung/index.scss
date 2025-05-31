@@ -1,22 +1,21 @@
 .container_list_by_region-area {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 
-    .filter-area {
-        display: flex;
-        justify-content: space-between;
-    }
+  .filter-area {
+    display: flex;
+    justify-content: space-between;
+  }
 
-    .ant-form-item {
-        margin-bottom: 0px !important;
-    }
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
 
-    .stack-infor {
-        padding: 5px 10px;
-        background-color: #E8F7FD;
-        border: 1px solid #CBD4E1;
-        display: flex;
-        align-items: center;
-        border-radius: 4px;
-    }
+  .stack-infor {
+    padding: 5px 10px;
+    border: 1px solid #cbd4e1;
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+  }
 }
