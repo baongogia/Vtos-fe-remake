@@ -7,7 +7,7 @@ import {
 } from "@/services/yard/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Form } from "antd";
+import { Button, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -42,12 +42,12 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   const [form] = Form.useForm();
   const [priorityRowData, setPriorityRowData] = useState<any[]>([]);
   const prevAreasRef = useRef<string[]>([]);
+  const [pendingChanges, setPendingChanges] = useState<any[]>([]);
 
-  // Lấy chi tiết khu vực khi một tàu được chọn
   const fetchDataAreaList = async () => {
     try {
       const resDtl = await getAreaListDtl(shipData.code);
-      const allDataDtl = resDtl?.data?.data;
+      const allDataDtl = resDtl?.data?.data || [];
       if (Array.isArray(allDataDtl)) {
         setAreaListData(allDataDtl);
       } else {
@@ -60,25 +60,49 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
 
-  // Lấy danh sách khu vực theo độ ưu tiên; nếu có danh sách khu vực, thì load cả priority + seq
   const fetchDataPriorityList = async (areas: string[]) => {
     try {
       const res = await getAreaList(areas);
-      const allData = res.data.data;
+      const allData = res.data.data || [];
+      console.log("getAreaList response:", allData);
 
-      // Đặt giá trị priority = true nếu seq > 0
-      const dataWithPriority = allData.map((item: any) => ({
-        ...item,
-        priority: (item.seq ?? 0) > 0,
-        seq: item.seq ?? 0,
-      }));
+      const dataWithPriority = allData.map((item: any) => {
+        const areaData = areaListData.find(
+          (areaItem) => areaItem.area === item.area
+        );
+        return {
+          ...item,
+          priority: (item.seq ?? 0) > 0,
+          seq: item.seq ?? 0,
+          id: areaData?.id ?? undefined,
+          capacity: Number(item.capacity) ?? 1,
+          maxTeu: Number(item.maxTeu) ?? 0,
+        };
+      });
 
-      setPriorityRowData(dataWithPriority);
-      setClickedPriority(dataWithPriority);
-      console.log("Fetched priority list:", dataWithPriority);
+      // Chỉ xóa pendingChanges nếu API trả về dữ liệu hợp lệ
+      if (dataWithPriority.length > 0) {
+        // merge lại thay đổi người dùng vừa làm (pendingChanges)
+        const merged = dataWithPriority.map((item: any) => {
+          const pending = pendingChanges.find((p) => p.area === item.area);
+          return pending ? { ...item, ...pending } : item;
+        });
+
+        // có thể có pending cho các area mới mà API chưa trả
+        const missingPendings = pendingChanges.filter(
+          (p) => !merged.some((m: any) => m.area === p.area)
+        );
+
+        const finalMerged = [...merged, ...missingPendings];
+
+        setPriorityRowData(finalMerged);
+        setClickedPriority(finalMerged);
+        setPendingChanges([]); // clear sau khi apply
+      }
     } catch (error: any) {
-      setPriorityRowData([]);
-      setClickedPriority([]);
+      // Giữ pendingChanges nếu fetch thất bại
+      setPriorityRowData(pendingChanges);
+      setClickedPriority(pendingChanges);
       console.error("Error fetching priority list:", error);
     }
   };
@@ -88,69 +112,143 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
       const formattedData = {
         areaPriorityList: updatedData
           .filter((item: any) => (item.seq ?? 0) > 0)
-          .map((item: any) => ({
-            id: shipData.id,
-            area: item.area,
-            areaCode: shipData.code,
-            seq: item.seq,
-            capacity: Number(item.capacity) ?? 1,
-            maxTeu: Number(item.maxTeu) ?? 0,
-          })),
+          .map((item: any) => {
+            const areaData = areaListData.find(
+              (areaItem) => areaItem.area === item.area
+            );
+            const baseData = {
+              area: item.area,
+              areaCode: shipData.code,
+              seq: item.seq,
+              capacity: Number(item.capacity) ?? 1,
+              maxTeu: Number(item.maxTeu) ?? 0,
+            };
+            return areaData?.id ? { ...baseData, id: areaData.id } : baseData;
+          }),
       };
 
-      console.log("Sending payload to updatePriority:", formattedData);
       await updatePriority(formattedData);
-      // Cập nhật lại danh sách priority sau khi lưu
+    } catch (error: any) {
+      console.error("Lỗi thêm priority:", error);
+      throw error;
+    }
+  };
+
+  const functionDeletePriority = async (area: string, id?: string) => {
+    if (!id) return;
+    try {
+      const formattedData = {
+        areaPriorityList: [
+          {
+            id: id,
+            area: area,
+            areaCode: shipData.code,
+            seq: 0,
+          },
+        ],
+      };
+      const response = await updatePriority(formattedData);
+      return response;
+    } catch (error: any) {
+      console.error("Error deleting priority:", error);
+      throw error;
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      const addData = pendingChanges.filter(
+        (item) => item.priority && item.seq > 0
+      );
+      const deleteData = pendingChanges.filter(
+        (item) => !item.priority && item.id
+      );
+
+      if (addData.length > 0) {
+        await functionUpdatePriority(addData);
+      }
+
+      for (const item of deleteData) {
+        await functionDeletePriority(item.area, item.id);
+      }
+
       await fetchDataPriorityList(
         areaListData.map((item) => item.area).filter(Boolean)
       );
     } catch (error: any) {
-      console.error("Lỗi cập nhật priority:", error);
+      console.error("Error", error);
     }
   };
 
-  // Xử lý khi giá trị ô thay đổi (tick/untick checkbox)
   const onCellValueChanged = useCallback(
-    async (event: CellValueChangedEvent) => {
+    (event: CellValueChangedEvent) => {
       const { data, newValue, colDef } = event;
       const fieldName = colDef.field;
 
       if (fieldName === "priority") {
-        let updatedPriorityData = priorityRowData.map((item) =>
-          item.area === data.area
-            ? {
-                ...item,
-                priority: newValue,
-                seq: newValue
-                  ? item.seq ||
-                    Math.max(...priorityRowData.map((x) => x.seq || 0), 0) + 1
-                  : 0,
-              }
-            : item
-        );
+        let updatedPriorityData = [...priorityRowData];
+        const areaData = areaListData.find((item) => item.area === data.area);
 
-        // Nếu bỏ tick thì phải đánh lại thứ tự seq cho các hàng còn lại đang được tick
-        if (!newValue) {
+        if (newValue) {
+          updatedPriorityData = updatedPriorityData.map((item) =>
+            item.area === data.area
+              ? {
+                  ...item,
+                  priority: true,
+                  seq:
+                    item.seq ||
+                    Math.max(...priorityRowData.map((x) => x.seq || 0), 0) + 1,
+                  id: areaData?.id ?? undefined,
+                  capacity: Number(item.capacity) ?? 1,
+                  maxTeu: Number(item.maxTeu) ?? 0,
+                }
+              : item
+          );
+        } else {
+          updatedPriorityData = updatedPriorityData.map((item) =>
+            item.area === data.area
+              ? {
+                  ...item,
+                  priority: false,
+                  seq: 0,
+                  id: areaData?.id ?? undefined,
+                  capacity: Number(item.capacity) ?? 1,
+                  maxTeu: Number(item.maxTeu) ?? 0,
+                }
+              : item
+          );
+
           const tickedRows = updatedPriorityData
             .filter((item) => item.priority)
             .sort((a, b) => (a.seq || 0) - (b.seq || 0));
 
           tickedRows.forEach((item, index) => {
+            const areaDataForSeq = areaListData.find(
+              (areaItem) => areaItem.area === item.area
+            );
             updatedPriorityData = updatedPriorityData.map((row) =>
-              row.area === item.area ? { ...row, seq: index + 1 } : row
+              row.area === item.area
+                ? {
+                    ...row,
+                    seq: index + 1,
+                    id: areaDataForSeq?.id ?? undefined,
+                    capacity: Number(item.capacity) ?? 1,
+                    maxTeu: Number(item.maxTeu) ?? 0,
+                  }
+                : row
             );
           });
         }
 
         setPriorityRowData(updatedPriorityData);
         setClickedPriority(updatedPriorityData);
-
-        // Gọi API với dữ liệu đã cập nhật để đảm bảo thứ tự seq chính xác
-        console.log(
-          "Checkbox changed, calling updatePriority with:",
-          updatedPriorityData
+        const changedItem = updatedPriorityData.find(
+          (item) => item.area === data.area
         );
-        await functionUpdatePriority(updatedPriorityData);
+        setPendingChanges((prev) => [
+          ...prev.filter((item) => item.area !== data.area),
+          changedItem,
+        ]);
       }
     },
     [priorityRowData, areaListData]
@@ -161,16 +259,42 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     fetchDataAreaList();
   }, [shipData]);
 
-  // Cập nhật danh sách ưu tiên khi dữ liệu khu vực thay đổi
+  // useEffect(() => {
+  //   const areas = areaListData.map((item) => item.area).filter(Boolean);
+  //   const areasStr = areas.sort().join(",");
+  //   const prevAreasStr = prevAreasRef.current.sort().join(",");
+  //   if (areasStr !== prevAreasStr && areas.length > 0) {
+  //     fetchDataPriorityList(areas);
+  //     prevAreasRef.current = areas;
+  //   }
+  // }, [areaListData]);
+
   useEffect(() => {
-    const areas = areaListData.map((item) => item.area).filter(Boolean);
-    const areasStr = areas.sort().join(",");
-    const prevAreasStr = prevAreasRef.current.sort().join(",");
-    if (areasStr !== prevAreasStr) {
-      fetchDataPriorityList(areas);
-      prevAreasRef.current = areas;
-    }
-  }, [areaListData]);
+    const fetchAllData = async () => {
+      try {
+        const resDtl = await getAreaListDtl(shipData.code);
+        const allDataDtl = resDtl?.data?.data || [];
+
+        if (Array.isArray(allDataDtl)) {
+          setAreaListData(allDataDtl);
+          const areas = allDataDtl.map((item) => item.area).filter(Boolean);
+
+          // Gọi tiếp sau khi có dữ liệu areaList
+          await fetchDataPriorityList(areas);
+
+          // Cập nhật vùng đã gọi để tránh gọi lại trong useEffect bên dưới
+          prevAreasRef.current = areas;
+        } else {
+          setAreaListData([]);
+        }
+      } catch (error: any) {
+        console.error("Error fetching area list:", error);
+        setAreaListData([]);
+      }
+    };
+
+    fetchAllData();
+  }, [shipData]);
 
   const [columnDefsPriorityList] = useState<ColDef[]>([
     {
@@ -217,7 +341,15 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
               justifyContent: "flex-end",
               marginTop: "8px",
             }}
-          ></div>
+          >
+            <Button
+              type="primary"
+              onClick={handleSave}
+              disabled={pendingChanges.length === 0}
+            >
+              {t("save")}
+            </Button>
+          </div>
           <h4 className="title-t">{t("areaList")}</h4>
           <AgGridComponent
             rowData={areaListData}
