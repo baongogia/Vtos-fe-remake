@@ -212,10 +212,18 @@ export const getSettingList = (
   return api.get(url);
 };
 
-export const getAreaList = (areas: string[]) => {
-  const url =
-    "/v1/yardPlanning/list-area?" + areas.map((id) => `area=${id}`).join("&");
-  return api.get(url);
+// export const getAreaList = (areas: string[]) => {
+//   const url = "/v1/yardPlanning/list-area?";
+//   return api.get(url);
+// };
+
+export const getAreaList = (areas: string[] = []) => {
+  const url = "/v1/yardPlanning/list-area";
+  const queryParams =
+    areas.length > 0
+      ? `?${areas.map((area) => `area=${encodeURIComponent(area)}`).join("&")}`
+      : "";
+  return api.get(`${url}${queryParams}`);
 };
 
 export const getAreaListDtl = (code: string) => {
@@ -285,8 +293,8 @@ export const createSetting = (data: any) => {
 //   return api.put(url, data);
 // };
 
-export const updatePriority = (code: string, data: any) => {
-  return api.put(`/v1/yardPlanning/update-priority/${code}`, data);
+export const updatePriority = (data: any) => {
+  return api.post("/v1/yardPlanning/update-priority", data);
 };
 
 export const deleteSetting = (id: string) => {
