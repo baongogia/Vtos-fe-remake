@@ -4,7 +4,7 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col, Row } from "antd";
+import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
@@ -40,6 +40,7 @@ export default function LiftOnOffOrder() {
     }[]
   >([]);
   const [isDeleteMode, setIsDeleteMode] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   console.log("bays", bays);
 
   const fetchBlockOptions = async () => {
@@ -52,9 +53,11 @@ export default function LiftOnOffOrder() {
       console.error(e);
     }
   };
+  console.log("blockData", blockData);
 
   const fetchBlockData = async (block: string) => {
     try {
+      setIsLoading(true);
       const res = await getBlockData(block);
       setBlockData(res.data);
       setEditedRows([]);
@@ -63,6 +66,8 @@ export default function LiftOnOffOrder() {
     } catch (e) {
       console.error(e);
       toast.error(mes("error.saveFailed"));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -155,10 +160,13 @@ export default function LiftOnOffOrder() {
     const payload = { seqmodels, bays };
 
     try {
+      setIsLoading(true);
       await updateBayRef(payload);
       toast.success(mes("success.updateInfor"));
     } catch (error: any) {
       toast.error(mes("error.updateInfor"), error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -195,7 +203,9 @@ export default function LiftOnOffOrder() {
             >
               {isDeleteMode ? "Đang ở chế độ xóa" : t("deleteOrder")}
             </Cbutton>
-            <Cbutton onClick={saveSequence}>{t("saveOrder")}</Cbutton>
+            <Cbutton onClick={saveSequence} disabled={isLoading}>
+              {t("saveOrder")}
+            </Cbutton>
             <Cbutton
               style={{
                 display: "flex",
@@ -261,15 +271,38 @@ export default function LiftOnOffOrder() {
         />
       }
       content3={
-        <div style={{ height: "75vh" }}>
-          {viewMode === "Bay" ? (
-            <BayView
-              BLOCK={selectedBlock}
-              setBays={setBays}
-              isDeleteMode={isDeleteMode}
-            />
+        <div style={{ height: "100%", width: "100%", position: "relative" }}>
+          {isLoading ? (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "100%",
+                flexDirection: "column",
+                gap: "16px",
+              }}
+            >
+              <Spin size="large" />
+              <div>Đang tải dữ liệu...</div>
+            </div>
           ) : (
-            <RowView BLOCK={selectedBlock} setBays={setBays} />
+            <>
+              {viewMode === "Bay" ? (
+                <BayView
+                  BLOCK={selectedBlock}
+                  blockData={blockData}
+                  setBays={setBays}
+                  isDeleteMode={isDeleteMode}
+                />
+              ) : (
+                <RowView
+                  BLOCK={selectedBlock}
+                  setBays={setBays}
+                  isDeleteMode={isDeleteMode}
+                />
+              )}
+            </>
           )}
         </div>
       }

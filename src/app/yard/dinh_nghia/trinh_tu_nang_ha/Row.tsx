@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 
 type RowViewProps = {
   BLOCK: string;
+  isDeleteMode: boolean;
   setBays: React.Dispatch<
     React.SetStateAction<
       {
@@ -40,7 +41,7 @@ interface Data {
   rowIdx: number;
 }
 
-const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
+const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
   const hasShownToast = useRef(false);
   const normalizeRow = (r: string) => r.padStart(2, "0");
   const [isSelecting, setIsSelecting] = useState(false);
@@ -153,8 +154,8 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
     if (isSelecting && startPoint) {
       const newEndPoint = { row, bay, tier };
 
-      // Only allow selection within the same bay
-      if (startPoint.bay !== bay) return;
+      // Remove restriction to only allow selection within the same bay
+      // Allow selection across any bay
 
       // Lấy danh sách các ô trong phạm vi quét tạm thời
       const tempCells: { row: string; bay: number; tier: number }[] = [];
@@ -174,16 +175,21 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
       const rowEnd = Math.max(rowStartIndex, rowEndIndex);
       const tierStart = Math.min(startPoint.tier, newEndPoint.tier);
       const tierEnd = Math.max(startPoint.tier, newEndPoint.tier);
-      const bayCurrent = bay; // Only operate on the current bay
 
-      // Create cells in the selected range
+      // Get bay range instead of only using current bay
+      const bayStart = Math.min(startPoint.bay, newEndPoint.bay);
+      const bayEnd = Math.max(startPoint.bay, newEndPoint.bay);
+
+      // Create cells in the selected range across all bays in range
       for (let r = rowStart; r <= rowEnd; r++) {
         for (let t = tierStart; t <= tierEnd; t++) {
-          tempCells.push({
-            row: rowIndexes[r],
-            bay: bayCurrent,
-            tier: t,
-          });
+          for (let b = bayStart; b <= bayEnd; b++) {
+            tempCells.push({
+              row: rowIndexes[r],
+              bay: b,
+              tier: t,
+            });
+          }
         }
       }
 
@@ -191,7 +197,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
     }
   };
 
-  // Handle adding cells on mouse up
+  // Handle adding or deleting cells on mouse up
   const handleMouseUp = () => {
     if (!isSelecting || !startPoint || tempSelectedCells.length === 0) {
       setIsSelecting(false);
@@ -200,8 +206,22 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
       return;
     }
 
-    const bayIdx = startPoint.bay;
+    if (isDeleteMode) {
+      // Delete selected cells
+      handleDeleteSelectedCells();
+    } else {
+      // Add new cells
+      handleAddSelectedCells();
+    }
 
+    // Reset selection state
+    setIsSelecting(false);
+    setStartPoint(null);
+    setTempSelectedCells([]);
+  };
+
+  // Handle adding selected cells - revised to assign unique refNos
+  const handleAddSelectedCells = () => {
     // Process selected cells and add them to data
     const newCellsMap = new Map<string, Data>();
 
@@ -217,17 +237,18 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
 
     // Process each row separately
     cellsByRow.forEach((cells, rowKey) => {
-      // Get the max refNo for this row
+      // Get existing refNos for this row across all bays
       const existingCellsInRow = data
-        .filter((d) => d.row === rowKey && d.bayIdx === bayIdx)
+        .filter((d) => d.row === rowKey)
         .map((d) => d.refNo);
 
+      // Find the max refNo for this row or start at 1
       let nextRefNo =
         existingCellsInRow.length > 0
           ? Math.max(0, ...existingCellsInRow) + 1
           : 1;
 
-      // Create new cells with proper refNos
+      // Create new cells with unique refNos
       cells.forEach(({ bay, tier }) => {
         // Skip if cell already exists in data
         if (
@@ -246,7 +267,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
           bay: bay.toString() + "(" + (bay + 1).toString() + ")",
           row: rowKey,
           tier: tier,
-          refNo: nextRefNo++,
+          refNo: nextRefNo++, // Unique refNo for each cell
           bayIdx: bay,
           rowIdx: rowIdx,
         });
@@ -261,11 +282,178 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
         return result;
       });
     }
+  };
 
-    // Reset selection state
-    setIsSelecting(false);
-    setStartPoint(null);
-    setTempSelectedCells([]);
+  // Function to handle deleting a single cell
+  const handleDeleteSingleCell = (
+    row: string,
+    bayIdx: number,
+    tier: number
+  ) => {
+    // Find the cell to delete
+    const cellToDelete = data.find(
+      (d) => d.row === row && d.bayIdx === bayIdx && d.tier === tier
+    );
+
+    if (!cellToDelete) return;
+
+    // Delete the cell and resequence the row
+    setData((prevData) => {
+      // Remove the target cell
+      const remainingCells = prevData.filter(
+        (c) => !(c.row === row && c.bayIdx === bayIdx && c.tier === tier)
+      );
+
+      // Get remaining cells in this row
+      const remainingInRow = remainingCells.filter((c) => c.row === row);
+
+      // Create a mapping for new refNos
+      const refNoMap = new Map();
+      let newRefNo = 1;
+
+      // Sort cells by their current refNo and assign new sequential refNos
+      [...remainingInRow]
+        .sort((a, b) => a.refNo - b.refNo)
+        .forEach((cell) => {
+          refNoMap.set(`${cell.row}-${cell.bayIdx}-${cell.tier}`, newRefNo++);
+        });
+
+      // Update refNos in the remaining cells
+      return remainingCells.map((cell) => {
+        if (cell.row === row) {
+          const key = `${cell.row}-${cell.bayIdx}-${cell.tier}`;
+          const newRef = refNoMap.get(key);
+          if (newRef !== undefined) {
+            return { ...cell, refNo: newRef };
+          }
+        }
+        return cell;
+      });
+    });
+
+    // Update tracking for deleted cell
+    const deletedCellWithNullRef = { ...cellToDelete, refNo: null as any };
+
+    originalDataRef.current = [
+      ...originalDataRef.current.filter(
+        (oc) => !(oc.row === row && oc.bayIdx === bayIdx && oc.tier === tier)
+      ),
+      deletedCellWithNullRef,
+    ];
+  };
+
+  // Updated function to handle deleting selected cells
+  const handleDeleteSelectedCells = () => {
+    // Find cells from data that match selected cells
+    const cellsToDelete = tempSelectedCells.filter((cell) =>
+      data.some(
+        (d) =>
+          d.row === cell.row && d.bayIdx === cell.bay && d.tier === cell.tier
+      )
+    );
+
+    if (cellsToDelete.length === 0) return;
+
+    // Group cells by row for refNo updates
+    const rowGroups = new Map();
+
+    // Find all cells to be deleted
+    const cellsToDeleteData: Data[] = [];
+
+    cellsToDelete.forEach((tempCell) => {
+      const cellData = data.find(
+        (d) =>
+          d.row === tempCell.row &&
+          d.bayIdx === tempCell.bay &&
+          d.tier === tempCell.tier
+      );
+
+      if (cellData) {
+        cellsToDeleteData.push(cellData);
+
+        // Group by row for refNo updates
+        const rowKey = cellData.row;
+        if (!rowGroups.has(rowKey)) {
+          rowGroups.set(rowKey, []);
+        }
+        rowGroups.get(rowKey).push(cellData);
+      }
+    });
+
+    // Update data by removing deleted cells and renumbering refNo
+    setData((prevData) => {
+      // Remove deleted cells
+      const remainingCells = prevData.filter(
+        (cell) =>
+          !cellsToDeleteData.some(
+            (dc) =>
+              dc.row === cell.row &&
+              dc.bayIdx === cell.bayIdx &&
+              dc.tier === cell.tier
+          )
+      );
+
+      // Create a map to store new refNo values
+      const refNoMaps = new Map();
+
+      // Process each row group separately
+      rowGroups.forEach((deletedCells, row) => {
+        // Get remaining cells in this row
+        const cellsInRow = remainingCells.filter((c) => c.row === row);
+
+        if (cellsInRow.length === 0) return;
+
+        // Create mapping for new refNo values
+        const refNoMap = new Map();
+        let newRefNo = 1;
+
+        // Assign new refNos sequentially within each row
+        [...cellsInRow]
+          .sort((a, b) => a.refNo - b.refNo)
+          .forEach((cell) => {
+            const cellKey = `${cell.row}-${cell.bayIdx}-${cell.tier}`;
+            refNoMap.set(cellKey, newRefNo++);
+          });
+
+        refNoMaps.set(row, refNoMap);
+      });
+
+      // Apply the new refNo values
+      remainingCells.forEach((cell) => {
+        const rowKey = cell.row;
+        const refNoMap = refNoMaps.get(rowKey);
+
+        if (refNoMap) {
+          const cellKey = `${cell.row}-${cell.bayIdx}-${cell.tier}`;
+          const newRefNo = refNoMap.get(cellKey);
+
+          if (newRefNo !== undefined) {
+            cell.refNo = newRefNo;
+          }
+        }
+      });
+
+      return remainingCells;
+    });
+
+    // Track deleted cells in original data
+    const deletedCells = cellsToDeleteData.map((cell) => ({
+      ...cell,
+      refNo: null as any,
+    }));
+
+    originalDataRef.current = [
+      ...originalDataRef.current.filter(
+        (oc) =>
+          !deletedCells.some(
+            (dc) =>
+              dc.row === oc.row &&
+              dc.bayIdx === oc.bayIdx &&
+              dc.tier === oc.tier
+          )
+      ),
+      ...deletedCells,
+    ];
   };
 
   // Utility function to check if a cell has data
@@ -283,17 +471,18 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
     return cell ? cell.refNo : "";
   };
 
-  // Handle cell click (single cell selection)
+  // Handle cell click (single cell selection) - modified to use tier-based refNo
   const handleCellClick = (row: string, bayIdx: number, tier: number) => {
     // Skip if cell already exists
     if (isCellFilled(row, bayIdx, tier)) return;
 
-    // Find the max refNo for this row in this bay
-    const existingInRow = data
-      .filter((d) => d.row === row && d.bayIdx === bayIdx)
+    // Find the max refNo for this tier across all rows/bays
+    const existingInTier = data
+      .filter((d) => d.tier === tier)
       .map((d) => d.refNo);
 
-    const maxRef = existingInRow.length > 0 ? Math.max(0, ...existingInRow) : 0;
+    const maxRef =
+      existingInTier.length > 0 ? Math.max(0, ...existingInTier) : 0;
     const nextRef = maxRef + 1;
 
     // Get rowIdx
@@ -351,18 +540,47 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
                           cell.tier === tier
                       );
 
+                      // Determine cell class based on state
+                      let cellClass = "cell";
+                      if (isFilled) {
+                        cellClass += " filled";
+                      }
+                      if (isInTempSelection) {
+                        cellClass += isDeleteMode ? " deleting" : " highlight";
+                      }
+
                       return (
                         <div
                           key={`${row}-${tier}-${bayIdx}`}
-                          className={`cell ${isFilled ? "filled" : ""} ${
-                            isInTempSelection ? "highlight" : ""
-                          }`}
+                          className={cellClass}
                           onMouseDown={() => handleMouseDown(row, bayIdx, tier)}
                           onMouseEnter={() =>
                             handleMouseEnter(row, bayIdx, tier)
                           }
                           onMouseUp={handleMouseUp}
-                          onClick={() => handleCellClick(row, bayIdx, tier)}
+                          onClick={() => {
+                            if (
+                              isDeleteMode &&
+                              isCellFilled(row, bayIdx, tier)
+                            ) {
+                              // Delete single cell with a click in delete mode
+                              handleDeleteSingleCell(row, bayIdx, tier);
+                            } else if (
+                              !isDeleteMode &&
+                              !isCellFilled(row, bayIdx, tier)
+                            ) {
+                              // Add cell in normal mode
+                              handleCellClick(row, bayIdx, tier);
+                            }
+                          }}
+                          onContextMenu={(e) => {
+                            // Add right-click to delete single cells
+                            e.preventDefault();
+                            if (isCellFilled(row, bayIdx, tier)) {
+                              // Delete this cell immediately
+                              handleDeleteSingleCell(row, bayIdx, tier);
+                            }
+                          }}
                         >
                           {getCellNumber(row, bayIdx, tier)}
                         </div>
@@ -387,6 +605,11 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays }) => {
           </div>
         );
       })}
+      {isDeleteMode && (
+        <div style={{ marginTop: 16, color: "red", textAlign: "center" }}>
+          Delete Mode Active: Drag to select cells for deletion
+        </div>
+      )}
     </div>
   );
 };
