@@ -31,15 +31,16 @@ export default function LiftOnOffOrder() {
   >([]);
   const [bays, setBays] = useState<
     {
+      typeCd?: string;
       block: string;
       bay: string;
       row: string;
       tier: string;
-      bayIdx: string;
-      rowIdx: string;
-      seq: number | null;
+      refNo: number | null;
     }[]
   >([]);
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+  console.log("bays", bays);
 
   const fetchBlockOptions = async () => {
     try {
@@ -66,9 +67,9 @@ export default function LiftOnOffOrder() {
   };
 
   const columnDefs = [
-    { headerName: t("typecd"), field: "typeCd", editable: true },
-    { headerName: t("block"), field: "block", editable: false },
-    { headerName: t("detail"), field: "detail", editable: true },
+    { headerName: t("typecd"), field: "typeCd", editable: true, width: 130 },
+    { headerName: "Block", field: "block", editable: false, width: 130 },
+    { headerName: t("detail"), field: "detail", editable: true, width: 130 },
   ];
 
   const selectView = () => (
@@ -169,8 +170,8 @@ export default function LiftOnOffOrder() {
           <Col span={11}>
             <Cselect
               style={{ width: "70%", height: 36 }}
-              label="Block"
               options={blockOptions}
+              label="Block"
               showSearch
               allowClear
               onChange={(val) => {
@@ -184,6 +185,16 @@ export default function LiftOnOffOrder() {
             style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}
             span={9}
           >
+            <Cbutton
+              origin={{
+                bgcolor: isDeleteMode ? "#555" : "#D83232",
+                color: "white",
+                hoverBgColor: isDeleteMode ? "#777" : "#D83232",
+              }}
+              onClick={() => setIsDeleteMode(!isDeleteMode)}
+            >
+              {isDeleteMode ? "Đang ở chế độ xóa" : t("deleteOrder")}
+            </Cbutton>
             <Cbutton onClick={saveSequence}>{t("saveOrder")}</Cbutton>
             <Cbutton
               style={{
@@ -252,7 +263,11 @@ export default function LiftOnOffOrder() {
       content3={
         <div style={{ height: "75vh" }}>
           {viewMode === "Bay" ? (
-            <BayView BLOCK={selectedBlock} setBays={setBays} />
+            <BayView
+              BLOCK={selectedBlock}
+              setBays={setBays}
+              isDeleteMode={isDeleteMode}
+            />
           ) : (
             <RowView BLOCK={selectedBlock} setBays={setBays} />
           )}
