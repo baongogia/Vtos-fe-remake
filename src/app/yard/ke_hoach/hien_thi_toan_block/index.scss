@@ -32,6 +32,15 @@
   cursor: pointer;
 }
 
+.main-container {
+  will-change: transform;
+}
+
+.main-container__blockName:hover {
+  background-color: rgba(0, 229, 255, 0.5);
+  transition: all 0.3s ease-in-out;
+}
+
 .detail {
   width: 60px;
   height: 60px;
