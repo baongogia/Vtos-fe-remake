@@ -502,20 +502,30 @@ export default function DisplayEntireBlock() {
     { color: "lightgray", name: "EFG", quantity: 1720 },
     { color: "lightgray", name: "KLM", quantity: 1430 },
   ];
-  // Area Data
   // Handle Drag
   const handleDragStart = (e: DraggableEvent, data: DraggableData) => {
     dragStartPosition.current = { x: data.x, y: data.y };
     setIsDragging(false);
   };
+
   const handleBlockDrag =
     (blockIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      tempBlockPosition.current[blockIndex] = { x: data.x, y: data.y };
+      const deltaX = data.x - dragStartPosition.current.x;
+      const deltaY = data.y - dragStartPosition.current.y;
+
+      requestAnimationFrame(() => {
+        tempBlockPosition.current[blockIndex] = {
+          x: dragStartPosition.current.x + deltaX,
+          y: dragStartPosition.current.y + deltaY,
+        };
+      });
     };
 
   const handleDragArea =
     (areaIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
+      requestAnimationFrame(() => {
+        tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
+      });
     };
 
   const handleDragEnd = () => {
@@ -648,9 +658,11 @@ export default function DisplayEntireBlock() {
                     onDrag={handleBlockDrag(index)}
                     onStart={handleDragStart}
                     onStop={handleDragEnd}
+                    grid={[1, 1]}
+                    scale={1}
+                    enableUserSelectHack={false}
                   >
                     <div
-                      key={block.id}
                       className={`main-container ${
                         loadedBlocks[block.id] ? "fade-in" : "hidden"
                       }`}
@@ -663,6 +675,7 @@ export default function DisplayEntireBlock() {
                           50 +
                           (block.mxrow * 2 + 3)
                         }px`,
+                        borderRight: "none",
                         opacity: loadedBlocks[block.id] ? 1 : 0,
                         transition: "opacity 0.5s ease-in-out",
                       }}
@@ -670,8 +683,8 @@ export default function DisplayEntireBlock() {
                       {/* Block name */}
                       <div
                         style={{
-                          width: "50px",
-                          height: "30px",
+                          width: "100%",
+                          height: 45,
                         }}
                         className="main-container__blockName"
                         onClick={
@@ -689,7 +702,7 @@ export default function DisplayEntireBlock() {
                       <div
                         style={{
                           display: "flex",
-                          width: `${block.mxbay * (block.mxrow * 10)}px`,
+                          width: "100%",
                           height: 45,
                           borderLeft: "1px solid black",
                         }}
@@ -707,7 +720,7 @@ export default function DisplayEntireBlock() {
                                   display: "flex",
                                   justifyContent: "flex-end",
                                 }}
-                                onClick={
+                                onDoubleClick={
                                   !isDragging
                                     ? () => {
                                         setSelectedBlock(block.block);
@@ -757,11 +770,14 @@ export default function DisplayEntireBlock() {
                     <Draggable
                       key={area.id}
                       disabled={!isDraggable}
-                      position={{ x: area.x, y: area.y }}
+                      // position={{ x: area.x, y: area.y }}
                       axis="both"
                       onDrag={handleDragArea(index)}
                       onStart={handleDragStart}
                       onStop={handleDragEnd}
+                      grid={[1, 1]}
+                      scale={1}
+                      enableUserSelectHack={false}
                     >
                       <div
                         style={{
@@ -826,7 +842,7 @@ export default function DisplayEntireBlock() {
                       style={{
                         cursor: "pointer",
                       }}
-                      onClick={() => {
+                      onDoubleClick={() => {
                         setSelectedBay(index + 1);
                         setViewMode("bayDetail");
                       }}

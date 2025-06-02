@@ -82,6 +82,7 @@ const RegionalPlan: React.FC = () => {
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
+    fetchDataCus();
 
     return () => {
       document.body.style.overflowX = "auto";
