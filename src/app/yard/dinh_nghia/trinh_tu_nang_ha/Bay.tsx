@@ -8,6 +8,7 @@ import "./style.scss";
 
 type BayViewProps = {
   BLOCK: string;
+  blockData: any;
   setBays: React.Dispatch<
     React.SetStateAction<
       {
@@ -45,6 +46,7 @@ interface Data {
 const BayView: React.FC<BayViewProps> = ({
   BLOCK,
   setBays,
+  blockData,
   isDeleteMode = false,
 }) => {
   const { Text } = Typography;
@@ -62,14 +64,14 @@ const BayView: React.FC<BayViewProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartPoint, setDragStartPoint] = useState<{
     row: string;
-    bay: number;
+    bay: string;
     tier: number;
     bayIdx: number;
     rowIdx: number;
   } | null>(null);
 
   const [tempSelectedCells, setTempSelectedCells] = useState<
-    { row: string; bay: number; tier: number }[]
+    { row: string; bay: number; tier: number; bayName: string }[]
   >([]);
   const uniqueRows = Array.from(
     new Set([...data.map((d) => d.row), ...drawRow.row.map((r) => r.rno)])
@@ -81,21 +83,23 @@ const BayView: React.FC<BayViewProps> = ({
   // Function to handle mouse down on a cell
   const handleMouseDown = (
     row: string,
+    bay: string,
     bayIdx: number,
     tier: number,
     rowIdx: number
   ) => {
     // Set drag start point
-    setDragStartPoint({ row, bay: bayIdx, tier, bayIdx, rowIdx });
+    setDragStartPoint({ row, bay, tier, bayIdx, rowIdx });
     setIsDragging(true);
 
     // Reset temp selected cells
-    setTempSelectedCells([{ row, bay: bayIdx, tier }]);
+    setTempSelectedCells([{ row, bay: bayIdx, tier, bayName: bay }]);
   };
 
   // Function to handle mouse move while dragging
   const handleMouseMove = (row: string, bayIdx: number, tier: number) => {
-    if (!isDragging || !dragStartPoint || dragStartPoint.bay !== bayIdx) return;
+    if (!isDragging || !dragStartPoint || dragStartPoint.bayIdx !== bayIdx)
+      return;
 
     // Calculate cells in the drag range
     const rowIndexes = uniqueRows.map((r) => r.toString());
@@ -108,7 +112,8 @@ const BayView: React.FC<BayViewProps> = ({
     const rowEnd = Math.max(rowStartIndex, rowCurrentIndex);
     const tierStart = Math.min(dragStartPoint.tier, tier);
     const tierEnd = Math.max(dragStartPoint.tier, tier);
-    const bayCurrent = dragStartPoint.bay;
+    const bayCurrent = dragStartPoint.bayIdx;
+    const bayName = dragStartPoint.bay;
 
     // Create a set of selected cells
     const tempCellsSet = new Set<string>();
@@ -122,7 +127,12 @@ const BayView: React.FC<BayViewProps> = ({
     // Convert set to array of cell objects
     const tempCells = Array.from(tempCellsSet).map((key) => {
       const [rowVal, bayVal, tierVal] = key.split("-");
-      return { row: rowVal, bay: Number(bayVal), tier: Number(tierVal) };
+      return {
+        row: rowVal,
+        bay: Number(bayVal),
+        tier: Number(tierVal),
+        bayName: bayName,
+      };
     });
 
     setTempSelectedCells(tempCells);
@@ -153,7 +163,10 @@ const BayView: React.FC<BayViewProps> = ({
 
   // New function to add cells directly to data
   const handleAddSelectedCells = () => {
-    const bayIdx = dragStartPoint!.bayIdx;
+    if (!dragStartPoint) return;
+
+    const bayIdx = dragStartPoint.bayIdx;
+    const bayName = dragStartPoint.bay;
 
     // Get existing ref numbers in this bay
     const existingInBay = data
@@ -164,10 +177,9 @@ const BayView: React.FC<BayViewProps> = ({
     let nextRefNo =
       existingInBay.length > 0 ? Math.max(0, ...existingInBay) + 1 : 1;
 
-    // Lấy giá trị typeCd và bay từ dữ liệu hiện có cho bay này
+    // Lấy giá trị typeCd từ dữ liệu hiện có cho bay này hoặc blockData
     const existingBayData = data.find((d) => d.bayIdx === bayIdx);
-    const typeCd = existingBayData?.typeCd || "";
-    const bayName = existingBayData?.bay || "";
+    const typeCd = blockData[0]?.typeCd || existingBayData?.typeCd || "";
 
     // Xử lý các ô mới được chọn
     const newCells = tempSelectedCells
@@ -184,13 +196,13 @@ const BayView: React.FC<BayViewProps> = ({
       .map((cell) => {
         const rowIdx = drawRow.row.findIndex((r) => r.rno === cell.row);
         return {
-          typeCd, // Sử dụng typeCd từ dữ liệu hiện có
-          bay: bayName, // Sử dụng bay từ dữ liệu hiện có
-          row: cell.row, // Lấy giá trị row từ ô đang chọn
-          tier: cell.tier, // Lấy giá trị tier từ ô đang chọn
-          refNo: nextRefNo++, // Gán và tăng số thứ tự refNo
-          rowIdx, // Lưu chỉ số hàng
-          bayIdx: cell.bay, // Lưu chỉ số bay
+          typeCd,
+          bay: bayName, // Use the actual bay name from dragStartPoint
+          row: cell.row,
+          tier: cell.tier,
+          refNo: nextRefNo++,
+          rowIdx,
+          bayIdx: cell.bay,
         };
       });
 
@@ -399,6 +411,8 @@ const BayView: React.FC<BayViewProps> = ({
             block: BLOCK,
             bay: cell.bay,
             typeCd: cell.typeCd,
+            bayIdx: cell.bayIdx.toString(),
+            rowIdx: cell.rowIdx.toString(),
             row: rowNumber.toString(),
             tier: cell.tier.toString(),
             refNo: cell.refNo,
@@ -414,6 +428,8 @@ const BayView: React.FC<BayViewProps> = ({
             block: BLOCK,
             typeCd: cell.typeCd,
             bay: cell.bay,
+            bayIdx: cell.bayIdx.toString(),
+            rowIdx: cell.rowIdx.toString(),
             row: rowNumber.toString(),
             tier: cell.tier.toString(),
             refNo: cell.refNo,
@@ -466,6 +482,13 @@ const BayView: React.FC<BayViewProps> = ({
     title: string;
     bayIndex: number;
   }) => {
+    // Get the bay string representation
+    const bayString = `${drawRow.bay[bayIndex]?.bno2.length === 1 ? 0 : ""}${
+      drawRow.bay[bayIndex]?.bno2
+    }(${drawRow.bay[bayIndex]?.bno4.length === 1 ? 0 : ""}${
+      drawRow.bay[bayIndex]?.bno4
+    })`;
+
     return (
       <div
         style={{
@@ -553,7 +576,13 @@ const BayView: React.FC<BayViewProps> = ({
                         key={`${row}-${tier}`}
                         className={cellClass}
                         onMouseDown={() =>
-                          handleMouseDown(row, bayIdx, tier, rowIndex)
+                          handleMouseDown(
+                            row,
+                            bayString,
+                            bayIdx,
+                            tier,
+                            rowIndex
+                          )
                         }
                         onMouseMove={() => handleMouseMove(row, bayIdx, tier)}
                         onMouseUp={handleMouseUp}
@@ -621,8 +650,6 @@ const BayView: React.FC<BayViewProps> = ({
       document.removeEventListener("mouseup", handleGlobalMouseUp);
     };
   }, [isDragging]);
-
-  console.log("Data:", data);
 
   return (
     <div>

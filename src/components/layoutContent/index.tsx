@@ -1,6 +1,6 @@
 import React from "react";
 import CloseOpenModal from "../closeOpenModal";
-import './index.scss'
+import "./index.scss";
 
 type sizeArray = [number, number];
 
@@ -760,6 +760,8 @@ function LayoutContent({
                   padding: "12px",
                   flex: 8,
                   width: "70%",
+                  height: "78.5vh",
+                  overflow: "auto",
                   border: "1px solid #e0e0e0",
                   borderRadius: "10px",
                 }}

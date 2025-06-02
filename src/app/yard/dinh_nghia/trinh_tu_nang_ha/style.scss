@@ -28,12 +28,21 @@
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
+
+  // Dark mode styling
+  html.dark & {
+    background-color: #1a1a1a;
+  }
 }
 
 .rowTitle {
   font-size: 18px;
   font-weight: bold;
   margin-bottom: 10px;
+
+  html.dark & {
+    color: #f0f0f0;
+  }
 }
 
 .grid {
@@ -51,6 +60,11 @@
   align-items: center;
   justify-content: center;
   border: 1px solid white;
+
+  html.dark & {
+    color: #f0f0f0;
+    border-color: #333;
+  }
 }
 
 .baycell {
@@ -96,15 +110,51 @@
     background-color: rgba(255, 0, 0, 0.3) !important;
     border: 2px dashed red !important;
   }
+
+  html.dark & {
+    background-color: #2a2a2a;
+    border-color: #444;
+    color: #f0f0f0;
+
+    &:hover {
+      background-color: rgba(255, 102, 204, 0.3);
+    }
+
+    &.filled {
+      background-color: #d64b9e;
+    }
+
+    &.highlight {
+      background-color: rgba(247, 0, 255, 0.3);
+    }
+
+    &.deleting {
+      background-color: rgba(255, 0, 0, 0.4) !important;
+      border: 2px dashed #ff3333 !important;
+    }
+
+    &.dragging {
+      background-color: #d64b9e;
+      box-shadow: 0 0 8px rgba(255, 102, 204, 0.5);
+    }
+  }
 }
 
 .rowHeader {
   margin-bottom: 12px;
+
+  html.dark & {
+    color: #f0f0f0;
+  }
 }
 
 .emptyCell {
   width: 100px;
   height: 40px;
+
+  html.dark & {
+    background-color: #2a2a2a;
+  }
 }
 
 .bayHeader {
@@ -113,6 +163,10 @@
   text-align: center;
   padding: 5px;
   white-space: nowrap;
+
+  html.dark & {
+    color: #f0f0f0;
+  }
 }
 
 .cell {
@@ -144,5 +198,29 @@
   &.deleting {
     background-color: rgba(255, 0, 0, 0.3);
     border: 2px dashed red;
+  }
+
+  html.dark & {
+    background-color: #2a2a2a;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #f0f0f0;
+
+    &.filled {
+      background-color: #d64b9e;
+    }
+
+    &.highlight {
+      background-color: rgba(247, 0, 255, 0.3);
+    }
+
+    &.deleting {
+      background-color: rgba(255, 0, 0, 0.4);
+      border: 2px dashed #ff3333;
+    }
+
+    &.selected {
+      background-color: #d64b9e !important;
+      box-shadow: 0 0 5px rgba(255, 102, 204, 0.5);
+    }
   }
 }
