@@ -71,7 +71,7 @@ export default function Vessel() {
       },
     },
     {
-      headerName: "BD_COLOR",
+      headerName: t("bg_color"),
       field: "bgColor",
       cellRenderer: (params: any) => {
         return (
@@ -101,7 +101,7 @@ export default function Vessel() {
       },
     },
     {
-      headerName: "FORE_COLOR",
+      headerName: t("force_color"),
       field: "foreColor",
       cellRenderer: (params: any) => {
         return (

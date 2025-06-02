@@ -267,7 +267,7 @@ export default function WeightGrouping() {
   //             superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
   //           });
   //         };
-  //         // } 
+  //         // }
 
   //       } catch (error) {
   //         console.error("Failed to initialize form:", error);
@@ -289,43 +289,68 @@ export default function WeightGrouping() {
           // Nếu có dữ liệu, cập nhật form và state bình thường
           const values = selectedSize
             ? {
-              sLight20To: data.sLight20To || "0",
-              light20From: data.light20From || "0",
-              light20To: data.light20To || "0",
-              mid20From: data.mid20From || "0",
-              mid20To: data.mid20To || "0",
-              heavy20From: data.heavy20From || "0",
-              heavy20To: data.heavy20To || "0",
-              sHeavy20From: data.sHeavy20From || "0",
-            }
+                sLight20To: data.sLight20To || "0",
+                light20From: data.light20From || "0",
+                light20To: data.light20To || "0",
+                mid20From: data.mid20From || "0",
+                mid20To: data.mid20To || "0",
+                heavy20From: data.heavy20From || "0",
+                heavy20To: data.heavy20To || "0",
+                sHeavy20From: data.sHeavy20From || "0",
+              }
             : {
-              sLight40To: data.sLight40To || "0",
-              light40From: data.light40From || "0",
-              light40To: data.light40To || "0",
-              mid40From: data.mid40From || "0",
-              mid40To: data.mid40To || "0",
-              heavy40From: data.heavy40From || "0",
-              heavy40To: data.heavy40To || "0",
-              sHeavy40From: data.sHeavy40From || "0",
-            };
+                sLight40To: data.sLight40To || "0",
+                light40From: data.light40From || "0",
+                light40To: data.light40To || "0",
+                mid40From: data.mid40From || "0",
+                mid40To: data.mid40To || "0",
+                heavy40From: data.heavy40From || "0",
+                heavy40To: data.heavy40To || "0",
+                sHeavy40From: data.sHeavy40From || "0",
+              };
 
           form.setFieldsValue(values);
 
-          setWeights(selectedSize
-            ? {
-              superLight: { from: 0, to: Number(data.sLight20To) || 0 },
-              light: { from: Number(data.light20From) || 0, to: Number(data.light20To) || 0 },
-              medium: { from: Number(data.mid20From) || 0, to: Number(data.mid20To) || 0 },
-              heavy: { from: Number(data.heavy20From) || 0, to: Number(data.heavy20To) || 0 },
-              superHeavy: { from: Number(data.sHeavy20From) || 0, to: 999999 },
-            }
-            : {
-              superLight: { from: 0, to: Number(data.sLight40To) || 0 },
-              light: { from: Number(data.light40From) || 0, to: Number(data.light40To) || 0 },
-              medium: { from: Number(data.mid40From) || 0, to: Number(data.mid40To) || 0 },
-              heavy: { from: Number(data.heavy40From) || 0, to: Number(data.heavy40To) || 0 },
-              superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
-            }
+          setWeights(
+            selectedSize
+              ? {
+                  superLight: { from: 0, to: Number(data.sLight20To) || 0 },
+                  light: {
+                    from: Number(data.light20From) || 0,
+                    to: Number(data.light20To) || 0,
+                  },
+                  medium: {
+                    from: Number(data.mid20From) || 0,
+                    to: Number(data.mid20To) || 0,
+                  },
+                  heavy: {
+                    from: Number(data.heavy20From) || 0,
+                    to: Number(data.heavy20To) || 0,
+                  },
+                  superHeavy: {
+                    from: Number(data.sHeavy20From) || 0,
+                    to: 999999,
+                  },
+                }
+              : {
+                  superLight: { from: 0, to: Number(data.sLight40To) || 0 },
+                  light: {
+                    from: Number(data.light40From) || 0,
+                    to: Number(data.light40To) || 0,
+                  },
+                  medium: {
+                    from: Number(data.mid40From) || 0,
+                    to: Number(data.mid40To) || 0,
+                  },
+                  heavy: {
+                    from: Number(data.heavy40From) || 0,
+                    to: Number(data.heavy40To) || 0,
+                  },
+                  superHeavy: {
+                    from: Number(data.sHeavy40From) || 0,
+                    to: 999999,
+                  },
+                }
           );
         }
       } catch (error: any) {
@@ -356,7 +381,6 @@ export default function WeightGrouping() {
 
     initializeForm();
   }, [selectedSize, tripCD, vesselCD]);
-
 
   const pick = (
     title: string | number,
@@ -396,8 +420,8 @@ export default function WeightGrouping() {
           border: isInvalid
             ? "1px solid #FF4D4F"
             : haveBoder
-              ? "1px solid #ccc"
-              : "none",
+            ? "1px solid #6d7372"
+            : "none",
         }}
         className="center-input-number"
         readOnly={isText}
@@ -502,8 +526,8 @@ export default function WeightGrouping() {
                   fontWeight: 600,
                   justifyContent: "center",
                   alignItems: "center",
-                  color: selectedSize ? "#fff" : "#ccc",
-                  padding: "0px"
+                  color: selectedSize ? "#fff" : "#6d7372",
+                  padding: "0px",
                 }}
                 className=""
               >
@@ -524,7 +548,7 @@ export default function WeightGrouping() {
                   justifyContent: "center",
                   alignItems: "center",
                   fontWeight: 600,
-                  color: selectedSize === false ? "#fff" : "#ccc",
+                  color: selectedSize === false ? "#fff" : "#6d7372",
                 }}
               >
                 {"40'"}
@@ -541,16 +565,16 @@ export default function WeightGrouping() {
               />
             </Col>
 
-            <Col span={6}>{pick(`${t("weight_tons")}`, "#B9E7F8", false)}</Col>
-            <Col span={9}>{pick(`${t("from")}`, "#B9E7F8", false)}</Col>
-            <Col span={9}>{pick(`${t("to")}`, "#B9E7F8", false)}</Col>
+            <Col span={6}>{pick(`${t("weight_tons")}`, "#08d1d1", false)}</Col>
+            <Col span={9}>{pick(`${t("from")}`, "#08d1d1", false)}</Col>
+            <Col span={9}>{pick(`${t("to")}`, "#08d1d1", false)}</Col>
 
-            <Col span={6}>{pick(`${t("super_light")}`, "#E8F7FD", false)}</Col>
+            <Col span={6}>{pick(`${t("super_light")}`, "#08d1d1", false)}</Col>
             <Col span={9}>{pick(`${0}`, "#cecece", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.superLight.to}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("superLight", "to", value);
@@ -560,11 +584,11 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("light")}`, "#E8F7FD", false)}</Col>
+            <Col span={6}>{pick(`${t("light")}`, "#08d1d1", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.light.from}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("light", "from", value);
@@ -576,7 +600,7 @@ export default function WeightGrouping() {
             <Col span={9}>
               {pick(
                 `${weights.light.to}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("light", "to", value);
@@ -586,11 +610,11 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("medium")}`, "#E8F7FD", false)}</Col>
+            <Col span={6}>{pick(`${t("medium")}`, "#08d1d1", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.medium.from}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("medium", "from", value);
@@ -602,7 +626,7 @@ export default function WeightGrouping() {
             <Col span={9}>
               {pick(
                 `${weights.medium.to}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("medium", "to", value);
@@ -612,11 +636,11 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("heavy")}`, "#E8F7FD", false)}</Col>
+            <Col span={6}>{pick(`${t("heavy")}`, "#08d1d1", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.heavy.from}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("heavy", "from", value);
@@ -628,7 +652,7 @@ export default function WeightGrouping() {
             <Col span={9}>
               {pick(
                 `${weights.heavy.to}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("heavy", "to", value);
@@ -638,12 +662,12 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("super_heavy")}`, "#E8F7FD", false)}</Col>
+            <Col span={6}>{pick(`${t("super_heavy")}`, "#08d1d1", false)}</Col>
             <Col span={9}>
               {" "}
               {pick(
                 `${weights.superHeavy.from}`,
-                "#FFFFFF",
+                "",
                 true,
                 (value) => {
                   debouncedHandleWeightChange("superHeavy", "from", value);

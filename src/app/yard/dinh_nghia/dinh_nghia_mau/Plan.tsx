@@ -48,7 +48,7 @@ export default function Plan() {
   const columnDefs = [
     { headerName: "CODE", field: "code", sortable: true, filter: true },
     {
-      headerName: "BD_COLOR",
+      headerName: t("bg_color"),
       field: "bgColor",
       cellStyle: (params: { value: string }) => ({
         backgroundColor: params.value,
@@ -56,7 +56,7 @@ export default function Plan() {
       }),
     },
     {
-      headerName: "FORE_COLOR",
+      headerName: t("force_color"),
       field: "foreColor",
       cellStyle: (params: { value: string }) => ({
         backgroundColor: params.value,

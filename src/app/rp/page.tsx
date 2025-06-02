@@ -1,8 +1,6 @@
 "use client";
 import React from "react";
 export default function Page() {
- 
-
   React.useEffect(() => {
     // Hàm để chặn cuộn
     const preventScroll = (event: Event) => {
@@ -142,7 +140,7 @@ export default function Page() {
       </div>
       {/* Title */}
       <svg
-        style={{ scale: 2, top: "46.5%", position: "absolute" }}
+        style={{ scale: 2, top: "40vh", position: "absolute" }}
         viewBox="0 0 500 20"
       >
         <defs>

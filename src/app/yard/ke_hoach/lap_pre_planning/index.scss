@@ -42,7 +42,6 @@
   }
 
   .setting-form {
-    background-color: #f6f8fc;
     border: 1px solid #cbd4e1;
     display: flex;
     flex-direction: column;
@@ -58,7 +57,9 @@
     /* Nâng tiêu đề lên phía trên */
     left: 16px;
     /* Điều chỉnh khoảng cách từ trái */
-    background-color: #fff;
+    background-color: rgba(255, 255, 255, 1);
+    color: #0056b3;
+    border-radius: 4px;
     /* Đặt nền trắng để che đường viền */
     padding: 0 10px;
     /* Tạo khoảng trống xung quanh chữ */
@@ -163,7 +164,9 @@
   .segmented-grid .ant-segmented-thumb {
     background: #7ac7eb !important; /* Màu nền khối trượt */
   }
-
+  :where(.css-dev-only-do-not-override-13cfpzf).ant-segmented {
+    background-color: #0056b3 !important;
+  }
   .ant-segmented {
     border: 1px solid #cbd4e1;
   }

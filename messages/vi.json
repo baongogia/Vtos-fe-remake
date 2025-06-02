@@ -4142,7 +4142,9 @@
     "plan": "Kế hoạch",
     "pod": "Cảng dỡ hàng",
     "fpod": "Cảng đích",
-    "reset": "Đặt lại"
+    "reset": "Đặt lại",
+    "bg_color": "Màu nền",
+    "force_color": "Màu chữ"
   },
   "WeightGrouping": {
     "journey": "Hành trình",
