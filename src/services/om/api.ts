@@ -372,6 +372,9 @@ export const createListContainerExport = (data: dtoMnfLd) => {
 export const deleteListContainerExport = (id: string) => {
   return api.delete(`/v1/om/mnf-ld/${id}`);
 };
+export const deleteLkhh = (id: string) => {
+  return api.delete(`/v1/om/lkhh/${id}`);
+};
 
 //Chọn tàu
 export const getVesselSchedule = (searchFilter: SearchFilter[] = []) => {
@@ -413,7 +416,9 @@ export const updateListContTab3 = (id: string, data: any) => {
   return api.put(`/v1/om/final-loading/${id}`, data);
 };
 
-export const addListCntrDetailsExport = (data: dtoAddSoDoHamHang) => {
+export const addListCntrDetailsExport = (data: {
+  containers: dtoAddSoDoHamHang[];
+}) => {
   return api.post("/v1/om/sbp", data);
 };
 

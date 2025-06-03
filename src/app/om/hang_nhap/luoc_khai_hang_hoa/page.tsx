@@ -11,9 +11,9 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
+import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
-  selectAllErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
@@ -21,7 +21,7 @@ import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   createListContainerExport,
-  deleteListContainerExport,
+  deleteLkhh,
   getLkhh,
   updateListContainerExport,
 } from "@/services/om/api";
@@ -32,10 +32,16 @@ import {
   getPORTTableByShipKey,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { excelUtils } from "@/utils/client/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -56,13 +62,6 @@ import {
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -524,10 +523,6 @@ const ProductManifest: React.FC = () => {
       // id?: string,
       event?: CellValueChangedEvent
     ) => {
-      console.log("itemId", id);
-
-      console.log("updateRowDataAndTrackChanges", updatedData);
-
       setRowData((prev) =>
         prev.map((row) =>
           getItemId(row) === id ? { ...row, ...updatedData } : row
@@ -1139,10 +1134,6 @@ const ProductManifest: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
   const onSave = useCallback(async () => {
-    console.log("editedRows", editedRows);
-    console.log("changedValues", changedValues);
-    console.log("itemErrorsFromRedux", itemErrorsFromRedux);
-
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
@@ -1286,7 +1277,6 @@ const ProductManifest: React.FC = () => {
     fetchDataCus,
     changedValues,
     duplicateCusIDs,
-    itemErrorsFromRedux,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -1366,7 +1356,7 @@ const ProductManifest: React.FC = () => {
         for (const data of selectedData) {
           if (data.id) {
             // Xóa thông qua API nếu có id
-            await deleteListContainerExport(data.id);
+            await deleteLkhh(data.id);
           }
           const index = remainingRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
@@ -1383,9 +1373,7 @@ const ProductManifest: React.FC = () => {
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
+        toast.error(error.response?.data?.message);
       }
     } else {
       toast.warning(mes("warning.noRowsSelected"));

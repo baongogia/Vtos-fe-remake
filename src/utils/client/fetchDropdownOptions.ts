@@ -8,6 +8,7 @@ import {
   getDropdownShipper,
   getTerminal,
   getTransitModeN,
+  getContainerStatus, // Thêm import này
 } from "@/services/selectTableApi";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
@@ -21,6 +22,7 @@ export interface DropdownFetchOptions {
   transit?: boolean;
   terminal?: boolean;
   commodity?: boolean;
+  containerStatus?: boolean; // Thêm tùy chọn cho container status
 }
 
 // Define the state setters interface
@@ -37,6 +39,9 @@ export interface DropdownStateSetters {
   setBlockOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >;
+  setContainerStatusOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >; // Thêm setter cho container status
   setAreaOptions?: Dispatch<SetStateAction<string[]>>;
   setTransitModeOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
@@ -59,6 +64,7 @@ export interface DropdownOptions {
   transitModeOptions?: { label: string; value: string }[];
   terminalOptions?: { label: string; value: string }[];
   commodityOptions?: { label: string; value: string }[];
+  containerStatusOptions?: { label: string; value: string }[]; // Thêm dữ liệu kết quả cho container status
 }
 
 /**
@@ -81,6 +87,7 @@ export const fetchAllDropdownOptions = async (
     transit: false,
     terminal: false,
     commodity: false,
+    containerStatus: false, // Thêm giá trị mặc định cho containerStatus
   }
 ): Promise<DropdownOptions> => {
   try {
@@ -124,6 +131,11 @@ export const fetchAllDropdownOptions = async (
 
     if (options.commodity && stateSetters.setCommodityOptions) {
       apiCalls.push(getCMDNew());
+    }
+
+    // Thêm phần gọi API cho containerStatus
+    if (options.containerStatus && stateSetters.setContainerStatusOptions) {
+      apiCalls.push(getContainerStatus());
     }
 
     // If no API calls are needed, return empty result
@@ -187,6 +199,13 @@ export const fetchAllDropdownOptions = async (
       const commodityOptions = responses[responseIndex++].data;
       result.commodityOptions = commodityOptions;
       stateSetters.setCommodityOptions(commodityOptions);
+    }
+
+    // Thêm phần xử lý response cho containerStatus
+    if (options.containerStatus && stateSetters.setContainerStatusOptions) {
+      const containerStatusOptions = responses[responseIndex++].data;
+      result.containerStatusOptions = containerStatusOptions;
+      stateSetters.setContainerStatusOptions(containerStatusOptions);
     }
 
     return result;
