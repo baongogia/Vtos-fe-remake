@@ -1,3 +1,12 @@
+:root {
+  --primary-color: #5dc9ef;
+  --background-color: #fff;
+}
+html.dark {
+  --primary-color: #5dc9ef;
+  --background-color: #1f1f1f;
+}
+
 .center-input-number .ant-input-number-input {
   text-align: center !important;
   padding: 0 !important;
@@ -30,5 +39,5 @@
 }
 
 .ant-form-item {
-  margin-bottom: 0px ;
+  margin-bottom: 0px;
 }

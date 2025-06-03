@@ -1,9 +1,13 @@
+:root {
+  --backgound-color: #e8f7fd;
+  --backgound-color-modal: white;
+  --text-color: #5dc9ef;
+}
+html.dark {
+  --backgound-color-modal: black;
+  --text-color: white;
+}
 .yardDesign {
-  :root {
-    --backgound-color: #e8f7fd;
-    --text-color: #5dc9ef;
-  }
-
   .ant-card-body {
     padding: 0 !important;
   }
@@ -38,7 +42,6 @@
         height: 35px;
         border: 1px solid #dddada;
         border-radius: 0;
-        color: black;
       }
       .grid-cell-input.highlight-cell {
         background-color: #adff2f; /* Màu nền cho hàng/cột đầu tiên */
@@ -62,7 +65,7 @@
     display: flex;
     flex-direction: column;
     cursor: move;
-    background: white;
+    background-color: var(--backgound-color-modal) !important;
     width: 1200px;
     height: auto;
     padding: 20px;

@@ -253,7 +253,11 @@ const RegionalPlan: React.FC = () => {
                 <Col span={8}>
                   <Form.Item name="fe">
                     <CFESelect
-                      style={{ width: "100%", height: "36px" }}
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                        borderRadius: "8px",
+                      }}
                       placeholder={`${t("feType")}`}
                     />
                   </Form.Item>

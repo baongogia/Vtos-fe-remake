@@ -1,3 +1,10 @@
+:root {
+  --text-color: black;
+}
+html.dark {
+  --text-color: white;
+}
+
 .grid-container {
   display: inline-block;
 }

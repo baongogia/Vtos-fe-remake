@@ -163,7 +163,11 @@ const DeletePlan: React.FC = () => {
                       <Form.Item name="vslVoy">
                         <Cselect
                           label={t("vslVoy")}
-                          style={{ width: "100%", height: "36px" }}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            borderRadius: "8px",
+                          }}
                           showSearch
                           allowClear
                           options={[
@@ -186,7 +190,11 @@ const DeletePlan: React.FC = () => {
                       <Form.Item name="mode">
                         <Cselect
                           label={t("mode")}
-                          style={{ width: "100%", height: "36px" }}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            borderRadius: "8px",
+                          }}
                           showSearch
                           options={[
                             { value: "*", label: "*" },

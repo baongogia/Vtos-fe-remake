@@ -86,7 +86,7 @@ export default function LiftOnOffOrder() {
         boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
         width: 200,
         height: 40,
-        backgroundColor: "#fff",
+        backgroundColor: "var(--background-color)",
         display: "flex",
       }}
       span={4}

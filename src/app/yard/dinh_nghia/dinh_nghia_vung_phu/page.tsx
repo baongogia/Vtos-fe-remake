@@ -149,7 +149,7 @@ export default function SubAreaDefine() {
             <Row gutter={[12, 12]}>
               <Col span={12}>
                 <Cselect
-                  style={{ width: "100%", height: 36 }}
+                  style={{ width: "100%", height: 36, borderRadius: 8 }}
                   label={t("port_code")}
                 />
               </Col>
@@ -200,7 +200,7 @@ export default function SubAreaDefine() {
               <Col span={12}>
                 <Form.Item style={{ margin: 0 }} name={"areaUse"}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("purpose_of_use")}
                     options={[
                       { label: "Đóng Rút", value: "S" },
@@ -220,7 +220,7 @@ export default function SubAreaDefine() {
               <Col style={{ position: "relative" }} span={12}>
                 <Form.Item style={{ margin: 0 }} name={"capacity"}>
                   <CInputLabel
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("capacity")}
                   />
                 </Form.Item>
@@ -239,7 +239,7 @@ export default function SubAreaDefine() {
               <Col span={12}>
                 <Form.Item style={{ margin: 0 }} name={"equNo"}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_code")}
                     options={equipOptions}
                   />
@@ -251,7 +251,7 @@ export default function SubAreaDefine() {
               <Col span={12}>
                 <Form.Item style={{ margin: 0 }} name={"deg"}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("rotate_angle")}
                     options={[
                       { label: "0", value: "0" },

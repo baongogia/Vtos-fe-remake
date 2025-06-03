@@ -15,12 +15,14 @@ interface InputEquipmentProps {
   onSelectEquip?: (selectedDevice: any) => void;
   onSelectBlock?: (selectedBlock: any) => void;
   onSelectBay?: (selectedBay: any) => void;
+  onBayListChange?: (bayList: string[]) => void;
 }
 
 const InputEquipment: React.FC<InputEquipmentProps> = ({
   onSelectEquip,
   onSelectBlock,
   onSelectBay,
+  onBayListChange,
 }) => {
   const t = useTranslations("InputEquipment");
   const mes = useTranslations("HandleNotion");
@@ -80,6 +82,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
           const bayList = Array.from(
             new Set(baysRes?.data?.data?.map((item: any) => item.bay) || [])
           ) as string[];
+          onBayListChange?.(bayList);
           setBaysByBlock((prev) => ({
             ...prev,
             [selectedBlock as any]: bayList,
@@ -89,7 +92,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     } catch (error: any) {
       toast.error(error.message);
     }
-  }, [selectedDevice, selectedBlock]);
+  }, [selectedDevice, selectedBlock, onBayListChange]);
 
   React.useEffect(() => {
     fetchAllOptions();

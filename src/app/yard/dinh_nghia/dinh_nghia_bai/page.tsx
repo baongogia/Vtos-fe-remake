@@ -9,11 +9,17 @@ import { HiOutlinePencilAlt } from "react-icons/hi";
 import React, { useEffect, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import DraggableComponent from "./yardDesgin";
-import { createYardDefine, deleteYardDefine, getYardDefine, updateYardDefine } from "@/services/yard/api";
+import {
+  createYardDefine,
+  deleteYardDefine,
+  getYardDefine,
+  updateYardDefine,
+} from "@/services/yard/api";
 import { toast } from "react-toastify";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import { getBlock } from "@/services/om/api";
+import "./index.scss";
 
 type YardDefine = {
   id: number;
@@ -83,7 +89,6 @@ export default function YardDefine() {
     }
   };
 
-
   useEffect(() => {
     fetchBlockOptions();
   }, []);
@@ -151,10 +156,7 @@ export default function YardDefine() {
       <LayoutContent
         layoutType={1}
         content1={
-          <Form
-            form={form}
-            onFinish={onSave}
-          >
+          <Form form={form} onFinish={onSave}>
             <Row gutter={[12, 12]}>
               <Col span={6}>
                 <Form.Item name="block">
@@ -182,7 +184,7 @@ export default function YardDefine() {
               <Col span={6}>
                 <Form.Item name="rotation">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("rotate_angle")}
                     options={[
                       { value: 0, label: "0" },
@@ -196,7 +198,7 @@ export default function YardDefine() {
               <Col span={6}>
                 <Form.Item name="podCD">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("port_code")}
                     options={[
                       { value: "1", label: "HAP" },
@@ -228,7 +230,7 @@ export default function YardDefine() {
               <Col span={8}>
                 <Form.Item name="tier">
                   <CInputLabel
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={"Tier"}
                   />
                 </Form.Item>
@@ -236,7 +238,7 @@ export default function YardDefine() {
               <Col span={12}>
                 <Form.Item name="thietBiBocXep">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("handling_equipment")}
                     options={[
                       { value: "T", label: "T/C" },
@@ -270,7 +272,7 @@ export default function YardDefine() {
                   }}
                   onClick={() => setIsModalOpen(true)}
                   origin={{
-                    bgcolor: "white",
+                    bgcolor: "var(--backgound-color-modal)",
                     color: "#5DC9EF",
                     border: "1px solid #5DC9EF",
                     hoverColor: "#5DC9EF",
@@ -280,7 +282,7 @@ export default function YardDefine() {
                     style={{
                       display: "flex",
                       gap: 8,
-                      backgroundColor: "white",
+                      backgroundColor: "transparent",
                     }}
                   >
                     <HiOutlinePencilAlt size={20} />
@@ -291,7 +293,7 @@ export default function YardDefine() {
               <Col span={12}>
                 <Form.Item name="equipment">
                   <CEquipmentSelect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("device")}
                   />
                 </Form.Item>
@@ -299,7 +301,7 @@ export default function YardDefine() {
               <Col span={12}>
                 <Form.Item name="equDirection">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("device_direction")}
                     options={[
                       { value: "Left", label: "Từ Trái Sang" },
@@ -312,7 +314,7 @@ export default function YardDefine() {
               <Col span={12}>
                 <Form.Item name="bayDirection">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("bay_direction")}
                     options={[
                       { value: "1", label: "Begin" },
@@ -325,7 +327,7 @@ export default function YardDefine() {
               <Col span={12}>
                 <Form.Item name="rowDirection">
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("row_direction")}
                     options={[
                       { value: "1", label: "Left" },
