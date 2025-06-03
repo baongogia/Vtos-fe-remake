@@ -336,7 +336,24 @@ html.dark {
     box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
   }
 }
+// Color picker animation
+.color-picker-animated {
+  animation: pop 0.3s ease-in-out;
+}
 
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
 // Active delete button style
 .delete-mode-active {
   background-color: #ff6b6b !important;

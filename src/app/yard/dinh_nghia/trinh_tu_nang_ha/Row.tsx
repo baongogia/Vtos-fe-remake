@@ -5,6 +5,8 @@ import "./style.scss";
 import { getBayRef, getBRT } from "@/services/yard/api";
 import { toast } from "react-toastify";
 
+const globalRefNoTracker = new Map<string, number>();
+
 type RowViewProps = {
   BLOCK: string;
   isDeleteMode: boolean;
@@ -85,6 +87,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
       bay: [],
       row: [],
     });
+    globalRefNoTracker.clear();
     setData([]);
     originalDataRef.current = [];
     setTempSelectedCells([]);
@@ -216,67 +219,62 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
     setTempSelectedCells([]);
   };
 
-  // Handle adding selected cells - revised to assign unique refNos
+  // Handle adding selected cells - refNo tăng toàn cục và duy nhất cho từng cặp row + tier
+  // Các bay trong cùng row và tier đều dùng chung 1 refNo
+  // refNo tăng dần liên tục theo thứ tự từng dòng và từng tầng
   const handleAddSelectedCells = () => {
-    // Process selected cells and add them to data
     const newCellsMap = new Map<string, Data>();
 
-    // Group cells by row to handle refNo properly
+    // Gom cell theo row
     const cellsByRow = new Map<string, { bay: number; tier: number }[]>();
-
     tempSelectedCells.forEach((cell) => {
       if (!cellsByRow.has(cell.row)) {
         cellsByRow.set(cell.row, []);
       }
-      cellsByRow.get(cell.row)?.push({ bay: cell.bay, tier: cell.tier });
+      cellsByRow.get(cell.row)!.push({ bay: cell.bay, tier: cell.tier });
     });
+    const refNoTracker = globalRefNoTracker;
 
-    // Process each row separately
+    // refNo toàn cục
+    let globalMaxRefNo = Math.max(
+      0,
+      ...data.map((d) => d.refNo),
+      ...Array.from(refNoTracker.values())
+    );
+
     cellsByRow.forEach((cells, rowKey) => {
-      // Get existing refNos for this row across all bays
-      const existingCellsInRow = data
-        .filter((d) => d.row === rowKey)
-        .map((d) => d.refNo);
-
-      // Find the max refNo for this row or start at 1
-      let nextRefNo =
-        existingCellsInRow.length > 0
-          ? Math.max(0, ...existingCellsInRow) + 1
-          : 1;
-
-      // Create new cells with unique refNos
+      const rowIdx = drawRow.row.findIndex((r) => r.rno === rowKey);
       cells.forEach(({ bay, tier }) => {
-        // Skip if cell already exists in data
-        if (
-          data.some(
-            (d) => d.row === rowKey && d.bayIdx === bay && d.tier === tier
-          )
-        ) {
-          return;
+        const existing = data.find(
+          (d) => d.row === rowKey && d.bayIdx === bay && d.tier === tier
+        );
+        if (existing) return;
+
+        const refNoKey = `${rowKey}-${tier}`;
+        let refNo: number;
+        if (refNoTracker.has(refNoKey)) {
+          refNo = refNoTracker.get(refNoKey)!;
+        } else {
+          refNo = ++globalMaxRefNo;
+          refNoTracker.set(refNoKey, refNo);
         }
 
-        const rowIdx = drawRow.row.findIndex((r) => r.rno === rowKey);
         const cellKey = `${rowKey}-${bay}-${tier}`;
-
         newCellsMap.set(cellKey, {
           typeCd: "",
           bay: bay.toString() + "(" + (bay + 1).toString() + ")",
           row: rowKey,
-          tier: tier,
-          refNo: nextRefNo++, // Unique refNo for each cell
+          tier,
+          refNo,
           bayIdx: bay,
-          rowIdx: rowIdx,
+          rowIdx,
         });
       });
     });
 
-    // Add new cells to data
     if (newCellsMap.size > 0) {
       const newCells = Array.from(newCellsMap.values());
-      setData((prev) => {
-        const result = [...prev, ...newCells];
-        return result;
-      });
+      setData((prev) => [...prev, ...newCells]);
     }
   };
 
