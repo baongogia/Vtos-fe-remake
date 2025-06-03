@@ -13,7 +13,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
-import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  addItemError,
+  removeItemError,
+  selectAllErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import {
@@ -62,6 +67,14 @@ import {
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { store } from "@/lib/store";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -76,6 +89,12 @@ const StowageBayPlan: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("StowageBayPlan");
+
+  // Get item-specific validation errors from Redux store
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   // State
   const [isClient, setIsClient] = useState(false);
   const isActionRef = useRef("");
@@ -99,6 +118,7 @@ const StowageBayPlan: React.FC = () => {
   const [selectedShipKey, setSelectedShipKey] = useState<dtoVesselSchedule>();
   const [form] = Form.useForm();
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
   const [keyCago, setKeyCago] = useState<string>("");
   const [fe] = useState([
@@ -113,9 +133,11 @@ const StowageBayPlan: React.FC = () => {
     { value: "NTAU", label: "Nhập tàu" },
     { value: "NGTH", label: "Nhập giao thẳng" },
   ]);
-  const [stateMode, setstateMode] = useState<
+  const [stateMode, setContainerStatusOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  console.log("stateMode", stateMode);
+
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
@@ -126,48 +148,33 @@ const StowageBayPlan: React.FC = () => {
   const [methodOptions, setMethodOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án giao nhận
-  const [transitMode, setTransitModes] = useState<
+  const [transitMode, setTransitModeOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án giao nhận
   const [ownerOptions, setOwnerOptions] = useState<
     { label: string; value: string }[]
   >([]);
+
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
-      const searchOwnweFilter: any = [];
-      searchOwnweFilter.push({
-        key: "limit",
-        type: "=",
-        value: 15, // Add limit parameter with desired value
-      });
-      searchOwnweFilter.push({
-        key: "offset",
-        type: "=",
-        value: 0, // Initial offset is always 0
-      });
-      const ownerOptions = await getDropdownShipper(
-        searchOwnweFilter,
-        undefined
+      await fetchAllDropdownOptions(
+        {
+          setOwnerOptions,
+          setCargoOptions,
+          setMethodOptions,
+          // setContainerStatusOptions,
+          setTransitModeOptions,
+        },
+        offsetRef,
+        {
+          owner: true,
+          cargo: true,
+          method: true,
+          // containerStatus: true,
+          transit: true,
+        }
       );
-      setOwnerOptions(ownerOptions.data.data);
-      offsetRef.current = 15; // Set initial offset reference after first load
-
-      const cargoType = await getCargoTypeTableNew();
-      setCargoOptions(cargoType.data);
-
-      const method = await getDeliveryMethodNew();
-      setMethodOptions(method.data);
-
-      const stateModes = await getContainerStatus();
-      const stateModess = stateModes.data.data.map((item: any) => ({
-        label: item.stateName, // Hiển thị tên
-        value: item.stateCode, // Lưu mã
-      }));
-      setstateMode(stateModess);
-
-      const transitMode = await getTransitModeN();
-      setTransitModes(transitMode.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -181,6 +188,11 @@ const StowageBayPlan: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [itemErrorsFromRedux]);
   const boardCastQuickSearch =
     useBroadcastChannel<BoardCastChannelNew>("quickSearch");
 
@@ -329,6 +341,7 @@ const StowageBayPlan: React.FC = () => {
         setEditedRows([]);
         setValidationErrors([]);
         setDuplicateCusIDs([]);
+        setDuplicateVPos([]);
         setChangedValues([]);
         setrowDataTemp(dataWithQuantity);
         setRowData(dataWithQuantity);
@@ -375,6 +388,23 @@ const StowageBayPlan: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip);
   };
+  // Add a function to collect all error messages for a specific item
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -386,125 +416,123 @@ const StowageBayPlan: React.FC = () => {
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
       let isValid = true;
-      const newErrors: string[] = [];
+      const itemId = getItemId(data); // Lấy ID duy nhất cho item
+      const errorMessages: string[] = [];
 
-      // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
-        newErrors.push("cntrNo");
-        isValid = false;
-      }
-      if (!validateField(t("isShipside"), data.vPos, true, "vPos")) {
-        newErrors.push("vPos");
-        isValid = false;
-      }
-      if (!validateField(t("size"), data.localSztp, true, "localSztp")) {
-        newErrors.push("localSztp");
-        isValid = false;
-      }
-      if (!validateField(t("portCD"), data.cCangXD, true, "cCangXD")) {
-        newErrors.push("cCangXD");
-        isValid = false;
-      }
-      if (!validateField(t("pod"), data.pod, true, "pod")) {
-        newErrors.push("pod");
-        isValid = false;
-      }
-      if (!validateField(t("fpod"), data.fpod, true, "fpod")) {
-        newErrors.push("fpod");
-        isValid = false;
-      }
-      // Apply validation checks
-      if (
-        !validateField(t("cargoTypeCD"), data.cargoTypeCD, true, "cargoTypeCD")
-      ) {
-        newErrors.push("cargoTypeCD");
-        isValid = false;
-      }
-      if (keyCago === "DR") {
-        // Validate that CLASS, UNNO, and temperature are not empty for Dangerous cargo
-        if (!validateField(t("class"), data.class, true, "class")) {
-          newErrors.push("class");
+      // Danh sách các trường bắt buộc cơ bản
+      const requiredFields: Array<{
+        field: keyof dtoCntrDetails;
+        label: string;
+      }> = [
+        { field: "cntrNo", label: t("containerNumber") },
+        { field: "vPos", label: t("isShipside") },
+        { field: "localSztp", label: t("size") },
+        { field: "cCangXD", label: t("portCD") },
+        { field: "pod", label: t("pod") },
+        { field: "fpod", label: t("fpod") },
+        { field: "cargoTypeCD", label: t("cargoTypeCD") },
+      ];
+
+      // Kiểm tra các trường bắt buộc
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
           isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
         }
-        if (!validateField(t("unno"), data.unno, true, "unno")) {
-          newErrors.push("unno");
-          isValid = false;
-        }
-        if (
-          !validateField(
-            t("temperature"),
-            data.temperature,
-            true,
-            "temperature"
-          )
-        ) {
-          newErrors.push("temperature");
-          isValid = false;
-        }
+      });
+
+      // Kiểm tra các trường bổ sung dựa vào loại hàng
+      if (data.cargoTypeCD === "DR") {
+        // Validate trường đặc biệt cho container hàng nguy hiểm có làm lạnh
+        const drFields: Array<{ field: keyof dtoCntrDetails; label: string }> =
+          [
+            { field: "class", label: t("class") },
+            { field: "unno", label: t("unno") },
+            { field: "temperature", label: t("temperature") },
+          ];
+
+        drFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống cho hàng nguy hiểm có làm lạnh`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
+          }
+        });
       }
 
-      // Check if keyCago contains "OD" for Out of Gauge cargo
-      if (keyCago && keyCago.includes("OD")) {
-        // Validate OOG fields for Out of Gauge cargo
-        if (!validateField(t("oogLeft"), data.oogLeft, true, "oogLeft")) {
-          newErrors.push("oogLeft");
-          isValid = false;
-        }
-        if (!validateField(t("oogTop"), data.oogTop, true, "oogTop")) {
-          newErrors.push("oogTop");
-          isValid = false;
-        }
-        if (!validateField(t("oogRight"), data.oogRight, true, "oogRight")) {
-          newErrors.push("oogRight");
-          isValid = false;
-        }
-        if (!validateField(t("oogBack"), data.oogBack, true, "oogBack")) {
-          newErrors.push("oogBack");
-          isValid = false;
-        }
-        if (!validateField(t("oogFront"), data.oogFront, true, "oogFront")) {
-          newErrors.push("oogFront");
-          isValid = false;
-        }
+      // Kiểm tra trường hợp OOG (Out of gauge) - hàng quá khổ
+      if (data.cargoTypeCD && data.cargoTypeCD.includes("OD")) {
+        const oogFields: Array<{ field: keyof dtoCntrDetails; label: string }> =
+          [
+            { field: "oogLeft", label: t("oogLeft") },
+            { field: "oogTop", label: t("oogTop") },
+            { field: "oogRight", label: t("oogRight") },
+            { field: "oogBack", label: t("oogBack") },
+            { field: "oogFront", label: t("oogFront") },
+          ];
+
+        oogFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống cho hàng quá khổ`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
+          }
+        });
       }
 
-      // Check if keyCago is "OG" for special Out of Gauge cargo
-      if (keyCago === "OG") {
-        // Validate CLASS and UNNO for OG cargo
-        if (!validateField(t("class"), data.class, true, "class")) {
-          newErrors.push("class");
-          isValid = false;
-        }
-        if (!validateField(t("unno"), data.unno, true, "unno")) {
-          newErrors.push("unno");
-          isValid = false;
-        }
+      // Kiểm tra trường hợp OG (hàng quá khổ đặc biệt)
+      if (data.cargoTypeCD === "OG") {
+        // Validate trường danger và kích thước OOG
+        const ogFields: Array<{ field: keyof dtoCntrDetails; label: string }> =
+          [
+            { field: "class", label: t("class") },
+            { field: "unno", label: t("unno") },
+            { field: "oogLeft", label: t("oogLeft") },
+            { field: "oogTop", label: t("oogTop") },
+            { field: "oogRight", label: t("oogRight") },
+            { field: "oogBack", label: t("oogBack") },
+            { field: "oogFront", label: t("oogFront") },
+          ];
 
-        // Also validate OOG fields for OG cargo
-        if (!validateField(t("oogLeft"), data.oogLeft, true, "oogLeft")) {
-          newErrors.push("oogLeft");
-          isValid = false;
-        }
-        if (!validateField(t("oogTop"), data.oogTop, true, "oogTop")) {
-          newErrors.push("oogTop");
-          isValid = false;
-        }
-        if (!validateField(t("oogRight"), data.oogRight, true, "oogRight")) {
-          newErrors.push("oogRight");
-          isValid = false;
-        }
-        if (!validateField(t("oogBack"), data.oogBack, true, "oogBack")) {
-          newErrors.push("oogBack");
-          isValid = false;
-        }
-        if (!validateField(t("oogFront"), data.oogFront, true, "oogFront")) {
-          newErrors.push("oogFront");
-          isValid = false;
-        }
+        ogFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống cho hàng quá khổ đặc biệt`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
+          }
+        });
       }
 
-      setValidationErrors(newErrors);
-      // Update rowStatus with the current validation outcome
+      // Cập nhật trạng thái hàng trong rowData
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cntrNo === data.cntrNo
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
+            : row
+        )
+      );
+
+      // Lưu trạng thái xác thực vào rowStatus
       setRowStatus((prevStatus) =>
         new Map(prevStatus).set(data.cntrNo || "", {
           isSaved: isValid,
@@ -512,18 +540,9 @@ const StowageBayPlan: React.FC = () => {
         })
       );
 
-      // Update rowData with validation result
-      setRowData((prevRowData) =>
-        prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
-            ? { ...row, isError: !isValid, isSaved: isValid }
-            : row
-        )
-      );
-
       return isValid;
     },
-    [t, keyCago]
+    [t]
   );
 
   useEffect(() => {
@@ -531,58 +550,22 @@ const StowageBayPlan: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const updateRowDataAndTrackChanges = useCallback(
+    (
+      id: string,
+      updatedData: Partial<any>,
+      // id?: string,
+      event?: CellValueChangedEvent
+    ) => {
+      setRowData((prev) =>
+        prev.map((row) =>
+          getItemId(row) === id ? { ...row, ...updatedData } : row
+        )
+      );
 
-  // Track value changes
-  const onCellValueChanged = useCallback(
-    async (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      const { newValue, api, node } = event;
-      const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
-      const regex = /^\d{2}-\d{2}-\d{2}$/;
-      let checkPase = false;
-      if (fieldName === "vPos") {
-        const value = newValue;
-        // Kiểm tra nếu giá trị không hợp lệ
-        if (value && !regex.test(value)) {
-          // Kiểm tra trạng thái đã hiện thông báo (gắn cờ warningShown vào node)
-          if (!(event.node as any).warningShown) {
-            toast.warning("Phải đúng dạng XX-XX-XX"); // Hiện thông báo
-            (event.node as any).warningShown = true; // Gắn cờ để không hiện lại
-          }
-        } else {
-          // Nếu giá trị hợp lệ, reset trạng thái cảnh báo
-          (event.node as any).warningShown = false;
-        }
-        const isDuplicate = rowData.some(
-          (row) => row.vPos === newValue && row.id !== id
-        );
-        if (isDuplicate) {
-          toast.warning("Giá trị vPos bị trùng lặp. Vui lòng nhập lại!");
-          // Reset giá trị về giá trị cũ nếu trùng
-          const updatedRowData = rowData.map((row) =>
-            row.id === id ? { ...row, vPos: event.oldValue } : row
-          );
-          setRowData(updatedRowData);
-          return;
-        }
-      }
-      if (fieldName === "cargoTypeCD" && newValue) {
-        setKeyCago(newValue);
-      }
-      const updateRowChanges = (updatedData: Partial<any>) => {
-        // Update rowData
-        setRowData((prev) =>
-          prev.map((row) =>
-            row.cntrNo === event.data.cntrNo ? { ...row, ...updatedData } : row
-          )
-        );
-        // Update changedValues
-        setChangedValues((prev: any) => {
-          if (!id) {
-            return prev;
-          }
-          const index = prev.findIndex((item: any) => item.id === id);
+      if (id) {
+        setChangedValues((prev) => {
+          const index = prev.findIndex((item) => item.id === id);
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
@@ -594,42 +577,162 @@ const StowageBayPlan: React.FC = () => {
             return [...prev, { id, data: updatedData }];
           }
         });
+      }
 
-        setEditedRows((prev) => {
-          // Kiểm tra hàng đã tồn tại bằng cách so sánh unitKey
-          const existingRowIndex = prev.findIndex(
-            (row) => row.unitKey === unitKey
-          );
+      setEditedRows((prev) => {
+        const existingRowIndex = prev.findIndex((row) => getItemId(row) === id);
 
-          // Nếu không tìm thấy, kiểm tra bằng id
-          const existingRowIndexById = prev.findIndex(
-            (row) => row.id === event.data.id
-          );
+        if (existingRowIndex !== -1) {
+          const updatedRows = [...prev];
+          updatedRows[existingRowIndex] = {
+            ...updatedRows[existingRowIndex],
+            ...updatedData,
+          };
+          return updatedRows;
+        }
 
-          // Cập nhật giá trị mới cho hàng hiện tại
-          const updatedRow = { ...event.data, ...updatedData };
+        const fullRowData = rowData.find((row) => getItemId(row) === id);
+        if (fullRowData) {
+          return [...prev, { ...fullRowData, ...updatedData }];
+        }
+        return prev;
+      });
 
-          if (existingRowIndex !== -1) {
-            // Nếu đã tồn tại, cập nhật hàng hiện có
-            const updatedRows = [...prev];
-            updatedRows[existingRowIndex] = updatedRow;
-            return updatedRows;
-          } else if (existingRowIndexById !== -1) {
-            // Nếu đã tồn tại bằng id, cập nhật hàng hiện có
-            const updatedRows = [...prev];
-            updatedRows[existingRowIndexById] = updatedRow;
-            return updatedRows;
-          }
-
-          // Nếu chưa tồn tại, thêm hàng mới vào danh sách
-          return [...prev, updatedRow];
-        });
-        // Refresh grid cells to reflect changes
-        api.refreshCells({
-          rowNodes: [node],
+      if (event && gridRef.current && gridRef.current.api) {
+        event.api.refreshCells({
+          rowNodes: [event.node],
           columns: Object.keys(updatedData),
         });
-      };
+      }
+    },
+    [rowData]
+  );
+  const validateVPosLength = useCallback(
+    (newValue: string, itemId: string, node: any) => {
+      if (newValue && newValue.length !== 6) {
+        toast.warning("Vị trí (vPos) phải có đúng 6 ký tự");
+        store.dispatch(
+          addItemError({
+            itemId,
+            error: {
+              field: "vPos",
+              message: "Vị trí phải có đúng 6 ký tự",
+            },
+          })
+        );
+
+        updateRowDataAndTrackChanges(
+          itemId,
+          { isError: true, isSaved: false },
+          undefined
+        );
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            rowNodes: [node],
+            columns: ["vPos"],
+          });
+        }
+        return false;
+      }
+      return true;
+    },
+    [updateRowDataAndTrackChanges]
+  );
+
+  const validateBayNumberAndSize = useCallback(
+    (vPos: string, localSztp: string, itemId: string, node: any) => {
+      if (!vPos || !localSztp) return true;
+
+      const isCntr20 = localSztp.startsWith("2");
+      const firstTwoChars = vPos.slice(0, 2);
+      const bayNumber = parseInt(firstTwoChars);
+      const isEven = bayNumber % 2 === 0;
+
+      let isValid = true;
+      let errorMessage = "";
+
+      if (isCntr20 && isEven) {
+        errorMessage = "Container 20 phải nhập bay lẻ";
+        isValid = false;
+      } else if (!isCntr20 && !isEven) {
+        errorMessage = "Container 40 phải nhập bay chẵn";
+        isValid = false;
+      }
+
+      if (!isValid) {
+        toast.warning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
+
+        store.dispatch(
+          addItemError({
+            itemId,
+            error: {
+              field: "vPos",
+              message: errorMessage,
+            },
+          })
+        );
+
+        updateRowDataAndTrackChanges(
+          itemId,
+          { isError: true, isSaved: false },
+          undefined
+        );
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [node],
+            columns: ["vPos"],
+          });
+        }
+      } else {
+        const hasOtherErrors = itemErrorsFromRedux.some(
+          (item) =>
+            item.itemId === itemId &&
+            item.errors.some(
+              (err) =>
+                err.field === "vPos" &&
+                !err.message.includes("20") &&
+                !err.message.includes("40")
+            )
+        );
+
+        if (!hasOtherErrors) {
+          store.dispatch(removeItemError({ itemId, field: "vPos" }));
+        }
+      }
+
+      return isValid;
+    },
+    [itemErrorsFromRedux, updateRowDataAndTrackChanges]
+  );
+  // Track value changes
+  const onCellValueChanged = useCallback(
+    async (event: CellValueChangedEvent) => {
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const { newValue, node } = event;
+      const fieldName: any = event.colDef.field;
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
+      const regex = /^\d{2}\d{2}\d{2}$/;
+      let checkPase = false;
+      if (fieldName === "vPos") {
+        if (!validateVPosLength(newValue, itemId, itemId)) {
+          return;
+        }
+
+        const localSztp = event.data.localSztp;
+        if (!validateBayNumberAndSize(newValue, localSztp, itemId, node)) {
+          return;
+        }
+
+        store.dispatch(removeItemError({ itemId, field: "vPos" }));
+      }
+      if (fieldName === "cargoTypeCD" && newValue) {
+        setKeyCago(newValue);
+      }
+
       if (fieldName === "cntrNo") {
         try {
           if (!selectedShipKey?.shipKey) {
@@ -703,7 +806,7 @@ const StowageBayPlan: React.FC = () => {
               etb: selectedShipKey?.etb || null,
               cmStatus: "B",
             };
-            updateRowChanges(updatedRow);
+            updateRowDataAndTrackChanges(itemId, updatedRow);
             // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
             checkPase = validateRowData(updatedRow);
 
@@ -731,7 +834,10 @@ const StowageBayPlan: React.FC = () => {
           const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
-            updateRowChanges({ oprCD: newValue, localSztp });
+            updateRowDataAndTrackChanges(itemId, {
+              oprCD: newValue,
+              localSztp,
+            });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
               toast.warning(
@@ -770,6 +876,8 @@ const StowageBayPlan: React.FC = () => {
 
       // }
       if (fieldName === "localSztp" && newValue) {
+        const vPos = event.data.vPos;
+        validateBayNumberAndSize(vPos, newValue, itemId, node);
         const searchFilter = [
           {
             key: "oprCD",
@@ -786,14 +894,14 @@ const StowageBayPlan: React.FC = () => {
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            updateRowChanges({ isoSztp: null });
+            updateRowDataAndTrackChanges(itemId, { isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
           const isoSztp = res.data.data[0]?.isoSztp || "";
-          updateRowChanges({ isoSztp });
+          updateRowDataAndTrackChanges(itemId, { isoSztp });
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
@@ -804,10 +912,8 @@ const StowageBayPlan: React.FC = () => {
       }
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
-        // Nếu không có id, trả về mảng hiện tại mà không thay đổi
-        if (!id || newValue === null || newValue === "") {
-          return prevChangedValues;
-        }
+        if (!id) return prevChangedValues;
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -831,33 +937,30 @@ const StowageBayPlan: React.FC = () => {
       });
       if (checkPase) return;
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => {
-          // Check for unitKey first, then fall back to id if unitKey is missing
-          if (unitKey && row.unitKey) {
-            return row.unitKey !== unitKey;
-          } else if (event.data.id && row.id) {
-            return row.id !== event.data.id;
-          }
-          // If we can't determine either way, keep it in the list to be safe
-          return true;
-        });
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.cntrNo);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
-
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
+        // Check for duplicate vPos
+        const allVPos = rowData.map((row) => row.vPos);
+        const vPosDuplicates = allVPos.filter(
+          (id, index) => allVPos.indexOf(id) !== index
+        );
+        // Update duplicateVPos with only duplicate IDs
+        setDuplicateVPos(Array.from(new Set(vPosDuplicates)));
 
-        if (gridRef.current) {
+        if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
-            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+            rowNodes: [event.node],
           });
         }
+
         return updatedRows;
       });
     },
@@ -871,6 +974,9 @@ const StowageBayPlan: React.FC = () => {
       selectedShipKey?.shipYear,
       validationErrors,
       validateRowData,
+      updateRowDataAndTrackChanges,
+      validateBayNumberAndSize,
+      validateVPosLength,
       mes,
     ]
   );
@@ -900,23 +1006,18 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "vPos",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("isShipside") + (validationErrors.includes("vPos") ? " ⚠️" : ""),
-        cellStyle: (params) => {
-          const value = params.value;
-          if (value) {
-            const regex = /^\d{2}-\d{2}-\d{2}$/;
-            if (!regex.test(value)) {
-              return { border: "1px solid orange", backgroundColor: "#ffebe8" };
-            }
-            return null;
-          }
-        },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cCangXD")
-            ?.message || "",
+        headerName: t("isShipside"),
         editable: true,
-        filter: true,
+        cellStyle: (params) => {
+          if (duplicateVPos.includes(params.value)) {
+            return {
+              border: "1px solid red",
+              backgroundColor: "#ffe6e6",
+            };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "vPos", params);
+        },
       },
       {
         field: "quantity",
@@ -933,50 +1034,53 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "cntrNo",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("cntrNo") + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
+        headerName: t("cntrNo"),
         editable: true,
         filter: true,
-        cellStyle: (params) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
-            : null;
-        },
         valueSetter: (params) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
             params.data.cntrNo = params.newValue.toUpperCase();
             return true;
           }
-          return true;
+          return false;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cntrNo")
-            ?.message || "",
+        cellStyle: (params) => {
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrNo", params);
+        },
       },
       {
         field: "oprCD",
-        headerName:
-          t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
+        headerClass: "header-with-asterisk",
+        headerName: t("operator"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
         },
-        filter: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oprCD", params);
+        },
       },
       {
         field: "localSztp",
+        headerClass: "header-with-asterisk",
         headerName: t("size"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
-          // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
           return {
-            values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            values: rowOptions[rowIndex] || [],
           };
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
         },
       },
       {
@@ -1014,7 +1118,6 @@ const StowageBayPlan: React.FC = () => {
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
-        filter: true,
       },
       {
         field: "cWeight",
@@ -1043,27 +1146,21 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "cCangXD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("portCD") + (validationErrors.includes("cCangXD") ? " ⚠️" : ""),
+        headerName: t("portCD"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
         filter: true,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cCangXD")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cCangXD")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cCangXD", params);
+        },
       },
       {
         field: "pod",
-        headerClass:
-          "header-with-asterisk" +
-          (validationErrors.includes("pod") ? " ⚠️" : ""),
+        headerClass: "header-with-asterisk",
         headerName: t("pod"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1071,30 +1168,23 @@ const StowageBayPlan: React.FC = () => {
         },
         editable: true,
         filter: true,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "pod")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("pod")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "pod", params);
+        },
       },
       {
         field: "fpod",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("fpol") + (validationErrors.includes("fpod") ? " ⚠️" : ""),
+        headerName: t("fpol"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "fpod")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("fpod")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "fpod", params);
+        },
         editable: true,
         filter: true,
       },
@@ -1137,9 +1227,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("cargoTypeCD") +
-          (validationErrors.includes("cargoTypeCD") ? " ⚠️" : ""),
+        headerName: t("cargoTypeCD"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1151,124 +1239,87 @@ const StowageBayPlan: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cargoTypeCD")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cargoTypeCD")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cargoTypeCD", params);
+        },
       },
       {
         field: "class",
-        headerName:
-          t("class") + (validationErrors.includes("class") ? " ⚠️" : ""),
+        headerName: t("class"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("class")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "class")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "class", params);
+        },
       },
       {
         field: "unno",
-        headerName:
-          t("unno") + (validationErrors.includes("unno") ? " ⚠️" : ""),
+        headerName: t("unno"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("unno")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "unno")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "unno", params);
+        },
       },
       {
         field: "temperature",
-        headerName:
-          t("temperature") +
-          (validationErrors.includes("temperature") ? " ⚠️" : ""),
+        headerName: t("temperature"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("temperature")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "temperature")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "temperature", params);
+        },
       },
       {
         field: "oogTop",
-        headerName:
-          t("oogTop") + (validationErrors.includes("oogTop") ? " ⚠️" : ""),
+        headerName: t("oogTop"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogTop")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogTop")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogTop", params);
+        },
       },
       {
         field: "oogLeft",
-        headerName:
-          t("oogLeft") + (validationErrors.includes("oogLeft") ? " ⚠️" : ""),
+        headerName: t("oogLeft"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogLeft")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogLeft")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogLeft", params);
+        },
       },
       {
         field: "oogRight",
-        headerName:
-          t("oogRight") + (validationErrors.includes("oogRight") ? " ⚠️" : ""),
+        headerName: t("oogRight"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogRight")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogRight")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogRight", params);
+        },
       },
       {
         field: "oogBack",
-        headerName:
-          t("oogBack") + (validationErrors.includes("oogBack") ? " ⚠️" : ""),
+        headerName: t("oogBack"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogBack")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogBack")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogBack", params);
+        },
       },
       {
         field: "oogFront",
-        headerName:
-          t("oogFront") + (validationErrors.includes("oogFront") ? " ⚠️" : ""),
+        headerName: t("oogFront"),
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogFront")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogFront")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogFront", params);
+        },
       },
       {
         field: "cusCD",
-        headerName: t("cusCD"),
+        headerName: t("CusID"),
         editable: true,
-        filter: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: ownerOptions,
@@ -1298,6 +1349,10 @@ const StowageBayPlan: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isLocal", params);
+        },
       },
       {
         field: "transistCD",
@@ -1317,7 +1372,6 @@ const StowageBayPlan: React.FC = () => {
     [
       t,
       rowOptions,
-      validationErrorsFromRedux,
       duplicateCusIDs,
       ownerOptions,
       hangNoiNgoaiOptions,
@@ -1329,11 +1383,11 @@ const StowageBayPlan: React.FC = () => {
       modeOptions,
       methodOptions,
       fe,
-      validationErrors,
       isLoadingOwnerOptions,
       handleOwnerScroll,
       oprOptions,
       stateMode,
+      itemErrorCellStyle,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -1347,34 +1401,32 @@ const StowageBayPlan: React.FC = () => {
   }, []);
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    console.log("editedRows", editedRows);
-
-    // Kiểm tra trùng lặp vPos
-    const duplicateVPos = rowData.reduce((acc, row, index, array) => {
-      if (
-        row.vPos &&
-        array.filter((item) => item.vPos === row.vPos).length > 1
-      ) {
-        acc.add(row.vPos); // Thêm giá trị vPos trùng lặp vào tập hợp
-      }
-      return acc;
-    }, new Set<string>());
-
-    if (duplicateVPos.size > 0) {
-      // Nếu tồn tại vPos trùng lặp, hiển thị thông báo và dừng
-      toast.warning(
-        `Có giá trị vPos trùng lặp: ${[...duplicateVPos].join(
-          ", "
-        )}. Vui lòng chỉnh sửa trước khi lưu!`
-      );
-      return;
-    }
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        setValidationErrors(
-          (prev) => [...prev, "duplicateCusIDs"] // Thêm lỗi vào danh sách lỗi
-        );
         toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      if (duplicateVPos.length > 0) {
+        toast.error("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
+        return;
+      }
+      const invalidVPosLength = rowData.some(
+        (row) =>
+          row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
+      );
+      if (invalidVPosLength) {
+        toast.error(
+          "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
+        );
+        return;
+      }
+
+      const hasVPosErrors = itemErrorsFromRedux.some((item) =>
+        item.errors.some((err) => err.field === "vPos")
+      );
+
+      if (hasVPosErrors) {
+        toast.error("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
         return;
       }
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
@@ -1409,7 +1461,6 @@ const StowageBayPlan: React.FC = () => {
         const invalidRows = allRowsToValidate.filter(
           (row) => !validateRowData(row)
         );
-        console.log("invalidRows", invalidRows);
 
         if (invalidRows.length > 0) {
           // Đánh dấu lỗi cho các dòng không hợp lệ
@@ -1434,37 +1485,36 @@ const StowageBayPlan: React.FC = () => {
           }
 
           return; // Dừng lại nếu có lỗi
-          return; // Dừng lại nếu có lỗi
         }
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          const newEntries = await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([, value]) => value !== null)
-              ) as dtoAddSoDoHamHang;
-              delete filteredRow.unitKey; // Không gửi unitKey lên server
-              await addListCntrDetailsExport(filteredRow);
-            })
-          );
+          const newEntries = newRows.map((row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(([, value]) => value !== null)
+            ) as dtoAddSoDoHamHang;
+            return filteredRow;
+          });
+          const data = {
+            containers: newEntries as dtoAddSoDoHamHang[],
+          };
+          await addListCntrDetailsExport(data);
+
           toast.success(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            changedValues.map(async (row: any) => {
-              const updateData: any = {
-                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
-              };
-              await updateCntrDetailsExport(
-                row.id,
-                updateData as dtoCntrDetails
-              );
-            })
-          );
+        if (changedValues.length > 0) {
+          const updatedEntries = changedValues.map(async (row: any) => {
+            const updateData: any = {
+              ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+            };
+            const data = {
+              containers: [updatedEntries] as dtoCntrDetails[],
+            };
+            await updateCntrDetailsExport(row.id, data as dtoCntrDetails);
+          });
           toast.success(
             mes("success.customersUpdated", { count: changedValues.length })
           );
@@ -1481,6 +1531,7 @@ const StowageBayPlan: React.FC = () => {
         isActionRef.current = "action";
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setDuplicateVPos([]);
         setChangedValues([]);
         fetchDataCus();
       } catch (error: any) {

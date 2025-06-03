@@ -4,6 +4,8 @@ export interface dtoGCWORK {
   shipKey: string;
   cntrClass?: string | null;
   cntrNo?: string | null;
+  contCondition?: string | null;
+  cmdWeight?: string | null;
   shipCD: string;
   shipYear: string;
   shipVoy: string;
@@ -52,7 +54,7 @@ export interface dtoGCWORK {
   cjModeOutCD?: string | null;
   note?: string | null;
   cntrDetailCD?: string | null;
-  "class"?: string | null | undefined;
+  class?: string | null | undefined;
   unno?: string | null;
   tractor?: string | null;
   wgtGrp?: string | null;

@@ -595,8 +595,10 @@ function BayDetail({
         status,
         oprCD,
         nTlCnt,
+        cmdWeight,
         class: className,
         unno,
+        contCondition,
       }) => {
         const matchedData = allBayDataGC.find(
           (item) =>
@@ -609,8 +611,8 @@ function BayDetail({
               poDischarge: poDischarge ?? "",
               class: className ?? null,
               unno: unno ?? "",
-              cmdWeight: "26.6",
-              contCondition: "A",
+              cmdWeight: cmdWeight ?? null,
+              contCondition: contCondition ?? null,
               cntrNo: cntrNo ?? null,
               cntrSeq: cntrSeq ?? 0,
               isoSztp: isoSztp ?? null,
