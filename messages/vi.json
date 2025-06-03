@@ -2295,7 +2295,8 @@
     "plsvalid": "Hãy điền số dòng phù hợp",
     "rowadd": "Thêm dòng",
     "rownumber": "Số dòng",
-    "searchCont": "Tìm kiếm cont"
+    "searchCont": "Tìm kiếm cont",
+    "exitDeleteMode": "Đang ở ở chế độ xóa"
   },
   "VesselOperationChange": {
     "searchCont": "Tìm kiếm cont",
@@ -4202,13 +4203,17 @@
     "priority": "Ưu tiên",
     "required": "Bắt buộc",
     "loaded_container": "Container Hàng",
-    "empty_container": "Container Rỗng"
+    "empty_container": "Container Rỗng",
+    "selected": "Chọn",
+    "save": "Lưu",
+    "save_success": "Lưu thành công dữ liệu !!"
   },
   "LiftOnOffOrder": {
     "lockBlock": "Khóa Block",
     "typecd": "Loại CD",
     "detail": "Chi tiết",
-    "saveOrder": "Lưu lệnh"
+    "saveOrder": "Lưu lệnh",
+    "deleteOrder": "Xóa Lệnh"
   },
   "Container": {
     "ctnNo": "Số container",
@@ -5041,9 +5046,9 @@
     "seq": "Thứ tự ưu tiên",
     "lineID": "ID Hãng",
     "area": "Khu vực",
-    "maxteu": "Sức chứa tối đa (TEU)",
-    "capacity": "Sức chứa (TEU)",
-    "remain": "Còn lại (TEU)",
+    "maxteu": "Sức chứa tối đa (MAXTEU)",
+    "capacity": "Sức chứa (CAPACITY)",
+    "remain": "Còn lại",
     "shipID": "Mã tàu",
     "shipYear": "Năm",
     "shipVoy": "Chuyến",

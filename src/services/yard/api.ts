@@ -212,10 +212,18 @@ export const getSettingList = (
   return api.get(url);
 };
 
-export const getAreaList = (areas: string[]) => {
-  const url =
-    "/v1/yardPlanning/list-area?" + areas.map((id) => `area=${id}`).join("&");
-  return api.get(url);
+// export const getAreaList = (areas: string[]) => {
+//   const url = "/v1/yardPlanning/list-area?";
+//   return api.get(url);
+// };
+
+export const getAreaList = (areas: string[] = []) => {
+  const url = "/v1/yardPlanning/list-area";
+  const queryParams =
+    areas.length > 0
+      ? `?${areas.map((area) => `area=${encodeURIComponent(area)}`).join("&")}`
+      : "";
+  return api.get(`${url}${queryParams}`);
 };
 
 export const getAreaListDtl = (code: string) => {
@@ -285,8 +293,8 @@ export const createSetting = (data: any) => {
 //   return api.put(url, data);
 // };
 
-export const updatePriority = (code: string, data: any) => {
-  return api.put(`/v1/yardPlanning/update-priority/${code}`, data);
+export const updatePriority = (data: any) => {
+  return api.post("/v1/yardPlanning/update-priority", data);
 };
 
 export const deleteSetting = (id: string) => {
@@ -294,24 +302,13 @@ export const deleteSetting = (id: string) => {
 };
 
 // Tieu chi gom nhom
-export const getGroupingCriteria = (
-  isFull: boolean,
-  factor: string,
-  gfName: Array<string>
-) => {
+export const getGroupingCriteria = (factor: string) => {
   let url = `/v1/yardPlanning/group-factor?`;
-  if (isFull) {
-    url += `isFull=${isFull}`;
-  }
+
   if (factor) {
     url += `&factor=${factor}`;
   }
-  if (gfName.length > 0) {
-    const gfNameParams = gfName
-      .map((name) => `gfName=${encodeURIComponent(name)}`)
-      .join("&");
-    url += `&${gfNameParams}`;
-  }
+
   return api.get(url);
 };
 
@@ -472,4 +469,9 @@ export const deletePrePlanning = (data: any) => {
   return api.delete(`/v1/yardPlanning/pre-planning/pre-planning-color`, {
     data,
   });
+};
+
+//Tiêu chí gom nhóm
+export const SaveGroupingCriteriaByType = (data: any) => {
+  return api.put(`/v1/yardPlanning/group-factor`, data);
 };
