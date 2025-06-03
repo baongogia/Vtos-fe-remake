@@ -123,11 +123,13 @@ export const getReportReeferConfirm = (
 //Operation Management - Giám sát cont lạnh - Thiết lập thời gian
 export const getRFConfig = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/rf-config${queryString}`);
+  return api.get(`/v1/om/thiet-lap-gio-kiem-tra-lanh${queryString}`);
 };
+
 export const updateRFConfig = (id: string, data: dtoRFConfig) => {
   return api.put(`/v1/om/rf-config/${id}`, data);
 };
+
 //Giám giát container lạnh
 export const getReeferContMonitor = (
   dateTime: string,
@@ -756,10 +758,21 @@ export const getMNF = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/mnf-ld${queryString}`);
 };
+
 export const getCntrDetailsMain = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/cntr-detail${queryString}`);
 };
+
+export const getQueryCntrByList = (listCntr: string[]) => {
+  return api.get(`/v1/om/cntr-detail?listCntr=${listCntr.join(",")}`);
+};
+
+export const getCntrQueryInfo = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/truy-van-thong-tin-container${queryString}`);
+};
+
 export const updateReconcileExport = (id: string, data: any) => {
   return api.put(`/v1/om/reconcile-export/${id}`, data);
 };

@@ -214,7 +214,7 @@ const InternalNote: React.FC = () => {
     } else {
       console.log("Error when updated.");
     }
-  }, [editedRows, t, changedValues, fetchData, cntrNo]);
+  }, [editedRows, t, changedValues, fetchData, cntrNo, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server

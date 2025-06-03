@@ -23,6 +23,7 @@ import AgGridComponent from "../cau_hinh_menu/AgGrid";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Loading from "@/components/LoadingPage";
+
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
@@ -30,6 +31,7 @@ interface FormValues {
   moduleName: string;
 }
 
+// Kiểu dữ liệu cho Permission
 export interface dtoPermission {
   menu?: string;
   function: string;
@@ -38,11 +40,11 @@ export interface dtoPermission {
   create: boolean;
   update: boolean;
   delete: boolean;
-  children?: dtoPermission[];
-  type?: string;
+  children?: dtoPermission[]; // danh sách children
+  type?: string; // "parent" hoặc "child"
   id?: string;
   isExpanded?: boolean;
-  [key: string]: any;
+  [key: string]: any; // Cho phép các thuộc tính khác
 }
 
 interface CellRendererParams {
@@ -60,6 +62,7 @@ function Permission() {
   const t = useTranslations("Permission");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
+  // Phân quyền tất cả
   const [isAllPermissions, setIsAllPermissions] = useState(true);
   // Phần người dùng
   const gridRefUserList = useRef<AgGridReact>(null);
@@ -90,22 +93,22 @@ function Permission() {
       { field: "username", headerName: t("userID"), editable: false },
       { field: "fullName", headerName: t("userName"), editable: false },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t]
   );
+
   useEffect(() => {
     if (gridRefUserList.current) {
-      gridRefUserList.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRefUserList.current.api.refreshHeader();
     }
   }, [t]);
 
-  //Phần meunu chính
+  // Phần menu phân quyền
   const [gridData, setGridData] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
   const [editedRows, setEditedRows] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
-  // const [rowDataTemp, setRowDataTemp] = useState("");
   const gridRefPermission = useRef<AgGridReact>(null);
   const onFilterTextBoxChangedPer = useCallback(() => {
     gridRefPermission.current!.api.setGridOption(
@@ -113,6 +116,7 @@ function Permission() {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
   const fetchData = useCallback(
     async (roleName: string, moduleName: string) => {
       if (!roleName) {
@@ -128,14 +132,14 @@ function Permission() {
         } else {
           toast.success(mes("successs"));
         }
-        // Chuyển đổi dữ liệu
         const transformedData = transformPermissions(data);
         setGridData(transformedData);
+        setIsAllPermissions(true);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    [gridData]
+    []
   );
 
   const handleSelectRole = (selectedRole: any) => {
@@ -308,7 +312,8 @@ function Permission() {
   ) => {
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
-        if (item.id === row.id) {
+        // Case 1: Updating a parent row
+        if (item.id === row.id && item.type === "parent") {
           const updatedItem = {
             ...item,
             [field]: value,
@@ -318,26 +323,44 @@ function Permission() {
               update: value,
               delete: value,
             }),
-            children: item.children?.map((child) => ({
-              ...child,
-              [field]: value,
-              ...(field === "all" && {
-                view: value,
-                create: value,
-                update: value,
-                delete: value,
-              }),
-            })),
+            children:
+              item.children?.map((child) => ({
+                ...child,
+                [field]: value,
+                ...(field === "all" && {
+                  view: value,
+                  create: value,
+                  update: value,
+                  delete: value,
+                }),
+              })) || [],
           };
 
-          setEditedRows((prevEditedRows) => [
-            ...prevEditedRows.filter((editedRow) => editedRow.id !== row.id),
-            updatedItem,
-          ]);
+          // Add the updated parent and children to editedRows, ensuring no duplicates
+          setEditedRows((prevEditedRows) => {
+            const childIds = (updatedItem.children || []).map(
+              (child) => child.id
+            );
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) =>
+                editedRow.id !== row.id && !childIds.includes(editedRow.id)
+            );
+            const newEditedRows = [
+              ...filteredRows,
+              updatedItem,
+              ...(updatedItem.children || []).map((child) => ({
+                ...child,
+                type: child.type || "child",
+                isExpanded: child.isExpanded ?? false,
+              })),
+            ];
+            return newEditedRows;
+          });
 
           return updatedItem;
         }
 
+        // Case 2: Updating a child row (update parent's children array)
         if (item.children?.some((child) => child.id === row.id)) {
           const updatedChildren = item.children.map((child) =>
             child.id === row.id
@@ -354,13 +377,13 @@ function Permission() {
               : child
           );
 
-          // Cập nhật lại quyền cho menu cha nếu các quyền của menu con đã thay đổi
-          const parentAll = updatedChildren.every(
+          // Update parent permissions based on children
+          const parentAll = updatedChildren.every(  
             (child) =>
               child.view && child.create && child.update && child.delete
           );
 
-          return {
+          const updatedItem = {
             ...item,
             all: parentAll,
             view: updatedChildren.every((child) => child.view),
@@ -368,6 +391,71 @@ function Permission() {
             update: updatedChildren.every((child) => child.update),
             delete: updatedChildren.every((child) => child.delete),
             children: updatedChildren,
+          };
+
+          // Add the updated parent and child to editedRows, ensuring no duplicates
+          setEditedRows((prevEditedRows) => {
+            const editedChild = updatedChildren.find(
+              (child) => child.id === row.id
+            );
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) =>
+                editedRow.id !== row.id &&
+                editedRow.id !== item.id &&
+                (!editedChild || editedRow.id !== editedChild.id)
+            );
+            const newEditedRows = [
+              ...filteredRows,
+              updatedItem,
+              ...(editedChild
+                ? [
+                    {
+                      ...editedChild,
+                      type: editedChild.type || "child",
+                      isExpanded: editedChild.isExpanded ?? false,
+                    },
+                  ]
+                : []),
+            ];
+            return newEditedRows;
+          });
+
+          return updatedItem;
+        }
+
+        // Case 3: Update child rows in gridData if they belong to the parent being updated
+        if (
+          item.type === "child" &&
+          prevData.some(
+            (parent) =>
+              parent.id === row.id &&
+              parent.type === "parent" &&
+              parent.children?.some((child) => child.id === item.id)
+          )
+        ) {
+          return {
+            ...item,
+            [field]: value,
+            ...(field === "all" && {
+              view: value,
+              create: value,
+              update: value,
+              delete: value,
+            }),
+          };
+        }
+
+        // Case 4: Update the child row directly in gridData
+        if (item.id === row.id && item.type === "child") {
+          return {
+            ...item,
+            [field]: value,
+            ...(field === "all" && {
+              view: value,
+              create: value,
+              update: value,
+              delete: value,
+            }),
           };
         }
 
@@ -386,7 +474,6 @@ function Permission() {
   };
 
   function transformPermissions(data: any[]) {
-    // Nhóm các items theo parent
     const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
       const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
       if (!acc[parentName]) {
@@ -396,12 +483,11 @@ function Permission() {
       return acc;
     }, {});
 
-    // Tạo dữ liệu theo dạng menu cha và menu con
     return Object.entries(groupedByParent).map(([parentName, items]) => {
       const children = items.map((item) => {
         const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
-            const key = scopeKeyMapping[scope.name.toLowerCase()]; // Đưa tới đúng name từng scope
+            const key = scopeKeyMapping[scope.name.toLowerCase()];
             if (key) {
               acc[key] = scope.enabled;
             }
@@ -416,7 +502,7 @@ function Permission() {
           menu: item.name,
           function: item.displayName,
           id: id,
-          resourceID: id, // Set resourceID to id
+          resourceID: id,
           all: Object.values(scopes).every((perm) => perm),
           ...scopes,
           isExpanded: false,
@@ -433,7 +519,7 @@ function Permission() {
         menu: parentName,
         function: "",
         id: parentId,
-        resourceID: parentId, // Set resourceID to id
+        resourceID: parentId,
         all: parentAll,
         view: parentView,
         create: parentCreate,
@@ -449,53 +535,32 @@ function Permission() {
     row: dtoPermission & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
-      const updatedData = gridData.map((item) =>
-        item.menu === row.menu && item.type === "parent"
-          ? { ...item, isExpanded: !item.isExpanded } // Thay đổi trạng thái isExpanded của dòng cha
-          : item
-      );
-      if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
+      setGridData((prevData) => {
+        const updatedData = prevData.map((item) =>
+          item.id === row.id && item.type === "parent"
+            ? { ...item, isExpanded: !item.isExpanded }
+            : item
+        );
+
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
             acc.push(item);
-            // Nếu nhóm cha đang mở, thêm các phần tử con vào danh sách
             if (item.isExpanded) {
-              const children = gridData.find(
-                (parent) =>
-                  parent.menu === item.menu && parent.type === "parent"
-              )?.children;
-              if (children) {
-                acc.push(
-                  ...children.map((child) => ({
-                    ...child,
-                    type: "child",
-                    isExpanded: false,
-                    resourceId: child.id,
-                  }))
-                );
-              }
+              acc.push(
+                ...(item.children || []).map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                  resourceId: child.id,
+                }))
+              );
             }
-          } else if (
-            item.type === "child" &&
-            updatedData.some(
-              (parent) =>
-                parent.menu === item.menu &&
-                parent.type === "parent" &&
-                parent.isExpanded
-            )
-          ) {
-            // Đảm bảo phần tử con của nhóm cha mở vẫn được giữ lại
-            acc.push(item);
           }
           return acc;
         }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
-        setGridData((prevData) => {
-          if (JSON.stringify(prevData) !== JSON.stringify(flattenedData)) {
-            return flattenedData;
-          }
-          return prevData;
-        });
-      }
+
+        return flattenedData;
+      });
     }
   };
 
@@ -509,20 +574,36 @@ function Permission() {
           create: isAllPermissions,
           update: isAllPermissions,
           delete: isAllPermissions,
-          children: row.children?.map((child) => ({
-            ...child,
-            all: isAllPermissions,
-            view: isAllPermissions,
-            create: isAllPermissions,
-            update: isAllPermissions,
-            delete: isAllPermissions,
-          })),
+          children:
+            row.children?.map((child) => ({
+              ...child,
+              all: isAllPermissions,
+              view: isAllPermissions,
+              create: isAllPermissions,
+              update: isAllPermissions,
+              delete: isAllPermissions,
+              type: child.type || "child",
+              isExpanded: child.isExpanded ?? false,
+            })) || [],
         };
 
-        setEditedRows((prevEditedRows) => [
-          ...prevEditedRows.filter((editedRow) => editedRow.id !== row.id),
-          updatedRow,
-        ]);
+        setEditedRows((prevEditedRows) => {
+          const childIds = (updatedRow.children || []).map((child) => child.id);
+          const filteredRows = prevEditedRows.filter(
+            (editedRow) =>
+              editedRow.id !== row.id && !childIds.includes(editedRow.id)
+          );
+          return [
+            ...filteredRows,
+            updatedRow,
+            ...(updatedRow.children || []).map((child) => ({
+              ...child,
+              type: child.type || "child",
+              isExpanded: child.isExpanded ?? false,
+            })),
+          ];
+        });
+
         return updatedRow;
       })
     );
@@ -547,11 +628,10 @@ function Permission() {
         return;
       }
       setLoading(true);
-      const resourcesToUpdate: {
-        resourceId: string;
-        scopeIds: string[];
-        roleName: string;
-      }[] = [];
+      const resourcesToUpdateMap: Map<
+        string,
+        { resourceId: string; scopeIds: string[]; roleName: string }
+      > = new Map();
 
       editedRows.forEach((row) => {
         if (row.type === "child") {
@@ -570,11 +650,9 @@ function Permission() {
           if (row.update) resourceData.scopeIds.push(scopeMapping.update);
           if (row.delete) resourceData.scopeIds.push(scopeMapping.delete);
 
-          // **Thêm vào danh sách ngay cả khi `scopeIds` rỗng**
-          resourcesToUpdate.push(resourceData);
+          resourcesToUpdateMap.set(resourceData.resourceId, resourceData);
         }
 
-        // Lặp qua các menu con nếu có
         row.children?.forEach((child) => {
           const childResourceData: {
             resourceId: string;
@@ -594,9 +672,14 @@ function Permission() {
           if (child.delete)
             childResourceData.scopeIds.push(scopeMapping.delete);
 
-          resourcesToUpdate.push(childResourceData);
+          resourcesToUpdateMap.set(
+            childResourceData.resourceId,
+            childResourceData
+          );
         });
       });
+
+      const resourcesToUpdate = Array.from(resourcesToUpdateMap.values());
 
       try {
         await updatePermission(roleNameString, resourcesToUpdate);
@@ -616,16 +699,16 @@ function Permission() {
 
   useEffect(() => {
     if (gridRefPermission.current) {
-      gridRefPermission.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRefPermission.current.api.refreshHeader();
     }
   }, [t]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
