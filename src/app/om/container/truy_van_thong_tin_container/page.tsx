@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-// import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { Button, Checkbox, Col, Divider, Form, Row } from "antd";
@@ -9,14 +8,13 @@ import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-
-import "./index.scss";
-import { getCntrDetailsMain } from "@/services/om/api";
+import { getCntrQueryInfo } from "@/services/om/api";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 const ContainerInforQuery = () => {
-  const t = useTranslations("ContainerInforQuery");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("ContainerInforQuery");
 
   const [form] = Form.useForm();
   // const [isFormValid, setIsFormValid] = useState(false);
@@ -53,7 +51,7 @@ const ContainerInforQuery = () => {
         return;
       }
 
-      const res = await getCntrDetailsMain(searchFilter);
+      const res = await getCntrQueryInfo(searchFilter);
       if (res.data && res.data.data) {
         const { data } = res.data;
         console.log(data);

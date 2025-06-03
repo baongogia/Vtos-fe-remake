@@ -14,6 +14,7 @@ import { toast } from "react-toastify";
 import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
 import Loading from "@/components/LoadingPage";
+
 export interface dtoMenuConfiguration {
   id: string;
   menu: string;
@@ -27,6 +28,8 @@ export interface dtoMenuConfiguration {
   isExpanded?: boolean;
   children?: dtoMenuConfiguration[];
   type?: string;
+  parent?: string;
+  resourceId?: string;
   [key: string]: any;
 }
 
@@ -35,7 +38,6 @@ interface CellRendererParams {
   data: dtoMenuConfiguration & { type: string; isExpanded: boolean };
 }
 
-//Phần meunu chính
 interface ColumnDef extends ColDef {
   cellRenderer?: (params: CellRendererParams) => JSX.Element | string;
 }
@@ -52,17 +54,17 @@ function MenuConfiguration() {
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
   const [loading, setLoading] = useState(false);
+
   const fetchData = useCallback(async () => {
     try {
       const res = await getMenu();
       const data = res.data;
-      // Chuyển đổi dữ liệu
       const transformedData = transformPermissions(data);
       setGridData(transformedData);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, [gridData]);
+  }, []);
 
   const columnDefs: ColumnDef[] = useMemo(
     () => [
@@ -220,7 +222,7 @@ function MenuConfiguration() {
         ),
       },
     ],
-    [gridData]
+    [t]
   );
 
   const handleCheckboxChange = (
@@ -230,7 +232,8 @@ function MenuConfiguration() {
   ) => {
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
-        if (item.id === row.id) {
+        // Case 1: Updating a parent row
+        if (item.id === row.id && item.type === "parent") {
           const updatedItem = {
             ...item,
             [field]: value,
@@ -240,26 +243,43 @@ function MenuConfiguration() {
               update: value,
               delete: value,
             }),
-            children: item.children?.map((child) => ({
-              ...child,
-              [field]: value,
-              ...(field === "all" && {
-                view: value,
-                create: value,
-                update: value,
-                delete: value,
-              }),
-            })),
+            children:
+              item.children?.map((child) => ({
+                ...child,
+                [field]: value,
+                ...(field === "all" && {
+                  view: value,
+                  create: value,
+                  update: value,
+                  delete: value,
+                }),
+              })) || [],
           };
 
-          setEditedRows((prevEditedRows) => [
-            ...prevEditedRows.filter((editedRow) => editedRow.id !== row.id),
-            updatedItem,
-          ]);
+          // Add the updated parent and children to editedRows, ensuring no duplicates
+          setEditedRows((prevEditedRows) => {
+            const childIds = (updatedItem.children || []).map(
+              (child) => child.id
+            );
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) =>
+                editedRow.id !== row.id && !childIds.includes(editedRow.id)
+            );
+            return [
+              ...filteredRows,
+              updatedItem,
+              ...(updatedItem.children || []).map((child) => ({
+                ...child,
+                type: child.type || "child",
+                isExpanded: child.isExpanded ?? false,
+              })),
+            ];
+          });
 
           return updatedItem;
         }
 
+        // Case 2: Updating a child row
         if (item.children?.some((child) => child.id === row.id)) {
           const updatedChildren = item.children.map((child) =>
             child.id === row.id
@@ -273,30 +293,151 @@ function MenuConfiguration() {
                     delete: value,
                   }),
                 }
-              : child
+              : { ...child }
           );
 
-          // Cập nhật lại quyền cho menu cha nếu các quyền của menu con đã thay đổi
+          // Update parent permissions based on children
           const parentAll = updatedChildren.every(
             (child) =>
               child.view && child.create && child.update && child.delete
           );
+          const parentView = updatedChildren.every((child) => child.view);
+          const parentCreate = updatedChildren.every((child) => child.create);
+          const parentUpdate = updatedChildren.every((child) => child.update);
+          const parentDelete = updatedChildren.every((child) => child.delete);
 
-          return {
+          const updatedItem = {
             ...item,
             all: parentAll,
-            view: updatedChildren.every((child) => child.view),
-            create: updatedChildren.every((child) => child.create),
-            update: updatedChildren.every((child) => child.update),
-            delete: updatedChildren.every((child) => child.delete),
+            view: parentView,
+            create: parentCreate,
+            update: parentUpdate,
+            delete: parentDelete,
             children: updatedChildren,
           };
+
+          // Add the updated parent and child to editedRows, ensuring no duplicates
+          setEditedRows((prevEditedRows) => {
+            const editedChild = updatedChildren.find(
+              (child) => child.id === row.id
+            );
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) =>
+                editedRow.id !== row.id &&
+                (!editedChild || editedRow.id !== editedChild.id)
+            );
+            return [
+              ...filteredRows,
+              updatedItem,
+              ...(editedChild
+                ? [
+                    {
+                      ...editedChild,
+                      type: editedChild.type || "child",
+                      isExpanded: editedChild.isExpanded ?? false,
+                    },
+                  ]
+                : []),
+            ];
+          });
+
+          return updatedItem;
+        }
+
+        // Case 3: Update the child row directly in gridData (for flattened rows)
+        if (item.id === row.id && item.type === "child") {
+          const updatedItem = {
+            ...item,
+            [field]: value,
+            ...(field === "all" && {
+              view: value,
+              create: value,
+              update: value,
+              delete: value,
+            }),
+          };
+
+          // Add the updated child to editedRows
+          setEditedRows((prevEditedRows) => {
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) => editedRow.id !== row.id
+            );
+            return [
+              ...filteredRows,
+              {
+                ...updatedItem,
+                type: updatedItem.type || "child",
+                isExpanded: updatedItem.isExpanded ?? false,
+              },
+            ];
+          });
+
+          // Also update the child in the parent's children array
+          return (
+            prevData
+              .map((parentItem) => {
+                if (
+                  parentItem.type === "parent" &&
+                  parentItem.children?.some((child) => child.id === row.id)
+                ) {
+                  const updatedChildren = parentItem.children.map((child) =>
+                    child.id === row.id ? updatedItem : { ...child }
+                  );
+                  const parentAll = updatedChildren.every(
+                    (child) =>
+                      child.view && child.create && child.update && child.delete
+                  );
+                  const parentView = updatedChildren.every(
+                    (child) => child.view
+                  );
+                  const parentCreate = updatedChildren.every(
+                    (child) => child.create
+                  );
+                  const parentUpdate = updatedChildren.every(
+                    (child) => child.update
+                  );
+                  const parentDelete = updatedChildren.every(
+                    (child) => child.delete
+                  );
+
+                  return {
+                    ...parentItem,
+                    all: parentAll,
+                    view: parentView,
+                    create: parentCreate,
+                    update: parentUpdate,
+                    delete: parentDelete,
+                    children: updatedChildren,
+                  };
+                }
+                return parentItem;
+              })
+              .find((parentItem) => parentItem.id === item.id) || updatedItem
+          );
         }
 
         return item;
       });
 
-      return updatedData;
+      // Rebuild flattened gridData to reflect expanded state
+      const flattenedData = updatedData.reduce((acc, item) => {
+        if (item.type === "parent") {
+          acc.push(item);
+          if (item.isExpanded) {
+            acc.push(
+              ...(item.children || []).map((child) => ({
+                ...child,
+                type: child.type || "child",
+                isExpanded: child.isExpanded ?? false,
+                resourceId: child.id,
+              }))
+            );
+          }
+        }
+        return acc;
+      }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+
+      return flattenedData;
     });
   };
 
@@ -308,7 +449,6 @@ function MenuConfiguration() {
   };
 
   function transformPermissions(data: any[]) {
-    // Nhóm các items theo parent
     const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
       const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
       if (!acc[parentName]) {
@@ -318,21 +458,19 @@ function MenuConfiguration() {
       return acc;
     }, {});
 
-    // Tạo dữ liệu theo dạng menu cha và menu con
     return Object.entries(groupedByParent).map(([parentName, items]) => {
       const children = items.map((item) => {
         const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
             const key = scopeKeyMapping[scope.name.toLowerCase()];
             if (key) {
-              acc[key] = true;
+              acc[key] = scope.enabled || true;
             }
             return acc;
           },
           { view: false, create: false, update: false, delete: false }
         );
         const id = item.id;
-        console.log(id);
 
         return {
           type: "child",
@@ -340,13 +478,15 @@ function MenuConfiguration() {
           screenName: item.name,
           resourceId: id,
           function: item.displayName,
+          id: id,
           all: Object.values(scopes).every((perm) => perm),
-          parent: parentName, // Gán parent name vào menu con
+          parent: parentName,
           ...scopes,
+          isExpanded: false,
         };
       });
 
-      const parentId = items[0]?.id || "Unknown Parent ID";
+      const parentId = items[0]?.id || `parent-${parentName}`;
       const parentAll = children.every((child) => child.all);
       const parentView = children.every((child) => child.view);
       const parentCreate = children.every((child) => child.create);
@@ -374,100 +514,34 @@ function MenuConfiguration() {
     row: dtoMenuConfiguration & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
-      // Cập nhật trạng thái isExpanded của menu cha được nhấn
-      const updatedData = gridData.map((item) =>
-        item.menu === row.menu && item.type === "parent"
-          ? { ...item, isExpanded: !item.isExpanded } // Chỉ thay đổi trạng thái của menu cha đang được nhấn
-          : item
-      );
-      if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
+      setGridData((prevData) => {
+        const updatedData = prevData.map((item) =>
+          item.id === row.id && item.type === "parent"
+            ? { ...item, isExpanded: !item.isExpanded }
+            : item
+        );
+
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
             acc.push(item);
-            // Nếu menu cha được mở, thêm các menu con vào
             if (item.isExpanded) {
-              const children = gridData.find(
-                (parent) =>
-                  parent.menu === item.menu && parent.type === "parent"
-              )?.children;
-              if (children) {
-                acc.push(
-                  ...children.map((child: any) => ({
-                    ...child,
-                    type: "child", // Đảm bảo rằng đây là menu con
-                    isExpanded: false, // Menu con không bị ảnh hưởng khi mở/đóng menu cha
-                  }))
-                );
-              }
+              acc.push(
+                ...(item.children || []).map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                  resourceId: child.id,
+                }))
+              );
             }
-          } else if (
-            item.type === "child" &&
-            updatedData.some(
-              (parent) =>
-                parent.menu === item.menu &&
-                parent.type === "parent" &&
-                parent.isExpanded
-            )
-          ) {
-            // Nếu menu cha đang mở, giữ các menu con
-            acc.push(item);
           }
           return acc;
         }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
 
-        setGridData(flattenedData); // Cập nhật dữ liệu mới
-      }
+        return flattenedData;
+      });
     }
   };
-
-  // const onSave = async () => {
-  //   try {
-  //     for (const row of gridData) {
-  //       if (row.type === "child") {
-  //         // Chuẩn bị dữ liệu scopes từ trạng thái checkbox
-  //         const scopes = [];
-  //         if (row.view) {
-  //           scopes.push({
-  //             id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
-  //             name: "View",
-  //           });
-  //         }
-  //         if (row.update) {
-  //           scopes.push({
-  //             id: "b9c18f89-d49c-457a-a474-bf89971ce391",
-  //             name: "Update",
-  //           });
-  //         }
-  //         if (row.delete) {
-  //           scopes.push({
-  //             id: "3f2c6a69-806a-4395-9511-37c81362dd51",
-  //             name: "Delete",
-  //           });
-  //         }
-  //         if (row.create) {
-  //           scopes.push({
-  //             id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
-  //             name: "Create",
-  //           });
-  //         }
-  //         await updateMenu({
-  //           resourceId: row.id,
-  //           name: row.screenName,
-  //           displayName: row.function,
-  //           attributes: {
-  //             parent: [row.parent],
-  //           },
-  //           scopes, // Truyền scopes đã xử lý
-  //         });
-  //       }
-  //     }
-  //     toast.success("Lưu thành công!");
-  //     fetchData();
-  //   } catch (error: any) {
-  //     console.error("Error updating menu:", error);
-  //     toast.error("Đã xảy ra lỗi khi lưu dữ liệu!");
-  //   }
-  // };
 
   const viewMapping = {
     id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
@@ -485,9 +559,11 @@ function MenuConfiguration() {
     id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
     name: "Create",
   };
+
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
       toast.warning(t("noChangesToSave"));
+      return;
     }
     setLoading(true);
     const payload: {
@@ -515,7 +591,7 @@ function MenuConfiguration() {
           name: row.screenName,
           displayName: row.function,
           attributes: {
-            parent: [row.parent],
+            parent: [row.parent || ""],
           },
           scopes: [],
         };
@@ -527,34 +603,8 @@ function MenuConfiguration() {
 
         payload.push(menuData);
       }
-
-      row.children?.forEach((child) => {
-        const childResourceData: {
-          resourceId: string;
-          name: string;
-          displayName: string;
-          attributes: {
-            parent: [string];
-          };
-          scopes: { id: string; name: string }[];
-        } = {
-          resourceId: child.id,
-          name: child.screenName,
-          displayName: child.function,
-          attributes: {
-            parent: [child.parent],
-          },
-          scopes: [],
-        };
-
-        if (child.view) childResourceData.scopes.push(viewMapping);
-        if (child.create) childResourceData.scopes.push(createMapping);
-        if (child.update) childResourceData.scopes.push(updateMapping);
-        if (child.delete) childResourceData.scopes.push(deleteMapping);
-
-        payload.push(childResourceData);
-      });
     });
+
     try {
       await updateMenu(payload);
       toast.success(t("successUpdate"));
@@ -564,7 +614,7 @@ function MenuConfiguration() {
     } finally {
       setLoading(false);
     }
-  }, [editedRows]);
+  }, [editedRows, t]);
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -573,7 +623,7 @@ function MenuConfiguration() {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteMenu(data.id); // Xóa từng khách hàng dựa trên cusID
+            await deleteMenu(data.id);
           }
         }
         const remainingRows = gridData.filter(
@@ -592,43 +642,6 @@ function MenuConfiguration() {
     }
   }, [gridData, mes]);
 
-  // const handleModalOk = useCallback(() => {
-  //   if (newRowsCount > 0) {
-  //     const newRows: any[] = [];
-  //     for (let i = 0; i < newRowsCount; i++) {
-  //       newRows.push({
-  //         name: "",
-  //         displayName: "",
-  //         attributes: {
-  //           parent: [""],
-  //         },
-  //         scopes: [
-  //           {
-  //             id: "3f2c6a69-806a-4395-9511-37c81362dd51",
-  //             name: "Delete",
-  //           },
-  //           {
-  //             id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
-  //             name: "View",
-  //           },
-  //           {
-  //             id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
-  //             name: "create",
-  //           },
-  //           {
-  //             id: "b9c18f89-d49c-457a-a474-bf89971ce391",
-  //             name: "update",
-  //           },
-  //         ],
-  //       });
-  //     }
-  //     setGridData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-  //     toast.success(t("rowadded"));
-  //   } else {
-  //     toast.error(t("plsvalid"));
-  //   }
-  // }, [newRowsCount, gridData, t]);
-
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -638,20 +651,20 @@ function MenuConfiguration() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
   }, [t]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -676,7 +689,6 @@ function MenuConfiguration() {
                 }}
               >
                 <ActionButtons
-                  // onAdd={handleModalOk}
                   onDelete={deleteRow}
                   onSave={onSave}
                   rowSelected={0}

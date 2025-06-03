@@ -183,6 +183,7 @@ export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/changeData/ghi-chu-noi-bo?${queryString}`);
 };
+
 export const updateGhiChuNoiBo = (id: string, data: any) => {
   return api.put(`/v1/changeData/ghi-chu-noi-bo/${id}`, data);
 };
