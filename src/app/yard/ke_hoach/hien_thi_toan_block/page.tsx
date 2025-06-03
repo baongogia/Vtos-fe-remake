@@ -40,7 +40,7 @@ const sizeMedium = {
   nameFontSize: "25px",
   gridTiersGap: "10px",
   gridTiersMarginBottom: "10px",
-  gridCellBorder: "1px solid black",
+  gridCellBorder: "1px solid var(--border-color)",
   gridCellsWidth: "60px",
   gridCellHeight: "60px",
   rowLabelWidth: "60px",
@@ -54,7 +54,7 @@ const sizeLarge = {
   nameFontSize: "35px",
   gridTiersGap: "50px",
   gridTiersMarginBottom: "25px",
-  gridCellBorder: "1px solid black",
+  gridCellBorder: "1px solid var(--border-color)",
   gridCellsWidth: "100px",
   gridCellHeight: "100px",
   rowLabelWidth: "100px",
@@ -70,7 +70,7 @@ const sizeSmall = {
   gridTiersMarginBottom: "25px",
   gridCellsWidth: "10px",
   gridCellHeight: "10px",
-  gridCellBorder: "0px solid black",
+  gridCellBorder: "0px solid var(--border-color)",
   rowLabelWidth: "10px",
   gridTiersDisplay: "none",
   gridRowDisplay: "none",
@@ -578,7 +578,7 @@ export default function DisplayEntireBlock() {
           display: "flex",
           justifyContent: "space-between",
           height: 36,
-          boxShadow: "2px 2px 2px 0px rgba(0,0,0,0.2)",
+          boxShadow: "2px 2px 2px 0px var(--shadow-black-02)",
           borderRadius: "4px",
         }}
       >
@@ -687,7 +687,7 @@ export default function DisplayEntireBlock() {
                           height: 45,
                         }}
                         className="main-container__blockName"
-                        onClick={
+                        onDoubleClick={
                           isDragging === false
                             ? () => {
                                 setSelectedBlock(block.block);
@@ -704,7 +704,7 @@ export default function DisplayEntireBlock() {
                           display: "flex",
                           width: "100%",
                           height: 45,
-                          borderLeft: "1px solid black",
+                          borderLeft: "1px solid var(--border-color)",
                         }}
                       >
                         {[...Array(Number(block?.mxbay) || 0)].map(
@@ -715,7 +715,7 @@ export default function DisplayEntireBlock() {
                               <div
                                 key={bayIndex}
                                 style={{
-                                  borderRight: "1px solid black",
+                                  borderRight: "1px solid var(--border-color)",
                                   cursor: "pointer",
                                   display: "flex",
                                   justifyContent: "flex-end",
@@ -790,7 +790,7 @@ export default function DisplayEntireBlock() {
                             position: "absolute",
                             width: 80,
                             height: 45,
-                            border: "1px solid black",
+                            border: "1px solid var(--border-color)",
                             borderRight: "none",
                             display: "flex",
                             justifyContent: "center",
@@ -804,7 +804,7 @@ export default function DisplayEntireBlock() {
                           style={{
                             height: 45,
                             width: area.deg * 3,
-                            border: "1px dashed black",
+                            border: "1px dashed var(--border-color)",
                             position: "absolute",
                             left: 80,
                           }}
@@ -943,7 +943,7 @@ export default function DisplayEntireBlock() {
   };
 
   return (
-    <>
+    <div style={{ userSelect: "none" }}>
       <LayoutContent
         layoutType={viewMode === "bays" || viewMode === "bayDetail" ? 1 : 10}
         content1={
@@ -956,7 +956,7 @@ export default function DisplayEntireBlock() {
                     <Col span={1}>
                       <div
                         style={{
-                          borderBottom: isDraggable ? "5px darkblue solid" : "",
+                          transform: isDraggable ? "scale(1.2)" : "scale(1)",
                           display: "flex",
                           justifyContent: "center",
                           alignItems: "center",
@@ -967,6 +967,10 @@ export default function DisplayEntireBlock() {
                           width={30}
                           height={30}
                           alt="ruler"
+                          style={{
+                            backgroundColor: "white",
+                            borderRadius: "4px",
+                          }}
                           src="/assets/image/tsRuler1.png"
                           onClick={() => setIsDraggable((prev) => !prev)}
                         />
@@ -978,7 +982,11 @@ export default function DisplayEntireBlock() {
                         width={30}
                         height={30}
                         alt="ruler"
-                        src="/assets/image/contexthelp.png"
+                        style={{
+                          backgroundColor: "white",
+                          borderRadius: "4px",
+                        }}
+                        src="/assets/image/action/tsContextHelp.png"
                       />
                     </Col>
                     {/* List Containers */}
@@ -987,6 +995,10 @@ export default function DisplayEntireBlock() {
                         width={30}
                         height={30}
                         alt="ruler"
+                        style={{
+                          backgroundColor: "white",
+                          borderRadius: "4px",
+                        }}
                         src="/assets/image/ListCont.png"
                       />
                     </Col>
@@ -1011,7 +1023,10 @@ export default function DisplayEntireBlock() {
                       />
                     </Col>
                     <Col span={5}>
-                      <Cselect style={{ width: "100%" }} label="Mode" />
+                      <Cselect
+                        style={{ width: "100%", borderRadius: 8 }}
+                        label="Mode"
+                      />
                     </Col>
                   </Row>
                 </Col>
@@ -1033,22 +1048,46 @@ export default function DisplayEntireBlock() {
                 gutter={[12, 12]}
               >
                 <Col span={24}>
-                  <Cselect className="fullW" label="Operator"></Cselect>
+                  <Cselect
+                    style={{ borderRadius: 8 }}
+                    className="fullW"
+                    label="Operator"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
-                  <Cselect className="fullW" label="Cargo Type"></Cselect>
+                  <Cselect
+                    className="fullW"
+                    style={{ borderRadius: 8 }}
+                    label="Cargo Type"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
-                  <Cselect className="fullW" label="SzTp"></Cselect>
+                  <Cselect
+                    className="fullW"
+                    style={{ borderRadius: 8 }}
+                    label="SzTp"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
-                  <Cselect className="fullW" label="FPOD"></Cselect>
+                  <Cselect
+                    className="fullW"
+                    style={{ borderRadius: 8 }}
+                    label="FPOD"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
-                  <Cselect className="fullW" label="POD"></Cselect>
+                  <Cselect
+                    className="fullW"
+                    style={{ borderRadius: 8 }}
+                    label="POD"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
-                  <Cselect className="fullW" label="Vessel"></Cselect>
+                  <Cselect
+                    className="fullW"
+                    style={{ borderRadius: 8 }}
+                    label="Vessel"
+                  ></Cselect>
                 </Col>
                 <Col span={24}>
                   <Cbutton style={{ width: 110 }}>Preview</Cbutton>
@@ -1064,6 +1103,6 @@ export default function DisplayEntireBlock() {
         }
         content3={viewMode === "blocks" ? content3() : null}
       />
-    </>
+    </div>
   );
 }

@@ -1,3 +1,12 @@
+:root {
+  --background-color: #fff;
+  --border-color: rgba(0, 0, 0, 0.2);
+}
+html.dark {
+  --background-color: #18191a;
+  --border-color: rgba(255, 255, 255, 0.4);
+}
+
 .container {
   padding: 16px;
   font-family: Arial, sans-serif;
@@ -11,7 +20,7 @@
   // column-gap: 12px;
   align-items: center;
   width: auto;
-  background-color: #fff;
+  background-color: var(--background-color);
   // padding: 12px;
   // margin-top: 12px;
   border-radius: 10px;
@@ -88,8 +97,7 @@
 .cell {
   width: 80px;
   height: 40px;
-  background-color: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  border: 1px solid var(--border-color) !important;
   color: black;
   display: flex;
   align-items: center;

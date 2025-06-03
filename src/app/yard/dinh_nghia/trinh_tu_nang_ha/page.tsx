@@ -20,15 +20,33 @@ export default function LiftOnOffOrder() {
   const gridRef = useRef<AgGridReact>(null);
   const [viewMode, setViewMode] = useState<"Bay" | "Row">("Bay");
   const [selectedBlock, setSelectedBlock] = useState<string>("");
-  const [blockOptions, setBlockOptions] = useState<{ label: string; value: string }[]>([]);
-  const [blockData, setBlockData] = useState<{ typeCd: string; block: string; detail: string }[]>([]);
-  const [editedRows, setEditedRows] = useState<{ typeCd: string; detail: string; rowIndex: number }[]>([]);
-  const [bays, setBays] = useState<{ block: string; bay: string; row: string; tier: string; bayIdx: string; rowIdx: string; seq: number | null; }[]>([]);
+  const [blockOptions, setBlockOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [blockData, setBlockData] = useState<
+    { typeCd: string; block: string; detail: string }[]
+  >([]);
+  const [editedRows, setEditedRows] = useState<
+    { typeCd: string; detail: string; rowIndex: number }[]
+  >([]);
+  const [bays, setBays] = useState<
+    {
+      block: string;
+      bay: string;
+      row: string;
+      tier: string;
+      bayIdx: string;
+      rowIdx: string;
+      seq: number | null;
+    }[]
+  >([]);
 
   const fetchBlockOptions = async () => {
     try {
       const res = await getBlockOtp();
-      setBlockOptions(res.data.map((item: any) => ({ label: item.block, value: item.block })));
+      setBlockOptions(
+        res.data.map((item: any) => ({ label: item.block, value: item.block }))
+      );
     } catch (e) {
       console.error(e);
     }
@@ -61,7 +79,7 @@ export default function LiftOnOffOrder() {
         boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
         width: 200,
         height: 40,
-        backgroundColor: "#fff",
+        backgroundColor: "var(--background-color)",
         display: "flex",
       }}
       span={4}
@@ -128,8 +146,8 @@ export default function LiftOnOffOrder() {
 
   const saveSequence = async () => {
     const seqmodels = editedRows.length
-      ? editedRows.map(row => ({ typeCd: row.typeCd, detail: row.detail }))
-      : blockData.map(row => ({ typeCd: row.typeCd, detail: row.detail }));
+      ? editedRows.map((row) => ({ typeCd: row.typeCd, detail: row.detail }))
+      : blockData.map((row) => ({ typeCd: row.typeCd, detail: row.detail }));
 
     const payload = { seqmodels, bays };
 
@@ -148,7 +166,7 @@ export default function LiftOnOffOrder() {
         <Row style={{ display: "flex", alignItems: "center" }}>
           <Col span={11}>
             <Cselect
-              style={{ width: "70%", height: 36 }}
+              style={{ width: "70%", height: 36, borderRadius: 8 }}
               label="Block"
               options={blockOptions}
               showSearch
@@ -160,11 +178,23 @@ export default function LiftOnOffOrder() {
             />
           </Col>
           {selectView()}
-          <Col style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }} span={9}>
+          <Col
+            style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}
+            span={9}
+          >
             <Cbutton onClick={saveSequence}>{t("saveOrder")}</Cbutton>
             <Cbutton
-              style={{ display: "flex", alignItems: "center", padding: 12, gap: 8 }}
-              origin={{ bgcolor: "#D83232", color: "white", hoverBgColor: "#D83232" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: 12,
+                gap: 8,
+              }}
+              origin={{
+                bgcolor: "#D83232",
+                color: "white",
+                hoverBgColor: "#D83232",
+              }}
             >
               <RiLock2Line size={20} /> {t("lockBlock")}
             </Cbutton>
@@ -188,15 +218,17 @@ export default function LiftOnOffOrder() {
             setBlockData(updatedData);
 
             setEditedRows((prev: any) => {
-              const exists = prev.find((r: any) => r.rowIndex === params.rowIndex);
+              const exists = prev.find(
+                (r: any) => r.rowIndex === params.rowIndex
+              );
               if (exists) {
                 return prev.map((r: any) =>
                   r.rowIndex === params.rowIndex
                     ? {
-                      ...r,
-                      typeCd: params.data.typeCd,
-                      detail: params.data.detail,
-                    }
+                        ...r,
+                        typeCd: params.data.typeCd,
+                        detail: params.data.detail,
+                      }
                     : r
                 );
               }
@@ -210,7 +242,6 @@ export default function LiftOnOffOrder() {
               ];
             });
           }}
-
         />
       }
       content3={
@@ -218,11 +249,10 @@ export default function LiftOnOffOrder() {
           {viewMode === "Bay" ? (
             <BayView BLOCK={selectedBlock} setBays={setBays} />
           ) : (
-            <RowView BLOCK={selectedBlock} setBays={setBays}/>
+            <RowView BLOCK={selectedBlock} setBays={setBays} />
           )}
         </div>
       }
     />
   );
 }
-

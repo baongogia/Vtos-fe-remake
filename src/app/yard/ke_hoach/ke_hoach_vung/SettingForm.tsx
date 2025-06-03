@@ -149,7 +149,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="shipYear">
                   <Cselect
                     label={t("shipYear")}
-                    style={{ width: "100%", height: "36px" }}
+                    style={{ width: "100%", height: "36px", borderRadius: 8 }}
                     showSearch
                     options={[
                       { value: "*", label: "*" },
@@ -173,7 +173,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="shipVoy">
                   <Cselect
                     label={t("shipVoy")}
-                    style={{ width: "100%", height: "36px" }}
+                    style={{ width: "100%", height: "36px", borderRadius: 8 }}
                     showSearch
                   />
                 </Form.Item>
@@ -197,7 +197,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
               <Col span={24}>
                 <Form.Item name="fe">
                   <CFESelect
-                    style={{ width: "100%", height: "36px" }}
+                    style={{ width: "100%", height: "36px", borderRadius: 8 }}
                     label={`${t("feType")}`}
                   />
                 </Form.Item>
@@ -206,7 +206,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="sz">
                   <Cselect
                     label={t("size")}
-                    style={{ width: "100%", height: "36px" }}
+                    style={{ width: "100%", height: "36px", borderRadius: 8 }}
                     showSearch
                     options={[
                       { value: "*", label: "*" },
@@ -239,7 +239,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="typeCD">
                   <Cselect
                     label={t("type")}
-                    style={{ height: "36px" }}
+                    style={{ height: "36px", width: "100%", borderRadius: 8 }}
                     showSearch
                     options={[
                       { value: "*", label: "*" },

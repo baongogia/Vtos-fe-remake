@@ -122,9 +122,9 @@ const MainScreen: React.FC = () => {
   const deleteButtonStyle: React.CSSProperties = {
     cursor: "pointer",
     scale: "1.2",
-    transform: "translateY(2px)",
     marginRight: 5,
-    backgroundColor: "transparent",
+    backgroundColor: "white",
+    borderRadius: "50%",
   };
 
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
@@ -908,7 +908,7 @@ const MainScreen: React.FC = () => {
                         style={{
                           width: "40px",
                           height: "40px",
-                          border: "1px solid black",
+                          border: "1px solid var(--border-color)",
                           backgroundColor: cellData
                             ? (size === "20" && cellData.sz === "20") ||
                               (size !== "20" && cellData.sz === "40")
@@ -920,7 +920,7 @@ const MainScreen: React.FC = () => {
                             ? isDeleteMode
                               ? "rgba(255, 99, 71, 0.3)" // Light red for empty cells in delete mode
                               : "rgba(0, 123, 255, 0.3)" // Blue for regular selection
-                            : "#FFF",
+                            : "",
                           // Thêm overlay hiển thị màu vùng chọn phủ lên ô đã có dữ liệu
                           position: "relative",
                           cursor:
@@ -1247,7 +1247,7 @@ const MainScreen: React.FC = () => {
           top: 12,
           alignSelf: "flex-start",
           zIndex: 1,
-          // background: "#fff",
+          backgroundColor: "var(--background-color)",
           boxShadow: "0 2px 8px #eaf5fa33",
         }}
       >
@@ -1257,19 +1257,23 @@ const MainScreen: React.FC = () => {
               <div className="row-action">
                 <div className="design-area">
                   <div style={{ padding: "0px", cursor: "pointer" }}>
-                    <Form.Item name="profile">
+                    <Form.Item name="profile" style={{ height: 30 }}>
                       <Image
                         quality={100}
-                        width={25}
-                        height={25}
-                        style={{ scale: "1.2" }}
+                        width={30}
+                        height={30}
+                        style={{
+                          scale: "1.2",
+                          backgroundColor: "white",
+                          borderRadius: "50%",
+                        }}
                         src="/assets/image/action/tsContextHelp.png"
                         alt="qq"
                       />
                     </Form.Item>
                   </div>
                   <div style={{ padding: "0px", cursor: "pointer" }}>
-                    <Form.Item name="color">
+                    <Form.Item name="color" style={{ height: 30 }}>
                       <div
                         style={{
                           display: "flex",
@@ -1284,15 +1288,16 @@ const MainScreen: React.FC = () => {
                         >
                           <Image
                             quality={100}
-                            width={35}
-                            height={35}
+                            width={30}
+                            height={30}
                             src="/assets/image/action/tsColor.png"
                             alt="color-icon"
                             style={{
                               ...imgStyle,
                               opacity: isDeleteMode ? 0.5 : 1, // Dim the color icon when in delete mode
                               scale: "1.2",
-                              backgroundColor: "transparent",
+                              backgroundColor: "white",
+                              borderRadius: "50%",
                             }}
                           />
                         </ColorPicker>
@@ -1332,7 +1337,7 @@ const MainScreen: React.FC = () => {
                     </Form.Item>
                   </div>
                   <div style={{ padding: "0px", cursor: "pointer" }}>
-                    <Form.Item name="pickColor">
+                    <Form.Item name="pickColor" style={{ height: 30 }}>
                       <Image
                         quality={100}
                         width={30}
@@ -1344,8 +1349,7 @@ const MainScreen: React.FC = () => {
                           border: isPickingColor
                             ? "2px solid #5dc9ef"
                             : "2px solid transparent",
-                          background: "#fff",
-                          marginLeft: 6,
+                          backgroundColor: "white",
                           scale: "1.2",
                           opacity: isDeleteMode ? 0.4 : 1,
                           cursor: isDeleteMode ? "not-allowed" : "pointer",
@@ -1357,15 +1361,16 @@ const MainScreen: React.FC = () => {
                       />
                     </Form.Item>
                   </div>
+
                   <div
                     style={{ padding: "0px", cursor: "pointer" }}
                     onClick={toggleDeleteMode}
                   >
-                    <Form.Item name="delete">
+                    <Form.Item name="delete" style={{ height: 30 }}>
                       <Image
                         quality={100}
-                        width={35}
-                        height={35}
+                        width={30}
+                        height={30}
                         src="/assets/image/action/tsDelete.png"
                         alt="delete-icon"
                         style={deleteButtonStyle}
@@ -1386,7 +1391,14 @@ const MainScreen: React.FC = () => {
             </div>
 
             <div className="setting-form">
-              <h4>Setting</h4>
+              <h4
+                style={{
+                  color: "var(--text-color)",
+                  backgroundColor: "var(--background-color)",
+                }}
+              >
+                Setting
+              </h4>
               <div className="row-group">
                 <Form.Item name="shipCD" style={{ width: "50%" }}>
                   <Cselect
@@ -1590,7 +1602,6 @@ const MainScreen: React.FC = () => {
                     borderRadius: "4px",
                     fontWeight: "bold",
                     backgroundColor: "#5dc9ef",
-                    color: "black",
                     opacity: "1",
                     width: "100%",
                   }}
@@ -1607,7 +1618,14 @@ const MainScreen: React.FC = () => {
               </div>
             </div>
             <div className="setting-form">
-              <h4>{t("size")}</h4>
+              <h4
+                style={{
+                  color: "var(--text-color)",
+                  backgroundColor: "var(--background-color)",
+                }}
+              >
+                {t("size")}
+              </h4>
               <div
                 style={{
                   display: "flex",
@@ -1829,7 +1847,7 @@ const MainScreen: React.FC = () => {
             fontWeight: "bold",
           }}
         >
-          <div style={{ scale: 2.5 }} className="">
+          <div style={{ scale: 2.0 }} className="">
             <Spin size="large" />
           </div>
         </div>

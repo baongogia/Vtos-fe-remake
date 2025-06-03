@@ -1,3 +1,17 @@
+:root {
+  --border-color: black;
+  --shadow-black-02: rgba(0, 0, 0, 0.2);
+  --background-color: #fff;
+  --text-color: #000;
+}
+
+html.dark {
+  --border-color: white;
+  --shadow-black-02: rgba(255, 255, 255, 0.2);
+  --background-color: #000;
+  --text-color: #fff;
+}
+
 .mainScreen-area {
   width: 100%;
   display: flex;
@@ -6,7 +20,7 @@
 
   .grid-cell {
     border: 1px solid #ccc;
-    background-color: #fff;
+    // background-color: #fff;
     cursor: pointer; /* Thêm cursor pointer để chỉ ra ô có thể click */
 
     &.selected-cell {

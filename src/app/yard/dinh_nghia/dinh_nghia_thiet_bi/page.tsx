@@ -145,7 +145,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"portCode"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("port_code")}
                   />
                 </Form.Item>
@@ -153,7 +153,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"equipmentGroup"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_group")}
                     options={[
                       { value: "GC", label: "GC" },
@@ -174,7 +174,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"equNo"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_code")}
                     options={equipmentOptions}
                     onChange={handleEquipmentChange}
@@ -184,7 +184,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"maxWgt"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("max_lifting_capacity")}
                   />
                 </Form.Item>
@@ -193,7 +193,7 @@ export default function EquipmetDefine() {
               <Col style={{ position: "relative" }} span={12}>
                 <Form.Item name={"wph"} style={{ margin: 0 }}>
                   <CInputLabel
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("productivity")}
                   />
                 </Form.Item>
@@ -221,7 +221,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"mkrName"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_name")}
                   />
                 </Form.Item>
@@ -230,7 +230,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"passTier"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("passtier")}
                   />
                 </Form.Item>
@@ -239,7 +239,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"maxJob"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("max_job")}
                   />
                 </Form.Item>
@@ -248,7 +248,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"bayDirection"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("bay_direction")}
                     options={[
                       { value: "1", label: "Begin" },
@@ -261,7 +261,7 @@ export default function EquipmetDefine() {
               <Col span={12}>
                 <Form.Item name={"rowDirection"} style={{ margin: 0 }}>
                   <Cselect
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("row_direction")}
                     options={[
                       { value: "1", label: "Left" },

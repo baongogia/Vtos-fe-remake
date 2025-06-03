@@ -492,7 +492,7 @@ export default function WeightGrouping() {
           <Row gutter={[12, 12]}>
             <Col span={10}>
               <Cselect
-                style={{ width: "100%", height: 36 }}
+                style={{ width: "100%", height: 36, borderRadius: 8 }}
                 label={t("journey")}
                 onChange={(value) => setTripCD(value || "*")}
                 showSearch
@@ -519,17 +519,18 @@ export default function WeightGrouping() {
                   left: 0,
                   width: "50%",
                   height: 37,
-                  backgroundColor: selectedSize ? "#5DC9EF" : "#fff",
+                  backgroundColor: selectedSize
+                    ? "#5DC9EF"
+                    : "var(--background-color)",
                   borderTopLeftRadius: 8,
                   borderBottomLeftRadius: 8,
                   display: "flex",
                   fontWeight: 600,
                   justifyContent: "center",
                   alignItems: "center",
-                  color: selectedSize ? "#fff" : "#6d7372",
+                  color: selectedSize ? "var(--background-color)" : "#6d7372",
                   padding: "0px",
                 }}
-                className=""
               >
                 {"20'"}
               </div>
@@ -541,35 +542,42 @@ export default function WeightGrouping() {
                   right: "0",
                   width: "50%",
                   height: 36,
-                  backgroundColor: selectedSize === false ? "#5DC9EF" : "#fff",
+                  backgroundColor:
+                    selectedSize === false
+                      ? "#5DC9EF"
+                      : "var(--background-color)",
                   borderTopRightRadius: 8,
                   borderBottomRightRadius: 8,
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
                   fontWeight: 600,
-                  color: selectedSize === false ? "#fff" : "#6d7372",
+                  color:
+                    selectedSize === false
+                      ? "var(--background-color)"
+                      : "#6d7372",
                 }}
               >
                 {"40'"}
               </div>
             </Col>
+
             <Col span={10}>
               <Cselect
                 defaultValue={"*"}
                 onChange={(value) => setVesselCD(value || "*")}
-                style={{ width: "100%", height: 36 }}
+                style={{ width: "100%", height: 36, borderRadius: 8 }}
                 label={t("vessel")}
                 options={[{ value: "*", label: "*" }, ...vessel]}
                 showSearch
               />
             </Col>
 
-            <Col span={6}>{pick(`${t("weight_tons")}`, "#08d1d1", false)}</Col>
-            <Col span={9}>{pick(`${t("from")}`, "#08d1d1", false)}</Col>
-            <Col span={9}>{pick(`${t("to")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("weight_tons")}`, "#5DC9EF", false)}</Col>
+            <Col span={9}>{pick(`${t("from")}`, "#5DC9EF", false)}</Col>
+            <Col span={9}>{pick(`${t("to")}`, "#5DC9EF", false)}</Col>
 
-            <Col span={6}>{pick(`${t("super_light")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("super_light")}`, "#5DC9EF", false)}</Col>
             <Col span={9}>{pick(`${0}`, "#cecece", false)}</Col>
             <Col span={9}>
               {pick(
@@ -584,7 +592,7 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("light")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("light")}`, "#5DC9EF", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.light.from}`,
@@ -610,7 +618,7 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("medium")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("medium")}`, "#5DC9EF", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.medium.from}`,
@@ -636,7 +644,7 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("heavy")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("heavy")}`, "#5DC9EF", false)}</Col>
             <Col span={9}>
               {pick(
                 `${weights.heavy.from}`,
@@ -662,7 +670,7 @@ export default function WeightGrouping() {
               )}
             </Col>
 
-            <Col span={6}>{pick(`${t("super_heavy")}`, "#08d1d1", false)}</Col>
+            <Col span={6}>{pick(`${t("super_heavy")}`, "#5DC9EF", false)}</Col>
             <Col span={9}>
               {" "}
               {pick(

@@ -118,9 +118,8 @@ function CHE() {
     tier: string;
     row: string;
   } | null>(null);
-  const bayList = Array.from(
-    new Set(yardJobs.map((job) => job.cBay).filter(Boolean))
-  ).sort((a, b) => parseInt(a) - parseInt(b));
+  const [bayList, setBayList] = useState<string[]>([]);
+  console.log({ bay });
 
   const fetchBayMap = useCallback(async () => {
     try {
@@ -171,11 +170,18 @@ function CHE() {
 
   const handleSelectBlock = (selectedBlock: any) => {
     if (selectedBlock.type === "Area") {
-      form.setFieldsValue({ area: selectedBlock.location, block: "Block" });
+      form.setFieldsValue({
+        area: selectedBlock.location,
+        block: "Block",
+        bay: "Bay",
+      });
       setSelectedArea(selectedBlock.location);
       setBlock(null);
     } else {
-      form.setFieldsValue({ block: selectedBlock.location, area: "Bay" });
+      form.setFieldsValue({
+        block: selectedBlock.location,
+        area: "Area",
+      });
       setBlock(selectedBlock);
       setSelectedArea("");
     }
@@ -517,6 +523,7 @@ function CHE() {
                     onSelectEquip={handleSelectEquip}
                     onSelectBlock={handleSelectBlock}
                     onSelectBay={handleSelectBay}
+                    onBayListChange={setBayList}
                   />
                 </Form.Item>
               </Col>
@@ -539,11 +546,12 @@ function CHE() {
                 >
                   <button
                     onClick={() => {
-                      const currentIndex = bayList.findIndex(
-                        (b) => `Bay ${b}` === bay
+                      const currentBayIndex = bayList.findIndex(
+                        (b) => `${b}` === bay
                       );
-                      const prevIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-                      const newBay = `Bay ${bayList[prevIndex]}`;
+                      const prevIndex =
+                        (currentBayIndex - 1 + bayList.length) % bayList.length;
+                      const newBay = `${bayList[prevIndex]}`;
                       setBay(newBay);
                       form.setFieldsValue({ bay: newBay });
                     }}
@@ -584,7 +592,7 @@ function CHE() {
                         }}
                       />
                     </Form.Item>
-                    <Form.Item name="bay" style={{ margin: 0, width: "30%" }}>
+                    <Form.Item name={"bay"} style={{ margin: 0, width: "30%" }}>
                       <Input
                         defaultValue="Bay"
                         style={{
@@ -632,14 +640,11 @@ function CHE() {
                   </div>
                   <button
                     onClick={() => {
-                      const currentIndex = bayList.findIndex(
-                        (b) => `Bay ${b}` === bay
+                      const currentBayIndex = bayList.findIndex(
+                        (b) => `${b}` === bay
                       );
-                      const nextIndex =
-                        currentIndex < bayList.length - 1
-                          ? currentIndex + 1
-                          : currentIndex;
-                      const newBay = `Bay ${bayList[nextIndex]}`;
+                      const nextIndex = (currentBayIndex + 1) % bayList.length;
+                      const newBay = `${bayList[nextIndex]}`;
                       setBay(newBay);
                       form.setFieldsValue({ bay: newBay });
                     }}
