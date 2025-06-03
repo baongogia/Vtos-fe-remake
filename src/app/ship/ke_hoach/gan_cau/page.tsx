@@ -43,7 +43,7 @@ interface TimeSlot {
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
     style={{
-      width: "97px",
+      width: "67px",
       height: "67px",
       display: "flex",
       justifyContent: "space-between",
@@ -182,12 +182,12 @@ function CraneAllocation() {
     {
       time: "01:00",
       containers: [
-        { 
-          text: "IM(H): QC1 40 TEUs", 
-          color: "red", 
-          column: 2, 
-          rowSpan: 3, 
-          isNamHam: true 
+        {
+          text: "IM(H): QC1 40 TEUs",
+          color: "red",
+          column: 2,
+          rowSpan: 3,
+          isNamHam: true
         },
       ],
     },
@@ -645,7 +645,7 @@ function CraneAllocation() {
             style={{
               display: "flex",
               flexDirection: "column",
-              height: "561px",
+              height: "490px",
               borderRadius: "8px",
               padding: "24px 24px",
               gap: "24px",
@@ -716,8 +716,8 @@ function CraneAllocation() {
                                 <div
                                   key={`empty-deck-${index}`}
                                   style={{
-                                    width: "100px",
-                                    height: "30px",
+                                    width: "66px",
+                                    height: "25px",
                                     border: "1.4px solid transparent",
                                   }}
                                 />
@@ -730,8 +730,8 @@ function CraneAllocation() {
                                 <div
                                   key={`deck-${index}`}
                                   style={{
-                                    width: "100px",
-                                    height: "30px",
+                                    width: "66px",
+                                    height: "25px",
                                     border: "1.4px solid black",
                                     backgroundColor: "#ADD8E6",
                                   }}
@@ -742,7 +742,7 @@ function CraneAllocation() {
                             {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
                             <div
                               style={{
-                                width: "100px",
+                                width: "66px",
                                 height: "5px",
                                 backgroundColor: "black",
                               }}
@@ -754,8 +754,8 @@ function CraneAllocation() {
                                 <div
                                   key={`hold-${index}`}
                                   style={{
-                                    width: "100px",
-                                    height: "30px",
+                                    width: "66px",
+                                    height: "25px",
                                     border: "1.4px solid black",
                                     backgroundColor: "red",
                                   }}
@@ -769,8 +769,8 @@ function CraneAllocation() {
                                 <div
                                   key={`empty-hold-${index}`}
                                   style={{
-                                    width: "100px",
-                                    height: "30px",
+                                    width: "66px",
+                                    height: "25px",
                                     border: "1.4px solid transparent",
                                   }}
                                 />
@@ -865,8 +865,8 @@ function CraneAllocation() {
                                 >
                                   <div
                                     style={{
-                                      width: "100px",
-                                      height: "30px",
+                                      width: "66px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       backgroundColor:
                                         imSeq[section].seq !== null
@@ -894,26 +894,26 @@ function CraneAllocation() {
                                     {imSeq[section].seq === null ? (
                                       <div
                                         style={{
-                                          width: "100px",
-                                          height: "30px",
+                                          width: "66px",
+                                          height: "25px",
                                         }}
                                       >
                                         <div
                                           style={{
-                                            width: "100px",
+                                            width: "68px",
                                             height: "1px",
                                             backgroundColor: "black",
-                                            transform: "rotate(16deg)",
-                                            transformOrigin: "2px -1px",
+                                            transform: "rotate(20deg)",
+                                            transformOrigin: "-2px 3px",
                                           }}
                                         ></div>
                                         <div
                                           style={{
-                                            width: "100px",
+                                            width: "68px",
                                             height: "1px",
                                             backgroundColor: "black",
-                                            transform: "rotate(-16deg)",
-                                            transformOrigin: "95% 16px",
+                                            transform: "rotate(-20deg)",
+                                            transformOrigin: "97% 10px",
                                           }}
                                         ></div>
                                       </div>
@@ -994,8 +994,8 @@ function CraneAllocation() {
                                 >
                                   <div
                                     style={{
-                                      width: "100px",
-                                      height: "30px",
+                                      width: "66px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       backgroundColor:
                                         exSeq[section].seq !== null
@@ -1023,26 +1023,26 @@ function CraneAllocation() {
                                     {exSeq[section].seq === null ? (
                                       <div
                                         style={{
-                                          width: "100px",
-                                          height: "30px",
+                                          width: "66px",
+                                          height: "25px",
                                         }}
                                       >
                                         <div
                                           style={{
-                                            width: "100px",
+                                            width: "68px",
                                             height: "1px",
                                             backgroundColor: "black",
-                                            transform: "rotate(16deg)",
-                                            transformOrigin: "2px -1px",
+                                            transform: "rotate(20deg)",
+                                            transformOrigin: "-2px 3px",
                                           }}
                                         ></div>
                                         <div
                                           style={{
-                                            width: "100px",
+                                            width: "68px",
                                             height: "1px",
                                             backgroundColor: "black",
-                                            transform: "rotate(-16deg)",
-                                            transformOrigin: "95% 16px",
+                                            transform: "rotate(-20deg)",
+                                            transformOrigin: "97% 10px",
                                           }}
                                         ></div>
                                       </div>
@@ -1096,7 +1096,7 @@ function CraneAllocation() {
                           {hatch.deck && (
                             <div
                               style={{
-                                width: "100px",
+                                width: "66px",
                                 border: "1.4px solid black",
                                 backgroundColor: "white",
                               }}
@@ -1105,8 +1105,8 @@ function CraneAllocation() {
                                 {hatch.deck.map((slot: any) => (
                                   <div
                                     style={{
-                                      width: "33px",
-                                      height: "30px",
+                                      width: "22px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       display: "flex",
                                       alignItems: "center",
@@ -1125,7 +1125,7 @@ function CraneAllocation() {
                           {hatch.hold && (
                             <div
                               style={{
-                                width: "100px",
+                                width: "66px",
                                 border: "1.4px solid black",
                                 backgroundColor: "white",
                               }}
@@ -1134,8 +1134,8 @@ function CraneAllocation() {
                                 {hatch.hold.map((slot: any) => (
                                   <div
                                     style={{
-                                      width: "33px",
-                                      height: "30px",
+                                      width: "22px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       display: "flex",
                                       alignItems: "center",
@@ -1173,7 +1173,7 @@ function CraneAllocation() {
                           {hatch.deck && (
                             <div
                               style={{
-                                width: "100px",
+                                width: "66px",
                                 border: "1.4px solid black",
                                 backgroundColor: "white",
                               }}
@@ -1182,8 +1182,8 @@ function CraneAllocation() {
                                 {hatch.deck.map((slot: any) => (
                                   <div
                                     style={{
-                                      width: "33px",
-                                      height: "30px",
+                                      width: "22px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       display: "flex",
                                       alignItems: "center",
@@ -1202,7 +1202,7 @@ function CraneAllocation() {
                           {hatch.hold && (
                             <div
                               style={{
-                                width: "100px",
+                                width: "66px",
                                 border: "1.4px solid black",
                                 backgroundColor: "white",
                               }}
@@ -1211,8 +1211,8 @@ function CraneAllocation() {
                                 {hatch.hold.map((slot: any) => (
                                   <div
                                     style={{
-                                      width: "33px",
-                                      height: "30px",
+                                      width: "22px",
+                                      height: "25px",
                                       border: "1.4px solid black",
                                       display: "flex",
                                       alignItems: "center",
@@ -1243,14 +1243,13 @@ function CraneAllocation() {
       }
       content3={
         <div className="schedule-container">
-          {schedule.map((date) => (
-            <>
-              <Row className="schedule-row">
+          <Row className="schedule-row">
+            {schedule.map((date) => (
+              <>
+                {/* Datetime Column */}
                 <Col span={3} className="datetime-column">
                   <span className="datetime-column-date">
-                    <div style={{ color: date.colorDayInWeek }} className="">
-                      {date.dayInWeek}
-                    </div>
+                    <div style={{ color: date.colorDayInWeek }}>{date.dayInWeek}</div>
                     <div>{moment(date.dayInMonth).format("DD/MM/YYYY")}</div>
                   </span>
                 </Col>
@@ -1284,19 +1283,14 @@ function CraneAllocation() {
                             className="container-cell"
                             style={{
                               backgroundColor: container?.color || "transparent",
-                              gridColumn: container
-                                ? `span ${container.colSpan || 4}`
-                                : undefined,
-                              gridRow: container
-                                ? `span ${container.rowSpan || 1}`
-                                : undefined,
+                              gridColumn: container ? `span ${container.colSpan || 4}` : undefined,
+                              gridRow: container ? `span ${container.rowSpan || 1}` : undefined,
                             }}
                           >
                             <div
                               style={{
                                 backgroundColor: container?.color,
-                                height: `${baseRowHeight * (container?.rowSpan || 1)
-                                  }px`,
+                                height: `${baseRowHeight * (container?.rowSpan || 1)}px`,
                                 display: "flex",
                                 alignItems: "center",
                                 position: "relative",
@@ -1338,10 +1332,11 @@ function CraneAllocation() {
                     </div>
                   ))}
                 </Col>
-              </Row>
-            </>
-          ))}
+              </>
+            ))}
+          </Row>
         </div>
+
       }
       content4={
         <div

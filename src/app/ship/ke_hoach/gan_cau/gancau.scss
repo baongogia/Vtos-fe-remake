@@ -9,7 +9,6 @@ body {
 
 
 .schedule-container {
-  padding: 16px;
   border: 1.4px solid #ccc;
   border-radius: 8px;
   height: 415px;
@@ -34,6 +33,7 @@ body {
   background-color: #e8f7fd;
   font-weight: bold;
   border-right: 1.4px solid #b9e7f8;
+  border-bottom: 1.4px solid #b9e7f8;
   &-date {
     display: flex;
     align-items: center;
