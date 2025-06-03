@@ -23,12 +23,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { Button, Col, Form, Input, Modal, Row } from "antd";
+import { Button, Col, Form, Input, Modal, notification, Row } from "antd";
 import { completeJob, getTractor, updateAPRON } from "@/services/so/api";
 import Cselect from "../basicUI/Cselect";
 import CInputLabel from "../basicUI/CInputLabel";
 import { IoReloadCircle } from "react-icons/io5";
 import { toast } from "react-toastify";
+import { emitTallyEvent, TallySocketEvent } from "@/utils/tallyWebSocket";
 
 interface BlockData {
   portCD: string;
@@ -126,11 +127,17 @@ function BayDetail({
   const [cBayHamTier, setCBayHamTier] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
+  const [api, contextHolder] = notification.useNotification();
 
   const handleAPRON = async () => {
     if (!selectedContainerDetail) return;
     if (selectedContainerDetail?.contCondition !== "A") {
-      toast.info("Job không ở trạng thái A!");
+      api.info({
+        message: "Thông báo",
+        description: `Job không ở trạng thái A!`,
+        placement: "topRight",
+        duration: 2,
+      });
       return;
     }
     if (selectedContainerDetail?.Job_Type_RF !== "DS") return;
@@ -154,8 +161,21 @@ function BayDetail({
 
     try {
       const res = await updateAPRON(jobData.id, payload);
+
+      // Send the APRON response via WebSocket
+      emitTallyEvent(TallySocketEvent.APRON, {
+        response: res.data,
+        jobId: jobData.id,
+        container: selectedContainerDetail.cntrNo,
+      });
+
       if (res.status === 200) {
-        toast.success("Cập nhật thành công!");
+        api.success({
+          message: "Thông báo",
+          description: "Cập nhật thành công!",
+          placement: "topRight",
+          duration: 2,
+        });
         setIsContainerModalVisible(false);
       }
     } catch (error: any) {
@@ -467,7 +487,7 @@ function BayDetail({
 
   useEffect(() => {
     getBayDesign();
-  }, [shipData?.shipCD, shipData?.shipVoy, shipData?.shipYear, getBayDesign]);
+  }, [shipData?.shipVoy, shipData?.shipYear, getBayDesign]);
 
   useEffect(() => {
     const cBay: SavedData[] = bayDesign;
@@ -726,7 +746,6 @@ function BayDetail({
   ]);
 
   useEffect(() => {
-    // Deep copy the current arrays to avoid mutating state directly
     const updatedContainer20: SavedDataGC[] = JSON.parse(
       JSON.stringify(container20)
     );
@@ -893,7 +912,9 @@ function BayDetail({
     updateReduxState();
   }, [updateReduxState]);
 
+  // Kiểm tra nếu không có bay nào được chọn để hiển thị
   if (!selectedBayToDisplay) {
+    // Trả về một div trống với thông báo không có dữ liệu
     return (
       <div className="print-container empty-state">
         <p>No data available</p>
@@ -901,22 +922,29 @@ function BayDetail({
     );
   }
 
+  // Trả về giao diện bay chi tiết khi có dữ liệu
   return (
     <div className="print-container">
+      {/* Hiển thị thông báo từ Notification component */}
+      {contextHolder}
       <div className="print-container-bay">
+        {/* Lặp qua tất cả các bay được chọn để hiển thị */}
         {bayToDisplay.map((currBay) => (
           <div key={currBay} className="section__bay">
-            <div className="modal-content-container  no-copy">
+            <div className="modal-content-container no-copy">
               <div className="boogn-mainn">
                 <div className="row-boong-main">
+                  {/* Phần hiển thị các chỉ số hàng (row) của boong tàu */}
                   <div
                     className="row-boong"
                     style={{
+                      // Tính toán khoảng cách dựa trên chiều cao của các hàng
                       marginBottom: `${
                         28 * 1.5 * getRowHeightDifference(currBay)
                       }px`,
                     }}
                   >
+                    {/* Hiển thị các số hàng trên boong tàu */}
                     {cBayRow[currBay] &&
                       Object.entries(cBayRow[currBay]).map(
                         ([rowIndex, value]) => (
@@ -927,8 +955,11 @@ function BayDetail({
                       )}
                   </div>
                   <div className="tier-boong-main">
+                    {/* Khởi tạo lưới ngang cho phần boong tàu */}
                     <div className="modal-grid-horizontal">
+                      {/* Tạo các hàng dựa trên số lượng hàng được định nghĩa */}
                       {Array.from({ length: data.row }).map((_, rowIndex) => {
+                        // Kiểm tra xem hàng có ô được chọn hoặc bị chặn hay không
                         const tierHasSelectedOrBlockedCells = Array.from({
                           length: data.tier,
                         }).some((_, tierIndex) => {
@@ -2635,6 +2666,7 @@ function BayDetail({
                         borderColor: "#448ef7",
                         height: 36,
                       }}
+                      activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                     />
                   </Form.Item>
                 </Col>
@@ -2648,6 +2680,7 @@ function BayDetail({
                         borderColor: "#448ef7",
                         height: 36,
                       }}
+                      activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                     />
                   </Form.Item>
                 </Col>

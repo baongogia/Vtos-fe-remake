@@ -31,7 +31,7 @@
 
     &.active {
       top: 0px;
-      background-color: #fff !important;
+      // background-color is now set via inline style
       padding: 0px 5px;
       font-size: 12px;
       color: #4f575e; // Màu label khi focus

@@ -304,9 +304,21 @@ export default function Tally() {
     }
 
     if (!selectedBay) {
-      toast.success("Vui lòng chọn Bay");
+      // Show success notification
+      api.success({
+        message: "Hoàn tất chọn thông tin",
+        description: "Vui lòng chọn Bay để tiếp tục.",
+        placement: "topRight",
+        duration: 3,
+      });
     } else {
-      toast.success("Đã chọn tàu, tổ công nhân và thiết bị");
+      // Show success notification
+      api.success({
+        message: "Hoàn tất chọn thông tin",
+        description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
+        placement: "topRight",
+        duration: 3,
+      });
     }
     // Add a small delay for animation to complete
     setTimeout(() => {
@@ -400,12 +412,17 @@ export default function Tally() {
                           label="Tên tàu"
                           readOnly
                           onClick={openModal}
+                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                         />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item name="shipVoy" className="tally-form-item">
-                        <CInputLabel label="Chuyến" readOnly />
+                        <CInputLabel
+                          label="Chuyến"
+                          readOnly
+                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
@@ -414,6 +431,7 @@ export default function Tally() {
                           readOnly
                           label="TĐ công nhân"
                           onClick={openModal}
+                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                         />
                       </Form.Item>
                     </Col>
@@ -423,6 +441,7 @@ export default function Tally() {
                           label="Thiết bị"
                           readOnly
                           onClick={openModal}
+                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                         />
                       </Form.Item>
                     </Col>
@@ -495,6 +514,7 @@ export default function Tally() {
                           readOnly
                           onClick={openBayModal}
                           style={{ width: "100%", height: 36 }}
+                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                         />
                       </Form.Item>
                     </Col>

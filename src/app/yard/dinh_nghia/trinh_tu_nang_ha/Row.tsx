@@ -44,7 +44,7 @@ interface Data {
 const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
   const hasShownToast = useRef(false);
   const normalizeRow = (r: string) => r.padStart(2, "0");
-  const [isSelecting, setIsSelecting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [startPoint, setStartPoint] = useState<{
     row: string;
     bay: number;
@@ -89,7 +89,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
     originalDataRef.current = [];
     setTempSelectedCells([]);
     setStartPoint(null);
-    setIsSelecting(false);
+    setIsDragging(false);
 
     // Load new data
     (async () => {
@@ -146,21 +146,16 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
   // Bắt đầu quét
   const handleMouseDown = (row: string, bay: number, tier: number) => {
     setStartPoint({ row, bay, tier });
-    setIsSelecting(true);
+    setIsDragging(true);
+    setTempSelectedCells([{ row, bay, tier }]);
   };
 
   // Tiếp tục quét khi di chuột
   const handleMouseEnter = (row: string, bay: number, tier: number) => {
-    if (isSelecting && startPoint) {
+    if (isDragging && startPoint) {
       const newEndPoint = { row, bay, tier };
 
-      // Remove restriction to only allow selection within the same bay
-      // Allow selection across any bay
-
-      // Lấy danh sách các ô trong phạm vi quét tạm thời
-      const tempCells: { row: string; bay: number; tier: number }[] = [];
-
-      // Get unique rows for selection range
+      // Allow selection across any bay, matching Bay View behavior
       const uniqueRows = Array.from(
         new Set([...data.map((d) => d.row), ...drawRow.row.map((r) => r.rno)])
       ).sort();
@@ -181,6 +176,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
       const bayEnd = Math.max(startPoint.bay, newEndPoint.bay);
 
       // Create cells in the selected range across all bays in range
+      const tempCells: { row: string; bay: number; tier: number }[] = [];
       for (let r = rowStart; r <= rowEnd; r++) {
         for (let t = tierStart; t <= tierEnd; t++) {
           for (let b = bayStart; b <= bayEnd; b++) {
@@ -197,10 +193,10 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
     }
   };
 
-  // Handle adding or deleting cells on mouse up
+  // Handle mouse up after dragging
   const handleMouseUp = () => {
-    if (!isSelecting || !startPoint || tempSelectedCells.length === 0) {
-      setIsSelecting(false);
+    if (!isDragging || !startPoint || tempSelectedCells.length === 0) {
+      setIsDragging(false);
       setStartPoint(null);
       setTempSelectedCells([]);
       return;
@@ -215,7 +211,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
     }
 
     // Reset selection state
-    setIsSelecting(false);
+    setIsDragging(false);
     setStartPoint(null);
     setTempSelectedCells([]);
   };
@@ -456,6 +452,30 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
     ];
   };
 
+  // Add a mouse up handler to the entire container
+  useEffect(() => {
+    const handleGlobalMouseUp = () => {
+      if (isDragging) {
+        handleMouseUp();
+      }
+    };
+
+    document.addEventListener("mouseup", handleGlobalMouseUp);
+    return () => {
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+    };
+  }, [isDragging]);
+
+  // Utility function to check if a cell is being dragged
+  const isCellBeingDragged = (row: string, bay: number, tier: number) => {
+    return (
+      isDragging &&
+      tempSelectedCells.some(
+        (cell) => cell.row === row && cell.bay === bay && cell.tier === tier
+      )
+    );
+  };
+
   // Utility function to check if a cell has data
   const isCellFilled = (row: string, bay: number, tier: number) => {
     return data.some(
@@ -504,7 +524,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
   };
 
   return (
-    <div className="container" onMouseUp={handleMouseUp}>
+    <div className="containerRow" onMouseUp={handleMouseUp}>
       {[...Array(drawRow.mxRow)].map((row, index) => {
         return (
           <div style={{ marginBottom: 48 }} key={row}>
@@ -529,24 +549,22 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
                       const bayIdx = bayIndex + 1;
                       const row = drawRow.row[index]?.rno || `Row-${index + 1}`;
 
-                      // Check if this cell is in data (filled)
+                      // Check if cell is filled (has data)
                       const isFilled = isCellFilled(row, bayIdx, tier);
 
-                      // Check if cell is in temporary selection
-                      const isInTempSelection = tempSelectedCells.some(
-                        (cell) =>
-                          cell.row === row &&
-                          cell.bay === bayIdx &&
-                          cell.tier === tier
+                      // Check if cell is being dragged
+                      const isDraggingOver = isCellBeingDragged(
+                        row,
+                        bayIdx,
+                        tier
                       );
 
                       // Determine cell class based on state
                       let cellClass = "cell";
-                      if (isFilled) {
+                      if (isDraggingOver) {
+                        cellClass += isDeleteMode ? " deleting" : " dragging";
+                      } else if (isFilled) {
                         cellClass += " filled";
-                      }
-                      if (isInTempSelection) {
-                        cellClass += isDeleteMode ? " deleting" : " highlight";
                       }
 
                       return (
@@ -557,7 +575,20 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
                           onMouseEnter={() =>
                             handleMouseEnter(row, bayIdx, tier)
                           }
+                          onMouseLeave={() => {
+                            if (isDragging) {
+                              handleMouseEnter(row, bayIdx, tier);
+                            }
+                          }}
                           onMouseUp={handleMouseUp}
+                          onContextMenu={(e) => {
+                            // Add right-click to delete single cells
+                            e.preventDefault();
+                            if (isCellFilled(row, bayIdx, tier)) {
+                              // Delete this cell immediately
+                              handleDeleteSingleCell(row, bayIdx, tier);
+                            }
+                          }}
                           onClick={() => {
                             if (
                               isDeleteMode &&
@@ -571,14 +602,6 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
                             ) {
                               // Add cell in normal mode
                               handleCellClick(row, bayIdx, tier);
-                            }
-                          }}
-                          onContextMenu={(e) => {
-                            // Add right-click to delete single cells
-                            e.preventDefault();
-                            if (isCellFilled(row, bayIdx, tier)) {
-                              // Delete this cell immediately
-                              handleDeleteSingleCell(row, bayIdx, tier);
                             }
                           }}
                         >
