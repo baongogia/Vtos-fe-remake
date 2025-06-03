@@ -5,14 +5,11 @@ import { TabsProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import BlockGrading from "./BlockGrading";
-// import SelectBarge from "./SelectBarge";
 import MainScreen from "./MainScreen";
 import { useEffect } from "react";
 
-// Define the SharedDirectory interface
-
 function CreatePrePlanning() {
-  const t = useTranslations("CreatePrePlanning"); // Assuming 'CreatePrePlanning' is the namespace for translations
+  const t = useTranslations("CreatePrePlanning");
   const items: TabsProps["items"] = [
     {
       key: "1",

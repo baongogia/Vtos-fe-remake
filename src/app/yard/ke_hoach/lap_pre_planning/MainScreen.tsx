@@ -96,7 +96,7 @@ const MainScreen: React.FC = () => {
   const [color, setColor] = useState<Color>(); // Màu mặc định
   const [isDeleteMode, setIsDeleteMode] = useState(false); // State for delete mode
   const [isOverallLoading, setIsOverallLoading] = useState(false);
-  // Function to toggle between delete and add modes
+  //! Function to toggle between delete and add modes
   const toggleDeleteMode = () => {
     setIsDeleteMode((prev) => !prev);
     toast.info(
@@ -104,27 +104,27 @@ const MainScreen: React.FC = () => {
     );
   };
 
-  // Tính toán màu nền từ giá trị của ColorPicker
+  //! Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
     () =>
       typeof color === "string" ? color : color?.toHexString() || "#ffffff",
     [color]
   );
 
-  // CSS cho nút
+  //! CSS cho nút
   const imgStyle: React.CSSProperties = {
     backgroundColor: bgColor,
     borderRadius: "4px",
-    padding: "5px",
   };
 
-  // New styles for delete button with dynamic class
+  //! New styles for delete button with dynamic class
   const deleteButtonStyle: React.CSSProperties = {
     cursor: "pointer",
     scale: "1.2",
     marginRight: 5,
     backgroundColor: "white",
     borderRadius: "50%",
+    padding: 0,
   };
 
   const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
@@ -272,7 +272,7 @@ const MainScreen: React.FC = () => {
       console.error("Lỗi trong fetchLayout:", error);
     }
   };
-  // Hàm fetch dữ liệu tùy chọn từ các API
+  //! Hàm fetch dữ liệu tùy chọn từ các API
   const fetchSelection = useCallback(
     async (
       bargeCD: string,
@@ -323,7 +323,7 @@ const MainScreen: React.FC = () => {
     []
   );
 
-  // Hàm lấy dữ liệu block preplan
+  //! Hàm lấy dữ liệu block preplan
   const fetchDataBlockPreView = useCallback(
     async (shipCd?: string, cntrClass?: string) => {
       try {
@@ -336,7 +336,7 @@ const MainScreen: React.FC = () => {
     []
   );
 
-  // Hàm lấy dữ liệu thống kê
+  //! Hàm lấy dữ liệu thống kê
   const fetchDataStatistic = useCallback(
     async (shipCD: string, status: string, size: string) => {
       try {
@@ -354,7 +354,7 @@ const MainScreen: React.FC = () => {
     fetchColorBlock();
   }, []);
 
-  // Xử lý khi submit form
+  //! Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
     if (isOverlayVisible === true) {
       // Nếu đang ở màn hình overlay, gọi API block preplan
@@ -370,7 +370,7 @@ const MainScreen: React.FC = () => {
     }
   };
 
-  // Xử lý khi chọn hàng trong bảng
+  //! Xử lý khi chọn hàng trong bảng
   const onRowSelect = async () => {
     const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
@@ -432,7 +432,7 @@ const MainScreen: React.FC = () => {
     console.log(`switch to ${checked}`);
   };
 
-  // Modal Setup SEQ
+  //! Modal Setup SEQ
   const showModalSetupSEQ = useCallback(() => {
     setIsModalVisibleSetupSEQ(true);
   }, []);
@@ -442,7 +442,7 @@ const MainScreen: React.FC = () => {
     setIsModalVisibleSetupSEQ(false); // Đóng modal
   }, []);
 
-  // Select Barge
+  //! Select Barge
   const handleSelectShip = (selectedShip: SelectBarge) => {
     if (selectedShip && selectedShip.shipCD) {
       // form.setFieldsValue({ shipKey: selectedShip.shipCD });
@@ -554,7 +554,7 @@ const MainScreen: React.FC = () => {
           }));
 
           // Show notification
-          toast.success(`Container at ${blockName}-${row}-${tier} removed`);
+          // toast.success(`Container at ${blockName}-${row}-${tier} removed`);
         }
         return;
       }
@@ -686,9 +686,9 @@ const MainScreen: React.FC = () => {
           }));
 
           // Show notification
-          toast.success(
-            `Removed ${containersToRemove.length} containers from ${blockName}`
-          );
+          // toast.success(
+          //   `Removed ${containersToRemove.length} containers from ${blockName}`
+          // );
         }
       } else if (
         !isDeleteMode &&
@@ -787,9 +787,9 @@ const MainScreen: React.FC = () => {
         const updatedContainersCount = updatedPositions.size;
 
         if (newContainersCount > 0 || updatedContainersCount > 0) {
-          toast.success(
-            `Block ${blockName}: Added ${newContainersCount} new containers, updated ${updatedContainersCount} existing containers`
-          );
+          // toast.success(
+          //   `Block ${blockName}: Added ${newContainersCount} new containers, updated ${updatedContainersCount} existing containers`
+          // );
         }
       }
 
@@ -931,7 +931,7 @@ const MainScreen: React.FC = () => {
                         }}
                         onMouseDown={() => {
                           if (isPickingColor && cellData && cellData.color) {
-                            setColor(cellData.color);
+                            setColor(`#${cellData.color}` as unknown as Color);
                             setIsPickingColor(false);
                             return;
                           }
@@ -1216,11 +1216,11 @@ const MainScreen: React.FC = () => {
     setIsClient(true);
   }, []);
 
+  //! Disable overflowX on body
   useEffect(() => {
-    const originalOverflowX = document.body.style.overflowX;
-    document.body.style.overflowX = "unset";
+    document.body.classList.add("no-overflow-x");
     return () => {
-      document.body.style.overflowX = originalOverflowX;
+      document.body.classList.remove("no-overflow-x");
     };
   }, []);
 
@@ -1268,7 +1268,7 @@ const MainScreen: React.FC = () => {
                           borderRadius: "50%",
                         }}
                         src="/assets/image/action/tsContextHelp.png"
-                        alt="qq"
+                        alt="help-icon"
                       />
                     </Form.Item>
                   </div>
@@ -1294,49 +1294,72 @@ const MainScreen: React.FC = () => {
                             alt="color-icon"
                             style={{
                               ...imgStyle,
-                              opacity: isDeleteMode ? 0.5 : 1, // Dim the color icon when in delete mode
+                              opacity: isDeleteMode ? 0.5 : 1,
                               scale: "1.2",
                               backgroundColor: "white",
+                              padding: 0,
                               borderRadius: "50%",
+                              marginRight: 12,
                             }}
                           />
                         </ColorPicker>
                         {color && (
-                          <span
-                            style={{
-                              fontFamily: "monospace",
-                              color: "#222",
-                              fontWeight: 600,
-                              background: "#f6fbfe",
-                              borderRadius: 4,
-                              padding: "2px 8px",
-                              fontSize: 15,
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
+                          <ColorPicker
+                            value={color}
+                            onChange={setColor}
+                            disabled={isDeleteMode || isPickingColor}
                           >
-                            <div
+                            <span
                               style={{
-                                width: 15,
-                                height: 15,
-                                borderRadius: "25%",
-                                display: "inline-block",
-                                backgroundColor:
+                                fontFamily: "monospace",
+                                color: "#222",
+                                fontWeight: 600,
+                                background: "#ffffff",
+                                border: `1.1px solid ${
                                   typeof color === "string"
-                                    ? `#${color}`
-                                    : color?.toHexString(),
+                                    ? `${color}`
+                                    : color.toHexString()
+                                }`,
+                                borderRadius: 4,
+                                padding: "2px 8px",
+                                fontSize: 15,
+                                display: "flex",
+                                alignItems: "center",
+                                textTransform: "uppercase",
+                                gap: 8,
+                                cursor:
+                                  isDeleteMode || isPickingColor
+                                    ? "not-allowed"
+                                    : "pointer",
                               }}
-                            ></div>
-                            {typeof color === "string"
-                              ? `#${color}`
-                              : color.toHexString()}
-                          </span>
+                            >
+                              <div
+                                style={{
+                                  width: 15,
+                                  height: 15,
+                                  borderRadius: "25%",
+                                  display: "inline-block",
+                                  backgroundColor:
+                                    typeof color === "string"
+                                      ? `${color}`
+                                      : color?.toHexString(),
+                                }}
+                              ></div>
+                              {typeof color === "string"
+                                ? `${color}`
+                                : color.toHexString()}
+                            </span>
+                          </ColorPicker>
                         )}
                       </div>
                     </Form.Item>
                   </div>
-                  <div style={{ padding: "0px", cursor: "pointer" }}>
+                  <div
+                    className={`${
+                      isPickingColor ? "color-picker-animated" : ""
+                    }`}
+                    style={{ padding: "0px", cursor: "pointer" }}
+                  >
                     <Form.Item name="pickColor" style={{ height: 30 }}>
                       <Image
                         quality={100}
@@ -1353,6 +1376,7 @@ const MainScreen: React.FC = () => {
                           scale: "1.2",
                           opacity: isDeleteMode ? 0.4 : 1,
                           cursor: isDeleteMode ? "not-allowed" : "pointer",
+                          padding: 0,
                         }}
                         onClick={() =>
                           !isDeleteMode && setIsPickingColor((prev) => !prev)
