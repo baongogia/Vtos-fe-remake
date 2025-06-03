@@ -418,7 +418,7 @@ function ReportReeferContOutput() {
                     display: "flex",
                     justifyContent: "flex-end",
                     width: "100%",
-                    marginTop: "12px",
+                    marginTop: "11px",
                   }}
                 >
                   <Button
