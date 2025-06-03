@@ -1,18 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
-import RowView from "./Row";
-import BayView from "./Bay";
-import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
 import { toast } from "react-toastify";
-import Cselect from "@/components/basicUI/Cselect";
+import BayView from "./Bay";
+import RowView from "./Row";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
@@ -41,7 +41,8 @@ export default function LiftOnOffOrder() {
   >([]);
   const [isDeleteMode, setIsDeleteMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  console.log("bays", bays);
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSaveEffect, setShowSaveEffect] = useState(false); // New state for save effect
 
   const fetchBlockOptions = async () => {
     try {
@@ -160,15 +161,71 @@ export default function LiftOnOffOrder() {
     const payload = { seqmodels, bays };
 
     try {
-      setIsLoading(true);
+      setIsSaving(true);
+      setShowSaveEffect(true); // Start save effect
       await updateBayRef(payload);
       toast.success(mes("success.updateInfor"));
+
+      // Keep showing the effect for a moment after success
+      setTimeout(() => {
+        setShowSaveEffect(false);
+      }, 1000);
     } catch (error: any) {
       toast.error(mes("error.updateInfor"), error);
+      setShowSaveEffect(false); // Stop effect on error
     } finally {
-      setIsLoading(false);
+      setIsSaving(false);
+      // Safety cleanup in case of unexpected flow
+      setTimeout(() => {
+        setShowSaveEffect(false);
+      }, 1500);
     }
   };
+
+  // Define styles for the content3 container
+  const getContent3Style = () => {
+    const baseStyle = {
+      // height: "100%",
+      width: "100%",
+      position: "relative" as const,
+    };
+
+    if (showSaveEffect) {
+      return {
+        ...baseStyle,
+        border: "3px solid #4CAF50",
+        boxShadow: "0 0 15px rgba(76, 175, 80, 0.7)",
+        borderRadius: "8px",
+        animation: "savePulse 1.5s infinite",
+      };
+    } else if (isDeleteMode) {
+      return {
+        ...baseStyle,
+        border: "3px solid #D83232",
+        boxShadow: "0 0 8px rgba(216, 50, 50, 0.7)",
+        borderRadius: "8px",
+      };
+    }
+
+    return baseStyle;
+  };
+
+  // Add CSS for save animation
+  useEffect(() => {
+    const styleElement = document.createElement("style");
+    styleElement.innerHTML = `
+      @keyframes savePulse {
+        0% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.7); }
+        50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.9); }
+        100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.7); }
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   return (
     <LayoutContent
@@ -203,8 +260,17 @@ export default function LiftOnOffOrder() {
             >
               {isDeleteMode ? "Đang ở chế độ xóa" : t("deleteOrder")}
             </Cbutton>
-            <Cbutton onClick={saveSequence} disabled={isLoading}>
-              {t("saveOrder")}
+            <Cbutton onClick={saveSequence} disabled={isLoading || isSaving}>
+              {isSaving ? (
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <Spin size="small" />
+                  <span>Đang lưu...</span>
+                </div>
+              ) : (
+                t("saveOrder")
+              )}
             </Cbutton>
             <Cbutton
               style={{
@@ -271,40 +337,78 @@ export default function LiftOnOffOrder() {
         />
       }
       content3={
-        <div style={{ height: "100%", width: "100%", position: "relative" }}>
-          {isLoading ? (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                height: "100%",
-                flexDirection: "column",
-                gap: "16px",
-              }}
-            >
-              <Spin size="large" />
-              <div>Đang tải dữ liệu...</div>
-            </div>
-          ) : (
-            <>
-              {viewMode === "Bay" ? (
-                <BayView
-                  BLOCK={selectedBlock}
-                  blockData={blockData}
-                  setBays={setBays}
-                  isDeleteMode={isDeleteMode}
-                />
-              ) : (
-                <RowView
-                  BLOCK={selectedBlock}
-                  setBays={setBays}
-                  isDeleteMode={isDeleteMode}
-                />
-              )}
-            </>
-          )}
-        </div>
+        <>
+          <div style={getContent3Style()}>
+            {isLoading ? (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                  flexDirection: "column",
+                  gap: "16px",
+                }}
+              >
+                <Spin size="large" />
+                <div>Đang tải dữ liệu...</div>
+              </div>
+            ) : (
+              <>
+                {viewMode === "Bay" ? (
+                  <BayView
+                    BLOCK={selectedBlock}
+                    blockData={blockData}
+                    setBays={setBays}
+                    isDeleteMode={isDeleteMode}
+                  />
+                ) : (
+                  <RowView
+                    BLOCK={selectedBlock}
+                    setBays={setBays}
+                    isDeleteMode={isDeleteMode}
+                  />
+                )}
+              </>
+            )}
+            {showSaveEffect && !isLoading && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  backgroundColor: "rgba(255, 255, 255, 0.7)",
+                  zIndex: 10,
+                  borderRadius: "8px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
+                  <Spin size="large" />
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "#4CAF50",
+                    }}
+                  >
+                    Đang lưu thứ tự...
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       }
     />
   );

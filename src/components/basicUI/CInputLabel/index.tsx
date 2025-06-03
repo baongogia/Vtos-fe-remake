@@ -8,6 +8,7 @@ interface InputWithLabelProps extends InputProps {
   value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
   type?: "text" | "number";
+  activeLabelBgColor?: string; // New prop for label background color
 }
 
 const CInputLabel: React.FC<InputWithLabelProps> = ({
@@ -17,6 +18,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
   onChange,
   disabled,
   type = "text",
+  activeLabelBgColor = "#fff", // Default white background
   ...inputProps
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
@@ -68,6 +70,15 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
         : ""
     }
     ${disabled ? "disabled" : ""}`}
+          style={{
+            // Add inline style to override background color when active
+            ...(hasFocus ||
+            (inputValue !== undefined && inputValue !== "") ||
+            (defaultValue !== undefined && defaultValue !== "") ||
+            disabled
+              ? { background: activeLabelBgColor }
+              : {}),
+          }}
         >
           {label}
         </div>

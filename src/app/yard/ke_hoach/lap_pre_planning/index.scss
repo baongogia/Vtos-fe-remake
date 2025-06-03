@@ -211,6 +211,77 @@
   animation: spin 1s linear infinite;
 }
 
+// Dark Mode Styling
+html.dark {
+  .mainScreen-area {
+    .grid-cell {
+      border: 1px solid #444;
+      background-color: #222;
+      color: #eee;
+
+      &.selected-cell {
+        background-color: rgba(0, 123, 255, 0.5);
+      }
+      &.ag-cell-range-selected:not(.ag-cell-range-single-cell),
+      &.ag-cell-range-selected {
+        background-color: rgba(0, 123, 255, 0.5) !important;
+      }
+    }
+
+    .setting-form {
+      background-color: #2a2a2a;
+      border: 1px solid #444;
+      color: #eee;
+    }
+
+    .setting-form h4 {
+      background-color: #333;
+      color: #eee;
+    }
+
+    .btn-save-pre {
+      background-color: #3a95b8;
+      color: #eee;
+      border-color: #2a7a99;
+    }
+
+    .ant-radio-button-wrapper {
+      background-color: #444;
+      color: #ddd;
+    }
+
+    .ant-radio-button-wrapper.ant-radio-button-wrapper-checked {
+      background-color: #333;
+      color: #5dc9ef !important;
+    }
+
+    .mainScreen-area2 {
+      background-color: #222;
+      color: #eee;
+    }
+
+    .ant-segmented {
+      border-color: #444;
+      background-color: #333;
+    }
+  }
+
+  /* Override AG Grid dark mode styles */
+  .ag-theme-alpine {
+    --ag-background-color: #222;
+    --ag-foreground-color: #eee;
+    --ag-border-color: #444;
+    --ag-header-background-color: #333;
+    --ag-odd-row-background-color: #2a2a2a;
+
+    .ag-cell-range-selected:not(.ag-cell-focus),
+    .ag-body-viewport:not(.ag-has-focus)
+      .ag-cell-range-single-cell:not(.ag-cell-inline-editing) {
+      background-color: rgba(0, 123, 255, 0.5) !important;
+    }
+  }
+}
+
 // Add delete mode styling
 .delete-mode {
   .grid-cell {
