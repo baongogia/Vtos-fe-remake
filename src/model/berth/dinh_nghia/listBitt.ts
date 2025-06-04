@@ -1,4 +1,5 @@
 export interface dtoListBitt {
+  unitKey?: string | null;
   id?: string | null;
   bittCD?: string | null;
   coordX?: string | null;

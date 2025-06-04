@@ -75,6 +75,7 @@ const TransitContainer: React.FC = () => {
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  // ! Step 1
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -309,7 +310,7 @@ const TransitContainer: React.FC = () => {
       })
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
-
+  // ! Step 2
   const validateRowData = useCallback(
     (data: dtoCntrThru): boolean => {
       let isValid = true;
@@ -543,7 +544,7 @@ const TransitContainer: React.FC = () => {
     },
     [itemErrorsFromRedux, updateRowDataAndTrackChanges]
   );
-
+  // ! Step 3
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id;
@@ -730,7 +731,7 @@ const TransitContainer: React.FC = () => {
       loadRowOptions();
     }
   }, [rowData, fetchFilteredLocalSZPTOptions]);
-
+  // ! Step 4
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -1116,7 +1117,7 @@ const TransitContainer: React.FC = () => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
+  // ! Step 5
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
@@ -1323,6 +1324,7 @@ const TransitContainer: React.FC = () => {
       const newRows: dtoCntrThru[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         const payload = {
+          // ! Step 7
           unitKey: `${Date.now()}_${i}`,
           shipKey: selectedShipKey?.shipKey || "",
           vPos: "",
@@ -1373,7 +1375,7 @@ const TransitContainer: React.FC = () => {
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
   }, []);
-
+  // ! Step 6
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 

@@ -29,6 +29,17 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import InputSearch from "@/components/basicUI/InputSearch";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+import { useSelector } from "react-redux";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { store } from "@/lib/store";
 
 const BittList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -36,11 +47,6 @@ const BittList: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoListBitt[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoListBitt[]>([]);
-  const [rowDataTemp, setrowDataTemp] = useState<dtoListBitt[]>([]);
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -48,6 +54,10 @@ const BittList: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [berthOptions, setBerthOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
+
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
   const fetchOptions = useCallback(async () => {
     try {
@@ -59,15 +69,14 @@ const BittList: React.FC = () => {
     }
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await getListBitt();
       setRowData(res.data.data);
-      setrowDataTemp(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  };
+  }, []);
 
   const onFinish = () => {
     // const berthCD = form.getFieldValue("berthCD");
@@ -95,69 +104,86 @@ const BittList: React.FC = () => {
         cellEditorParams: {
           values: berthOptions,
         },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "berthCD", params);
+        },
       },
       {
         field: "bittCD",
-        headerName:
-          t("bittCode") + (validationErrors.includes("berthCD") ? " ⚠️" : ""),
+        headerName: t("bittCode"),
         editable: true,
         cellStyle: (params) => {
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
-            : null;
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "bittCD", params);
         },
       },
-      { field: "coordX", headerName: t("meterFrom"), editable: true },
-      { field: "coordY", headerName: t("meterTo"), editable: true },
+      {
+        field: "coordX",
+        headerName: t("meterFrom"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "coordX", params);
+        },
+      },
+      {
+        field: "coordY",
+        headerName: t("meterTo"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "coordY", params);
+        },
+      },
       { field: "note", headerName: t("note"), editable: true },
     ],
-    [t, duplicateCusIDs, berthOptions]
+    [t, duplicateCusIDs, berthOptions, itemErrorCellStyle]
   );
 
   const validateRowData = useCallback(
     (data: dtoListBitt): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.bittCD || "") || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
-      const newErrors: string[] = [];
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
 
-      // Apply validation checks
-      if (!validateField(t("bittCD"), data.bittCD, true)) {
-        newErrors.push("bittCD");
-        isValid = false;
-      }
+      const requiredFields: Array<{ field: keyof dtoListBitt; label: string }> =
+        [
+          { field: "berthCD", label: t("dockCode") },
+          { field: "bittCD", label: t("bittCode") },
+          { field: "coordX", label: t("meterFrom") },
+          { field: "coordY", label: t("meterTo") },
+        ];
 
-      setValidationErrors(newErrors);
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.id || "", {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
-      // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.bittCD === data.bittCD
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t, rowStatus]
+    [t]
   );
 
   useEffect(() => {
@@ -167,12 +193,15 @@ const BittList: React.FC = () => {
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-      // Cập nhật mảng changedValues
+    async (event: CellValueChangedEvent) => {
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const { newValue } = event;
+      const fieldName: any = event.colDef.field;
+
       setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -196,23 +225,23 @@ const BittList: React.FC = () => {
       });
 
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.bittCD !== event.data.bittCD
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData.map((row) => row.bittCD || "");
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
         );
-        updatedRows.push(event.data);
-
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.bittCD);
-        const duplicates = allCusIDs
-          .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String);
-
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
         }
+
         return updatedRows;
       });
     },
@@ -222,116 +251,133 @@ const BittList: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.bittCD === row.bittCD);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoListBitt[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.berthCD === row.berthCD &&
-            existingRow.bittCD === row.bittCD &&
-            existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.bittCD }))
-        );
+      if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some(
-            (existing) =>
-              existing.berthCD === row.berthCD && existing.bittCD === row.bittCD
-          )
-      );
+      //newRows nếu có thuộc t unique thì sẽ là hàng mới
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
+
       const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.bittCD === row.bittCD
-        );
-        if (isUpdated && !updatedRowIds.has(row.bittCD || "")) {
-          updatedRowIds.add(row.bittCD || "");
+        if (row.id) {
+          updatedRowIds.add(row.id);
           return true;
         }
         return false;
       });
-
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
+        let allRowsToValidate: any[] = [];
+
+        // Kiểm tra các dòng mới thêm
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        // Kiểm tra các dòng cập nhật
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.bittCD === row.bittCD)
+              invalidRows.some(
+                (invalidRow) => invalidRow.unitKey === row.unitKey
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
+
+          // Cuộn đến dòng lỗi đầu tiên nếu có thể
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
           return; // Dừng lại nếu có lỗi
         }
 
-        // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          await Promise.all(
+          // Bước 5: Thực hiện thêm các hàng mới
+          // Store unitKeys of the rows that will be added
+          // const addedUnitKeys = newRows.map((row) => row.unitKey);
+
+          const newEntries = await Promise.all(
             newRows.map(async (row) => {
-              // // Filter out empty or undefined values from the row
-              // const filteredRow = Object.fromEntries(
-              //   Object.entries(row).filter(
-              //     ([, value]) => value !== undefined && value !== ""
-              //   )
-              // ) as dtoListBitt;
-              console.log(row);
-              await addListBitt(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== null && value !== ""
+                )
+              ) as dtoListBitt;
+              await addListBitt(filteredRow);
             })
           );
+
+          // Remove successfully added rows from editedRows by unitKey
+          // setEditedRows((prev) =>
+          //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
+          // );
+
           toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
 
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        // Bước 6: Thực hiện cập nhật các hàng đã có
+        if (changedValues.length > 0) {
+          // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
-                ...row.data,
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              if (updateData.groupBerth !== undefined) {
-                updateData.groupBerth = Number(updateData.groupBerth);
-              }
               await updateListBitt(row.id, updateData);
             })
           );
-          setChangedValues([]);
+          // setChangedValues((prev) =>
+          //   prev.filter((row) => !changedValuesById.includes(row.id))
+          // );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.berthCD === row.berthCD)
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
         );
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setChangedValues([]);
         fetchData();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -340,7 +386,15 @@ const BittList: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
+  }, [
+    editedRows,
+    rowData,
+    validateRowData,
+    mes,
+    fetchData,
+    changedValues,
+    duplicateCusIDs,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -353,6 +407,7 @@ const BittList: React.FC = () => {
       const newRows: dtoListBitt[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           berthCD: "",
           bittCD: "",
           coordX: "",
@@ -366,7 +421,7 @@ const BittList: React.FC = () => {
     } else {
       toast.error(mes("error.enterValidRowsCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -376,27 +431,34 @@ const BittList: React.FC = () => {
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
       try {
         for (const data of selectedData) {
           if (data.id) {
+            // Xóa thông qua API nếu có id
             await deleteListBitt(data.id);
           }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.bittCD === row.bittCD)
-        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData();
       } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
+        toast.error(error.response?.data?.message);
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 
@@ -409,50 +471,79 @@ const BittList: React.FC = () => {
   }, []);
 
   usePasteHandler(
-    () => rowData, // Hàm lấy dữ liệu hiện tại
+    () => rowData,
     (newData) => {
-      setRowData(newData); // Cập nhật dữ liệu mới
-      // console.log("Dữ liệu sau khi paste:", newData);
-      // Kiểm tra và thêm vào `editedRows`
+      // Convert string boolean values to actual booleans
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
+
+        // Check for boolean fields based on columnDefs
+        columnDefs.forEach((col) => {
+          const field = col.field as string;
+          if (field && processedItem[field] !== undefined) {
+            // Handle known boolean fields explicitly
+            if (field === "vgm") {
+              if (typeof processedItem[field] === "string") {
+                processedItem[field] =
+                  processedItem[field]?.toString().toLowerCase() === "true" ||
+                  processedItem[field] === "1";
+              }
+            }
+          }
+        });
+
+        return processedItem;
+      });
+
+      setRowData(processedData);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 
-        newData.forEach((newItem) => {
+        processedData.forEach((newItem) => {
           const existingIndex = updatedEditedRows.findIndex(
-            (editedItem) => editedItem.id === newItem.id
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
           );
 
           if (existingIndex !== -1) {
-            // Nếu mục đã tồn tại, cập nhật
             updatedEditedRows[existingIndex] = {
               ...updatedEditedRows[existingIndex],
               ...newItem,
             };
           } else {
-            // Nếu mục chưa tồn tại, thêm vào
             updatedEditedRows.push(newItem);
           }
         });
 
-        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
         return updatedEditedRows;
       });
-    }, // Hàm cập nhật dữ liệu
-    gridRef, // Tham chiếu tới bảng
+    },
+    gridRef,
     (changes) => {
-      // console.log("Danh sách các thay đổi khi paste:", changes);
+      // Apply the same boolean conversion to changes
+      const processedChanges = changes.map((change) => {
+        if (!change.id || !change.data) return change;
+
+        const processedData = { ...change.data };
+        // Handle known boolean fields
+        if ("vgm" in processedData && typeof processedData.vgm === "string") {
+          processedData.vgm =
+            processedData.vgm?.toString().toLowerCase() === "true" ||
+            processedData.vgm === "1";
+        }
+
+        return { ...change, data: processedData };
+      });
+
       setChangedValues((prevChangedValues) => {
         const updatedChanges = [...prevChangedValues];
 
-        changes.forEach((newChange) => {
-          // Bỏ qua các mục không có id
+        processedChanges.forEach((newChange) => {
           if (!newChange.id) return;
           const existingIndex = updatedChanges.findIndex(
             (change) => change.id === newChange.id
           );
 
           if (existingIndex !== -1) {
-            // Nếu id đã tồn tại, cập nhật data
             updatedChanges[existingIndex] = {
               ...updatedChanges[existingIndex],
               data: {
@@ -461,7 +552,6 @@ const BittList: React.FC = () => {
               },
             };
           } else {
-            // Nếu id chưa tồn tại, thêm vào danh sách
             updatedChanges.push(newChange);
           }
         });

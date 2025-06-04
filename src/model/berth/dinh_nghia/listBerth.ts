@@ -1,4 +1,5 @@
 export interface dtoListBerth {
+  unitKey?: string | null;
   id?: string | null;
   berthCD?: string | null;
   berthSeq?: number | null;
