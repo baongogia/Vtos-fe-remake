@@ -15,6 +15,7 @@ import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
 import {
   addItemError,
+  clearAllItemErrors,
   removeItemError,
   selectAllErrors,
   selectAllItemErrors,
@@ -102,17 +103,12 @@ const StowageBayPlan: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<any[]>([]);
-  const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const gridRef = useRef<AgGridReact<any>>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<dtoVesselSchedule>();
@@ -120,7 +116,6 @@ const StowageBayPlan: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
-  const [keyCago, setKeyCago] = useState<string>("");
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -339,11 +334,10 @@ const StowageBayPlan: React.FC = () => {
           }
         }
         setEditedRows([]);
-        setValidationErrors([]);
         setDuplicateCusIDs([]);
         setDuplicateVPos([]);
         setChangedValues([]);
-        setrowDataTemp(dataWithQuantity);
+        store.dispatch(clearAllItemErrors());
         setRowData(dataWithQuantity);
       } catch (error: any) {
         toast.error(error.response.data);
@@ -518,10 +512,9 @@ const StowageBayPlan: React.FC = () => {
         });
       }
 
-      // Cập nhật trạng thái hàng trong rowData
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
+          getItemId(row) === itemId
             ? {
                 ...row,
                 isError: !isValid,
@@ -530,14 +523,6 @@ const StowageBayPlan: React.FC = () => {
               }
             : row
         )
-      );
-
-      // Lưu trạng thái xác thực vào rowStatus
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo || "", {
-          isSaved: isValid,
-          isError: !isValid,
-        })
       );
 
       return isValid;
@@ -551,12 +536,7 @@ const StowageBayPlan: React.FC = () => {
     }
   }, [validationErrors]);
   const updateRowDataAndTrackChanges = useCallback(
-    (
-      id: string,
-      updatedData: Partial<any>,
-      // id?: string,
-      event?: CellValueChangedEvent
-    ) => {
+    (id: string, updatedData: Partial<any>, event?: CellValueChangedEvent) => {
       setRowData((prev) =>
         prev.map((row) =>
           getItemId(row) === id ? { ...row, ...updatedData } : row
@@ -715,7 +695,6 @@ const StowageBayPlan: React.FC = () => {
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
       const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
-      const regex = /^\d{2}\d{2}\d{2}$/;
       let checkPase = false;
       if (fieldName === "vPos") {
         if (!validateVPosLength(newValue, itemId, itemId)) {
@@ -728,9 +707,6 @@ const StowageBayPlan: React.FC = () => {
         }
 
         store.dispatch(removeItemError({ itemId, field: "vPos" }));
-      }
-      if (fieldName === "cargoTypeCD" && newValue) {
-        setKeyCago(newValue);
       }
 
       if (fieldName === "cntrNo") {
@@ -757,39 +733,44 @@ const StowageBayPlan: React.FC = () => {
           const matchedData = res.data.data.find(
             (item: any) => item.cntrNo === newValue
           );
-          console.log("matchedData", matchedData);
 
           if (matchedData) {
+            // Sử dụng getItemId để lấy ID duy nhất cho dòng hiện tại
+            const currentItemId = getItemId(event.data);
+
             // Kiểm tra nếu dòng đã tồn tại với cùng cntrNo
-            // Phân biệt trường hợp kiểm tra theo id hoặc unitKey
             const isDuplicate = rowData.some((row) => {
-              // Nếu đang xử lý dòng có id (dòng đã được lưu trong database)
-              if (id) {
-                return row.cntrNo === matchedData.cntrNo && row.id !== id;
-              }
-              // Nếu đang xử lý dòng mới (chỉ có unitKey, chưa lưu database)
-              else if (unitKey) {
-                return (
-                  row.cntrNo === matchedData.cntrNo && row.unitKey !== unitKey
-                );
-              }
-              return false;
+              const rowItemId = getItemId(row);
+              return (
+                row.cntrNo === matchedData.cntrNo && rowItemId !== currentItemId
+              );
             });
 
             if (isDuplicate) {
               toast.warning(`Container ${newValue} already exists.`);
+
               // Khôi phục giá trị cũ nếu bị trùng lặp
               setRowData((prev) =>
                 prev.map((row) => {
-                  // Kiểm tra theo id hoặc unitKey tùy theo trường hợp
-                  if (id && row.id === id) {
-                    return { ...row, cntrNo: event.oldValue };
-                  } else if (unitKey && row.unitKey === unitKey) {
+                  const rowItemId = getItemId(row);
+                  if (rowItemId === currentItemId) {
                     return { ...row, cntrNo: event.oldValue };
                   }
                   return row;
                 })
               );
+
+              // Nếu đã có lỗi validation cho container này, cập nhật
+              store.dispatch(
+                addItemError({
+                  itemId: currentItemId,
+                  error: {
+                    field: "cntrNo",
+                    message: `Container ${newValue} đã tồn tại trong danh sách`,
+                  },
+                })
+              );
+
               return;
             }
 
@@ -806,13 +787,24 @@ const StowageBayPlan: React.FC = () => {
               etb: selectedShipKey?.etb || null,
               cmStatus: "B",
             };
-            updateRowDataAndTrackChanges(itemId, updatedRow);
-            // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+
+            // Xóa lỗi validation nếu có
+            store.dispatch(
+              removeItemError({ itemId: currentItemId, field: "cntrNo" })
+            );
+
+            // Cập nhật dữ liệu bằng hàm có sẵn
+            updateRowDataAndTrackChanges(currentItemId, updatedRow);
+
+            // Thực hiện kiểm tra tính hợp lệ cho dòng này
             checkPase = validateRowData(updatedRow);
 
             toast.success(`Cập nhật dữ liệu thành công ${newValue}.`);
           } else {
-            // toast.warning(`No information found for Container ${newValue}.`);
+            // Không có dữ liệu container từ API, ghi log hoặc có thể hiển thị cảnh báo
+            console.log(`No information found for Container ${newValue}.`);
+            // Cập nhật dữ liệu với container number mới nhưng không có thông tin khác
+            updateRowDataAndTrackChanges(itemId, { cntrNo: newValue });
           }
         } catch (error) {
           console.error("Error fetching data for cntrNo:", error);
@@ -821,9 +813,15 @@ const StowageBayPlan: React.FC = () => {
           );
 
           // Add validation error for cntrNo if an error occurs
-          if (!validationErrors.includes("cntrNo")) {
-            setValidationErrors((prev) => [...prev, "cntrNo"]);
-          }
+          store.dispatch(
+            addItemError({
+              itemId,
+              error: {
+                field: "cntrNo",
+                message: "Lỗi khi tìm kiếm thông tin container",
+              },
+            })
+          );
         }
       }
 
@@ -946,6 +944,7 @@ const StowageBayPlan: React.FC = () => {
         );
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
         // Check for duplicate vPos
         const allVPos = rowData.map((row) => row.vPos);
         const vPosDuplicates = allVPos.filter(
@@ -972,7 +971,6 @@ const StowageBayPlan: React.FC = () => {
       selectedShipKey?.shipKey,
       selectedShipKey?.shipVoy,
       selectedShipKey?.shipYear,
-      validationErrors,
       validateRowData,
       updateRowDataAndTrackChanges,
       validateBayNumberAndSize,
@@ -1387,6 +1385,7 @@ const StowageBayPlan: React.FC = () => {
       handleOwnerScroll,
       oprOptions,
       stateMode,
+      duplicateVPos,
       itemErrorCellStyle,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -1420,6 +1419,7 @@ const StowageBayPlan: React.FC = () => {
         );
         return;
       }
+      console.log("itemErrorsFromRedux", itemErrorsFromRedux);
 
       const hasVPosErrors = itemErrorsFromRedux.some((item) =>
         item.errors.some((err) => err.field === "vPos")
@@ -1429,24 +1429,21 @@ const StowageBayPlan: React.FC = () => {
         toast.error("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
         return;
       }
-      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
-      //newRows nếu có thuộc t unique thì sẽ là hàng mới
-      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
-
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey !== undefined
+      );
       const updatedRows = editedRows.filter((row) => {
-        if (row.id && row.unitKey === undefined) {
-          updatedRowIds.add(row.id); // Thêm id vào tập hợp
-          return true; // Là hàng cập nhật
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
         }
-        return false; // Không phải hàng cập nhật
+        return false;
       });
 
       try {
         // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
         let allRowsToValidate: any[] = [];
-        console.log("newRows", newRows);
-        console.log("updatedRows", updatedRows);
 
         // Kiểm tra các dòng mới thêm
         if (newRows.length > 0) {
@@ -1466,15 +1463,21 @@ const StowageBayPlan: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
           // Cuộn đến dòng lỗi đầu tiên nếu có thể
-          if (gridRef.current && invalidRows.length > 0) {
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
             const firstInvalidRowIndex = rowData.findIndex(
-              (row) => row.cntrNo === invalidRows[0].cntrNo
+              (row) => getItemId(row) === getItemId(invalidRows[0])
             );
             if (firstInvalidRowIndex >= 0) {
               gridRef.current.api.ensureIndexVisible(
@@ -1497,8 +1500,44 @@ const StowageBayPlan: React.FC = () => {
           const data = {
             containers: newEntries as dtoAddSoDoHamHang[],
           };
-          await addListCntrDetailsExport(data);
+          const erro = await addListCntrDetailsExport(data);
+          if (erro.data.length > 0) {
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
 
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.id) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return isInErrorData;
+              })
+            );
+
+            toast.error(
+              `Có ${erro.data.length} dòng lỗi. Vui lòng kiểm tra lại.`
+            );
+            return;
+          }
           toast.success(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
@@ -1510,11 +1549,12 @@ const StowageBayPlan: React.FC = () => {
             const updateData: any = {
               ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
             };
-            const data = {
-              containers: [updatedEntries] as dtoCntrDetails[],
-            };
-            await updateCntrDetailsExport(row.id, data as dtoCntrDetails);
+            return updateData;
           });
+          const data = {
+            containers: [updatedEntries] as dtoCntrDetails[],
+          };
+          await updateCntrDetailsExport(data as dtoCntrDetails);
           toast.success(
             mes("success.customersUpdated", { count: changedValues.length })
           );
@@ -1523,7 +1563,9 @@ const StowageBayPlan: React.FC = () => {
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -1534,6 +1576,7 @@ const StowageBayPlan: React.FC = () => {
         setDuplicateVPos([]);
         setChangedValues([]);
         fetchDataCus();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -1546,11 +1589,14 @@ const StowageBayPlan: React.FC = () => {
     editedRows,
     rowData,
     validateRowData,
+    duplicateVPos,
+    itemErrorsFromRedux,
     mes,
     changedValues,
     fetchDataCus,
     duplicateCusIDs,
   ]);
+
   const handleExport = () => {
     excelUtils.exportToExcelSimple({
       columns: columnDefs, // Pass column definitions

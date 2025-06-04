@@ -408,8 +408,8 @@ export const getCntrDetails = (
   return api.get(url);
 };
 
-export const updateCntrDetailsExport = (id: string, data: any) => {
-  return api.put(`/v1/om/sbp/${id}`, data);
+export const updateCntrDetailsExport = (data: any) => {
+  return api.put(`/v1/om/sbp`, data);
 };
 
 export const updateListContTab3 = (id: string, data: any) => {
