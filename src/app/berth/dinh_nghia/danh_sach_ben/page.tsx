@@ -26,29 +26,40 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { useSelector } from "react-redux";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { store } from "@/lib/store";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const TerminalsList: React.FC = () => {
   const t = useTranslations("TerminalsList"); // Use translations for ContainerStatus
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoListBerth[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowDataTemp, setrowDataTemp] = useState<dtoListBerth[]>([]);
   const [rowData, setRowData] = useState<dtoListBerth[]>([]);
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
 
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+
   const fetchData = async () => {
     try {
       const res = await getListBerth();
       setRowData(res.data.data);
-      setrowDataTemp(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -57,6 +68,22 @@ const TerminalsList: React.FC = () => {
   useEffect(() => {
     fetchData();
   }, []);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -68,8 +95,7 @@ const TerminalsList: React.FC = () => {
     () => [
       {
         field: "berthCD",
-        headerName:
-          t("dockCode") + (validationErrors.includes("berthCD") ? " ⚠️" : ""),
+        headerName: t("dockCode"),
         editable: true,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
@@ -77,62 +103,92 @@ const TerminalsList: React.FC = () => {
             : null;
         },
       },
-      { field: "deepHeight", headerName: t("depth"), editable: true },
-      { field: "capacity", headerName: t("weight"), editable: true },
-      { field: "posFrom", headerName: t("meterFrom"), editable: true },
-      { field: "posTo", headerName: t("meterTo"), editable: true },
+      {
+        field: "deepHeight",
+        headerName: t("depth"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "deepHeight", params);
+        },
+      },
+      {
+        field: "capacity",
+        headerName: t("weight"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "capacity", params);
+        },
+      },
+      {
+        field: "posFrom",
+        headerName: t("meterFrom"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "posFrom", params);
+        },
+      },
+      {
+        field: "posTo",
+        headerName: t("meterTo"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "posTo", params);
+        },
+      },
       { field: "equipment", headerName: t("equipment"), editable: true },
       { field: "berthSeq", headerName: t("order"), editable: true },
       { field: "groupBerth", headerName: t("group"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
     ],
-    [t, duplicateCusIDs, validationErrors]
+    [t, duplicateCusIDs, itemErrorCellStyle]
   );
 
   const validateRowData = useCallback(
     (data: dtoListBerth): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.berthCD || "") || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
-      const newErrors: string[] = [];
+      const itemId = getItemId(data);
+      const errorMessages: string[] = [];
+      const requiredFields: Array<{
+        field: keyof dtoListBerth;
+        label: string;
+      }> = [
+        { field: "berthCD", label: t("dockCode") },
+        { field: "deepHeight", label: t("depth") },
+        { field: "capacity", label: t("weight") },
+        { field: "posFrom", label: t("meterFrom") },
+        { field: "posTo", label: t("meterTo") },
+      ];
 
-      // Apply validation checks
-      if (!validateField(t("dockCode"), data.berthCD, true)) {
-        newErrors.push("berthCD");
-        isValid = false;
-      }
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
 
-      setValidationErrors(newErrors);
-
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.id || "", {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
-      // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.berthCD === data.berthCD
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t, rowStatus]
+    [t]
   );
 
   useEffect(() => {
@@ -140,13 +196,17 @@ const TerminalsList: React.FC = () => {
   }, []);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-      // Cập nhật mảng changedValues
+    async (event: CellValueChangedEvent) => {
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const { newValue } = event;
+      const fieldName: any = event.colDef.field;
+
       setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -170,144 +230,210 @@ const TerminalsList: React.FC = () => {
       });
 
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.berthCD !== event.data.berthCD
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by berthCD across all rows
+        const allCusIDs = rowData.map((row) => row.berthCD ?? "");
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
         );
-        updatedRows.push(event.data);
+        // Update duplicateCusIDs with only duplicate IDs (excluding empty/falsey)
+        setDuplicateCusIDs(Array.from(new Set(duplicates.filter(Boolean))));
 
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.berthCD);
-        const duplicates = allCusIDs
-          .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String);
-
-        // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
         }
+
         return updatedRows;
       });
     },
     [rowData]
   );
 
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
+
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.berthCD === row.berthCD);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoListBerth[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.berthCD === row.berthCD && existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.berthCD }))
-        );
+      if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some((existing) => existing.berthCD === row.berthCD)
-      );
+      //newRows nếu có thuộc t unique thì sẽ là hàng mới
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
+
       const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.berthCD === row.berthCD
-        );
-        if (isUpdated && !updatedRowIds.has(row.berthCD || "")) {
-          updatedRowIds.add(row.berthCD || "");
+        if (row.id) {
+          updatedRowIds.add(row.id);
           return true;
         }
         return false;
       });
-
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
+        let allRowsToValidate: any[] = [];
+
+        // Kiểm tra các dòng mới thêm
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        // Kiểm tra các dòng cập nhật
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some(
-                (invalidRow) => invalidRow.berthCD === row.berthCD
-              )
+              invalidRows.some((invalidRow) => invalidRow.id === row.id)
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
+
+          // Cuộn đến dòng lỗi đầu tiên nếu có thể
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
           return; // Dừng lại nếu có lỗi
         }
 
-        // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          await Promise.all(
+          // Bước 5: Thực hiện thêm các hàng mới
+          // Store unitKeys of the rows that will be added
+          // const addedUnitKeys = newRows.map((row) => row.unitKey);
+
+          const newEntries = await Promise.all(
             newRows.map(async (row) => {
-              // Filter out empty or undefined values from the row
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(
-                  ([, value]) => value !== undefined && value !== ""
+                  ([, value]) => value !== null && value !== ""
                 )
               ) as dtoListBerth;
-              if (filteredRow.berthSeq !== null) {
-                filteredRow.berthSeq = Number(filteredRow.berthSeq);
-              }
-              if (filteredRow.groupBerth !== null) {
-                filteredRow.groupBerth = Number(filteredRow.groupBerth);
-              }
-
               await addListBerth(filteredRow);
             })
           );
+
+          // Remove successfully added rows from editedRows by unitKey
+          // setEditedRows((prev) =>
+          //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
+          // );
+
           toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
 
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        // Bước 6: Thực hiện cập nhật các hàng đã có
+        if (changedValues.length > 0) {
+          // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
-                ...row.data,
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              if (updateData.groupBerth !== undefined) {
-                updateData.groupBerth = Number(updateData.groupBerth);
-              }
               await updateListBerth(row.id, updateData);
             })
           );
-          setChangedValues([]);
+          // setChangedValues((prev) =>
+          //   prev.filter((row) => !changedValuesById.includes(row.id))
+          // );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.berthCD === row.berthCD)
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
         );
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setChangedValues([]);
         fetchData();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -316,7 +442,15 @@ const TerminalsList: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
+  }, [
+    editedRows,
+    rowData,
+    validateRowData,
+    mes,
+    fetchData,
+    changedValues,
+    duplicateCusIDs,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -329,6 +463,7 @@ const TerminalsList: React.FC = () => {
       const newRows: dtoListBerth[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           berthCD: "",
           berthSeq: null,
           tmnlCD: "",
@@ -360,18 +495,25 @@ const TerminalsList: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
       try {
         for (const data of selectedData) {
           if (data.id) {
             await deleteListBerth(data.id);
           }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.berthCD === row.berthCD)
-        );
         setRowData(remainingRows);
-        toast.success(mes("success.dataDeleted"));
-        fetchData();
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })

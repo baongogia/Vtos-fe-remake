@@ -165,6 +165,7 @@ const ProductManifest: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+
   const boardCastQuickSearch =
     useBroadcastChannel<BoardCastChannelNew>("quickSearch");
 
