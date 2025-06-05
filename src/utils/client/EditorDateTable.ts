@@ -27,22 +27,17 @@ export class DatepickerCellEditor implements ICellEditorComp {
       }
     }
 
-    // Kiểm tra nếu giá trị là hợp lệ và loại bỏ phần "Z" trước khi gán vào input
-    // if (value) {
-    //   // Lấy phần YYYY-MM-DDTHH:mm từ ISO string
-    //   const isoDate = value.slice(0, 19); // Lấy chuỗi từ ký tự đầu tiên đến phút (YYYY-MM-DDTHH:mm)
-    //   this.eInput.value = isoDate; // Gán giá trị cho ô input
-    // }
     if (value && typeof value === "string") {
-      // Lấy phần YYYY-MM-DDTHH:mm từ ISO string
-      const isoDate = value.slice(0, 19); // Lấy chuỗi từ ký tự đầu tiên đến phút (YYYY-MM-DDTHH:mm)
-      this.eInput.value = isoDate; // Gán giá trị cho ô input
+      const date = new Date(value);
+      const tzOffset = date.getTimezoneOffset() * 60000;
+      const localDate = new Date(date.getTime() - tzOffset);
+      this.eInput.value = localDate.toISOString().slice(0, 19);
     } else if (!isNaN(Date.parse(value))) {
-      // Nếu value là một chuỗi có thể chuyển đổi thành ngày hợp lệ, chuyển đổi sang chuỗi ISO
-      const isoDate = new Date(value).toISOString().slice(0, 19);
-      this.eInput.value = isoDate;
+      const date = new Date(value);
+      const tzOffset = date.getTimezoneOffset() * 60000;
+      const localDate = new Date(date.getTime() - tzOffset);
+      this.eInput.value = localDate.toISOString().slice(0, 19);
     } else {
-      // Nếu value không hợp lệ, gán giá trị mặc định
       this.eInput.value = "";
     }
   }
@@ -88,6 +83,3 @@ export class DatepickerCellEditor implements ICellEditorComp {
     return true; // Trả về true vì đây là một popup (datepicker)
   }
 }
-
-
-

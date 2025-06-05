@@ -64,7 +64,11 @@ export default function ShipInformation({ shipCD }: CraneAssignmentProps) {
           <Row gutter={[12, 12]} key={index}>
             <Col span={12}>
               <Form.Item name="oprCD">
-                <CInputLabel label={t("ShippingLine")} disabled />
+                <CInputLabel
+                  label={t("ShippingLine")}
+                  activeLabelBgColor=""
+                  disabled
+                />
               </Form.Item>
             </Col>
             <Col span={12}>

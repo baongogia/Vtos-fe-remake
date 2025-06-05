@@ -80,7 +80,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
               : {}),
           }}
         >
-          {label}
+          <div className="label-text">{label}</div>
         </div>
       </div>
     </div>
