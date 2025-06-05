@@ -118,9 +118,9 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
   }, [shipKey, fetchData]);
 
   return (
-    <div 
-    className="shipArrivalInformation_area" 
-    style={{ display: "flex", flexDirection: "column", gap: 16 }}
+    <div
+      className="shipArrivalInformation_area"
+      style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
       <Form
         form={form}
@@ -266,7 +266,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               <Col span={12}>
                 <Form.Item name="yardOpen" style={{ margin: 0 }}>
                   <CdatePicker
-                    placeholder="YOT"
                     className="full"
                     label="YOT"
                     format="YYYY-MM-DD HH:mm:ss"
@@ -277,7 +276,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                 <Form.Item name="etw" style={{ margin: 0 }}>
                   <CdatePicker
                     label="ETW"
-                    placeholder="ETW"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
                   />
@@ -288,7 +286,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                   <CdatePicker
                     label="YCT"
                     className="full"
-                    placeholder="YCT"
                     format="YYYY-MM-DD HH:mm:ss"
                   />
                 </Form.Item>
@@ -297,7 +294,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                 <Form.Item name="etc" style={{ margin: 0 }}>
                   <CdatePicker
                     label="ETC"
-                    placeholder="ETC"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
                   />
@@ -308,7 +304,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                   <CdatePicker
                     label={"ICD CT"}
                     className="full"
-                    placeholder={"ICD CT"}
                     format="YYYY-MM-DD HH:mm:ss"
                   />
                 </Form.Item>
@@ -317,7 +312,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                 <Form.Item name="etd" style={{ margin: 0 }}>
                   <CdatePicker
                     label="ETD"
-                    placeholder="ETD"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
                   />
@@ -327,7 +321,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
                 <Form.Item name="eta" style={{ margin: 0 }}>
                   <CdatePicker
                     label="ETA"
-                    placeholder="ETA"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
                   />
@@ -341,7 +334,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               <Col span={12}>
                 <Form.Item name="etb" style={{ margin: 0 }}>
                   <CdatePicker
-                    placeholder="ETB"
                     label="ETB"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
@@ -372,7 +364,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
           <Col span={8}>
             <Form.Item name="fromGpcm" style={{ margin: 0 }}>
               <CdatePicker
-                placeholder={t("from")}
                 format="YYYY-MM-DD HH:mm:ss"
                 label={t("from")}
                 style={{ width: "100%", height: "36px" }}
@@ -382,7 +373,6 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
           <Col span={8}>
             <Form.Item name="toGpcm" style={{ margin: 0 }}>
               <CdatePicker
-                placeholder={t("to")}
                 format="YYYY-MM-DD HH:mm:ss"
                 label={t("to")}
                 style={{ width: "100%", height: "36px" }}
