@@ -17,6 +17,7 @@ type MySelectProps = Pick<
   | "allowClear"
 > & {
   label?: string;
+  activeLabelBgColor?: string;
 };
 
 type portData = {
@@ -34,6 +35,7 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
+  activeLabelBgColor = "#fff",
 }) => {
   const [port, setPort] = useState<portData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -67,7 +69,21 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
         isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
-      {label && <label className="floating-label">{label}</label>}
+      {label && (
+        <label
+          className="floating-label"
+          style={{
+            ...(isFocused ||
+            (value !== undefined && value !== "") ||
+            (defaultValue !== undefined && defaultValue !== "") ||
+            disabled
+              ? { background: activeLabelBgColor }
+              : {}),
+          }}
+        >
+          {label}
+        </label>
+      )}
       <Select
         allowClear
         defaultValue={defaultValue}

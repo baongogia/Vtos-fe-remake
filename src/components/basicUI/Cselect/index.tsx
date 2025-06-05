@@ -20,6 +20,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
+  activeLabelBgColor?: string;
 };
 
 const Cselect: React.FC<MySelectProps> = ({
@@ -37,6 +38,7 @@ const Cselect: React.FC<MySelectProps> = ({
   label,
   maxTagCount,
   maxTagPlaceholder,
+  activeLabelBgColor = "#fff",
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -56,6 +58,12 @@ const Cselect: React.FC<MySelectProps> = ({
           className="floating-label"
           style={{
             backgroundColor: isFocused ? "#fff" : "transparent",
+            ...(isFocused ||
+            (value !== undefined && value !== "") ||
+            (defaultValue !== undefined && defaultValue !== "") ||
+            disabled
+              ? { background: activeLabelBgColor }
+              : {}),
           }}
         >
           {label}

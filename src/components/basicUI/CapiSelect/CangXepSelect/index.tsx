@@ -19,6 +19,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
+  activeLabelBgColor?: string;
 };
 
 type podData = {
@@ -38,6 +39,7 @@ const CPortSelect: React.FC<MySelectProps> = ({
   label,
   maxTagCount,
   maxTagPlaceholder,
+  activeLabelBgColor = "#fff",
 }) => {
   const [pod, setPod] = useState<podData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -71,7 +73,22 @@ const CPortSelect: React.FC<MySelectProps> = ({
         isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
-      {label && <label className="floating-label">{label}</label>}
+      {label && (
+        <label
+          className="floating-label"
+          style={{
+            backgroundColor: isFocused ? "#fff" : "transparent",
+            ...(isFocused ||
+            (value !== undefined && value !== "") ||
+            (defaultValue !== undefined && defaultValue !== "") ||
+            disabled
+              ? { background: activeLabelBgColor }
+              : {}),
+          }}
+        >
+          {label}
+        </label>
+      )}
       <Select
         allowClear
         defaultValue={defaultValue}

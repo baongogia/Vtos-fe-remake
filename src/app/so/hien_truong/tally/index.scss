@@ -10,7 +10,6 @@ $card-bg-color: #ffffff; // White background for cards
 $modal-bg-color: #f8f8f8; // Light gray modal background
 $summary-bg-color: #ffffff; // White summary background
 $shadow-color: rgba(0, 0, 0, 0.15); // Shadow color with less transparency
-
 // New colors for enhanced backgrounds
 $table-bg-color: #e8f4ff; // Light blue background for table section
 $worker-bg-color: #e5f6ff; // Slightly different blue for worker section
@@ -20,6 +19,59 @@ $section-header-bg: linear-gradient(
   $primary-color,
   lighten($primary-color, 15%)
 ); // Gradient for section headers
+
+:root {
+  --label-color: linear-gradient(180deg, #f0f9ff 0%, white 100%);
+}
+
+html.dark {
+  .tally-content,
+  .job-toggle-section,
+  .tally-modal .ant-modal-content,
+  .tally-modal .ant-modal-body,
+  .tally-card-container,
+  .tally-summary,
+  .tally-summary-value,
+  .ant-modal-footer,
+  .tally-bay-container,
+  .tally-hatch-row,
+  .ant-modal-content,
+  .ant-modal-title {
+    background-color: #18191a !important;
+    color: #fff;
+  }
+
+  .title-main,
+  .ant-radio-inner {
+    color: #e0f0ff;
+  }
+
+  .tally-bay-card {
+    background-color: #bae7ff;
+    color: #000000;
+  }
+
+  .tally-row-selected .ant-table-cell {
+    color: #000000;
+  }
+  .tally-card-subtitle {
+    color: #ffffff !important;
+    text-shadow: #000000 1px 1px 3px;
+  }
+  .modal-cell.unselected {
+    color: #ffffff !important;
+    background-color: #18191a !important;
+  }
+
+  .tally-table .ant-table-row:hover {
+    color: #000000 !important;
+  }
+
+  .custom-notification .ant-notification-notice-description {
+    color: #000000 !important;
+  }
+  --label-color: #18191a;
+}
 
 // Tally content area
 .tally-content {
@@ -342,7 +394,7 @@ $section-header-bg: linear-gradient(
 .tally-summary {
   margin-top: 16px;
   padding: 20px;
-  background: linear-gradient(to right, white, $background-color);
+  // background: linear-gradient(to right, white, $background-color);
   border-radius: 8px;
   border-left: 4px solid $primary-color;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -1256,7 +1308,7 @@ $section-header-bg: linear-gradient(
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to right, #e6f7ff, #f0f9ff);
+  background: $background-color;
   padding: 12px 16px;
   border-radius: 6px;
   border: 1px solid $border-color;

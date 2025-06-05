@@ -12,6 +12,7 @@ interface CustomSelectProps extends MySelectProps {
   nameFormat?: boolean;
   isAll?: boolean;
   label?: string;
+  activeLabelBgColor?: string;
 }
 
 type MySelectProps = Pick<
@@ -65,6 +66,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   cusType,
   maxTagCount,
   maxTagPlaceholder,
+  activeLabelBgColor = "#fff",
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -151,7 +153,21 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
-      {label && <label className="floating-label">{label}</label>}
+      {label && (
+        <label
+          className="floating-label"
+          style={{
+            ...(isFocused ||
+            value === null ||
+            (defaultValue !== undefined && defaultValue !== "") ||
+            disabled
+              ? { background: activeLabelBgColor }
+              : {}),
+          }}
+        >
+          {label}
+        </label>
+      )}
       <Select
         allowClear
         defaultValue={defaultValue}

@@ -112,6 +112,12 @@ function BayDetail({
   const [isStatus, setIsStatus] = useState<boolean>(true);
   const [blockData, setBlockData] = useState<BlockData[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
+  const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
+  const [selectedBayRowTier, setSelectedBayRowTier] = useState({
+    bay: "",
+    row: "",
+    tier: "",
+  });
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
     useState<SavedDataGC | null>(null);
@@ -175,6 +181,7 @@ function BayDetail({
           description: "Cập nhật thành công!",
           placement: "topRight",
           duration: 2,
+          className: "custom-notification",
         });
         setIsContainerModalVisible(false);
       }
@@ -1194,6 +1201,9 @@ function BayDetail({
                                                     backgroundColor: isStatus
                                                       ? "red"
                                                       : "white",
+                                                    color: isStatus
+                                                      ? "white"
+                                                      : "black",
                                                     opacity: 0.5,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
@@ -1220,6 +1230,7 @@ function BayDetail({
                                                             style={{
                                                               color: "white",
                                                             }}
+                                                            className="arrow-up"
                                                             size={80}
                                                           /> // White arrow for contrast
                                                         ) : (
@@ -1227,6 +1238,7 @@ function BayDetail({
                                                             style={{
                                                               color: "white",
                                                             }}
+                                                            className="arrow-down"
                                                             size={80}
                                                           /> // White arrow for contrast
                                                         )}
@@ -2560,27 +2572,28 @@ function BayDetail({
               <Row gutter={[16, 16]}>
                 <Col span={12}>
                   <Form.Item name="positionNew" style={{ margin: 0 }}>
-                    <Input
+                    <CInputLabel
+                      label="Vị trí tàu"
                       style={{
                         height: 36,
-                        backgroundColor: "#eaf1ff",
                         borderRadius: 6,
                         borderColor: "#448ef7",
                       }}
+                      activeLabelBgColor="var(--label-color)"
                       suffix={<IoReloadCircle size={20} />}
+                      onClick={() => setIsPositionModalVisible(true)}
                     />
                   </Form.Item>
                 </Col>
 
                 <Col span={12}>
                   <Form.Item name="oldPosition" style={{ margin: 0 }}>
-                    <Input
-                      placeholder="Vị trí tàu (cũ)"
+                    <CInputLabel
+                      label="Vị trí tàu (cũ)"
                       style={{
                         fontWeight: "bold",
                         textAlign: "center",
                         height: 36,
-                        backgroundColor: "#eaf1ff",
                         borderRadius: 6,
                         borderColor: "#448ef7",
                       }}
@@ -2590,13 +2603,13 @@ function BayDetail({
 
                 <Col span={8}>
                   <Form.Item name="apronLabel" style={{ margin: 0 }}>
-                    <Input
+                    <CInputLabel
+                      label=""
                       readOnly
                       style={{
                         fontWeight: "bold",
                         textAlign: "center",
                         height: 36,
-                        backgroundColor: "#ffff",
                         borderRadius: 6,
                         borderColor: "#448ef7",
                       }}
@@ -2622,7 +2635,7 @@ function BayDetail({
                     <Cselect
                       allowClear
                       label="Trạng thái container"
-                      style={{ width: "100%", height: 36, background: "#ffff" }}
+                      style={{ width: "100%", height: 36 }}
                       options={[
                         {
                           label: "A",
@@ -2651,7 +2664,6 @@ function BayDetail({
                       readOnly
                       style={{
                         textAlign: "center",
-                        backgroundColor: "#ffff",
                         borderColor: "#448ef7",
                         height: 36,
                         borderRadius: 6,
@@ -2746,6 +2758,55 @@ function BayDetail({
             </Form>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        title="Chọn vị trí tàu (Bay - Row - Tier)"
+        open={isPositionModalVisible}
+        centered
+        onCancel={() => setIsPositionModalVisible(false)}
+        onOk={() => {
+          form.setFieldsValue({
+            positionNew: `${selectedBayRowTier.bay}-${selectedBayRowTier.row}-${selectedBayRowTier.tier}`,
+          });
+          setIsPositionModalVisible(false);
+        }}
+      >
+        <Form layout="horizontal">
+          <Form.Item label="Bay">
+            <Input
+              value={selectedBayRowTier.bay}
+              onChange={(e) =>
+                setSelectedBayRowTier((prev) => ({
+                  ...prev,
+                  bay: e.target.value,
+                }))
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Row">
+            <Input
+              value={selectedBayRowTier.row}
+              onChange={(e) =>
+                setSelectedBayRowTier((prev) => ({
+                  ...prev,
+                  row: e.target.value,
+                }))
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Tier">
+            <Input
+              value={selectedBayRowTier.tier}
+              onChange={(e) =>
+                setSelectedBayRowTier((prev) => ({
+                  ...prev,
+                  tier: e.target.value,
+                }))
+              }
+            />
+          </Form.Item>
+        </Form>
       </Modal>
     </div>
   );
