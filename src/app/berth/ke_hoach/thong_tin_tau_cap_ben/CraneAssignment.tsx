@@ -2,7 +2,7 @@
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Checkbox, Col, Form, Modal, Row } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
 import {
@@ -19,8 +19,10 @@ import { AgGridReact } from "@ag-grid-community/react";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import ActionButtons from "@/components/action-button";
 
 interface CraneAssignmentProps {
   shipKey: string;
@@ -43,18 +45,19 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
 
   const fetchDataCus = useCallback(async () => {
     try {
-      console.log("Fetching Crane Assignment data for shipKey:", shipKey);
-
       const res = await getCraneAssignment(shipKey);
-      console.log("Response from getCraneAssignment:", res);
 
       const data = res.data.data;
+      //thêm thuộc tính chon vào từng dòng dữ liệu
+      const updatedData = data.map((item: dtoCraneAssignment) => ({
+        ...item,
+        chon: false, // Thêm thuộc tính chon với giá trị mặc định là false
+      }));
 
       if (Array.isArray(data)) {
-        setRowData(data);
+        setRowData(updatedData);
       } else {
         setRowData([]);
-        console.warn("API did not return an array. Defaulting to empty array.");
       }
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
@@ -91,20 +94,90 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   );
 
   useEffect(() => {
-    console.log("shipKey in useEffect:", shipKey);
-
     if (shipKey) {
       fetchDataCus();
     }
   }, [shipKey, fetchDataCus]);
+  const handleCheckboxChange = (data: dtoCraneAssignment) => {
+    console.log("Checkbox changed for data:", data);
+    console.log("Current row data before checkbox change:", rowData);
 
+    setRowData((prevRowData: dtoCraneAssignment[]) => {
+      return prevRowData.map((row) => {
+        if (row.equNo === data.equNo) {
+          return {
+            ...row,
+            chon: !row.chon, // Toggle the 'chon' property
+          };
+        } else {
+          return row;
+        }
+      });
+    });
+  };
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "chon", headerName: t("Select"), editable: true },
+      {
+        field: "chon",
+        headerName: t("Select"),
+        editable: true,
+        cellRenderer: (params: any) => {
+          return (
+            <Checkbox
+              checked={params.data.chon || false}
+              onChange={() => {
+                handleCheckboxChange(params.data);
+              }}
+              // disabled={params.data.gfName === "SZ" ? true : false}
+            />
+          );
+        },
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
       { field: "equNo", headerName: t("DeviceCode"), editable: true },
-      { field: "dStartTime", headerName: t("FromDate"), editable: true },
-      { field: "dEndTime", headerName: t("ToDate"), editable: true },
-      { field: "berthDate", headerName: t("IssueDate"), editable: true },
+      {
+        field: "dStartTime",
+        headerName: t("FromDate"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "dEndTime",
+        headerName: t("ToDate"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "berthDate",
+        headerName: t("IssueDate"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
     ],
     [t]
   );
@@ -114,8 +187,30 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
       { field: "equNo", headerName: t("EQU_NO") },
       { field: "workingPeriod", headerName: t("Working_Period") },
       { field: "detail", headerName: t("Detail") },
-      { field: "dStartTime", headerName: t("dStartTime") },
-      { field: "dEndTime", headerName: t("dEndTime") },
+      {
+        field: "dStartTime",
+        headerName: t("dStartTime"),
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "dEndTime",
+        headerName: t("dEndTime"),
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
     ],
     [t]
   );
@@ -157,6 +252,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
         }}
       >
         <Cbutton onClick={showModal}>{t("CraneAssignmentStatus")}</Cbutton>
+        <ActionButtons hideAdd hideDelete onSave={() => {}} />
       </div>
       <Modal
         visible={isModalVisible}

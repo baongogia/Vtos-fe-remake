@@ -1600,7 +1600,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const saveSeq = async (data: any[]) => {
     try {
       if (data.length > 0) {
-        await updateSeq({ sequence: data });
+        await updateSeq(data);
       } else {
         toast.warning("Không có dữ liệu để lưu!!");
       }
@@ -1625,7 +1625,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         const filteredArray = dataDete.map((item) => ({
           // gcWorkId: item.id,
           cntrNo: item.cntrNo,
-          shipkey: shipData?.shipData?.shipKey,
+          shipKey: shipData?.shipData?.shipKey,
           cntrClass: item.cntrClass,
           cntrSeq: item.cntrSeq,
         }));

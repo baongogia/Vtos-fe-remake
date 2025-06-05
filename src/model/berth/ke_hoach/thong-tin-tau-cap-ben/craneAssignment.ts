@@ -1,4 +1,5 @@
 export interface dtoCraneAssignment {
+  chon: boolean;
   dStartTime?: Date | null;
   dEndTime?: Date | null;
   note?: string | null;
