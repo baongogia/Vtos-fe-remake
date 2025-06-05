@@ -136,6 +136,7 @@ export default function Tally() {
           description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
           placement: "topRight",
           duration: 3,
+          className: "custom-notification",
         });
       }
     }, 300); //tắt trong 300ms
@@ -242,6 +243,7 @@ export default function Tally() {
         description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
         placement: "topRight",
         duration: 2,
+        className: "custom-notification",
       });
     }, 300);
   };
@@ -310,6 +312,7 @@ export default function Tally() {
         description: "Vui lòng chọn Bay để tiếp tục.",
         placement: "topRight",
         duration: 3,
+        className: "custom-notification",
       });
     } else {
       // Show success notification
@@ -318,6 +321,7 @@ export default function Tally() {
         description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
         placement: "topRight",
         duration: 3,
+        className: "custom-notification",
       });
     }
     // Add a small delay for animation to complete
@@ -412,7 +416,7 @@ export default function Tally() {
                           label="Tên tàu"
                           readOnly
                           onClick={openModal}
-                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -421,7 +425,7 @@ export default function Tally() {
                         <CInputLabel
                           label="Chuyến"
                           readOnly
-                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -431,7 +435,7 @@ export default function Tally() {
                           readOnly
                           label="TĐ công nhân"
                           onClick={openModal}
-                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -441,7 +445,7 @@ export default function Tally() {
                           label="Thiết bị"
                           readOnly
                           onClick={openModal}
-                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -455,6 +459,7 @@ export default function Tally() {
                           label="Hãng khai thác"
                           isOpr
                           style={{ width: "100%", height: 36 }}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -468,6 +473,7 @@ export default function Tally() {
                             { value: "L", label: "Nhập" },
                             { value: "F", label: "Xuất" },
                           ]}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -484,6 +490,7 @@ export default function Tally() {
                             { value: "20", label: "20" },
                             { value: "40", label: "40" },
                           ]}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -500,6 +507,7 @@ export default function Tally() {
                             { value: "L", label: "Hàng " },
                             { value: "F", label: "Rỗng" },
                           ]}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -514,7 +522,7 @@ export default function Tally() {
                           readOnly
                           onClick={openBayModal}
                           style={{ width: "100%", height: 36 }}
-                          activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
@@ -523,12 +531,17 @@ export default function Tally() {
                         <CPortSelect
                           label="Cảng xếp"
                           style={{ width: "100%" }}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item name="pod" className="tally-form-item">
-                        <CPodSelect label="Cảng dỡ" style={{ width: "100%" }} />
+                        <CPodSelect
+                          label="Cảng dỡ"
+                          style={{ width: "100%" }}
+                          activeLabelBgColor="var(--label-color)"
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
@@ -536,6 +549,7 @@ export default function Tally() {
                         <CportFpodSelect
                           label="Cảng đích"
                           style={{ width: "100%" }}
+                          activeLabelBgColor="var(--label-color)"
                         />
                       </Form.Item>
                     </Col>
