@@ -11,25 +11,30 @@ import { BayDesign } from "@/model/enums";
 import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
+  getBayByShipCD,
+  getRowByShipCD,
+  getTierByShipCD,
+} from "@/services/selectTableApi";
+import {
   getBayDesignByShipCD,
   getOutBound,
   getShipDesign,
 } from "@/services/ship-planning/api";
+import { completeJob, getTractor, updateAPRON } from "@/services/so/api";
 import { enhanceBackgroundColor } from "@/utils/client/enhanceBackgroundColor";
 import { getContrastColor } from "@/utils/client/getContrastColor";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FaArrowDown, FaArrowUp } from "react-icons/fa";
-import { useDispatch, useSelector } from "react-redux";
-import "./index.scss";
-import { Button, Col, Form, Input, Modal, notification, Row } from "antd";
-import { completeJob, getTractor, updateAPRON } from "@/services/so/api";
-import Cselect from "../basicUI/Cselect";
-import CInputLabel from "../basicUI/CInputLabel";
-import { IoReloadCircle } from "react-icons/io5";
-import { toast } from "react-toastify";
 import { emitTallyEvent, TallySocketEvent } from "@/utils/tallyWebSocket";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, Input, Modal, notification, Row } from "antd";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FaArrowDown, FaArrowUp } from "react-icons/fa";
+import { IoReloadCircle } from "react-icons/io5";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import CInputLabel from "../basicUI/CInputLabel";
+import Cselect from "../basicUI/Cselect";
+import "./index.scss";
 
 interface BlockData {
   portCD: string;
@@ -113,11 +118,8 @@ function BayDetail({
   const [blockData, setBlockData] = useState<BlockData[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
-  const [selectedBayRowTier, setSelectedBayRowTier] = useState({
-    bay: "",
-    row: "",
-    tier: "",
-  });
+  const [formBayRowTier] = Form.useForm();
+
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
     useState<SavedDataGC | null>(null);
@@ -921,6 +923,82 @@ function BayDetail({
     updateReduxState();
   }, [updateReduxState]);
 
+  const handleSavePosition = () => {
+    const { cBay, cRow, cTier } = formBayRowTier.getFieldsValue();
+    const { positionNew } = form.getFieldsValue();
+    form.setFieldsValue({
+      positionNew: `${cBay}-${cRow}-${cTier}`,
+      oldPosition: positionNew,
+    });
+    setIsPositionModalVisible(false);
+  };
+
+  const [cBay, setCBay] = useState<{ lable: string; value: string }[]>([]);
+  const [cRow, setCRow] = useState<{ lable: string; value: string }[]>([]);
+  const [cTier, setCTier] = useState<{ lable: string; value: string }[]>([]);
+
+  const getBay = async () => {
+    if (!shipData?.shipCD) return;
+    const searchFilter: any = [];
+    searchFilter.push({
+      key: "shipCD",
+      type: FilterOperationType.Contains,
+      value: shipData.shipCD,
+    });
+    const res = await getBayByShipCD(searchFilter);
+    const bayData = res.data.data;
+    const bayLableValue = bayData.map((item: any) => ({
+      label: item.cBay,
+      value: item.cBay,
+    }));
+    setCBay(bayLableValue);
+  };
+  const getRowTier = async (value?: string, selectChange?: string) => {
+    if (!shipData?.shipCD) return;
+    console.log("Fetching bay row tier data for shipCD:", shipData.shipCD);
+    console.log("Value:", value, "Select Change:", selectChange);
+    const searchFilter: any = [];
+    searchFilter.push({
+      key: "shipCD",
+      type: FilterOperationType.Contains,
+      value: shipData.shipCD,
+    });
+    if (selectChange === "cBay" && value) {
+      searchFilter.push({
+        key: "cBay",
+        type: FilterOperationType.Contains,
+        value: value,
+      });
+    }
+    if (selectChange === "cRow" && value) {
+      searchFilter.push({
+        key: "cRow",
+        type: FilterOperationType.Contains,
+        value: value,
+      });
+    }
+    if (selectChange === "cBay" && value) {
+      const res = await getRowByShipCD(searchFilter);
+      const rowData = res.data.data;
+      const rowLableValue = rowData.map((item: any) => ({
+        label: item.cRow,
+        value: item.cRow,
+      }));
+      setCRow(rowLableValue);
+    } else if (selectChange === "cRow" && value) {
+      const res = await getTierByShipCD(searchFilter);
+      const tierData = res.data.data;
+      const tierLableValue = tierData.map((item: any) => ({
+        label: item.cTier,
+        value: item.cTier,
+      }));
+      setCTier(tierLableValue);
+    }
+  };
+  useEffect(() => {
+    getBay();
+  }, [shipData?.shipCD]);
+
   // Kiểm tra nếu không có bay nào được chọn để hiển thị
   if (!selectedBayToDisplay) {
     // Trả về một div trống với thông báo không có dữ liệu
@@ -1200,11 +1278,11 @@ function BayDetail({
                                                     borderRadius: "50%", // Make it a circle
                                                     backgroundColor: isStatus
                                                       ? "red"
-                                                      : "white",
+                                                      : "green",
                                                     color: isStatus
                                                       ? "white"
                                                       : "black",
-                                                    opacity: 0.5,
+                                                    opacity: 0.7,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
                                                       : "none",
@@ -1366,7 +1444,7 @@ function BayDetail({
                                                     ),
                                                     position: "absolute",
                                                     bottom: "40px",
-                                                    left: "65px",
+                                                    left: "80px",
                                                     fontSize: "20px",
                                                     transformOrigin:
                                                       "left center",
@@ -1514,7 +1592,7 @@ function BayDetail({
                                                     backgroundColor: isStatus
                                                       ? "red"
                                                       : "green",
-                                                    opacity: 0.3,
+                                                    opacity: 0.7,
                                                     display: item.Job_Type_RF
                                                       ? "flex"
                                                       : "none",
@@ -1674,7 +1752,7 @@ function BayDetail({
                                                     ),
                                                     position: "absolute",
                                                     bottom: "40px",
-                                                    left: "65px",
+                                                    left: "80px",
                                                     fontSize: "20px",
                                                     transformOrigin:
                                                       "left center",
@@ -2001,7 +2079,7 @@ function BayDetail({
                                                 backgroundColor: isStatus
                                                   ? "red"
                                                   : "green",
-                                                opacity: 0.3,
+                                                opacity: 0.7,
                                                 display: item.Job_Type_RF
                                                   ? "flex"
                                                   : "none",
@@ -2157,7 +2235,7 @@ function BayDetail({
                                                 ),
                                                 position: "absolute",
                                                 bottom: "40px",
-                                                left: "65px",
+                                                left: "80px",
                                                 fontSize: "20px",
                                                 transformOrigin: "left center",
                                               }}
@@ -2455,7 +2533,7 @@ function BayDetail({
                                                 ),
                                                 position: "absolute",
                                                 bottom: "40px",
-                                                left: "65px",
+                                                left: "80px",
                                                 fontSize: "20px",
                                                 transformOrigin: "left center",
                                               }}
@@ -2765,46 +2843,29 @@ function BayDetail({
         open={isPositionModalVisible}
         centered
         onCancel={() => setIsPositionModalVisible(false)}
-        onOk={() => {
-          form.setFieldsValue({
-            positionNew: `${selectedBayRowTier.bay}-${selectedBayRowTier.row}-${selectedBayRowTier.tier}`,
-          });
-          setIsPositionModalVisible(false);
-        }}
+        onOk={() => handleSavePosition()}
       >
-        <Form layout="horizontal">
-          <Form.Item label="Bay">
-            <Input
-              value={selectedBayRowTier.bay}
-              onChange={(e) =>
-                setSelectedBayRowTier((prev) => ({
-                  ...prev,
-                  bay: e.target.value,
-                }))
-              }
+        <Form form={formBayRowTier} layout="horizontal">
+          <Form.Item name="cBay">
+            <Cselect
+              label="Bay"
+              options={cBay}
+              onChange={(value: any) => {
+                getRowTier(value, "cBay");
+              }}
             />
           </Form.Item>
-          <Form.Item label="Row">
-            <Input
-              value={selectedBayRowTier.row}
-              onChange={(e) =>
-                setSelectedBayRowTier((prev) => ({
-                  ...prev,
-                  row: e.target.value,
-                }))
-              }
+          <Form.Item name="cRow">
+            <Cselect
+              label="cRow"
+              options={cRow}
+              onChange={(value: any) => {
+                getRowTier(value, "cRow");
+              }}
             />
           </Form.Item>
-          <Form.Item label="Tier">
-            <Input
-              value={selectedBayRowTier.tier}
-              onChange={(e) =>
-                setSelectedBayRowTier((prev) => ({
-                  ...prev,
-                  tier: e.target.value,
-                }))
-              }
-            />
+          <Form.Item name="cTier">
+            <Cselect label="cTier" options={cTier} />
           </Form.Item>
         </Form>
       </Modal>

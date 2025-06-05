@@ -352,3 +352,21 @@ export const getTierByBlock = (
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/tier-by-block${queryString}&block=${block}`);
 };
+
+//Bay theo ShipCD
+export const getBayByShipCD = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/tally/cbay${queryString}`);
+};
+
+//Row theo ShipCD
+export const getRowByShipCD = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/tally/crow${queryString}`);
+};
+
+//Tier theo ShipCD
+export const getTierByShipCD = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/tally/ctier${queryString}`);
+};
