@@ -1545,14 +1545,16 @@ const StowageBayPlan: React.FC = () => {
 
         // Xử lý cập nhật các hàng đã có
         if (changedValues.length > 0) {
-          const updatedEntries = changedValues.map(async (row: any) => {
-            const updateData: any = {
-              ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+          const updatedEntries = changedValues.map((row: any) => {
+            // Create update object with ID included
+            return {
+              cntrDetailId: row.id,
+              ...row.data,
             };
-            return updateData;
           });
+
           const data = {
-            containers: [updatedEntries] as dtoCntrDetails[],
+            containers: updatedEntries as dtoCntrDetails[],
           };
           await updateCntrDetailsExport(data as dtoCntrDetails);
           toast.success(

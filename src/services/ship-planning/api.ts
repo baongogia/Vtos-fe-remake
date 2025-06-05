@@ -289,9 +289,15 @@ export const getCrane = (isImport: boolean) => {
 };
 
 //get GCWORK kế hoạch dỡ
-export const getGCWORKDo = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/list-gc-work?${queryString}`);
+export const getGCWORKDo = (
+  shipKey: string,
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string
+) => {
+  return api.get(
+    `/v1/shipPlanning/ke-hoach-do-container?shipKey=${shipKey}&shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
+  );
 };
 
 //findMaxCntrSeq

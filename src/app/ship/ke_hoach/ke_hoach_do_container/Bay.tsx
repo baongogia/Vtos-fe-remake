@@ -28,7 +28,6 @@ import {
   findMaxCntrSeqDo,
 } from "@/utils/client/findMaxCntrSeqDo";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Col, Dropdown, Form, Menu, Row } from "antd";
 import Image from "next/image";
 import React, {
@@ -242,29 +241,21 @@ const BayContainer: React.FC<BayContainerProps> = ({
     setBayDesign(res.data.data);
     const response = await getShipDesign(shipData.shipData?.shipCD || "");
     setDataBay(response.data);
-    const searchFilter: any = [];
-    if (shipData.shipData.shipCD)
-      searchFilter.push({
-        key: "shipCD",
-        type: FilterOperationType.Contains,
-        value: shipData.shipData.shipCD,
-      });
-    if (shipData.shipData.shipYear)
-      searchFilter.push({
-        key: "shipYear",
-        type: FilterOperationType.Contains,
-        value: shipData.shipData.shipYear,
-      });
-    if (shipData.shipData.shipVoy)
-      searchFilter.push({
-        key: "shipVoy",
-        type: FilterOperationType.Contains,
-        value: shipData.shipData.shipVoy,
-      });
-    const resGC = await getGCWORKDo(searchFilter);
+    const { shipKey, shipCD, shipYear, shipVoy } = shipData.shipData;
 
-    setGC_WORK(resGC.data.data);
-    setTmpGC_WORK(resGC.data.data);
+    const resGC = await getGCWORKDo(
+      shipKey || "",
+      shipCD || "",
+      shipYear || "",
+      shipVoy || ""
+    );
+    // //chuyển cntrSeq sang number
+    // resGC.data.forEach((item: dtoGCWORK) => {
+    //   item.cntrSeq = item.cntrSeq ? Number(item.cntrSeq) : 0; // Ensure cntrSeq is a number
+    // });
+
+    setGC_WORK(resGC.data);
+    setTmpGC_WORK(resGC.data);
     setAllBayDataGC(
       res.data.data.map((item: SavedDataGC) => ({
         ...item,
@@ -444,6 +435,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
               findArrayContainingValue(bayPairs, bay) || [];
             const counterSeq: number =
               findMaxCntrSeqDo(GC_WORK, coupleBay)?.maxCntrSeq ?? 0;
+            console.log(counterSeq);
+
             newSelection.push({
               bay: b,
               tier: t,
@@ -1238,7 +1231,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
       setContextMenuVisible(false);
     }
   };
-  console.log();
 
   const handleRightClick = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -1629,10 +1621,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
     if (handeSaveProfile) {
       try {
         const dataDete = findDifferences(tmpGC_WORK, GC_WORK);
-        // console.log("dataDete", dataDete);
 
         const filteredArray = dataDete.map((item) => ({
-          gcWorkId: item.id,
+          // gcWorkId: item.id,
+          cntrNo: item.cntrNo,
+          shipkey: shipData?.shipData?.shipKey,
+          cntrClass: item.cntrClass,
           cntrSeq: item.cntrSeq,
         }));
         // console.log("filteredArray", filteredArray);
@@ -1662,8 +1656,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // console.log("40I", savedContainer40IncrementedData);
   // console.log("40D", savedContainer40DecrementedData);
 
-  // console.log("GC", GC_WORK);
-  // console.log("tmpGC_WORK", tmpGC_WORK);
+  console.log("GC", GC_WORK);
+  console.log("tmpGC_WORK", tmpGC_WORK);
+  console.log("container20", container20);
+  console.log("container40", container40);
 
   return (
     <div

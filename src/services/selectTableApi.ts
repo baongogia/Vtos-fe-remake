@@ -82,7 +82,11 @@ export const getContainerStatus = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/state-mode${queryString}`);
 };
-
+//Trạng thái container
+export const getStateMode = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/dropdown-statemode${queryString}`);
+};
 //Cáng xếp
 export const getPORTCDTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);

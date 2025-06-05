@@ -5,8 +5,14 @@ import { useTranslations } from "next-intl";
 import { Button, Col, Form, Modal, Row } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
-import { dtoCraneAssignment, dtoCraneAssignmentStatus } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/craneAssignment";
-import { getCraneAssignment, getCraneAssignmentStatus } from "@/services/berth/api";
+import {
+  dtoCraneAssignment,
+  dtoCraneAssignmentStatus,
+} from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/craneAssignment";
+import {
+  getCraneAssignment,
+  getCraneAssignmentStatus,
+} from "@/services/berth/api";
 import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -37,7 +43,11 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
 
   const fetchDataCus = useCallback(async () => {
     try {
+      console.log("Fetching Crane Assignment data for shipKey:", shipKey);
+
       const res = await getCraneAssignment(shipKey);
+      console.log("Response from getCraneAssignment:", res);
+
       const data = res.data.data;
 
       if (Array.isArray(data)) {
@@ -52,28 +62,37 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
     }
   }, [shipKey]);
 
-  const fetchCraneAssignmentStatus = useCallback(async (
-    fromDate: string,
-    toDate: string,
-    equNo: string,
-  ) => {
-    try {
-      const responseCraneAssignmentStatus = await getCraneAssignmentStatus(fromDate, toDate, equNo);
-      const data = responseCraneAssignmentStatus.data?.data;
+  const fetchCraneAssignmentStatus = useCallback(
+    async (fromDate: string, toDate: string, equNo: string) => {
+      try {
+        const responseCraneAssignmentStatus = await getCraneAssignmentStatus(
+          fromDate,
+          toDate,
+          equNo
+        );
+        const data = responseCraneAssignmentStatus.data?.data;
 
-      if (Array.isArray(data)) {
-        setRowData1(data);
-      } else {
+        if (Array.isArray(data)) {
+          setRowData1(data);
+        } else {
+          setRowData1([]);
+          console.warn(
+            "API did not return an array. Defaulting to empty array."
+          );
+        }
+      } catch (error: any) {
+        toast.error(
+          error.response?.data || "Error fetching Crane Assignment Status data"
+        );
         setRowData1([]);
-        console.warn("API did not return an array. Defaulting to empty array.");
       }
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching Crane Assignment Status data");
-      setRowData1([]);
-    }
-  }, [form]);
+    },
+    [form]
+  );
 
   useEffect(() => {
+    console.log("shipKey in useEffect:", shipKey);
+
     if (shipKey) {
       fetchDataCus();
     }
@@ -92,11 +111,11 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
 
   const columnDefs1: ColDef[] = useMemo(
     () => [
-      { field: "equNo", headerName: t("EQU_NO"), },
-      { field: "workingPeriod", headerName: t("Working_Period"), },
-      { field: "detail", headerName: t("Detail"), },
-      { field: "dStartTime", headerName: t("dStartTime"), },
-      { field: "dEndTime", headerName: t("dEndTime"), },
+      { field: "equNo", headerName: t("EQU_NO") },
+      { field: "workingPeriod", headerName: t("Working_Period") },
+      { field: "detail", headerName: t("Detail") },
+      { field: "dStartTime", headerName: t("dStartTime") },
+      { field: "dEndTime", headerName: t("dEndTime") },
     ],
     [t]
   );
