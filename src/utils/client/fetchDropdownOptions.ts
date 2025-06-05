@@ -8,7 +8,7 @@ import {
   getDropdownShipper,
   getTerminal,
   getTransitModeN,
-  getContainerStatus, // Thêm import này
+  getStateMode, // Thêm import này
 } from "@/services/selectTableApi";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
@@ -135,7 +135,7 @@ export const fetchAllDropdownOptions = async (
 
     // Thêm phần gọi API cho containerStatus
     if (options.containerStatus && stateSetters.setContainerStatusOptions) {
-      apiCalls.push(getContainerStatus());
+      apiCalls.push(getStateMode());
     }
 
     // If no API calls are needed, return empty result

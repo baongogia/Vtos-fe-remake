@@ -2538,7 +2538,7 @@ function BayDetail({
         footer={null}
         centered
         width={800}
-        bodyStyle={{ backgroundColor: "#f0f6ff", borderRadius: 8 }}
+        bodyStyle={{ borderRadius: 8 }}
       >
         {selectedContainerDetail && (
           <div style={{ padding: 16 }}>
@@ -2596,7 +2596,7 @@ function BayDetail({
                         fontWeight: "bold",
                         textAlign: "center",
                         height: 36,
-                        backgroundColor: "#eaf1ff",
+                        backgroundColor: "#ffff",
                         borderRadius: 6,
                         borderColor: "#448ef7",
                       }}
@@ -2607,7 +2607,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="tractorCD" style={{ margin: 0 }}>
                     <Cselect
-                      placeholder="Xe đầu kéo"
+                      label="Xe đầu kéo"
                       style={{ width: "100%", height: 36 }}
                       options={tractor.map((t: any) => ({
                         label: t.tractorName,
@@ -2620,8 +2620,9 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="containerStatus" style={{ margin: 0 }}>
                     <Cselect
-                      placeholder="Trạng thái container"
-                      style={{ width: "100%", height: 36 }}
+                      allowClear
+                      label="Trạng thái container"
+                      style={{ width: "100%", height: 36, background: "#ffff" }}
                       options={[
                         {
                           label: "A",
@@ -2650,7 +2651,7 @@ function BayDetail({
                       readOnly
                       style={{
                         textAlign: "center",
-                        backgroundColor: "#eaf1ff",
+                        backgroundColor: "#ffff",
                         borderColor: "#448ef7",
                         height: 36,
                         borderRadius: 6,
