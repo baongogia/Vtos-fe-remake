@@ -2,7 +2,7 @@
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import { Button, Checkbox, Col, Form, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
 import {
@@ -12,6 +12,7 @@ import {
 import {
   getCraneAssignment,
   getCraneAssignmentStatus,
+  updateCraneAssignment,
 } from "@/services/berth/api";
 import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
@@ -23,6 +24,7 @@ import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import ActionButtons from "@/components/action-button";
+import { getItemId } from "@/utils/client/validationHelpers";
 
 interface CraneAssignmentProps {
   shipKey: string;
@@ -38,24 +40,18 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const gridRef = useRef<AgGridReact>(null);
   const gridRef1 = useRef<AgGridReact>(null);
   const t = useTranslations("ShipArrivalInformation");
+  const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
   const [rowData1, setRowData1] = useState<dtoCraneAssignmentStatus[]>([]);
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
-
+  const [editedRows, setEditedRows] = useState<dtoCraneAssignment[]>([]);
   const fetchDataCus = useCallback(async () => {
     try {
       const res = await getCraneAssignment(shipKey);
-
       const data = res.data.data;
-      //thêm thuộc tính chon vào từng dòng dữ liệu
-      const updatedData = data.map((item: dtoCraneAssignment) => ({
-        ...item,
-        chon: false, // Thêm thuộc tính chon với giá trị mặc định là false
-      }));
-
       if (Array.isArray(data)) {
-        setRowData(updatedData);
+        setRowData(data);
       } else {
         setRowData([]);
       }
@@ -90,7 +86,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
         setRowData1([]);
       }
     },
-    [form]
+    []
   );
 
   useEffect(() => {
@@ -98,40 +94,13 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
       fetchDataCus();
     }
   }, [shipKey, fetchDataCus]);
-  const handleCheckboxChange = (data: dtoCraneAssignment) => {
-    console.log("Checkbox changed for data:", data);
-    console.log("Current row data before checkbox change:", rowData);
 
-    setRowData((prevRowData: dtoCraneAssignment[]) => {
-      return prevRowData.map((row) => {
-        if (row.equNo === data.equNo) {
-          return {
-            ...row,
-            chon: !row.chon, // Toggle the 'chon' property
-          };
-        } else {
-          return row;
-        }
-      });
-    });
-  };
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "chon",
+        field: "check",
         headerName: t("Select"),
         editable: true,
-        cellRenderer: (params: any) => {
-          return (
-            <Checkbox
-              checked={params.data.chon || false}
-              onChange={() => {
-                handleCheckboxChange(params.data);
-              }}
-              // disabled={params.data.gfName === "SZ" ? true : false}
-            />
-          );
-        },
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -224,12 +193,92 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
+
+    if (dayjs(fromDate).isAfter(dayjs(toDate))) {
+      toast.error("Ngày bắt đầu không được lớn hơn ngày kết thúc");
+      return;
+    }
+
     fetchCraneAssignmentStatus(fromDate, toDate, values.equNo);
   };
 
   const handleCancel = () => {
     setIsModalVisible(false);
   };
+
+  const handleCellValueChange = useCallback((params: any) => {
+    const updatedRow = { ...params.data, isSaved: false };
+    setEditedRows((prev) => {
+      const existingIndex = prev.findIndex(
+        (r) => getItemId(r) === getItemId(updatedRow)
+      );
+      if (existingIndex !== -1) {
+        const updated = [...prev];
+        updated[existingIndex] = updatedRow;
+        return updated;
+      } else {
+        return [...prev, updatedRow];
+      }
+    });
+  }, []);
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      const updatedRowIds = new Set<string>();
+      const updatedRows = editedRows.filter((row) => {
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
+        }
+        return false;
+      });
+
+      for (const row of updatedRows) {
+        if (
+          row.dStartTime &&
+          row.dEndTime &&
+          dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))
+        ) {
+          toast.error(`Ngày bắt đầu không được lớn hơn ngày kết thúc`);
+          return;
+        }
+      }
+
+      try {
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row) => {
+              const id = getItemId(row);
+              const updateData: any = {
+                ...row,
+                unchecked: !row.check,
+              };
+              await updateCraneAssignment(id, updateData);
+            })
+          );
+          toast.success("Updated successfully!");
+        }
+
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        fetchDataCus();
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, mes, fetchDataCus]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -252,7 +301,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
         }}
       >
         <Cbutton onClick={showModal}>{t("CraneAssignmentStatus")}</Cbutton>
-        <ActionButtons hideAdd hideDelete onSave={() => {}} />
+        <ActionButtons hideAdd hideDelete onSave={onSave} />
       </div>
       <Modal
         visible={isModalVisible}
@@ -270,16 +319,24 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
           >
             <Row style={{ marginBottom: 12, width: "100%" }} gutter={12}>
               <Col style={{ width: "45%" }}>
+                <Form.Item name="fromDate" hidden>
+                  <input />
+                </Form.Item>
+                <Form.Item name="toDate" hidden>
+                  <input />
+                </Form.Item>
                 <Form.Item name="">
                   <CRangePicker
                     placeholder={[t("fromDate"), t("toDate")]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                        const fromDate = dates[0].toISOString();
-                        const toDate = dates[1].toISOString();
-                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                        const fromDate = dayjs(dates[0]).format(
+                          "YYYY-MM-DDTHH:mm:ss"
+                        );
+                        const toDate = dayjs(dates[1]).format(
+                          "YYYY-MM-DDTHH:mm:ss"
+                        );
                         form.setFieldsValue({
                           fromDate,
                           toDate,
@@ -331,6 +388,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
         maxRowsVisible={12}
         columnFlex={1}
         rowSelection="single"
+        onCellValueChanged={handleCellValueChange}
       />
     </div>
   );

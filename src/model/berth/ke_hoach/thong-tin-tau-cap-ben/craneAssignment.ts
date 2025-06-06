@@ -1,10 +1,13 @@
 export interface dtoCraneAssignment {
-  chon: boolean;
+  id?: string;
+  shipKey: string;
+  equNo?: string | null;
   dStartTime?: Date | null;
   dEndTime?: Date | null;
-  note?: string | null;
-  equNo?: string | null;
   berthDate?: Date | null;
+  note?: string | null;
+  isUnchecked?: boolean;
+  check?: boolean;
 }
 
 export interface dtoCraneAssignmentStatus {
