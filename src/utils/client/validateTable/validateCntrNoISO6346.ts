@@ -28,6 +28,11 @@ export const letterValueMap = {
 } as const;
 
 export const calculateCheckDigit = (cntrNo: string): number | null => {
+  // Validate input
+  if (!cntrNo || typeof cntrNo !== "string" || cntrNo.length < 10) {
+    return null;
+  }
+
   const weights = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512];
   let sum = 0;
 
@@ -51,6 +56,11 @@ export const calculateCheckDigit = (cntrNo: string): number | null => {
 };
 
 export const isValidISOContainerNo = (cntrNo: string): boolean => {
+  // Validate input has at least 11 characters
+  if (!cntrNo || typeof cntrNo !== "string" || cntrNo.length < 11) {
+    return false;
+  }
+
   const expectedDigit = calculateCheckDigit(cntrNo);
   const actualDigit = Number(cntrNo[10]);
 

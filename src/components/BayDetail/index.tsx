@@ -26,7 +26,16 @@ import { getContrastColor } from "@/utils/client/getContrastColor";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
 import { emitTallyEvent, TallySocketEvent } from "@/utils/tallyWebSocket";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Input, Modal, notification, Row } from "antd";
+import {
+  Button,
+  Col,
+  Form,
+  Input,
+  Modal,
+  notification,
+  Popconfirm,
+  Row,
+} from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { IoReloadCircle } from "react-icons/io5";
@@ -35,6 +44,7 @@ import { toast } from "react-toastify";
 import CInputLabel from "../basicUI/CInputLabel";
 import Cselect from "../basicUI/Cselect";
 import "./index.scss";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 
 interface BlockData {
   portCD: string;
@@ -98,7 +108,9 @@ interface BayDetailProps {
 
 const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
-
+interface BoardCastChannelNew {
+  isSubmit: boolean; // Define the type of your bookingAssignItems here
+}
 function BayDetail({
   selectedBayToDisplay,
   jobData,
@@ -138,8 +150,9 @@ function BayDetail({
   const [api, contextHolder] = notification.useNotification();
 
   const handleAPRON = async () => {
-    if (!selectedContainerDetail) return;
-    if (selectedContainerDetail?.contCondition !== "A") {
+    if (!jobData) return;
+
+    if (jobData?.jobStatus !== "A") {
       api.info({
         message: "Thông báo",
         description: `Job không ở trạng thái A!`,
@@ -148,21 +161,21 @@ function BayDetail({
       });
       return;
     }
-    if (selectedContainerDetail?.Job_Type_RF !== "DS") return;
+    if (jobData?.Job_Type_RF !== "DS") return;
     const values = form.getFieldsValue();
     const payload = {
       shipKey: shipData?.shipKey || "",
-      cntrNo: selectedContainerDetail.cntrNo,
-      jobTypeRF: selectedContainerDetail.Job_Type_RF,
-      sealNo: values.sealNo || "",
+      cntrNo: jobData.cntrNo,
+      jobTypeRF: jobData.Job_Type_RF,
+      sealNo: jobData.sealNo || "",
       sealNo1: values.sealNo1 || "",
       sealNo2: values.sealNo2 || "",
-      isoSztp: selectedContainerDetail.isoSztp || "",
+      isoSztp: jobData.isoSztp || "",
       vesselType: vesselType,
       remark: values.remark || "",
-      contCondition: selectedContainerDetail.contCondition,
+      contCondition: jobData.contCondition,
       workerCD: workerCD,
-      cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+      cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
       cMaLoaiPT2: values.tractorCD || "",
       isApron: true,
     };
@@ -174,7 +187,7 @@ function BayDetail({
       emitTallyEvent(TallySocketEvent.APRON, {
         response: res.data,
         jobId: jobData.id,
-        container: selectedContainerDetail.cntrNo,
+        container: jobData.cntrNo,
       });
 
       if (res.status === 200) {
@@ -185,7 +198,6 @@ function BayDetail({
           duration: 2,
           className: "custom-notification",
         });
-        setIsContainerModalVisible(false);
       }
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
@@ -193,9 +205,9 @@ function BayDetail({
   };
 
   const handleStart = async () => {
-    if (!selectedContainerDetail) return;
-    if (selectedContainerDetail.contCondition === "A") {
-      const jobType = selectedContainerDetail.Job_Type_RF;
+    if (!jobData) return;
+    if (jobData.jobStatus === "A") {
+      const jobType = jobData.Job_Type_RF;
       const values = form.getFieldsValue();
 
       // Đảm bảo chọn xe đầu kéo
@@ -208,17 +220,17 @@ function BayDetail({
         case "DS": {
           const payload = {
             shipKey: shipData?.shipKey || "",
-            cntrNo: selectedContainerDetail.cntrNo,
-            jobTypeRF: selectedContainerDetail.Job_Type_RF,
-            sealNo: values.sealNo || "",
+            cntrNo: jobData.cntrNo,
+            jobTypeRF: jobData.Job_Type_RF,
+            sealNo: jobData.sealNo || "",
             sealNo1: values.sealNo1 || "",
             sealNo2: values.sealNo2 || "",
-            isoSztp: selectedContainerDetail.isoSztp || "",
+            isoSztp: jobData.isoSztp || "",
             vesselType: vesselType,
             remark: values.remark || "",
-            contCondition: selectedContainerDetail.contCondition,
+            contCondition: jobData.contCondition,
             workerCD: workerCD,
-            cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+            cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
             cMaLoaiPT2: values.tractorCD.trim() || "",
             isApron: false,
           };
@@ -226,7 +238,6 @@ function BayDetail({
             const res = await updateAPRON(jobData.id, payload);
             if (res.status === 200) {
               toast.success("Bắt đầu thành công!");
-              setIsContainerModalVisible(false);
             }
           } catch (error: any) {
             toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
@@ -237,17 +248,14 @@ function BayDetail({
         case "SL": {
           const payload = {
             shipKey: shipData?.shipKey || "",
-            cntrNo: selectedContainerDetail.cntrNo,
-            jobTypeRF: selectedContainerDetail.Job_Type_RF,
-            sealNo: values.sealNo || "",
-            sealNo1: values.sealNo1 || "",
-            sealNo2: values.sealNo2 || "",
-            isoSztp: selectedContainerDetail.isoSztp || "",
+            cntrNo: jobData.cntrNo,
+            jobTypeRF: jobData.Job_Type_RF,
+            isoSztp: jobData.isoSztp || "",
             vesselType: vesselType,
             remark: values.remark || "",
-            contCondition: selectedContainerDetail.contCondition,
+            contCondition: jobData.contCondition,
             workerCD: workerCD,
-            cMaLoaiPT1: selectedContainerDetail.deviceCode || "",
+            cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
             cMaLoaiPT2: values.tractorCD || "",
             isApron: false,
           };
@@ -255,7 +263,6 @@ function BayDetail({
             const res = await updateAPRON(jobData.id, payload);
             if (res.status === 200) {
               toast.success("Bắt đầu thành công!");
-              setIsContainerModalVisible(false);
             }
           } catch (error: any) {
             toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
@@ -270,31 +277,34 @@ function BayDetail({
       return;
     }
   };
-
+  const submitSuccessfully =
+    useBroadcastChannel<BoardCastChannelNew>("isSubmit");
+  const handleSendMessageBoardCastNew = useCallback(
+    (isSubmit: BoardCastChannelNew) => {
+      submitSuccessfully.sendMessage(isSubmit);
+    },
+    [submitSuccessfully]
+  );
   const handleComplete = async () => {
-    if (!selectedContainerDetail) return;
+    if (!jobData) return;
     const jobType = jobData.Job_Type_RF;
-    const jobStatus = jobData.status;
-    const cntrNo = selectedContainerDetail.cntrNo;
-    const shipKey = shipData?.shipKey;
-
+    const jobStatus = jobData.jobStatus;
     const values = form.getFieldsValue();
     const tractorCD = values.tractorCD;
-    const remark = values.remark || "";
     const positionOld = values.oldPosition;
     const positionNew = values.positionNew;
 
     const payload = {
-      shipKey: shipKey,
-      cntrNo: cntrNo,
+      shipKey: jobData.shipKey,
+      cntrNo: jobData.cntrNo,
       jobTypeRF: jobType,
-      positionOld: positionOld,
+      positionOld: positionOld || "",
       positionNew: positionNew,
       workerCD: workerCD,
       vesselType: vesselType,
-      cMaLoaiPT1: selectedContainerDetail?.deviceCode || "",
+      cMaLoaiPT1: jobData?.cMaLoaiPT1 || "",
       cMaLoaiPT2: tractorCD || "",
-      remark: remark,
+      remark: values.remark,
     };
 
     if (jobStatus === "B") {
@@ -303,13 +313,6 @@ function BayDetail({
         (!tractorCD || tractorCD.length === 0)
       ) {
         toast.info("Vui lòng chọn xe đầu kéo!");
-        return;
-      }
-      if (
-        selectedContainerDetail?.Job_Type_RF === "DS" &&
-        (positionOld === "" || positionNew === "")
-      ) {
-        toast.info("Vui lòng chọn vị trí!");
         return;
       }
 
@@ -364,6 +367,7 @@ function BayDetail({
           break;
       }
     }
+    handleSendMessageBoardCastNew({ isSubmit: true });
   };
 
   // Update the form values when the modal is opened
@@ -2795,40 +2799,61 @@ function BayDetail({
                 <Col span={24}>
                   <Row justify="end" gutter={[12, 12]}>
                     <Col>
-                      <Button
-                        style={{
-                          backgroundColor: "#f0f6ff",
-                          borderColor: "#448ef7",
-                          color: "#448ef7",
-                          fontWeight: "bold",
-                          height: 36,
-                        }}
-                        onClick={handleAPRON}
+                      <Popconfirm
+                        title="Xác nhận "
+                        description="Bạn có chắc chắn muốn APRON không?"
+                        onConfirm={handleAPRON}
+                        okText="Xác nhận"
+                        cancelText="Hủy"
                       >
-                        APRON
-                      </Button>
+                        <Button
+                          style={{
+                            backgroundColor: "#f0f6ff",
+                            borderColor: "#448ef7",
+                            color: "#448ef7",
+                            fontWeight: "bold",
+                            height: 36,
+                          }}
+                        >
+                          APRON
+                        </Button>
+                      </Popconfirm>
                     </Col>
                     <Col>
-                      <Button
-                        style={{
-                          backgroundColor: "#f0f6ff",
-                          borderColor: "#448ef7",
-                          color: "#448ef7",
-                          height: 36,
-                        }}
-                        onClick={handleStart}
+                      <Popconfirm
+                        title="Xác nhận "
+                        description="Bạn có chắc chắn muốn bắt đầu không?"
+                        onConfirm={handleStart}
+                        okText="Xác nhận"
+                        cancelText="Hủy"
                       >
-                        Bắt đầu
-                      </Button>
+                        <Button
+                          style={{
+                            backgroundColor: "#f0f6ff",
+                            borderColor: "#448ef7",
+                            color: "#448ef7",
+                            height: 36,
+                          }}
+                        >
+                          Bắt đầu
+                        </Button>
+                      </Popconfirm>
                     </Col>
                     <Col>
-                      <Button
-                        type="primary"
-                        style={{ backgroundColor: "#448ef7", height: 36 }}
-                        onClick={handleComplete}
+                      <Popconfirm
+                        title="Xác nhận "
+                        description="Bạn có chắc chắn muốn hoàn tất không?"
+                        onConfirm={handleComplete}
+                        okText="Xác nhận"
+                        cancelText="Hủy"
                       >
-                        Hoàn tất
-                      </Button>
+                        <Button
+                          type="primary"
+                          style={{ backgroundColor: "#448ef7", height: 36 }}
+                        >
+                          Hoàn tất
+                        </Button>
+                      </Popconfirm>
                     </Col>
                   </Row>
                 </Col>
