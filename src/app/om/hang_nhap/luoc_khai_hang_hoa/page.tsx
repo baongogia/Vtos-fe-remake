@@ -518,12 +518,7 @@ const ProductManifest: React.FC = () => {
     [localSztpOptions]
   );
   const updateRowDataAndTrackChanges = useCallback(
-    (
-      id: string,
-      updatedData: Partial<any>,
-      // id?: string,
-      event?: CellValueChangedEvent
-    ) => {
+    (id: string, updatedData: Partial<any>, event?: CellValueChangedEvent) => {
       setRowData((prev) =>
         prev.map((row) =>
           getItemId(row) === id ? { ...row, ...updatedData } : row
@@ -1174,7 +1169,9 @@ const ProductManifest: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
@@ -1227,7 +1224,7 @@ const ProductManifest: React.FC = () => {
         }
 
         // Bước 6: Thực hiện cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {

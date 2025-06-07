@@ -1776,30 +1776,15 @@ const StowageBayPlan: React.FC = () => {
               return;
             }
 
-            // First check by unitKey if available (most reliable)
-            let existingIndex = -1;
-            if (newItem.unitKey) {
-              existingIndex = updatedEditedRows.findIndex(
-                (editedItem) => editedItem.unitKey === newItem.unitKey
-              );
-            }
-
-            // If not found by unitKey, try cntrNo
-            if (existingIndex === -1) {
-              existingIndex = updatedEditedRows.findIndex(
-                (editedItem) => editedItem.cntrNo === newItem.cntrNo
-              );
-            }
+            const existingIndex = updatedEditedRows.findIndex(
+              (editedItem) => getItemId(editedItem) === getItemId(newItem)
+            );
 
             if (existingIndex !== -1) {
               // If the item exists, update it while preserving existing data
               updatedEditedRows[existingIndex] = {
                 ...updatedEditedRows[existingIndex],
                 ...newItem,
-                // Ensure these critical fields are preserved if they exist in the original
-                unitKey:
-                  updatedEditedRows[existingIndex].unitKey || newItem.unitKey,
-                id: updatedEditedRows[existingIndex].id || newItem.id,
                 shipKey:
                   updatedEditedRows[existingIndex].shipKey ||
                   newItem.shipKey ||
