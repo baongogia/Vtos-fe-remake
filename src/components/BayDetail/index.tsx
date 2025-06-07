@@ -1012,6 +1012,7 @@ function BayDetail({
       </div>
     );
   }
+  console.log("Selected Bay to Display:", jobData);
 
   // Trả về giao diện bay chi tiết khi có dữ liệu
   return (
@@ -2814,6 +2815,7 @@ function BayDetail({
                             fontWeight: "bold",
                             height: 36,
                           }}
+                          disabled={jobData?.jobStatus !== "A" ? true : false}
                         >
                           APRON
                         </Button>
@@ -2834,6 +2836,7 @@ function BayDetail({
                             color: "#448ef7",
                             height: 36,
                           }}
+                          disabled={jobData?.jobStatus !== "A" ? true : false}
                         >
                           Bắt đầu
                         </Button>
@@ -2850,6 +2853,7 @@ function BayDetail({
                         <Button
                           type="primary"
                           style={{ backgroundColor: "#448ef7", height: 36 }}
+                          disabled={jobData?.jobStatus === "A" ? true : false}
                         >
                           Hoàn tất
                         </Button>

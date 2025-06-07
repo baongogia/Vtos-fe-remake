@@ -284,7 +284,6 @@ const MainScreen: React.FC = () => {
         // Lấy cấu hình khóa trường
         const resLock = await getLockField();
         setLockField(resLock.data);
-
         // Lấy danh sách tàu
         const resVessel = await getVesselCode();
         setVessel(resVessel.data);
@@ -1095,61 +1094,57 @@ const MainScreen: React.FC = () => {
           }
         });
       });
-
-      console.log("Containers to add:", containersToAdd);
-      console.log("Containers to update:", containersToUpdate);
-      console.log("Containers to delete:", containersToDelete);
+      console.log("a", form.getFieldsValue());
 
       // Example: transform containersToAdd to match API payload structure
       const payloadAdd = containersToAdd.map((item) => ({
         block: item.blockName,
         bay: item.cBay,
         row: item.cRow,
-        shipCD: "*",
-        ptnrCode: "*",
+        shipCD: form.getFieldValue("shipCD") || "*",
+        ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,
-        hcChk: "NonHC",
-        pod: "*",
-        laneCD: "*",
-        dmgCond: "",
+        hcChk: form.getFieldValue("hcChk") || "NonHC",
+        pod: form.getFieldValue("pod") || "*",
+        laneCD: form.getFieldValue("laneCode") || "*",
+        dmgCond: form.getFieldValue("dmgCond") || "",
         dispatchMode: "",
-        fe: "",
+        fe: form.getFieldValue("status") || "",
         owner: "",
-        cntrCond: "",
-        tp: "",
-        ixCd: "",
-        cargoType: "",
+        cntrCond: form.getFieldValue("soundGrade") || "",
+        tp: form.getFieldValue("type") || "",
+        ixCd: form.getFieldValue("classMode") || "",
+        cargoType: form.getFieldValue("cargo") || "",
         fdest: "",
-        wgtGrp: "",
-        fpod: "",
-        blNo: "",
+        wgtGrp: form.getFieldValue("wgtGrp") || "",
+        fpod: form.getFieldValue("fpod") || "",
+        blNo: form.getFieldValue("blNo") || "",
         cBay: item.cBay,
         cRow: item.cRow,
         color: item.color,
       }));
       const updatePayload = containersToUpdate.map((item) => ({
         ypPrePlanId: item.id,
-        block: item.blockName,
         bay: item.cBay,
         row: item.cRow,
-        shipCD: "*",
-        ptnrCode: "*",
+        shipCD: form.getFieldValue("shipCD") || "*",
+        ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,
-        hcChk: "NonHC",
-        pod: "*",
-        laneCD: "*",
-        dmgCond: "",
+        hcChk: form.getFieldValue("hcChk") || "NonHC",
+        pod: form.getFieldValue("pod") || "*",
+        laneCD: form.getFieldValue("laneCode") || "*",
+        dmgCond: form.getFieldValue("dmgCond") || "",
         dispatchMode: "",
-        fe: "",
+        fe: form.getFieldValue("status") || "",
         owner: "",
-        cntrCond: "",
-        tp: "",
-        ixCd: "",
-        cargoType: "",
+        cntrCond: form.getFieldValue("soundGrade") || "",
+        tp: form.getFieldValue("type") || "",
+        ixCd: form.getFieldValue("classMode") || "",
+        cargoType: form.getFieldValue("cargo") || "",
         fdest: "",
-        wgtGrp: "",
-        fpod: "",
-        blNo: "",
+        wgtGrp: form.getFieldValue("wgtGrp") || "",
+        fpod: form.getFieldValue("fpod") || "",
+        blNo: form.getFieldValue("blNo") || "",
         cBay: item.cBay,
         cRow: item.cRow,
         color: item.color,
