@@ -92,6 +92,32 @@ export const getContInArea = (area: string) => {
   return api.get(`/v1/so/che/cont-in-area?area=${area}`);
 };
 
-export const getAllJobList = (area: string) => {
-  return api.get(`/v1/so/che/all-job-list?area=${area}`);
+export const getAllJobList = (
+  cBlock?: string,
+  cBay?: string,
+  area?: string,
+  equPre?: string
+) => {
+  let url = `/v1/so/che/all-job-list?`;
+  if (cBlock) {
+    url += `&cBlock=${cBlock}`;
+  }
+  if (cBay) {
+    url += `&cBay=${cBay}`;
+  }
+  if (area) {
+    url += `area=${area}`;
+  }
+  if (equPre) {
+    url += `&equPre=${equPre}`;
+  }
+  return api.get(url);
+};
+
+export const changeJobPosition = (data: any) => {
+  return api.put(`/v1/so/che/change-job-pos`, data);
+};
+
+export const completeJobChe = (id: string, data: any) => {
+  return api.put(`/v1/so/che/complete-yard-job/${id}`, data);
 };

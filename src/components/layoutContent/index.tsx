@@ -901,7 +901,7 @@ function LayoutContent({
               <section
                 className="content2"
                 style={{
-                  flex: 3,
+                  flex: 0.3,
                   width: "30%",
                   backgroundColor: "#fff",
                   padding: "12px",
@@ -916,7 +916,7 @@ function LayoutContent({
                 style={{
                   backgroundColor: "#fff",
                   padding: "12px",
-                  flex: 3,
+                  flex: 1,
                   width: "70%",
                   border: "1px solid #e0e0e0",
                   borderRadius: "10px",

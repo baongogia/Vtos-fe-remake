@@ -6,8 +6,20 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
-import { addPartnerSchedulesList, addPartnersList, detelePartnerSchedulesList, detelePartnersList, getPartnerSchedulesList, getPartnersList, updatePartnerSchedulesList, updatePartnersList } from "@/services/edi/api";
+import {
+  dtoPartnerSchedulesList,
+  dtoPartnersList,
+} from "@/model/edi/ediSetting/partnersList";
+import {
+  addPartnerSchedulesList,
+  addPartnersList,
+  detelePartnerSchedulesList,
+  detelePartnersList,
+  getPartnerSchedulesList,
+  getPartnersList,
+  updatePartnerSchedulesList,
+  updatePartnersList,
+} from "@/services/edi/api";
 import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
@@ -29,11 +41,17 @@ function PartnersList() {
   const [rowData2, setRowData2] = useState<any[]>([]);
   const [isClient, setIsClient] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isModalVisibleSchedule, setIsModalVisibleSchedule] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [editedPartnerRows, setEditedPartnerRows] = useState<dtoPartnersList[]>([]);
-  const [editedScheduleRows, setEditedScheduleRows] = useState<dtoPartnerSchedulesList[]>([]);
+  const [editedPartnerRows, setEditedPartnerRows] = useState<dtoPartnersList[]>(
+    []
+  );
+  const [editedScheduleRows, setEditedScheduleRows] = useState<
+    dtoPartnerSchedulesList[]
+  >([]);
   const [rowPartnerSelected, setRowPartnerSelected] = useState<number>(0);
-  const [rowPartnerScheduleSelected, setRowPartnerScheduleSelected] = useState<number>(0);
+  const [rowPartnerScheduleSelected, setRowPartnerScheduleSelected] =
+    useState<number>(0);
   const [partnerCode, setPartnerCode] = useState("");
   const [partnerType, setPartnerType] = useState("");
   const [rowStatus, setRowStatus] = useState<
@@ -61,10 +79,8 @@ function PartnersList() {
   const onRowSelect = async () => {
     const selectedRows = partnerGridRef.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
       return;
     }
-
     const rowData = selectedRows[0];
     const partnerCode = rowData.partnerCode;
     setPartnerCode(partnerCode);
@@ -73,7 +89,9 @@ function PartnersList() {
     if (partnerCode) {
       try {
         const responseShipSchedule = await getPartnerSchedulesList(partnerCode);
-        const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+        const detailData = Array.isArray(responseShipSchedule.data.data)
+          ? responseShipSchedule.data.data
+          : [];
         setRowDataTempSchedule(detailData);
         setRowData2(detailData);
       } catch (error: any) {
@@ -89,7 +107,7 @@ function PartnersList() {
       field: "partnerCode",
       sortable: true,
       filter: true,
-      flex: 1,
+      flex: 1.2,
       valueSetter: (params: any) => {
         if (params.newValue) {
           // Chuyển đổi giá trị thành chữ in hoa
@@ -104,7 +122,7 @@ function PartnersList() {
       field: "description",
       sortable: true,
       filter: true,
-      flex: 1,
+      flex: 0.9,
       valueSetter: (params: any) => {
         if (params.newValue) {
           // Chuyển đổi giá trị thành chữ in hoa
@@ -119,7 +137,7 @@ function PartnersList() {
       field: "email",
       sortable: true,
       filter: true,
-      flex: 1,
+      flex: 0.9,
       valueSetter: (params: any) => {
         if (params.newValue) {
           // Chuyển đổi giá trị thành chữ in hoa
@@ -152,7 +170,6 @@ function PartnersList() {
       flex: 1,
       valueSetter: (params: any) => {
         if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
           params.data.messageId = params.newValue.toUpperCase();
           return true;
         }
@@ -195,16 +212,6 @@ function PartnersList() {
       sortable: true,
       filter: true,
       flex: 1,
-      // type: "date",
-      // cellEditor: DatepickerCellEditor,
-      // cellEditorParams: {
-      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-      //   format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-      // },
-      // valueFormatter: (params: any) => {
-      //   const date = moment(params.value);
-      //   return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
-      // },
     },
     {
       headerName: t("operation"),
@@ -215,7 +222,8 @@ function PartnersList() {
 
   const columnDefs2 = [
     {
-      headerName: t("messageId") + (validationErrors.includes("messageId") ? " ⚠️" : ""),
+      headerName:
+        t("messageId") + (validationErrors.includes("messageId") ? " ⚠️" : ""),
       headerClass: "header-with-asterisk",
       field: "messageId",
       sortable: true,
@@ -307,8 +315,12 @@ function PartnersList() {
     },
   ];
 
-  const [changedPartnerValues, setChangedPartnerValues] = useState<ChangedValue[]>([]);
-  const [changedScheduleValues, setChangedScheduleValues] = useState<ChangedValue[]>([]);
+  const [changedPartnerValues, setChangedPartnerValues] = useState<
+    ChangedValue[]
+  >([]);
+  const [changedScheduleValues, setChangedScheduleValues] = useState<
+    ChangedValue[]
+  >([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -398,47 +410,48 @@ function PartnersList() {
     [rowData2]
   );
 
-  const validateRowData2 = useCallback((data: dtoPartnerSchedulesList): boolean => {
-    const currentStatus = rowStatus.get(data.id || data.messageId || "") || {
-      isSaved: false,
-      isError: false,
-    };
+  const validateRowData2 = useCallback(
+    (data: dtoPartnerSchedulesList): boolean => {
+      const currentStatus = rowStatus.get(data.id || data.messageId || "") || {
+        isSaved: false,
+        isError: false,
+      };
 
-    if (currentStatus.isSaved) return true;
-    let isValid = true;
-    const newErrors: string[] = [];
+      if (currentStatus.isSaved) return true;
+      let isValid = true;
+      const newErrors: string[] = [];
 
-    if (!validateField(t("messageId"), data.messageId, true, "messageId")) {
-      newErrors.push("messageId");
-      isValid = false;
-    }
-    setValidationErrors(newErrors);
+      if (!validateField(t("messageId"), data.messageId, true, "messageId")) {
+        newErrors.push("messageId");
+        isValid = false;
+      }
+      setValidationErrors(newErrors);
 
-    setRowStatus((prev) =>
-      new Map(prev).set(data.messageId || "", {
-        isSaved: isValid,
-        isError: !isValid,
-      })
-    );
+      setRowStatus((prev) =>
+        new Map(prev).set(data.messageId || "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
 
-    // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
-    setRowData2((prev) =>
-      prev.map((row) =>
-        row.messageId === data.messageId
-          ? { ...row, isError: !isValid, isSaved: isValid }
-          : row
-      )
-    );
+      // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
+      setRowData2((prev) =>
+        prev.map((row) =>
+          row.messageId === data.messageId
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
 
-    return isValid;
-  }, [t, rowStatus]);
+      return isValid;
+    },
+    [t, rowStatus]
+  );
 
   const onSavePartnersList = useCallback(async () => {
     if (editedPartnerRows.length > 0) {
-
       const newRows = editedPartnerRows.filter(
-        (row) =>
-          !rowDataTempPartner.some((existing) => existing.id === row.id)
+        (row) => !rowDataTempPartner.some((existing) => existing.id === row.id)
       );
       const updatedRows = editedPartnerRows.filter((row) =>
         rowDataTempPartner.some((existing) => existing.id === row.id)
@@ -455,7 +468,9 @@ function PartnersList() {
               await addPartnersList(filteredRow);
             })
           );
-          toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -490,11 +505,16 @@ function PartnersList() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedPartnerRows, mes, fetchData, rowDataTempPartner, changedPartnerValues]);
+  }, [
+    editedPartnerRows,
+    mes,
+    fetchData,
+    rowDataTempPartner,
+    changedPartnerValues,
+  ]);
 
   const onSavePartnerSchedulesList = useCallback(async () => {
     if (editedScheduleRows.length > 0) {
-
       // Lọc các dòng đã chỉnh sửa, chỉ lấy các dòng duy nhất dựa trên messageId
       const uniqueEditedRows = editedScheduleRows.reduce((acc, row) => {
         if (!acc.some((r: any) => r.messageId === row.messageId)) acc.push(row);
@@ -525,7 +545,10 @@ function PartnersList() {
       const updatedRowIds = new Set<string>();
 
       const newRows = uniqueEditedRows.filter(
-        (row: any) => !rowDataTempSchedule.some((existing) => existing.messageId === row.messageId)
+        (row: any) =>
+          !rowDataTempSchedule.some(
+            (existing) => existing.messageId === row.messageId
+          )
       );
 
       const updatedRows = editedScheduleRows.filter((row) => {
@@ -541,7 +564,9 @@ function PartnersList() {
 
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedScheduleRows.filter((row) => !validateRowData2(row));
+        const invalidRows = editedScheduleRows.filter(
+          (row) => !validateRowData2(row)
+        );
 
         if (invalidRows.length > 0) {
           toast.error(mes("error.invalidData"));
@@ -590,7 +615,9 @@ function PartnersList() {
 
         setRowData2((prevRowData) =>
           prevRowData.map((row) =>
-            editedScheduleRows.some((editedRow) => editedRow.messageId === row.messageId)
+            editedScheduleRows.some(
+              (editedRow) => editedRow.messageId === row.messageId
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -604,12 +631,23 @@ function PartnersList() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [t, editedScheduleRows, rowDataTempSchedule, mes, validateRowData2, changedScheduleValues, fetchData]);
-
+  }, [
+    t,
+    editedScheduleRows,
+    rowDataTempSchedule,
+    mes,
+    validateRowData2,
+    changedScheduleValues,
+    fetchData,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  const addRowSchedule = useCallback(() => {
+    setIsModalVisibleSchedule(true); // Hiển thị modal
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
@@ -661,7 +699,7 @@ function PartnersList() {
       }
 
       setRowData2((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
-      setIsModalVisible(false); // Đóng modal
+      setIsModalVisibleSchedule(false); // Đóng modal
       toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
@@ -671,6 +709,7 @@ function PartnersList() {
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
+    setIsModalVisibleSchedule(false); // Đóng modal
   }, []);
 
   // Xóa các dòng được chọn
@@ -703,7 +742,8 @@ function PartnersList() {
   }, [rowData, mes, fetchData]);
 
   const deletePartnerScheduleRow = useCallback(async () => {
-    const selectedNodes = partnerScheduleGridRef.current?.api.getSelectedNodes();
+    const selectedNodes =
+      partnerScheduleGridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
       toast.warning(mes("warning.noRowsSelected"));
       return;
@@ -731,12 +771,18 @@ function PartnersList() {
   }, [rowData2, mes, fetchData]);
 
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
+    // Cập nhật số lượng dòng được chọn ở bảng trên
     const selectedPartnerNodes = partnerGridRef.current?.api.getSelectedNodes();
-    setRowPartnerSelected(selectedPartnerNodes ? selectedPartnerNodes.length : 0);
+    setRowPartnerSelected(
+      selectedPartnerNodes ? selectedPartnerNodes.length : 0
+    );
 
-    const selectedPartnerScheduleNodes = partnerGridRef.current?.api.getSelectedNodes();
-    setRowPartnerScheduleSelected(selectedPartnerScheduleNodes ? selectedPartnerScheduleNodes.length : 0);
+    // Cập nhật số lượng dòng được chọn ở bảng dưới
+    const selectedPartnerScheduleNodes =
+      partnerScheduleGridRef.current?.api.getSelectedNodes();
+    setRowPartnerScheduleSelected(
+      selectedPartnerScheduleNodes ? selectedPartnerScheduleNodes.length : 0
+    );
   }, []);
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -816,7 +862,7 @@ function PartnersList() {
 
       <Modal
         title={t("title")}
-        visible={isModalVisible}
+        visible={isModalVisibleSchedule}
         onOk={handleModalPartnerSchedulesOk}
         onCancel={handleModalCancel}
       >
@@ -888,7 +934,7 @@ function PartnersList() {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
-                onAdd={addRow}
+                onAdd={addRowSchedule}
                 onDelete={deletePartnerScheduleRow}
                 onSave={onSavePartnerSchedulesList}
                 rowSelected={rowPartnerScheduleSelected}
