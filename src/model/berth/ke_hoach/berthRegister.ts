@@ -1,5 +1,6 @@
 export interface dtoBerthRegister {
-  id?: number | null;
+  unitKey?: string | null;
+  id?: string | null;
   shipCD: string | null;
   shipName?: string | null;
   shipYear: string | null;

@@ -1,8 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { Button, Card, Col, Form, Input, Row, Segmented, Tooltip } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  Row,
+  Segmented,
+  Tooltip,
+  Modal,
+} from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
 import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
@@ -13,68 +23,16 @@ import {
   getBayMap,
   getContInArea,
   getContInBay,
+  changeJobPosition,
+  completeJobChe,
 } from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-
-const mockData = {
-  YARDJOB: [
-    {
-      CntrNo: "TUGE7539514",
-      OprID: "OCL",
-      ISO_SZTP: "22G0",
-      cFE: "E",
-      CJMode_CD: "Nhập Tàu",
-      CMDWeight: "20.00",
-      ctractor: "CP6",
-      cBlock: "A",
-      cBay: "07",
-      cRow: "04",
-      cTier: "1",
-      cYardJob: "DF",
-      POD: null,
-      ContCondition: "A",
-      cOldBlock: "B",
-      cOldBay: "02",
-      cOldRow: "03",
-      cOldTier: "2",
-    },
-    {
-      CntrNo: "CAIU8705690",
-      OprID: "VLC",
-      ISO_SZTP: "45G0",
-      cFE: "E",
-      CJMode_CD: "Cấp Rỗng",
-      CMDWeight: "4.50",
-      cBlock: "A",
-      cBay: "42",
-      cRow: "05",
-      cTier: "4",
-      cYardJob: "GO",
-      POD: null,
-      ContCondition: "A",
-    },
-    {
-      CntrNo: "CAIU9112549",
-      OprID: "VOC",
-      ISO_SZTP: "45G0",
-      cFE: "E",
-      CJMode_CD: "Di dời",
-      CMDWeight: "4.00",
-      cBlock: "A",
-      cBay: "42",
-      cRow: "08",
-      cTier: "1",
-      cYardJob: "YO",
-      POD: "VNNDV",
-      ContCondition: null,
-    },
-  ],
-};
 
 interface ContainerData {
   ID: string;
   cntrNo: string;
   oprCD: string;
+  cntrDetailCD: string;
   isoSztp: string;
   status: string;
   contCondition: string | null;
@@ -88,6 +46,7 @@ interface ContainerData {
   cntrClassCD: string | null;
   contCode: string | null;
   cYardJob?: string;
+  ctractor?: string;
   isFromCard?: boolean;
 }
 
@@ -97,18 +56,42 @@ interface AreaData {
   capacityLeft: number;
 }
 
+interface JobListResponse {
+  jobList: Array<{
+    cntrNo: string;
+    oprCD: string;
+    isoSztp: string;
+    cFE: string;
+    cjModeCD: string;
+    cmdWeight: string;
+    ctractor?: string;
+    cBlock?: string;
+    cBay?: string;
+    cRow?: string;
+    cTier?: string;
+    cYardJob?: string;
+    cPOD?: string | null;
+    contCondition?: string | null;
+    [key: string]: any;
+  }>;
+}
+
 function CHE() {
   const [form] = Form.useForm();
   const [bay, setBay] = useState("");
   const [equip, setEquip] = useState("");
-  const [yardJobs] = useState(mockData.YARDJOB);
   const [selectedArea, setSelectedArea] = useState("");
-  const [containerData, setContainerData] = useState([]);
-  const [hasFetchedJob, setHasFetchedJob] = useState(false);
-  const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
+  const [containerData, setContainerData] = useState<ContainerData[]>([]);
+  const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
+    jobList: [],
+  });
   const [containerAreaData, setContainerAreaData] = useState<AreaData>();
   const [selectedContainer, setSelectedContainer] =
     useState<ContainerData | null>(null);
+  const [pendingDrop, setPendingDrop] = useState<{
+    cTier: string;
+    cRow: string;
+  } | null>(null);
 
   const [block, setBlock] = useState<{
     location: string;
@@ -119,49 +102,69 @@ function CHE() {
     row: string;
   } | null>(null);
   const [bayList, setBayList] = useState<string[]>([]);
-  console.log({ bay });
 
-  const fetchBayMap = useCallback(async () => {
-    try {
-      if (selectedArea) {
-        const areaRes = await getContInArea(selectedArea);
-        if (areaRes.data.data) {
-          setContainerData(areaRes.data.data.data);
-          setContainerAreaData(areaRes.data.total);
-        }
-        const jobRes = await getAllJobList(selectedArea);
-        if (jobRes.data.data) {
-          setFilteredJobs(jobRes.data.data);
-          setHasFetchedJob(true);
-        }
-        return;
-      }
-
-      if (block && bay) {
-        const searchFilter: any = [
-          {
-            key: "block",
-            type: FilterOperationType.Ilike,
-            value: block.location,
-          },
-          { key: "bay", type: FilterOperationType.Ilike, value: bay },
-        ];
-        const bayRes = await getBayMap(searchFilter);
-        setBayMapData(bayRes.data);
-
-        const contRes = await getContInBay(block.location, bay.slice(0, 2));
-        if (contRes.data.data) {
-          setContainerData(contRes.data.data);
-        }
-      }
-    } catch (error: any) {
-      toast.error(error.message);
-    }
-  }, [block, bay, selectedArea]);
+  // Modal xác nhận hoàn tất công việc
+  const [completeModal, setCompleteModal] = useState<{
+    open: boolean;
+    job: any | null;
+  }>({ open: false, job: null });
 
   useEffect(() => {
-    fetchBayMap();
-  }, [block, bay, selectedArea, fetchBayMap]);
+    const fetch = async () => {
+      try {
+        if (selectedArea) {
+          const areaRes = await getContInArea(selectedArea);
+          if (areaRes.data.data) {
+            setContainerData(areaRes.data.data.data);
+            setContainerAreaData(areaRes.data.total);
+          }
+        } else if (block && bay) {
+          const searchFilter: any = [
+            {
+              key: "block",
+              type: FilterOperationType.Ilike,
+              value: block.location,
+            },
+            { key: "bay", type: FilterOperationType.Ilike, value: bay },
+          ];
+          const bayRes = await getBayMap(searchFilter);
+          setBayMapData(bayRes.data);
+
+          const contRes = await getContInBay(block.location, bay.slice(0, 2));
+          if (contRes.data.data) {
+            setContainerData(contRes.data.data);
+          }
+        }
+      } catch (error: any) {
+        toast.error(error.message);
+      }
+    };
+    fetch();
+  }, [block, bay, selectedArea]);
+  useEffect(() => {
+    if (!equip) return;
+    const fetchJob = async () => {
+      try {
+        const jobRes = await getAllJobList(
+          block?.location,
+          bay,
+          selectedArea,
+          equip
+        );
+        if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
+          setFilteredJobs(jobRes.data);
+          toast.success("Đã lấy công việc thành công");
+          setSelectedContainer(null);
+        } else {
+          setFilteredJobs({ jobList: [] });
+          toast.warning("Không tìm thấy công việc");
+        }
+      } catch (error: any) {
+        toast.error(error.message);
+      }
+    };
+    fetchJob();
+  }, [block, bay, selectedArea, equip]);
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -194,10 +197,144 @@ function CHE() {
 
   // Hàm lọc dữ liệu khi tìm kiếm
   const onSearch = (searchText: string) => {
-    const filtered = yardJobs.filter((job: any) =>
-      job.CntrNo.toLowerCase().includes(searchText.toLowerCase())
+    const filtered = filteredJobs?.jobList.filter((job: any) =>
+      job.cntrNo.toLowerCase().includes(searchText.toLowerCase())
     );
-    setFilteredJobs(filtered);
+    setFilteredJobs({ jobList: filtered });
+  };
+
+  const getContainerSize = (isoSztp: string): 20 | 40 | null => {
+    if (isoSztp && (isoSztp.startsWith("45") || isoSztp.startsWith("40"))) {
+      return 40;
+    }
+    if (isoSztp && (isoSztp.startsWith("22") || isoSztp.startsWith("20"))) {
+      return 20;
+    }
+    return null;
+  };
+
+  // Hàm kiểm tra vị trí đặt container hợp lệ
+  const isValidPlacement = (
+    tierIndex: number,
+    rowIndex: number,
+    containers: ContainerData[],
+    newIsoSztp: string
+  ): boolean => {
+    // Xác định vị trí đặt
+    const targetTier = tierIndex + 1;
+    const targetRow = rowIndex + 1;
+    const newSize = getContainerSize(newIsoSztp);
+
+    if (targetTier > 1) {
+      const below = containers.find(
+        (c: ContainerData) =>
+          parseInt(c.cTier) === targetTier - 1 && parseInt(c.cRow) === targetRow
+      );
+      if (!below) {
+        return false;
+      } else {
+        const belowSize = getContainerSize(below.isoSztp);
+        if (belowSize === 40 && newSize === 20) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  // Xử lý click cell trong lưới bay map, kiểm tra nghiệp vụ trước khi thực hiện drop
+  const handleBayCellClick = async (
+    tierIndex: number,
+    rowIndex: number,
+    selectedContainer: ContainerData | null,
+    changeJobPosition: any
+  ) => {
+    if (!selectedContainer) return;
+    if (
+      !isValidPlacement(
+        tierIndex,
+        rowIndex,
+        containerData,
+        selectedContainer.isoSztp
+      )
+    ) {
+      const targetTier = tierIndex + 1;
+      const targetRow = rowIndex + 1;
+      let msg;
+      if (targetTier > 1) {
+        const below = containerData.find(
+          (c: ContainerData) =>
+            parseInt(c.cTier) === targetTier - 1 &&
+            parseInt(c.cRow) === targetRow
+        );
+        if (!below) {
+          msg = "Không thể đặt container tại vị trí này!";
+        } else {
+          const belowSize = getContainerSize(below.isoSztp);
+          const newSize = getContainerSize(selectedContainer.isoSztp);
+          if (belowSize === 40 && newSize === 20) {
+            msg = "Không thể đặt container tại vị trí này!";
+          }
+        }
+      }
+      toast.error(msg);
+      return;
+    }
+    const thisPosition = {
+      cTier: (tierIndex + 1).toString(),
+      cRow: (rowIndex + 1).toString(),
+    };
+    if (pendingDrop) {
+      try {
+        const payload: any = {
+          cntrDetailCD: selectedContainer.cntrDetailCD,
+          cntrNo: selectedContainer.cntrNo,
+          equPre: equip,
+          cYardJob: selectedContainer.cYardJob,
+          cTractor: selectedContainer.ctractor || "",
+          cBlock: block?.location,
+          cBay: bay,
+          cRow: thisPosition.cRow,
+          cTier: thisPosition.cTier,
+        };
+        if (selectedArea) payload.cArea = selectedArea;
+        await changeJobPosition(payload);
+        toast.success("Đã cập nhật vị trí thành công!");
+        setPendingDrop(thisPosition);
+      } catch (e: any) {
+        toast.error(e?.message || "Lỗi cập nhật vị trí!");
+      }
+    } else {
+      setPendingDrop(thisPosition);
+    }
+  };
+
+  const getFullJobData = (container: any, jobList: any[]) => {
+    const job =
+      jobList.find(
+        (j) =>
+          (j.cntrNo && j.cntrNo === container.cntrNo) ||
+          (j.cntrDetailCD && j.cntrDetailCD === container.cntrDetailCD)
+      ) || {};
+
+    return {
+      cntrDetailCD: job.cntrDetailCD || container.cntrDetailCD || container.ID,
+      cntrNo: job.cntrNo || container.cntrNo,
+      cYardJob: job.cYardJob || container.cYardJob,
+      equPre: equip,
+      cBlock:
+        job.cBlock || container.cBlock || (block ? block.location : undefined),
+      cBay: job.cBay || container.cBay,
+      cRow: job.cRow || container.cRow,
+      cTier: job.cTier || container.cTier,
+      cArea: job.cArea || container.cArea,
+      cmdWeight: job.cmdWeight || container.cmdWeight,
+      cTractor:
+        job.cTractor ||
+        job.ctractor ||
+        container.cTractor ||
+        container.ctractor,
+    };
   };
 
   const renderBayMap = (
@@ -249,42 +386,52 @@ function CHE() {
               .map((_, tierIndex) => (
                 <div key={tierIndex} style={{ display: "flex" }}>
                   {[...Array(rowNum)].map((_, rowIndex) => {
+                    const isPendingDrop =
+                      pendingDrop &&
+                      parseInt(pendingDrop.cTier) === tierIndex + 1 &&
+                      parseInt(pendingDrop.cRow) === rowIndex + 1;
+                    // Check if there's a real container here
                     const Data = containerData.find(
                       (container) =>
                         parseInt(container.cTier) === tierIndex + 1 &&
                         parseInt(container.cRow) === rowIndex + 1
                     );
 
+                    let renderData: ContainerData | null = null;
+                    if (Data) {
+                      renderData = Data;
+                    } else if (isPendingDrop && selectedContainer) {
+                      renderData = {
+                        ...selectedContainer,
+                        cTier: (tierIndex + 1).toString(),
+                        cRow: (rowIndex + 1).toString(),
+                        cYardJob: selectedContainer.cYardJob,
+                        isFromCard: true,
+                      };
+                    }
+
+                    // Nếu có container thật thì mở modal xác nhận hoàn tất với container này, ngược lại gọi handleBayCellClick như cũ
+                    const handleCellClick = () => {
+                      if (Data) {
+                        setCompleteModal({
+                          open: true,
+                          job: getFullJobData(Data, filteredJobs.jobList),
+                        });
+                      } else {
+                        handleBayCellClick(
+                          tierIndex,
+                          rowIndex,
+                          selectedContainer,
+                          changeJobPosition
+                        );
+                      }
+                    };
+
                     return (
                       <div
                         key={rowIndex}
                         className="grid-cell"
-                        onClick={() => {
-                          if (selectedContainer) {
-                            // Kiểm tra xem container đã được gán chưa
-                            const hasAssigned = containerData.some(
-                              (c) => c.cntrNo === selectedContainer.cntrNo
-                            );
-
-                            if (hasAssigned) {
-                              // Di chuyển container nếu đã gán trước đó
-                              containerData = containerData.filter(
-                                (c) => c.cntrNo !== selectedContainer.cntrNo
-                              );
-                            }
-
-                            containerData.push({
-                              ...selectedContainer,
-                              cTier: (tierIndex + 1).toString(),
-                              cRow: (rowIndex + 1).toString(),
-                              cYardJob: selectedContainer.cYardJob,
-                              isFromCard: true,
-                            });
-
-                            toast.success("Thay đổi công việc thành công");
-                            setFilteredJobs((prev) => [...prev]);
-                          }
-                        }}
+                        onClick={handleCellClick}
                         style={{
                           width: "180px",
                           height: "80px",
@@ -298,7 +445,7 @@ function CHE() {
                           overflow: "hidden",
                         }}
                       >
-                        {Data ? (
+                        {renderData ? (
                           <>
                             {/* Container Number */}
                             <div
@@ -328,18 +475,18 @@ function CHE() {
                                   display: "inline-block",
                                 }}
                               >
-                                {Data.cntrNo}
+                                {renderData.cntrNo}
                               </strong>
                             </div>
 
-                            {Data?.isFromCard ? (
+                            {renderData?.isFromCard ? (
                               <div
                                 style={{
                                   backgroundColor: containerData.some(
                                     (c) =>
                                       parseInt(c.cTier) === tierIndex + 2 &&
                                       parseInt(c.cRow) === rowIndex + 1 &&
-                                      c.isoSztp !== Data?.isoSztp
+                                      c.isoSztp !== renderData?.isoSztp
                                   )
                                     ? "rgba(255, 0, 0, 0.5)"
                                     : "rgba(0, 128, 0, 0.5)",
@@ -347,7 +494,7 @@ function CHE() {
                                 className="che-icon"
                               >
                                 {["LO", "GO", "YO"].includes(
-                                  Data.cYardJob as string
+                                  renderData.cYardJob as string
                                 ) ? (
                                   <FaChevronUp color="white" size={50} />
                                 ) : (
@@ -365,13 +512,13 @@ function CHE() {
                               }}
                             >
                               <span style={{ fontWeight: "bold" }}>
-                                {Data.oprCD}
+                                {renderData.oprCD}
                               </span>
-                              <span>{Data.isoSztp}</span>
+                              <span>{renderData.isoSztp}</span>
                               <span>
-                                {Data.status}
+                                {renderData.status}
                                 <span style={{ fontWeight: "bold" }}>
-                                  ({Data.contCondition ?? "-"})
+                                  ({renderData.contCondition ?? "-"})
                                 </span>
                               </span>
                             </div>
@@ -388,15 +535,15 @@ function CHE() {
                               <span
                                 style={{ fontWeight: "bold", width: "40%" }}
                               >
-                                {Data.pod ?? ""}
+                                {renderData.pod ?? ""}
                               </span>
                               <span style={{ width: "25%" }}>
-                                {Data.cmdWeight}
+                                {renderData.cmdWeight}
                               </span>
                               <span style={{ width: "20%" }}>
-                                {Data.cntrClassCD === "1"
+                                {renderData.cntrClassCD === "1"
                                   ? "IM"
-                                  : Data.cntrClassCD === "2"
+                                  : renderData.cntrClassCD === "2"
                                   ? "EX"
                                   : ""}
                               </span>
@@ -425,41 +572,12 @@ function CHE() {
                                     display: "inline-block",
                                   }}
                                 >
-                                  {Data.contCode ?? ""}
+                                  {renderData.contCode ?? ""}
                                 </strong>
                               </div>
                             </div>
                           </>
                         ) : (
-                          // <div
-                          //   style={{
-                          //     width: "100%",
-                          //     height: "100%",
-                          //     alignItems: "center",
-                          //     justifyContent: "center",
-                          //     fontSize: "24px",
-                          //     fontWeight: "bold",
-                          //   }}
-                          // >
-                          //   <div
-                          //     style={{
-                          //       width: "194px",
-                          //       height: "1px",
-                          //       backgroundColor: "gray",
-                          //       transform: "rotate(23deg)",
-                          //       transformOrigin: "-1px 0px",
-                          //     }}
-                          //   ></div>
-                          //   <div
-                          //     style={{
-                          //       width: "193px",
-                          //       height: "1px",
-                          //       backgroundColor: "gray",
-                          //       transform: "rotate(-23deg)",
-                          //       transformOrigin: "96% 38px",
-                          //     }}
-                          //   ></div>
-                          // </div>
                           <div className=""></div>
                         )}
                       </div>
@@ -713,73 +831,20 @@ function CHE() {
                     color: "white",
                     fontWeight: "bold",
                   }}
-                  onClick={() => {
-                    if (hasFetchedJob) return;
-                    const newJobs = [
-                      {
-                        CntrNo: "UACM1212123",
-                        OprID: "VLC",
-                        ISO_SZTP: "45G0",
-                        cFE: "E",
-                        CJMode_CD: "Cấp Rỗng",
-                        CMDWeight: "4.00",
-                        ctractor: "12345",
-                        cBlock: "A",
-                        cBay: "02",
-                        cRow: "01",
-                        cTier: "1",
-                        cYardJob: "GO",
-                        POD: null,
-                        ContCondition: "A",
-                        cOldBlock: "B",
-                        cOldBay: "01",
-                        cOldRow: "01",
-                        cOldTier: "1",
-                      },
-                      {
-                        CntrNo: "VOSU8805043",
-                        OprID: "VOC",
-                        ISO_SZTP: "45G0",
-                        cFE: "E",
-                        CJMode_CD: "Đào chuyển",
-                        CMDWeight: "4.00",
-                        ctractor: "...",
-                        cBlock: "A",
-                        cBay: "42",
-                        cRow: "08",
-                        cTier: "2",
-                        cYardJob: "YY",
-                        POD: null,
-                        ContCondition: "A",
-                        cOldBlock: "B",
-                        cOldBay: "03",
-                        cOldRow: "02",
-                        cOldTier: "3",
-                      },
-                      {
-                        CntrNo: "VOSU8803170",
-                        OprID: "VOC",
-                        ISO_SZTP: "45G0",
-                        cFE: "E",
-                        CJMode_CD: "Đào chuyển",
-                        CMDWeight: "4.00",
-                        ctractor: "...",
-                        cBlock: "A",
-                        cBay: "36",
-                        cRow: "02",
-                        cTier: "3",
-                        cYardJob: "YO",
-                        POD: null,
-                        ContCondition: "A",
-                        cOldBlock: "C",
-                        cOldBay: "05",
-                        cOldRow: "04",
-                        cOldTier: "2",
-                      },
-                    ];
-                    setFilteredJobs((prev) => [...prev, ...newJobs]);
-                    setHasFetchedJob(true);
-                    toast.success("Lấy công việc thành công");
+                  onClick={async () => {
+                    const jobRes = await getAllJobList(
+                      block?.location,
+                      bay,
+                      selectedArea,
+                      "*"
+                    );
+                    if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
+                      setFilteredJobs(jobRes.data);
+                      toast.success("Đã lấy công việc thành công");
+                      setSelectedContainer(null);
+                    } else {
+                      toast.warning("Không tìm thấy công việc");
+                    }
                   }}
                 >
                   Lấy công việc
@@ -787,14 +852,34 @@ function CHE() {
               </Col>
 
               {/* Danh sách công việc */}
-              {equip && block?.location && bay ? (
+              {filteredJobs ? (
                 <Col span={24}>
                   <Form.Item name="operationCode" style={{ margin: 0 }}>
-                    {filteredJobs.map((job: any, index: any) => (
+                    {filteredJobs?.jobList.map((job: any, index: any) => (
                       <Card
                         key={index}
                         className="tally-container-card"
-                        onClick={() => setSelectedContainer(job)}
+                        onClick={() => {
+                          const isSame =
+                            selectedContainer?.cntrNo === job.cntrNo &&
+                            selectedContainer?.cntrDetailCD ===
+                              job.cntrDetailCD;
+
+                          if (isSame) {
+                            setSelectedContainer(null);
+                            setPendingDrop(null);
+                          } else {
+                            setSelectedContainer(job);
+                            if (job.cTier && job.cRow) {
+                              setPendingDrop({
+                                cTier: job.cTier,
+                                cRow: job.cRow,
+                              });
+                            } else {
+                              setPendingDrop(null);
+                            }
+                          }
+                        }}
                         style={{
                           boxShadow:
                             selectedContainer?.cntrNo === job.cntrNo
@@ -804,7 +889,6 @@ function CHE() {
                         bordered={true}
                         hoverable
                       >
-                        {/* All badges are positioned as stickers with animation class */}
                         <Tooltip
                           title="Job Type"
                           placement="bottom"
@@ -826,13 +910,13 @@ function CHE() {
                         <div className="container-card-content">
                           {/* Container number (split display) */}
                           <div className="container-number">
-                            {job.CntrNo ? (
+                            {job.cntrNo ? (
                               <>
                                 <span className="prefix">
-                                  {job.CntrNo.substring(0, 4)}
+                                  {job.cntrNo.substring(0, 4)}
                                 </span>
                                 <span className="suffix">
-                                  {job.CntrNo.substring(4)}
+                                  {job.cntrNo.substring(4)}
                                 </span>
                               </>
                             ) : (
@@ -851,7 +935,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.OprID || "N/A"}
+                                    {job.oprCD || "N/A"}
                                   </span>
                                 </Tooltip>
 
@@ -861,7 +945,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.ISO_SZTP || "N/A"}
+                                    {job.isoSztp || "N/A"}
                                   </span>
                                 </Tooltip>
 
@@ -880,7 +964,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.CJMODE_CD || "N/A"}
+                                    {job.cjModeCD || "N/A"}
                                   </span>
                                 </Tooltip>
                               </div>
@@ -895,7 +979,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.POD || "N/A"}
+                                    {job.cPOD || "N/A"}
                                   </span>
                                 </Tooltip>
                                 <Tooltip
@@ -904,7 +988,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.CMDWeight || "N/A"}
+                                    {job.cmdWeight || "N/A"}
                                   </span>
                                 </Tooltip>
 
@@ -924,7 +1008,7 @@ function CHE() {
                                   overlayClassName="container-tooltip"
                                 >
                                   <span className="detail-value">
-                                    {job.ContCondition || "..."}
+                                    {job.contCondition || "..."}
                                   </span>
                                 </Tooltip>
 
@@ -965,7 +1049,7 @@ function CHE() {
                   </Form.Item>
                 </Col>
               ) : (
-                ""
+                <></>
               )}
             </Row>
           </Form>
@@ -1044,6 +1128,57 @@ function CHE() {
           </div>
         }
       />
+      {/* Modal xác nhận hoàn tất công việc */}
+      <Modal
+        open={completeModal.open}
+        onCancel={() => setCompleteModal({ open: false, job: null })}
+        onOk={async () => {
+          if (!completeModal.job) return;
+          const job = completeModal.job;
+          console.log({ job });
+
+          try {
+            const payload: any = {
+              cntrDetailCD: job.cntrDetailCD,
+              cntrNo: job.cntrNo,
+              cYardJob: job.cYardJob,
+              equPre: equip,
+              cBlock: block?.location,
+              cBay: job.cBay,
+              cRow: job.cRow,
+              cTier: job.cTier,
+            };
+            if (job.cArea) payload.cArea = job.cArea;
+            if (job.cmdWeight) payload.cmdWeight = job.cmdWeight;
+            if (job.ctractor) payload.cTractor = job.ctractor;
+            console.log("Complete job payload with optional fields:", payload);
+
+            await completeJobChe(job.id, payload);
+            toast.success("Hoàn tất công việc thành công!");
+            setCompleteModal({ open: false, job: null });
+            // Reload job list
+            const jobRes = await getAllJobList(
+              block?.location,
+              bay,
+              selectedArea,
+              equip
+            );
+            if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
+              setFilteredJobs(jobRes.data);
+            } else {
+              setFilteredJobs({ jobList: [] });
+            }
+          } catch (e: any) {
+            toast.error(e?.message || "Lỗi hoàn tất công việc!");
+            setCompleteModal({ open: false, job: null });
+          }
+        }}
+        okText="Có"
+        cancelText="Không"
+        title="Xác nhận hoàn tất"
+      >
+        <div>Bạn có muốn hoàn tất công việc này không?</div>
+      </Modal>
     </div>
   );
 }
