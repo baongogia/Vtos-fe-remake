@@ -239,8 +239,18 @@ export default function Tally() {
         }
       }
     },
-    []
+    [] // Add selectedShip as dependency to recreate the callback when ship changes
   );
+
+  // New useEffect to call getContainerByBay when the ship changes
+  useEffect(() => {
+    if (selectedShip?.shipKey && selectedBay?.bayAmount) {
+      getContainerByBay(selectedShip.shipKey, selectedBay.bayAmount);
+    } else {
+      // Reset container data if ship changes and no bay is selected
+      setContByBay([]);
+    }
+  }, [selectedShip]);
 
   // Enhanced Bay Selection handling
   const handleBaySelection = (bay: any) => {
