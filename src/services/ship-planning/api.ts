@@ -299,6 +299,11 @@ export const getGCWORKDo = (
     `/v1/shipPlanning/ke-hoach-do-container?shipKey=${shipKey}&shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
   );
 };
+//get GCWORK kế hoạch dỡ
+export const getGCWORKDoprint = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/list-gc-work?${queryString}`);
+};
 
 //findMaxCntrSeq
 export const findMaxCntrSeqData = (

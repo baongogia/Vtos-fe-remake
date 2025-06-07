@@ -14,7 +14,7 @@ import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   getBayDesignByShipCD,
-  getGCWORKDo,
+  getGCWORKDoprint,
   getShipDesign,
 } from "@/services/ship-planning/api";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
@@ -508,7 +508,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
           type: FilterOperationType.Contains,
           value: shipData.shipData.shipVoy,
         });
-      const resGC = await getGCWORKDo(searchFilter);
+      const resGC = await getGCWORKDoprint(searchFilter);
 
       setGC_WORK(resGC.data.data);
       setPrintValue(
