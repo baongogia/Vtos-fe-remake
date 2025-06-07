@@ -4,6 +4,7 @@ export interface dtoGCWORK {
   shipKey: string;
   cntrClass?: string | null;
   cntrNo?: string | null;
+  jobStatus?: string | null;
   contCondition?: string | null;
   cmdWeight?: string | null;
   shipCD: string;

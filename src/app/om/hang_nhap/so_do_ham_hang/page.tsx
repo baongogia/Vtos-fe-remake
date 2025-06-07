@@ -1502,6 +1502,7 @@ const StowageBayPlan: React.FC = () => {
           };
           const erro = await addListCntrDetailsExport(data);
           if (erro.data.length > 0) {
+            console.log("Errors from addListCntrDetailsExport:", erro.data);
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
               prevRowData.map((row) => {
@@ -1544,7 +1545,7 @@ const StowageBayPlan: React.FC = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (changedValues.length > 0) {
+        if (updatedRows.length > 0) {
           const updatedEntries = changedValues.map((row: any) => {
             // Create update object with ID included
             return {

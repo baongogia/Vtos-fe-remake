@@ -1262,7 +1262,7 @@ const TransitContainer: React.FC = () => {
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
-        if (changedValues.length > 0) {
+        if (updatedRows.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
               const { cargoTypeCD, ...restData } = row.data;

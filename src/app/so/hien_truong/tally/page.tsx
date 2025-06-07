@@ -10,12 +10,22 @@ import Cselect from "@/components/basicUI/Cselect";
 import BayDetail from "@/components/BayDetail";
 import ContainerCard from "@/components/ContainerCard";
 import LayoutContent from "@/components/layoutContent";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { AppDispatch } from "@/lib/store";
 import {
   clearShipData,
   updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
 import { dtoShipSchedule } from "@/model/ship/ship-schedule/shipSchedule";
+import {
+  getBay,
+  getCongViec,
+  getContByBay,
+  getTauChuyen,
+  getThietBi,
+  getToDoiCongNhan,
+} from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
   Button,
   Card,
@@ -27,20 +37,13 @@ import {
   Row,
   Table,
 } from "antd";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import "./index.scss";
 import { toast } from "react-toastify";
-import {
-  getBay,
-  getCongViec,
-  getContByBay,
-  getTauChuyen,
-  getThietBi,
-  getToDoiCongNhan,
-} from "@/services/so/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-
+import "./index.scss";
+interface BoardCastChannelNew {
+  isSubmit: boolean; // Define the type of your bookingAssignItems here
+}
 export default function Tally() {
   // Initialize form
   const [form] = Form.useForm();
@@ -51,7 +54,6 @@ export default function Tally() {
   const [loadingJobIndex, setLoadingJobIndex] = useState<number | null>(null);
   const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
   const [selectedJob, setSelectedJob] = useState<any>();
-
   // State for selected items
   const [selectedShip, setSelectedShip] = useState<dtoShipSchedule>();
   const [selectedWorkerTeam, setSelectedWorkerTeam] = useState<any>(null);
@@ -67,6 +69,22 @@ export default function Tally() {
   const [equipments, setEquipments] = useState<any[]>([]);
   const [bays, setBays] = useState<any[]>([]);
   const [contByBay, setContByBay] = useState<any[]>([]);
+  const submitSuccessfully =
+    useBroadcastChannel<BoardCastChannelNew>("isSubmit");
+
+  const lastSubmitTimeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (submitSuccessfully?.message?.isSubmit) {
+      const currentTime = Date.now();
+      if (currentTime - lastSubmitTimeRef.current > 1000) {
+        lastSubmitTimeRef.current = currentTime;
+        if (selectedBay) {
+          handleBaySelection(selectedBay);
+        }
+      }
+    }
+  }, [submitSuccessfully?.message]); // Only depend on the message property
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -120,27 +138,25 @@ export default function Tally() {
   // Enhanced handleEquipmentSelection to check for auto-close
   const handleEquipmentSelection = (record: any) => {
     setSelectedEquipment(record);
-    checkAutoClose();
   };
 
-  // Function to check if all required selections are made and close modal
-  const checkAutoClose = () => {
-    // Use setTimeout to ensure state updates have completed
-    setTimeout(() => {
-      if (selectedShip && selectedWorkerTeam && selectedEquipment) {
-        handleSave();
+  // // Function to check if all required selections are made and close modal
+  // const checkAutoClose = () => {
+  //   // Use setTimeout to ensure state updates have completed
+  //   setTimeout(() => {
+  //     if (selectedShip && selectedWorkerTeam && selectedEquipment) {
 
-        // Show success notification
-        api.success({
-          message: "Hoàn tất chọn thông tin",
-          description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
-          placement: "topRight",
-          duration: 3,
-          className: "custom-notification",
-        });
-      }
-    }, 300); //tắt trong 300ms
-  };
+  //       // Show success notification
+  //       api.success({
+  //         message: "Hoàn tất chọn thông tin",
+  //         description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
+  //         placement: "topRight",
+  //         duration: 3,
+  //         className: "custom-notification",
+  //       });
+  //     }
+  //   }, 300); //tắt trong 300ms
+  // };
 
   // Reorganize bays by hatch (khoang)
   const getBaysByHatch = () => {
@@ -233,19 +249,17 @@ export default function Tally() {
       bay: formatBayWithPair(bay),
     });
     getContainerByBay(selectedShip?.shipKey || "", bay.bayAmount || "");
-    // Add a small delay before closing for better visual feedback
-    setTimeout(() => {
-      setIsBayModalOpen(false);
 
-      // Show success notification for bay selection
-      api.success({
-        message: "Đã chọn Bay",
-        description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
-        placement: "topRight",
-        duration: 2,
-        className: "custom-notification",
-      });
-    }, 300);
+    setIsBayModalOpen(false);
+    handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
+    // Show success notification for bay selection
+    api.success({
+      message: "Đã chọn Bay",
+      description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
+      placement: "topRight",
+      duration: 2,
+      className: "custom-notification",
+    });
   };
 
   // Enhanced save and close with animation timing
@@ -262,44 +276,19 @@ export default function Tally() {
     // Only fetch Bay and Job when all required selections are made
     if (selectedShip && selectedWorkerTeam && selectedEquipment) {
       const shipCD = selectedShip?.shipCD;
-      const shipKey = selectedShip?.shipKey;
 
       const searchFilterBay = shipCD
         ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
         : [];
 
-      const searchFilterJob: any = [];
-
-      if (isAutoGetJob) {
-        searchFilterJob.push({
-          key: "cMaLoaiPT1",
-          type: FilterOperationType.Ilike,
-          value: selectedEquipment?.equNo,
-        });
-      } else {
-        if (selectedBay) {
-          searchFilterJob.push({
-            key: "cVBay",
-            type: FilterOperationType.Ilike,
-            value: selectedBay.bayAmount,
-          });
-        }
-        if (shipKey) {
-          searchFilterJob.push({
-            key: "shipKey",
-            type: FilterOperationType.Ilike,
-            value: shipKey,
-          });
-        }
-      }
-
       try {
-        const [Bay, Job] = await Promise.all([
-          getBay(searchFilterBay),
-          getCongViec(searchFilterJob),
-        ]);
+        const [Bay] = await Promise.all([getBay(searchFilterBay)]);
         setBays(Bay.data.data);
-        setJobData(Job.data.data);
+        handleGetCongViec(
+          "",
+          selectedBay?.bayAmount,
+          selectedEquipment?.equNo || ""
+        );
       } catch (error: any) {
         toast.error(error.message);
       }
@@ -330,6 +319,60 @@ export default function Tally() {
     }, 100);
   };
 
+  const handleGetCongViec = async (
+    value?: string,
+    cBay?: string,
+    equNo?: string
+  ) => {
+    try {
+      const shipKey = selectedShip?.shipKey;
+      const searchFilterJob: any = [];
+      searchFilterJob.push({
+        key: "shipKey",
+        type: FilterOperationType.Ilike,
+        value: shipKey,
+      });
+      if (value) {
+        searchFilterJob.push({
+          key: "cntrNo",
+          type: FilterOperationType.IContains,
+          value: value,
+        });
+      }
+      if (!isAutoGetJob) {
+        if (!cBay) {
+          api.warning({
+            message: "Chưa chọn Bay",
+            description: "Vui lòng chọn Bay để lấy công việc.",
+            placement: "topRight",
+            duration: 3,
+          });
+          return;
+        }
+        searchFilterJob.push({
+          key: "cMaLoaiPT1",
+          type: FilterOperationType.IContains,
+          value: equNo,
+        });
+
+        searchFilterJob.push({
+          key: "cVBay",
+          type: FilterOperationType.IContains,
+          value: cBay,
+        });
+      }
+      const res = await getCongViec(searchFilterJob);
+      setJobData(res.data.data);
+    } catch (error) {
+      api.error({
+        message: "Lỗi khi lấy công việc",
+        description: error instanceof Error ? error.message : "Đã xảy ra lỗi",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  };
+
   // Handle container card click with loading state
   const handleContainerCardClick = (index: number) => {
     setLoadingJobIndex(index);
@@ -347,13 +390,22 @@ export default function Tally() {
       setSelectedJobIndex(index);
       setSelectedJob({
         id: jobData[index].id,
+        shipKey: jobData[index].shipKey,
         cntrNo: jobData[index].cntrNo,
+        Job_Type_RF: jobData[index].jobTypeRF,
+        sealNo: jobData[index].sealNo,
+        sealNo1: jobData[index].sealNo1,
+        sealNo2: jobData[index].sealNo2,
+        isoSztp: jobData[index].isoSztp,
+        remark: jobData[index].remark,
+        workerCD: jobData[index].workerCD,
+        cMaLoaiPT1: jobData[index].cMaLoaiPT1,
+        cMaLoaiPT2: jobData[index].cMaLoaiPT2,
+        contCondition: jobData[index].contCondition,
         cVBay: jobData[index].cVBay,
         cVRow: jobData[index].cVRow,
         cVTier: jobData[index].cVTier,
-        Job_Type_RF: jobData[index].jobTypeRF,
-        isoSztp: jobData[index].isoSztp,
-        status: jobData[index].jobStatus,
+        jobStatus: jobData[index].jobStatus,
       });
     }
 
@@ -563,7 +615,16 @@ export default function Tally() {
           <>
             <Row gutter={[5, 12]}>
               <Col span={24}>
-                <InputNumKeyboard key={1} />
+                <InputNumKeyboard
+                  key={1}
+                  onSearch={(value) => {
+                    handleGetCongViec(
+                      value,
+                      selectedBay?.bayAmount,
+                      selectedEquipment.equNo
+                    );
+                  }}
+                />
               </Col>
               <Col span={24}>
                 <div className="job-toggle-section">

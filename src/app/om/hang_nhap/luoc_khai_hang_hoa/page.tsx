@@ -1227,7 +1227,7 @@ const ProductManifest: React.FC = () => {
         }
 
         // Bước 6: Thực hiện cập nhật các hàng đã có
-        if (changedValues.length > 0) {
+        if (updatedRows.length > 0) {
           // const changedValuesById = changedValues.map((row) => row.id);
           await Promise.all(
             changedValues.map(async (row: any) => {
