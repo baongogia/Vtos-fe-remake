@@ -2615,7 +2615,7 @@ function BayDetail({
                   {cBayHamTier[currBay] &&
                     Object.entries(cBayHamTier[currBay]).map(
                       ([rowIndex, value]) => (
-                        <div key={rowIndex} className="tier-item">
+                        <div key={rowIndex} className="tier-item-ham">
                           {value}
                         </div>
                       )
