@@ -72,9 +72,9 @@ export class DatepickerCellEditor implements ICellEditorComp {
   }
 
   // Hàm xác nhận khi người dùng rời khỏi cell editor
-  afterGuiAttached?(): void {
-    this.eInput.focus();
-  }
+  // afterGuiAttached?(): void {
+  //   this.eInput.focus();
+  // }
   destroy(): void {
     // Dọn dẹp nếu cần
   }

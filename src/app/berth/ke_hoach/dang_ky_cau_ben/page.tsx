@@ -43,12 +43,15 @@ import {
 } from "@/utils/client/validationHelpers";
 import { useSelector } from "react-redux";
 import {
+  addItemError,
+  removeItemError,
   clearAllItemErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -78,7 +81,28 @@ const BerthRegister: React.FC = () => {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [itemErrorsFromRedux]);
+  // Add a function to collect all error messages for a specific item
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -201,6 +225,7 @@ const BerthRegister: React.FC = () => {
     () => [
       {
         field: "shipCD",
+        headerClass: "header-with-asterisk",
         headerName: t("shipCode"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -221,6 +246,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "shipName",
+        headerClass: "header-with-asterisk",
         headerName: t("shipName"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -268,6 +294,7 @@ const BerthRegister: React.FC = () => {
       { field: "callNo", headerName: t("callOn"), editable: true },
       {
         field: "berthNo",
+        headerClass: "header-with-asterisk",
         headerName: t("dockCode"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -326,6 +353,7 @@ const BerthRegister: React.FC = () => {
       { field: "fromPos", headerName: t("fromPOS"), editable: true },
       {
         field: "laneCD",
+        headerClass: "header-with-asterisk",
         headerName: t("serviceIn"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -345,21 +373,23 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "outLane",
+        headerClass: "header-with-asterisk",
         headerName: t("serviceOut"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: serviceOptions,
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
+          // onValueChange: () => {
+          //   const focusedCell = gridRef.current?.api.getFocusedCell();
+          //   if (focusedCell) {
+          //     gridRef.current?.api.stopEditing();
+          //   }
+          // },
         } as ISelectCellEditorParams,
       },
       {
         field: "imVoy",
+        headerClass: "header-with-asterisk",
         headerName: t("ImVou"),
         editable: true,
         cellStyle: (params) => {
@@ -369,6 +399,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "exVoy",
+        headerClass: "header-with-asterisk",
         headerName: t("ExVoy"),
         editable: true,
         cellStyle: (params) => {
@@ -378,6 +409,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "eta",
+        headerClass: "header-with-asterisk",
         headerName: "ETA",
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
@@ -396,6 +428,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "etb",
+        headerClass: "header-with-asterisk",
         headerName: "ETB",
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
@@ -414,6 +447,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "etw",
+        headerClass: "header-with-asterisk",
         headerName: "ETW",
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
@@ -432,6 +466,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "etd",
+        headerClass: "header-with-asterisk",
         headerName: "ETD",
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
@@ -483,7 +518,7 @@ const BerthRegister: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-
+      
       if (fieldName === "berthNo") {
         try {
           const response = await getBitCD(newValue);
@@ -561,6 +596,65 @@ const BerthRegister: React.FC = () => {
                 : row
             )
           );
+        }
+
+        if (["eta", "etb", "etw", "etd"].includes(fieldName)) {
+          const dateFields = ["eta", "etb", "etw", "etd"];
+          const rowData = { ...event.data, [fieldName]: newValue };
+          const now = new Date();
+
+          for (let i = 0; i < dateFields.length; i++) {
+            const field = dateFields[i];
+            const value = rowData[field];
+            if (value) {
+              const date = new Date(value);
+              if (date < now) {
+                store.dispatch(
+                  addItemError({
+                    itemId,
+                    error: {
+                      field,
+                      message: `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`,
+                    },
+                  })
+                );
+
+                if (fieldName === field) {
+                  event.node.setDataValue(fieldName, event.oldValue);
+                }
+                return;
+              } else {
+                store.dispatch(removeItemError({ itemId, field }));
+              }
+            }
+          }
+
+          for (let i = 1; i <= dateFields.length; i++) {
+            const prevField = dateFields[i - 1];
+            const currField = dateFields[i];
+            const prevValue = rowData[prevField];
+            const currValue = rowData[currField];
+
+            if (prevValue && currValue) {
+              if (new Date(currValue) <= new Date(prevValue)) {
+                store.dispatch(
+                  addItemError({
+                    itemId,
+                    error: {
+                      field: currField,
+                      message: `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`,
+                    },
+                  })
+                );
+                if (fieldName === currField) {
+                  event.node.setDataValue(fieldName, event.oldValue);
+                }
+                return;
+              } else {
+                store.dispatch(removeItemError({ itemId, field: currField }));
+              }
+            }
+          }
         }
 
         setChangedValues((prevChangedValues) => {
@@ -689,7 +783,9 @@ const BerthRegister: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
