@@ -62,6 +62,8 @@ import {
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
+import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -518,16 +520,22 @@ const ProductManifest: React.FC = () => {
     [localSztpOptions]
   );
   const updateRowDataAndTrackChanges = useCallback(
-    (id: string, updatedData: Partial<any>, event?: CellValueChangedEvent) => {
+    (
+      id: string,
+      idChange: string,
+      updatedData: Partial<any>,
+      event?: CellValueChangedEvent
+    ) => {
       setRowData((prev) =>
         prev.map((row) =>
           getItemId(row) === id ? { ...row, ...updatedData } : row
         )
       );
+      console.log("Updated row data:", id);
 
-      if (id) {
+      if (idChange) {
         setChangedValues((prev) => {
-          const index = prev.findIndex((item) => item.id === id);
+          const index = prev.findIndex((item) => item.id === idChange);
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
@@ -536,7 +544,7 @@ const ProductManifest: React.FC = () => {
             };
             return updatedChanges;
           } else {
-            return [...prev, { id, data: updatedData }];
+            return [...prev, { id: idChange, data: updatedData }];
           }
         });
       }
@@ -583,7 +591,7 @@ const ProductManifest: React.FC = () => {
           const localSztp = options.length > 0 ? options[0] : null;
 
           if (options.length === 0) {
-            updateRowDataAndTrackChanges(itemId, {
+            updateRowDataAndTrackChanges(itemId, id, {
               oprCD: newValue,
               localSztp,
             });
@@ -624,13 +632,13 @@ const ProductManifest: React.FC = () => {
 
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            updateRowDataAndTrackChanges(itemId, { isoSztp: null });
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
           const isoSztp = res.data.data[0]?.isoSztp || "";
-          updateRowDataAndTrackChanges(itemId, { isoSztp });
+          updateRowDataAndTrackChanges(itemId, id, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
           toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
@@ -639,6 +647,7 @@ const ProductManifest: React.FC = () => {
 
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
+        console.log("Changed values before update:", id);
 
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
@@ -742,6 +751,18 @@ const ProductManifest: React.FC = () => {
           }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cntrNo", params);
+        },
+        cellRendererSelector: (params: any) => {
+          if (!isValidISOContainerNo(params.value)) {
+            return {
+              component: CustomInvalidCntrNoISORenderer,
+              params: {
+                style: { color: "red" },
+              },
+            };
+          } else {
+            return undefined;
+          }
         },
       },
       {

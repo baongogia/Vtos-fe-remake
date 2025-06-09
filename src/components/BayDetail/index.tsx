@@ -131,7 +131,9 @@ function BayDetail({
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
   const [formBayRowTier] = Form.useForm();
-
+  const [isjobStatus, setIsJobStatus] = useState<string>(
+    jobData?.jobStatus || ""
+  );
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
     useState<SavedDataGC | null>(null);
@@ -237,6 +239,18 @@ function BayDetail({
           try {
             const res = await updateAPRON(jobData.id, payload);
             if (res.status === 200) {
+              form.setFieldsValue({
+                positionNew: res.data
+                  ? `${res.data.cVBay}-${res.data.cVRow}-${res.data.cVTier}`
+                  : "",
+                oldPosition: "",
+                positionYard: res.data
+                  ? `${res.data.cBlock}-${res.data.cBay}-${res.data.cRow}-${res.data.cTier}`
+                  : "",
+                containerStatus: res.data?.contCondition || undefined,
+                seal: res.data?.sealNo || "",
+              });
+              setIsJobStatus(res.data?.jobStatus);
               toast.success("Bắt đầu thành công!");
             }
           } catch (error: any) {
@@ -262,6 +276,18 @@ function BayDetail({
           try {
             const res = await updateAPRON(jobData.id, payload);
             if (res.status === 200) {
+              form.setFieldsValue({
+                positionNew: res.data
+                  ? `${res.data.cVBay}-${res.data.cVRow}-${res.data.cVTier}`
+                  : "",
+                oldPosition: "",
+                positionYard: res.data
+                  ? `${res.data.cBlock}-${res.data.cBay}-${res.data.cRow}-${res.data.cTier}`
+                  : "",
+                containerStatus: res.data?.contCondition || undefined,
+                seal: res.data?.sealNo || "",
+              });
+              setIsJobStatus(res.data?.jobStatus);
               toast.success("Bắt đầu thành công!");
             }
           } catch (error: any) {
@@ -372,18 +398,18 @@ function BayDetail({
 
   // Update the form values when the modal is opened
   useEffect(() => {
-    if (isContainerModalVisible && selectedContainerDetail) {
+    if (isContainerModalVisible && jobData) {
       form.setFieldsValue({
-        positionNew: selectedContainerDetail
-          ? `${selectedContainerDetail.cBay}-${selectedContainerDetail.cRow}-${selectedContainerDetail.cTier}`
+        positionNew: jobData
+          ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
           : "",
         oldPosition: "",
-        apronLabel: "APRON",
-        containerStatus: selectedContainerDetail?.contCondition || undefined,
-        weight: selectedContainerDetail?.cmdWeight || "",
+        positionYard: "",
+        containerStatus: jobData?.contCondition || undefined,
+        seal: jobData?.sealNo || "",
       });
     }
-  }, [isContainerModalVisible, selectedContainerDetail, form]);
+  }, [isContainerModalVisible, jobData, form]);
 
   const fetchTractor = useCallback(async () => {
     try {
@@ -2685,9 +2711,9 @@ function BayDetail({
                 </Col>
 
                 <Col span={8}>
-                  <Form.Item name="apronLabel" style={{ margin: 0 }}>
+                  <Form.Item name="positionYard" style={{ margin: 0 }}>
                     <CInputLabel
-                      label=""
+                      label="Vị trí bãi"
                       readOnly
                       style={{
                         fontWeight: "bold",
@@ -2742,15 +2768,15 @@ function BayDetail({
                 </Col>
 
                 <Col span={8}>
-                  <Form.Item name="weight" style={{ margin: 0 }}>
-                    <Input
-                      readOnly
+                  <Form.Item name="seal" style={{ margin: 0 }}>
+                    <CInputLabel
+                      label="Số seal"
                       style={{
-                        textAlign: "center",
+                        borderRadius: 6,
                         borderColor: "#448ef7",
                         height: 36,
-                        borderRadius: 6,
                       }}
+                      activeLabelBgColor="linear-gradient(180deg, #f0f9ff 0%, white 100%)"
                     />
                   </Form.Item>
                 </Col>
@@ -2815,7 +2841,7 @@ function BayDetail({
                             fontWeight: "bold",
                             height: 36,
                           }}
-                          disabled={jobData?.jobStatus !== "A" ? true : false}
+                          disabled={isjobStatus !== "A" ? true : false}
                         >
                           APRON
                         </Button>
@@ -2836,7 +2862,7 @@ function BayDetail({
                             color: "#448ef7",
                             height: 36,
                           }}
-                          disabled={jobData?.jobStatus !== "A" ? true : false}
+                          disabled={isjobStatus !== "A" ? true : false}
                         >
                           Bắt đầu
                         </Button>
@@ -2853,7 +2879,7 @@ function BayDetail({
                         <Button
                           type="primary"
                           style={{ backgroundColor: "#448ef7", height: 36 }}
-                          disabled={jobData?.jobStatus === "A" ? true : false}
+                          disabled={isjobStatus === "A" ? true : false}
                         >
                           Hoàn tất
                         </Button>

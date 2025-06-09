@@ -536,16 +536,21 @@ const StowageBayPlan: React.FC = () => {
     }
   }, [validationErrors]);
   const updateRowDataAndTrackChanges = useCallback(
-    (id: string, updatedData: Partial<any>, event?: CellValueChangedEvent) => {
+    (
+      id: string,
+      idChange: string,
+      updatedData: Partial<any>,
+      event?: CellValueChangedEvent
+    ) => {
       setRowData((prev) =>
         prev.map((row) =>
           getItemId(row) === id ? { ...row, ...updatedData } : row
         )
       );
 
-      if (id) {
+      if (idChange) {
         setChangedValues((prev) => {
-          const index = prev.findIndex((item) => item.id === id);
+          const index = prev.findIndex((item) => item.id === idChange);
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
@@ -554,7 +559,7 @@ const StowageBayPlan: React.FC = () => {
             };
             return updatedChanges;
           } else {
-            return [...prev, { id, data: updatedData }];
+            return [...prev, { id: idChange, data: updatedData }];
           }
         });
       }
@@ -588,7 +593,7 @@ const StowageBayPlan: React.FC = () => {
     [rowData]
   );
   const validateVPosLength = useCallback(
-    (newValue: string, itemId: string, node: any) => {
+    (newValue: string, itemId: string, idChange: string, node: any) => {
       if (newValue && newValue.length !== 6) {
         toast.warning("Vị trí (vPos) phải có đúng 6 ký tự");
         store.dispatch(
@@ -603,6 +608,7 @@ const StowageBayPlan: React.FC = () => {
 
         updateRowDataAndTrackChanges(
           itemId,
+          idChange,
           { isError: true, isSaved: false },
           undefined
         );
@@ -621,7 +627,13 @@ const StowageBayPlan: React.FC = () => {
   );
 
   const validateBayNumberAndSize = useCallback(
-    (vPos: string, localSztp: string, itemId: string, node: any) => {
+    (
+      vPos: string,
+      localSztp: string,
+      itemId: string,
+      idChange: string,
+      node: any
+    ) => {
       if (!vPos || !localSztp) return true;
 
       const isCntr20 = localSztp.startsWith("2");
@@ -655,6 +667,7 @@ const StowageBayPlan: React.FC = () => {
 
         updateRowDataAndTrackChanges(
           itemId,
+          idChange,
           { isError: true, isSaved: false },
           undefined
         );
@@ -697,12 +710,12 @@ const StowageBayPlan: React.FC = () => {
       const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
       let checkPase = false;
       if (fieldName === "vPos") {
-        if (!validateVPosLength(newValue, itemId, itemId)) {
+        if (!validateVPosLength(newValue, itemId, id, itemId)) {
           return;
         }
 
         const localSztp = event.data.localSztp;
-        if (!validateBayNumberAndSize(newValue, localSztp, itemId, node)) {
+        if (!validateBayNumberAndSize(newValue, localSztp, itemId, id, node)) {
           return;
         }
 
@@ -794,7 +807,7 @@ const StowageBayPlan: React.FC = () => {
             );
 
             // Cập nhật dữ liệu bằng hàm có sẵn
-            updateRowDataAndTrackChanges(currentItemId, updatedRow);
+            updateRowDataAndTrackChanges(currentItemId, id, updatedRow);
 
             // Thực hiện kiểm tra tính hợp lệ cho dòng này
             checkPase = validateRowData(updatedRow);
@@ -804,7 +817,7 @@ const StowageBayPlan: React.FC = () => {
             // Không có dữ liệu container từ API, ghi log hoặc có thể hiển thị cảnh báo
             console.log(`No information found for Container ${newValue}.`);
             // Cập nhật dữ liệu với container number mới nhưng không có thông tin khác
-            updateRowDataAndTrackChanges(itemId, { cntrNo: newValue });
+            updateRowDataAndTrackChanges(itemId, id, { cntrNo: newValue });
           }
         } catch (error) {
           console.error("Error fetching data for cntrNo:", error);
@@ -832,7 +845,7 @@ const StowageBayPlan: React.FC = () => {
           const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
-            updateRowDataAndTrackChanges(itemId, {
+            updateRowDataAndTrackChanges(itemId, id, {
               oprCD: newValue,
               localSztp,
             });
@@ -875,7 +888,7 @@ const StowageBayPlan: React.FC = () => {
       // }
       if (fieldName === "localSztp" && newValue) {
         const vPos = event.data.vPos;
-        validateBayNumberAndSize(vPos, newValue, itemId, node);
+        validateBayNumberAndSize(vPos, newValue, itemId, id, node);
         const searchFilter = [
           {
             key: "oprCD",
@@ -892,14 +905,14 @@ const StowageBayPlan: React.FC = () => {
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            updateRowDataAndTrackChanges(itemId, { isoSztp: null });
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
           const isoSztp = res.data.data[0]?.isoSztp || "";
-          updateRowDataAndTrackChanges(itemId, { isoSztp });
+          updateRowDataAndTrackChanges(itemId, id, { isoSztp });
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
