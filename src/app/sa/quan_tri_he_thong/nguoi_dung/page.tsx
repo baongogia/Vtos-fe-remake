@@ -6,6 +6,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { dtoRole } from "@/model/sa/role";
 import { dtoUser } from "@/model/sa/user";
 import {
@@ -17,12 +19,14 @@ import {
   updateUserProfile,
 } from "@/services/sa/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Form, InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 function User() {
   const t = useTranslations("User");
@@ -43,6 +47,7 @@ function User() {
   const [selectedRole] = useState<string | null>(null);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [form] = Form.useForm();
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const fetchRole = useCallback(async () => {
     try {
@@ -119,55 +124,78 @@ function User() {
 
   const validateRowData = useCallback(
     (data: dtoUser): boolean => {
-      // lấy status của username, nếu k đặt mặc định là false
-      const currentStatus = rowStatus.get(data.username) || {
-        isSaved: false,
-        isError: false,
-      };
-      // Nếu hàng hợp lệ, return true
-      if (currentStatus.isSaved) {
-        return true;
-      }
-      // biến để theo dõi tính hợp lệ
-      let isValid = true;
+      let isValid = true; // Thêm dòng này
       const newErrors: string[] = [];
+      const id = getItemId(data);
 
-      // Nhận vào field, value, type. Nếu k hợp lệ thì push username vào mảng newErrors
-      if (!validateField(t("userID"), data.username, true)) {
-        newErrors.push("username");
-        isValid = false;
-      }
-      if (!validateField(t("firstName"), data.firstName, true)) {
-        newErrors.push("firstName");
-        isValid = false;
-      }
-      if (!validateField(t("lastName"), data.lastName, true)) {
-        newErrors.push("lastName");
-        isValid = false;
-      }
-      if (!validateField(t("email"), data.email, true)) {
-        newErrors.push("email");
-        isValid = false;
-      }
-      // const password = data.credentials.find((cred) => cred.value)?.value;
-      // if (!validateField(t("password"), password, true)) {
-      //   newErrors.push("password");
-      //   isValid = false;
-      // }
+      const requiredFields: Array<{
+        field: keyof dtoUser;
+        label: string;
+      }> = [
+        { field: "username", label: t("userID") },
+        { field: "firstName", label: t("firstName") },
+        { field: "lastName", label: t("lastName") },
+        { field: "email", label: t("email") },
+        { field: "groups", label: t("userGroup") },
+        { field: "enabled", label: t("status") },
+      ];
 
-      setValidationErrors(newErrors);
-      // Cập nhật trạng thái hàng
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.username, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-      // Cập nhật dữ liệu hàng
+      requiredFields.forEach(({ field, label }) => {
+        let invalid = false;
+        if (field === "groups") {
+          invalid =
+            !Array.isArray(data.groups) ||
+            data.groups.length === 0 ||
+            !data.groups[0]?.id;
+        } else if (field === "enabled") {
+          invalid = typeof data.enabled !== "boolean";
+        } else if (field === "email") {
+          const email = data.email;
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          invalid =
+            !email || email.trim() === "" || !emailRegex.test(email.trim());
+        } else {
+          invalid = !validateField(
+            label,
+            data[field as keyof dtoUser],
+            true,
+            field as keyof dtoUser,
+            "string",
+            id
+          );
+        }
+        if (invalid) {
+          isValid = false;
+          let errorMsg = `${label} không được để trống`;
+          if (field === "email" && data.email && data.email.trim() !== "") {
+            errorMsg = `${label} không đúng định dạng`;
+          }
+          if (!newErrors.includes(errorMsg)) {
+            newErrors.push(errorMsg);
+          }
+        }
+      });
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.username === data.username
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === id
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: isValid ? "" : newErrors.join("\n"),
+              }
+            : row
+        )
+      );
+      setEditedRows((prev) =>
+        prev.map((row) =>
+          getItemId(row) === id
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: isValid ? "" : newErrors.join("\n"),
+              }
             : row
         )
       );
@@ -188,41 +216,61 @@ function User() {
     }
   }, [duplicateCusIDs]);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      if (!event.data.isNew && event.colDef.field === "username") {
-        toast.error(t("cannotEditUserName"));
-        fetchData(); // Khôi phục dữ liệu gốc
-        return;
-      }
-      setEditedRows((prev) => {
-        // Cập nhật các dòng đã thay đổi
-        const updatedRows = prev.filter(
-          (row) => row.username !== event.data.username
+      const { newValue } = event;
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const fieldName: any = event.colDef.field;
+
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-        updatedRows.push(event.data); // Thêm dòng đã chỉnh sửa vào cuối danh sách
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Tính lại duplicateCusIDs nếu cần
+        const allCusIDs = rowData.map((row) => row.username);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
+        }
         return updatedRows;
       });
 
-      // Tính toán lại danh sách duplicateCusIDs
-      const allCusIDs = rowData.map((row) => row.username);
-      const duplicates = allCusIDs.filter(
-        (id, index) => allCusIDs.indexOf(id) !== index
-      );
-      setDuplicateCusIDs(Array.from(new Set(duplicates))); // Lọc ra các ID trùng và set lại
-
-      // Refresh lại grid nếu có thay đổi
-      if (gridRef.current) {
-        gridRef.current.api.refreshCells({ force: true });
-      }
-
-      // Cập nhật trường 'credentials.value' nếu có thay đổi trong cột đó
+      // Nếu có logic cập nhật credentials.value thì giữ lại đoạn này
       if (event.colDef.field === "credentials.value") {
         event.data.credentials = [{ value: event.newValue }];
       }
     },
-    [rowData] // Chỉ gọi lại khi rowData thay đổi
+    [rowData]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -350,22 +398,19 @@ function User() {
     if (gridRef.current) {
       gridRef.current.api.stopEditing();
       if (editedRows.length > 0) {
-        // Loại bỏ các bản sao trùng lặp trong editedRows (giữ lại mục cuối cùng)
         const uniqueEditedRows = editedRows.reduce((acc, row) => {
           const exists = acc.find((r) => r.username === row.username);
           if (!exists) acc.push(row);
           return acc;
         }, [] as dtoUser[]);
 
-        //Tìm các hàng mà id đã tồn tại trong rowDataTemp nhưng nội dung khác nhau
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
             (existingRow) =>
-              existingRow.username === row.username && existingRow !== row
+              existingRow.username === row.username && existingRow.id !== row.id
           )
         );
 
-        // Hiển thị lỗi nếu trùng lặp
         if (duplicateRows.length > 0) {
           setValidationErrors(
             duplicateRows.map((row) => t("duplicateID", { id: row.username }))
@@ -374,13 +419,11 @@ function User() {
           return;
         }
 
-        // Xử lý các hàng có id ko tồn tại trong rowDataTemp (thêm mới)
         const updatedRowIds = new Set<string>();
         const newRows = editedRows.filter(
           (row) =>
             !rowDataTemp.some((existing) => existing.username === row.username)
         );
-        // Xử lý các hàng có id tồn tại trong rowDataTemp (update)
         const updatedRows = editedRows.filter((row) => {
           const isUpdated = rowDataTemp.some(
             (existing) => existing.username === row.username
@@ -393,7 +436,6 @@ function User() {
         });
 
         try {
-          // Kiểm tra dữ liệu trước khi lưu
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
           if (invalidRows.length > 0) {
             toast.error(t("error.invalidData"));
@@ -410,8 +452,12 @@ function User() {
             );
             return;
           }
-
-          // Xử lý thêm dòng mới, lọc các trường có giá trị undefined hoặc ""
+          console.log("editedRows", newRows);
+          setRowData((prevRowData) =>
+            prevRowData.map((row) => ({ ...row, isError: false, isSaved: true }))
+          );
+          setValidationErrors([]);
+          
           if (newRows.length > 0) {
             await Promise.all(
               newRows.map(async (row) => {
@@ -420,53 +466,44 @@ function User() {
                     ([, value]) => value !== undefined && value !== ""
                   )
                 ) as dtoUser;
-                await postUser(filteredRow);
+                try {
+                  const res = await postUser(filteredRow);
+                  console.log("postUser success:", res);
+                } catch (err) {
+                  const error: any = err;
+                  console.error("postUser error:", error);
+                  toast.error("Lỗi khi thêm user: " + (error?.response?.data?.message || error.message));
+                }
               })
             );
             toast.success(
               t("success.newUsersAdded", { count: newRows.length })
             );
-          }
+          } 
 
           // Xử lý cập nhật dòng
           if (updatedRows.length > 0) {
-            await Promise.all(
-              updatedRows.map(async (row: any) => {
-                const {
-                  credentials,
-                  id,
-                  username,
-                  ...rowDataForProfileUpdate
-                } = {
-                  ...row,
-                  firstName: row.firstName,
-                  lastName: row.lastName,
-                  email: row.email,
-                  emailVerified: row.emailVerified,
-                  attributes: row.attributes || {
-                    phone: [""],
-                    birthday: [""],
-                  },
-                  enabled: row.enabled,
-                  groups: row.groups,
-                };
-                console.log(credentials);
-                console.log(id);
-                console.log(username);
-                // Gửi yêu cầu cập nhật thông tin người dùng
-                await updateUserProfile(row.id, rowDataForProfileUpdate);
-              })
-            );
-            toast.success(
-              t("success.usersUpdated", { count: updatedRows.length })
-            );
+            if (changedValues.length > 0) {
+              await Promise.all(
+                changedValues.map(async (row: any) => {
+                  const original = rowData.find((u) => u.id === row.id) || {};
+                  const updateData: any = {
+                    ...original,
+                    ...row.data,
+                  };
+                  await updateUserProfile(row.id, updateData);
+                })
+              );
+              toast.success(
+                t("success.usersUpdated", { count: changedValues.length })
+              );
+            }
           }
 
-          // Cập nhật lại rowData sau khi lưu thành công
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               editedRows.some(
-                (editedRow) => editedRow.username === row.username
+                (editedRow) => getItemId(editedRow) === getItemId(row)
               )
                 ? { ...row, isError: false, isSaved: true }
                 : row
@@ -474,11 +511,13 @@ function User() {
           );
           setEditedRows([]);
           setDuplicateCusIDs([]);
+          setChangedValues([]);
+          fetchData();
+          store.dispatch(clearAllItemErrors());
         } catch (error: any) {
           toast.error(t("processingRows"));
           console.log(error);
         }
-        fetchData();
       } else {
         toast.info(t("info.noChanges"));
       }
