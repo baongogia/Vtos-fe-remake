@@ -53,6 +53,8 @@ interface AgGridComponentProps {
   onRowSelected?: (event: any) => void;
   onColumnHeaderClicked?: (event: any) => void;
   domLayout?: string;
+  onRowClicked?: (event: any) => void;
+  getRowClass?: (params: any) => string;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -80,6 +82,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onGridReady,
   onColumnHeaderClicked,
   domLayout = "normal" as "normal" | "autoHeight" | "print",
+  onRowClicked = () => {},
+  getRowClass = () => "",
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -507,6 +511,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           gridOptions={gridOptions}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
+          getRowClass={getRowClass}
+          onRowClicked={onRowClicked}
           sideBar={sideBar}
           onColumnHeaderClicked={onColumnHeaderClicked}
           onGridReady={(params) => {

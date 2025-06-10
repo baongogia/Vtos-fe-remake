@@ -14,6 +14,12 @@ type YBayDetailProps = {
   isSelectDetail?: boolean;
   oprData?: { color: string; name: string; quantity: number }[];
   combinedData: ContainerData[];
+  selectedColor?: string;
+  isColorBrushMode?: boolean;
+  selectedJob?: any;
+  jobList?: any[];
+  selectedJobIndex?: number | null;
+  onBrushCells?: (cellKeys: string[]) => void;
 };
 
 const YBayDetail: React.FC<YBayDetailProps> = ({
@@ -25,7 +31,128 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   isSelectDetail,
   oprData,
   combinedData,
+  selectedColor,
+  isColorBrushMode,
+  onBrushCells = () => {},
+  jobList,
+  selectedJobIndex = null,
 }) => {
+  const [isBrushing, setIsBrushing] = React.useState(false);
+  const [isAnimating, setIsAnimating] = React.useState(false);
+
+  const [cellColors, setCellColors] = React.useState<{ [key: string]: string }>(
+    {}
+  );
+  const [startPoint, setStartPoint] = React.useState<{
+    row: number;
+    tier: number;
+  } | null>(null);
+  const [hoverRange, setHoverRange] = React.useState<{
+    [key: string]: boolean;
+  }>({});
+
+  const getCellKey = (rowIndex: number, tierIndex: number) =>
+    `${rowIndex}-${tierIndex}`;
+
+  const brushFill = async (
+    start: { row: number; tier: number },
+    end: { row: number; tier: number }
+  ): Promise<string[]> => {
+    setIsAnimating(true);
+
+    const rowMin = Math.min(start.row, end.row);
+    const rowMax = Math.max(start.row, end.row);
+    const tierMin = Math.min(start.tier, end.tier);
+    const tierMax = Math.max(start.tier, end.tier);
+
+    const currentJob =
+      jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
+    const remain = currentJob?.remainQty ?? Infinity;
+
+    const cellRange: Array<{ row: number; tier: number }> = [];
+    for (let tier = tierMin; tier <= tierMax; tier++) {
+      for (let row = rowMin; row <= rowMax; row++) {
+        const key = getCellKey(row, tier);
+        if (cellColors[key] !== selectedColor) {
+          cellRange.push({ row, tier });
+        }
+      }
+    }
+
+    const limitedCellRange = cellRange.slice(0, remain);
+    const newKeys: string[] = [];
+
+    for (let i = 0; i < limitedCellRange.length; i++) {
+      const { row, tier } = limitedCellRange[i];
+      const key = getCellKey(row, tier);
+      setCellColors((prev) => ({
+        ...prev,
+        [key]: selectedColor || "transparent",
+      }));
+      newKeys.push(key);
+      await new Promise((res) => setTimeout(res, 14));
+    }
+    setIsAnimating(false);
+    return newKeys;
+  };
+  const handleCellMouseDown = (rowIndex: number, tierIndex: number) => {
+    const currentJob =
+      jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
+
+    if (
+      !isColorBrushMode ||
+      !selectedColor ||
+      !currentJob ||
+      currentJob.remainQty <= 0
+    ) {
+      return;
+    }
+
+    setStartPoint({ row: rowIndex, tier: tierIndex });
+    setIsBrushing(true);
+    setHoverRange({ [getCellKey(rowIndex, tierIndex)]: true });
+  };
+  const handleCellMouseMove = (rowIndex: number, tierIndex: number) => {
+    if (isColorBrushMode && selectedColor && isBrushing && startPoint) {
+      const rowMin = Math.min(startPoint.row, rowIndex);
+      const rowMax = Math.max(startPoint.row, rowIndex);
+      const tierMin = Math.min(startPoint.tier, tierIndex);
+      const tierMax = Math.max(startPoint.tier, tierIndex);
+
+      const newHoverRange: { [key: string]: boolean } = {};
+      for (let tier = tierMin; tier <= tierMax; tier++) {
+        for (let row = rowMin; row <= rowMax; row++) {
+          newHoverRange[getCellKey(row, tier)] = true;
+        }
+      }
+      setHoverRange(newHoverRange);
+    }
+  };
+  const handleCellMouseUp = async (rowIndex: number, tierIndex: number) => {
+    if (isColorBrushMode && selectedColor && startPoint) {
+      const newKeys = await brushFill(startPoint, {
+        row: rowIndex,
+        tier: tierIndex,
+      });
+      if (newKeys.length > 0) {
+        // Lấy tất cả các ô đã tô (bao gồm cả các lần trước)
+        const allKeys = [
+          ...Object.keys(cellColors).filter(
+            (key) => cellColors[key] === selectedColor
+          ),
+          ...newKeys,
+        ];
+        // Loại bỏ trùng lặp
+        const uniqueKeys = Array.from(new Set(allKeys));
+        onBrushCells(uniqueKeys);
+      }
+
+      setStartPoint(null);
+      setIsBrushing(false);
+      setHoverRange({});
+    }
+  };
+
   const jobStatusConfig = {
     A: {
       color: "rgba(0,200,0,0.8)",
@@ -280,7 +407,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                     parseInt(d.row) === rowIndex + 1 &&
                     parseInt(d.tier) === tierIndex + 1
                 );
-
+                const cellKey = getCellKey(rowIndex, tierIndex);
+                const brushedColor = cellColors[cellKey];
                 return (
                   <>
                     {isSelectDetail ? (
@@ -301,10 +429,31 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                               ? "true"
                               : "false"
                           }
+                          onMouseDown={() =>
+                            handleCellMouseDown(rowIndex, tierIndex)
+                          }
+                          onMouseMove={() =>
+                            handleCellMouseMove(rowIndex, tierIndex)
+                          }
+                          onMouseUp={() =>
+                            handleCellMouseUp(rowIndex, tierIndex)
+                          }
                           style={{
                             width: `${SIZE.gridCellsWidth}`,
                             height: `${SIZE.gridCellHeight}`,
                             border: `${SIZE.gridCellBorder}`,
+                            backgroundColor: hoverRange[
+                              getCellKey(rowIndex, tierIndex)
+                            ]
+                              ? `${selectedColor}33`
+                              : brushedColor || "transparent",
+                            transition: isAnimating
+                              ? "background 0.19s"
+                              : undefined,
+                            cursor:
+                              isColorBrushMode && selectedColor
+                                ? "crosshair"
+                                : "default",
                           }}
                         >
                           {cellData && renderContainerBox(cellData)}
@@ -321,10 +470,29 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                             ? "true"
                             : "false"
                         }
+                        onMouseDown={() =>
+                          handleCellMouseDown(rowIndex, tierIndex)
+                        }
+                        onMouseMove={() =>
+                          handleCellMouseMove(rowIndex, tierIndex)
+                        }
+                        onMouseUp={() => handleCellMouseUp(rowIndex, tierIndex)}
                         style={{
                           width: `${SIZE.gridCellsWidth}`,
                           height: `${SIZE.gridCellHeight}`,
                           border: `${SIZE.gridCellBorder}`,
+                          backgroundColor: hoverRange[
+                            getCellKey(rowIndex, tierIndex)
+                          ]
+                            ? `${selectedColor}33`
+                            : brushedColor || "transparent",
+                          transition: isAnimating
+                            ? "background 0.19s"
+                            : undefined,
+                          cursor:
+                            isColorBrushMode && selectedColor
+                              ? "crosshair"
+                              : "default",
                         }}
                       >
                         {cellData && renderContainerBox(cellData)}

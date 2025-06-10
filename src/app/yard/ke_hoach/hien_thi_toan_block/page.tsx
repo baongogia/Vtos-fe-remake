@@ -29,6 +29,7 @@ interface AreaData {
   deg: number;
 }
 import { toast } from "react-toastify";
+import JobTable from "./JobTable";
 
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -307,8 +308,8 @@ export default function DisplayEntireBlock() {
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
   const [selectedBay, setSelectedBay] = useState<number | null>(null);
   const [loadedBlocks, setLoadedBlocks] = useState<Record<string, boolean>>({});
-  console.log({ loadedBlocks });
-
+  const [mode, setMode] = useState("");
+  const [isColorBrushMode, setIsColorBrushMode] = useState(false);
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
   );
@@ -323,6 +324,56 @@ export default function DisplayEntireBlock() {
     hasMore: true,
   });
 
+  const [jobList, setJobList] = useState([
+    {
+      size: 40,
+      total: 10,
+      planQty: 4,
+      stackQty: 0,
+      remainQty: 4,
+      availableQty: 10,
+    },
+    {
+      size: 20,
+      total: 5,
+      planQty: 2,
+      stackQty: 0,
+      remainQty: 2,
+      availableQty: 5,
+    },
+    {
+      size: 40,
+      total: 8,
+      planQty: 3,
+      stackQty: 0,
+      remainQty: 3,
+      availableQty: 8,
+    },
+    {
+      size: 20,
+      total: 6,
+      planQty: 1,
+      stackQty: 0,
+      remainQty: 1,
+      availableQty: 6,
+    },
+  ]);
+  const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
+  const handleBrushCells = (cellKeys: string[]) => {
+    if (selectedJobIndex === null) return;
+    setJobList((prev) =>
+      prev.map((job, idx) => {
+        if (idx !== selectedJobIndex) return job;
+        const maxStack = Math.min(cellKeys.length, job.planQty, job.total);
+        return {
+          ...job,
+          stackQty: maxStack,
+          remainQty: Math.max(job.planQty - maxStack, 0),
+          availableQty: Math.max(job.total - maxStack, 0),
+        };
+      })
+    );
+  };
   // Disable horizontal scroll
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -480,6 +531,7 @@ export default function DisplayEntireBlock() {
     containerPagination.offset,
     isLoadingContainers,
     containerPagination.hasMore,
+    loadMoreContainers,
   ]);
 
   useEffect(() => {
@@ -740,6 +792,11 @@ export default function DisplayEntireBlock() {
                                     SIZE={sizeSmall}
                                     oprData={oprData}
                                     combinedData={combinedData}
+                                    selectedColor={bgColor}
+                                    isColorBrushMode={isColorBrushMode}
+                                    jobList={jobList}
+                                    selectedJobIndex={selectedJobIndex}
+                                    onBrushCells={handleBrushCells}
                                   />
                                 ) : (
                                   <div
@@ -856,6 +913,11 @@ export default function DisplayEntireBlock() {
                         key={index}
                         isSelectDetail={isSelectDetail}
                         combinedData={combinedData}
+                        selectedColor={bgColor}
+                        isColorBrushMode={isColorBrushMode}
+                        jobList={jobList}
+                        selectedJobIndex={selectedJobIndex}
+                        onBrushCells={handleBrushCells}
                       />
                     </div>
                   ))}
@@ -904,6 +966,11 @@ export default function DisplayEntireBlock() {
                 key={selectedBay}
                 isSelectDetail={isSelectDetail}
                 combinedData={combinedData}
+                selectedColor={bgColor}
+                jobList={jobList}
+                selectedJobIndex={selectedJobIndex}
+                onBrushCells={handleBrushCells}
+                isColorBrushMode={isColorBrushMode}
               />
             )}
             <div
@@ -941,6 +1008,8 @@ export default function DisplayEntireBlock() {
       </div>
     );
   };
+
+  const handleSelectJob = (index: number) => setSelectedJobIndex(index);
 
   return (
     <div style={{ userSelect: "none" }}>
@@ -1004,16 +1073,68 @@ export default function DisplayEntireBlock() {
                     </Col>
                     {/* Color Picker */}
                     <Col span={1}>
-                      <ColorPicker value={color} onChange={setColor}>
-                        <Image
-                          width={30}
-                          height={30}
-                          alt="ruler"
-                          src="/assets/image/color.png"
-                          quality={100}
-                          style={imgStyle}
-                        />
-                      </ColorPicker>
+                      <Col span={1}>
+                        <div style={{ position: "relative" }}>
+                          <ColorPicker value={color} onChange={setColor}>
+                            <Image
+                              width={30}
+                              height={30}
+                              alt="color"
+                              src="/assets/image/color.png"
+                              quality={100}
+                              style={imgStyle}
+                            />
+                          </ColorPicker>
+                          <button
+                            onClick={() => setIsColorBrushMode((v) => !v)}
+                            style={{
+                              position: "absolute",
+                              right: -18,
+                              top: -6,
+                              width: 22,
+                              height: 22,
+                              borderRadius: "50%",
+                              background: isColorBrushMode ? bgColor : "#eee",
+                              border: isColorBrushMode
+                                ? "2px solid #2eb85c"
+                                : "1px solid #bbb",
+                              boxShadow: isColorBrushMode
+                                ? "0 0 6px 2px #2eb85c44"
+                                : "none",
+                              cursor: "pointer",
+                              transition: "all .2s",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              padding: 0,
+                            }}
+                            title={
+                              isColorBrushMode
+                                ? "Tắt chế độ quét màu"
+                                : "Bật chế độ quét màu"
+                            }
+                          >
+                            <svg width="12" height="12" viewBox="0 0 20 20">
+                              <rect
+                                x="1"
+                                y="7"
+                                width="16"
+                                height="5"
+                                rx="2"
+                                fill="currentColor"
+                              />
+                              <rect
+                                x="13"
+                                y="3"
+                                width="6"
+                                height="12"
+                                rx="2"
+                                fill="currentColor"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </Col>
                     </Col>
                     {/* Filters */}
                     <Col span={5}>
@@ -1024,8 +1145,18 @@ export default function DisplayEntireBlock() {
                     </Col>
                     <Col span={5}>
                       <Cselect
+                        value={mode}
                         style={{ width: "100%", borderRadius: 8 }}
                         label="Mode"
+                        allowClear
+                        showSearch
+                        options={[
+                          { label: "Import (Full)", value: "imf" },
+                          { label: "Import (Empty)", value: "ime" },
+                          { label: "Export (Full)", value: "emf" },
+                          { label: "Export (Empty)", value: "eme" },
+                        ]}
+                        onChange={(value) => setMode(value)}
                       />
                     </Col>
                   </Row>
@@ -1103,6 +1234,15 @@ export default function DisplayEntireBlock() {
         }
         content3={viewMode === "blocks" ? content3() : null}
       />
+      {mode && (
+        <JobTable
+          mode={mode}
+          jobList={jobList}
+          setMode={setMode}
+          selectedJobIndex={selectedJobIndex}
+          onSelectJob={handleSelectJob}
+        />
+      )}
     </div>
   );
 }

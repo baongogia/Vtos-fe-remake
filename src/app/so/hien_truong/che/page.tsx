@@ -473,6 +473,7 @@ function CHE() {
                                   alignSelf: "flex-start",
                                   transform: "skew(30deg)",
                                   display: "inline-block",
+                                  color: "black",
                                 }}
                               >
                                 {renderData.cntrNo}
@@ -1132,6 +1133,7 @@ function CHE() {
       <Modal
         open={completeModal.open}
         onCancel={() => setCompleteModal({ open: false, job: null })}
+        centered
         onOk={async () => {
           if (!completeModal.job) return;
           const job = completeModal.job;
