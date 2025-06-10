@@ -678,7 +678,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
         bay: string,
         cRow: string,
         cTier: string,
-        countSeqMain: number
+        countSeqMain: number,
+        isSize?: string
       ) => {
         // Sử dụng find để tìm phần tử đầu tiên thỏa mãn điều kiện
         const foundItem = container.find(
@@ -732,12 +733,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 : Number(countSum.current + 1), // Đảm bảo counter luôn là số
           };
           // console.log("updatedItem", updatedItem);
-
           // Thêm thông tin vào mảng tmpPos
           setGC_WORK((prev: dtoGCWORK[]) => {
             return prev.map((item) => {
               if (
-                item.cVBay === bay &&
+                item.cVBay ===
+                  (isSize === "40"
+                    ? String(parseInt(bay) - 1).padStart(2, "0")
+                    : bay) &&
                 item.cVRow === cRow &&
                 item.cVTier === cTier
               ) {
@@ -852,7 +855,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
             bay,
             cRow,
             cTier,
-            counterSeq
+            counterSeq,
+            "40"
           );
           // Kiểm tra điều kiện cho isTwoCnt và isFourCnt
           if (
@@ -1620,7 +1624,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
   useEffect(() => {
     if (handeSaveProfile) {
       try {
+        console.log("tmpGC_WORK", tmpGC_WORK);
+
         const dataDete = findDifferences(tmpGC_WORK, GC_WORK);
+        console.log("dataDete", dataDete);
 
         const filteredArray = dataDete.map((item) => ({
           // gcWorkId: item.id,
