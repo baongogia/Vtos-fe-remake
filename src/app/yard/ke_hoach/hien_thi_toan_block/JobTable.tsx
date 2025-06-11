@@ -106,7 +106,7 @@ export default function JobTable({
       setMode?.("");
     }, 300);
   };
-  // Memo hóa columns bảng trên tuỳ theo mode
+
   const topTableColumns = useMemo(() => {
     if (mode && extraColumnsByMode[mode]) {
       return [

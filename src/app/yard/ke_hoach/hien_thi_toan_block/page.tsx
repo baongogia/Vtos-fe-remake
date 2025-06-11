@@ -8,7 +8,13 @@ import { Col, Row, Spin } from "antd";
 import { ColorPicker } from "antd";
 import { SlSizeActual } from "react-icons/sl";
 import Image from "next/image";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ColorPickerProps, GetProp } from "antd";
 import YBayDetail from "./YBayDetail";
 import "./index.scss";
@@ -289,6 +295,10 @@ const dataDetail2: ContainerData[] = [
 ];
 
 export default function DisplayEntireBlock() {
+  // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
+  const [allCellColors, setAllCellColors] = useState<{
+    [blockBayKey: string]: { [cellKey: string]: string };
+  }>({});
   // Temp refs for dragging
   const tempBlockPosition = useRef<{ [key: number]: { x: number; y: number } }>(
     {}
@@ -359,7 +369,20 @@ export default function DisplayEntireBlock() {
     },
   ]);
   const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
-  const handleBrushCells = (cellKeys: string[]) => {
+  // Callback for a bay/block brushing color
+  const handleBrushCells = (
+    blockBayKey: string,
+    cellKeys: string[],
+    color: string
+  ) => {
+    setAllCellColors((prev) => ({
+      ...prev,
+      [blockBayKey]: {
+        ...(prev[blockBayKey] || {}),
+        ...Object.fromEntries(cellKeys.map((key) => [key, color])),
+      },
+    }));
+    // Update jobList remain/stack/available as before
     if (selectedJobIndex === null) return;
     setJobList((prev) =>
       prev.map((job, idx) => {
@@ -396,12 +419,13 @@ export default function DisplayEntireBlock() {
     backgroundColor: bgColor,
     borderRadius: "4px",
     padding: "5px",
+    scale: 1.3,
   };
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
   const [areaData, setAreaData] = useState<AreaData[]>([]);
 
-  const fetchContainerData = async (offset = 0, limit = 15) => {
+  const fetchContainerData = useCallback(async (offset = 0, limit = 15) => {
     try {
       setIsLoadingContainers(true);
       const response = await geBlockDetail({
@@ -439,7 +463,7 @@ export default function DisplayEntireBlock() {
     } finally {
       setIsLoadingContainers(false);
     }
-  };
+  }, []);
 
   const fetchDataAllBlock = async () => {
     setIsLoading(true);
@@ -507,13 +531,18 @@ export default function DisplayEntireBlock() {
     }
   };
 
-  const loadMoreContainers = () => {
+  const loadMoreContainers = useCallback(() => {
     if (!isLoadingContainers && containerPagination.hasMore) {
-      // Calculate the next offset based on current offset and limit
       const nextOffset = containerPagination.offset + containerPagination.limit;
       fetchContainerData(nextOffset, containerPagination.limit);
     }
-  };
+  }, [
+    isLoadingContainers,
+    containerPagination.hasMore,
+    containerPagination.offset,
+    containerPagination.limit,
+    fetchContainerData,
+  ]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -527,12 +556,7 @@ export default function DisplayEntireBlock() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [
-    containerPagination.offset,
-    isLoadingContainers,
-    containerPagination.hasMore,
-    loadMoreContainers,
-  ]);
+  }, [loadMoreContainers]);
 
   useEffect(() => {
     fetchDataAllBlock();
@@ -796,7 +820,18 @@ export default function DisplayEntireBlock() {
                                     isColorBrushMode={isColorBrushMode}
                                     jobList={jobList}
                                     selectedJobIndex={selectedJobIndex}
-                                    onBrushCells={handleBrushCells}
+                                    cellColors={
+                                      allCellColors[
+                                        `${block.block}_${bayIndex + 1}`
+                                      ] || {}
+                                    }
+                                    onBrushCells={(keys) =>
+                                      handleBrushCells(
+                                        `${block.block}_${bayIndex + 1}`,
+                                        keys,
+                                        bgColor
+                                      )
+                                    }
                                   />
                                 ) : (
                                   <div
@@ -917,7 +952,16 @@ export default function DisplayEntireBlock() {
                         isColorBrushMode={isColorBrushMode}
                         jobList={jobList}
                         selectedJobIndex={selectedJobIndex}
-                        onBrushCells={handleBrushCells}
+                        cellColors={
+                          allCellColors[`${block.block}_${index + 1}`] || {}
+                        }
+                        onBrushCells={(keys) =>
+                          handleBrushCells(
+                            `${block.block}_${index + 1}`,
+                            keys,
+                            bgColor
+                          )
+                        }
                       />
                     </div>
                   ))}
@@ -969,7 +1013,16 @@ export default function DisplayEntireBlock() {
                 selectedColor={bgColor}
                 jobList={jobList}
                 selectedJobIndex={selectedJobIndex}
-                onBrushCells={handleBrushCells}
+                cellColors={
+                  allCellColors[`${selectedBlock}_${selectedBay}`] || {}
+                }
+                onBrushCells={(keys) =>
+                  handleBrushCells(
+                    `${selectedBlock}_${selectedBay}`,
+                    keys,
+                    bgColor
+                  )
+                }
                 isColorBrushMode={isColorBrushMode}
               />
             )}
@@ -1037,8 +1090,9 @@ export default function DisplayEntireBlock() {
                           height={30}
                           alt="ruler"
                           style={{
-                            backgroundColor: "white",
                             borderRadius: "4px",
+                            backgroundColor: "white",
+                            scale: isDraggable ? 1.5 : 1.3,
                           }}
                           src="/assets/image/tsRuler1.png"
                           onClick={() => setIsDraggable((prev) => !prev)}
@@ -1054,6 +1108,7 @@ export default function DisplayEntireBlock() {
                         style={{
                           backgroundColor: "white",
                           borderRadius: "4px",
+                          scale: 1.3,
                         }}
                         src="/assets/image/action/tsContextHelp.png"
                       />
@@ -1067,6 +1122,7 @@ export default function DisplayEntireBlock() {
                         style={{
                           backgroundColor: "white",
                           borderRadius: "4px",
+                          scale: 1.3,
                         }}
                         src="/assets/image/ListCont.png"
                       />
