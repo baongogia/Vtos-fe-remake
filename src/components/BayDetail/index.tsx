@@ -131,9 +131,11 @@ function BayDetail({
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
   const [formBayRowTier] = Form.useForm();
-  const [isjobStatus, setIsJobStatus] = useState<string>(
-    jobData?.jobStatus || ""
-  );
+  const [isjobStatus, setIsJobStatus] = useState<string>();
+  console.log("isjobStatus", isjobStatus);
+
+  console.log("jobData", jobData);
+
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
     useState<SavedDataGC | null>(null);
@@ -150,6 +152,7 @@ function BayDetail({
     [bay: string]: { [pos: number]: string };
   }>({});
   const [api, contextHolder] = notification.useNotification();
+  console.log("selectedBayToDisplay", selectedBayToDisplay);
 
   const handleAPRON = async () => {
     if (!jobData) return;
@@ -393,6 +396,7 @@ function BayDetail({
           break;
       }
     }
+    setIsContainerModalVisible(false);
     handleSendMessageBoardCastNew({ isSubmit: true });
   };
 
@@ -404,7 +408,10 @@ function BayDetail({
           ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
           : "",
         oldPosition: "",
-        positionYard: "",
+        positionYard:
+          jobData.Block !== null
+            ? `${jobData.Block}-${jobData.cBay}-${jobData.cRow}-${jobData.cTier}`
+            : "",
         containerStatus: jobData?.contCondition || undefined,
         seal: jobData?.sealNo || "",
       });
@@ -727,7 +734,7 @@ function BayDetail({
     ) {
       setContainer40IncrementedData(incrementedData);
     }
-  }, [container40, allBayDataGC, container40IncrementedData]);
+  }, [container40, allBayDataGC]);
 
   useEffect(() => {
     const decrementedData: SavedDataGC[] = container40
@@ -807,7 +814,7 @@ function BayDetail({
     // If jobData exists, find matching container and add properties
     if (jobData) {
       const { cntrNo, cVBay, cVRow, cVTier, Job_Type_RF } = jobData;
-
+      setIsJobStatus(jobData.jobStatus);
       if (cntrNo && cVBay && cVRow && cVTier) {
         const bayNumber = parseInt(cVBay);
         const tierNumber = parseInt(cVTier);
@@ -815,6 +822,14 @@ function BayDetail({
 
         // Process container20 (for odd bay numbers)
         if (isOdd) {
+          console.log("cntrNo, cVBay, cVRow, cVTier, Job_Type_RF", {
+            cntrNo,
+            cVBay,
+            cVRow,
+            cVTier,
+            Job_Type_RF,
+          });
+
           // First, find and mark the exact matching container
           const matchIndex = updatedContainer20.findIndex(
             (item) =>
@@ -877,13 +892,21 @@ function BayDetail({
               item.cRow === cVRow &&
               item.cTier === cVTier
           );
+          console.log("matchIndex", matchIndex);
 
           if (matchIndex !== -1) {
             // Add job properties to the matched container
+            console.log("Job_Type_RF", Job_Type_RF);
+
             setIsStatus(false);
             updatedContainer40IncrementedData[matchIndex].Job_Type_RF =
               Job_Type_RF;
           }
+          console.log(
+            "updatedContainer40IncrementedData",
+            updatedContainer40IncrementedData
+          );
+
           // Check if there are any containers with higher tier numbers
           const hasHigherTiers20 = updatedContainer20.some(
             (container) =>
@@ -937,7 +960,7 @@ function BayDetail({
       }
     }
 
-    // Update state with the modified arrays
+    // // Update state with the modified arrays
     const hasChanged20 =
       JSON.stringify(updatedContainer20) !== JSON.stringify(container20);
     const hasChanged40 =
@@ -947,7 +970,7 @@ function BayDetail({
     if (hasChanged20) setContainer20(updatedContainer20);
     if (hasChanged40)
       setContainer40IncrementedData(updatedContainer40IncrementedData);
-  }, [jobData, container20, container40IncrementedData]);
+  }, [jobData, container20, container40IncrementedData, dispatch]);
 
   useEffect(() => {
     updateReduxState();
@@ -1038,7 +1061,8 @@ function BayDetail({
       </div>
     );
   }
-  console.log("Selected Bay to Display:", jobData);
+  console.log("container20:", container20);
+  console.log("container40IncrementedData", container40IncrementedData);
 
   // Trả về giao diện bay chi tiết khi có dữ liệu
   return (

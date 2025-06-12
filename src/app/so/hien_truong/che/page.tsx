@@ -1,32 +1,33 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useState } from "react";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
+import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
+import LayoutContent from "@/components/layoutContent";
+import {
+  changeJobPosition,
+  completeJobChe,
+  getAllJobList,
+  getBayMap,
+  getContInArea,
+  getContInBay,
+} from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
   Button,
   Card,
   Col,
   Form,
   Input,
+  Modal,
+  Radio,
   Row,
   Segmented,
   Tooltip,
-  Modal,
 } from "antd";
-import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
-import "./index.scss";
-import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
-import LayoutContent from "@/components/layoutContent";
+import { useEffect, useState } from "react";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { toast } from "react-toastify";
-import {
-  getAllJobList,
-  getBayMap,
-  getContInArea,
-  getContInBay,
-  changeJobPosition,
-  completeJobChe,
-} from "@/services/so/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import "./index.scss";
 
 interface ContainerData {
   ID: string;
@@ -75,6 +76,10 @@ interface JobListResponse {
     [key: string]: any;
   }>;
 }
+interface BlockData {
+  location: string;
+  type: string;
+}
 
 function CHE() {
   const [form] = Form.useForm();
@@ -85,6 +90,8 @@ function CHE() {
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
+  const [containerOnByBay, setContainerOnByBay] = useState<any[]>([]);
+  const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   const [containerAreaData, setContainerAreaData] = useState<AreaData>();
   const [selectedContainer, setSelectedContainer] =
     useState<ContainerData | null>(null);
@@ -93,10 +100,7 @@ function CHE() {
     cRow: string;
   } | null>(null);
 
-  const [block, setBlock] = useState<{
-    location: string;
-    type: string;
-  } | null>(null);
+  const [block, setBlock] = useState<BlockData | null>(null);
   const [bayMapData, setBayMapData] = useState<{
     tier: string;
     row: string;
@@ -109,62 +113,101 @@ function CHE() {
     job: any | null;
   }>({ open: false, job: null });
 
-  useEffect(() => {
-    const fetch = async () => {
-      try {
-        if (selectedArea) {
-          const areaRes = await getContInArea(selectedArea);
-          if (areaRes.data.data) {
-            setContainerData(areaRes.data.data.data);
-            setContainerAreaData(areaRes.data.total);
-          }
-        } else if (block && bay) {
-          const searchFilter: any = [
-            {
-              key: "block",
-              type: FilterOperationType.Ilike,
-              value: block.location,
-            },
-            { key: "bay", type: FilterOperationType.Ilike, value: bay },
-          ];
-          const bayRes = await getBayMap(searchFilter);
-          setBayMapData(bayRes.data);
-
-          const contRes = await getContInBay(block.location, bay.slice(0, 2));
-          if (contRes.data.data) {
-            setContainerData(contRes.data.data);
-          }
+  const fetch = async () => {
+    try {
+      if (selectedArea) {
+        const areaRes = await getContInArea(selectedArea);
+        if (areaRes.data.data) {
+          setContainerData(areaRes.data.data.data);
+          setContainerAreaData(areaRes.data.total);
         }
-      } catch (error: any) {
-        toast.error(error.message);
+      } else if (block && bay) {
+        const searchFilter: any = [
+          {
+            key: "block",
+            type: FilterOperationType.Ilike,
+            value: block.location,
+          },
+          { key: "bay", type: FilterOperationType.Ilike, value: bay },
+        ];
+        const bayRes = await getBayMap(searchFilter);
+        setBayMapData(bayRes.data);
+
+        const contRes = await getContInBay(block.location, bay.slice(0, 2));
+        if (contRes.data.data) {
+          setContainerData(contRes.data.data);
+        }
       }
-    };
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+  useEffect(() => {
     fetch();
   }, [block, bay, selectedArea]);
-  useEffect(() => {
-    if (!equip) return;
-    const fetchJob = async () => {
-      try {
-        const jobRes = await getAllJobList(
-          block?.location,
-          bay,
-          selectedArea,
-          equip
-        );
-        if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
-          setFilteredJobs(jobRes.data);
-          toast.success("Đã lấy công việc thành công");
-          setSelectedContainer(null);
-        } else {
-          setFilteredJobs({ jobList: [] });
-          toast.warning("Không tìm thấy công việc");
-        }
-      } catch (error: any) {
-        toast.error(error.message);
+
+  const handleGetCongViec = async (
+    value?: string,
+    block?: BlockData,
+    bay?: string,
+    selectedArea?: string,
+    equip?: string
+  ) => {
+    try {
+      const params: {
+        cBlock?: string;
+        cBay?: string;
+        area?: string;
+        equPre?: string;
+        cntrNo?: string;
+      } = {};
+      if (!equip) {
+        toast.warning("Vui lòng chọn thiết bị trước khi lấy công việc");
+        return;
       }
-    };
-    fetchJob();
-  }, [block, bay, selectedArea, equip]);
+      if (!isAutoGetJob) {
+        if (selectedArea) {
+          params.area = selectedArea;
+        } else {
+          if (block?.location) params.cBlock = block.location;
+          if (bay) params.cBay = bay;
+          if (equip) params.equPre = equip;
+          if (value) params.cntrNo = value;
+        }
+      }
+
+      const jobRes = await getAllJobList(
+        params.cBlock,
+        params.cBay,
+        params.area,
+        params.equPre,
+        params.cntrNo
+      );
+      if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
+        setFilteredJobs(jobRes.data);
+        if (value) {
+          toast.success("Đã lấy công việc thành công");
+        }
+      } else {
+        setFilteredJobs({ jobList: [] });
+        toast.warning("Không tìm thấy công việc");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+  useEffect(() => {
+    try {
+      const jobsWithFromCard = filteredJobs.jobList.map((job) => ({
+        ...job,
+        isFromCard: true,
+      }));
+
+      setContainerOnByBay([...containerData, ...jobsWithFromCard]);
+    } catch (error) {
+      console.log("Error in CHE component:", error);
+    }
+  }, [filteredJobs, containerData]);
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -254,7 +297,7 @@ function CHE() {
       !isValidPlacement(
         tierIndex,
         rowIndex,
-        containerData,
+        containerOnByBay,
         selectedContainer.isoSztp
       )
     ) {
@@ -262,7 +305,7 @@ function CHE() {
       const targetRow = rowIndex + 1;
       let msg;
       if (targetTier > 1) {
-        const below = containerData.find(
+        const below = containerOnByBay.find(
           (c: ContainerData) =>
             parseInt(c.cTier) === targetTier - 1 &&
             parseInt(c.cRow) === targetRow
@@ -284,6 +327,7 @@ function CHE() {
       cTier: (tierIndex + 1).toString(),
       cRow: (rowIndex + 1).toString(),
     };
+
     if (pendingDrop) {
       try {
         const payload: any = {
@@ -300,6 +344,8 @@ function CHE() {
         if (selectedArea) payload.cArea = selectedArea;
         await changeJobPosition(payload);
         toast.success("Đã cập nhật vị trí thành công!");
+        // fetch();
+        handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
         setPendingDrop(thisPosition);
       } catch (e: any) {
         toast.error(e?.message || "Lỗi cập nhật vị trí!");
@@ -337,11 +383,7 @@ function CHE() {
     };
   };
 
-  const renderBayMap = (
-    tier: string,
-    row: string,
-    containerData: ContainerData[]
-  ) => {
+  const renderBayMap = (tier: string, row: string, containerOnByBay: any[]) => {
     const tierNum = parseInt(tier, 10);
     const rowNum = parseInt(row, 10);
 
@@ -391,7 +433,7 @@ function CHE() {
                       parseInt(pendingDrop.cTier) === tierIndex + 1 &&
                       parseInt(pendingDrop.cRow) === rowIndex + 1;
                     // Check if there's a real container here
-                    const Data = containerData.find(
+                    const Data = containerOnByBay.find(
                       (container) =>
                         parseInt(container.cTier) === tierIndex + 1 &&
                         parseInt(container.cRow) === rowIndex + 1
@@ -482,7 +524,7 @@ function CHE() {
                             {renderData?.isFromCard ? (
                               <div
                                 style={{
-                                  backgroundColor: containerData.some(
+                                  backgroundColor: containerOnByBay.some(
                                     (c) =>
                                       parseInt(c.cTier) === tierIndex + 2 &&
                                       parseInt(c.cRow) === rowIndex + 1 &&
@@ -607,13 +649,69 @@ function CHE() {
                 fontWeight: "bold",
               }}
             >
-              {rowIndex + 1}
+              {rowIndex + 1 < 10 ? `0${rowIndex + 1}` : rowIndex + 1}
             </div>
           ))}
         </div>
       </div>
     );
   };
+  const handleClickYardJob = (job: any) => {
+    if (!job.cArea) {
+      let bayDisplay = job.cBay || "Bay";
+      if (job.cBay) {
+        const bayNumber = parseInt(job.cBay, 10);
+        if (!isNaN(bayNumber)) {
+          const adjacentBay =
+            bayNumber % 2 === 0 ? bayNumber - 1 : bayNumber + 1;
+          // Ensure both numbers are displayed with leading zeros if original had them
+          const bayFormat = job.cBay.padStart(2, "0");
+          const adjacentBayFormat = adjacentBay.toString().padStart(2, "0");
+          bayDisplay = `${bayFormat}(${adjacentBayFormat})`;
+        }
+      }
+
+      form.setFieldsValue({
+        area: job.cArea || "Area",
+        block: job.cBlock || "Block",
+        bay: bayDisplay,
+      });
+      setBlock({
+        location: job.cBlock || "",
+        type: "Block",
+      });
+      setBay(bayDisplay || "");
+    }
+    const isSame =
+      selectedContainer?.cntrNo === job.cntrNo &&
+      selectedContainer?.cntrDetailCD === job.cntrDetailCD;
+
+    if (isSame) {
+      setSelectedContainer(null);
+      setPendingDrop(null);
+    } else {
+      setSelectedContainer(job);
+      if (job.cTier && job.cRow) {
+        setPendingDrop({
+          cTier: job.cTier,
+          cRow: job.cRow,
+        });
+      } else {
+        setPendingDrop(null);
+      }
+    }
+  };
+
+  console.log(
+    "DATA",
+    selectedArea,
+    bay,
+    block,
+    equip,
+    containerData,
+    filteredJobs.jobList,
+    selectedContainer
+  );
 
   return (
     <div className="cheArea">
@@ -642,6 +740,8 @@ function CHE() {
                     onSelectBlock={handleSelectBlock}
                     onSelectBay={handleSelectBay}
                     onBayListChange={setBayList}
+                    initialBay={bay}
+                    initialBlock={block}
                   />
                 </Form.Item>
               </Col>
@@ -815,40 +915,30 @@ function CHE() {
             <Row gutter={[12, 12]}>
               {/* Ô tìm kiếm */}
               <Col span={24}>
-                <InputNumKeyboard onSearch={onSearch} />
-              </Col>
-              <Col span={24}>
-                <Button
-                  style={{
-                    height: 36,
-                    width: "100%",
-                    backgroundColor: "#0056b3",
-                    borderRadius: "8px",
-                    textAlign: "center",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "white",
-                    fontWeight: "bold",
-                  }}
-                  onClick={async () => {
-                    const jobRes = await getAllJobList(
-                      block?.location,
+                <InputNumKeyboard
+                  key={1}
+                  onSearch={(value) => {
+                    handleGetCongViec(
+                      value,
+                      block ?? undefined,
                       bay,
                       selectedArea,
-                      "*"
+                      equip
                     );
-                    if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
-                      setFilteredJobs(jobRes.data);
-                      toast.success("Đã lấy công việc thành công");
-                      setSelectedContainer(null);
-                    } else {
-                      toast.warning("Không tìm thấy công việc");
-                    }
                   }}
-                >
-                  Lấy công việc
-                </Button>
+                />
+              </Col>
+              <Col span={24}>
+                <div className="job-toggle-section">
+                  <div className="title-main">Lấy công việc</div>
+                  <div className="radio-container">
+                    <Radio
+                      checked={isAutoGetJob}
+                      onClick={() => setAutoGetJob(!isAutoGetJob)}
+                      className="job-toggle-radio"
+                    ></Radio>
+                  </div>
+                </div>
               </Col>
 
               {/* Danh sách công việc */}
@@ -859,27 +949,7 @@ function CHE() {
                       <Card
                         key={index}
                         className="tally-container-card"
-                        onClick={() => {
-                          const isSame =
-                            selectedContainer?.cntrNo === job.cntrNo &&
-                            selectedContainer?.cntrDetailCD ===
-                              job.cntrDetailCD;
-
-                          if (isSame) {
-                            setSelectedContainer(null);
-                            setPendingDrop(null);
-                          } else {
-                            setSelectedContainer(job);
-                            if (job.cTier && job.cRow) {
-                              setPendingDrop({
-                                cTier: job.cTier,
-                                cRow: job.cRow,
-                              });
-                            } else {
-                              setPendingDrop(null);
-                            }
-                          }
-                        }}
+                        onClick={() => handleClickYardJob(job)}
                         style={{
                           boxShadow:
                             selectedContainer?.cntrNo === job.cntrNo
@@ -1011,21 +1081,6 @@ function CHE() {
                                     {job.contCondition || "..."}
                                   </span>
                                 </Tooltip>
-
-                                <Tooltip
-                                  title="Vị trí tàu"
-                                  placement="bottom"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value emphasized">
-                                    {job.cBlock &&
-                                    job.cBay &&
-                                    job.cRow &&
-                                    job.cTier
-                                      ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
-                                      : "..."}
-                                  </span>
-                                </Tooltip>
                                 <Tooltip
                                   title="Vị trí bãi"
                                   placement="bottom"
@@ -1057,7 +1112,7 @@ function CHE() {
         content3={
           <div style={{ overflowX: "auto" }}>
             {equip && block && bay && bayMapData ? (
-              renderBayMap(bayMapData.row, bayMapData.tier, containerData)
+              renderBayMap(bayMapData.row, bayMapData.tier, containerOnByBay)
             ) : (equip && selectedArea === "APRON") ||
               selectedArea === "OOG" ? (
               <div
@@ -1121,7 +1176,11 @@ function CHE() {
                   </div>
                 </div>
                 {bayMapData && containerAreaData
-                  ? renderBayMap(bayMapData.row, bayMapData.tier, containerData)
+                  ? renderBayMap(
+                      bayMapData.row,
+                      bayMapData.tier,
+                      containerOnByBay
+                    )
                   : ""}
               </div>
             ) : null}
