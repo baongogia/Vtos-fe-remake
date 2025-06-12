@@ -19,6 +19,7 @@ type YBayDetailProps = {
   selectedJob?: any;
   jobList?: any[];
   selectedJobIndex?: number | null;
+  cellColors?: { [key: string]: string };
   onBrushCells?: (cellKeys: string[]) => void;
 };
 
@@ -36,13 +37,12 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   onBrushCells = () => {},
   jobList,
   selectedJobIndex = null,
+  cellColors = {},
 }) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
 
-  const [cellColors, setCellColors] = React.useState<{ [key: string]: string }>(
-    {}
-  );
+  // Remove local cellColors state, use prop.cellColors instead
   const [startPoint, setStartPoint] = React.useState<{
     row: number;
     tier: number;
@@ -54,6 +54,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const getCellKey = (rowIndex: number, tierIndex: number) =>
     `${rowIndex}-${tierIndex}`;
 
+  // Brush fill returns new keys to color. Instead of updating local state, just return the keys.
   const brushFill = async (
     start: { row: number; tier: number },
     end: { row: number; tier: number }
@@ -70,10 +71,11 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     const remain = currentJob?.remainQty ?? Infinity;
 
     const cellRange: Array<{ row: number; tier: number }> = [];
+    // Use prop.cellColors for coloring
     for (let tier = tierMin; tier <= tierMax; tier++) {
       for (let row = rowMin; row <= rowMax; row++) {
         const key = getCellKey(row, tier);
-        if (cellColors[key] !== selectedColor) {
+        if ((cellColors?.[key] ?? undefined) !== selectedColor) {
           cellRange.push({ row, tier });
         }
       }
@@ -85,10 +87,6 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     for (let i = 0; i < limitedCellRange.length; i++) {
       const { row, tier } = limitedCellRange[i];
       const key = getCellKey(row, tier);
-      setCellColors((prev) => ({
-        ...prev,
-        [key]: selectedColor || "transparent",
-      }));
       newKeys.push(key);
       await new Promise((res) => setTimeout(res, 14));
     }
@@ -135,14 +133,16 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
         tier: tierIndex,
       });
       if (newKeys.length > 0) {
-        // Lấy tất cả các ô đã tô (bao gồm cả các lần trước)
+        // Get all colored keys (with selectedColor), including newly brushed
         const allKeys = [
-          ...Object.keys(cellColors).filter(
-            (key) => cellColors[key] === selectedColor
-          ),
+          ...(cellColors
+            ? Object.keys(cellColors).filter(
+                (key) => cellColors[key] === selectedColor
+              )
+            : []),
           ...newKeys,
         ];
-        // Loại bỏ trùng lặp
+        // Remove duplicates
         const uniqueKeys = Array.from(new Set(allKeys));
         onBrushCells(uniqueKeys);
       }
@@ -408,7 +408,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                     parseInt(d.tier) === tierIndex + 1
                 );
                 const cellKey = getCellKey(rowIndex, tierIndex);
-                const brushedColor = cellColors[cellKey];
+                const brushedColor = cellColors?.[cellKey];
                 return (
                   <>
                     {isSelectDetail ? (
