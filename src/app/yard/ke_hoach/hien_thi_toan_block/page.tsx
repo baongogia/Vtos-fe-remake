@@ -36,6 +36,7 @@ interface AreaData {
 }
 import { toast } from "react-toastify";
 import JobTable from "./JobTable";
+import { TiDeleteOutline } from "react-icons/ti";
 
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -326,7 +327,6 @@ export default function DisplayEntireBlock() {
   const [loadedBays, setLoadedBays] = useState<
     Record<string, Record<number, boolean>>
   >({});
-
   const [containerPagination, setContainerPagination] = useState({
     offset: 0,
     limit: 15,
@@ -336,67 +336,74 @@ export default function DisplayEntireBlock() {
 
   const [jobList, setJobList] = useState([
     {
+      jobId: 1,
+      type: "emf",
       size: 40,
       total: 10,
-      planQty: 4,
+      planQty: 0,
       stackQty: 0,
-      remainQty: 4,
+      remainQty: 10,
       availableQty: 10,
     },
     {
+      jobId: 2,
+      type: "emf",
       size: 20,
       total: 5,
-      planQty: 2,
+      planQty: 0,
       stackQty: 0,
-      remainQty: 2,
+      remainQty: 5,
       availableQty: 5,
     },
     {
+      jobId: 3,
+      type: "imf",
       size: 40,
       total: 8,
-      planQty: 3,
+      planQty: 0,
       stackQty: 0,
-      remainQty: 3,
+      remainQty: 8,
       availableQty: 8,
     },
     {
+      jobId: 4,
+      type: "imf",
       size: 20,
       total: 6,
-      planQty: 1,
+      planQty: 0,
       stackQty: 0,
-      remainQty: 1,
+      remainQty: 6,
       availableQty: 6,
     },
   ]);
   const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
-  // Callback for a bay/block brushing color
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+
+  // Brushing color
   const handleBrushCells = (
     blockBayKey: string,
     cellKeys: string[],
-    color: string
+    color: string | "delete"
   ) => {
-    setAllCellColors((prev) => ({
-      ...prev,
-      [blockBayKey]: {
-        ...(prev[blockBayKey] || {}),
-        ...Object.fromEntries(cellKeys.map((key) => [key, color])),
-      },
-    }));
-    // Update jobList remain/stack/available as before
-    if (selectedJobIndex === null) return;
-    setJobList((prev) =>
-      prev.map((job, idx) => {
-        if (idx !== selectedJobIndex) return job;
-        const maxStack = Math.min(cellKeys.length, job.planQty, job.total);
-        return {
-          ...job,
-          stackQty: maxStack,
-          remainQty: Math.max(job.planQty - maxStack, 0),
-          availableQty: Math.max(job.total - maxStack, 0),
-        };
-      })
-    );
+    setAllCellColors((prev) => {
+      const prevBay = prev[blockBayKey] || {};
+      const newBay: any = { ...prevBay };
+      if (color === "delete") {
+        cellKeys.forEach((key) => {
+          delete newBay[key];
+        });
+      } else {
+        cellKeys.forEach((key) => {
+          newBay[key] = color;
+        });
+      }
+      return {
+        ...prev,
+        [blockBayKey]: newBay,
+      };
+    });
   };
+
   // Disable horizontal scroll
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -414,13 +421,6 @@ export default function DisplayEntireBlock() {
       typeof color === "string" ? color : color?.toHexString() || "#ffffff",
     [color]
   );
-  // CSS cho nút
-  const imgStyle: React.CSSProperties = {
-    backgroundColor: bgColor,
-    borderRadius: "4px",
-    padding: "5px",
-    scale: 1.3,
-  };
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
   const [areaData, setAreaData] = useState<AreaData[]>([]);
@@ -560,6 +560,7 @@ export default function DisplayEntireBlock() {
 
   useEffect(() => {
     fetchDataAllBlock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // OPR Data
@@ -820,6 +821,7 @@ export default function DisplayEntireBlock() {
                                     isColorBrushMode={isColorBrushMode}
                                     jobList={jobList}
                                     selectedJobIndex={selectedJobIndex}
+                                    isDeleteMode={isDeleteMode}
                                     cellColors={
                                       allCellColors[
                                         `${block.block}_${bayIndex + 1}`
@@ -829,7 +831,7 @@ export default function DisplayEntireBlock() {
                                       handleBrushCells(
                                         `${block.block}_${bayIndex + 1}`,
                                         keys,
-                                        bgColor
+                                        isDeleteMode ? "delete" : bgColor
                                       )
                                     }
                                   />
@@ -951,6 +953,7 @@ export default function DisplayEntireBlock() {
                         selectedColor={bgColor}
                         isColorBrushMode={isColorBrushMode}
                         jobList={jobList}
+                        isDeleteMode={isDeleteMode}
                         selectedJobIndex={selectedJobIndex}
                         cellColors={
                           allCellColors[`${block.block}_${index + 1}`] || {}
@@ -959,7 +962,7 @@ export default function DisplayEntireBlock() {
                           handleBrushCells(
                             `${block.block}_${index + 1}`,
                             keys,
-                            bgColor
+                            isDeleteMode ? "delete" : bgColor
                           )
                         }
                       />
@@ -1011,6 +1014,7 @@ export default function DisplayEntireBlock() {
                 isSelectDetail={isSelectDetail}
                 combinedData={combinedData}
                 selectedColor={bgColor}
+                isDeleteMode={isDeleteMode}
                 jobList={jobList}
                 selectedJobIndex={selectedJobIndex}
                 cellColors={
@@ -1020,7 +1024,7 @@ export default function DisplayEntireBlock() {
                   handleBrushCells(
                     `${selectedBlock}_${selectedBay}`,
                     keys,
-                    bgColor
+                    isDeleteMode ? "delete" : bgColor
                   )
                 }
                 isColorBrushMode={isColorBrushMode}
@@ -1058,11 +1062,46 @@ export default function DisplayEntireBlock() {
         >
           <SlSizeActual size={20} color="#fff" />
         </div>
+        <div
+          className="deleteCont"
+          style={{
+            display: `${viewMode === "blocks" ? "none" : ""}`,
+            backgroundColor: isDeleteMode ? "#ff4d4f" : "#2eb85c",
+            transition: "all 0.3s ease",
+          }}
+          onClick={() => setIsDeleteMode((prev) => !prev)}
+        >
+          <TiDeleteOutline size={30} color="#fff" />
+        </div>
       </div>
     );
   };
 
   const handleSelectJob = (index: number) => setSelectedJobIndex(index);
+
+  // Update jobList planQty/remainQty when brush colors or selected block changes
+  useEffect(() => {
+    if (!selectedBlock) return;
+    setJobList((jobs) =>
+      jobs.map((job) => {
+        let planQty = 0;
+        Object.entries(allCellColors).forEach(([blockBayKey, cells]) => {
+          if (blockBayKey.startsWith(selectedBlock + "_")) {
+            Object.values(cells).forEach((color: string) => {
+              if (color && color !== "delete") {
+                planQty++;
+              }
+            });
+          }
+        });
+        return {
+          ...job,
+          planQty,
+          remainQty: job.total - planQty,
+        };
+      })
+    );
+  }, [allCellColors, selectedBlock]);
 
   return (
     <div style={{ userSelect: "none" }}>
@@ -1078,7 +1117,7 @@ export default function DisplayEntireBlock() {
                     <Col span={1}>
                       <div
                         style={{
-                          transform: isDraggable ? "scale(1.2)" : "scale(1)",
+                          transform: "scale(1.2)",
                           display: "flex",
                           justifyContent: "center",
                           alignItems: "center",
@@ -1091,8 +1130,11 @@ export default function DisplayEntireBlock() {
                           alt="ruler"
                           style={{
                             borderRadius: "4px",
-                            backgroundColor: "white",
-                            scale: isDraggable ? 1.5 : 1.3,
+                            border: `${
+                              isDraggable ? "1.3px solid #2eb85c" : "none"
+                            }`,
+                            transition: "all 0.3s ease",
+                            padding: 0,
                           }}
                           src="/assets/image/tsRuler1.png"
                           onClick={() => setIsDraggable((prev) => !prev)}
@@ -1131,64 +1173,65 @@ export default function DisplayEntireBlock() {
                     <Col span={1}>
                       <Col span={1}>
                         <div style={{ position: "relative" }}>
-                          <ColorPicker value={color} onChange={setColor}>
+                          <ColorPicker
+                            value={color}
+                            onChange={setColor}
+                            placement="bottom"
+                            trigger="click"
+                            style={{ cursor: "pointer" }}
+                            panelRender={(panel) => (
+                              <div>
+                                {panel}
+                                <div
+                                  style={{ marginTop: 8, textAlign: "center" }}
+                                >
+                                  <button
+                                    onClick={() =>
+                                      setIsColorBrushMode((v) => !v)
+                                    }
+                                    style={{
+                                      borderRadius: 4,
+                                      height: 36,
+                                      width: "100%",
+                                      background: isColorBrushMode
+                                        ? "#2eb85c"
+                                        : "#ccc",
+                                      border: "none",
+                                      color: "#222",
+                                      fontWeight: "bold",
+                                      padding: "2px 10px",
+                                      margin: "0 auto",
+                                      cursor: "pointer",
+                                      transition: "background-color 1s ease",
+                                    }}
+                                  >
+                                    {isColorBrushMode
+                                      ? "Tắt Quét màu"
+                                      : "Bật Quét màu"}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          >
                             <Image
                               width={30}
                               height={30}
                               alt="color"
-                              src="/assets/image/color.png"
+                              src="/assets/image/action/tsColor.png"
                               quality={100}
-                              style={imgStyle}
+                              style={{
+                                backgroundColor: bgColor,
+                                borderRadius: "4px",
+                                scale: 1.3,
+                                cursor: "pointer",
+                                border: `${
+                                  isColorBrushMode
+                                    ? "1.2px solid #2eb85c"
+                                    : "none"
+                                }`,
+                              }}
                             />
                           </ColorPicker>
-                          <button
-                            onClick={() => setIsColorBrushMode((v) => !v)}
-                            style={{
-                              position: "absolute",
-                              right: -18,
-                              top: -6,
-                              width: 22,
-                              height: 22,
-                              borderRadius: "50%",
-                              background: isColorBrushMode ? bgColor : "#eee",
-                              border: isColorBrushMode
-                                ? "2px solid #2eb85c"
-                                : "1px solid #bbb",
-                              boxShadow: isColorBrushMode
-                                ? "0 0 6px 2px #2eb85c44"
-                                : "none",
-                              cursor: "pointer",
-                              transition: "all .2s",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              padding: 0,
-                            }}
-                            title={
-                              isColorBrushMode
-                                ? "Tắt chế độ quét màu"
-                                : "Bật chế độ quét màu"
-                            }
-                          >
-                            <svg width="12" height="12" viewBox="0 0 20 20">
-                              <rect
-                                x="1"
-                                y="7"
-                                width="16"
-                                height="5"
-                                rx="2"
-                                fill="currentColor"
-                              />
-                              <rect
-                                x="13"
-                                y="3"
-                                width="6"
-                                height="12"
-                                rx="2"
-                                fill="currentColor"
-                              />
-                            </svg>
-                          </button>
                         </div>
                       </Col>
                     </Col>
@@ -1293,8 +1336,8 @@ export default function DisplayEntireBlock() {
       {mode && (
         <JobTable
           mode={mode}
-          jobList={jobList}
           setMode={setMode}
+          jobList={jobList}
           selectedJobIndex={selectedJobIndex}
           onSelectJob={handleSelectJob}
         />

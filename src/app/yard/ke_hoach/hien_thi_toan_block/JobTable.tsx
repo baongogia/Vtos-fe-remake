@@ -98,7 +98,6 @@ export default function JobTable({
   const mes = useTranslations("HandleNotion");
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
-  console.log(" JobTable ~ cntrNo:", cntrNo);
   const [visible, setVisible] = useState(true);
   const handleClose = () => {
     setVisible(false);
@@ -125,7 +124,7 @@ export default function JobTable({
           className={`job-table-container fade-anim ${
             visible ? "fade-in" : "fade-out"
           }`}
-          style={{ pointerEvents: visible ? "auto" : "none" }}
+          style={{ pointerEvents: visible ? "auto" : "none", cursor: "move" }}
         >
           <div
             style={{
@@ -151,7 +150,9 @@ export default function JobTable({
           </div>
           {/* Bảng trên */}
           <AgGridComponent
-            rowData={jobList || []}
+            rowData={(jobList || []).filter(
+              (job) => !mode || job.type === mode
+            )}
             columnDefs={topTableColumns}
             gridRef={topGridRef}
             columnFlex={0}
@@ -160,7 +161,14 @@ export default function JobTable({
                 typeof params.node.rowIndex === "number" &&
                 typeof onSelectJob === "function"
               ) {
-                onSelectJob(params.node.rowIndex);
+                // Lấy index thực trong jobList gốc
+                const filteredJobs = (jobList || []).filter(
+                  (job) => !mode || job.type === mode
+                );
+                const realIndex = jobList?.findIndex(
+                  (j) => j === filteredJobs[params.node.rowIndex]
+                );
+                onSelectJob(realIndex);
               }
             }}
             getRowClass={(params: any) =>
