@@ -1,3 +1,28 @@
+// Color variables
+$primary-color: #0056b3; // Darker blue for better visibility outdoors
+$secondary-color: #1890ff; // Standard blue
+$highlight-color: #e6f7ff; // Light blue highlight
+$border-color: #69c0ff; // Medium blue for borders
+$text-color: #000000; // Black text for high contrast
+$light-text-color: #333333; // Dark gray for secondary text
+$background-color: #f0f9ff; // Very light blue background
+$card-bg-color: #ffffff; // White background for cards
+$modal-bg-color: #f8f8f8; // Light gray modal background
+$summary-bg-color: #ffffff; // White summary background
+$shadow-color: rgba(0, 0, 0, 0.15); // Shadow color with less transparency
+// New colors for enhanced backgrounds
+$table-bg-color: #e8f4ff; // Light blue background for table section
+$worker-bg-color: #e5f6ff; // Slightly different blue for worker section
+$equipment-bg-color: #e2f7ff; // Another shade for equipment section
+$section-header-bg: linear-gradient(
+  to right,
+  $primary-color,
+  lighten($primary-color, 15%)
+); // Gradient for section headers
+
+:root {
+  --label-color: linear-gradient(180deg, #f0f9ff 0%, white 100%);
+}
 .cheArea {
   width: 100%;
   height: 100%;
@@ -42,6 +67,126 @@
     100% {
       opacity: 0.6;
     }
+  }
+  // Job toggle section styling
+  .job-toggle-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: $background-color;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid $border-color;
+    // margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    .title-main {
+      font-size: 18px;
+      font-weight: bold;
+      color: $primary-color;
+      margin: 0;
+    }
+
+    .radio-container {
+      .ant-radio-wrapper {
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+
+        .ant-radio {
+          transform: scale(1.5);
+
+          .ant-radio-inner {
+            border-color: $primary-color;
+            width: 20px;
+            height: 20px;
+            border-width: 2px;
+
+            &::after {
+              background-color: $primary-color;
+              width: 12px;
+              height: 12px;
+              top: 10px;
+              left: 10px;
+              transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+          }
+
+          &.ant-radio-checked .ant-radio-inner {
+            border-color: $primary-color;
+            background-color: #fff;
+
+            &::after {
+              opacity: 1;
+              transform: scale(1);
+            }
+          }
+        }
+
+        &:hover .ant-radio-inner {
+          border-color: darken($primary-color, 10%);
+        }
+
+        &.ant-radio-wrapper-checked span:last-child {
+          color: $primary-color;
+          font-weight: bold;
+          text-shadow: 0 0 0.5px $primary-color;
+        }
+
+        span:last-child {
+          transition: all 0.3s ease;
+        }
+      }
+    }
+  }
+
+  .job-toggle-radio {
+    .ant-radio + span {
+      font-weight: 600;
+      padding-right: 8px;
+    }
+  }
+
+  // Enhanced animation for radio selection
+  @keyframes radioCheck {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.5);
+      opacity: 0.7;
+    }
+    75% {
+      transform: scale(0.85);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  // Apply the animation to the radio button's inner circle
+  .ant-radio-checked .ant-radio-inner::after {
+    animation: radioCheck 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  // Add a pulse effect when radio is checked
+  @keyframes radioPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(0, 86, 179, 0.6);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(0, 86, 179, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(0, 86, 179, 0);
+    }
+  }
+
+  .ant-radio-checked .ant-radio-inner {
+    animation: radioPulse 1s ease-out;
   }
 
   // Job Card

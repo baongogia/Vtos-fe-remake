@@ -392,9 +392,13 @@ export default function Tally() {
       setSelectedJobIndex(null);
       setSelectedJob(null);
     } else {
+      const bay =
+        parseInt(jobData[index].cVBay) % 2
+          ? jobData[index].cVBay
+          : String(parseInt(jobData[index].cVBay) + 1).padStart(2, "0");
       handleBaySelection({
         id: jobData[index].bayId,
-        bayAmount: jobData[index].cVBay,
+        bayAmount: bay,
         hatchAmount: jobData[index].hatchAmount,
       });
       setSelectedJobIndex(index);
@@ -415,6 +419,10 @@ export default function Tally() {
         cVBay: jobData[index].cVBay,
         cVRow: jobData[index].cVRow,
         cVTier: jobData[index].cVTier,
+        Block: jobData[index].cBlock,
+        cBay: jobData[index].cBay,
+        cRow: jobData[index].cRow,
+        cTier: jobData[index].cTier,
         jobStatus: jobData[index].jobStatus,
       });
     }

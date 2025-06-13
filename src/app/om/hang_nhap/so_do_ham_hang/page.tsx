@@ -1558,7 +1558,7 @@ const StowageBayPlan: React.FC = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           const updatedEntries = changedValues.map((row: any) => {
             // Create update object with ID included
             return {
