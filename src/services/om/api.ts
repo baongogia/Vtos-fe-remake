@@ -19,7 +19,7 @@ import {
 } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
-import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import { ContainerExportPayload, dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { UpdateReeferList } from "@/model/om/container_lanh/reeferList";
@@ -349,7 +349,7 @@ export const addListContainerExport = (data: dtoMnfLd) => {
 };
 
 // Add + Update Tab1
-export const addListContExportTab1 = (data: dtoMnfLd) => {
+export const addListContExportTab1 = (data: ContainerExportPayload) => {
   return api.post("/v1/om/tentative-loading-list", data);
 };
 

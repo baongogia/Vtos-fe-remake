@@ -65,3 +65,11 @@ export interface dtoMnfLd {
   soHopDong?: string | null;
   classMode?: classMode | null;
 }
+
+export interface ContainerExportPayload {
+  shipKey: string;
+  shipCD: string;
+  shipYear: string;
+  shipVoy: string;
+  data: dtoMnfLd[]; 
+}

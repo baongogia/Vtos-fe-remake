@@ -31,6 +31,7 @@ import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -59,6 +60,8 @@ import {
 } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 interface TemporaryLoadListProps {
   shipKey: string;
@@ -419,142 +422,101 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       let isValid = true;
       const newErrors: string[] = [];
+      const itemId = getItemId(data);
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
-        newErrors.push("cntrNo");
-        isValid = false;
-      }
-      if (!validateField(t("containerClass"), data.cntrNo, true, "cntrClass")) {
-        newErrors.push("cntrClass");
-        isValid = false;
-      }
-      if (!validateField(t("operator"), data.oprCD, true, "oprCD")) {
-        newErrors.push("oprCD");
-        isValid = false;
-      }
-      if (!validateField(t("size"), data.localSztp, true, "localSztp")) {
-        newErrors.push("localSztp");
-        isValid = false;
-      }
-      if (!validateField(t("feType"), data.status, true, "status")) {
-        newErrors.push("status");
-        isValid = false;
-      }
-      if (!validateField(t("domesticForeign"), data.isLocal, true, "isLocal")) {
-        newErrors.push("isLocal");
-        isValid = false;
-      }
-      if (!validateField(t("loadingPort"), data.cCangXD, true, "cCangXD")) {
-        newErrors.push("cCangXD");
-        isValid = false;
-      }
-      if (!validateField(t("dischargePort"), data.pod, true, "pod")) {
-        newErrors.push("pod");
-        isValid = false;
-      }
-      if (!validateField(t("solution"), data.cjModeCD, true, "cjModeCD")) {
-        newErrors.push("cjModeCD");
-        isValid = false;
-      }
-      if (
-        !validateField(t("deliveryMethod"), data.dMethodCD, true, "dMethodCD")
-      ) {
-        newErrors.push("dMethodCD");
-        isValid = false;
-      }
-      if (
-        !validateField(t("cargoType"), data.cargoTypeCD, true, "cargoTypeCD")
-      ) {
-        newErrors.push("cargoTypeCD");
-        isValid = false;
-      }
+      const requiredFields: Array<{
+        field: keyof dtoMnfLd;
+        label: string;
+      }> = [
+        { field: "cntrNo", label: t("containerNumber") },
+        { field: "cntrClass", label: t("containerClass") },
+        { field: "oprCD", label: t("operator") },
+        { field: "localSztp", label: t("size") },
+        { field: "status", label: t("feType") },
+        { field: "isLocal", label: t("domesticForeign") },
+        { field: "cCangXD", label: t("loadingPort") },
+        { field: "pod", label: t("dischargePort") },
+        { field: "cjModeCD", label: t("solution") },
+        { field: "dMethodCD", label: t("deliveryMethod") },
+        { field: "cargoTypeCD", label: t("cargoType") },
+      ];
 
-      if (keyCago === "DG") {
-        if (!validateField("CLASS", data.class, true, "class")) {
-          newErrors.push("class");
+      // Validate required fields
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
           isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!newErrors.includes(errorMsg)) {
+            newErrors.push(errorMsg);
+          }
         }
-        if (!validateField(t("unno"), data.unno, true, "unno")) {
-          newErrors.push("unno");
-          isValid = false;
-        }
-      }
+      });
 
       if (keyCago === "DR") {
-        if (!validateField("CLASS", data.class, true, "class")) {
-          newErrors.push("class");
-          isValid = false;
-        }
-        if (!validateField(t("unno"), data.unno, true, "unno")) {
-          newErrors.push("unno");
-          isValid = false;
-        }
-        if (
-          !validateField(
-            t("temperature"),
-            data.temperature,
-            true,
-            "temperature"
-          )
-        ) {
-          newErrors.push("temperature");
-          isValid = false;
-        }
+        const reeferFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
+          { field: "class", label: "CLASS" },
+          { field: "unno", label: t("unno") },
+          { field: "temperature", label: t("temperature") },
+        ];
+
+        reeferFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!newErrors.includes(errorMsg)) {
+              newErrors.push(errorMsg);
+            }
+          }
+        });
       }
 
       if (keyCago === "OO" || keyCago === "OG") {
-        if (!validateField(t("oogLeft"), data.oogLeft, true, "oogLeft")) {
-          newErrors.push("oogLeft");
-          isValid = false;
-        }
-        if (!validateField(t("oogTop"), data.oogTop, true, "oogTop")) {
-          newErrors.push("oogTop");
-          isValid = false;
-        }
-        if (!validateField(t("oogRight"), data.oogRight, true, "oogRight")) {
-          newErrors.push("oogRight");
-          isValid = false;
-        }
-        if (!validateField(t("oogBack"), data.oogBack, true, "oogBack")) {
-          newErrors.push("oogBack");
-          isValid = false;
-        }
-        if (!validateField(t("oogFront"), data.oogFront, true, "oogFront")) {
-          newErrors.push("oogFront");
-          isValid = false;
-        }
+        const oogFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
+          { field: "oogLeft", label: t("oogLeft") },
+          { field: "oogTop", label: t("oogTop") },
+          { field: "oogRight", label: t("oogRight") },
+          { field: "oogBack", label: t("oogBack") },
+          { field: "oogFront", label: t("oogFront") },
+        ];
+
+        oogFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!newErrors.includes(errorMsg)) {
+              newErrors.push(errorMsg);
+            }
+          }
+        });
       }
 
       if (keyCago === "OD") {
-        if (!validateField("CLASS", data.class, true, "class")) {
-          newErrors.push("class");
-          isValid = false;
-        }
-        if (!validateField(t("unno"), data.unno, true, "unno")) {
-          newErrors.push("unno");
-          isValid = false;
-        }
-        if (!validateField(t("oogLeft"), data.oogLeft, true, "oogLeft")) {
-          newErrors.push("oogLeft");
-          isValid = false;
-        }
-        if (!validateField(t("oogTop"), data.oogTop, true, "oogTop")) {
-          newErrors.push("oogTop");
-          isValid = false;
-        }
-        if (!validateField(t("oogRight"), data.oogRight, true, "oogRight")) {
-          newErrors.push("oogRight");
-          isValid = false;
-        }
-        if (!validateField(t("oogBack"), data.oogBack, true, "oogBack")) {
-          newErrors.push("oogBack");
-          isValid = false;
-        }
-        if (!validateField(t("oogFront"), data.oogFront, true, "oogFront")) {
-          newErrors.push("oogFront");
-          isValid = false;
-        }
+        const odFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
+          { field: "class", label: "CLASS" },
+          { field: "unno", label: t("unno") },
+          { field: "oogLeft", label: t("oogLeft") },
+          { field: "oogTop", label: t("oogTop") },
+          { field: "oogRight", label: t("oogRight") },
+          { field: "oogBack", label: t("oogBack") },
+          { field: "oogFront", label: t("oogFront") },
+        ];
+
+        odFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!newErrors.includes(errorMsg)) {
+              newErrors.push(errorMsg);
+            }
+          }
+        });
       }
 
       setValidationErrors(newErrors);
@@ -570,8 +532,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: isValid ? "" : newErrors.join("\n"),
+              }
             : row
         )
       );
@@ -1391,7 +1358,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             )
           );
           return; // Dừng lại nếu có lỗi
-        }
+        }      
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           await Promise.all(
@@ -1403,7 +1370,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               filteredRow.shipCD = shipCD;
               filteredRow.shipYear = shipYear;
               filteredRow.shipVoy = shipVoy;
-              await addListContExportTab1(filteredRow);
+              await addListContExportTab1({
+                shipKey,
+                shipCD,
+                shipYear,
+                shipVoy,
+                data: [filteredRow]
+              });
             })
           );
           toast.success(
@@ -1433,7 +1406,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -1443,6 +1418,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         setDuplicateCusIDs([]);
         setChangedValues([]);
         fetchData(shipKey);
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
