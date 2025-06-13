@@ -96,20 +96,19 @@ export const getAllJobList = (
   cBlock?: string,
   cBay?: string,
   area?: string,
-  equPre?: string
+  equPre?: string,
+  cntrNo?: string
 ) => {
-  let url = `/v1/so/che/all-job-list?`;
-  if (cBlock) {
-    url += `&cBlock=${cBlock}`;
-  }
-  if (cBay) {
-    url += `&cBay=${cBay}`;
-  }
-  if (area) {
-    url += `area=${area}`;
-  }
-  if (equPre) {
-    url += `&equPre=${equPre}`;
+  let url = `/v1/so/che/all-job-list`;
+  const params = new URLSearchParams();
+  if (equPre) params.append("equPre", equPre);
+  if (cBlock) params.append("cBlock", cBlock);
+  if (cBay) params.append("cBay", cBay);
+  if (area) params.append("area", area);
+  if (cntrNo) params.append("cntrNo", cntrNo);
+  const queryString = params.toString();
+  if (queryString) {
+    url += `?${queryString}`;
   }
   return api.get(url);
 };

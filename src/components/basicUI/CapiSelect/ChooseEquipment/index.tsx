@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { Modal, List, Typography, Input } from "antd";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
@@ -16,6 +16,8 @@ interface InputEquipmentProps {
   onSelectBlock?: (selectedBlock: any) => void;
   onSelectBay?: (selectedBay: any) => void;
   onBayListChange?: (bayList: string[]) => void;
+  initialBlock?: { location: string; type: string } | null;
+  initialBay?: string;
 }
 
 const InputEquipment: React.FC<InputEquipmentProps> = ({
@@ -23,6 +25,8 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   onSelectBlock,
   onSelectBay,
   onBayListChange,
+  initialBlock,
+  initialBay,
 }) => {
   const t = useTranslations("InputEquipment");
   const mes = useTranslations("HandleNotion");
@@ -32,8 +36,32 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   const [selectedBlock, setSelectedBlock] = useState<{
     location: string;
     type: string;
-  } | null>(null);
-  const [selectedBay, setSelectedBay] = useState<string>("");
+  } | null>(initialBlock || null);
+  const [selectedBay, setSelectedBay] = useState<string>(initialBay || "");
+
+  // Update state when props change
+  useEffect(() => {
+    if (initialBlock) {
+      setSelectedBlock(initialBlock);
+    }
+  }, [initialBlock]);
+
+  useEffect(() => {
+    if (initialBay) {
+      setSelectedBay(initialBay);
+    }
+  }, [initialBay]);
+
+  // Update input value display when selected values change
+  useEffect(() => {
+    if (selectedDevice || selectedBlock || selectedBay) {
+      setInputValue(
+        `${selectedDevice || ""} - ${selectedBlock?.location || ""}  ${
+          selectedBay ? `- ${selectedBay}` : ""
+        }`
+      );
+    }
+  }, [selectedDevice, selectedBlock, selectedBay]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
