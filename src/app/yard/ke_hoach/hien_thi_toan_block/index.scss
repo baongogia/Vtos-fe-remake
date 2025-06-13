@@ -40,6 +40,32 @@ html.dark {
   background-color: #137dbb;
   align-items: center;
   cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  &:hover {
+    background-color: rgba(19, 125, 187, 0.7);
+    scale: 0.9;
+  }
+}
+
+.deleteCont {
+  width: 60px;
+  height: 60px;
+  border: 1px solid black;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  right: 30px;
+  bottom: 100px;
+  border-radius: 50%;
+  background-color: #bb1913;
+  align-items: center;
+  cursor: pointer;
+  &:hover {
+    opacity: 0.8;
+    scale: 0.9;
+  }
 }
 
 .main-container {
@@ -64,9 +90,14 @@ html.dark {
   right: 100px;
   bottom: 30px;
   border-radius: 50%;
+  transition: all 0.3s ease-in-out;
   background-color: rgb(23, 121, 40, 0.7);
   align-items: center;
   cursor: pointer;
+  &:hover {
+    opacity: 0.8;
+    scale: 0.9;
+  }
 }
 
 .fullW {
@@ -136,6 +167,7 @@ html.dark {
   transition: all 0.3s ease-in-out;
   cursor: pointer;
 }
+
 .close-button:hover {
   color: rgba(255, 0, 0, 0.609);
 }

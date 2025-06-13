@@ -20,7 +20,8 @@ type YBayDetailProps = {
   jobList?: any[];
   selectedJobIndex?: number | null;
   cellColors?: { [key: string]: string };
-  onBrushCells?: (cellKeys: string[]) => void;
+  onBrushCells?: (keys: string[], color: string) => void;
+  isDeleteMode?: boolean;
 };
 
 const YBayDetail: React.FC<YBayDetailProps> = ({
@@ -38,6 +39,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   jobList,
   selectedJobIndex = null,
   cellColors = {},
+  isDeleteMode,
 }) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
@@ -66,12 +68,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     const tierMin = Math.min(start.tier, end.tier);
     const tierMax = Math.max(start.tier, end.tier);
 
-    const currentJob =
-      jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
-    const remain = currentJob?.remainQty ?? Infinity;
-
     const cellRange: Array<{ row: number; tier: number }> = [];
-    // Use prop.cellColors for coloring
     for (let tier = tierMin; tier <= tierMax; tier++) {
       for (let row = rowMin; row <= rowMax; row++) {
         const key = getCellKey(row, tier);
@@ -81,11 +78,9 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
       }
     }
 
-    const limitedCellRange = cellRange.slice(0, remain);
     const newKeys: string[] = [];
-
-    for (let i = 0; i < limitedCellRange.length; i++) {
-      const { row, tier } = limitedCellRange[i];
+    for (let i = 0; i < cellRange.length; i++) {
+      const { row, tier } = cellRange[i];
       const key = getCellKey(row, tier);
       newKeys.push(key);
       await new Promise((res) => setTimeout(res, 14));
@@ -93,16 +88,12 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     setIsAnimating(false);
     return newKeys;
   };
+
   const handleCellMouseDown = (rowIndex: number, tierIndex: number) => {
     const currentJob =
       jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
 
-    if (
-      !isColorBrushMode ||
-      !selectedColor ||
-      !currentJob ||
-      currentJob.remainQty <= 0
-    ) {
+    if (!isColorBrushMode || !selectedColor || !currentJob) {
       return;
     }
 
@@ -144,9 +135,28 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
         ];
         // Remove duplicates
         const uniqueKeys = Array.from(new Set(allKeys));
-        onBrushCells(uniqueKeys);
+        onBrushCells(uniqueKeys, isDeleteMode ? "delete" : selectedColor);
       }
 
+      setStartPoint(null);
+      setIsBrushing(false);
+      setHoverRange({});
+    }
+
+    if (isDeleteMode && startPoint) {
+      const rowMin = Math.min(startPoint.row, rowIndex);
+      const rowMax = Math.max(startPoint.row, rowIndex);
+      const tierMin = Math.min(startPoint.tier, tierIndex);
+      const tierMax = Math.max(startPoint.tier, tierIndex);
+
+      const deleteKeys: string[] = [];
+      for (let tier = tierMin; tier <= tierMax; tier++) {
+        for (let row = rowMin; row <= rowMax; row++) {
+          const key = getCellKey(row, tier);
+          deleteKeys.push(key);
+        }
+      }
+      onBrushCells(deleteKeys, "");
       setStartPoint(null);
       setIsBrushing(false);
       setHoverRange({});
@@ -448,8 +458,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                               ? `${selectedColor}33`
                               : brushedColor || "transparent",
                             transition: isAnimating
-                              ? "background 0.19s"
-                              : undefined,
+                              ? "background 0.19s, background-color 0.19s"
+                              : "background-color 0.25s",
                             cursor:
                               isColorBrushMode && selectedColor
                                 ? "crosshair"
@@ -487,8 +497,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                             ? `${selectedColor}33`
                             : brushedColor || "transparent",
                           transition: isAnimating
-                            ? "background 0.19s"
-                            : undefined,
+                            ? "background 0.19s, background-color 0.19s"
+                            : "background-color 0.25s",
                           cursor:
                             isColorBrushMode && selectedColor
                               ? "crosshair"
