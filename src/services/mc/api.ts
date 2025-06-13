@@ -175,6 +175,10 @@ export const getOrderNo = (
   return api.get(url);
 };
 
+export const getOrderNoDetail = (orderNo: string) => {
+  return api.get(`/v1/mc/order-no-detail?orderNo=${orderNo}`);
+};
+
 export const getOrderNoCom = (
   searchFilter = [],
   fromDate: string,
@@ -189,6 +193,10 @@ export const getOrderNoCom = (
     url += `&toDate=${toDate}`;
   }
   return api.get(url);
+};
+
+export const getOrderNoComDetail = (orderNo: string) => {
+  return api.get(`/v1/mc/order-no-completed-detail?orderNo=${orderNo}`);
 };
 
 // cong viec cau tau

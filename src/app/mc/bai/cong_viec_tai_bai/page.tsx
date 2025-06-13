@@ -1,5 +1,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
+import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
+import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
+import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { dtoYardJob } from "@/model/mc/bai/yardJob";
+import { deteleYardJob, getYardJob, updateYardJob } from "@/services/mc/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Divider, Form, Modal, Row, Typography } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,35 +28,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Modal, Form, Button, Row, Col, Divider, Typography } from "antd";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import Cbutton from "@/components/basicUI/Cbutton";
-import Cselect from "@/components/basicUI/Cselect";
-import "@/app/globals.css";
-import { deteleYardJob, getYardJob, updateYardJob } from "@/services/mc/api";
 import { toast } from "react-toastify";
-import { dtoYardJob } from "@/model/mc/bai/yardJob";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import moment from "moment";
-import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 import "./index.scss";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
-import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
-import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("YardJob");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("YardJob");
   const [isClient, setIsClient] = useState(false);
   const [isYardEditModalVisible, setIsYardEditModalVisible] = useState(false);
   const { Title } = Typography;
@@ -150,7 +149,7 @@ const YardJob: React.FC = () => {
     () => [
       { field: "cntrNo", headerName: t("containerNumber"), editable: false },
       { field: "cYardJob", headerName: t("jobType"), editable: false },
-      { field: "shipCD", headerName: t("ship"), editable: false },
+      { field: "vsl", headerName: t("ship"), editable: false },
       { field: "equPre", headerName: t("forklift"), editable: false },
       { field: "cBlock", headerName: t("block"), editable: false },
       { field: "cBay", headerName: t("bay"), editable: false },
@@ -160,19 +159,15 @@ const YardJob: React.FC = () => {
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feStatus"), editable: false },
       {
-        field: "cntrDetail.cmdWeight",
+        field: "cmdWeight",
         headerName: t("cargoWeight"),
         editable: false,
       },
       { field: "cPOD", headerName: t("pod"), editable: false },
       {
-        field: "createDate",
+        field: "createdAt",
         headerName: t("creationDate"),
         editable: false,
-        valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
-        },
       },
       { field: "equDriver", headerName: t("driverName"), editable: false },
       { field: "cOldBlock", headerName: t("fromBlock"), editable: false },
@@ -186,22 +181,22 @@ const YardJob: React.FC = () => {
       { field: "cPOL", headerName: t("pol"), editable: false },
       { field: "cFPOD", headerName: t("fpod"), editable: false },
       {
-        field: "cntrDetail.sealNo",
+        field: "sealNo",
         headerName: t("sealNumber"),
         editable: false,
       },
       {
-        field: "cntrDetail.sealNo1",
+        field: "sealNo1",
         headerName: t("sealNumber1"),
         editable: false,
       },
       {
-        field: "cntrDetail.sealNo2",
+        field: "sealNo2",
         headerName: t("sealNumber2"),
         editable: false,
       },
       {
-        field: "cntrDetail.status",
+        field: "remark",
         headerName: t("containerStatus"),
         editable: false,
       },
@@ -212,8 +207,7 @@ const YardJob: React.FC = () => {
   const handleSave = async () => {
     try {
       const formData = filterModalForm.getFieldsValue();
-      // const vermassId = vermassID;
-      // const cntrDetailId = cntrDetailID;
+
       if (yardJobID) {
         await updateYardJob(yardJobID, {
           ...formData,
