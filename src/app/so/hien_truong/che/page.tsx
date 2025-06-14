@@ -372,8 +372,8 @@ function CHE() {
             selectedContainer.id,
             payloadDaoChuyen
           );
-          console.log("Đảo chuyển container:", payloadDaoChuyen);
           toast.success("Đã đảo chuyển vị trí thành công!");
+          setSelectedContainer(null);
           fetch();
         } else {
           // Nếu là container từ jobList, gọi API changeJobPosition như cũ
@@ -490,6 +490,15 @@ function CHE() {
                       };
                     }
 
+                    // Kiểm tra xem nếu cell này chứa container đã được chọn để đảo chuyển
+                    const isSelectedForRepositioning =
+                      selectedContainer &&
+                      renderData &&
+                      selectedContainer.cntrNo === renderData.cntrNo &&
+                      selectedContainer.cntrDetailCD ===
+                        renderData.cntrDetailCD &&
+                      !renderData.isFromCard;
+
                     // Nếu có container thật thì phải xác định nó đến từ đâu
                     const handleCellClick = () => {
                       if (Data) {
@@ -523,6 +532,14 @@ function CHE() {
                               cTier: Data.cTier,
                               cRow: Data.cRow,
                             });
+                            // Hiệu ứng toast khi chọn container để đảo chuyển
+                            toast.info(
+                              "Container đã được chọn để đảo chuyển. Chọn vị trí đích.",
+                              {
+                                autoClose: 2000,
+                                position: "top-center",
+                              }
+                            );
                           }
                         }
                       } else {
@@ -539,12 +556,18 @@ function CHE() {
                     return (
                       <div
                         key={rowIndex}
-                        className="grid-cell"
+                        className={`grid-cell ${
+                          isSelectedForRepositioning
+                            ? "container-repositioning-selected"
+                            : ""
+                        }`}
                         onClick={handleCellClick}
                         style={{
                           width: "180px",
                           height: "80px",
-                          border: "1px solid #3eb5e0",
+                          border: isSelectedForRepositioning
+                            ? "3px solid #ff9800"
+                            : "1px solid #3eb5e0",
                           display: "flex",
                           flexDirection: "column",
                           fontFamily: "Arial, sans-serif",
@@ -552,6 +575,17 @@ function CHE() {
                           position: "relative",
                           justifyContent: "space-between",
                           overflow: "hidden",
+                          boxShadow: isSelectedForRepositioning
+                            ? "0 0 15px rgba(255, 152, 0, 0.7)"
+                            : "none",
+                          transform: isSelectedForRepositioning
+                            ? "translateY(-5px) scale(1.03)"
+                            : "none",
+                          transition: "all 0.3s ease-in-out",
+                          zIndex: isSelectedForRepositioning ? 10 : 1,
+                          backgroundColor: isSelectedForRepositioning
+                            ? "rgba(255, 248, 225, 0.9)"
+                            : "transparent",
                         }}
                       >
                         {renderData ? (
@@ -559,13 +593,19 @@ function CHE() {
                             {/* Container Number */}
                             <div
                               style={{
-                                backgroundColor: "lightblue",
+                                backgroundColor: isSelectedForRepositioning
+                                  ? "#ffb74d"
+                                  : "lightblue",
                                 width: "90%",
                                 position: "relative",
                                 left: "-1vw",
                                 top: "0",
-                                borderRight: "1px solid #0056b3",
-                                borderBottom: "1px solid #0056b3",
+                                borderRight: isSelectedForRepositioning
+                                  ? "1px solid #e65100"
+                                  : "1px solid #0056b3",
+                                borderBottom: isSelectedForRepositioning
+                                  ? "1px solid #e65100"
+                                  : "1px solid #0056b3",
                                 padding: "0.2em 0.1em",
                                 display: "inline-block",
                                 transform: "skew(-30deg)",
@@ -582,7 +622,9 @@ function CHE() {
                                   alignSelf: "flex-start",
                                   transform: "skew(30deg)",
                                   display: "inline-block",
-                                  color: "black",
+                                  color: isSelectedForRepositioning
+                                    ? "#7f0000"
+                                    : "inherit",
                                 }}
                               >
                                 {renderData.cntrNo}
@@ -660,14 +702,20 @@ function CHE() {
                               <div
                                 style={{
                                   fontWeight: "bold",
-                                  backgroundColor: "lightblue",
+                                  backgroundColor: isSelectedForRepositioning
+                                    ? "#ffb74d"
+                                    : "lightblue",
                                   width: "33px",
                                   textAlign: "end",
                                   position: "relative",
                                   right: "-0.5em",
                                   bottom: "0px",
-                                  borderTop: "1px solid #0056b3",
-                                  borderLeft: "1px solid #0056b3",
+                                  borderTop: isSelectedForRepositioning
+                                    ? "1px solid #e65100"
+                                    : "1px solid #0056b3",
+                                  borderLeft: isSelectedForRepositioning
+                                    ? "1px solid #e65100"
+                                    : "1px solid #0056b3",
                                   padding: "0.2em 0.5em",
                                   transform: "skew(-30deg)",
                                   display: "inline-block",
@@ -680,6 +728,9 @@ function CHE() {
                                     alignSelf: "flex-start",
                                     transform: "skew(30deg)",
                                     display: "inline-block",
+                                    color: isSelectedForRepositioning
+                                      ? "#7f0000"
+                                      : "inherit",
                                   }}
                                 >
                                   {renderData.contCode ?? ""}
@@ -1259,7 +1310,6 @@ function CHE() {
       <Modal
         open={completeModal.open}
         onCancel={() => setCompleteModal({ open: false, job: null })}
-        centered
         onOk={async () => {
           if (!completeModal.job) return;
           const job = completeModal.job;

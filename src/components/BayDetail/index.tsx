@@ -84,7 +84,7 @@ export interface SavedDataGC extends SavedData {
   status?: string | null;
   oprCD?: string | null;
   nTlCnt?: number | null;
-  Job_Type_RF?: string | null;
+  jobTypeRF?: string | null;
   isStatus?: boolean;
   shipKey?: string;
   vesselType?: string;
@@ -104,6 +104,7 @@ interface BayDetailProps {
   equipment?: any;
   workerCD?: string;
   vesselType?: string;
+  setSelectedJob?: (jobData: any) => void; // New prop to update job data
 }
 
 const data = { row: 24, tier: 17 };
@@ -118,6 +119,7 @@ function BayDetail({
   equipment,
   workerCD,
   vesselType,
+  setSelectedJob, // Destructure the new prop
 }: BayDetailProps) {
   const dispatch = useDispatch();
   const [form] = Form.useForm();
@@ -134,7 +136,7 @@ function BayDetail({
   const [isjobStatus, setIsJobStatus] = useState<string>();
   console.log("isjobStatus", isjobStatus);
 
-  console.log("jobData", jobData);
+  console.log("jobDataaaaa", jobData);
 
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
@@ -166,12 +168,12 @@ function BayDetail({
       });
       return;
     }
-    if (jobData?.Job_Type_RF !== "DS") return;
+    if (jobData?.jobTypeRF !== "DS") return;
     const values = form.getFieldsValue();
     const payload = {
       shipKey: shipData?.shipKey || "",
       cntrNo: jobData.cntrNo,
-      jobTypeRF: jobData.Job_Type_RF,
+      jobTypeRF: jobData.jobTypeRF,
       sealNo: jobData.sealNo || "",
       sealNo1: values.sealNo1 || "",
       sealNo2: values.sealNo2 || "",
@@ -195,6 +197,15 @@ function BayDetail({
         container: jobData.cntrNo,
       });
 
+      // Update job data in parent component using the setter
+      if (res.status === 200 && setSelectedJob) {
+        setSelectedJob({
+          ...jobData,
+          ...res.data,
+          jobStatus: res.data.jobStatus,
+        });
+      }
+
       if (res.status === 200) {
         api.success({
           message: "Thông báo",
@@ -212,7 +223,7 @@ function BayDetail({
   const handleStart = async () => {
     if (!jobData) return;
     if (jobData.jobStatus === "A") {
-      const jobType = jobData.Job_Type_RF;
+      const jobType = jobData.jobTypeRF;
       const values = form.getFieldsValue();
 
       // Đảm bảo chọn xe đầu kéo
@@ -226,7 +237,7 @@ function BayDetail({
           const payload = {
             shipKey: shipData?.shipKey || "",
             cntrNo: jobData.cntrNo,
-            jobTypeRF: jobData.Job_Type_RF,
+            jobTypeRF: jobData.jobTypeRF,
             sealNo: jobData.sealNo || "",
             sealNo1: values.sealNo1 || "",
             sealNo2: values.sealNo2 || "",
@@ -241,7 +252,8 @@ function BayDetail({
           };
           try {
             const res = await updateAPRON(jobData.id, payload);
-            if (res.status === 200) {
+            console.log("resssssss", res.data);
+            if (res.data) {
               form.setFieldsValue({
                 positionNew: res.data
                   ? `${res.data.cVBay}-${res.data.cVRow}-${res.data.cVTier}`
@@ -254,6 +266,12 @@ function BayDetail({
                 seal: res.data?.sealNo || "",
               });
               setIsJobStatus(res.data?.jobStatus);
+
+              // Update job data in parent component
+              if (setSelectedJob) {
+                setSelectedJob(res.data);
+              }
+
               toast.success("Bắt đầu thành công!");
             }
           } catch (error: any) {
@@ -266,7 +284,7 @@ function BayDetail({
           const payload = {
             shipKey: shipData?.shipKey || "",
             cntrNo: jobData.cntrNo,
-            jobTypeRF: jobData.Job_Type_RF,
+            jobTypeRF: jobData.jobTypeRF,
             isoSztp: jobData.isoSztp || "",
             vesselType: vesselType,
             remark: values.remark || "",
@@ -291,6 +309,12 @@ function BayDetail({
                 seal: res.data?.sealNo || "",
               });
               setIsJobStatus(res.data?.jobStatus);
+
+              // Update job data in parent component
+              if (setSelectedJob) {
+                setSelectedJob(res.data);
+              }
+
               toast.success("Bắt đầu thành công!");
             }
           } catch (error: any) {
@@ -314,9 +338,11 @@ function BayDetail({
     },
     [submitSuccessfully]
   );
+  console.log("jobData", jobData);
   const handleComplete = async () => {
     if (!jobData) return;
-    const jobType = jobData.Job_Type_RF;
+
+    const jobType = jobData.jobTypeRF;
     const jobStatus = jobData.jobStatus;
     const values = form.getFieldsValue();
     const tractorCD = values.tractorCD;
@@ -335,6 +361,8 @@ function BayDetail({
       cMaLoaiPT2: tractorCD || "",
       remark: values.remark,
     };
+    console.log("jobStatus", jobStatus);
+    console.log("jobType", jobType);
 
     if (jobStatus === "B") {
       if (
@@ -349,7 +377,7 @@ function BayDetail({
         case "DS":
         case "LD":
         case "SL": {
-          completeJob(jobData.id || "", payload);
+          await completeJob(jobData.id || "", payload);
           break;
         }
         default:
@@ -409,8 +437,8 @@ function BayDetail({
           : "",
         oldPosition: "",
         positionYard:
-          jobData.Block !== null
-            ? `${jobData.Block}-${jobData.cBay}-${jobData.cRow}-${jobData.cTier}`
+          jobData.cBlock !== null
+            ? `${jobData.cBlock}-${jobData.cBay}-${jobData.cRow}-${jobData.cTier}`
             : "",
         containerStatus: jobData?.contCondition || undefined,
         seal: jobData?.sealNo || "",
@@ -804,16 +832,16 @@ function BayDetail({
     setIsStatus(true);
     // Clear previous job data properties from all containers
     updatedContainer20.forEach((item) => {
-      delete item.Job_Type_RF;
+      delete item.jobTypeRF;
     });
 
     updatedContainer40IncrementedData.forEach((item) => {
-      delete item.Job_Type_RF;
+      delete item.jobTypeRF;
     });
 
     // If jobData exists, find matching container and add properties
     if (jobData) {
-      const { cntrNo, cVBay, cVRow, cVTier, Job_Type_RF } = jobData;
+      const { cntrNo, cVBay, cVRow, cVTier, jobTypeRF } = jobData;
       setIsJobStatus(jobData.jobStatus);
       if (cntrNo && cVBay && cVRow && cVTier) {
         const bayNumber = parseInt(cVBay);
@@ -822,12 +850,12 @@ function BayDetail({
 
         // Process container20 (for odd bay numbers)
         if (isOdd) {
-          console.log("cntrNo, cVBay, cVRow, cVTier, Job_Type_RF", {
+          console.log("cntrNo, cVBay, cVRow, cVTier, jobTypeRF", {
             cntrNo,
             cVBay,
             cVRow,
             cVTier,
-            Job_Type_RF,
+            jobTypeRF,
           });
 
           // First, find and mark the exact matching container
@@ -842,7 +870,7 @@ function BayDetail({
           if (matchIndex !== -1) {
             // Add job properties to the matched container
             setIsStatus(false);
-            updatedContainer20[matchIndex].Job_Type_RF = Job_Type_RF;
+            updatedContainer20[matchIndex].jobTypeRF = jobTypeRF;
           }
           // Check if there are any containers with higher tier numbers
           const hasHigherTiers = updatedContainer20.some(
@@ -896,11 +924,10 @@ function BayDetail({
 
           if (matchIndex !== -1) {
             // Add job properties to the matched container
-            console.log("Job_Type_RF", Job_Type_RF);
+            console.log("jobTypeRF", jobTypeRF);
 
             setIsStatus(false);
-            updatedContainer40IncrementedData[matchIndex].Job_Type_RF =
-              Job_Type_RF;
+            updatedContainer40IncrementedData[matchIndex].jobTypeRF = jobTypeRF;
           }
           console.log(
             "updatedContainer40IncrementedData",
@@ -1338,7 +1365,7 @@ function BayDetail({
                                                       ? "white"
                                                       : "black",
                                                     opacity: 0.7,
-                                                    display: item.Job_Type_RF
+                                                    display: item.jobTypeRF
                                                       ? "flex"
                                                       : "none",
                                                     alignItems: "center",
@@ -1349,7 +1376,7 @@ function BayDetail({
                                                       "pulse 1.5s infinite", // Add pulsing animation
                                                   }}
                                                 >
-                                                  {item.Job_Type_RF ? (
+                                                  {item.jobTypeRF ? (
                                                     <>
                                                       <div className="arrow-container">
                                                         {[
@@ -1357,7 +1384,7 @@ function BayDetail({
                                                           "SD",
                                                           "SS",
                                                         ].includes(
-                                                          item.Job_Type_RF
+                                                          item.jobTypeRF
                                                         ) ? (
                                                           <FaArrowUp
                                                             style={{
@@ -1398,6 +1425,7 @@ function BayDetail({
                                                     right: "23px",
                                                     fontSize: "20px",
                                                     fontWeight: "bold",
+                                                    zIndex: 1,
                                                     transformOrigin:
                                                       "left center",
                                                   }}
@@ -1648,7 +1676,7 @@ function BayDetail({
                                                       ? "red"
                                                       : "green",
                                                     opacity: 0.7,
-                                                    display: item.Job_Type_RF
+                                                    display: item.jobTypeRF
                                                       ? "flex"
                                                       : "none",
                                                     alignItems: "center",
@@ -1659,7 +1687,7 @@ function BayDetail({
                                                       "pulse 1.5s infinite", // Add pulsing animation
                                                   }}
                                                 >
-                                                  {item.Job_Type_RF ? (
+                                                  {item.jobTypeRF ? (
                                                     <>
                                                       <div className="arrow-container">
                                                         {[
@@ -1667,7 +1695,7 @@ function BayDetail({
                                                           "SD",
                                                           "SS",
                                                         ].includes(
-                                                          item.Job_Type_RF
+                                                          item.jobTypeRF
                                                         ) ? (
                                                           <FaArrowUp
                                                             style={{
@@ -1706,6 +1734,7 @@ function BayDetail({
                                                     right: "23px",
                                                     fontSize: "20px",
                                                     fontWeight: "bold",
+                                                    zIndex: 1,
                                                     transformOrigin:
                                                       "left center",
                                                   }}
@@ -2135,7 +2164,7 @@ function BayDetail({
                                                   ? "red"
                                                   : "green",
                                                 opacity: 0.7,
-                                                display: item.Job_Type_RF
+                                                display: item.jobTypeRF
                                                   ? "flex"
                                                   : "none",
                                                 alignItems: "center",
@@ -2146,7 +2175,7 @@ function BayDetail({
                                                   "pulse 1.5s infinite", // Add pulsing animation
                                               }}
                                             >
-                                              {item.Job_Type_RF ? (
+                                              {item.jobTypeRF ? (
                                                 <>
                                                   <div className="arrow-container">
                                                     {[
@@ -2154,7 +2183,7 @@ function BayDetail({
                                                       "SD",
                                                       "SS",
                                                     ].includes(
-                                                      item.Job_Type_RF
+                                                      item.jobTypeRF
                                                     ) ? (
                                                       <FaArrowUp
                                                         style={{
@@ -2193,6 +2222,7 @@ function BayDetail({
                                                 right: "23px",
                                                 fontSize: "20px",
                                                 fontWeight: "bold",
+                                                zIndex: 1,
                                                 transformOrigin: "left center",
                                               }}
                                             >
@@ -2433,7 +2463,7 @@ function BayDetail({
                                                   ? "red"
                                                   : "green",
                                                 opacity: 0.3,
-                                                display: item.Job_Type_RF
+                                                display: item.jobTypeRF
                                                   ? "flex"
                                                   : "none",
                                                 alignItems: "center",
@@ -2444,7 +2474,7 @@ function BayDetail({
                                                   "pulse 1.5s infinite", // Add pulsing animation
                                               }}
                                             >
-                                              {item.Job_Type_RF ? (
+                                              {item.jobTypeRF ? (
                                                 <>
                                                   <div className="arrow-container">
                                                     {[
@@ -2452,7 +2482,7 @@ function BayDetail({
                                                       "SD",
                                                       "SS",
                                                     ].includes(
-                                                      item.Job_Type_RF
+                                                      item.jobTypeRF
                                                     ) ? (
                                                       <FaArrowUp
                                                         style={{
@@ -2491,6 +2521,7 @@ function BayDetail({
                                                 right: "23px",
                                                 fontSize: "20px",
                                                 fontWeight: "bold",
+                                                zIndex: 1,
                                                 transformOrigin: "left center",
                                               }}
                                             >
@@ -2665,7 +2696,7 @@ function BayDetail({
                   {cBayHamTier[currBay] &&
                     Object.entries(cBayHamTier[currBay]).map(
                       ([rowIndex, value]) => (
-                        <div key={rowIndex} className="tier-item-ham">
+                        <div key={rowIndex} className="tier-item">
                           {value}
                         </div>
                       )
