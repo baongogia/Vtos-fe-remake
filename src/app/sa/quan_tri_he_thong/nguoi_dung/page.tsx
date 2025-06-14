@@ -39,7 +39,7 @@ function User() {
   const [rowDataTemp, setrowDataTemp] = useState<dtoUser[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [rowStatus, setRowStatus] = useState<
+  const [rowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -454,10 +454,14 @@ function User() {
           }
           console.log("editedRows", newRows);
           setRowData((prevRowData) =>
-            prevRowData.map((row) => ({ ...row, isError: false, isSaved: true }))
+            prevRowData.map((row) => ({
+              ...row,
+              isError: false,
+              isSaved: true,
+            }))
           );
           setValidationErrors([]);
-          
+
           if (newRows.length > 0) {
             await Promise.all(
               newRows.map(async (row) => {
@@ -472,14 +476,17 @@ function User() {
                 } catch (err) {
                   const error: any = err;
                   console.error("postUser error:", error);
-                  toast.error("Lỗi khi thêm user: " + (error?.response?.data?.message || error.message));
+                  toast.error(
+                    "Lỗi khi thêm user: " +
+                      (error?.response?.data?.message || error.message)
+                  );
                 }
               })
             );
             toast.success(
               t("success.newUsersAdded", { count: newRows.length })
             );
-          } 
+          }
 
           // Xử lý cập nhật dòng
           if (updatedRows.length > 0) {

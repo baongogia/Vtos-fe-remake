@@ -553,4 +553,56 @@ $section-header-bg: linear-gradient(
       transform: rotate(0deg);
     }
   }
+
+  // Animation for repositioning container
+  @keyframes repositioningPulse {
+    0% {
+      box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 20px rgba(255, 152, 0, 0.8);
+    }
+    100% {
+      box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
+    }
+  }
+
+  .container-repositioning-selected {
+    animation: repositioningPulse 2s infinite;
+  }
+
+  .repositioning-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    border-radius: 8px;
+    background: rgba(255, 152, 0, 0.7);
+    border: 2px dashed #e65100;
+  }
+
+  .repositioning-text {
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    animation: textPulse 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes textPulse {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
 }

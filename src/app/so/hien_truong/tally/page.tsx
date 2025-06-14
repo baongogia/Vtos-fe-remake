@@ -406,7 +406,7 @@ export default function Tally() {
         id: jobData[index].id,
         shipKey: jobData[index].shipKey,
         cntrNo: jobData[index].cntrNo,
-        Job_Type_RF: jobData[index].jobTypeRF,
+        jobTypeRF: jobData[index].jobTypeRF,
         sealNo: jobData[index].sealNo,
         sealNo1: jobData[index].sealNo1,
         sealNo2: jobData[index].sealNo2,
@@ -419,7 +419,7 @@ export default function Tally() {
         cVBay: jobData[index].cVBay,
         cVRow: jobData[index].cVRow,
         cVTier: jobData[index].cVTier,
-        Block: jobData[index].cBlock,
+        cBlock: jobData[index].cBlock,
         cBay: jobData[index].cBay,
         cRow: jobData[index].cRow,
         cTier: jobData[index].cTier,
@@ -687,6 +687,7 @@ export default function Tally() {
             equipment={selectedEquipment}
             workerCD={selectedWorkerTeam?.wGroupName}
             vesselType={selectedShip?.vesselType}
+            setSelectedJob={setSelectedJob}
           />
         }
         key={1}
