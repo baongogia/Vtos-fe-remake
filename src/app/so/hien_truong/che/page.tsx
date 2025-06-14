@@ -5,6 +5,7 @@ import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 import LayoutContent from "@/components/layoutContent";
 import {
   changeJobPosition,
+  changeJobPositionDaoChuyen,
   completeJobChe,
   getAllJobList,
   getBayMap,
@@ -30,7 +31,7 @@ import { toast } from "react-toastify";
 import "./index.scss";
 
 interface ContainerData {
-  ID: string;
+  id: string;
   cntrNo: string;
   oprCD: string;
   cntrDetailCD: string;
@@ -330,6 +331,8 @@ function CHE() {
 
     if (pendingDrop) {
       try {
+        console.log("selectedContainer", selectedContainer);
+
         const payload: any = {
           cntrDetailCD: selectedContainer.cntrDetailCD,
           cntrNo: selectedContainer.cntrNo,
@@ -341,9 +344,43 @@ function CHE() {
           cRow: thisPosition.cRow,
           cTier: thisPosition.cTier,
         };
+        const payloadDaoChuyen: any = {
+          cntrNo: selectedContainer.cntrNo,
+          isoSztp: selectedContainer.isoSztp,
+          cBlock: block?.location,
+          cBay: bay,
+          cRow: thisPosition.cRow,
+          cTier: thisPosition.cTier,
+          oldpos: `${selectedContainer.cRow}-${selectedContainer.cTier}`,
+          oldBlock: selectedContainer.cBlock,
+          oldBay: selectedContainer.cBay,
+          equNo: equip,
+          cTractor: selectedContainer.ctractor || "",
+        };
         if (selectedArea) payload.cArea = selectedArea;
-        await changeJobPosition(payload);
-        toast.success("Đã cập nhật vị trí thành công!");
+
+        // Kiểm tra xem container đó đến từ containerData hay từ jobList
+        const isContainerData = containerData.some(
+          (cont) =>
+            cont.cntrNo === selectedContainer.cntrNo &&
+            cont.cntrDetailCD === selectedContainer.cntrDetailCD
+        );
+
+        if (isContainerData) {
+          // Nếu là container từ containerData, chỉ log và thông báo đảo chuyển
+          await changeJobPositionDaoChuyen(
+            selectedContainer.id,
+            payloadDaoChuyen
+          );
+          console.log("Đảo chuyển container:", payloadDaoChuyen);
+          toast.success("Đã đảo chuyển vị trí thành công!");
+          fetch();
+        } else {
+          // Nếu là container từ jobList, gọi API changeJobPosition như cũ
+          await changeJobPosition(payload);
+          toast.success("Đã cập nhật vị trí thành công!");
+        }
+
         // fetch();
         handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
         setPendingDrop(thisPosition);
@@ -364,6 +401,7 @@ function CHE() {
       ) || {};
 
     return {
+      id: job.id || container.id,
       cntrDetailCD: job.cntrDetailCD || container.cntrDetailCD || container.ID,
       cntrNo: job.cntrNo || container.cntrNo,
       cYardJob: job.cYardJob || container.cYardJob,
@@ -452,14 +490,43 @@ function CHE() {
                       };
                     }
 
-                    // Nếu có container thật thì mở modal xác nhận hoàn tất với container này, ngược lại gọi handleBayCellClick như cũ
+                    // Nếu có container thật thì phải xác định nó đến từ đâu
                     const handleCellClick = () => {
                       if (Data) {
-                        setCompleteModal({
-                          open: true,
-                          job: getFullJobData(Data, filteredJobs.jobList),
-                        });
+                        // Kiểm tra xem container này thuộc containerData hay jobList
+                        const isFromJobList = filteredJobs.jobList.some(
+                          (job) =>
+                            job.cntrNo === Data.cntrNo &&
+                            (!job.cntrDetailCD ||
+                              job.cntrDetailCD === Data.cntrDetailCD)
+                        );
+
+                        if (isFromJobList) {
+                          // Nếu là container từ jobList, mở modal xác nhận hoàn tất
+                          setCompleteModal({
+                            open: true,
+                            job: getFullJobData(Data, filteredJobs.jobList),
+                          });
+                        } else {
+                          // Nếu là container từ containerData, thì set làm selectedContainer để đảo chuyển
+                          const isSame =
+                            selectedContainer?.cntrNo === Data.cntrNo &&
+                            selectedContainer?.cntrDetailCD ===
+                              Data.cntrDetailCD;
+
+                          if (isSame) {
+                            setSelectedContainer(null);
+                            setPendingDrop(null);
+                          } else {
+                            setSelectedContainer(Data);
+                            setPendingDrop({
+                              cTier: Data.cTier,
+                              cRow: Data.cRow,
+                            });
+                          }
+                        }
                       } else {
+                        // Vẫn giữ nguyên logic cho cell trống
                         handleBayCellClick(
                           tierIndex,
                           rowIndex,
@@ -703,16 +770,16 @@ function CHE() {
     }
   };
 
-  console.log(
-    "DATA",
-    selectedArea,
-    bay,
-    block,
-    equip,
-    containerData,
-    filteredJobs.jobList,
-    selectedContainer
-  );
+  // console.log(
+  //   "DATA",
+  //   selectedArea,
+  //   bay,
+  //   block,
+  //   equip,
+  //   containerData,
+  //   filteredJobs.jobList,
+  //   selectedContainer
+  // );
 
   return (
     <div className="cheArea">
