@@ -4,6 +4,7 @@ import ActionButtons from "@/components/action-button";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
+import { LuSquareMousePointer } from "react-icons/lu";
 import { Col, Row, Spin } from "antd";
 import { ColorPicker } from "antd";
 import { SlSizeActual } from "react-icons/sl";
@@ -298,7 +299,7 @@ const dataDetail2: ContainerData[] = [
 export default function DisplayEntireBlock() {
   // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
   const [allCellColors, setAllCellColors] = useState<{
-    [blockBayKey: string]: { [cellKey: string]: string };
+    [blockBayKey: string]: { [cellKey: string]: any };
   }>({});
   // Temp refs for dragging
   const tempBlockPosition = useRef<{ [key: number]: { x: number; y: number } }>(
@@ -308,19 +309,18 @@ export default function DisplayEntireBlock() {
     {}
   );
   const [color, setColor] = useState<Color>();
+  const [mode, setMode] = useState("");
   const dragStartPosition = useRef({ x: 0, y: 0 });
   const [isDraggable, setIsDraggable] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSelectDetail, setIsSelectDetail] = useState(false);
   const [isLoadingContainers, setIsLoadingContainers] = useState(false);
-  // const [dataDetail, setDataDetail] = useState<ContainerData[]>([]);
   const [combinedData, setCombinedData] = useState<ContainerData[]>([]);
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
   const [selectedBay, setSelectedBay] = useState<number | null>(null);
   const [loadedBlocks, setLoadedBlocks] = useState<Record<string, boolean>>({});
-  const [mode, setMode] = useState("");
-  const [isColorBrushMode, setIsColorBrushMode] = useState(false);
+  const [isColorBrushMode, setIsColorBrushMode] = useState(true);
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
   );
@@ -333,12 +333,28 @@ export default function DisplayEntireBlock() {
     totalCount: 0,
     hasMore: true,
   });
+  // Tính toán màu nền từ giá trị của ColorPicker
+  const bgColor = useMemo<string>(
+    () =>
+      typeof color === "string" ? color : color?.toHexString() || "#c80a85",
+    [color]
+  );
 
+  const [selectedJobIndex, setSelectedJobIndex] = useState<number>(0);
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+  const [contList] = useState<ContainerData[]>(dataDetail2);
+  const [selectedContainer, setSelectedContainer] = useState<any[]>([]); // Thay đổi thành array
   const [jobList, setJobList] = useState([
     {
       jobId: 1,
       type: "emf",
       size: 40,
+      oprCD: "ONE",
+      contType: "G0",
+      cargoType: "GP",
+      hiCubic: 0,
+      gcNo: "G0",
+      gcSeq: 0,
       total: 10,
       planQty: 0,
       stackQty: 0,
@@ -349,6 +365,12 @@ export default function DisplayEntireBlock() {
       jobId: 2,
       type: "emf",
       size: 20,
+      oprCD: "SOC",
+      contType: "G0",
+      cargoType: "GP",
+      hiCubic: 0,
+      gcNo: "G0",
+      gcSeq: 0,
       total: 5,
       planQty: 0,
       stackQty: 0,
@@ -358,6 +380,12 @@ export default function DisplayEntireBlock() {
     {
       jobId: 3,
       type: "imf",
+      oprCD: "VOC",
+      contType: "G0",
+      cargoType: "GP",
+      hiCubic: 0,
+      gcNo: "G0",
+      gcSeq: 0,
       size: 40,
       total: 8,
       planQty: 0,
@@ -369,6 +397,12 @@ export default function DisplayEntireBlock() {
       jobId: 4,
       type: "imf",
       size: 20,
+      oprCD: "VLC",
+      contType: "G0",
+      cargoType: "GP",
+      hiCubic: 0,
+      gcNo: "G0",
+      gcSeq: 0,
       total: 6,
       planQty: 0,
       stackQty: 0,
@@ -376,33 +410,176 @@ export default function DisplayEntireBlock() {
       availableQty: 6,
     },
   ]);
-  const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
-  const [isDeleteMode, setIsDeleteMode] = useState(false);
-
   // Brushing color
-  const handleBrushCells = (
-    blockBayKey: string,
-    cellKeys: string[],
-    color: string | "delete"
-  ) => {
-    setAllCellColors((prev) => {
-      const prevBay = prev[blockBayKey] || {};
-      const newBay: any = { ...prevBay };
-      if (color === "delete") {
-        cellKeys.forEach((key) => {
-          delete newBay[key];
+  const handleBrushCells = useCallback(
+    (blockBayKey: string, cellKeys: string[], color: string | "delete") => {
+      setAllCellColors((prev) => {
+        const prevBay = prev[blockBayKey] || {};
+        const newBay: any = { ...prevBay };
+
+        if (color === "delete") {
+          // Logic delete giữ nguyên
+          cellKeys.forEach((key) => {
+            if (
+              newBay[key] &&
+              typeof newBay[key] === "object" &&
+              newBay[key].jobId === jobList[selectedJobIndex]?.jobId
+            ) {
+              // Xóa ô cấm nếu đang xóa container 40'
+              if (newBay[key].jobInfo?.size === 40) {
+                const [block, bay] = blockBayKey.split("_");
+                const nextBayKey = `${block}_${parseInt(bay) + 1}`;
+                const nextBayData = prev[nextBayKey] || {};
+
+                if (
+                  nextBayData[key] &&
+                  nextBayData[key].cellType === "restricted"
+                ) {
+                  delete nextBayData[key];
+                }
+              }
+              delete newBay[key];
+            }
+          });
+        } else {
+          const currentJob = jobList[selectedJobIndex];
+
+          // CASE 1: Không chọn container - tô pending bình thường
+          if (!selectedContainer || selectedContainer.length === 0) {
+            cellKeys.forEach((key) => {
+              const existingCell = newBay[key];
+              const canBrush =
+                !existingCell ||
+                !existingCell.jobId ||
+                existingCell.jobId === currentJob?.jobId;
+
+              if (canBrush) {
+                newBay[key] = {
+                  color: bgColor,
+                  jobId: currentJob?.jobId,
+                  jobInfo: {
+                    size: currentJob?.size,
+                    contType: currentJob?.contType,
+                  },
+                  containerInfo: null,
+                  cellType: "pending",
+                };
+
+                // Tạo ô cấm cho pending 40'
+                if (currentJob?.size === 40) {
+                  const [block, bay] = blockBayKey.split("_");
+                  const nextBayNumber = parseInt(bay) + 1;
+                  const nextBayKey = `${block}_${nextBayNumber}`;
+
+                  const nextBayData = prev[nextBayKey] || {};
+                  nextBayData[key] = {
+                    color: "rgba(255, 0, 0, 0.3)",
+                    cellType: "restricted",
+                    restrictedBy: {
+                      bayKey: blockBayKey,
+                      cellKey: key,
+                      jobId: currentJob?.jobId,
+                    },
+                  };
+                  prev[nextBayKey] = nextBayData;
+                }
+              }
+            });
+          }
+          // CASE 2: Đã chọn container - tô từng container theo thứ tự
+          else {
+            const availableContainers = [...selectedContainer]; // Copy array
+
+            cellKeys.forEach((key) => {
+              const existingCell = newBay[key];
+              const canBrush =
+                !existingCell ||
+                !existingCell.jobId ||
+                existingCell.jobId === currentJob?.jobId;
+
+              if (canBrush && availableContainers.length > 0) {
+                // Lấy container theo thứ tự
+                const containerToPlace = availableContainers.shift(); // Lấy và xóa container đầu tiên
+
+                newBay[key] = {
+                  color: bgColor,
+                  jobId: currentJob?.jobId,
+                  jobInfo: {
+                    size: currentJob?.size,
+                    contType: currentJob?.contType,
+                  },
+                  containerInfo: {
+                    oprCD: containerToPlace.oprCd,
+                    status: containerToPlace.status,
+                    contType: containerToPlace.isoSztp,
+                    cntrNo: containerToPlace.cntrNo,
+                    weight: containerToPlace.weight,
+                    position: containerToPlace.position,
+                  },
+                  cellType: "container-placement",
+                };
+
+                // Tạo ô cấm cho container 40'
+                if (currentJob?.size === 40) {
+                  const [block, bay] = blockBayKey.split("_");
+                  const nextBayNumber = parseInt(bay) + 1;
+                  const nextBayKey = `${block}_${nextBayNumber}`;
+
+                  const nextBayData = prev[nextBayKey] || {};
+                  nextBayData[key] = {
+                    color: "rgba(255, 0, 0, 0.3)",
+                    cellType: "restricted",
+                    restrictedBy: {
+                      bayKey: blockBayKey,
+                      cellKey: key,
+                      jobId: currentJob?.jobId,
+                      containerInfo: containerToPlace,
+                    },
+                  };
+                  prev[nextBayKey] = nextBayData;
+                }
+              }
+            });
+          }
+        }
+
+        return {
+          ...prev,
+          [blockBayKey]: newBay,
+        };
+      });
+    },
+    [bgColor, jobList, selectedJobIndex, selectedContainer]
+  );
+  // Update jobList planQty/remainQty when brush colors or selected block changes
+  useEffect(() => {
+    if (!selectedBlock) return;
+    setJobList((jobs) =>
+      jobs.map((job) => {
+        let planQty = 0;
+        Object.entries(allCellColors).forEach(([blockBayKey, cells]) => {
+          if (blockBayKey.startsWith(selectedBlock + "_")) {
+            Object.values(cells).forEach((cell: any) => {
+              if (
+                cell &&
+                typeof cell === "object" &&
+                cell.color &&
+                cell.color !== "delete" &&
+                cell.jobId === job.jobId
+              ) {
+                planQty++;
+              }
+            });
+          }
         });
-      } else {
-        cellKeys.forEach((key) => {
-          newBay[key] = color;
-        });
-      }
-      return {
-        ...prev,
-        [blockBayKey]: newBay,
-      };
-    });
-  };
+        return {
+          ...job,
+          planQty,
+          remainQty: job.total - planQty,
+        };
+      })
+    );
+  }, [allCellColors, selectedBlock]);
 
   // Disable horizontal scroll
   useEffect(() => {
@@ -414,13 +591,6 @@ export default function DisplayEntireBlock() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-
-  // Tính toán màu nền từ giá trị của ColorPicker
-  const bgColor = useMemo<string>(
-    () =>
-      typeof color === "string" ? color : color?.toHexString() || "#ffffff",
-    [color]
-  );
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
   const [areaData, setAreaData] = useState<AreaData[]>([]);
@@ -817,23 +987,19 @@ export default function DisplayEntireBlock() {
                                     SIZE={sizeSmall}
                                     oprData={oprData}
                                     combinedData={combinedData}
-                                    selectedColor={bgColor}
-                                    isColorBrushMode={isColorBrushMode}
-                                    jobList={jobList}
-                                    selectedJobIndex={selectedJobIndex}
-                                    isDeleteMode={isDeleteMode}
+                                    selectedColor={""}
+                                    isColorBrushMode={false}
+                                    jobList={[]}
+                                    selectedJobIndex={null}
+                                    isDeleteMode={false}
                                     cellColors={
                                       allCellColors[
                                         `${block.block}_${bayIndex + 1}`
                                       ] || {}
                                     }
-                                    onBrushCells={(keys) =>
-                                      handleBrushCells(
-                                        `${block.block}_${bayIndex + 1}`,
-                                        keys,
-                                        isDeleteMode ? "delete" : bgColor
-                                      )
-                                    }
+                                    selectedContainer={null}
+                                    onBrushCells={() => {}}
+                                    viewMode={viewMode}
                                   />
                                 ) : (
                                   <div
@@ -953,6 +1119,7 @@ export default function DisplayEntireBlock() {
                         selectedColor={bgColor}
                         isColorBrushMode={isColorBrushMode}
                         jobList={jobList}
+                        selectedContainer={selectedContainer}
                         isDeleteMode={isDeleteMode}
                         selectedJobIndex={selectedJobIndex}
                         cellColors={
@@ -974,17 +1141,10 @@ export default function DisplayEntireBlock() {
               className="detail"
               onClick={() => setIsSelectDetail(!isSelectDetail)}
               style={{
-                backgroundColor: isSelectDetail
-                  ? "rgb(23, 121, 40, 0.8)"
-                  : "#05cfd6",
+                backgroundColor: isSelectDetail ? "#108714" : "#07b5c5",
               }}
             >
-              <Image
-                width={30}
-                height={30}
-                alt="ruler"
-                src="/assets/image/contexthelp.png"
-              />
+              <LuSquareMousePointer size={30} color="#fff" />
             </div>
           </div>
         )}
@@ -1011,6 +1171,7 @@ export default function DisplayEntireBlock() {
                 SIZE={sizeLarge}
                 index={selectedBay}
                 key={selectedBay}
+                selectedContainer={selectedContainer}
                 isSelectDetail={isSelectDetail}
                 combinedData={combinedData}
                 selectedColor={bgColor}
@@ -1039,12 +1200,7 @@ export default function DisplayEntireBlock() {
                   : "#05cfd6",
               }}
             >
-              <Image
-                width={30}
-                height={30}
-                alt="ruler"
-                src="/assets/image/contexthelp.png"
-              />
+              <LuSquareMousePointer size={30} color="#fff" />
             </div>
           </>
         )}
@@ -1060,7 +1216,7 @@ export default function DisplayEntireBlock() {
               : ""
           }
         >
-          <SlSizeActual size={20} color="#fff" />
+          <SlSizeActual size={28} color="#fff" />
         </div>
         <div
           className="deleteCont"
@@ -1071,7 +1227,7 @@ export default function DisplayEntireBlock() {
           }}
           onClick={() => setIsDeleteMode((prev) => !prev)}
         >
-          <TiDeleteOutline size={30} color="#fff" />
+          <TiDeleteOutline size={40} color="#fff" />
         </div>
       </div>
     );
@@ -1079,29 +1235,9 @@ export default function DisplayEntireBlock() {
 
   const handleSelectJob = (index: number) => setSelectedJobIndex(index);
 
-  // Update jobList planQty/remainQty when brush colors or selected block changes
-  useEffect(() => {
-    if (!selectedBlock) return;
-    setJobList((jobs) =>
-      jobs.map((job) => {
-        let planQty = 0;
-        Object.entries(allCellColors).forEach(([blockBayKey, cells]) => {
-          if (blockBayKey.startsWith(selectedBlock + "_")) {
-            Object.values(cells).forEach((color: string) => {
-              if (color && color !== "delete") {
-                planQty++;
-              }
-            });
-          }
-        });
-        return {
-          ...job,
-          planQty,
-          remainQty: job.total - planQty,
-        };
-      })
-    );
-  }, [allCellColors, selectedBlock]);
+  const handleSelectContainer = (containers: any[]) => {
+    setSelectedContainer(containers);
+  };
 
   return (
     <div style={{ userSelect: "none" }}>
@@ -1338,8 +1474,11 @@ export default function DisplayEntireBlock() {
           mode={mode}
           setMode={setMode}
           jobList={jobList}
+          contList={contList}
           selectedJobIndex={selectedJobIndex}
           onSelectJob={handleSelectJob}
+          selectedContainer={selectedContainer}
+          onSelectContainer={handleSelectContainer}
         />
       )}
     </div>

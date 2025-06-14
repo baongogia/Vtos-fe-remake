@@ -19,9 +19,20 @@ type YBayDetailProps = {
   selectedJob?: any;
   jobList?: any[];
   selectedJobIndex?: number | null;
-  cellColors?: { [key: string]: string };
+  cellColors?: {
+    [key: string]:
+      | string
+      | {
+          cellType: string;
+          containerInfo?: any;
+          jobInfo?: any;
+          color?: string;
+        };
+  };
   onBrushCells?: (keys: string[], color: string) => void;
   isDeleteMode?: boolean;
+  selectedContainer?: any;
+  viewMode?: "blocks" | "bays" | "bayDetail";
 };
 
 const YBayDetail: React.FC<YBayDetailProps> = ({
@@ -40,6 +51,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   selectedJobIndex = null,
   cellColors = {},
   isDeleteMode,
+  viewMode,
 }) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
@@ -71,10 +83,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     const cellRange: Array<{ row: number; tier: number }> = [];
     for (let tier = tierMin; tier <= tierMax; tier++) {
       for (let row = rowMin; row <= rowMax; row++) {
-        const key = getCellKey(row, tier);
-        if ((cellColors?.[key] ?? undefined) !== selectedColor) {
-          cellRange.push({ row, tier });
-        }
+        cellRange.push({ row, tier });
       }
     }
 
@@ -85,13 +94,111 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
       newKeys.push(key);
       await new Promise((res) => setTimeout(res, 14));
     }
-    setIsAnimating(false);
-    return newKeys;
-  };
 
+    setIsAnimating(false);
+    return newKeys; // Chỉ trả về cell được quét, không lấy thêm cell có cùng màu
+  };
+  const getCellDisplayInfo = (cellKey: string) => {
+    const brushedCell = cellColors?.[cellKey];
+
+    if (!brushedCell) return null;
+
+    // Nếu là ô cấm, không hiển thị thông tin
+    if (
+      typeof brushedCell === "object" &&
+      brushedCell.cellType === "restricted"
+    ) {
+      return null;
+    }
+
+    // Nếu cell đã được tô và có thông tin được lưu sẵn
+    if (
+      typeof brushedCell === "object" &&
+      brushedCell !== null &&
+      "cellType" in brushedCell &&
+      brushedCell.cellType
+    ) {
+      if (
+        brushedCell.cellType === "container-placement" &&
+        brushedCell.containerInfo
+      ) {
+        return {
+          type: "container-placement",
+          data: {
+            oprCD: brushedCell.containerInfo.oprCD,
+            status: brushedCell.containerInfo.status,
+            contType: brushedCell.containerInfo.contType,
+            cntrNo: brushedCell.containerInfo.cntrNo,
+            weight: brushedCell.containerInfo.weight,
+            position: brushedCell.containerInfo.position,
+            size: brushedCell.jobInfo?.size,
+          },
+        };
+      }
+
+      if (brushedCell.cellType === "pending" && brushedCell.jobInfo) {
+        return {
+          type: "pending",
+          data: {
+            size: brushedCell.jobInfo.size,
+            contType: brushedCell.jobInfo.contType,
+          },
+        };
+      }
+    }
+
+    return null;
+  };
+  const renderCellOverlay = (cellKey: string) => {
+    const displayInfo = getCellDisplayInfo(cellKey);
+
+    if (!displayInfo) return null;
+
+    return (
+      <>
+        {viewMode !== "blocks" && (
+          <div className="cell-overlay">
+            {displayInfo.type === "pending" && (
+              <div className="pending-info">
+                <div className="cont-type">{displayInfo.data.contType}</div>
+                <div className="size">{displayInfo.data.size}</div>
+              </div>
+            )}
+
+            {displayInfo.type === "container-placement" && (
+              <div className="container-info">
+                {/* <div className="cont-no">{displayInfo.data.cntrNo}</div> */}
+                <div className="size-opr">
+                  <span className="size">{displayInfo.data.size}</span>
+                  <span className="opr">{displayInfo.data.oprCD}</span>
+                </div>
+                <div className="status-type">
+                  <span className="status">{displayInfo.data.status}</span>
+                  {/* <span className="weight">{displayInfo.data.weight}T</span> */}
+                </div>
+                {/* <div className="position">{displayInfo.data.position}</div> */}
+                <div className="contbox"></div>
+              </div>
+            )}
+          </div>
+        )}
+      </>
+    );
+  };
   const handleCellMouseDown = (rowIndex: number, tierIndex: number) => {
     const currentJob =
       jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
+
+    const cellKey = getCellKey(rowIndex, tierIndex);
+    const cellData = cellColors?.[cellKey];
+
+    if (
+      cellData &&
+      typeof cellData === "object" &&
+      cellData.cellType === "restricted"
+    ) {
+      return;
+    }
 
     if (!isColorBrushMode || !selectedColor || !currentJob) {
       return;
@@ -99,7 +206,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
 
     setStartPoint({ row: rowIndex, tier: tierIndex });
     setIsBrushing(true);
-    setHoverRange({ [getCellKey(rowIndex, tierIndex)]: true });
+    setHoverRange({ [cellKey]: true });
   };
   const handleCellMouseMove = (rowIndex: number, tierIndex: number) => {
     if (isColorBrushMode && selectedColor && isBrushing && startPoint) {
@@ -118,32 +225,50 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     }
   };
   const handleCellMouseUp = async (rowIndex: number, tierIndex: number) => {
-    if (isColorBrushMode && selectedColor && startPoint) {
+    if (isColorBrushMode && selectedColor && startPoint && !isDeleteMode) {
       const newKeys = await brushFill(startPoint, {
         row: rowIndex,
         tier: tierIndex,
       });
+
       if (newKeys.length > 0) {
-        // Get all colored keys (with selectedColor), including newly brushed
-        const allKeys = [
-          ...(cellColors
-            ? Object.keys(cellColors).filter(
-                (key) => cellColors[key] === selectedColor
-              )
-            : []),
-          ...newKeys,
-        ];
-        // Remove duplicates
-        const uniqueKeys = Array.from(new Set(allKeys));
-        onBrushCells(uniqueKeys, isDeleteMode ? "delete" : selectedColor);
+        // Lọc bỏ các cell có container data thực tế và cell bị cấm
+        const allowedKeys = newKeys.filter((key) => {
+          const [row, tier] = key.split("-").map(Number);
+
+          // Kiểm tra ô có container data thực tế
+          const hasActualContainer = filteredData.find(
+            (d: any) =>
+              parseInt(d.row) === row + 1 && parseInt(d.tier) === tier + 1
+          );
+
+          if (hasActualContainer) {
+            return false; // Không tô lên ô có container
+          }
+
+          // Kiểm tra ô bị cấm
+          const cellData = cellColors?.[key];
+          if (
+            cellData &&
+            typeof cellData === "object" &&
+            cellData.cellType === "restricted"
+          ) {
+            return false; // Không tô lên ô bị cấm
+          }
+
+          return true; // Cho phép tô
+        });
+
+        if (allowedKeys.length > 0) {
+          onBrushCells(allowedKeys, selectedColor);
+        }
       }
 
       setStartPoint(null);
       setIsBrushing(false);
       setHoverRange({});
-    }
-
-    if (isDeleteMode && startPoint) {
+    } else if (isDeleteMode && startPoint) {
+      // Logic delete giữ nguyên
       const rowMin = Math.min(startPoint.row, rowIndex);
       const rowMax = Math.max(startPoint.row, rowIndex);
       const tierMin = Math.min(startPoint.tier, tierIndex);
@@ -156,13 +281,13 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
           deleteKeys.push(key);
         }
       }
-      onBrushCells(deleteKeys, "");
+
+      onBrushCells(deleteKeys, "delete");
       setStartPoint(null);
       setIsBrushing(false);
       setHoverRange({});
     }
   };
-
   const jobStatusConfig = {
     A: {
       color: "rgba(0,200,0,0.8)",
@@ -418,7 +543,17 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                     parseInt(d.tier) === tierIndex + 1
                 );
                 const cellKey = getCellKey(rowIndex, tierIndex);
-                const brushedColor = cellColors?.[cellKey];
+                // Trong phần render cell
+                const brushedColor = (() => {
+                  const cellData = cellColors?.[cellKey];
+                  if (typeof cellData === "string") {
+                    return cellData;
+                  }
+                  if (typeof cellData === "object" && cellData?.color) {
+                    return cellData.color;
+                  }
+                  return null;
+                })();
                 return (
                   <>
                     {isSelectDetail ? (
@@ -500,12 +635,29 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                             ? "background 0.19s, background-color 0.19s"
                             : "background-color 0.25s",
                           cursor:
-                            isColorBrushMode && selectedColor
+                            typeof cellColors?.[cellKey] === "object" &&
+                            cellColors?.[cellKey]?.cellType === "restricted"
+                              ? "not-allowed"
+                              : isColorBrushMode && selectedColor
                               ? "crosshair"
                               : "default",
                         }}
                       >
                         {cellData && renderContainerBox(cellData)}
+                        {typeof cellColors?.[cellKey] === "object" &&
+                          cellColors?.[cellKey]?.cellType === "restricted" && (
+                            <>
+                              <div className="container-box">
+                                <div className="cross-line"></div>
+                                <div className="cross-line rotated"></div>
+                              </div>
+                            </>
+                          )}
+
+                        {/* Overlay thông tin */}
+                        {typeof cellColors?.[cellKey] === "object" &&
+                          cellColors?.[cellKey]?.cellType !== "restricted" &&
+                          renderCellOverlay(cellKey)}
                       </div>
                     )}
                   </>

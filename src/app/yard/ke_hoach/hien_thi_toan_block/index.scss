@@ -151,10 +151,9 @@ html.dark {
   border-radius: 8px;
   width: 62vw;
   scale: 0.8;
+  overflow: auto;
   max-width: 96vw;
-  z-index: 999;
-  min-height: 320px;
-  min-width: 560px;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -179,4 +178,80 @@ html.dark {
 .fade-out {
   opacity: 0;
   pointer-events: none;
+}
+
+.minimize-icon:hover {
+  transform: scale(1.1);
+  color: #e4b300;
+  transition: all 0.3s ease-in-out;
+}
+.close-icon:hover {
+  transform: scale(1.1);
+  color: #ad0808;
+  transition: all 0.3s ease-in-out;
+}
+
+.job-table-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+
+  .window-header {
+    border-bottom: 1px solid #d0d0d0;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .window-title {
+      font-weight: 600;
+      font-size: 24px;
+      color: #333;
+    }
+  }
+
+  // Style cho icon khi minimize
+  &.minimized-icon {
+    left: 91% !important;
+    top: 85.7% !important;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    background: linear-gradient(135deg, #66b3ea 0%, #4b71a2 100%);
+    display: flex;
+    border: 1px solid var(--border-color);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    .minimized-icon-content {
+      text-align: center;
+      color: white;
+
+      .icon-symbol {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+
+      .icon-label {
+        font-size: 10px;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+    }
+  }
+}
+.job-table-container.minimized-icon:hover {
+  scale: 0.7;
 }

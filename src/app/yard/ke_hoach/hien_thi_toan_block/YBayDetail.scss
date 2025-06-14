@@ -41,6 +41,7 @@ html.dark {
 
 .grid-cell {
   display: flex;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
 }
@@ -177,7 +178,7 @@ html.dark {
     text-transform: uppercase;
     text-align: center;
     padding: 8px;
-    color: white;
+    color: rgb(200, 10, 133);
     font-weight: bold;
     border-radius: 8px 8px 0 0;
   }
@@ -189,4 +190,50 @@ html.dark {
     z-index: 10;
     padding: 12px;
   }
+}
+
+.cell-overlay,
+.container-info {
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+.pending-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  font-weight: 600;
+  margin-left: 4px;
+  height: 100%;
+  width: 100%;
+}
+
+.size-opr {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  margin-left: 4px;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--text-color);
+}
+
+.status-type {
+  display: flex;
+  justify-content: end;
+  font-weight: bold;
+  font-size: 14px;
+  margin-right: 4px;
+  color: var(--text-color);
+}
+
+.contbox {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background-color: var(--text-color);
 }
