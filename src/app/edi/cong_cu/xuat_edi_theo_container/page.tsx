@@ -12,11 +12,14 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import InputShip from "@/components/chooseShip";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { Button, Checkbox, Col, Divider, Radio, Row, Switch } from "antd";
+import SearchContainer from "@/components/SearchContainer";
 
 function ExportEDIByContainer() {
   const t = useTranslations("ExportEDIByContainer");
   const [selectedMessageId, setSelectedMessageId] = useState<string>("CODECO");
-
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const mes = useTranslations("HandleNotion");
+  const [cntrNo, setCntrNo] = useState<string[]>([]);
   const options = [
     { value: "BAPLIE", label: "BAPLIE" },
     { value: "CODECO", label: "CODECO" },
@@ -267,28 +270,28 @@ function ExportEDIByContainer() {
     },
   ];
 
-  const columnDefs2 = [
-    {
-      headerName: t("containerNo"),
-      field: "containerNo",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("foundCntr"),
-      field: "foundCntr",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-  ];
-  const rowData2 = [
-    { containerNo: "C12345", foundCntr: "Yes" },
-    { containerNo: "C67890", foundCntr: "No" },
-    { containerNo: "C11223", foundCntr: "Yes" },
-    { containerNo: "C44556", foundCntr: "No" },
-  ];
+  // const columnDefs2 = [
+  //   {
+  //     headerName: t("containerNo"),
+  //     field: "containerNo",
+  //     sortable: true,
+  //     filter: true,
+  //     flex: 1,
+  //   },
+  //   {
+  //     headerName: t("foundCntr"),
+  //     field: "foundCntr",
+  //     sortable: true,
+  //     filter: true,
+  //     flex: 1,
+  //   },
+  // ];
+  // const rowData2 = [
+  //   { containerNo: "C12345", foundCntr: "Yes" },
+  //   { containerNo: "C67890", foundCntr: "No" },
+  //   { containerNo: "C11223", foundCntr: "Yes" },
+  //   { containerNo: "C44556", foundCntr: "No" },
+  // ];
 
   const renderContent4 = () => {
     switch (selectedMessageId) {
@@ -1026,7 +1029,7 @@ function ExportEDIByContainer() {
 
   return (
     <LayoutContent
-      layoutType={8}
+      layoutType={16}
       content1={
         <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
           <Col
@@ -1095,8 +1098,53 @@ function ExportEDIByContainer() {
             style={{ display: "flex", justifyContent: "space-between" }}
             className=""
           >
-            <Col span={6}>
-              <Cinput placeholder="Container" />
+            <Col
+              span={12}
+              style={{ display: "flex", alignItems: "center", gap: 12 }}
+            >
+              <Col span={12}>
+                <Cinput placeholder="Container" />
+              </Col>
+              <Col span={12}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <Cbutton
+                    className="btn-add"
+                    origin={{
+                      bgcolor: "#FFF",
+                      color: "#5DC9EF",
+                      hoverBgColor: "#5DC9EF",
+                      hoverColor: "#fff",
+                      border: "1px solid gray",
+                    }}
+                    onClick={() => setIsSearchContainerOpen(true)}
+                  >
+                    {mes("searchCont")}
+                  </Cbutton>
+                  <SearchContainer
+                    isOpen={isSearchContainerOpen}
+                    onClose={() => setIsSearchContainerOpen(false)}
+                    onSubmit={(data) => {
+                      setCntrNo(data);
+                      setIsSearchContainerOpen(false);
+                    }}
+                  />
+                  <span
+                    style={{
+                      paddingTop: "7px",
+                      paddingLeft: "4px",
+                      paddingRight: "12px",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "black",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    ({cntrNo.length} cont)
+                  </span>
+                </div>
+              </Col>
             </Col>
             <div
               style={{
@@ -1139,51 +1187,52 @@ function ExportEDIByContainer() {
         </>
       }
       content3={
-        <>
-          <Row style={{ fontWeight: 600, marginBottom: 12 }}>
-            {t("containerSearchList")}
-          </Row>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: 12,
-            }}
-          >
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                padding: 12,
-                height: 38,
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-            <ActionButtons
-              onAdd={() => console.log("add")}
-              onDelete={() => console.log("delete")}
-              onSave={() => console.log("save")}
-            />
-          </div>
-          <AgGridComponent
-            rowData={rowData2}
-            columnDefs={columnDefs2}
-            maxRowsVisible={5}
-            columnFlex={1}
-            gridRef={React.createRef()}
-          />
-        </>
+        // <>
+        //   <Row style={{ fontWeight: 600, marginBottom: 12 }}>
+        //     {t("containerSearchList")}
+        //   </Row>
+        //   <div
+        //     style={{
+        //       display: "flex",
+        //       justifyContent: "flex-end",
+        //       gap: 12,
+        //     }}
+        //   >
+        //     <Button
+        //       className="btn-query"
+        //       type="default"
+        //       style={{
+        //         border: "1px solid #EFB008",
+        //         borderRadius: "4px",
+        //         padding: 12,
+        //         height: 38,
+        //         fontWeight: "bold",
+        //         backgroundColor: "white",
+        //         textAlign: "center",
+        //         color: "#EFB008",
+        //         whiteSpace: "nowrap",
+        //         flexShrink: 0,
+        //       }}
+        //     >
+        //       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+        //     </Button>
+        //     <ActionButtons
+        //       onAdd={() => console.log("add")}
+        //       onDelete={() => console.log("delete")}
+        //       onSave={() => console.log("save")}
+        //     />
+        //   </div>
+        //   <AgGridComponent
+        //     rowData={rowData2}
+        //     columnDefs={columnDefs2}
+        //     maxRowsVisible={5}
+        //     columnFlex={1}
+        //     gridRef={React.createRef()}
+        //   />
+        // </>
+        <Row gutter={[12, 12]}>{renderContent4()}</Row>
       }
-      content4={<Row gutter={[12, 12]}>{renderContent4()}</Row>}
+      // content4={<Row gutter={[12, 12]}>{renderContent4()}</Row>}
     />
   );
 }

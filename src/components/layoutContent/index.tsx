@@ -929,6 +929,68 @@ function LayoutContent({
         </section>
       </CloseOpenModal>
     );
+  } else if (layoutType === 16) {
+    return (
+      <CloseOpenModal layoutType={16} floatButton={option?.floatButton}>
+        <section>
+          <section
+            className="content1"
+            style={{
+              width: "100%",
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                flex: 7,
+                width: "70%",
+                borderRadius: "10px",
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+            </section>
+            <section
+              className="content3"
+              style={{
+                flex: 3,
+                width: "30%",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+        </section>
+      </CloseOpenModal>
+    );
   }
   return null;
 }
