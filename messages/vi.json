@@ -3235,7 +3235,7 @@
     "block": "Block",
     "bay": "Bay",
     "row": "Row",
-    "tier": "Tầng",
+    "tier": "Tier",
     "area": "Khu vực",
     "isoSize": "Kích cỡ ISO",
     "feStatus": "F/E",
@@ -3246,7 +3246,7 @@
     "fromBlock": "Từ Block",
     "fromBay": "Từ Bay",
     "fromRow": "Từ Row",
-    "fromTier": "Từ Tầng",
+    "fromTier": "Từ Tier",
     "fromArea": "Từ Khu vực",
     "wharf": "Cầu cảng",
     "tugboat": "Tàu kéo",
@@ -3268,7 +3268,8 @@
     "changeForklift": "Thay đổi xe nâng",
     "applyToAll": "Thay đổi xe nâng cho tất cả",
     "equipment": "Thiết bị bãi",
-    "containerPosition": "Vị trí container"
+    "containerPosition": "Vị trí container",
+    "region": "Vùng"
   },
   "ShiftingInYard": {
     "fromDate": "Từ ngày",
@@ -3305,7 +3306,7 @@
     "tugboat": "Tàu kéo",
     "ord": "ORD",
     "no": "Số",
-    "description": "Mô tả",
+    "description": "Diễn giải",
     "orderNumber": "Số lệnh",
     "registrationDate": "Ngày đăng ký",
     "issueDate": "Ngày ra lệnh",
@@ -3316,7 +3317,8 @@
     "fromday": "Từ Ngày",
     "today": "Đến Ngày",
     "Orderno": "Số lệnh",
-    "onlyshow": "Chỉ hiển thị số lệnh còn lại"
+    "onlyshow": "Chỉ hiển thị số lệnh còn lại",
+    "contNo": "Số container"
   },
   "YardConfigure": {
     "selected": "Chọn",

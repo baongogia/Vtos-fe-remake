@@ -96,7 +96,6 @@ const CjobTypeSelect: React.FC<CustomSelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: "", label: "*" },
           ...jobTypes.map((jobType, index) => {
             let label;
             if (isNameGate) {

@@ -18,7 +18,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "@/app/globals.css";
 import { dtoOrderNo } from "@/model/mc/bai/orderNo";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import { getOrderNo } from "@/services/mc/api";
+import { getOrderNo, getOrderNoDetail } from "@/services/mc/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { toast } from "react-toastify";
 import { Dayjs } from "dayjs";
@@ -32,13 +32,14 @@ interface FormValues {
 
 const Waiting: React.FC = () => {
   const [form] = Form.useForm();
-  const t = useTranslations("ShiftingInYard");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("ShiftingInYard");
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
+  const [rowDataDetail, setRowDataDetail] = useState<any[]>([]);
   // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]);
 
   const fetchDataCus = useCallback(
@@ -71,6 +72,34 @@ const Waiting: React.FC = () => {
     [mes]
   );
 
+  const fetchDataDetail = useCallback(
+    async (orderNo: string) => {
+      try {
+        const res = await getOrderNoDetail(orderNo);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowDataDetail(data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
+
+  const onRowClicked = useCallback(
+    (event: any) => {
+      const orderNo = event.data.orderNo;
+      if (orderNo) {
+        fetchDataDetail(orderNo);
+      }
+    },
+    [fetchDataDetail]
+  );
+
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
@@ -92,7 +121,6 @@ const Waiting: React.FC = () => {
         field: "dealocChk",
         headerName: t("commandIssuedBy"),
         editable: true,
-        value: false,
       },
       { field: "orderTime", headerName: t("issueDate"), editable: true },
       { field: "fDate", headerName: t("completionDate"), editable: true },
@@ -338,6 +366,7 @@ const Waiting: React.FC = () => {
         rowData={rowData}
         columnDefs={columnDefs}
         // onCellValueChanged={onCellValueChanged}
+        onRowClicked={onRowClicked}
         gridRef={gridRef}
         maxRowsVisible={4}
         columnFlex={1}
@@ -358,7 +387,7 @@ const Waiting: React.FC = () => {
       </div>
       <div style={{ marginTop: "24px" }} className="">
         <AgGridComponent
-          rowData={rowData}
+          rowData={rowDataDetail}
           columnDefs={columnDefsDown}
           // onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}

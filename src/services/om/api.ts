@@ -774,12 +774,11 @@ export const getQueryCntrByList = (listCntr: string[]) => {
 };
 
 // Truy vấn thông tin container
-export const getCntrQueryInfo = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/truy-van-thong-tin-container${queryString}`);
+export const getCntrQueryInfo = (cntrNo: string) => {
+  return api.get(`/v1/om/truy-van-thong-tin-container?cntrNo=${cntrNo}`);
 };
 
-export const updateReconcileExport = (id: string, data: any) => { 
+export const updateReconcileExport = (id: string, data: any) => {
   return api.put(`/v1/om/reconcile-export/${id}`, data);
 };
 

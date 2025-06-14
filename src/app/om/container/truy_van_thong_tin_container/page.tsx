@@ -14,14 +14,11 @@ import { toast } from "react-toastify";
 import "./index.scss";
 
 const ContainerInforQuery = () => {
-  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ContainerInforQuery");
   const [form] = Form.useForm();
   const [maxIndex, setMaxIndex] = useState<number>(-1);
   const [cntrNo, setCntrNo] = useState("");
   const [currentIndex, setCurrentIndex] = useState(-1);
-  // const [deviceType, setDeviceType] = useState("");
-  // const [portTransferType, setPortTransferType] = useState("");
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -33,33 +30,17 @@ const ContainerInforQuery = () => {
     };
   }, []);
 
-  // const mapDeviceType = (value: any) => {
-  //   if (value === "T") {
-  //     return t("truck");
-  //   } else if (value === "B") {
-  //     return t("barge");
-  //   }
-  //   return "";
-  // };
-
-  // const getportTransferType = (cd: any, name: any) => {
-  //   return `${cd}-${name}`.replace(/-{2,}/g, "-");
-  // };
-
   let count = 0;
   const fetchCntr = useCallback(
     async (cntrNo: string, currentIndexx: number) => {
       // Tạo bộ lọc tìm kiếm dựa trên số container
-      const searchFilter: any = cntrNo
-        ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
-        : [];
       if (!cntrNo) {
         toast.error(t("errorEnterShipName"));
         return;
       }
       setCntrNo(cntrNo);
       try {
-        const res = await getCntrQueryInfo(searchFilter);
+        const res = await getCntrQueryInfo(cntrNo);
         if (res.data.length === 0) {
           if (count === 1) {
             count--;
@@ -79,11 +60,13 @@ const ContainerInforQuery = () => {
         }
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
-      } catch (error) {
-        toast.error(mes("error" + error));
+        toast.success(`Load dữ liệu thành công cho container: ${cntrNo}`);
+      } catch (error: any) {
+        console.log(error?.response?.message);
+        toast.error(`Không tìm thấy dữ liệu cho container: ${cntrNo}`);
       }
     },
-    [count, form, mes, t]
+    [count, form, t]
   );
 
   const onFinish = () => {
@@ -91,30 +74,7 @@ const ContainerInforQuery = () => {
     fetchCntr(cntrNoValue, currentIndex);
   };
 
-  // useEffect(() => {
-  //   const currentDeviceType = form.getFieldValue("isTruckBarge");
-  //   setDeviceType(mapDeviceType(currentDeviceType));
-  // }, [form.getFieldValue("isTruckBarge")]);
-
-  // useEffect(() => {
-  //   const transitCD = form.getFieldValue("transitCD");
-  //   const transitName = form.getFieldValue("transitName");
-  //   setPortTransferType(getportTransferType(transitCD, transitName));
-  // }, [
-  //   form,
-  //   form.getFieldValue("transitCD"),
-  //   form.getFieldValue("transitName"),
-  // ]);
-
-  // const handleFormChange = () => {
-  //   const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
-  //   const isTouched = form.isFieldsTouched(true);
-  //   setIsFormValid(!hasErrors && isTouched);
-  // };
-
   const onChange: CheckboxProps["onChange"] = (e) => {
-    // const isChecked = e.target.checked;
-    // setVGM(isChecked ? "true" : "false");
     console.log(`checked = ${e.target.checked ? true : false}`);
   };
 
@@ -235,19 +195,19 @@ const ContainerInforQuery = () => {
                             className="antd-form__item"
                             required={false}
                             id="localSztp"
-                            name="localSztp"
+                            name="localSzpt"
                           >
-                            <CInputLabel label={t("internalCode")} disabled />
+                            <CInputLabel label={t("internalCode")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="isoSztp"
-                            name="isoSztp"
+                            id="isoSzpt"
+                            name="isoSzpt"
                           >
-                            <CInputLabel label={t("size")} disabled />
+                            <CInputLabel label={t("size")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -257,7 +217,7 @@ const ContainerInforQuery = () => {
                             id="temperature"
                             name="temperature"
                           >
-                            <CInputLabel label={t("temperature")} disabled />
+                            <CInputLabel label={t("temperature")} readOnly />
                           </Form.Item>
                         </Col>
                       </div>
@@ -265,10 +225,10 @@ const ContainerInforQuery = () => {
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cWeight"
-                          name="cWeight"
+                          id="cmdWeight"
+                          name="cmdWeight"
                         >
-                          <CInputLabel label={t("weight")} disabled />
+                          <CInputLabel label={t("weight")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col
@@ -281,8 +241,8 @@ const ContainerInforQuery = () => {
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="vgm"
-                          name="vgm"
+                          id="ckVgm"
+                          name="ckVgm"
                         >
                           <Checkbox
                             onChange={onChange}
@@ -302,7 +262,7 @@ const ContainerInforQuery = () => {
                             id="sealNo"
                             name="sealNo"
                           >
-                            <CInputLabel label={t("seal")} disabled />
+                            <CInputLabel label={t("seal")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -312,7 +272,7 @@ const ContainerInforQuery = () => {
                             id="sealNo1"
                             name="sealNo1"
                           >
-                            <CInputLabel label={t("seal1")} disabled />
+                            <CInputLabel label={t("seal1")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -322,7 +282,7 @@ const ContainerInforQuery = () => {
                             id="sealNo2"
                             name="sealNo2"
                           >
-                            <CInputLabel label={t("seal2")} disabled />
+                            <CInputLabel label={t("seal2")} readOnly />
                           </Form.Item>
                         </Col>
                       </div>
@@ -331,10 +291,10 @@ const ContainerInforQuery = () => {
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cntrClassCD"
-                          name="cntrClassCD"
+                          id="cntrClass"
+                          name="cntrClass"
                         >
-                          <CInputLabel label={t("ctnClass")} disabled />
+                          <CInputLabel label={t("ctnClass")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -344,27 +304,27 @@ const ContainerInforQuery = () => {
                           id="cmStatus"
                           name="cmStatus"
                         >
-                          <CInputLabel label={t("ctnStatus")} disabled />
+                          <CInputLabel label={t("ctnStatus")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id={"cBay" + "-" + "cRow" + "-" + "cTier"}
-                          name={"cBay" + "-" + "cRow" + "-" + "cTier"}
+                          id="viTriBai"
+                          name="viTriBai"
                         >
-                          <CInputLabel label={t("yardPosition")} disabled />
+                          <CInputLabel label={t("yardPosition")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cargoTypeCD"
-                          name="cargoTypeCD"
+                          id="cargoType"
+                          name="cargoType"
                         >
-                          <CInputLabel label={t("cargoType")} disabled />
+                          <CInputLabel label={t("cargoType")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -374,37 +334,37 @@ const ContainerInforQuery = () => {
                           id="cmdCD"
                           name="cmdCD"
                         >
-                          <CInputLabel label={t("cargo")} disabled />
+                          <CInputLabel label={t("cargo")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={12}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cjModeCD"
-                          name="cjModeCD"
+                          id="cjModeCd"
+                          name="cjModeCd"
                         >
-                          <CInputLabel label={t("inboundPlan")} disabled />
+                          <CInputLabel label={t("inboundPlan")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={12}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cjModeOutCD"
-                          name="cjModeOutCD"
+                          id="cjModeCdOut"
+                          name="cjModeCdOut"
                         >
-                          <CInputLabel label={t("outboundPlan")} disabled />
+                          <CInputLabel label={t("outboundPlan")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id={"ssOderNo" + ":" + "cjModeCD"}
-                          name="ssOderNo"
+                          id="maPaDv"
+                          name="maPaDv"
                         >
-                          <CInputLabel label={t("service")} disabled />
+                          <CInputLabel label={t("service")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -416,7 +376,7 @@ const ContainerInforQuery = () => {
                         >
                           <CInputLabel
                             label={t("domesticOrForeign")}
-                            disabled
+                            readOnly
                           />
                         </Form.Item>
                       </Col>
@@ -424,20 +384,20 @@ const ContainerInforQuery = () => {
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="invNo"
-                          name="invNo"
+                          id="soTk"
+                          name="soTk"
                         >
-                          <CInputLabel label={t("declarationNum")} disabled />
+                          <CInputLabel label={t("declarationNum")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="oprCD"
-                          name="oprCD"
+                          id="oprCd"
+                          name="oprCd"
                         >
-                          <CInputLabel label={t("operator")} disabled />
+                          <CInputLabel label={t("operator")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -447,7 +407,7 @@ const ContainerInforQuery = () => {
                           id="status"
                           name="status"
                         >
-                          <CInputLabel label="Full/Empty" disabled />
+                          <CInputLabel label="Full/Empty" readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -457,7 +417,7 @@ const ContainerInforQuery = () => {
                           id="unno"
                           name="unno"
                         >
-                          <CInputLabel label={t("unno")} disabled />
+                          <CInputLabel label={t("unno")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -467,7 +427,7 @@ const ContainerInforQuery = () => {
                           id="class"
                           name="class"
                         >
-                          <CInputLabel label={t("class")} disabled />
+                          <CInputLabel label={t("class")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -477,7 +437,7 @@ const ContainerInforQuery = () => {
                           id="vent"
                           name="vent"
                         >
-                          <CInputLabel label={t("ventilation")} disabled />
+                          <CInputLabel label={t("ventilation")} readOnly />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -487,7 +447,7 @@ const ContainerInforQuery = () => {
                           id="ventUnit"
                           name="ventUnit"
                         >
-                          <CInputLabel label={t("ventilationUnit")} disabled />
+                          <CInputLabel label={t("ventilationUnit")} readOnly />
                         </Form.Item>
                       </Col>
                     </Row>
@@ -509,10 +469,10 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="shipCD"
-                            name="shipCD"
+                            id="shipCd"
+                            name="shipCd"
                           >
-                            <CInputLabel label={t("ship")} disabled />
+                            <CInputLabel label={t("ship")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -522,7 +482,7 @@ const ContainerInforQuery = () => {
                             id="shipYear"
                             name="shipYear"
                           >
-                            <CInputLabel label={t("year")} disabled />
+                            <CInputLabel label={t("year")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -532,7 +492,7 @@ const ContainerInforQuery = () => {
                             id="shipVoy"
                             name="shipVoy"
                           >
-                            <CInputLabel label={t("voyage")} disabled />
+                            <CInputLabel label={t("voyage")} readOnly />
                           </Form.Item>
                         </Col>
 
@@ -540,40 +500,40 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="imVoy"
-                            name="imVoy"
+                            id="imExVoy"
+                            name="imExVoy"
                           >
-                            <CInputLabel label={t("importVoyage")} disabled />
+                            <CInputLabel label={t("importVoyage")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="exVoy"
-                            name="exVoy"
+                            id="imExVoy"
+                            name="imExVoy"
                           >
-                            <CInputLabel label={t("exportVoyage")} disabled />
+                            <CInputLabel label={t("exportVoyage")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="shipKey"
-                            name="shipKey"
+                            id="shipName"
+                            name="shipName"
                           >
-                            <CInputLabel label={t("shipName")} disabled />
+                            <CInputLabel label={t("shipName")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id={"cXBay" + "-" + "cXRow" + "-" + "cXTier"}
-                            name={"cXBay" + "-" + "cXRow" + "-" + "cXTier"}
+                            id="vPos"
+                            name="vPos"
                           >
-                            <CInputLabel label={t("shipPosition")} disabled />
+                            <CInputLabel label={t("shipPosition")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -583,7 +543,7 @@ const ContainerInforQuery = () => {
                             id="etb"
                             name="etb"
                           >
-                            <CInputLabel label="ETB" disabled />
+                            <CInputLabel label="ETB" readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -593,7 +553,7 @@ const ContainerInforQuery = () => {
                             id="etd"
                             name="etd"
                           >
-                            <CInputLabel label="ETD" disabled />
+                            <CInputLabel label="ETD" readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -603,7 +563,7 @@ const ContainerInforQuery = () => {
                             id="atb"
                             name="atb"
                           >
-                            <CInputLabel label="ATB" disabled />
+                            <CInputLabel label="ATB" readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -613,7 +573,7 @@ const ContainerInforQuery = () => {
                             id="atd"
                             name="atd"
                           >
-                            <CInputLabel label="ATD" disabled />
+                            <CInputLabel label="ATD" readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -625,7 +585,7 @@ const ContainerInforQuery = () => {
                           >
                             <CInputLabel
                               label={t("enteredYardDate")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -636,19 +596,19 @@ const ContainerInforQuery = () => {
                             id="dateOut"
                             name="dateOut"
                           >
-                            <CInputLabel label={t("exitedYardDate")} disabled />
+                            <CInputLabel label={t("exitedYardDate")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="isTruckBarge"
-                            name="isTruckBarge"
+                            id="phuongTien"
+                            name="phuongTien"
                           >
                             <CInputLabel
                               label={t("receivingDevice")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -656,10 +616,10 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="isTruckBarge"
-                            name="isTruckBarge"
+                            id="phuongTienOut"
+                            name="phuongTienOut"
                           >
-                            <CInputLabel label={t("deliveryDevice")} disabled />
+                            <CInputLabel label={t("deliveryDevice")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -671,7 +631,7 @@ const ContainerInforQuery = () => {
                           >
                             <CInputLabel
                               label={t("transportVehicle")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -679,50 +639,50 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="trailerNumber"
-                            name="trailerNumber"
+                            id="romoocNo"
+                            name="romoocNo"
                           >
-                            <CInputLabel label={t("romoocNum")} disabled />
+                            <CInputLabel label={t("romoocNum")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="dMethodCD"
-                            name="dMethodCD"
+                            id="dMethodCd"
+                            name="dMethodCd"
                           >
-                            <CInputLabel label={t("deliveryMethod")} disabled />
+                            <CInputLabel label={t("deliveryMethod")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="bargeCD"
-                            name="bargeCD"
+                            id="salan"
+                            name="salan"
                           >
-                            <CInputLabel label={t("salan")} disabled />
+                            <CInputLabel label={t("salan")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="bargeYear"
-                            name="bargeYear"
+                            id="salanNam"
+                            name="salanNam"
                           >
-                            <CInputLabel label={t("year")} disabled />
+                            <CInputLabel label={t("year")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="bargeCallSeq"
-                            name="bargeCallSeq"
+                            id="salanChuyen"
+                            name="salanChuyen"
                           >
-                            <CInputLabel label={t("voyage")} disabled />
+                            <CInputLabel label={t("voyage")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
@@ -735,7 +695,7 @@ const ContainerInforQuery = () => {
                             <TextArea
                               rows={4}
                               placeholder={t("note")}
-                              disabled
+                              readOnly
                               style={{ color: "#999", fontSize: "16px" }}
                             />
                           </Form.Item>
@@ -754,20 +714,20 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="updatedAt"
-                            name="updatedAt"
+                            id="updateTime"
+                            name="updateTime"
                           >
-                            <CInputLabel label={t("updateTime")} disabled />
+                            <CInputLabel label={t("updateTime")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="cusName"
-                            name="cusName"
+                            id="updateBy"
+                            name="updateBy"
                           >
-                            <CInputLabel label={t("updateUser")} disabled />
+                            <CInputLabel label={t("updateUser")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -777,7 +737,7 @@ const ContainerInforQuery = () => {
                             id="bookingNo"
                             name="bookingNo"
                           >
-                            <CInputLabel label={t("bookingNo")} disabled />
+                            <CInputLabel label={t("bookingNo")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -787,30 +747,20 @@ const ContainerInforQuery = () => {
                             id="blNo"
                             name="blNo"
                           >
-                            <CInputLabel label={t("billOfLading")} disabled />
+                            <CInputLabel label={t("billOfLading")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="cTLHQ"
-                            name="cTLHQ"
+                            id="tlhq"
+                            name="tlhq"
                           >
                             <CInputLabel
                               label={t("liquidationCustomDutiy")}
-                              disabled
+                              readOnly
                             />
-                          </Form.Item>
-                        </Col>
-                        <Col span={8}>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="pod"
-                            name="pod"
-                          >
-                            <CInputLabel label={t("loadingPort")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -820,19 +770,29 @@ const ContainerInforQuery = () => {
                             id="portCD"
                             name="portCD"
                           >
-                            <CInputLabel label={t("dischargePort")} disabled />
+                            <CInputLabel label={t("loadingPort")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="fpol"
-                            name="fpol"
+                            id="pod"
+                            name="pod"
+                          >
+                            <CInputLabel label={t("dischargePort")} readOnly />
+                          </Form.Item>
+                        </Col>
+                        <Col span={8}>
+                          <Form.Item
+                            className="antd-form__item"
+                            required={false}
+                            id="fpod"
+                            name="fpod"
                           >
                             <CInputLabel
                               label={t("destinationPort")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -843,17 +803,17 @@ const ContainerInforQuery = () => {
                             id="eirNo"
                             name="eirNo"
                           >
-                            <CInputLabel label={t("receivingOrder")} disabled />
+                            <CInputLabel label={t("receivingOrder")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="eirNo"
-                            name="eirNo"
+                            id="eirNoOut"
+                            name="eirNoOut"
                           >
-                            <CInputLabel label={t("deliveryOrder")} disabled />
+                            <CInputLabel label={t("deliveryOrder")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -863,7 +823,7 @@ const ContainerInforQuery = () => {
                             id="issueDate"
                             name="issueDate"
                           >
-                            <CInputLabel label={t("orderDate")} disabled />
+                            <CInputLabel label={t("orderDate")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -875,7 +835,7 @@ const ContainerInforQuery = () => {
                           >
                             <CInputLabel
                               label={t("expirationOrder")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -893,7 +853,7 @@ const ContainerInforQuery = () => {
                               id="oogTop"
                               name="oogTop"
                             >
-                              <CInputLabel label="OOG Top" disabled />
+                              <CInputLabel label="OOG Top" readOnly />
                             </Form.Item>
                           </Col>
                           <Col>
@@ -903,7 +863,7 @@ const ContainerInforQuery = () => {
                               id="oogLeft"
                               name="oogLeft"
                             >
-                              <CInputLabel label="OOG Left" disabled />
+                              <CInputLabel label="OOG Left" readOnly />
                             </Form.Item>
                           </Col>
                           <Col>
@@ -913,7 +873,7 @@ const ContainerInforQuery = () => {
                               id="oogRight"
                               name="oogRight"
                             >
-                              <CInputLabel label="OOG Right" disabled />
+                              <CInputLabel label="OOG Right" readOnly />
                             </Form.Item>
                           </Col>
                           <Col>
@@ -923,7 +883,7 @@ const ContainerInforQuery = () => {
                               id="oogBack"
                               name="oogBack"
                             >
-                              <CInputLabel label="OOG Back" disabled />
+                              <CInputLabel label="OOG Back" readOnly />
                             </Form.Item>
                           </Col>
                           <Col>
@@ -933,7 +893,7 @@ const ContainerInforQuery = () => {
                               id="oogFront"
                               name="oogFront"
                             >
-                              <CInputLabel label="OOG Front" disabled />
+                              <CInputLabel label="OOG Front" readOnly />
                             </Form.Item>
                           </Col>
                         </div>
@@ -944,7 +904,7 @@ const ContainerInforQuery = () => {
                             id="status"
                             name="status"
                           >
-                            <CInputLabel label={t("orderDate")} disabled />
+                            <CInputLabel label={t("orderDate")} readOnly />
                           </Form.Item>
                         </Col>
                         <div
@@ -959,8 +919,8 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="isRepair"
-                            name="isRepair"
+                            id="hasCompared"
+                            name="hasCompared"
                           >
                             <Checkbox
                               onChange={onChange}
@@ -987,8 +947,8 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="terHoldCHK"
-                            name="terHoldCHK"
+                            id="terHoldChk"
+                            name="terHoldChk"
                           >
                             <Checkbox
                               onChange={onChange}
@@ -998,29 +958,30 @@ const ContainerInforQuery = () => {
                               {t("holdAtPort")}
                             </Checkbox>
                           </Form.Item>
-                          {/* <Checkbox onChange={onChange} disabled>{t("reconcile")}</Checkbox>
-                              <Checkbox onChange={onChange} disabled>{t("cancel")}</Checkbox>
-                              <Checkbox onChange={onChange} disabled>{t("holdAtPort")}</Checkbox> */}
+                          {/* <Checkbox onChange={onChange} readOnly>{t("reconcile")}</Checkbox>
+                              <Checkbox onChange={onChange} readOnly>{t("cancel")}</Checkbox>
+                              <Checkbox onChange={onChange} readOnly>{t("holdAtPort")}</Checkbox> */}
                         </div>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="cusID"
-                            name="cusID"
+                            id="chuHang"
+                            name="chuHang"
                           >
-                            <CInputLabel label={t("cargoOwner")} disabled />
+                            <CInputLabel label={t("cargoOwner")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            name="portTransferType"
+                            id="transistCd"
+                            name="transistCd"
                           >
                             <CInputLabel
                               label={t("portTransferType")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -1033,7 +994,7 @@ const ContainerInforQuery = () => {
                           >
                             <CInputLabel
                               label={t("reasonHoldingCtn")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -1041,12 +1002,12 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="ssOderNo"
-                            name="ssOderNo"
+                            id="ssOrderNo"
+                            name="ssOrderNo"
                           >
                             <CInputLabel
                               label={t("withdrawalOrderNum")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -1054,12 +1015,12 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="ageDate"
-                            name="ageDate"
+                            id="namSx"
+                            name="namSx"
                           >
                             <CInputLabel
                               label={t("manufactureYear")}
-                              disabled
+                              readOnly
                             />
                           </Form.Item>
                         </Col>
@@ -1067,10 +1028,10 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="transistCD"
-                            name="transistCD"
+                            id="terminalCd"
+                            name="terminalCd"
                           >
-                            <CInputLabel label={t("transferPort")} disabled />
+                            <CInputLabel label={t("transferPort")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
@@ -1083,7 +1044,7 @@ const ContainerInforQuery = () => {
                             <TextArea
                               rows={4}
                               placeholder={t("internalNote")}
-                              disabled
+                              readOnly
                               style={{ color: "#999", fontSize: "16px" }}
                             />
                           </Form.Item>

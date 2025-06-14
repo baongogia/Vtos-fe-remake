@@ -59,7 +59,6 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  // Giả sử getBlock là hàm API bạn sử dụng để lấy dữ liệu
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -129,7 +128,7 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value} // Xử lý giá trị theo mode
+        value={value} // Xử lý giá trị theo mode
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
@@ -141,7 +140,6 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
           ...formattedData.map((block, index) => ({
             key: `${block.blockCode}-${index}`,
             value: block.blockName,

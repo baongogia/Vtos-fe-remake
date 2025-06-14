@@ -3224,7 +3224,8 @@
     "changeForklift": "Change Forklift",
     "applyToAll": "Apply to all",
     "equipment": "Equipment",
-    "containerPosition": "Container Position"
+    "containerPosition": "Container Position",
+    "region": "Area"
   },
   "ShiftingInYard": {
     "fromDate": "From Date",
@@ -3272,7 +3273,8 @@
     "today": "To Day",
     "Orderno": "Order No",
     "commandIssuedBy": "Command Issued",
-    "onlyshow": "Show only remaining orders"
+    "onlyshow": "Show only remaining orders",
+    "contNo": "Container No"
   },
   "YardConfigure": {
     "selected": "Selected",

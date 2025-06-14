@@ -1,5 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import ActionButtons from "@/components/action-button";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getOrderNoCom, getOrderNoComDetail } from "@/services/mc/api";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, message, Modal, Row } from "antd";
+import { Dayjs } from "dayjs";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,22 +20,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Row, Col, Button, Form } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import "./index.scss";
-import "@/app/globals.css";
-import CRangePicker from "@/components/basicUI/CrangePicker";
 import { toast } from "react-toastify";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { getOrderNoCom } from "@/services/mc/api";
-import { Dayjs } from "dayjs";
+import "./index.scss";
 
 interface FormValues {
   fromDate?: string | Dayjs;
@@ -56,8 +56,10 @@ const Complete: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<Complete[]>([]);
   const [rowData, setRowData] = useState<Complete[]>([]);
+  const [rowDataDetail, setRowDataDetail] = useState<any[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [orderNo, setOrderNo] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const mes = useTranslations("HandleNotion");
@@ -65,38 +67,36 @@ const Complete: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "check", headerName: t("check"), editable: true },
+      { field: "ord", headerName: t("ord"), editable: true },
+      { field: "no", headerName: "NO", editable: true },
       {
-        field: "containerNumber",
-        headerName: t("containerNumber"),
+        field: "description",
+        headerName: t("description"),
         editable: true,
       },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "feStatus", headerName: t("feStatus"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
       {
-        field: "previousLocation",
-        headerName: t("previousLocation"),
+        field: "refNo",
+        headerName: t("orderNumber"),
         editable: true,
       },
-      { field: "forklift1", headerName: t("forklift1"), editable: true },
-      { field: "block", headerName: t("block"), editable: true },
-      { field: "bay", headerName: t("bay"), editable: true },
-      { field: "row", headerName: t("row"), editable: true },
-      { field: "tier", headerName: t("tier"), editable: true },
-      { field: "area", headerName: t("area"), editable: true },
-      { field: "moveType", headerName: t("moveType"), editable: true },
-      { field: "forklift2", headerName: t("forklift2"), editable: true },
-      { field: "tugboat", headerName: t("tugboat"), editable: true },
       {
-        field: "completionDate",
+        field: "createTime",
+        headerName: t("registrationDate"),
+        editable: true,
+      },
+      {
+        field: "commandIssuedBy", // ra lệnh
+        headerName: t("commandIssuedBy"),
+        editable: true,
+      },
+      { field: "orderTime", headerName: t("issueDate"), editable: true },
+      {
+        field: "fDate",
         headerName: t("completionDate"),
         editable: true,
       },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t]
   );
 
   const fetchDataCus = useCallback(
@@ -117,6 +117,14 @@ const Complete: React.FC = () => {
 
         const res = await getOrderNoCom(searchFilter, fromDate, toDate);
         const allData = res.data.data;
+        const transformedData = allData.map((item: any) => {
+          const orderNo = item.orderNo || "";
+          return {
+            ...item,
+            ord: orderNo.substring(0, 3),
+            no: orderNo.substring(3),
+          };
+        });
 
         if (allData.length <= 0) {
           toast.warning(mes("nofind"));
@@ -124,12 +132,41 @@ const Complete: React.FC = () => {
           toast.success(mes("successs"));
         }
 
-        setRowData(allData);
+        setRowData(transformedData);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
     [mes]
+  );
+
+  const fetchDataDetail = useCallback(
+    async (orderNo: string) => {
+      try {
+        const res = await getOrderNoComDetail(orderNo);
+        const allData = res.data.data;
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowDataDetail(allData);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
+
+  const onRowClicked = useCallback(
+    (event: any) => {
+      const orderNo = event.data.orderNo;
+      setOrderNo(orderNo);
+      if (orderNo) {
+        fetchDataDetail(orderNo);
+      }
+    },
+    [fetchDataDetail]
   );
 
   const onFinish = (values: FormValues) => {
@@ -331,6 +368,7 @@ const Complete: React.FC = () => {
         rowData={rowData}
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
+        onRowClicked={onRowClicked}
         gridRef={gridRef}
         maxRowsVisible={5.5}
         columnFlex={0}
@@ -346,16 +384,12 @@ const Complete: React.FC = () => {
         <div
           style={{
             padding: "12px",
-            width: "5%",
             textAlign: "center",
-            backgroundColor: "#E8F7FD",
-            borderRadius: "10px",
-            textWrap: "nowrap",
-            border: "1px solid #5DC9EF",
+            fontSize: '15px',
           }}
           className="order-no"
         >
-          {t("Orderno")}
+          {t("Orderno")}: {orderNo ? orderNo : ""}
         </div>
         <div className="">
           <CcheckBox>{t("onlyshow")}</CcheckBox>
@@ -363,102 +397,37 @@ const Complete: React.FC = () => {
       </div>
       <div style={{ marginTop: "24px" }} className="">
         <AgGridComponent
-          rowData={[
-            {
-              ord: 1,
-              no: 1001,
-              description: "Shipping electronics",
-              orderNumber: "ORD-001",
-              registrationDate: "2024-10-01",
-              commandIssuedBy: "John Doe",
-              issueDate: "2024-10-02",
-              completionDate: "2024-10-10",
-            },
-            {
-              ord: 2,
-              no: 1002,
-              description: "Furniture delivery",
-              orderNumber: "ORD-002",
-              registrationDate: "2024-10-03",
-              commandIssuedBy: "Jane Smith",
-              issueDate: "2024-10-04",
-              completionDate: "2024-10-12",
-            },
-            {
-              ord: 3,
-              no: 1003,
-              description: "Textile shipment",
-              orderNumber: "ORD-003",
-              registrationDate: "2024-10-05",
-              commandIssuedBy: "Emily Johnson",
-              issueDate: "2024-10-06",
-              completionDate: "2024-10-13",
-            },
-            {
-              ord: 4,
-              no: 1004,
-              description: "Automotive parts delivery",
-              orderNumber: "ORD-004",
-              registrationDate: "2024-10-07",
-              commandIssuedBy: "Michael Brown",
-              issueDate: "2024-10-08",
-              completionDate: "2024-10-15",
-            },
-            {
-              ord: 5,
-              no: 1005,
-              description: "Food supplies shipment",
-              orderNumber: "ORD-005",
-              registrationDate: "2024-10-09",
-              commandIssuedBy: "Sarah Davis",
-              issueDate: "2024-10-10",
-              completionDate: "2024-10-17",
-            },
-            {
-              ord: 6,
-              no: 1006,
-              description: "Pharmaceutical supplies",
-              orderNumber: "ORD-006",
-              registrationDate: "2024-10-11",
-              commandIssuedBy: "Christopher Wilson",
-              issueDate: "2024-10-12",
-              completionDate: "2024-10-20",
-            },
-            {
-              ord: 7,
-              no: 1007,
-              description: "Construction materials delivery",
-              orderNumber: "ORD-007",
-              registrationDate: "2024-10-13",
-              commandIssuedBy: "Patricia Martinez",
-              issueDate: "2024-10-14",
-              completionDate: "2024-10-21",
-            },
-          ]}
+          rowData={rowDataDetail}
           columnDefs={[
-            { field: "ord", headerName: t("ord"), editable: true },
-            { field: "no", headerName: t("no"), editable: true },
+            { field: "check", headerName: t("check"), editable: true },
             {
-              field: "description",
-              headerName: t("description"),
+              field: "containerNumber",
+              headerName: t("containerNumber"),
+              editable: true,
+            },
+            { field: "size", headerName: t("size"), editable: true },
+            { field: "isoSize", headerName: t("isoSize"), editable: true },
+            { field: "feStatus", headerName: t("feStatus"), editable: true },
+            { field: "direction", headerName: t("direction"), editable: true },
+            {
+              field: "cargoWeight",
+              headerName: t("cargoWeight"),
               editable: true,
             },
             {
-              field: "orderNumber",
-              headerName: t("orderNumber"),
+              field: "previousLocation",
+              headerName: t("previousLocation"),
               editable: true,
             },
-            {
-              field: "registrationDate",
-              headerName: t("registrationDate"),
-              editable: true,
-            },
-            {
-              field: "commandIssuedBy",
-              headerName: t("commandIssuedBy"),
-              editable: true,
-            },
-            { field: "issueDate", headerName: t("issueDate"), editable: true },
+            { field: "forklift1", headerName: t("forklift1"), editable: true },
+            { field: "block", headerName: t("block"), editable: true },
+            { field: "bay", headerName: t("bay"), editable: true },
+            { field: "row", headerName: t("row"), editable: true },
+            { field: "tier", headerName: t("tier"), editable: true },
+            { field: "area", headerName: t("area"), editable: true },
+            { field: "moveType", headerName: t("moveType"), editable: true },
+            { field: "forklift2", headerName: t("forklift2"), editable: true },
+            { field: "tugboat", headerName: t("tugboat"), editable: true },
             {
               field: "completionDate",
               headerName: t("completionDate"),

@@ -79,7 +79,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value}
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
@@ -93,7 +93,6 @@ const CblockSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Adding a null option
           ...blocks.map((block) => ({
             key: block.blockCode,
             value: block.blockName,
