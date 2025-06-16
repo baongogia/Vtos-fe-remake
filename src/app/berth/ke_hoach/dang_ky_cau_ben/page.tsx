@@ -44,7 +44,6 @@ import {
 import { useSelector } from "react-redux";
 import {
   addItemError,
-  removeItemError,
   clearAllItemErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
@@ -188,7 +187,7 @@ const BerthRegister: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field as keyof dtoBerthRegister], true, field, "string", itemId)) {
           isValid = false;
           const errorMsg = `${label} không được để trống`;
           if (!errorMessages.includes(errorMsg)) {
@@ -197,6 +196,58 @@ const BerthRegister: React.FC = () => {
         }
       });
 
+      // 2. Validate date fields
+      const dateFields: Array<keyof dtoBerthRegister> = ["eta", "etb", "etw", "etd"];
+      const now = new Date();
+
+      // Check each date field against current time
+      dateFields.forEach(field => {
+        const value = data[field as keyof dtoBerthRegister];
+        if (value) {
+          const date = new Date(value);
+          if (date < now) {
+            isValid = false;
+            errorMessages.push(`${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`);
+            store.dispatch(
+              addItemError({
+                itemId,
+                error: {
+                  field,
+                  message: `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`,
+                },
+              })
+            );
+          }
+        }
+      });
+
+      // Check date sequence
+      for (let i = 1; i < dateFields.length; i++) {
+        const prevField = dateFields[i - 1];
+        const currField = dateFields[i];
+        const prevValue = data[prevField as keyof dtoBerthRegister];
+        const currValue = data[currField as keyof dtoBerthRegister];
+
+        if (prevValue && currValue) {
+          if (new Date(currValue) <= new Date(prevValue)) {
+            isValid = false;
+            errorMessages.push(
+              `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`
+            );
+            store.dispatch(
+              addItemError({
+                itemId,
+                error: {
+                  field: currField,
+                  message: `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`,
+                },
+              })
+            );
+          }
+        }
+      }
+
+      // 3. Update row data with validation results
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
@@ -209,6 +260,11 @@ const BerthRegister: React.FC = () => {
             : row
         )
       );
+
+      // 4. Clear errors if valid
+      if (isValid) {
+        store.dispatch(clearAllItemErrors());
+      }
 
       return isValid;
     },
@@ -314,6 +370,7 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "bittCD",
+        headerClass: "header-with-asterisk",
         headerName: t("bittCode"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -596,65 +653,6 @@ const BerthRegister: React.FC = () => {
                 : row
             )
           );
-        }
-
-        if (["eta", "etb", "etw", "etd"].includes(fieldName)) {
-          const dateFields = ["eta", "etb", "etw", "etd"];
-          const rowData = { ...event.data, [fieldName]: newValue };
-          const now = new Date();
-
-          for (let i = 0; i < dateFields.length; i++) {
-            const field = dateFields[i];
-            const value = rowData[field];
-            if (value) {
-              const date = new Date(value);
-              if (date < now) {
-                store.dispatch(
-                  addItemError({
-                    itemId,
-                    error: {
-                      field,
-                      message: `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`,
-                    },
-                  })
-                );
-
-                if (fieldName === field) {
-                  event.node.setDataValue(fieldName, event.oldValue);
-                }
-                return;
-              } else {
-                store.dispatch(removeItemError({ itemId, field }));
-              }
-            }
-          }
-
-          for (let i = 1; i <= dateFields.length; i++) {
-            const prevField = dateFields[i - 1];
-            const currField = dateFields[i];
-            const prevValue = rowData[prevField];
-            const currValue = rowData[currField];
-
-            if (prevValue && currValue) {
-              if (new Date(currValue) <= new Date(prevValue)) {
-                store.dispatch(
-                  addItemError({
-                    itemId,
-                    error: {
-                      field: currField,
-                      message: `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`,
-                    },
-                  })
-                );
-                if (fieldName === currField) {
-                  event.node.setDataValue(fieldName, event.oldValue);
-                }
-                return;
-              } else {
-                store.dispatch(removeItemError({ itemId, field: currField }));
-              }
-            }
-          }
         }
 
         setChangedValues((prevChangedValues) => {
