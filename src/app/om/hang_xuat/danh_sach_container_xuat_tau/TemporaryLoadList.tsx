@@ -3,7 +3,6 @@
 import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
@@ -345,12 +344,18 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             value: status,
           });
         }
+        if (cjMode) {
+          searchFilter.push({
+            key: "cjMode",
+            type: FilterOperationType.IContains,
+            value: cjMode,
+          });
+        }
         const res = await getListContainerExportParams(
           searchFilter,
           contType,
           contSize,
           statusSelected,
-          cjMode
         );
         const data = res.data.data.data;
         const oprCd = await getOPRShipKey(shipKey);
@@ -429,18 +434,18 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: keyof dtoMnfLd;
         label: string;
       }> = [
-        { field: "cntrNo", label: t("containerNumber") },
-        { field: "cntrClass", label: t("containerClass") },
-        { field: "oprCD", label: t("operator") },
-        { field: "localSztp", label: t("size") },
-        { field: "status", label: t("feType") },
-        { field: "isLocal", label: t("domesticForeign") },
-        { field: "cCangXD", label: t("loadingPort") },
-        { field: "pod", label: t("dischargePort") },
-        { field: "cjModeCD", label: t("solution") },
-        { field: "dMethodCD", label: t("deliveryMethod") },
-        { field: "cargoTypeCD", label: t("cargoType") },
-      ];
+          { field: "cntrNo", label: t("containerNumber") },
+          { field: "cntrClass", label: t("containerClass") },
+          { field: "oprCD", label: t("operator") },
+          { field: "localSztp", label: t("size") },
+          { field: "status", label: t("feType") },
+          { field: "isLocal", label: t("domesticForeign") },
+          { field: "cCangXD", label: t("loadingPort") },
+          { field: "pod", label: t("dischargePort") },
+          { field: "cjModeCD", label: t("solution") },
+          { field: "dMethodCD", label: t("deliveryMethod") },
+          { field: "cargoTypeCD", label: t("cargoType") },
+        ];
 
       // Validate required fields
       requiredFields.forEach(({ field, label }) => {
@@ -534,11 +539,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: isValid ? "" : newErrors.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: isValid ? "" : newErrors.join("\n"),
+            }
             : row
         )
       );
@@ -1358,7 +1363,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             )
           );
           return; // Dừng lại nếu có lỗi
-        }      
+        }
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           await Promise.all(
@@ -1660,13 +1665,25 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   </Col>
 
                   <Col className="gutter-row" style={{ width: "25%" }}>
-                    <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                      <CInputLabel
-                        label={t("containernumber")}
+                    <Form.Item name="contType" style={{ margin: 0 }}>
+                      <Cselect
+                        label={"Loại Cont"}
                         style={{
                           width: "100%",
                           height: "36px",
                         }}
+                        options={[
+                          { value: "*", label: "*" },
+                          { value: "GP", label: "GP:Dry" },
+                          { value: "RF", label: "RF:Reefer" },
+                          { value: "OT", label: "OT:Open Top" },
+                          { value: "TK", label: "TK:Tank" },
+                          { value: "FR", label: "FR:Flat Rack" },
+                          { value: "PF", label: "PF:Plaform" },
+                          { value: "OS", label: "OS:Open Side" },
+                          { value: "VT", label: "VT:Ventilated" },
+                          { value: "ZZ", label: "ZZ:Other" },
+                        ]}
                       />
                     </Form.Item>
                   </Col>
@@ -1698,7 +1715,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 </Row>
 
                 {/* Radio checkbox */}
-                <Row gutter={12} style={{ marginTop: "12px", marginBottom: "12px" }}>
+                <Row
+                  gutter={12}
+                  style={{ marginTop: "12px", marginBottom: "12px" }}
+                >
                   {[
                     {
                       span: 5,
@@ -1745,7 +1765,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       ],
                     },
                   ].map((item, index) => (
-                    <Col key={index} className="gutter-row" style={{ width: "25%" }}>
+                    <Col
+                      key={index}
+                      className="gutter-row"
+                      style={{ width: "25%" }}
+                    >
                       <div
                         style={{
                           border: "1px solid #d9d9d9",
