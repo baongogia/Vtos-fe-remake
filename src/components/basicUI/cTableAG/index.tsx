@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
 import { useTheme } from "next-themes";
+import ErrorCellRenderer from "@/components/basicUI/cTableAG/ErrorCellRenderer";
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
@@ -371,6 +372,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       filter: false,
       suppressMenu: true,
       resizable: false,
+      cellRenderer: (params: any) => {
+        if (params.data?.isError) {
+          return ErrorCellRenderer(params);
+        }
+        return params.value;
+      },
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {
@@ -383,6 +390,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             backgroundColor: "#efb008",
             textAlign: "center",
             cursor: "pointer",
+            zIndex: 99999, // Ensure STT column is above other cells
           };
         }
         return {
@@ -409,7 +417,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         }
         return "";
       },
-      // Make tooltip larger and more readable
       tooltipComponent: "CustomTooltip",
       getQuickFilterText: () => "",
     };
@@ -442,11 +449,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     );
   };
 
-  // Register the custom tooltip component
+  // Register the custom components
   gridOptions.components = {
     ...gridOptions.components,
     CustomTooltip: CustomTooltip,
+    ErrorCellRenderer: ErrorCellRenderer,
   };
+
+  // Add tooltip configuration to gridOptions to ensure immediate display
+  gridOptions.tooltipShowDelay = 0;
+  gridOptions.tooltipMouseTrack = true;
 
   const overlayLoadingTemplate = `
   <div class="containerr">
@@ -509,6 +521,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           headerHeight={headerHeight}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
+          tooltipShowDelay={0}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
           getRowClass={getRowClass}
@@ -516,6 +529,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           sideBar={sideBar}
           onColumnHeaderClicked={onColumnHeaderClicked}
           onGridReady={(params) => {
+            // Configure tooltip parameters directly on the API for immediate effect
+            params.api.setGridOption("tooltipShowDelay", 0);
+            // params.api.setGridOption("tooltipInteraction", true); // Not a valid grid option key
+
             if (loading) params.api.showLoadingOverlay();
             else params.api.hideOverlay();
             if (onGridReady) {
