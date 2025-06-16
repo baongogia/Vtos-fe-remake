@@ -6174,7 +6174,7 @@
     "please_select_ship_type": "Vui lòng chọn loại tàu",
     "inmarsat": "Inmarsat",
     "please_enter_inmarsat": "Vui lòng nhập Inmarsat",
-    "shipping_line": "Đường vận chuyển",
+    "shipping_line": "Hảng khai thác",
     "please_select_shipping_line": "Vui lòng chọn đường vận chuyển",
     "lloyd": "Lloyd",
     "please_enter_lloyd": "Vui lòng nhập Lloyd",
@@ -6217,7 +6217,9 @@
     "upate_success": "Cập nhật thành công!",
     "save_success": "Lưu thành công!",
     "save_error": "Lưu thất bại",
-    "update_error": "Cập nhật thất bại"
+    "update_error": "Cập nhật thất bại",
+    "Vessel": "Tàu",
+    "Barge": "Sà Lan"
   },
   "getDomesticOrForeignOptions": {
     "local": "Hàng nội",

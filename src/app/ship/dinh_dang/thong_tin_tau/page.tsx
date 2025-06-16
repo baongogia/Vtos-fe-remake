@@ -16,27 +16,40 @@ import {
 } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { toast } from "react-toastify";
+import { getCountry, getOPRMain } from "@/services/selectTableApi";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  clearShipData,
+  selectShipData,
+} from "@/lib/store/slices/shipDataSlice";
 
 interface ShipData {
   shipCD: string;
   shipName: string;
-  oprID: string;
+  oprCD: string;
   vesselType: string;
 }
 export default function InformationShip() {
   const [form] = Form.useForm();
   const t = useTranslations("InformationShip");
-  const [isFormValid, setIsFormValid] = useState(false);
   const [shipData, setShipData] = useState<ShipData>();
   const [newRowsCount, setNewRowsCount] = useState(0);
   const [data, setData] = useState<ShipData | any>(shipData);
-  const handleFormSubmit = (value: any) => {
-    console.log(value);
-    const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
-    const isTouched = form.isFieldsTouched(true);
-    setIsFormValid(!hasErrors && isTouched);
-  };
-  console.log(isFormValid);
+  const [oprOptions, setOprOptions] = useState<
+    { lable: string; value: string }[]
+  >([]);
+  const [nationOptions, setNationOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const keyShipDataa = useSelector(selectShipData);
+  const dispatch = useDispatch();
+
+  // const handleFormSubmit = (value: any) => {
+  //   console.log(value);
+  //   const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
+  //   const isTouched = form.isFieldsTouched(true);
+  //   setIsFormValid(!hasErrors && isTouched);
+  // };
 
   const handleShipCodeChange = async (shipCode: string) => {
     if (!shipCode) {
@@ -78,6 +91,21 @@ export default function InformationShip() {
       setData({});
     }
   };
+  const fetchSelectOptions = async () => {
+    try {
+      const oprCd = await getOPRMain("opr");
+      const nation = await getCountry();
+      setNationOptions(nation.data);
+      setOprOptions(
+        oprCd.data.data.map((item: any) => ({
+          label: item.cusName,
+          value: item.cusCD,
+        }))
+      );
+    } catch (error) {
+      console.log("Error fetching OPR options:", error);
+    }
+  };
 
   useEffect(() => {
     if (shipData) {
@@ -85,6 +113,7 @@ export default function InformationShip() {
         ...shipData,
       });
     }
+    fetchSelectOptions();
   }, [shipData, form]);
 
   const handleValuesChange = (changedValues: any, allValues: any) => {
@@ -95,7 +124,9 @@ export default function InformationShip() {
       dMaxRow: Number(allValues.dMaxRow),
       hMaxRow: Number(allValues.hMaxRow),
       iMaxTEU: Number(allValues.iMaxTEU),
+      maxRow: Number(allValues.maxRow),
       shipCD: allValues.shipCode,
+      oprCD: allValues.oprCD,
     }));
   };
 
@@ -109,11 +140,15 @@ export default function InformationShip() {
         const response = await updateShipInfor(data.id, data);
         if (response.status === 200) {
           toast.success(t("upate_success"));
+          if (keyShipDataa?.shipData?.shipCD === response.data.shipCD) {
+            dispatch(clearShipData());
+          }
         }
       } else {
         const response = await addShipInfor(data);
         if (response) {
           toast.success(t("save_success"));
+          handleShipCodeChange(response.data.shipCD);
         }
       }
     } catch (error: any) {
@@ -137,7 +172,7 @@ export default function InformationShip() {
       name="validateOnly"
       layout="vertical"
       className="antd-form"
-      onFinish={handleFormSubmit}
+      // onFinish={handleFormSubmit}
       onValuesChange={handleValuesChange}
     >
       <LayoutContent
@@ -217,6 +252,10 @@ export default function InformationShip() {
                     <Cselect
                       label={t("ship_type")}
                       className="antd-form__input"
+                      options={[
+                        { value: "V", label: t("Vessel") },
+                        { value: "B", label: t("Barge") },
+                      ]}
                     />
                   </Form.Item>
                 </Col>
@@ -238,9 +277,13 @@ export default function InformationShip() {
                     style={{ margin: 0 }}
                     required={false}
                     id="shippingLine"
-                    name="oprID"
+                    name="oprCD"
                   >
-                    <Cselect label={t("shipping_line")} />
+                    <Cselect
+                      label={t("shipping_line")}
+                      options={oprOptions}
+                      allowClear
+                    />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -260,7 +303,7 @@ export default function InformationShip() {
                     id="nationCD"
                     name="nationCD"
                   >
-                    <Cselect label={t("nation_cd")} />
+                    <Cselect label={t("nation_cd")} options={nationOptions} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -372,8 +415,8 @@ export default function InformationShip() {
                   <Form.Item
                     style={{ margin: 0 }}
                     required={false}
-                    id="maxDefine"
-                    name="maxDefine"
+                    id="maxRow"
+                    name="maxRow"
                   >
                     <input
                       type="number"

@@ -6185,7 +6185,9 @@
     "upate_success": "Update successfully!",
     "save_success": "Save successfully!",
     "save_error": "Save error",
-    "update_error": "Update error"
+    "update_error": "Update error",
+    "Vessel": "Vessel",
+    "Barge": "Barge"
   },
   "getDomesticOrForeignOptions": {
     "local": "Local",

@@ -21,6 +21,7 @@ import TextArea from "antd/es/input/TextArea";
 import { FaExchangeAlt } from "react-icons/fa";
 import { getCVCT } from "@/services/mc/api";
 import { toast } from "react-toastify";
+import useSocket from "@/hook/useSocket";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc
@@ -57,6 +58,30 @@ function ShipJob() {
   const [isChecked, setIsChecked] = useState(false);
   const [selectedShipKey, setSelectedShipKey] = useState<any>();
   const mes = useTranslations("HandleNotion");
+  const [dataSocket, setDataSocket] = useState<any>(null);
+  const socket = useSocket();
+  useEffect(() => {
+    if (!socket) return;
+    // Định nghĩa hàm callback để xử lý dữ liệu nhận được
+    const handleQuayJobData = (data: any) => {
+      console.log("Dữ liệu socket nhận được:", data); // Hiển thị dữ liệu nhận được từ socket
+      setDataSocket(data); // Lưu dữ liệu vào state
+    };
+    // Đăng ký lắng nghe sự kiện
+    // socket.emit("message", "BEGIN_QUAYJOB"); // Gửi yêu cầu bắt đầu nhận dữ liệu công việc cầu tàu
+    socket.on("BEGIN_QUAYJOB", handleQuayJobData); // Lắng nghe sự kiện BEGIN_QUAYJOB
+    console.log("Kết nối socket thành công"); // Thông báo kết nối socket thành công
+
+    return () => {
+      // Dọn dẹp bằng cách xóa lắng nghe sự kiện khi component unmount
+      if (socket) {
+        socket.off("BEGIN_QUAYJOB", handleQuayJobData);
+      }
+    };
+  }, [socket]);
+  // In ra dữ liệu socket để kiểm tra
+  console.log("Dữ liệu socket hiện tại:", dataSocket);
+
   // Xử lý khi checkbox thay đổi trạng thái
   const handleCheckboxChange = (e: CheckboxChangeEvent) => {
     setIsChecked(e.target.checked);
@@ -65,7 +90,6 @@ function ShipJob() {
   const [rowData, setRowData] = useState<ShipJob[]>([]);
 
   const handleShip = (ship: any) => {
-    console.log(ship);
     setSelectedShipKey(ship?.shipKey);
   };
   useEffect(() => {
@@ -77,41 +101,47 @@ function ShipJob() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-  const fetchDataCus = useCallback(async () => {
-    if (!selectedShipKey) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
-      return;
-    }
-    try {
-      const searchFilter: any = [];
-      if (selectedShipKey?.shipKey)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: selectedShipKey?.shipKey,
-        });
-      const res = await getCVCT(searchFilter);
-      const allData = res.data.data;
-      setRowData(allData);
-
-      if (isActionRef.current !== "action") {
-        if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
-        } else {
-          toast.success(mes("successs"));
+  const fetchDataCus = useCallback(
+    async (selectedShipKey: string) => {
+      if (!selectedShipKey) {
+        if (!toast.isActive("selectShipFirst")) {
+          toast.warning(mes("warning.selectShipFirst"), {
+            toastId: "selectShipFirst",
+          });
         }
+        return;
       }
-    } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  }, [selectedShipKey, mes]);
+      try {
+        const searchFilter: any = [];
+        console.log("selectedShipKey:", selectedShipKey);
+        if (selectedShipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "=",
+            value: selectedShipKey,
+          });
+        console.log("searchFilter:", searchFilter);
+
+        const res = await getCVCT(searchFilter);
+        const allData = res.data.data;
+        setRowData(allData);
+
+        if (isActionRef.current !== "action") {
+          if (allData.length <= 0) {
+            toast.warning(mes("nofind"));
+          } else {
+            toast.success(mes("successs"));
+          }
+        }
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [selectedShipKey, mes]
+  );
 
   const fetchData = useCallback(() => {
-    fetchDataCus();
+    fetchDataCus(selectedShipKey);
   }, [fetchDataCus]);
 
   const columnDefs = [

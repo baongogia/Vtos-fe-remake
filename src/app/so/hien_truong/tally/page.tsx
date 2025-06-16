@@ -431,8 +431,8 @@ export default function Tally() {
     setTimeout(() => {
       // Here you would normally do something with the selected container
       api.info({
-        message: "Container Selected",
-        description: `Selected container ${jobData[index].cntrNo}`,
+        message: "Đã chọn container",
+        description: `Container được chọn là ${jobData[index].cntrNo}`,
         placement: "topRight",
         duration: 2,
       });

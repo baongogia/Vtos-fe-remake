@@ -53,6 +53,11 @@ export const getOPRMain = (
   return api.get(`/v1/category/find-opr${queryString}&filterBy=${opption}`);
 };
 
+//Danh sách quốc gia
+export const getCountry = () => {
+  return api.get(`/v1/category/nation`);
+};
+
 //Danh sách bến
 export const getBerth = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);

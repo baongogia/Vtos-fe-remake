@@ -1322,7 +1322,10 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     } else {
       setShipModalType("");
     }
-    if (shipData === null) {
+    if (
+      shipData === null &&
+      !currentPath.includes("/ship/dinh_dang/thong_tin_tau")
+    ) {
       setIsShipModalOpen(true);
     }
   }, [shipData]);

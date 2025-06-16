@@ -9,7 +9,7 @@ export enum TallySocketEvent {
   // Sự kiện tại khu vực sân bãi
   APRON = "APRON",
   // Sự kiện bắt đầu công việc
-  JOB_START = "JOB_START",
+  JOB_START = "BEGIN_QUAYJOB",
   // Sự kiện hoàn thành công việc
   JOB_COMPLETE = "JOB_COMPLETE",
 }
