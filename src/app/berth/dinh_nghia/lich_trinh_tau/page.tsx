@@ -46,7 +46,7 @@ interface VesselBlock {
 }
 function TrainSchedule() {
   // Data
-  let newAdd = "";
+  let newAdd: string | null | undefined;
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TrainSchedule");
   const gridRef = useRef<AgGridReact>(null);
@@ -66,6 +66,7 @@ function TrainSchedule() {
   // Thêm state để lưu trữ danh sách ports gốc và từ khóa tìm kiếm
   const [originalPorts, setOriginalPorts] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [refetchLaneTrigger, setRefetchLaneTrigger] = useState(0);
 
   const [selectedPorts, setSelectedPorts] = useState<string[]>([]);
   const [selectedAvailablePorts, setSelectedAvailablePorts] = useState<
@@ -96,8 +97,8 @@ function TrainSchedule() {
   const fetchLaneDetails = async (serviceCode?: string) => {
     try {
       const laneResponse = await getLaneDtl(serviceCode);
-      newAdd = laneResponse.data.data.laneName;
-
+      //kiểm tra xem laneResponse có dữ liệu hay không nếu không có thì trả về null
+      newAdd = laneResponse.data.data.laneName ?? null;
       const oprResponse = await getOpr(serviceCode);
       const fpodResponse = await getFpodByLane(serviceCode);
       if (laneResponse?.data?.data && oprResponse?.data?.data) {
@@ -424,15 +425,12 @@ function TrainSchedule() {
       oprs: oprsUpdate,
       fpods: updatedFpod,
     };
-    // console.log(dataUpdate);
-    // console.log(oprs);
-    // console.log(addedFpod);
-    // console.log(updatedFpod);
-
     try {
-      if (newAdd === null) {
+      if (newAdd === null || newAdd === undefined) {
         await addNewShipSchedule(dataAdd);
         toast.success(mes("success.saveData"));
+        setRefetchLaneTrigger((prev) => prev + 1);
+
         newAdd = "A";
       } else if (
         addedBlocks.length > 0 ||
@@ -573,6 +571,7 @@ function TrainSchedule() {
     }
     try {
       await deleteLane(laneId);
+      setRefetchLaneTrigger((prev) => prev + 1);
       setLaneCD(""); // Đặt giá trị của CSelectLaneCode về rỗng
       setLaneId(""); // Đặt ID liên quan về rỗng
       setServiceName(""); // Đặt Service Name về rỗng
@@ -643,6 +642,7 @@ function TrainSchedule() {
                     setLaneCD(val); // Update the raw value
                   }}
                   onSelectLane={(lane) => setLaneId(lane?.id)}
+                  refetchTrigger={refetchLaneTrigger}
                 />
               </Col>
 
@@ -697,6 +697,7 @@ function TrainSchedule() {
                   CLear
                 </Button>
                 <ActionButtons
+                  hideAdd
                   onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={handleSave}

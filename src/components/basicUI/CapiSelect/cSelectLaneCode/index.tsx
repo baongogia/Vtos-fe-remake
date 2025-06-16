@@ -20,6 +20,7 @@ interface AutoCompleteShipProps {
   label?: string;
   onChange?: (value: string) => void;
   onSelectLane?: (selectedLane: LaneData) => void;
+  refetchTrigger?: any; // New prop to trigger data refetch
 }
 
 const CSelectLaneCode: React.FC<AutoCompleteShipProps> = ({
@@ -31,6 +32,7 @@ const CSelectLaneCode: React.FC<AutoCompleteShipProps> = ({
   label,
   onChange,
   onSelectLane,
+  refetchTrigger,
 }) => {
   const [laneData, setLaneData] = useState<LaneData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -58,6 +60,13 @@ const CSelectLaneCode: React.FC<AutoCompleteShipProps> = ({
   useEffect(() => {
     fetchLaneData();
   }, []);
+
+  // Add a new useEffect to refetch data when refetchTrigger changes
+  useEffect(() => {
+    if (refetchTrigger !== undefined) {
+      fetchLaneData();
+    }
+  }, [refetchTrigger]);
 
   return (
     <div
