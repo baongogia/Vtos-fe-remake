@@ -180,10 +180,10 @@ function BayDetail({
       isoSztp: jobData.isoSztp || "",
       vesselType: vesselType,
       remark: values.remark || "",
-      contCondition: jobData.contCondition,
+      contCondition: values.contCondition,
       workerCD: workerCD,
       cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
-      cMaLoaiPT2: values.tractorCD || "",
+      cMaLoaiPT2: values.cMaLoaiPT2 || "",
       isApron: true,
     };
 
@@ -227,7 +227,7 @@ function BayDetail({
       const values = form.getFieldsValue();
 
       // Đảm bảo chọn xe đầu kéo
-      if (!values.tractorCD || values.tractorCD.length === 0) {
+      if (!values.cMaLoaiPT2 || values.cMaLoaiPT2.length === 0) {
         toast.info("Vui lòng chọn xe đầu kéo!");
         return;
       }
@@ -244,15 +244,14 @@ function BayDetail({
             isoSztp: jobData.isoSztp || "",
             vesselType: vesselType,
             remark: values.remark || "",
-            contCondition: jobData.contCondition,
+            contCondition: values.contCondition,
             workerCD: workerCD,
             cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
-            cMaLoaiPT2: values.tractorCD.trim() || "",
+            cMaLoaiPT2: values.cMaLoaiPT2.trim() || "",
             isApron: false,
           };
           try {
             const res = await updateAPRON(jobData.id, payload);
-            console.log("resssssss", res.data);
             if (res.data) {
               form.setFieldsValue({
                 positionNew: res.data
@@ -262,7 +261,7 @@ function BayDetail({
                 positionYard: res.data
                   ? `${res.data.cBlock}-${res.data.cBay}-${res.data.cRow}-${res.data.cTier}`
                   : "",
-                containerStatus: res.data?.contCondition || undefined,
+                contCondition: res.data?.contCondition || undefined,
                 seal: res.data?.sealNo || "",
               });
               setIsJobStatus(res.data?.jobStatus);
@@ -288,10 +287,10 @@ function BayDetail({
             isoSztp: jobData.isoSztp || "",
             vesselType: vesselType,
             remark: values.remark || "",
-            contCondition: jobData.contCondition,
+            contCondition: values.contCondition,
             workerCD: workerCD,
             cMaLoaiPT1: jobData.cMaLoaiPT1 || "",
-            cMaLoaiPT2: values.tractorCD || "",
+            cMaLoaiPT2: values.cMaLoaiPT2 || "",
             isApron: false,
           };
           try {
@@ -305,7 +304,7 @@ function BayDetail({
                 positionYard: res.data
                   ? `${res.data.cBlock}-${res.data.cBay}-${res.data.cRow}-${res.data.cTier}`
                   : "",
-                containerStatus: res.data?.contCondition || undefined,
+                contCondition: res.data?.contCondition || undefined,
                 seal: res.data?.sealNo || "",
               });
               setIsJobStatus(res.data?.jobStatus);
@@ -345,7 +344,7 @@ function BayDetail({
     const jobType = jobData.jobTypeRF;
     const jobStatus = jobData.jobStatus;
     const values = form.getFieldsValue();
-    const tractorCD = values.tractorCD;
+    const cMaLoaiPT2 = values.cMaLoaiPT2;
     const positionOld = values.oldPosition;
     const positionNew = values.positionNew;
 
@@ -358,7 +357,7 @@ function BayDetail({
       workerCD: workerCD,
       vesselType: vesselType,
       cMaLoaiPT1: jobData?.cMaLoaiPT1 || "",
-      cMaLoaiPT2: tractorCD || "",
+      cMaLoaiPT2: cMaLoaiPT2 || "",
       remark: values.remark,
     };
     console.log("jobStatus", jobStatus);
@@ -366,8 +365,8 @@ function BayDetail({
 
     if (jobStatus === "B") {
       if (
-        typeof tractorCD !== "undefined" &&
-        (!tractorCD || tractorCD.length === 0)
+        typeof cMaLoaiPT2 !== "undefined" &&
+        (!cMaLoaiPT2 || cMaLoaiPT2.length === 0)
       ) {
         toast.info("Vui lòng chọn xe đầu kéo!");
         return;
@@ -386,7 +385,7 @@ function BayDetail({
     } else {
       switch (jobType) {
         case "SD":
-          if (tractorCD && tractorCD.length > 0) {
+          if (cMaLoaiPT2 && cMaLoaiPT2.length > 0) {
             const res = await completeJob(jobData.id || "", payload);
             if (res.status === 200) {
               toast.success("Hoàn thành công việc!");
@@ -398,7 +397,7 @@ function BayDetail({
           }
           break;
         case "SL":
-          if (tractorCD && tractorCD.length > 0) {
+          if (cMaLoaiPT2 && cMaLoaiPT2.length > 0) {
             const res = await completeJob(jobData.id || "", payload);
             if (res.status === 200) {
               toast.success("Hoàn thành công việc!");
@@ -440,7 +439,8 @@ function BayDetail({
           jobData.cBlock !== null
             ? `${jobData.cBlock}-${jobData.cBay}-${jobData.cRow}-${jobData.cTier}`
             : "",
-        containerStatus: jobData?.contCondition || undefined,
+        contCondition: jobData?.contCondition || undefined,
+        cMaLoaiPT2: jobData?.cMaLoaiPT2 || "",
         seal: jobData?.sealNo || "",
       });
     }
@@ -2782,7 +2782,7 @@ function BayDetail({
                 </Col>
 
                 <Col span={8}>
-                  <Form.Item name="tractorCD" style={{ margin: 0 }}>
+                  <Form.Item name="cMaLoaiPT2" style={{ margin: 0 }}>
                     <Cselect
                       label="Xe đầu kéo"
                       style={{ width: "100%", height: 36 }}
@@ -2795,7 +2795,7 @@ function BayDetail({
                 </Col>
 
                 <Col span={8}>
-                  <Form.Item name="containerStatus" style={{ margin: 0 }}>
+                  <Form.Item name="contCondition" style={{ margin: 0 }}>
                     <Cselect
                       allowClear
                       label="Trạng thái container"
