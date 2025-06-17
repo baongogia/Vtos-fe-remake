@@ -27,8 +27,15 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 
 const WorkerTeam: React.FC = () => {
@@ -97,11 +104,11 @@ const WorkerTeam: React.FC = () => {
         field: keyof dtoWGroup;
         label: string;
       }> = [
-          { field: "wGroupCD", label: t("workerCode") },
-          { field: "wGroupName", label: t("fullName") },
-          { field: "departmentCD", label: t("workerCode") },
-          { field: "action", label: t("operationalStatus") },
-        ];
+        { field: "wGroupCD", label: t("workerCode") },
+        { field: "wGroupName", label: t("fullName") },
+        { field: "departmentCD", label: t("workerCode") },
+        { field: "action", label: t("operationalStatus") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -118,11 +125,11 @@ const WorkerTeam: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -168,7 +175,9 @@ const WorkerTeam: React.FC = () => {
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
-        const allWGroupCodes = rowData.map((row) => row.wGroupCD);
+        const allWGroupCodes = rowData
+          .map((row) => row.wGroupCD)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allWGroupCodes.filter(
           (id, index) => allWGroupCodes.indexOf(id) !== index
         );
@@ -404,7 +413,14 @@ const WorkerTeam: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, validateRowData, mes, changedValues, duplicateWGroupCodes, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    mes,
+    changedValues,
+    duplicateWGroupCodes,
+    rowData,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {

@@ -261,7 +261,9 @@ const Chassis: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allChzGroup = rowData.map((row) => row.chzGroup);
+        const allChzGroup = rowData
+          .map((row) => row.chzGroup)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allChzGroup.filter(
           (id, index) => allChzGroup.indexOf(id) !== index
         );
