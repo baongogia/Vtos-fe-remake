@@ -300,10 +300,10 @@ const Operator: React.FC = () => {
       // Nếu màn hình lớn hơn 1200px thì dùng columnFlex = 1
       setColumnFlex(width >= 1200 ? 1 : 0);
     };
-  
+
     // Gọi ngay lần đầu
     handleResize();
-  
+
     // Lắng nghe resize
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -346,7 +346,9 @@ const Operator: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cusCD);
+        const allCusIDs = rowData
+          .map((row) => row.cusCD)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );

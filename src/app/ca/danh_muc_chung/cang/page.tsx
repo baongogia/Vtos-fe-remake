@@ -258,7 +258,9 @@ const Port: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.portCD);
+        const allCusIDs = rowData
+          .map((row) => row.portCD)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );

@@ -27,8 +27,15 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 
 const CommodityType: React.FC = () => {
@@ -88,9 +95,9 @@ const CommodityType: React.FC = () => {
         field: keyof dtoCargoType;
         label: string;
       }> = [
-          { field: "code", label: t("commodityTypeCode") },
-          { field: "description", label: t("commodityTypeDescription") },
-        ];
+        { field: "code", label: t("commodityTypeCode") },
+        { field: "description", label: t("commodityTypeDescription") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -107,11 +114,11 @@ const CommodityType: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -203,7 +210,9 @@ const CommodityType: React.FC = () => {
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.code);
+        const allCusIDs = rowData
+          .map((row) => row.code)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -372,7 +381,14 @@ const CommodityType: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, validateRowData, mes, changedValues, duplicateCusIDs, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    mes,
+    changedValues,
+    duplicateCusIDs,
+    rowData,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {

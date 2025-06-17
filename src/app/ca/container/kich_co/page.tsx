@@ -194,7 +194,9 @@ function MapSize() {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.localSztp);
+        const allCusIDs = rowData
+          .map((row) => row.localSztp)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );

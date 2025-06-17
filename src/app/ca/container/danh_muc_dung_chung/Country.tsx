@@ -163,7 +163,9 @@ const CountryStatus: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.gnrlCode);
+        const allCusIDs = rowData
+          .map((row) => row.gnrlCode)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -207,7 +209,6 @@ const CountryStatus: React.FC = () => {
       }, // Translated column header
       {
         field: "gnrlNm",
-        headerClass: "header-with-asterisk",
         headerName: t("nationName"),
         editable: true,
         cellStyle: (params) => {
