@@ -92,6 +92,19 @@ export const getStateMode = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/dropdown-statemode${queryString}`);
 };
+
+//Trạng thái container - Đảo chuyển tại bãi
+export const getStateModeDaoChuyen = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown-statemode${queryString}`);
+};
+
+//Load số lệnh - Đảo chuyển tại bãi
+export const getRefNo = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown-ref-no${queryString}`);
+};
+
 //Cáng xếp
 export const getPORTCDTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
