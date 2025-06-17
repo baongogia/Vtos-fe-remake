@@ -676,6 +676,8 @@ const TemporaryImportForReExport: React.FC = () => {
                     </Button>
 
                     <ActionButtons
+                      hideAdd
+                      hideDelete
                       onAdd={addRow}
                       onDelete={deleteRow}
                       onSave={onSaveSelectedRows}

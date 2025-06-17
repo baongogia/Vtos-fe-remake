@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import SearchContainer from "@/components/SearchContainer";
-import ActionButtons from "@/components/action-button";
+// import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
@@ -45,7 +45,7 @@ const OMReconcile: React.FC = () => {
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
-  const [rowSelected, setRowSelected] = useState<number>(0);
+  // const [rowSelected, setRowSelected] = useState<number>(0);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [value, setValue] = useState();
@@ -130,6 +130,7 @@ const OMReconcile: React.FC = () => {
         const res = await reconcileExport(shipKey, opr, searchFilter);
         const allData = res.data.data;
         setRowData(allData);
+        console.log("All Data:", allData);
         if (allData.length <= 0) {
           toast.warning(mes("nofind"));
         } else {
@@ -168,11 +169,11 @@ const OMReconcile: React.FC = () => {
     fetchAllOptions();
   };
 
-  const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
+  // const onSelectionChanged = useCallback(() => {
+  //   // Cập nhật số lượng dòng được chọn
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  //   setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  // }, []);
 
   const toggleModal = () => {
     if (isSearchContainerOpen) {
@@ -190,7 +191,7 @@ const OMReconcile: React.FC = () => {
       gridRef.current.api.forEachNode((node) => {
         node.setSelected(true);
       });
-      setRowSelected(gridRef.current.api.getSelectedNodes().length);
+      // setRowSelected(gridRef.current.api.getSelectedNodes().length);
       message.success(t("allChecked"));
     }
   }, [t]);
@@ -528,7 +529,7 @@ const OMReconcile: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px", }}>
               <InputSearch
                 placeholder={t("search")}
                 id="filter-text-box"
@@ -596,14 +597,14 @@ const OMReconcile: React.FC = () => {
                   className="vertical-divider"
                 ></div> */}
 
-                <ActionButtons rowSelected={rowSelected} />
+                {/* <ActionButtons rowSelected={rowSelected} /> */}
               </div>
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              onSelectionChanged={onSelectionChanged}
+              // onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={0}

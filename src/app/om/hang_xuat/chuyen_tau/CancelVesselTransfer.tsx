@@ -56,8 +56,6 @@ const CancelVesselTransfer: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
-  // const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
-  // const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
   const [newShipCode, setNewShipCode] = useState<string[]>([]);
   const [newShipYear, setNewShipYear] = useState<number[]>([]);
   const [newShipVoy, setNewShipVoy] = useState<string[]>([]);
@@ -662,7 +660,12 @@ const CancelVesselTransfer: React.FC = () => {
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons onDelete={deleteRow} onSave={onSave} />
+                    <ActionButtons
+                      hideAdd={true}
+                      hideDelete={true}
+                      onDelete={deleteRow}
+                      onSave={onSave}
+                    />
                   </div>
                 </div>
               </Form>

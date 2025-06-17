@@ -669,6 +669,8 @@ const ChargeEmptyContainer: React.FC = () => {
                     </Button>
 
                     <ActionButtons
+                      hideAdd
+                      hideDelete
                       onAdd={addRow}
                       onDelete={deleteRow}
                       onSave={onSaveSelectedRows}

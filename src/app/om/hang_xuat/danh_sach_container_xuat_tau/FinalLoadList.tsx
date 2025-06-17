@@ -955,9 +955,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    console.log("editedRows", editedRows);
-    console.log("changedValues", changedValues);
-    console.log("itemErrorsFromRedux", itemErrorsFromRedux);
 
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {

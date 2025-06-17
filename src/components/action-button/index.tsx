@@ -20,6 +20,7 @@ type ActionButtonsProps = {
   hideAdd?: boolean;
   hideSave?: boolean;
   hideDelete?: boolean;
+  hideDivider?: boolean;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   rowSelected?: string | number | undefined;
   style?: React.CSSProperties; // Thêm prop containerStyle
@@ -34,6 +35,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     hideAdd = false,
     hideSave = false,
     hideDelete = false,
+    hideDivider = false,
     style,
   }) => {
     const t = useTranslations("ActionButtons");
@@ -125,7 +127,12 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               <RiDeleteBin6Line size={20} /> {t("delete")}
             </Button>
           </Popconfirm>
-          <div className="vertical-divider"></div>
+          <div
+            className="vertical-divider"
+            style={{
+              display: hideDivider ? "none" : "inline-block",
+            }}
+          ></div>
 
           {/* Button Save */}
           <Button
