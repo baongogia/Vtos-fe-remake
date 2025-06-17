@@ -29,8 +29,16 @@ import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 
 const Shipper: React.FC = () => {
@@ -105,9 +113,9 @@ const Shipper: React.FC = () => {
         field: keyof dtoCustomer;
         label: string;
       }> = [
-          { field: "cusCD", label: t("noID") },
-          { field: "cusName", label: t("Customer Name") },
-        ];
+        { field: "cusCD", label: t("noID") },
+        { field: "cusName", label: t("Customer Name") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -124,11 +132,11 @@ const Shipper: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -148,7 +156,8 @@ const Shipper: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        width: 210,
+        flex: 2,
+        minWidth: 210,
         field: "cusCD",
         headerName: t("noID"),
         headerClass: "header-with-asterisk",
@@ -171,7 +180,8 @@ const Shipper: React.FC = () => {
       },
       {
         field: "cusName",
-        width: 210,
+        flex: 2,
+        minWidth: 210,
         headerName: t("Customer Name"),
         headerClass: "header-with-asterisk",
         editable: true,
@@ -184,6 +194,8 @@ const Shipper: React.FC = () => {
         field: "vatCD",
         headerName: t("VATCode"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       // {
       //   field: "paymentType",
@@ -194,48 +206,52 @@ const Shipper: React.FC = () => {
         field: "tel",
         headerName: t("Phone"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "fax",
         headerName: t("Fax"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "address",
         headerName: t("Address"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "email",
         headerName: t("Email"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "isActive",
         headerName: t("Active"),
         editable: true, // Cần bật editable để kích hoạt cellEditor khi double-click
-        cellRendererSelector: (params) => {
-          return {
-            component: "agCheckboxCellRenderer",
-            params: {
-              disabled: true, // Vô hiệu hóa checkbox (chỉ hiển thị)
-            },
-          };
-        },
         cellEditor: "agCheckboxCellEditor",
         suppressClickEdit: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+          values: data.map((item) => item.code),
         },
         valueFormatter: (params) => {
           const found = data.find((item) => item.code === params.value);
-          return found ? found.value : params.value; // Hiển thị value tương ứng
+          return found ? found.value : params.value;
         },
       },
     ],
@@ -445,8 +461,14 @@ const Shipper: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-
-  }, [editedRows, validateRowData, mes, changedValues, duplicateCusIDs, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    mes,
+    changedValues,
+    duplicateCusIDs,
+    rowData,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -470,7 +492,7 @@ const Shipper: React.FC = () => {
           isLogis: false,
           isTrans: false,
           isOther: false,
-          isActive: true,
+          isActive: false,
           isAgency: false,
           isOpr: false,
           paymentType: "Thanh toán ngay",

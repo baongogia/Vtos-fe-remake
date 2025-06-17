@@ -30,8 +30,16 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { CheckboxCellEditor, CheckboxCellRenderer } from "ag-grid-community";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 
 const Operator: React.FC = () => {
@@ -48,7 +56,7 @@ const Operator: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [data] = useState([
     { code: "C", value: "Thanh toán ngay" },
-    { code: "M", value: "Thanh toán saus" },
+    { code: "M", value: "Thanh toán sau" },
   ]);
 
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
@@ -93,7 +101,6 @@ const Operator: React.FC = () => {
     };
   }, []);
 
-
   const validateRowData = useCallback(
     (data: dtoCustomer): boolean => {
       let isValid = true;
@@ -104,9 +111,9 @@ const Operator: React.FC = () => {
         field: keyof dtoCustomer;
         label: string;
       }> = [
-          { field: "cusCD", label: t("noID") },
-          { field: "cusName", label: t("Customer Name") },
-        ];
+        { field: "cusCD", label: t("noID") },
+        { field: "cusName", label: t("Customer Name") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -123,11 +130,11 @@ const Operator: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -143,13 +150,13 @@ const Operator: React.FC = () => {
     }
   }, [itemErrorsFromRedux]);
 
-
   // Thêm cellStyle trong columnDefs để thay đổi màu border khi có lỗi
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         field: "cusCD",
-        width: 210,
+        flex: 2,
+        minWidth: 210,
         headerName: t("noID"),
         editable: true,
         headerClass: "header-with-asterisk",
@@ -171,7 +178,8 @@ const Operator: React.FC = () => {
       },
       {
         field: "cusName",
-        width: 210,
+        flex: 2,
+        minWidth: 210,
         headerName: t("Customer Name"),
         editable: true,
         headerClass: "header-with-asterisk",
@@ -184,6 +192,8 @@ const Operator: React.FC = () => {
         field: "vatCD",
         headerName: t("VATCode"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       // {
       //   field: "paymentType",
@@ -194,21 +204,29 @@ const Operator: React.FC = () => {
         field: "tel",
         headerName: t("Phone"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "fax",
         headerName: t("Fax"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "address",
         headerName: t("Address"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "email",
         headerName: t("Email"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "isActive",
@@ -216,18 +234,29 @@ const Operator: React.FC = () => {
         editable: true,
         cellEditor: CheckboxCellEditor,
         cellRenderer: CheckboxCellRenderer,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
+        filter: "agTextColumnFilter",
+        valueGetter: (params) => {
+          const found = data.find(
+            (item) => item.code === params.data.paymentType
+          );
+          return found ? found.value : params.data.paymentType;
+        },
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+          values: data.map((item) => item.code),
         },
         valueFormatter: (params) => {
           const found = data.find((item) => item.code === params.value);
-          return found ? found.value : params.value; // Hiển thị value tương ứng
+          return found ? found.value : params.value;
         },
       },
     ],
@@ -288,7 +317,6 @@ const Operator: React.FC = () => {
     },
     [rowData]
   );
-
 
   useEffect(() => {
     // Apply custom CSS for tooltips
@@ -438,7 +466,14 @@ const Operator: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, validateRowData, mes, changedValues, duplicateCusIDs, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    mes,
+    changedValues,
+    duplicateCusIDs,
+    rowData,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {

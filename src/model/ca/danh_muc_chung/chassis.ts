@@ -3,5 +3,5 @@ export interface dtoChassis {
   groupDESC: string;
   id?: string;
   unitKey?: string;
-  tareWGT: number;
+  tareWGT: number | null;
 }

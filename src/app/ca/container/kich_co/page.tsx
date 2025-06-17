@@ -70,10 +70,9 @@ function MapSize() {
         if (oprCD) {
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.EqString,
             value: oprCD,
           });
-          setOperator(oprCD);
         }
         const res = await getCntrSztpMap(searchFilter);
         const allData = res.data.data; // Retrieve all data
@@ -551,7 +550,7 @@ function MapSize() {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           unitKey: `${Date.now()}_${i}`,
-          oprCD: operator, // Gán giá trị operator vào cột oprCD
+          oprCD: operator,
           localSztp: "",
           isoSztp: "",
           szCD: "",
@@ -662,6 +661,7 @@ function MapSize() {
                 isOpr
                 style={{ width: "100%", height: "36px" }}
                 label={`${t("kt")}`}
+                onChange={(value) => setOperator(value)}
               />
             </Form.Item>
 

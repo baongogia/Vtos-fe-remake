@@ -245,6 +245,7 @@ function InfoMethod() {
       {
         field: "isYardSRV",
         headerName: t("yardService"),
+        cellRenderer: "agCheckboxCellRenderer",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -254,6 +255,7 @@ function InfoMethod() {
       {
         field: "isNonContSkVbit",
         headerName: t("nonContainerService"),
+        cellRenderer: "agCheckboxCellRenderer",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -263,6 +265,7 @@ function InfoMethod() {
       {
         field: "isClean",
         headerName: t("sanitationService"),
+        cellRenderer: "agCheckboxCellRenderer",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";

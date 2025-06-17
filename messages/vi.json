@@ -354,6 +354,7 @@
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
+
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
       "processingRows": "Lỗi khi xử lý các hàng: {error}",
       "invalidRowCount": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
@@ -2245,6 +2246,7 @@
     },
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
+      "duplicateGroup": "Nhóm đã tồn tại.",
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
       "processingRows": "Lỗi khi xử lý các hàng: {error}",
       "invalidRowCount": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
