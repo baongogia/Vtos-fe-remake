@@ -28,6 +28,7 @@ import { getItemId } from "@/utils/client/validationHelpers";
 
 interface CraneAssignmentProps {
   shipKey: string;
+  shipCD: string;
 }
 
 interface FormValues {
@@ -36,7 +37,7 @@ interface FormValues {
   equNo: string;
 }
 
-export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
+export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProps) {
   const gridRef = useRef<AgGridReact>(null);
   const gridRef1 = useRef<AgGridReact>(null);
   const t = useTranslations("ShipArrivalInformation");
@@ -250,9 +251,16 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
             updatedRows.map(async (row) => {
               const id = getItemId(row);
               const updateData: any = {
-                ...row,
-                unchecked: !row.check,
+                shipKey: shipKey,
+                shipCD: shipCD || shipKey.slice(0, 4), // hoặc cách khác nếu shipCD lấy từ nơi khác
+                equNo: row.equNo,
+                dStartTime: row.dStartTime ? dayjs(row.dStartTime).toISOString() : null,
+                dEndTime: row.dEndTime ? dayjs(row.dEndTime).toISOString() : null,
+                berthDate: row.berthDate ? dayjs(row.berthDate).toISOString() : null,
+                note: row.note ?? "",
+                isUnchecked: !row.check,
               };
+              
               await updateCraneAssignment(id, updateData);
             })
           );

@@ -106,6 +106,18 @@ export const getWeightMax = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/shipPlanning/bay-slot?${queryString}`);
 };
 
+export const addWeightMax = (data: any) => {
+  return api.post(`/v1/shipPlanning/bay-slot`, data);
+};
+
+export const updateWeightMax = (id: string, data: any) => {
+  return api.put(`/v1/shipPlanning/bay-slot/${id}`, data);
+};
+
+export const deleteWeightMax = (id: string) => {
+  return api.delete(`/v1/shipPlanning/bay-slot/${id}`);
+};
+
 // update sơ đồ bay
 export const updateShipDesign = (shipCD: string, data: BayData) => {
   const url = `/v1/shipPlanning/update-bay/${shipCD}`;
@@ -115,10 +127,6 @@ export const updateShipDesign = (shipCD: string, data: BayData) => {
 // delete sơ đồ bay
 export const deleteShipDesign = (data: any) => {
   return api.delete("/v1/shipPlanning/delete-bay", { data });
-};
-
-export const updateWeightMax = (id: string, data: any) => {
-  return api.put(`/v1/shipPlanning/bay-slot/${id}`, data);
 };
 
 //get bay slot
