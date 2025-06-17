@@ -1,23 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ChooseCategory from "@/components/chooseCategory";
-import { login } from "@/services/sa/api";
+import { login, logout } from "@/services/sa/api";
 import { Button, Divider, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AiOutlineLeftCircle } from "react-icons/ai";
 import { IoPersonSharp } from "react-icons/io5";
-import { RiLockPasswordFill } from "react-icons/ri";
+import { RiLockPasswordFill, RiLogoutCircleLine } from "react-icons/ri";
 
-import { setAuthData } from "@/lib/store/slices/loginSlice";
+import {
+  clearAuthData,
+  selectAuthLogin,
+  setAuthData,
+} from "@/lib/store/slices/loginSlice";
 import { setPermissions } from "@/lib/store/slices/permissions";
 import { getCookie, setCookieOBJ } from "@/utils/client/getCookie";
 
 import { useTranslations } from "next-intl";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 interface LoginFormValues {
   username: string;
   password: string;
@@ -95,6 +99,22 @@ const Login = () => {
       toast.error(t("failed"));
     } finally {
       setIsLogin(false);
+    }
+  };
+  const select = useSelector(selectAuthLogin);
+  const handleLogOut = async () => {
+    try {
+      await logout(select.accessToken, select.refreshToken);
+      dispatch(clearAuthData());
+      dispatch(clearShipData());
+      localStorage.removeItem("activeGroup");
+      localStorage.removeItem("hoveredItem");
+      // Xóa cookies
+      document.cookie = "token=; Max-Age=0; path=/;";
+      document.cookie = "refreshToken=; Max-Age=0; path=/;";
+      window.location.href = "/";
+    } catch (error: any) {
+      toast.error(error.response?.data?.message);
     }
   };
 
@@ -179,9 +199,9 @@ const Login = () => {
           <div className="antd-box">
             <div className="antd-box__header">
               <div className="antd-box__header-icon">
-                <AiOutlineLeftCircle
-                  onClick={() => setOpenCategory(false)}
-                  size={24}
+                <RiLogoutCircleLine
+                  onClick={handleLogOut}
+                  size={25}
                   color="#128DBA"
                 />
               </div>
