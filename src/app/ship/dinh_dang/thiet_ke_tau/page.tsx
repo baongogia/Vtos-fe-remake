@@ -535,10 +535,10 @@ function ShipDesign() {
 
         const isSameLength =
           fetchedBayData.length === initialBay.fetchedBayData.length;
-        console.log(initialBay.bayAmount);
+        // console.log(initialBay.bayAmount);
 
-        console.log(fetchedBayData);
-        console.log(isSameLength);
+        // console.log(fetchedBayData);
+        // console.log(isSameLength);
 
         if (!isSameLength) {
           baysToUpdate.push(bay); // Thêm vào danh sách cần cập nhật
@@ -658,6 +658,7 @@ function ShipDesign() {
       fetchBayDetail(dataBay[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
+      toast.error("Lưu thất bại !!!");
     } finally {
       setLoading(false);
     }
@@ -1349,8 +1350,8 @@ function ShipDesign() {
     setDataBay((prevDataBay) =>
       prevDataBay.filter((bayItem) => bayItem.bayAmount !== bayToDelete)
     );
-    setSoKhoang(null)
-    setHamTier(null)
+    setSoKhoang(null);
+    setHamTier(null);
 
     if (deletedBay) {
       setDeletedBays((prev) => [...prev, deletedBay.id]); // Lưu vào danh sách các mục đã xóa

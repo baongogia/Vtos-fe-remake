@@ -46,7 +46,8 @@ interface VesselBlock {
 }
 function TrainSchedule() {
   // Data
-  let newAdd: string | null | undefined;
+  // let newAdd: string | null | undefined;
+  const [newAdd, setNewAdd] = useState<string | null | undefined>(null);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TrainSchedule");
   const gridRef = useRef<AgGridReact>(null);
@@ -90,6 +91,7 @@ function TrainSchedule() {
 
   // Add new state for tracking service name changes
   const [serviceName, setServiceName] = useState<string>("");
+  const [serviceNameTmp, setServiceNameTmp] = useState<string>("");
   // Lấy laneCD
   const debouncedValue = useDebounce(laneCD, 500);
   // lấy dữ liệu từ laneCD
@@ -98,7 +100,8 @@ function TrainSchedule() {
     try {
       const laneResponse = await getLaneDtl(serviceCode);
       //kiểm tra xem laneResponse có dữ liệu hay không nếu không có thì trả về null
-      newAdd = laneResponse.data.data.laneName ?? null;
+      setNewAdd(laneResponse.data.data.laneName);
+
       const oprResponse = await getOpr(serviceCode);
       const fpodResponse = await getFpodByLane(serviceCode);
       if (laneResponse?.data?.data && oprResponse?.data?.data) {
@@ -115,6 +118,7 @@ function TrainSchedule() {
         setOprData(oprResponse.data.data);
         setSelectedPorts(fpodResponse?.data || []);
         setServiceName(laneResponse.data.data.laneName || "");
+        setServiceNameTmp(laneResponse.data.data.laneName || "");
       }
       if (fpodResponse?.data) {
         // Store original FPOD data
@@ -138,6 +142,7 @@ function TrainSchedule() {
     setLaneCD("");
     setLaneId("");
     setServiceName("");
+    setServiceNameTmp("");
     fetchLaneDetails("");
   };
   const fetchData = async () => {
@@ -385,13 +390,17 @@ function TrainSchedule() {
     [vesselData, laneCD]
   );
 
-  const handleSave = async () => {
+  const handleSave = async (newAdd: string | null | undefined) => {
     // console.log("Updated OPR:", updatedOpr);
     // console.log("Added OPR:", addedOpr);
     // console.log("Updated Blocks:", updatedBlocks);
     // console.log("Added Blocks:", addedBlocks);
     // console.log("Added FPOD:", addedFpod);
     // console.log("Removed FPOD:", updatedFpod);
+    // console.log("newAdd:", newAdd);
+    // console.log("serviceName:", serviceName);
+    // console.log("serviceNameTMP:", serviceNameTmp);
+
     // Prepare oprs data from addedOpr and updatedOpr
     // Validate required fields
     if (!laneCD) {
@@ -399,7 +408,7 @@ function TrainSchedule() {
       return;
     }
 
-    if (!serviceName) {
+    if (!serviceNameTmp) {
       toast.error("Vui lòng nhập Service Name!");
       return;
     }
@@ -407,7 +416,7 @@ function TrainSchedule() {
     const oprsUpdate = updatedOpr.map((opr) => opr.cusCD);
     const dataAdd = {
       laneCD: laneCD,
-      laneName: serviceName,
+      laneName: serviceNameTmp,
       laneDtl: addedBlocks,
       oprs: oprs,
       fpods: addedFpod,
@@ -420,18 +429,17 @@ function TrainSchedule() {
     };
     const dataUpdate = {
       laneCD: laneCD,
-      laneName: serviceName,
+      laneName: serviceNameTmp,
       laneDtl: updatedBlocks,
       oprs: oprsUpdate,
       fpods: updatedFpod,
     };
+
     try {
       if (newAdd === null || newAdd === undefined) {
         await addNewShipSchedule(dataAdd);
         toast.success(mes("success.saveData"));
         setRefetchLaneTrigger((prev) => prev + 1);
-
-        newAdd = "A";
       } else if (
         addedBlocks.length > 0 ||
         addedFpod.length > 0 ||
@@ -443,7 +451,8 @@ function TrainSchedule() {
       if (
         updatedBlocks.length > 0 ||
         updatedFpod.length > 0 ||
-        oprsUpdate.length > 0
+        oprsUpdate.length > 0 ||
+        (serviceNameTmp !== serviceName && newAdd !== null)
       ) {
         await updateLaneSchedule(laneId, dataUpdate);
         toast.success(mes("success.saveData"));
@@ -575,6 +584,7 @@ function TrainSchedule() {
       setLaneCD(""); // Đặt giá trị của CSelectLaneCode về rỗng
       setLaneId(""); // Đặt ID liên quan về rỗng
       setServiceName(""); // Đặt Service Name về rỗng
+      setServiceNameTmp(""); // Đặt Service Name tạm về rỗng
       fetchLaneDetails(""); // Reset các dữ liệu liên quan
       toast.success(mes("success.dataDeleted"));
     } catch (error: any) {
@@ -595,7 +605,7 @@ function TrainSchedule() {
 
   // Add handler for service name changes
   const handleServiceNameChange = (value: string) => {
-    setServiceName(value);
+    setServiceNameTmp(value);
   };
   if (!isClient) {
     return null;
@@ -700,7 +710,7 @@ function TrainSchedule() {
                   hideAdd
                   onAdd={addRow}
                   onDelete={deleteRow}
-                  onSave={handleSave}
+                  onSave={() => handleSave(newAdd)}
                   rowSelected={t("thisLane")}
                 />
               </Col>
