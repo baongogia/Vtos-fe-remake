@@ -1,5 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import ActionButtons from "@/components/action-button";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { dtoOrderNo } from "@/model/mc/bai/orderNo";
+import { getOrderNo, getOrderNoDetail } from "@/services/mc/api";
+import { getRefNo, getStateModeDaoChuyen } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, message, Modal, Row } from "antd";
+import { Dayjs } from "dayjs";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,21 +22,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Modal, message, Row, Col, Button, Form } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import "@/app/globals.css";
-import { dtoOrderNo } from "@/model/mc/bai/orderNo";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import { getOrderNo, getOrderNoDetail } from "@/services/mc/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { toast } from "react-toastify";
-import { Dayjs } from "dayjs";
 import "./index.scss";
 
 interface FormValues {
@@ -41,6 +43,32 @@ const Waiting: React.FC = () => {
   const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
   const [rowDataDetail, setRowDataDetail] = useState<any[]>([]);
   // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]);
+  const [ord] = useState([
+    { value: "CPU", label: "By Control" },
+    { value: "CFS", label: "Stuffing/Unstuffing" },
+  ]);
+  const [stateMode, setStateMode] = useState<
+    { label: string; value: string }[]
+  >([]);
+  console.log(stateMode);
+
+  const [refNo, setRefNo] = useState<{ label: string; value: string }[]>([]);
+
+  const fetchDataDropdown = useCallback(async () => {
+    try {
+      const res = await getStateModeDaoChuyen();
+      const data = res.data.data;
+      setStateMode(data);
+
+      const resRefNo = await getRefNo();
+      console.log(resRefNo);
+
+      const dataRefNo = resRefNo.data;
+      setRefNo(dataRefNo);
+    } catch (error: any) {
+      console.log(error);
+    }
+  }, []);
 
   const fetchDataCus = useCallback(
     async (fromDate: string, toDate: string, refNo?: string) => {
@@ -59,12 +87,20 @@ const Waiting: React.FC = () => {
         }
         const res = await getOrderNo(searchFilter, fromDate, toDate);
         const data = res.data.data;
+        const transformedData = data.map((item: any) => {
+          const orderNo = item.orderNo || "";
+          return {
+            ...item,
+            ord: orderNo.substring(0, 3),
+            no: orderNo.substring(3),
+          };
+        });
         if (data.length <= 0) {
           toast.warning(mes("nofind"));
         } else {
           toast.success(mes("successs"));
         }
-        setRowData(data);
+        setRowData(transformedData);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -108,10 +144,26 @@ const Waiting: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "orderNo", headerName: t("ord"), editable: true },
-      { field: "orderNo", headerName: t("no"), editable: true },
+      {
+        field: "ord",
+        headerName: t("ord"),
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: ord,
+        },
+      },
+      { field: "no", headerName: t("no"), editable: true },
       { field: "description", headerName: t("description"), editable: true },
-      { field: "orderNo", headerName: t("orderNumber"), editable: true },
+      {
+        field: "refNo",
+        headerName: t("orderNumber"),
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: refNo,
+        },
+      },
       {
         field: "createTime",
         headerName: t("registrationDate"),
@@ -125,7 +177,7 @@ const Waiting: React.FC = () => {
       { field: "orderTime", headerName: t("issueDate"), editable: true },
       { field: "fDate", headerName: t("completionDate"), editable: true },
     ],
-    [t]
+    [t, ord, refNo]
   );
 
   const columnDefsDown: ColDef[] = useMemo(
@@ -182,6 +234,7 @@ const Waiting: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    fetchDataDropdown();
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
