@@ -29,7 +29,6 @@ import {
   getVesseDetail,
   getVesselName,
 } from "@/services/selectTableApi";
-import { ISelectCellEditorParams } from "ag-grid-community";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { toast } from "react-toastify";
 import { addBerthRegister } from "@/services/berth/api";
@@ -51,6 +50,7 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -112,7 +112,7 @@ const BerthRegister: React.FC = () => {
       const shipCd = await getVesselName();
       const shipCds = shipCd.data.map((item: any) => item.shipCD);
       // Ensure the special item is always included
-      const enhancedShipCd = ["", ...shipCds];
+      const enhancedShipCd = [...shipCds];
       setShipCDOptions(enhancedShipCd);
 
       const shipName = await getVesselName();
@@ -126,33 +126,33 @@ const BerthRegister: React.FC = () => {
       const oprCd = await getOPRMain("opr");
       const options = oprCd.data.data.map((item: any) => item.cusCD);
       // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
+      const enhancedOptions = [...options];
       setOprOptions(enhancedOptions);
 
       const berthCD = await getBerthCD();
       const berthCDs = berthCD.data.data.map((item: any) => item.berthCD);
       // Ensure the special item is always included
-      const enhancedBerthCDs = ["", ...berthCDs];
+      const enhancedBerthCDs = [...berthCDs];
       setBerthCDOptions(enhancedBerthCDs);
 
       const bitCD = await getBitCD(selectedBitCD);
       setBitCDData(bitCD.data.data);
       const bitCDs = bitCD.data.data.map((item: any) => item.bittCD);
       // Ensure the special item is always included
-      const enhancedBitCDs = ["", ...bitCDs];
+      const enhancedBitCDs = [...bitCDs];
       setBitCDOptions(enhancedBitCDs);
 
       const service = await getLane();
       const services = service.data.data.map((item: any) => item.laneCD);
 
       // Ensure the special item is always included
-      const enhancedServices = ["", ...services];
+      const enhancedServices = [...services];
       setServiceOptions(enhancedServices);
 
       const terminal = await getTeminal();
       const terminals = terminal.data.data.map((item: any) => item.gnrlCode);
       // Ensure the special item is always included
-      const enhancedTerminal = ["", ...terminals];
+      const enhancedTerminal = [...terminals];
       setTerminalOptions(enhancedTerminal);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -284,20 +284,23 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("shipCode"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        // cellEditorParams: {
+        //   values: shipCDOptions,
+        //   valueChanged: true,
+        //   onValueChange: () => {
+        //     const focusedCell = gridRef.current?.api.getFocusedCell();
+        //     if (focusedCell) {
+        //       gridRef.current?.api.stopEditing();
+        //     }
+        //   },
+        // } as ISelectCellEditorParams,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: shipCDOptions,
-          valueChanged: true,
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
-        } as ISelectCellEditorParams,
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "shipCD", params);
+          return itemErrorCellStyle(itemId, "oprCD", params);
         },
       },
       {
@@ -305,25 +308,25 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("shipName"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: shipNameOptions,
           onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
+                const focusedCell = gridRef.current?.api.getFocusedCell();
+                if (focusedCell) {
+                  gridRef.current?.api.stopEditing();
+                }
+              },
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
         },
         valueFormatter: (params) => {
           const found = shipNameOptions.find(
             (item) => item.value === params.value
           );
           return found ? found.label : params.value;
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "localSztp", params);
         },
       },
       { field: "shipYear", headerName: t("year"), editable: true },
@@ -332,15 +335,9 @@ const BerthRegister: React.FC = () => {
         field: "oprCD",
         headerName: t("operator"),
         editable: false,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -353,15 +350,9 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("dockCode"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: berthCDOptions,
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -373,15 +364,9 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("bittCode"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: berthCDOptions ? bitCDOptions : "",
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -392,7 +377,7 @@ const BerthRegister: React.FC = () => {
         field: "alongSide",
         headerName: t("alongSide"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: ["", "P", "S"],
           onValueChange: () => {
@@ -413,16 +398,10 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("serviceIn"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: serviceOptions,
-          onValueChange: () => {
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
-        } as ISelectCellEditorParams,
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "laneCD", params);
@@ -433,16 +412,10 @@ const BerthRegister: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("serviceOut"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: serviceOptions,
-          // onValueChange: () => {
-          //   const focusedCell = gridRef.current?.api.getFocusedCell();
-          //   if (focusedCell) {
-          //     gridRef.current?.api.stopEditing();
-          //   }
-          // },
-        } as ISelectCellEditorParams,
+        },
       },
       {
         field: "imVoy",
@@ -453,6 +426,13 @@ const BerthRegister: React.FC = () => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "imVoy", params);
         },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            params.data.imVoy = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "exVoy",
@@ -462,6 +442,13 @@ const BerthRegister: React.FC = () => {
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "exVoy", params);
+        },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            params.data.exVoy = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
         },
       },
       {
@@ -544,7 +531,7 @@ const BerthRegister: React.FC = () => {
         field: "terminalCD",
         headerName: t("deliveryPort"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: terminalOptions,
         },
@@ -932,6 +919,62 @@ const BerthRegister: React.FC = () => {
       });
     }
   );
+
+// Sử dụng hook để hỗ trợ dán dữ liệu
+      usePasteHandler(
+        () => rowData,
+        (newData) => {
+          setRowData(newData);
+          setEditedRows((prevEditedRows) => {
+            const updatedEditedRows = [...prevEditedRows];
+    
+            newData.forEach((newItem) => {
+              const existingIndex = updatedEditedRows.findIndex(
+                (editedItem) => getItemId(editedItem) === getItemId(newItem)
+              );
+    
+              if (existingIndex !== -1) {
+                updatedEditedRows[existingIndex] = {
+                  ...updatedEditedRows[existingIndex],
+                  ...newItem,
+                };
+              } else {
+                updatedEditedRows.push(newItem);
+              }
+            });
+    
+            return updatedEditedRows;
+          });
+        },
+        gridRef,
+        (changes) => {
+          setChangedValues((prevChangedValues) => {
+            const updatedChanges = [...prevChangedValues];
+    
+            changes.forEach((newChange) => {
+              if (!newChange.id) return;
+              const existingIndex = updatedChanges.findIndex(
+                (change) => change.id === newChange.id
+              );
+    
+              if (existingIndex !== -1) {
+                updatedChanges[existingIndex] = {
+                  ...updatedChanges[existingIndex],
+                  data: {
+                    ...updatedChanges[existingIndex].data,
+                    ...newChange.data,
+                  },
+                };
+              } else {
+                updatedChanges.push(newChange);
+              }
+            });
+    
+            return updatedChanges;
+          });
+        }
+      );
+
   if (!isClient) {
     return null; // Tránh render trên server
   }

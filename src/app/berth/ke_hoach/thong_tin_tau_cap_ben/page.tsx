@@ -54,7 +54,7 @@ function ShipArrivalInformation() {
     {
       key: "2",
       label: t("craneAssignment"),
-      children: <CraneAssignment shipKey={shipKey} />,
+      children: <CraneAssignment shipKey={shipKey} shipCD={shipCD}/>,
     },
     // {
     //   key: "3",
