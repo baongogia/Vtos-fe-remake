@@ -140,6 +140,14 @@ export default function SubAreaDefine() {
     }
   };
 
+  const resetClick = async () => {
+    try {
+      form.resetFields();
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   return (
     <LayoutContent
       layoutType={1}
@@ -153,8 +161,8 @@ export default function SubAreaDefine() {
                   label={t("port_code")}
                 />
               </Col>
-              
-                <Col span={12}>
+
+              <Col span={12}>
                 <Form.Item style={{ margin: 0 }} name={"area"}>
                   <CSelectSAreaEdit
                     style={{ width: "100%", height: 36 }}
@@ -163,9 +171,9 @@ export default function SubAreaDefine() {
                     value={area || ""}
                     onChange={(value) => setArea(value)}
                   />
-                  </Form.Item>
-                </Col>
-              
+                </Form.Item>
+              </Col>
+
               <Col
                 style={{
                   display: "flex",
@@ -297,6 +305,7 @@ export default function SubAreaDefine() {
                       letterSpacing: "1px",
                       padding: "0 24px",
                     }}
+                    onClick={resetClick}
                     origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
                   >
                     {t("reset")}

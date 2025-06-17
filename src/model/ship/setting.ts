@@ -1,8 +1,9 @@
 export interface dtoSetting {
-  id: string;
-  identityCD?: string | null;
-  remark: null;
+  id?: string;
+  unitKey?: string;
   cfgChk: boolean;
-  activeChk: boolean;
   terminalCD?: string | null;
+  identityCD?: string | null;
+  remark?: string | null;
+  activeChk: boolean;
 }

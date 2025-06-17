@@ -81,7 +81,6 @@ const CSelectSAreaEdit: React.FC<AutoCompleteAreaProps> = ({
         style={{ height: 36, ...style }}
         placeholder={placeholder}
         options={[
-          { key: "all", value: null, label: "" },
           ...areaData.map((area, index) => ({
             key: `${area.area}-${index}`,
             value: area.area,

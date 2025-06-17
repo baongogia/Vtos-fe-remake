@@ -1,25 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
+import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Divider, Form, Row } from "antd";
-import { useTranslations } from "next-intl";
-import { HiOutlinePencilAlt } from "react-icons/hi";
-import React, { useEffect, useState } from "react";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import DraggableComponent from "./yardDesgin";
+import { getDistinctBlock } from "@/services/om/api";
 import {
   createYardDefine,
   deleteYardDefine,
   getYardDefine,
   updateYardDefine,
 } from "@/services/yard/api";
+import { Col, Divider, Form, Row } from "antd";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { HiOutlinePencilAlt } from "react-icons/hi";
 import { toast } from "react-toastify";
-import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
-import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
-import { getBlock } from "@/services/om/api";
 import "./index.scss";
+import DraggableComponent from "./yardDesgin";
 
 type YardDefine = {
   id: number;
@@ -55,8 +55,8 @@ export default function YardDefine() {
 
   const fetchBlockOptions = async () => {
     try {
-      const res = await getBlock();
-      const dataBlocks = res.data.data;
+      const res = await getDistinctBlock();
+      const dataBlocks = res.data;
       const blockDropdownOptions = dataBlocks.map((item: any) => ({
         value: item.block || "",
         label: item.block || "",

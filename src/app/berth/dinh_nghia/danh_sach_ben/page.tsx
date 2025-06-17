@@ -585,7 +585,7 @@ const TerminalsList: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
-              columnFlex={0}
+              columnFlex={1}
             />
           </>
         }
