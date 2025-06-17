@@ -245,6 +245,13 @@ const Operator: React.FC = () => {
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: "agSelectCellEditor",
+        filter: "agTextColumnFilter",
+        valueGetter: (params) => {
+          const found = data.find(
+            (item) => item.code === params.data.paymentType
+          );
+          return found ? found.value : params.data.paymentType;
+        },
         flex: 2,
         minWidth: 210,
         cellEditorParams: {
