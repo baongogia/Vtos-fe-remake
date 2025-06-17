@@ -153,16 +153,19 @@ export default function SubAreaDefine() {
                   label={t("port_code")}
                 />
               </Col>
-              <Col span={12}>
-                <CSelectSAreaEdit
-                  style={{ width: "100%", height: 36 }}
-                  label={t("area")}
-                  allowClear
-                  value={area || ""}
-                  onChange={(value) => setArea(value)}
-                />
-              </Col>
-
+              
+                <Col span={12}>
+                <Form.Item style={{ margin: 0 }} name={"area"}>
+                  <CSelectSAreaEdit
+                    style={{ width: "100%", height: 36 }}
+                    label={t("area")}
+                    allowClear
+                    value={area || ""}
+                    onChange={(value) => setArea(value)}
+                  />
+                  </Form.Item>
+                </Col>
+              
               <Col
                 style={{
                   display: "flex",

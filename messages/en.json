@@ -352,6 +352,7 @@
     "duplicateID": "Duplicate ID: {id}",
     "error": {
       "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
+
       "invalidData": "Some rows have invalid data. Please correct them before saving.",
       "processingRows": "Error processing rows: {error}",
       "invalidRowCount": "Please enter a valid number of rows to add.",
@@ -2229,6 +2230,7 @@
     },
     "error": {
       "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
+      "duplicateGroup": "Duplicate group found.",
       "invalidData": "Some rows have invalid data. Please correct them before saving.",
       "processingRows": "Error processing rows: {error}",
       "invalidRowCount": "Please enter a valid number of rows to add.",
