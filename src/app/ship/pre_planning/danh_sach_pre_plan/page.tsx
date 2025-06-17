@@ -270,6 +270,9 @@ function PrePlanList() {
               </Col>
               <Col className="gutter-row" span={18}>
                 <ActionButtons
+                  hideAdd
+                  hideDelete
+                  hideSave
                   onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={onSave}

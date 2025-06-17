@@ -646,17 +646,17 @@ export default function ContainerLoadingPlan() {
             </div>
           </Tooltip>
         );
-        case "Weight":
-          return (
-            <Tooltip placement="bottomLeft" title="Weight">
-              <Image
-                src="/assets/image/weight.png"
-                alt="En"
-                width={25}
-                height={25}
-              />
-            </Tooltip>
-          );
+      case "Weight":
+        return (
+          <Tooltip placement="bottomLeft" title="Weight">
+            <Image
+              src="/assets/image/weight.png"
+              alt="En"
+              width={25}
+              height={25}
+            />
+          </Tooltip>
+        );
       case "RemoveS":
         return (
           <Tooltip placement="bottomLeft" title="RemoveS">
@@ -1082,7 +1082,13 @@ export default function ContainerLoadingPlan() {
             className=""
           >
             <div
-              style={{ border:`${selectedAction === "Weight" ? "1px solid #5dc9ef" : ""}`, borderRadius: 4, padding: 3 }}
+              style={{
+                border: `${
+                  selectedAction === "Weight" ? "1px solid #5dc9ef" : ""
+                }`,
+                borderRadius: 4,
+                padding: 3,
+              }}
               className="hover-col"
               onClick={() => {
                 setSelectedAction("Weight");
@@ -1097,7 +1103,7 @@ export default function ContainerLoadingPlan() {
             </div>
 
             <Cselect
-              style={{ width: "150px", paddingLeft:"10px" }}
+              style={{ width: "150px", paddingLeft: "10px" }}
               value={weight}
               onChange={(value) => setWeight(value)}
               options={[
@@ -1186,6 +1192,8 @@ export default function ContainerLoadingPlan() {
         <Col className="gutter-row" span={1}>
           <ActionButtons
             style={{ marginBottom: "0px" }}
+            hideAdd
+            hideDelete
             onSave={() => {
               setOnSaveProfile(true);
             }}

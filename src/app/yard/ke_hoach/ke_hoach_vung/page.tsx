@@ -287,6 +287,8 @@ const RegionalPlan: React.FC = () => {
                   {t("query")}
                 </Button>
                 <ActionButtons
+                  hideAdd
+                  hideSave
                   onAdd={() => console.log("Add")}
                   onSave={() => console.log("Save")}
                   onDelete={deleteRow}

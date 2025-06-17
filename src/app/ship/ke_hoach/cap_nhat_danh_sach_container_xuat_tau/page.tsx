@@ -416,6 +416,8 @@ function UpdateListContainerExport() {
             <div style={{ display: "flex", justifyContent: "right" }}>
               {/* <InputSearch placeholder={t("search")} /> */}
               <ActionButtons
+                hideAdd
+                hideDelete
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}

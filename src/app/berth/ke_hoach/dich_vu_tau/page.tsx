@@ -220,13 +220,13 @@ function TrainService() {
         cellEditorParams: {
           values: methodOptions,
           onValueChange: (newValue: string, params: any) => {
-            params.node.setDataValue('cjModeName', newValue); // cập nhật đúng hàng
+            params.node.setDataValue("cjModeName", newValue); // cập nhật đúng hàng
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
               gridRef.current?.api.stopEditing();
             }
           },
-        },        
+        },
         filter: true,
       },
       {
@@ -526,6 +526,7 @@ function TrainService() {
                   </div>
                   <div>
                     <ActionButtons
+                      hideDelete
                       onAdd={addRow}
                       onDelete={() => console.log("Delete")}
                       onSave={onSave}
