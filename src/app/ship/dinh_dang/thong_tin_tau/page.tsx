@@ -98,7 +98,7 @@ export default function InformationShip() {
       setNationOptions(nation.data);
       setOprOptions(
         oprCd.data.data.map((item: any) => ({
-          label: item.cusName,
+          label: item.cusCD,
           value: item.cusCD,
         }))
       );
