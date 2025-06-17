@@ -103,14 +103,15 @@ export const addMenu = (data: any) => {
 };
 
 export const updateMenu = (
-  data: {
-    resourceId: string;
-    menu: string;
-    screenName: string;
-    function: string;
-    attributes: { parent: [string] };
-    scopes: { id: string; name: string }[];
-  }[]
+  // data: {
+  //   resourceId: string;
+  //   menu: string;
+  //   screenName: string;
+  //   function: string;
+  //   attributes: { parent: [string] };
+  //   scopes: { id: string; name: string }[];
+  // }[]
+  data: any
 ) => {
   return api.put("/v1/sa/resource/{id}", data);
 };
