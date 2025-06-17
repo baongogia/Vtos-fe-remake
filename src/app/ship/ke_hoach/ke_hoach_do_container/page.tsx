@@ -232,6 +232,8 @@ export default function ContainerDischargePlan() {
         <Col className="gutter-row" span={1}>
           <ActionButtons
             style={{ marginBottom: "0px" }}
+            hideAdd
+            hideDelete
             onSave={() => {
               setOnSaveProfile(true);
             }}

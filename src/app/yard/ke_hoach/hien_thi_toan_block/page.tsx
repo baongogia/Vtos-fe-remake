@@ -1398,7 +1398,7 @@ export default function DisplayEntireBlock() {
                 </Col>
                 {/* Save */}
                 <Col style={{ marginBottom: -12 }} span={4}>
-                  <ActionButtons onSave={() => {}} />
+                  <ActionButtons hideAdd hideDelete onSave={() => {}} />
                 </Col>
               </Row>
             </>

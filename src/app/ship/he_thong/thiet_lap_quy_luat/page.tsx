@@ -119,6 +119,9 @@ const Setting: React.FC = () => {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
+                hideAdd
+                hideDelete
+                hideSave
                 onDelete={deleteRow}
                 onSave={onSave}
                 rowSelected={rowSelected}
