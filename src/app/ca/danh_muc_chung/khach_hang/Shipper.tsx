@@ -243,6 +243,13 @@ const Shipper: React.FC = () => {
         field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
+        filter: "agTextColumnFilter",
+        valueGetter: (params) => {
+          const found = data.find(
+            (item) => item.code === params.data.paymentType
+          );
+          return found ? found.value : params.data.paymentType;
+        },
         flex: 2,
         minWidth: 210,
         cellEditor: "agSelectCellEditor",
