@@ -525,15 +525,24 @@ const Direction = () => {
         <input
           type="number"
           id="newRowsCountt"
-          value={newRowsCount}
+          min={1}
+          max={1000}
+          value={isNaN(newRowsCount) ? "" : newRowsCount}
           onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
+            const rawValue = e.target.value;
+            const parsed = Number(rawValue);
+
+            if (rawValue === "") {
+              setNewRowsCount(NaN);
+            } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
+              setNewRowsCount(parsed);
+            }
           }}
           onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+            const parsed = Number(e.target.value);
+            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
+              setNewRowsCount(1);
+            }
           }}
           style={{ marginLeft: "5px" }}
         />

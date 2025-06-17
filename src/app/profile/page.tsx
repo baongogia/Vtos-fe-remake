@@ -1,18 +1,20 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { getUser } from "@/services/sa/api";
 import { toast } from "react-toastify";
-import { Col, Modal, Row } from "antd";
-import { MdOutlineMailOutline } from "react-icons/md";
-import { FaBirthdayCake, FaIdCardAlt, FaPhoneAlt } from "react-icons/fa";
-import LoadingTruck from "@/components/loading";
-import { IoMdArrowRoundBack } from "react-icons/io";
-import { FaUserGroup } from "react-icons/fa6";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
 import { RootState } from "@/lib/RootReducer";
 import { useSelector } from "react-redux";
+import {
+  FaEnvelope,
+  FaPhone,
+  FaCalendarAlt,
+  FaUsers,
+  FaUser,
+} from "react-icons/fa";
+import { Col, Row } from "antd";
 interface User {
   id: number;
   username: string;
@@ -26,8 +28,12 @@ interface User {
   };
 }
 
-export default function Profile() {
-  const t = useTranslations("Profile");
+export default function Profile({
+  setProfileModalOpen,
+}: {
+  setProfileModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+  const t = useTranslations("HeaderMain");
   React.useEffect(() => {
     // Hàm để chặn cuộn
     const preventScroll = (event: Event) => {
@@ -52,20 +58,11 @@ export default function Profile() {
 
   // Get user data
   const [userData, setUserData] = useState<User[]>([]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [exitAnim, setExitAnim] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  console.log(" Profile ~ userData:", userData);
   const { userProfile } = useSelector((state: RootState) => state.auth);
-
-  const showModal = () => {
-    setIsModalVisible(true);
-  };
-
-  const handleOk = () => {
-    setIsModalVisible(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalVisible(false);
-  };
+  console.log(" Profile ~ userProfile:", userProfile);
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -88,145 +85,131 @@ export default function Profile() {
     fetchUserData();
   }, [fetchUserData]);
 
-  const infor = ({
-    title,
-    icon,
-    isEmail = false,
-  }: {
-    title?: string;
-    isEmail?: boolean;
-    icon?: React.ElementType;
-  }) => {
-    return (
-      <Col span={8}>
-        <div className="profile__header-infor-item">
-          {icon && React.createElement(icon)}
-          <span
-            style={{
-              fontSize: "1.5vw",
-              width: "12vw",
-              textAlign: "left",
-              textTransform: isEmail ? "none" : "capitalize",
-            }}
-          >
-            {title}
-          </span>
-        </div>
-      </Col>
-    );
+  const handleClose = () => {
+    setExitAnim(true);
+    setTimeout(() => setProfileModalOpen(false), 300);
   };
 
   return (
-    <div
-      className="pro-bg"
-      style={{ position: "relative", width: "100vw", height: "100vh" }}
-    >
-      <div className="box">
-        <div className="wave -one"></div>
-        <div className="wave -two"></div>
-        <div className="wave -three"></div>
-      </div>
-      {/* Loading when fetch user data */}
-      {userData.length === 0 ? (
-        <LoadingTruck />
-      ) : (
-        <div className="profile card">
-          <div className="profile__container">
-            <div className="profile__header">
-              {/* Background */}
-              <div className="profile__header-cover"></div>
-              {/* User Avatar */}
-              <div className="profile__header-avt"></div>
-              {/* Backward */}
+    <div className="">
+      <div className="profile-backdrop"></div>
+      <div
+        className={`profile-slide-panel low-drag-modal${
+          exitAnim ? " exit" : ""
+        }`}
+      >
+        <div className="boat-cont">
+          <div className="profile-header">
+            <span>{t("profile")}</span>
+            <button className="close-btn" onClick={handleClose}>
+              ×
+            </button>
+          </div>
+          <div className="profile-content">
+            <div className="profile-info">
               <div
-                className="profile__header-back"
-                onClick={() => window.history.back()}
-              >
-                <IoMdArrowRoundBack color="#fff" />
+                className="card-cover"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${
+                    userProfile?.fullName?.charCodeAt(0) % 360
+                  }, 80%, 80%), hsl(${
+                    (userProfile?.fullName?.charCodeAt(0) + 45) % 360
+                  }, 90%, 85%))`,
+                }}
+              ></div>
+              <div className="card-avatar">
+                {userProfile?.fullName?.charAt(0).toUpperCase()}
               </div>
-
-              {/* User Name */}
-              <div className="profile__header-username">
-                {userProfile?.userName}
-              </div>
-              {/* User Information */}
-              <Row
-                style={{ padding: "1vw", display: "flex", flexWrap: "wrap" }}
-                // gutter={[12, 20]}
+              <span
+                style={{
+                  fontSize: "1.5rem",
+                  fontWeight: "bold",
+                  color: "black",
+                  textTransform: "capitalize",
+                  textAlign: "center",
+                }}
               >
-                {infor({
-                  title: userProfile?.email,
-                  isEmail: true,
-                  icon: MdOutlineMailOutline,
-                })}
+                {userProfile?.fullName || "Không có"}
+              </span>
+              <span className="card-role">
+                {userProfile?.group?.join(", ") || ""}
+              </span>
+              <div className="profile-fields">
+                <p>
+                  <strong>
+                    <FaEnvelope /> Email
+                  </strong>
+                  <span>{userProfile?.email || "Không có"}</span>
+                </p>
+                <p>
+                  <strong>
+                    <FaPhone /> Số điện thoại
+                  </strong>
+                  <span>{userProfile?.phone || "Không có"}</span>
+                </p>
+                <p>
+                  <strong>
+                    <FaCalendarAlt /> Ngày sinh
+                  </strong>
+                  <span>{userProfile?.birthDay || "Không có"}</span>
+                </p>
+                <p>
+                  <strong>
+                    <FaUsers /> Nhóm
+                  </strong>
+                  <span>{userProfile?.group?.join(", ") || "Không có"}</span>
+                </p>
+                <p>
+                  <strong>
+                    <FaUser /> Tên người dùng
+                  </strong>
+                  <span>{userProfile?.userName || "Không có"}</span>
+                </p>
+              </div>
+            </div>
 
-                {infor({
-                  title: userProfile?.fullName,
-                  icon: FaIdCardAlt,
-                })}
-
-                {infor({
-                  title: userProfile?.phone,
-                  icon: FaPhoneAlt,
-                })}
-
-                {infor({
-                  title: userProfile?.group.join(", "),
-                  icon: FaUserGroup,
-                })}
-
-                {infor({
-                  title: userProfile.birthDay,
-                  icon: FaBirthdayCake,
-                })}
-                {/* Forgot pass button */}
-                <Col span={8} onClick={showModal}>
-                  <div className="buttonfw">
-                    <span
-                      style={{
-                        fontSize: "1.5vw",
-                        width: "100%",
-                        textAlign: "center",
-                      }}
+            <div className="reset-flip-container">
+              <div className={`reset-flip-card${showReset ? " flipped" : ""}`}>
+                <div className="reset-flip-front">
+                  <button
+                    onClick={() => setShowReset(true)}
+                    className="flip-btn"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div className="reset-flip-back">
+                  <div className="flip-back-content">
+                    <Row gutter={[12, 12]}>
+                      <Col span={12}>
+                        <input
+                          type="password"
+                          placeholder="Mật khẩu hiện tại"
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <input type="password" placeholder="Mật khẩu mới" />
+                      </Col>
+                      <Col span={24}>
+                        <input
+                          type="password"
+                          placeholder="Xác nhận mật khẩu mới"
+                        />
+                      </Col>
+                    </Row>
+                    <button
+                      onClick={() => setShowReset(false)}
+                      className="flip-btn back"
                     >
-                      {t("changepass")}
-                    </span>
+                      Quay lại
+                    </button>
                   </div>
-                </Col>
-              </Row>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      )}
-      {/* Modal forgot password */}
-      <Modal
-        title="Change Password"
-        visible={isModalVisible}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        centered
-      >
-        <Row gutter={[12, 16]}>
-          <Col span={24}>
-            <CInputLabel
-              style={{ width: "100%", height: 36 }}
-              label="Old password"
-            />
-          </Col>
-          <Col span={24}>
-            <CInputLabel
-              style={{ width: "100%", height: 36 }}
-              label="New password"
-            />
-          </Col>
-          <Col span={24}>
-            <CInputLabel
-              style={{ width: "100%", height: 36 }}
-              label="Confirm new password"
-            />
-          </Col>
-        </Row>
-      </Modal>
+      </div>
     </div>
   );
 }

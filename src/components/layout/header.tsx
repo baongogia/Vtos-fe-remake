@@ -9,7 +9,7 @@ import {
 import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+// import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
@@ -24,6 +24,7 @@ import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
+import Profile from "@/app/profile/page";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -1225,6 +1226,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     },
   ].filter(Boolean); // Lọc những giá trị null/undefined
 
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  console.log(" isProfileModalOpen:", isProfileModalOpen);
   const items: MenuProps["items"] = [
     {
       label: (
@@ -1238,7 +1241,14 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       key: "1",
     },
     {
-      label: <Link href="/profile">{t("profile")}</Link>,
+      label: (
+        <p
+          onClick={() => setIsProfileModalOpen(true)}
+          style={{ display: "block", width: "100%" }}
+        >
+          {t("profile")}
+        </p>
+      ),
       key: "2",
     },
   ];
@@ -1430,7 +1440,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
             {/* User email */}
             <div className="user">
               <FaRegUser size={20} />
-              <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
+              <span style={{ fontSize: 16 }}>{userProfile?.userName}</span>
             </div>
             {/* Language */}
             <LocaleSwitcher />
@@ -1563,6 +1573,10 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
           onClose={() => setIsShipModalOpen(false)}
           onSelectShip={handleSelectShip}
         />
+      )}
+      {/* Profile Slide Panel Modal */}
+      {isProfileModalOpen && (
+        <Profile setProfileModalOpen={setIsProfileModalOpen} />
       )}
     </>
   );
