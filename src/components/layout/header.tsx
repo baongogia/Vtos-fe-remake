@@ -24,7 +24,7 @@ import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
-import Profile from "@/app/profile/page";
+// import Profile from "@/app/profile/page";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -1576,7 +1576,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       )}
       {/* Profile Slide Panel Modal */}
       {isProfileModalOpen && (
-        <Profile setProfileModalOpen={setIsProfileModalOpen} />
+        // <Profile setProfileModalOpen={setIsProfileModalOpen} />
+        <></>
       )}
     </>
   );
