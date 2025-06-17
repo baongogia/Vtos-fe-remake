@@ -49,6 +49,7 @@ const Operator: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const mes = useTranslations("HandleNotion");
+  const [columnFlex, setColumnFlex] = useState(0);
 
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   // Use the imported helper functions for item-specific validation
@@ -148,7 +149,7 @@ const Operator: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        width: 210,
+        // width: 210,
         field: "cusCD",
         headerName: t("noID"),
         headerClass: "header-with-asterisk",
@@ -178,8 +179,7 @@ const Operator: React.FC = () => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cusName", params);
         },
-        width: 210,
-
+        // width: 210,
       },
       {
         field: "vatCD",
@@ -274,6 +274,21 @@ const Operator: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+      // Nếu màn hình lớn hơn 1200px thì dùng columnFlex = 1
+      setColumnFlex(width >= 1200 ? 1 : 0);
+    };
+  
+    // Gọi ngay lần đầu
+    handleResize();
+  
+    // Lắng nghe resize
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const onCellValueChanged = useCallback(
@@ -590,7 +605,7 @@ const Operator: React.FC = () => {
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={16}
-              columnFlex={0}
+              columnFlex={columnFlex}
               loading={loading}
             />
           </>

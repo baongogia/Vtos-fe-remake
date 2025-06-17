@@ -638,7 +638,11 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons onSave={onSave} />
+              <ActionButtons 
+              hideAdd
+              hideDelete
+              hideDivider
+              onSave={onSave} />
             </div>
 
             <AgGridComponent

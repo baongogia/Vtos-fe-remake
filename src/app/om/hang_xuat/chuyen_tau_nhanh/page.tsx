@@ -341,6 +341,9 @@ const FastVesselTransfer: React.FC = () => {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
+              hideAdd={true}
+              hideDelete={true}
+              hideDivider={true}
               onSave={onSave}
               />
             </div>
