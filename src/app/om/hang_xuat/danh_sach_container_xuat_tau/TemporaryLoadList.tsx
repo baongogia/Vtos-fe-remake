@@ -74,7 +74,7 @@ interface FormValues {
   contType?: string;
   contSize?: string;
   statusSelected?: number;
-  cjMode?: string;
+  cjModeCD?: string;
   cntrNo?: string;
   pod?: string;
   cargoTypeCD?: string;
@@ -282,7 +282,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       contType?: string,
       contSize?: string,
       statusSelected?: number,
-      cjMode?: string,
+      cjModeCD?: string,
       cntrNo?: string,
       podFilter?: string,
       cargoTypeCD?: string,
@@ -344,11 +344,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             value: status,
           });
         }
-        if (cjMode) {
+        if (cjModeCD) {
           searchFilter.push({
-            key: "cjMode",
+            key: "cjModeCD",
             type: FilterOperationType.IContains,
-            value: cjMode,
+            value: cjModeCD,
           });
         }
         const res = await getListContainerExportParams(
@@ -395,7 +395,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       values.contType,
       values.contSize,
       values.statusSelected,
-      values.cjMode,
+      values.cjModeCD,
       values.cntrNo,
       values.pod,
       values.cargoTypeCD,
@@ -990,17 +990,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "sealNo2",
       },
       {
-        field: "cjModeCD",
+        field: "cjModeCDCD",
         headerClass: "header-with-asterisk",
         headerName:
-          t("solution") + (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
+          t("solution") + (validationErrors.includes("cjModeCDCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
+          validationErrorsFromRedux.find((err) => err.field === "cjModeCDCD")
             ?.message || "",
         cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cjModeCD")
+          params.data.isError && validationErrors.includes("cjModeCDCD")
             ? { border: "1px solid orange" }
             : null,
         cellEditorParams: {
@@ -1734,7 +1734,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     {
                       span: 6,
                       title: t("method"),
-                      name: "cjMode",
+                      name: "cjModeCD",
                       options: [
                         { defaultValue: "all", label: "*" },
                         { value: "XTAU", label: t("exportport") },
