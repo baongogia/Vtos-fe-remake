@@ -7,7 +7,10 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
-import { clearAllItemErrors, selectAllErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -17,7 +20,11 @@ import {
   updateCustomer,
 } from "@/services/ca/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -105,9 +112,9 @@ const Operator: React.FC = () => {
         field: keyof dtoCustomer;
         label: string;
       }> = [
-          { field: "cusCD", label: t("noID") },
-          { field: "cusName", label: t("Customer Name") },
-        ];
+        { field: "cusCD", label: t("noID") },
+        { field: "cusName", label: t("Customer Name") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -124,11 +131,11 @@ const Operator: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -148,11 +155,12 @@ const Operator: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        width: 210,
         field: "cusCD",
         headerName: t("noID"),
         headerClass: "header-with-asterisk",
         editable: true,
+        flex: 2,
+        minWidth: 210,
         cellStyle: (params) => {
           if (duplicateCusIDs.includes(params.value)) {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
@@ -174,47 +182,54 @@ const Operator: React.FC = () => {
         headerName: t("Customer Name"),
         editable: true,
         headerClass: "header-with-asterisk",
+        flex: 2,
+        minWidth: 210,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cusName", params);
         },
-        width: 210,
-
       },
       {
         field: "vatCD",
         headerName: t("VATCode"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
-      // {
-      //   field: "paymentType",
-      //   headerName: t("Customer Type"),
-      //   editable: true,
-      // },
       {
         field: "tel",
         headerName: t("Phone"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "fax",
         headerName: t("Fax"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "address",
         headerName: t("Address"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "email",
         headerName: t("Email"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
       },
       {
         field: "isActive",
         headerName: t("Active"),
         editable: true,
+        flex: 2,
+        minWidth: 210,
         cellRendererFramework: (params: any) => (
           <Checkbox
             checked={params.value}
@@ -229,6 +244,8 @@ const Operator: React.FC = () => {
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: "agSelectCellEditor",
+        flex: 2,
+        minWidth: 210,
         cellEditorParams: {
           values: data.map((item) => item.code), // Sử dụng code để lưu trữ
         },
@@ -332,7 +349,6 @@ const Operator: React.FC = () => {
     },
     [rowData]
   );
-
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
@@ -590,7 +606,6 @@ const Operator: React.FC = () => {
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={16}
-              columnFlex={0}
               loading={loading}
             />
           </>

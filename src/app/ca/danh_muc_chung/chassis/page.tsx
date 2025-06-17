@@ -28,8 +28,15 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 
@@ -92,10 +99,10 @@ const Chassis: React.FC = () => {
         field: keyof dtoChassis;
         label: string;
       }> = [
-          { field: "chzGroup", label: t("group") },
-          { field: "groupDESC", label: t("description") },
-          { field: "tareWGT", label: t("weight") },
-        ];
+        { field: "chzGroup", label: t("group") },
+        { field: "groupDESC", label: t("description") },
+        { field: "tareWGT", label: t("weight") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -112,11 +119,11 @@ const Chassis: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -329,13 +336,11 @@ const Chassis: React.FC = () => {
     }
   );
 
-
-
   // Save data
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateChzGroup.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        toast.error(mes("error.duplicateGroup"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -446,7 +451,14 @@ const Chassis: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, validateRowData, mes, changedValues, duplicateChzGroup, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    mes,
+    changedValues,
+    duplicateChzGroup,
+    rowData,
+  ]);
 
   // Add new rows
   const addRow = useCallback(() => {
@@ -462,7 +474,7 @@ const Chassis: React.FC = () => {
           unitKey: `${Date.now()}_${i}`,
           chzGroup: "",
           groupDESC: "",
-          tareWGT: 1,
+          tareWGT: null,
         });
       }
 
