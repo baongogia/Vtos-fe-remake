@@ -59,10 +59,7 @@ const Waiting: React.FC = () => {
       const res = await getStateModeDaoChuyen();
       const data = res.data.data;
       setStateMode(data);
-
       const resRefNo = await getRefNo();
-      console.log(resRefNo);
-
       const dataRefNo = resRefNo.data;
       setRefNo(dataRefNo);
     } catch (error: any) {

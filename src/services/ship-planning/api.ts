@@ -10,11 +10,20 @@ import {
   dtoAllocationRequest,
   dtoUnallocationRequest,
 } from "@/model/ship/ke-hoach/Allocation";
+import { dtoSetting } from "@/model/ship/setting";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/shipPlanning/ship-rule?${queryString}`);
+};
+
+export const addShipRule = (data: dtoSetting) => {
+  return api.post("/v1/shipPlanning/ship-rule", data);
+};
+
+export const updateShipRule = (id: string, data: dtoSetting) => {
+  return api.put(`/v1/shipPlanning/ship-rule/${id}`, data);
 };
 
 export const getShipInfor = (searchFilter: SearchFilter[] = []) => {

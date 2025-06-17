@@ -105,8 +105,9 @@ export const addMenu = (data: any) => {
 export const updateMenu = (
   data: {
     resourceId: string;
-    name: string;
-    displayName: string;
+    menu: string;
+    screenName: string;
+    function: string;
     attributes: { parent: [string] };
     scopes: { id: string; name: string }[];
   }[]

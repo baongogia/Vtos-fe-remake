@@ -433,7 +433,6 @@ const ProductManifest: React.FC = () => {
           { field: "oogBack", label: t("oogBack") },
           { field: "oogFront", label: t("oogFront") },
         ];
-
         oogFields.forEach(({ field, label }) => {
           if (
             !validateField(label, data[field], true, field, "string", itemId)

@@ -32,6 +32,7 @@ import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
 import { debounce } from "lodash";
+import { useTranslations } from "next-intl";
 
 interface SavedData {
   cBay: string;
@@ -63,6 +64,7 @@ function ShipDesign() {
     { label: "Hầm", value: HOLD },
     { label: "Nắp Hầm", value: COVER },
   ];
+  const t = useTranslations("ShipDesign");
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false); // Thêm state loading
   const [selectedBay, setSelectedBay] = useState<string>(
@@ -213,11 +215,9 @@ function ShipDesign() {
     setCopiedData(dataToCopy);
 
     if (dataToCopy.length > 0) {
-      message.success("Data copied successfully for selected bay and options.");
+      message.success(t("dataCopy"));
     } else {
-      message.warning(
-        "No matching data found for the selected bay and options."
-      );
+      message.warning(t("noMatchingData"));
     }
 
     console.log("Copied data:", dataToCopy);
@@ -227,7 +227,7 @@ function ShipDesign() {
     setIsPasteActive((prev) => !prev); // Toggle paste state
     setIsCopyActive(false);
     if (copiedData.length === 0) {
-      message.warning("No data to paste. Please copy data first.");
+      message.warning(t("noDataPaste"));
       return;
     }
 

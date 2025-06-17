@@ -1075,7 +1075,7 @@ const TransitContainer: React.FC = () => {
           values: cAreaOptions,
         },
       },
-      { field: "term", headerName: t("tag"), editable: true },
+      { field: "term", headerName: "Term", editable: true },
       { field: "note", headerName: t("notes"), editable: true },
     ],
     [
