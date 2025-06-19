@@ -34,7 +34,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
       const data = res.data;
       setVesselScheduleID(data.id);
       setOprCD(data.oprCD);
-      console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
+      // console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
 
       form.setFieldsValue(data);
       if (data <= 0) {

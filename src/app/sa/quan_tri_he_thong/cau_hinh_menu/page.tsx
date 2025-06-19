@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { deleteMenu, getMenu, updateMenu } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col } from "antd";
+import { Col, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
@@ -16,7 +16,8 @@ import "./index.scss";
 import Loading from "@/components/LoadingPage";
 
 export interface dtoMenuConfiguration {
-  id: string;
+  id?: string;
+  unitKey?: string;
   menu: string;
   screenName: string;
   function: string;
@@ -53,6 +54,8 @@ function MenuConfiguration() {
   const [editedRows, setEditedRows] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
@@ -568,8 +571,9 @@ function MenuConfiguration() {
     setLoading(true);
     const payload: {
       resourceId: string;
-      name: string;
-      displayName: string;
+      menu: string;
+      screenName: string;
+      function: string;
       attributes: {
         parent: [string];
       };
@@ -580,16 +584,18 @@ function MenuConfiguration() {
       if (row.type === "child") {
         const menuData: {
           resourceId: string;
-          name: string;
-          displayName: string;
+          menu: string;
+          screenName: string;
+          function: string;
           attributes: {
             parent: [string];
           };
           scopes: { id: string; name: string }[];
         } = {
-          resourceId: row.id,
-          name: row.screenName,
-          displayName: row.function,
+          resourceId: row.id!,
+          menu: row.menu,
+          screenName: row.screenName,
+          function: row.function,
           attributes: {
             parent: [row.parent || ""],
           },
@@ -642,6 +648,41 @@ function MenuConfiguration() {
     }
   }, [gridData, mes]);
 
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: dtoMenuConfiguration[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          unitKey: `${Date.now()}_${i}`,
+          menu: "",
+          screenName: "",
+          function: "",
+          all: false,
+          view: false,
+          create: false,
+          update: false,
+          delete: false,
+        });
+      }
+      // Use unshift to add new rows to the top
+      // setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount, mes]);
+
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -669,6 +710,30 @@ function MenuConfiguration() {
 
   return (
     <>
+      <Modal
+        title={t("addNewRow")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("addQuestion")}</label>
+        <input
+          type="number"
+          id="newRowsCountt"
+          value={newRowsCount}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -689,6 +754,7 @@ function MenuConfiguration() {
                 }}
               >
                 <ActionButtons
+                  onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={onSave}
                   rowSelected={0}

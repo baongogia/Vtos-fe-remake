@@ -2,33 +2,22 @@ import {
   CustomCellEditorProps,
   useGridCellEditor,
 } from "@ag-grid-community/react";
-import React, { memo, useCallback, useEffect, useRef } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 
 interface NumericCellEditorProps extends CustomCellEditorProps {
-  value: number | null;
-  onValueChange: (val: number | null) => void;
+  value: string | null;
+  onValueChange: (val: string | null) => void;
   eventKey: string | null;
   cellStartedEdit: boolean;
 }
 
 const NumericCellEditor: React.FC<NumericCellEditorProps> = memo(
-  ({ value, onValueChange, eventKey, cellStartedEdit }) => {
+  ({ value: initialValue, onValueChange, cellStartedEdit }) => {
     const refInput = useRef<HTMLInputElement>(null);
-
-    const updateValue = (val: string) => {
-      onValueChange(val === "" ? null : parseInt(val, 10));
-    };
-
-    useEffect(() => {
-      updateValue(isCharNumeric(eventKey) ? eventKey! : String(value ?? ""));
-      if (cellStartedEdit) {
-        refInput.current?.focus();
-        refInput.current?.select();
-      }
-    }, [eventKey, cellStartedEdit, value]);
+    const [value, setValue] = useState<string>(initialValue ?? "");
 
     const isCharNumeric = (charStr: string | null) => {
-      return charStr != null && /^\d+$/.test(charStr);
+      return charStr != null && /^[0-9]$/.test(charStr ?? "");
     };
 
     const isNumericKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -40,9 +29,23 @@ const NumericCellEditor: React.FC<NumericCellEditorProps> = memo(
       if (!event.key || event.key.length !== 1 || isNumericKey(event)) {
         return;
       }
-      refInput.current?.focus();
       event.preventDefault();
     };
+
+    const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = e.target.value;
+      if (/^\d*$/.test(val)) {
+        setValue(val);
+        onValueChange(val === "" ? null : val);
+      }
+    };
+
+    useEffect(() => {
+      if (cellStartedEdit) {
+        refInput.current?.focus();
+        refInput.current?.select();
+      }
+    }, [cellStartedEdit]);
 
     const focusIn = useCallback(() => {
       refInput.current?.focus();
@@ -61,9 +64,10 @@ const NumericCellEditor: React.FC<NumericCellEditorProps> = memo(
 
     return (
       <input
+        style={{ height: "100%" }}
         ref={refInput}
-        value={value == null ? "" : value}
-        onChange={(event) => updateValue(event.target.value)}
+        value={value}
+        onChange={onChange}
         onKeyDown={onKeyDown}
         className="ag-input-field-input"
       />

@@ -6,7 +6,6 @@ export interface dtoCraneAssignment {
   dEndTime?: Date | null;
   berthDate?: Date | null;
   note?: string | null;
-  isUnchecked?: boolean;
   check?: boolean;
 }
 
