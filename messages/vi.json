@@ -4113,7 +4113,13 @@
     "device": "Thiết bị",
     "device_direction": "Hướng thiết bị",
     "bay_direction": "Hướng Bay",
-    "row_direction": "Hướng Row"
+    "row_direction": "Hướng Row",
+    "please_enter_block": "Vui lòng nhập mã bãi",
+    "please_enter_podCD": "Vui lòng nhập mã cảng",
+    "please_enter_bay": "Vui lòng nhập số Bay",
+    "please_enter_row": "Vui lòng nhập mã Row",
+    "please_enter_tier": "Vui lòng nhập mã Tier",
+    "please_enter_handling_equipment": "Vui lòng chọn thiết bị bốc xếp"
   },
   "SubAreaDefine": {
     "port_code": "Mã cảng",

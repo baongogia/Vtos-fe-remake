@@ -990,17 +990,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "sealNo2",
       },
       {
-        field: "cjModeCDCD",
+        field: "cjModeCD",
         headerClass: "header-with-asterisk",
         headerName:
           t("solution") + (validationErrors.includes("cjModeCDCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cjModeCDCD")
+          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
             ?.message || "",
         cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cjModeCDCD")
+          params.data.isError && validationErrors.includes("cjModeCD")
             ? { border: "1px solid orange" }
             : null,
         cellEditorParams: {
