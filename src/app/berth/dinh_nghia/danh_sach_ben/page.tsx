@@ -531,6 +531,16 @@ const TerminalsList: React.FC = () => {
     );
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -547,15 +557,18 @@ const TerminalsList: React.FC = () => {
         <input
           type="number"
           id="newRowsCountt"
+          min={1}
+          max={1000}
           value={newRowsCount}
           onChange={(e: any) => {
             // Cho phép người dùng nhập bất kỳ giá trị nào
             setNewRowsCount(e.target.value);
           }}
           onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+            const parsed = Number(e.target.value);
+            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
+              setNewRowsCount(1);
+            }
           }}
           style={{ marginLeft: "5px" }}
         />
@@ -584,7 +597,7 @@ const TerminalsList: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={14}
+              maxRowsVisible={12}
               columnFlex={1}
             />
           </>
