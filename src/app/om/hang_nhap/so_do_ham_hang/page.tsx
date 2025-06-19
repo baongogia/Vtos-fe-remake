@@ -76,6 +76,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { store } from "@/lib/store";
+import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -1019,6 +1020,7 @@ const StowageBayPlan: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("isShipside"),
         editable: true,
+        cellEditor: NumericCellEditor,
         cellStyle: (params) => {
           if (duplicateVPos.includes(params.value)) {
             return {

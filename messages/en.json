@@ -6064,6 +6064,8 @@
     "craneAssignment": "Crane Assignment",
     "dockPlan": "Dock Plan",
     "shipInformation": "Ship Information",
+    "updatedSuccess": "Updated successfully",
+    "notValid": "Start date must not be smaller than ",
     "User Voy": "User Voy",
     "Container Info": "Container Info",
     "Container Oty": "Container Oty",

@@ -232,7 +232,7 @@ export const getShipKey = (
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/om/ship-key${queryString}shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
+    `/v1/om/ship-key${queryString}&shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
   );
 };
 

@@ -12,7 +12,9 @@ import {
 import {
   getCraneAssignment,
   getCraneAssignmentStatus,
+  getVesselPlan,
   updateCraneAssignment,
+  updateShipPlan,
 } from "@/services/berth/api";
 import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
@@ -26,6 +28,10 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import ActionButtons from "@/components/action-button";
 import { getItemId } from "@/utils/client/validationHelpers";
 
+export function getItemIdGanCau(row: any): string | undefined {
+  return row.id != null ? row.id : row._id;
+}
+
 interface CraneAssignmentProps {
   shipKey: string;
   shipCD: string;
@@ -37,16 +43,42 @@ interface FormValues {
   equNo: string;
 }
 
-export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProps) {
+export default function CraneAssignment({
+  shipKey,
+  shipCD,
+}: CraneAssignmentProps) {
   const gridRef = useRef<AgGridReact>(null);
   const gridRef1 = useRef<AgGridReact>(null);
-  const t = useTranslations("ShipArrivalInformation");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("ShipArrivalInformation");
   const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
   const [rowData1, setRowData1] = useState<dtoCraneAssignmentStatus[]>([]);
   const [isClient, setIsClient] = useState(false);
+  const [vesselScheduleID, setVesselScheduleID] = useState("");
+  const [vesselPlanData, setVesselPlanData] = useState<any>(null);
   const [form] = Form.useForm();
   const [editedRows, setEditedRows] = useState<dtoCraneAssignment[]>([]);
+
+  const fetchData = useCallback(async () => {
+    try {
+      const res = await getVesselPlan(shipKey);
+      const data = res.data;
+      setVesselScheduleID(data.id);
+      setVesselPlanData(data);
+      // setOprCD(data.oprCD);
+      // console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
+
+      form.setFieldsValue(data);
+      if (data <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }, [shipKey]);
+
   const fetchDataCus = useCallback(async () => {
     try {
       const res = await getCraneAssignment(shipKey);
@@ -93,6 +125,7 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
   useEffect(() => {
     if (shipKey) {
       fetchDataCus();
+      fetchData();
     }
   }, [shipKey, fetchDataCus]);
 
@@ -102,6 +135,12 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
         field: "check",
         headerName: t("Select"),
         editable: true,
+        cellRenderer: "agCheckboxCellRenderer",
+        valueGetter: (params) => !!params.data.check,
+        valueSetter: (params) => {
+          params.data.check = params.newValue;
+          return true;
+        },
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -147,6 +186,11 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+      },
+      {
+        field: "note",
+        headerName: t("note"),
+        editable: true,
       },
     ],
     [t]
@@ -208,7 +252,7 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
   };
 
   const handleCellValueChange = useCallback((params: any) => {
-    const updatedRow = { ...params.data, isSaved: false };
+    const updatedRow = { ...params.data };
     setEditedRows((prev) => {
       const existingIndex = prev.findIndex(
         (r) => getItemId(r) === getItemId(updatedRow)
@@ -227,7 +271,7 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
     if (editedRows.length > 0) {
       const updatedRowIds = new Set<string>();
       const updatedRows = editedRows.filter((row) => {
-        if (row.id) {
+        if (row.id != null) {
           updatedRowIds.add(row.id);
           return true;
         }
@@ -240,7 +284,7 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
           row.dEndTime &&
           dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))
         ) {
-          toast.error(`Ngày bắt đầu không được lớn hơn ngày kết thúc`);
+          toast.error(t("notValid"));
           return;
         }
       }
@@ -249,22 +293,40 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
         if (updatedRows.length > 0) {
           await Promise.all(
             updatedRows.map(async (row) => {
-              const id = getItemId(row);
+              const id = getItemIdGanCau(row);
               const updateData: any = {
                 shipKey: shipKey,
-                shipCD: shipCD || shipKey.slice(0, 4), // hoặc cách khác nếu shipCD lấy từ nơi khác
+                shipCD: shipCD || shipKey.slice(0, 4),
                 equNo: row.equNo,
-                dStartTime: row.dStartTime ? dayjs(row.dStartTime).toISOString() : null,
-                dEndTime: row.dEndTime ? dayjs(row.dEndTime).toISOString() : null,
-                berthDate: row.berthDate ? dayjs(row.berthDate).toISOString() : null,
+                dStartTime: row.dStartTime
+                  ? dayjs(row.dStartTime).toISOString()
+                  : null,
+                dEndTime: row.dEndTime
+                  ? dayjs(row.dEndTime).toISOString()
+                  : null,
+                berthDate: row.berthDate
+                  ? dayjs(row.berthDate).toISOString()
+                  : null,
                 note: row.note ?? "",
-                isUnchecked: !row.check,
+                check: row.check,
               };
-              
-              await updateCraneAssignment(id, updateData);
+
+              await updateCraneAssignment(id!, updateData);
             })
           );
-          toast.success("Updated successfully!");
+          toast.success(t("updatedSuccess"));
+        }
+
+        if (vesselScheduleID) {
+          try {
+            await updateShipPlan(vesselScheduleID, {
+              imVoy: vesselPlanData.imVoy,
+              exVoy: vesselPlanData.exVoy,
+              oprCD: vesselPlanData.oprCD,
+            });
+          } catch (err) {
+            console.error("Failed to update ship plan", err);
+          }
         }
 
         setRowData((prevRowData) =>
@@ -272,7 +334,7 @@ export default function CraneAssignment({ shipKey, shipCD }: CraneAssignmentProp
             editedRows.some(
               (editedRow) => getItemId(editedRow) === getItemId(row)
             )
-              ? { ...row, isError: false, isSaved: true }
+              ? { ...row }
               : row
           )
         );
