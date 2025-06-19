@@ -216,7 +216,7 @@ export default function Opr() {
           onAdd={onAdd}
           onDelete={onDelete}
           onSave={onSave}
-          rowSelected={gridRef.current?.api.getSelectedNodes()?.length || 0}
+          rowSelected={rowSelected}
         />
       </div>
 
