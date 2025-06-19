@@ -121,17 +121,14 @@ function TerminalInformation() {
         ...terminalData,
         ...values,
         image: fileList[0]?.url || fileList[0]?.preview || "",
+        // file: fileList[0]?.originFileObj || null,
       };
 
       await updateTerminalInformation(updatedPayload.id, updatedPayload);
 
       setTerminalData(updatedPayload);
-      // alert("Save successfully!");
       toast.success(mes("success.saveData"));
     } catch (error: any) {
-      // alert(
-      //   "Failed to save"
-      // );
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
       toast.error(mes("error.processingRows", { error: errorMessage }));

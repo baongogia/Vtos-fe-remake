@@ -54,7 +54,15 @@ function InfoMethod() {
   const fetchDataCus = async () => {
     try {
       const res = await getMethodDelivery();
-      const allData = res.data.data; // Retrieve all data
+      const allData = res.data.data.map((item: any) => ({
+        ...item,
+        isCFSSRV: item.isCFSSRV ?? false,
+        isShipSRV: item.isShipSRV ?? false,
+        isYardSRV: item.isYardSRV ?? false,
+        isNonContSkVbit: item.isNonContSkVbit ?? false,
+        isClean: item.isClean ?? false,
+        execTime: item.execTime ?? false,
+      }));
       setRowData(allData);
     } catch (error: any) {
       toast.error(error.response.data);
@@ -525,6 +533,7 @@ function InfoMethod() {
           isNonContSkVbit: false,
           isClean: false,
           execTime: false,
+          // isNonContSrv: false,
         });
       }
       // Use unshift to add new rows to the top

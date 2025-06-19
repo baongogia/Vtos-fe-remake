@@ -15,4 +15,5 @@ export interface dtoMethodDelivery {
   isNonContSkVbit?: boolean;
   isClean?: boolean;
   execTime?: boolean;
+  isNonContSrv?: boolean;
 }
