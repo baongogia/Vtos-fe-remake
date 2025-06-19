@@ -18,14 +18,15 @@ import { SaveOutlined } from "@ant-design/icons";
 
 interface ShipPlanProps {
   shipKey: string;
+  operator: string;
 }
 
-const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
+const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShipArrivalInformation");
   const [form] = Form.useForm();
   const [vesselScheduleID, setVesselScheduleID] = useState("");
-  const [oprCD, setOprCD] = useState("");
+  // const [oprCD, setOprCD] = useState("");
   const [isFormValid, setIsFormValid] = useState(false);
 
   const fetchData = useCallback(async () => {
@@ -33,9 +34,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
       const res = await getVesselPlan(shipKey);
       const data = res.data;
       setVesselScheduleID(data.id);
-      setOprCD(data.oprCD);
-      // console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
-
+      // setOprCD(data.oprCD);
       form.setFieldsValue(data);
       if (data <= 0) {
         toast.warning(mes("nofind"));
@@ -61,7 +60,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
           outLane: formData.outLane,
           berthNo: formData.berthNo,
           alongside: formData.alongside,
-          oprCD: oprCD,
+          oprCD: operator,
           agency: formData.agency,
           topTier: formData.topTier,
           fromPos: formData.fromPos,
@@ -145,7 +144,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item style={{ margin: 0 }}>
+              <Form.Item name="" style={{ margin: 0 }}>
                 <CportFpodSelect
                   className="full"
                   label={t("Destination Port")}
@@ -169,7 +168,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item style={{ margin: 0 }}>
+              <Form.Item name="" style={{ margin: 0 }}>
                 <CPodSelect className="full" label={t("Discharge Port")} />
               </Form.Item>
             </Col>

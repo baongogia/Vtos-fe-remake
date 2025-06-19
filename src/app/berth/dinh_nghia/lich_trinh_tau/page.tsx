@@ -607,6 +607,17 @@ function TrainSchedule() {
   const handleServiceNameChange = (value: string) => {
     setServiceNameTmp(value);
   };
+
+  useEffect(() => {
+      document.body.style.overflowX = "hidden";
+      document.documentElement.style.overflowX = "hidden";
+  
+      return () => {
+        document.body.style.overflowX = "auto";
+        document.documentElement.style.overflowX = "auto";
+      };
+    }, []);
+    
   if (!isClient) {
     return null;
   }
@@ -642,8 +653,8 @@ function TrainSchedule() {
         layoutType={11}
         content1={
           <div className="form-container">
-            <Row gutter={12} className="form-row">
-              <Col span={9}>
+            <Row gutter={[12, 12]} className="form-row" style={{width: "100%"}}>
+              <Col style={{width: "50%"}}>
                 <CSelectLaneCode
                   style={{ width: "100%", height: 36 }}
                   label="Service Code"
@@ -656,9 +667,8 @@ function TrainSchedule() {
                 />
               </Col>
 
-              <Col span={9}>
+              <Col style={{width: "50%"}}>
                 <CInputLabel
-                  style={{ width: "100%", height: 36 }}
                   label="Service Name"
                   value={serviceName}
                   onChange={(e) => handleServiceNameChange(e.target.value)}
@@ -669,33 +679,19 @@ function TrainSchedule() {
                 style={{
                   display: "flex",
                   gap: 12,
+                  width: "100%",
+                  justifyContent: "flex-end",
                 }}
-                span={6}
+                // span={6}
                 className="button-group"
               >
-                {/* <Button
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  width: "100%",
-                  padding: 16,
-                  height: 36,
-                  color: "white",
-                  backgroundColor: "#5DC9EF",
-                }}
-                onClick={handleSave}
-              >
-                <IoMdSave size={20} />
-                Lưu
-              </Button> */}
                 <Button
                   style={{
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
                     padding: 16,
-                    width: "100%",
+                    width: "max-content",
                     height: 36,
                     color: "white",
                     backgroundColor: "#D83232",
@@ -707,6 +703,7 @@ function TrainSchedule() {
                   CLear
                 </Button>
                 <ActionButtons
+                style={{marginBottom: "0px !important"}}
                   hideAdd
                   onAdd={addRow}
                   onDelete={deleteRow}

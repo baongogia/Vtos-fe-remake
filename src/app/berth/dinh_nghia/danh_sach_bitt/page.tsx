@@ -561,6 +561,16 @@ const BittList: React.FC = () => {
     }
   );
 
+  useEffect(() => {
+      document.body.style.overflowX = "hidden";
+      document.documentElement.style.overflowX = "hidden";
+  
+      return () => {
+        document.body.style.overflowX = "auto";
+        document.documentElement.style.overflowX = "auto";
+      };
+    }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }

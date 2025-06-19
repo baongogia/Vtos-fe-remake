@@ -35,6 +35,7 @@ export function getItemIdGanCau(row: any): string | undefined {
 interface CraneAssignmentProps {
   shipKey: string;
   shipCD: string;
+  operator: string;
 }
 
 interface FormValues {
@@ -46,6 +47,7 @@ interface FormValues {
 export default function CraneAssignment({
   shipKey,
   shipCD,
+  operator,
 }: CraneAssignmentProps) {
   const gridRef = useRef<AgGridReact>(null);
   const gridRef1 = useRef<AgGridReact>(null);
@@ -65,8 +67,6 @@ export default function CraneAssignment({
       const data = res.data;
       setVesselScheduleID(data.id);
       setVesselPlanData(data);
-      // setOprCD(data.oprCD);
-      // console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
 
       form.setFieldsValue(data);
       if (data <= 0) {
@@ -127,7 +127,7 @@ export default function CraneAssignment({
       fetchDataCus();
       fetchData();
     }
-  }, [shipKey, fetchDataCus]);
+  }, [shipKey, fetchDataCus, fetchData]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -322,7 +322,7 @@ export default function CraneAssignment({
             await updateShipPlan(vesselScheduleID, {
               imVoy: vesselPlanData.imVoy,
               exVoy: vesselPlanData.exVoy,
-              oprCD: vesselPlanData.oprCD,
+              oprCD: operator,
             });
           } catch (err) {
             console.error("Failed to update ship plan", err);
@@ -348,7 +348,7 @@ export default function CraneAssignment({
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, mes, fetchDataCus]);
+  }, [editedRows, mes, fetchDataCus, operator, shipCD, shipKey, t, vesselPlanData, vesselScheduleID]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
