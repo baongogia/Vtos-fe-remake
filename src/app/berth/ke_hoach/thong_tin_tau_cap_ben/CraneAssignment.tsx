@@ -25,7 +25,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
-import ActionButtons from "@/components/action-button";
 import { getItemId } from "@/utils/client/validationHelpers";
 
 export function getItemIdGanCau(row: any): string | undefined {
@@ -353,6 +352,29 @@ export default function CraneAssignment({
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const buttonProps = {
+    return: (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-start",
+          gap: "6px",
+          alignItems: "center",
+          flexGrow: 1,
+        }}
+      >
+        {/* Ví dụ: filter hoặc nút custom */}
+        <Cbutton onClick={showModal}>{t("CraneAssignmentStatus")}</Cbutton>
+        {/* Thêm filter, checkbox, ... nếu muốn */}
+      </div>
+    ),
+  };
 
   if (!isClient) {
     return null;
@@ -360,19 +382,6 @@ export default function CraneAssignment({
 
   return (
     <div className="shipArrivalInformation_area">
-      <div
-        className=""
-        style={{
-          display: "flex",
-          width: "100%",
-          height: 36,
-          justifyContent: "flex-end",
-          marginBottom: 12,
-        }}
-      >
-        <Cbutton onClick={showModal}>{t("CraneAssignmentStatus")}</Cbutton>
-        <ActionButtons hideAdd hideDelete onSave={onSave} />
-      </div>
       <Modal
         visible={isModalVisible}
         onCancel={handleCancel}
@@ -448,6 +457,12 @@ export default function CraneAssignment({
             rowData={rowData1}
             maxRowsVisible={12}
             columnFlex={1}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </div>
       </Modal>
@@ -459,6 +474,22 @@ export default function CraneAssignment({
         columnFlex={1}
         rowSelection="single"
         onCellValueChanged={handleCellValueChange}
+        showSearch={false}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onSave: onSave,
+          hideAdd: true,
+          hideDelete: true,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+          buttonProps: buttonProps,
+
+        }}
       />
     </div>
   );

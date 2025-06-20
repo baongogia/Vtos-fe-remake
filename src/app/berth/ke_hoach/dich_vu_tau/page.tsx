@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -17,7 +16,7 @@ import {
   updateService,
 } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -54,8 +53,6 @@ function TrainService() {
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
   // const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowData, setRowData] = useState<any[]>([]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [selectedSolution, setSelectedSolution] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [editedRows, setEditedRows] = useState<dtoVesselService[]>([]);
@@ -313,16 +310,13 @@ function TrainService() {
     }
   };
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
+  const handleModalOk = useCallback((count: number) => {
+    if (count > 0) {
       const newRows: any[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
+      for (let i = 0; i < count; i++) {
         newRows.push({
           noticeVesselServiceCD: noticeVesselServiceCD,
           cjModeName: "",
@@ -332,17 +326,14 @@ function TrainService() {
         });
       }
       setRowData((prev) => [...newRows, ...prev]); // Thêm dòng mới vào dữ liệu hiện tại
-      setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      toast.success(mes("success.rowsAdded", { count: count }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, noticeVesselServiceCD, mes, selectedSolution]);
+  }, [noticeVesselServiceCD, mes, selectedSolution]);
 
   // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -448,9 +439,61 @@ function TrainService() {
     }
   }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD]);
 
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const buttonProps = {
+    return: (
+      <div
+        className="button-container"
+        style={{
+          display: "flex",
+          justifyContent: "flex-start",
+          gap: "6px",
+          alignItems: "center",
+          flexGrow: 1,
+        }}
+      >
+        <Form.Item
+          name="roiCauRaPhao"
+          valuePropName="checked"
+          style={{ marginBottom: 0 }}
+        >
+          <CcheckBox
+            checked={createdAtCheck.createdAt}
+            onChange={() => handleDateChange("createdAt")}
+          >
+            {t("unberthToBuoy")}
+          </CcheckBox>
+        </Form.Item>
+        <Form.Item name="filterDateRange" style={{ marginBottom: 0 }}>
+          <CRangePicker
+            placeholder={[t("fromDate"), t("toDate")]}
+            className="input-field"
+            disabled={!createdAtCheck.createdAt}
+            onChange={(dates) => {
+              if (dates && dates[0] && dates[1]) {
+                const fromDate = dates[0].toISOString();
+                const toDate = dates[1].toISOString();
+                serviceForm.setFieldsValue({
+                  fromDate,
+                  toDate,
+                });
+              }
+            }}
+          />
+        </Form.Item>
+
+      </div>
+    ),
+  };
 
   if (!isClient) {
     return null;
@@ -458,30 +501,7 @@ function TrainService() {
 
   return (
     <div className="trainService-area">
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          title="newRowsCount"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
+
       <Form
         form={serviceForm}
         name="validateOnly"
@@ -542,7 +562,6 @@ function TrainService() {
                 <div style={{ width: "100%", marginBottom: "12px" }}>
                   <h4>{t("services")}</h4>
                 </div>
-
                 <div className="cont1">
                   <div
                     style={{
@@ -558,51 +577,8 @@ function TrainService() {
                           label={t("solution")} />
                       </Form.Item>
                     </div> */}
-                    <div style={{ width: "28%", alignContent: "center" }}>
-                      <Form.Item name="roiCauRaPhao" valuePropName="checked">
-                        <CcheckBox
-                          checked={createdAtCheck.createdAt}
-                          onChange={() => handleDateChange("createdAt")}
-                        >
-                          {t("unberthToBuoy")}
-                        </CcheckBox>
-                      </Form.Item>
-                    </div>
-                    <div style={{ width: "63%" }}>
-                      <Form.Item
-                        name="filterDateRange"
-                        style={{ width: "100%" }}
-                      >
-                        <CRangePicker
-                          placeholder={[t("fromDate"), t("toDate")]}
-                          className="input-field"
-                          disabled={!createdAtCheck.createdAt} // Disable nếu không check
-                          onChange={(dates) => {
-                            if (dates && dates[0] && dates[1]) {
-                              // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                              const fromDate = dates[0].toISOString();
-                              const toDate = dates[1].toISOString();
-                              // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                              serviceForm.setFieldsValue({
-                                fromDate,
-                                toDate,
-                              });
-                            }
-                          }}
-                        />
-                      </Form.Item>
-                    </div>
-                  </div>
-                  <div>
-                    <ActionButtons
-                      onAdd={addRow}
-                      onDelete={deleteRow}
-                      onSave={onSave}
-                      rowSelected={rowSelected}
-                    />
                   </div>
                 </div>
-
                 <AgGridComponent
                   rowData={rowData}
                   columnDefs={columnDefs}
@@ -611,6 +587,22 @@ function TrainService() {
                   maxRowsVisible={10}
                   columnFlex={1}
                   gridRef={gridRef}
+                  showSearch={false}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: t("search"),
+                    onInput: onFilterTextBoxChanged,
+                  }}
+                  showActionButtons={true}
+                  actionButtonsProps={{
+                    onDelete: deleteRow,
+                    onSave: onSave,
+                    rowSelected,
+                    showAddRowsModal: true,
+                    modalInitialCount: 1,
+                    buttonProps: buttonProps,
+                    onModalOk: handleModalOk,
+                  }}
                 />
 
                 <Form.Item name="note">

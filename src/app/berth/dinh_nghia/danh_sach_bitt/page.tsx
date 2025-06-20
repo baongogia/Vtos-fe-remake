@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
@@ -15,7 +14,7 @@ import { getBerth } from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Form, Modal } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -27,7 +26,6 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
-import InputSearch from "@/components/basicUI/InputSearch";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { useSelector } from "react-redux";
 import {
@@ -48,8 +46,6 @@ const BittList: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoListBitt[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoListBitt[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
   const [berthOptions, setBerthOptions] = useState<string[]>([]);
@@ -172,11 +168,11 @@ const BittList: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -397,15 +393,13 @@ const BittList: React.FC = () => {
   ]);
 
   // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
+  const handleModalOk = useCallback((count: number) => {
+    if (count > 0) {
       const newRows: dtoListBitt[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
+      for (let i = 0; i < count; i++) {
         newRows.push({
           unitKey: `${Date.now()}_${i}`,
           berthCD: "",
@@ -416,18 +410,13 @@ const BittList: React.FC = () => {
         });
       }
       setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      toast.success(mes("success.rowsAdded", { count: count }));
     } else {
       toast.error(mes("error.enterValidRowsCount"));
     }
-  }, [newRowsCount, mes]);
+  }, [mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -562,46 +551,46 @@ const BittList: React.FC = () => {
   );
 
   useEffect(() => {
-      document.body.style.overflowX = "hidden";
-      document.documentElement.style.overflowX = "hidden";
-  
-      return () => {
-        document.body.style.overflowX = "auto";
-        document.documentElement.style.overflowX = "auto";
-      };
-    }, []);
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
+  const buttonProps = {
+    return: (
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <Button
+          htmlType="submit"
+          className="btn-query"
+          type="default"
+          style={{
+            padding: "18px",
+            border: "1px solid #EFB008",
+            borderRadius: "4px",
+            fontWeight: "bold",
+            backgroundColor: "white",
+            color: "#EFB008",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+            marginLeft: "12px",
+          }}
+        >
+          <AiOutlineLoading3Quarters size={20} /> {t("query")}
+        </Button>
+      </div>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
-  }
+  } 
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("addRow")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}</label>
-        <input
-          type="number"
-          title="newRowsCount"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={1}
         content1={
@@ -619,37 +608,6 @@ const BittList: React.FC = () => {
                     label={`${t("dockCode")}`}
                   />
                 </Form.Item> */}
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
-                <div style={{ display: "flex" }}>
-                  <ActionButtons
-                    onAdd={addRow}
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                    rowSelected={rowSelected}
-                  />
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      marginLeft: "12px",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                  </Button>
-                </div>
               </div>
             </Form>
             <AgGridComponent
@@ -660,6 +618,23 @@ const BittList: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={13}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                buttonProps: buttonProps,
+                onModalOk: handleModalOk,
+
+              }}
             />
           </>
         }

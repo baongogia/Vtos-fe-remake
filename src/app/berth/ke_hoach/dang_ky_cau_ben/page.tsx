@@ -9,15 +9,13 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Col, Row, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
-import ActionButtons from "@/components/action-button";
+import { message, Col, Row, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import dayjs from "dayjs";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 import {
@@ -59,8 +57,6 @@ const BerthRegister: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoBerthRegister[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<any[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -173,18 +169,18 @@ const BerthRegister: React.FC = () => {
         field: keyof dtoBerthRegister;
         label: string;
       }> = [
-        { field: "shipCD", label: t("shipCode") },
-        { field: "shipVoy", label: t("voyage") },
-        { field: "berthNo", label: t("dockCode") },
-        { field: "bittCD", label: t("bittCode") },
-        { field: "laneCD", label: t("serviceIn") },
-        { field: "imVoy", label: t("ImVou") },
-        { field: "exVoy", label: t("ExVoy") },
-        { field: "eta", label: "ETA" },
-        { field: "etb", label: "ETB" },
-        { field: "etw", label: "ETW" },
-        { field: "etd", label: "ETD" },
-      ];
+          { field: "shipCD", label: t("shipCode") },
+          { field: "shipVoy", label: t("voyage") },
+          { field: "berthNo", label: t("dockCode") },
+          { field: "bittCD", label: t("bittCode") },
+          { field: "laneCD", label: t("serviceIn") },
+          { field: "imVoy", label: t("ImVou") },
+          { field: "exVoy", label: t("ExVoy") },
+          { field: "eta", label: "ETA" },
+          { field: "etb", label: "ETB" },
+          { field: "etw", label: "ETW" },
+          { field: "etd", label: "ETD" },
+        ];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field as keyof dtoBerthRegister], true, field, "string", itemId)) {
@@ -252,11 +248,11 @@ const BerthRegister: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -312,11 +308,11 @@ const BerthRegister: React.FC = () => {
         cellEditorParams: {
           values: shipNameOptions,
           onValueChange: () => {
-                const focusedCell = gridRef.current?.api.getFocusedCell();
-                if (focusedCell) {
-                  gridRef.current?.api.stopEditing();
-                }
-              },
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -562,7 +558,7 @@ const BerthRegister: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-      
+
       if (fieldName === "berthNo") {
         try {
           const response = await getBitCD(newValue);
@@ -590,12 +586,12 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                    ...row,
-                    shipName: newValue, // Update shipName based on response
-                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                    oprCD: res.data.oprCD,
-                    id: res.data.id,
-                  }
+                  ...row,
+                  shipName: newValue, // Update shipName based on response
+                  shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                  oprCD: res.data.oprCD,
+                  id: res.data.id,
+                }
                 : row
             )
           );
@@ -611,13 +607,13 @@ const BerthRegister: React.FC = () => {
               prev.map((row) =>
                 row.shipCD === event.data.shipCD
                   ? {
-                      ...row,
-                      shipCD: res.data.shipCD,
-                      shipName: newValue,
-                      shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                      oprCD: res.data.oprCD,
-                      id: res.data.id,
-                    }
+                    ...row,
+                    shipCD: res.data.shipCD,
+                    shipName: newValue,
+                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                    oprCD: res.data.oprCD,
+                    id: res.data.id,
+                  }
                   : row
               )
             );
@@ -634,9 +630,9 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                    ...row,
-                    fromPos: target ? target.fromPos : "",
-                  }
+                  ...row,
+                  fromPos: target ? target.fromPos : "",
+                }
                 : row
             )
           );
@@ -689,15 +685,12 @@ const BerthRegister: React.FC = () => {
   );
 
   // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
+  const handleModalOk = useCallback((count: number) => {
+    if (count > 0) {
       const newRows: any[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
+      for (let i = 0; i < count; i++) {
         newRows.push({
           unitKey: `${Date.now()}_${i}`,
           shipCD: "",
@@ -724,12 +717,11 @@ const BerthRegister: React.FC = () => {
         });
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ` + mes("success.enterValidRowsCount"));
+      message.success(`${count} ` + mes("success.enterValidRowsCount"));
     } else {
       message.error(mes("error.enterValidRowsCount"));
     }
-  }, [newRowsCount, chooseYear, mes]);
+  }, [chooseYear, mes]);
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
@@ -846,9 +838,12 @@ const BerthRegister: React.FC = () => {
     changedValues,
   ]);
 
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   // Xóa các dòng được chọn
@@ -920,60 +915,60 @@ const BerthRegister: React.FC = () => {
     }
   );
 
-// Sử dụng hook để hỗ trợ dán dữ liệu
-      usePasteHandler(
-        () => rowData,
-        (newData) => {
-          setRowData(newData);
-          setEditedRows((prevEditedRows) => {
-            const updatedEditedRows = [...prevEditedRows];
-    
-            newData.forEach((newItem) => {
-              const existingIndex = updatedEditedRows.findIndex(
-                (editedItem) => getItemId(editedItem) === getItemId(newItem)
-              );
-    
-              if (existingIndex !== -1) {
-                updatedEditedRows[existingIndex] = {
-                  ...updatedEditedRows[existingIndex],
-                  ...newItem,
-                };
-              } else {
-                updatedEditedRows.push(newItem);
-              }
-            });
-    
-            return updatedEditedRows;
-          });
-        },
-        gridRef,
-        (changes) => {
-          setChangedValues((prevChangedValues) => {
-            const updatedChanges = [...prevChangedValues];
-    
-            changes.forEach((newChange) => {
-              if (!newChange.id) return;
-              const existingIndex = updatedChanges.findIndex(
-                (change) => change.id === newChange.id
-              );
-    
-              if (existingIndex !== -1) {
-                updatedChanges[existingIndex] = {
-                  ...updatedChanges[existingIndex],
-                  data: {
-                    ...updatedChanges[existingIndex].data,
-                    ...newChange.data,
-                  },
-                };
-              } else {
-                updatedChanges.push(newChange);
-              }
-            });
-    
-            return updatedChanges;
-          });
-        }
-      );
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -981,29 +976,6 @@ const BerthRegister: React.FC = () => {
 
   return (
     <div className="berthRegister-area">
-      <Modal
-        title="Thêm dòng mới"
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
 
       <LayoutContent
         layoutType={3}
@@ -1054,15 +1026,7 @@ const BerthRegister: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
+
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -1070,6 +1034,21 @@ const BerthRegister: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

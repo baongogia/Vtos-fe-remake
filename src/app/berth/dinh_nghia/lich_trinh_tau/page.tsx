@@ -4,7 +4,6 @@ import ActionButtons from "@/components/action-button";
 import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import useDebounce from "@/hook/useDebounce";
 import {
@@ -539,7 +538,7 @@ function TrainSchedule() {
 
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current?.api.setGridOption(
+    gridRef.current!.api.setGridOption(
       "quickFilterText",
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
@@ -873,11 +872,7 @@ function TrainSchedule() {
             {/* Table */}
             <>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch
-                  placeholder="Tìm kiếm..."
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
+                
               </div>
               <AgGridComponent
                 rowData={oprData}
@@ -886,6 +881,12 @@ function TrainSchedule() {
                 columnFlex={1}
                 gridRef={gridRef}
                 onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm
+                showSearch={true}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: "Tìm kiếm...",
+                    onInput: onFilterTextBoxChanged,
+                  }}
                 // onSelectionChanged={onSelectionChanged}
               />
             </>

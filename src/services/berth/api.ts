@@ -103,10 +103,22 @@ export const addBerthRegister = (data: dtoBerthRegister) => {
 };
 
 // Xem kế hoạch bến
-export const getBerthPlan = (searchFilter: SearchFilter[] = []) => {
+export const getBerthPlan = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/berth/xem-ke-hoach-ben?${queryString}`);
+  let url = `/v1/berth/xem-ke-hoach-ben?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
 };
+
 
 // Danh sách thông tin Tàu/Sà lan
 export const getShipBargeList = (searchFilter: SearchFilter[] = []) => {
@@ -115,10 +127,22 @@ export const getShipBargeList = (searchFilter: SearchFilter[] = []) => {
 };
 
 // Nhật ký theo dõi tàu
-export const getHisVessel = (searchFilter: SearchFilter[] = []) => {
+export const getHisVessel = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/berth/nhat-ki-theo-doi-tau?${queryString}`);
+  let url = `/v1/berth/nhat-ki-theo-doi-tau?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
 };
+
 
 // Thông tin tàu cập bến
 export const getVesselPlan = (shipKey: string) => {
