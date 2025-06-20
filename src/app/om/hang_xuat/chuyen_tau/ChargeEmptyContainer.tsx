@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -57,7 +55,6 @@ const ChargeEmptyContainer: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
@@ -81,7 +78,6 @@ const ChargeEmptyContainer: React.FC = () => {
   // Fetchdata
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       contSize?: string,
       cjMode?: string,
@@ -97,15 +93,7 @@ const ChargeEmptyContainer: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: FilterOperationType.IContains,
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -269,15 +257,10 @@ const ChargeEmptyContainer: React.FC = () => {
     }
   }, [mes]);
 
-  // Search
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
   // Submit form
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.contSize,
       values.cjMode,
@@ -387,11 +370,6 @@ const ChargeEmptyContainer: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
@@ -412,6 +390,55 @@ const ChargeEmptyContainer: React.FC = () => {
       message.warning(t("norowdel"));
     }
   }, [rowData, t]);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box2") as HTMLInputElement).value
+    );
+  }, []);
+
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -634,49 +661,6 @@ const ChargeEmptyContainer: React.FC = () => {
                     ))}
                   </Row>
                 </div>
-                {/* Button */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "12px",
-                    }}
-                    className=""
-                  >
-                    <Button
-                      htmlType="submit"
-                      className="btn-query"
-                      type="default"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                    </Button>
-
-                    <ActionButtons
-                      hideAdd
-                      hideDelete
-                      onAdd={addRow}
-                      onDelete={deleteRow}
-                      onSave={onSaveSelectedRows}
-                    />
-                  </div>
-                </div>
               </Form>
               {/* Table */}
               <AgGridComponent
@@ -687,6 +671,22 @@ const ChargeEmptyContainer: React.FC = () => {
                 onCellValueChanged={handleCellValueChanged}
                 maxRowsVisible={11}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box2",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  hideAdd: true,
+                  hideDelete: true,
+                  onDelete: deleteRow,
+                  onSave: onSaveSelectedRows,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                }}
               />
             </div>
           </>

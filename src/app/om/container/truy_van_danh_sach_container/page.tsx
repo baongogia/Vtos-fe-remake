@@ -1,5 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
+import CPortSelect from "@/components/basicUI/CapiSelect/TerminalSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { getContainerListQueryParams } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Checkbox, Col, Form, Row } from "antd";
+import moment from "moment";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,34 +32,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Form, Button, Col, Checkbox, Row } from "antd";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getContainerListQueryParams } from "@/services/om/api";
 import { toast } from "react-toastify";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CPortSelect from "@/components/basicUI/CapiSelect/TerminalSelect";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
-import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
-import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
-import moment from "moment";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
   // shipKeyFromForm?: string;
@@ -585,26 +584,19 @@ const ContainerListQuery: React.FC = () => {
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "12px",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={false}
             />
           </>
         }

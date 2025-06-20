@@ -1,4 +1,9 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import withBundleAnalyzerImport from "@next/bundle-analyzer";
+
+const withBundleAnalyzer = withBundleAnalyzerImport({
+  enabled: process.env.ANALYZE === "true",
+});
 
 const withNextIntl = createNextIntlPlugin();
 /** @type {import('next').NextConfig} */
@@ -24,4 +29,5 @@ const nextConfig = {
   // },
 };
 
-export default withNextIntl(nextConfig);
+// Apply both plugins
+export default withBundleAnalyzer(withNextIntl(nextConfig));

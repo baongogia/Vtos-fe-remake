@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
@@ -13,15 +12,14 @@ import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoTkhq } from "@/model/om/hang_xuat/tkhq";
 import { getTKHQ, updateTKHQ } from "@/services/om/api";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { Button, Checkbox, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
@@ -632,19 +630,6 @@ const CustomsDeclarationUpdate: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons 
-              hideAdd
-              hideDelete
-              hideDivider
-              onSave={onSave} />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -652,6 +637,21 @@ const CustomsDeclarationUpdate: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={8.5}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                hideAdd: true,
+                hideDelete: true,
+                hideDivider: true,
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -23,16 +21,7 @@ import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import {
-  Button,
-  Col,
-  Form,
-  InputNumber,
-  message,
-  Modal,
-  Radio,
-  Row,
-} from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -60,10 +49,7 @@ const TemporaryImportForReExport: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TemporaryImportForReExport");
   const [isClient, setIsClient] = useState(false);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
@@ -85,7 +71,6 @@ const TemporaryImportForReExport: React.FC = () => {
 
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       contSize?: string,
       cjMode?: string,
@@ -101,15 +86,7 @@ const TemporaryImportForReExport: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: FilterOperationType.IContains,
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -269,14 +246,9 @@ const TemporaryImportForReExport: React.FC = () => {
     }
   }, [mes]);
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.contSize,
       values.cjMode,
@@ -396,31 +368,54 @@ const TemporaryImportForReExport: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box3") as HTMLInputElement).value
+    );
   }, []);
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
 
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -428,20 +423,6 @@ const TemporaryImportForReExport: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -641,49 +622,6 @@ const TemporaryImportForReExport: React.FC = () => {
                     ))}
                   </Row>
                 </div>
-                {/* Button */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "12px",
-                    }}
-                    className=""
-                  >
-                    <Button
-                      className="btn-query"
-                      type="default"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                      htmlType="submit"
-                    >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                    </Button>
-
-                    <ActionButtons
-                      hideAdd
-                      hideDelete
-                      onAdd={addRow}
-                      onDelete={deleteRow}
-                      onSave={onSaveSelectedRows}
-                    />
-                  </div>
-                </div>
               </Form>
               {/* Table */}
               <AgGridComponent
@@ -694,6 +632,21 @@ const TemporaryImportForReExport: React.FC = () => {
                 onSelectionChanged={handleRowSelection}
                 onCellValueChanged={handleCellValueChanged}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box3",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  hideAdd: true,
+                  hideDelete: true,
+                  onSave: onSaveSelectedRows,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                }}
               />
             </div>
           </>

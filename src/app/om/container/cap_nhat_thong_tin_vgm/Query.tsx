@@ -1,13 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import { getVGMQuery } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Form, Radio } from "antd";
+import { RadioChangeEvent } from "antd/lib";
+import { Dayjs } from "dayjs";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -19,11 +23,6 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import { RadioChangeEvent } from "antd/lib";
-import moment from "moment";
-import { Dayjs } from "dayjs";
 
 interface FormValues {
   fromDate: string | Dayjs;
@@ -47,13 +46,13 @@ const QueryVGMInfor: React.FC = () => {
     });
     setValue(e.target.value);
   };
- 
+
   const fetchDataCus = useCallback(
     async (
       fromDate: string,
       toDate: string,
       updateTime: boolean,
-      cntrNo: string,
+      cntrNo: string
     ) => {
       try {
         const searchFilter: any = [];
@@ -62,11 +61,10 @@ const QueryVGMInfor: React.FC = () => {
           fromDate,
           toDate,
           updateTime,
-          cntrNo,
+          cntrNo
           // ...queryParams
         );
         setRowData(res.data);
-
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -84,12 +82,7 @@ const QueryVGMInfor: React.FC = () => {
     const updateTime = form.getFieldValue("updateTime");
     // const cntrNo = form.getFieldValue("cntrNo");
 
-    fetchDataCus(
-      fromDate,
-      toDate,
-      updateTime,
-      values.cntrNo
-    );
+    fetchDataCus(fromDate, toDate, updateTime, values.cntrNo);
   };
 
   // const onDateChange = (dates: any) => {
@@ -192,9 +185,7 @@ const QueryVGMInfor: React.FC = () => {
           </div>
           <div style={{ width: "31%" }}>
             <Form.Item name="cntrNo">
-              <CInputLabel
-                label={t("ctnNum")}
-              />
+              <CInputLabel label={t("ctnNum")} />
             </Form.Item>
           </div>
           <div style={{ width: "7%", display: "flex", justifyContent: "end" }}>
@@ -218,22 +209,21 @@ const QueryVGMInfor: React.FC = () => {
         </div>
       </Form>
       <div>
-        <div style={{ marginBottom: "12px" }}>
-          <InputSearch
-            placeholder={t("search")}
-            id="filter-text-box"
-            onInput={onFilterTextBoxChanged}
-          />
-        </div>
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
           gridRef={gridRef}
           maxRowsVisible={12}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
+          showActionButtons={false}
         />
       </div>
     </div>
-
   );
 };
 

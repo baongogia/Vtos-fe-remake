@@ -101,8 +101,6 @@ const StowageBayPlan: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const isActionRef = useRef("");
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<any[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
@@ -952,7 +950,9 @@ const StowageBayPlan: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const allCusIDs = rowData
+          .map((row) => row.cntrNo)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -960,7 +960,9 @@ const StowageBayPlan: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         // Check for duplicate vPos
-        const allVPos = rowData.map((row) => row.vPos);
+        const allVPos = rowData
+          .map((row) => row.vPos)
+          .filter((id) => id && id.trim() !== "");
         const vPosDuplicates = allVPos.filter(
           (id, index) => allVPos.indexOf(id) !== index
         );
@@ -1653,75 +1655,67 @@ const StowageBayPlan: React.FC = () => {
     [columnDefs, rowData]
   );
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoAddSoDoHamHang[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-          shipKey: selectedShipKey?.shipKey || "",
-          shipCD: selectedShipKey?.shipCD || "",
-          shipYear: selectedShipKey?.shipYear || 0,
-          shipVoy: selectedShipKey?.shipVoy || "",
-          etb: selectedShipKey?.etb || null,
-          vPos: "",
-          blNo: null,
-          cntrNo: "",
-          oprCD: null,
-          localSztp: null,
-          isoSztp: null,
-          cmStatus: "B",
-          status: null,
-          cmdWeight: null,
-          vgm: false,
-          sealNo: null,
-          sealNo1: null,
-          cCangXD: "",
-          pod: "",
-          fpod: "",
-          note: null,
-          cjModeCD: null,
-          dMethodCD: null,
-          cargoTypeCD: "",
-          class: null,
-          unno: null,
-          temperature: null,
-          oogTop: "0",
-          oogLeft: "0",
-          oogRight: "0",
-          oogBack: "0",
-          oogFront: "0",
-          cusCD: null,
-          isLocal: null,
-          terminalCD: "",
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoAddSoDoHamHang[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            shipKey: selectedShipKey?.shipKey || "",
+            shipCD: selectedShipKey?.shipCD || "",
+            shipYear: selectedShipKey?.shipYear || 0,
+            shipVoy: selectedShipKey?.shipVoy || "",
+            etb: selectedShipKey?.etb || null,
+            vPos: "",
+            blNo: null,
+            cntrNo: "",
+            oprCD: null,
+            localSztp: null,
+            isoSztp: null,
+            cmStatus: "B",
+            status: null,
+            cmdWeight: null,
+            vgm: false,
+            sealNo: null,
+            sealNo1: null,
+            cCangXD: "",
+            pod: "",
+            fpod: "",
+            note: null,
+            cjModeCD: null,
+            dMethodCD: null,
+            cargoTypeCD: "",
+            class: null,
+            unno: null,
+            temperature: null,
+            oogTop: "0",
+            oogLeft: "0",
+            oogRight: "0",
+            oogBack: "0",
+            oogFront: "0",
+            cusCD: null,
+            isLocal: null,
+            terminalCD: "",
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]);
-      setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [
-    newRowsCount,
-    mes,
-    selectedShipKey?.shipKey,
-    selectedShipKey?.etb,
-    selectedShipKey?.shipCD,
-    selectedShipKey?.shipVoy,
-    selectedShipKey?.shipYear,
-  ]);
+    },
+    [
+      mes,
+      selectedShipKey?.shipKey,
+      selectedShipKey?.etb,
+      selectedShipKey?.shipCD,
+      selectedShipKey?.shipVoy,
+      selectedShipKey?.shipYear,
+    ]
+  );
 
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
   // Xóa từng hàng dựa trên id
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -1882,36 +1876,77 @@ const StowageBayPlan: React.FC = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
+
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+            onClick={handleExport}
+          >
+            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
+          </Button>
+
+          <Upload
+            accept=".xlsx, .xls"
+            showUploadList={false}
+            beforeUpload={(file) => {
+              handleImportToAdd(file);
+              return false;
+            }}
+          >
+            <Button
+              className="btn-add"
+              type="primary"
+              style={{
+                padding: "18px",
+                border: "1px solid #5DC9EF",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                textTransform: "uppercase",
+                backgroundColor: "white",
+                color: "#5DC9EF",
+              }}
+            >
+              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
+            </Button>
+          </Upload>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={3}
         content1={
@@ -2001,103 +2036,6 @@ const StowageBayPlan: React.FC = () => {
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                  flexWrap: "wrap",
-                }}
-                className="button-container"
-              >
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                  onClick={handleExport}
-                  onMouseEnter={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "#EFB008";
-                  }}
-                >
-                  <AiOutlineExport color="#EFB008" size={20} />{" "}
-                  {t("exportExcel")}
-                </Button>
-
-                <Upload
-                  accept=".xlsx, .xls"
-                  showUploadList={false}
-                  beforeUpload={(file) => {
-                    handleImportToAdd(file);
-                    return false;
-                  }}
-                >
-                  <Button
-                    className="btn-add"
-                    type="primary"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
-                    }}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#39BF2D";
-                    }}
-                  >
-                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                    {t("importExcel")}
-                  </Button>
-                </Upload>
-
-                <div
-                  style={{
-                    height: "37px",
-                  }}
-                  className="vertical-divider"
-                ></div>
-
-                <ActionButtons
-                  onAdd={addRow}
-                  onDelete={deleteRow}
-                  onSave={onSave}
-                  rowSelected={rowSelected}
-                />
-              </div>
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -2105,6 +2043,22 @@ const StowageBayPlan: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                buttonProps: buttonProps,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

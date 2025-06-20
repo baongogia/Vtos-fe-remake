@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetailsMain } from "@/services/om/api";
@@ -135,24 +134,6 @@ const QueryContainerByList: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "12px",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              {/* <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              /> */}
-            </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -160,6 +141,13 @@ const QueryContainerByList: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               // columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={false}
             />
           </>
         }

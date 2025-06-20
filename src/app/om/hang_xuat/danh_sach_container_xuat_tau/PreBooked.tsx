@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
@@ -8,7 +7,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -32,7 +30,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -44,6 +42,7 @@ import React, {
 import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./PreBooked.scss";
+import { getItemId } from "@/utils/client/validationHelpers";
 
 interface PreBookedProps {
   shipKey: string;
@@ -68,8 +67,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const t = useTranslations("PreBooked");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -80,6 +77,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   console.log(duplicateCusIDs);
+  const isActionRef = useRef("");
   const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -141,7 +139,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       console.error("Error fetching data:", error);
     }
   }, []);
-  
+
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]);
@@ -739,96 +737,95 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoMnfLd[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          quantity: 0,
-          blNo: "",
-          cntrNo: "",
-          oprCD: "",
-          localSztp: "",
-          isoSztp: "",
-          status: "",
-          cWeight: "",
-          vgm: false,
-          cmdWeight: "",
-          sealNo: "",
-          sealNo2: "",
-          cCangXD: "",
-          pod: "",
-          fpod: "",
-          cjModeCD: "",
-          dMethodCD: "",
-          cusCD: "",
-          cargoTypeCD: "",
-          cmdCD: "",
-          class: "",
-          unno: "",
-          temperature: "",
-          vent: "",
-          ventUnit: "",
-          cntrClass: "3",
-          isLocal: "",
-          note: "",
-          oogTop: "",
-          oogLeft: "",
-          oogRight: "",
-          oogBack: "",
-          oogFront: "",
-          term: "",
-          sttMnf: "",
-          transistCD: "",
-          terminalCD: "",
-          hInsCD: "",
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoMnfLd[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            quantity: 0,
+            blNo: "",
+            cntrNo: "",
+            oprCD: "",
+            localSztp: "",
+            isoSztp: "",
+            status: "",
+            cWeight: "",
+            vgm: false,
+            cmdWeight: "",
+            sealNo: "",
+            sealNo2: "",
+            cCangXD: "",
+            pod: "",
+            fpod: "",
+            cjModeCD: "",
+            dMethodCD: "",
+            cusCD: "",
+            cargoTypeCD: "",
+            cmdCD: "",
+            class: "",
+            unno: "",
+            temperature: "",
+            vent: "",
+            ventUnit: "",
+            cntrClass: "3",
+            isLocal: "",
+            note: "",
+            oogTop: "",
+            oogLeft: "",
+            oogRight: "",
+            oogBack: "",
+            oogFront: "",
+            term: "",
+            sttMnf: "",
+            transistCD: "",
+            terminalCD: "",
+            hInsCD: "",
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
-
+    },
+    [mes]
+  );
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
       try {
         for (const data of selectedData) {
-          await deleteListContainerExport(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deleteListContainerExport(data.id);
+          }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
-        );
+        isActionRef.current = "action";
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData();
       } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
+        toast.error(error.response?.data?.message);
       }
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchData]);
+  }, [rowData, mes]);
 
   const handleExport = () => {
     excelUtils.exportToExcelSimple({
@@ -838,27 +835,80 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       decorated: true, // Enable decoration (color for table)
     });
   };
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            onClick={handleExport}
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+            onMouseEnter={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "white";
+            }}
+            onMouseLeave={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "#EFB008";
+            }}
+          >
+            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
+          </Button>
+          <div style={{ height: "37px" }} className="vertical-divider"></div>
+
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={4}
         option={{
@@ -881,247 +931,170 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                 className="from-quey"
                 layout="vertical"
               >
-                  {/* Select */}
-                  <Row
-                    style={{
-                      display: "flex",
-                    justifyContent: "space-between",
-                    marginTop: "12px",
-                    }}
-                    gutter={12}
-                    className="select-row"
-                  >
-                    <Col className="gutter-row" style={{ width: "20%" }}>
-                      <Form.Item name="bookingNo" style={{ margin: 0 }}>
-                        <BookingNoSelect
-                          label={t("bookingNumber")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" style={{ width: "20%" }}>
-                      <Form.Item name="oprCD" style={{ margin: 0 }}>
-                        <CoperatorSelect
-                          isOpr
-                          label={t("kt")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" style={{ width: "20%" }}>
-                      <Form.Item name="contType" style={{ margin: 0 }}>
-                        <CntrTypeSelect
-                          label={t("contype")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" style={{ width: "20%" }}>
-                      <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
-                        <CcargoTypeSelect
-                          label={t("protype")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" style={{ width: "20%" }}>
-                      <Form.Item name="fpod" style={{ margin: 0 }}>
-                        <CportFpodSelect
-                          label={t("target")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  {/* Radio checkbox */}
-                  <Row
-                    style={{
-                      // display: "flex",
-                      marginTop: "12px",
-                      marginBottom: "12px",
-                      // width: "100%",
-                    }}
-                    gutter={12}
-                    className="radio-checkbox-row"
-                  >
-                    {[
-                      {
-                        span: 5,
-                        title: t("size"),
-                        name: "contSize",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "20", label: "20" },
-                          { value: "40", label: "40" },
-                          { value: "45", label: "45" },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("method"),
-                        name: "cjMode",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "XTAU", label: t("exportport") },
-                          { value: "XGTH", label: t("exportstraight") },
-                        ],
-                      },
-                      {
-                        span: 4,
-                        title: t("domesticForeign"),
-                        name: "isLocal",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "L", label: t("domestic") },
-                          { value: "F", label: t("foreign") },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("full/empty"),
-                        name: "status",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "F", label: "Full" },
-                          { value: "E", label: "Empty" },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("direction"),
-                        name: "classMode.className",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "NHẬP", label: t("import") },
-                          { value: "XUẤT", label: t("export") },
-                        ],
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" style={{ width: "20%" }}>
-                        <div
-                          style={{
-                            border: "1px solid #d9d9d9",
-                            padding: "10px",
-                            height: "95%",
-                            borderRadius: "4px",
-                          }}
-                        >
-                          <h4>{item.title}</h4>
-                          <Form.Item name={item.name} style={{ margin: 0 }}>
-                            <Radio.Group
-                              style={{
-                                display: "flex",
-                                // flexDirection: "column",
-                                gap: "12px",
-                              }}
-                            >
-                              {item.options.map((option, idx) => (
-                                <Radio key={idx} value={option.value}>
-                                  {option.label}
-                                </Radio>
-                              ))}
-                            </Radio.Group>
-                          </Form.Item>
-                        </div>
-                      </Col>
-                    ))}
-                  </Row>
-
-                {/* Button */}
-                <div
-                  className="buttons-container"
+                {/* Select */}
+                <Row
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    gap: "10px",
-                    flexWrap: "wrap",
+                    marginTop: "12px",
                   }}
+                  gutter={12}
+                  className="select-row"
                 >
-                  <InputSearch
-                    placeholder={t("search")}
-                    id="filter-text-box"
-                    onInput={onFilterTextBoxChanged}
-                  />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "12px",
-                    }}
-                    className=""
-                  >
-                    <Button
-                      className="btn-add"
-                      type="primary"
-                      onClick={handleExport}
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #5DC9EF",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        textTransform: "uppercase",
-                        backgroundColor: "white",
-                        color: "#5DC9EF",
-                      }}
-                      onMouseEnter={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "white";
-                      }}
-                      onMouseLeave={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "#EFB008";
-                      }}
+                  <Col className="gutter-row" style={{ width: "20%" }}>
+                    <Form.Item name="bookingNo" style={{ margin: 0 }}>
+                      <BookingNoSelect
+                        label={t("bookingNumber")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
+                    <Form.Item name="oprCD" style={{ margin: 0 }}>
+                      <CoperatorSelect
+                        isOpr
+                        label={t("kt")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
+                    <Form.Item name="contType" style={{ margin: 0 }}>
+                      <CntrTypeSelect
+                        label={t("contype")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
+                    <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
+                      <CcargoTypeSelect
+                        label={t("protype")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
+                    <Form.Item name="fpod" style={{ margin: 0 }}>
+                      <CportFpodSelect
+                        label={t("target")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                {/* Radio checkbox */}
+                <Row
+                  style={{
+                    // display: "flex",
+                    marginTop: "12px",
+                    marginBottom: "12px",
+                    // width: "100%",
+                  }}
+                  gutter={12}
+                  className="radio-checkbox-row"
+                >
+                  {[
+                    {
+                      span: 5,
+                      title: t("size"),
+                      name: "contSize",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("method"),
+                      name: "cjMode",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "XTAU", label: t("exportport") },
+                        { value: "XGTH", label: t("exportstraight") },
+                      ],
+                    },
+                    {
+                      span: 4,
+                      title: t("domesticForeign"),
+                      name: "isLocal",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "L", label: t("domestic") },
+                        { value: "F", label: t("foreign") },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("full/empty"),
+                      name: "status",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "F", label: "Full" },
+                        { value: "E", label: "Empty" },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("direction"),
+                      name: "classMode.className",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "NHẬP", label: t("import") },
+                        { value: "XUẤT", label: t("export") },
+                      ],
+                    },
+                  ].map((item, index) => (
+                    <Col
+                      key={index}
+                      className="gutter-row"
+                      style={{ width: "20%" }}
                     >
-                      <AiOutlineExport color="#EFB008" size={20} />{" "}
-                      {t("exportExcel")}
-                    </Button>
-                    <div
-                      style={{ height: "37px" }}
-                      className="vertical-divider"
-                    ></div>
-
-                    <Button
-                      htmlType="submit"
-                      className="btn-query"
-                      type="default"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                    </Button>
-                    <ActionButtons
-                      onAdd={addRow}
-                      onDelete={deleteRow}
-                      onSave={onSave}
-                      rowSelected={rowSelected}
-                      hideDelete={true}
-                      hideAdd={true}
-                    />
-                  </div>
-                </div>
+                      <div
+                        style={{
+                          border: "1px solid #d9d9d9",
+                          padding: "10px",
+                          height: "95%",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <h4>{item.title}</h4>
+                        <Form.Item name={item.name} style={{ margin: 0 }}>
+                          <Radio.Group
+                            style={{
+                              display: "flex",
+                              // flexDirection: "column",
+                              gap: "12px",
+                            }}
+                          >
+                            {item.options.map((option, idx) => (
+                              <Radio key={idx} value={option.value}>
+                                {option.label}
+                              </Radio>
+                            ))}
+                          </Radio.Group>
+                        </Form.Item>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
               </Form>
               {/* Table */}
               <AgGridComponent
@@ -1132,6 +1105,22 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  onDelete: deleteRow,
+                  onSave: onSave,
+                  rowSelected,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                  onModalOk: handleModalOk,
+                }}
               />
             </div>
           </>
