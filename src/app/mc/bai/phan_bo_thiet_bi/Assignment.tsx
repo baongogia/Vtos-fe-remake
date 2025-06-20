@@ -3,16 +3,15 @@
 import "@/app/globals.css";
 import CDistinctBlockSelect from "@/components/basicUI/CapiSelect/DistinctBlock";
 import Cbutton from "@/components/basicUI/Cbutton";
-import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import "./index.scss";
-import { ColDef } from "@ag-grid-community/core";
 import { toast } from "react-toastify";
 import {
+  addAssignedEquipmentAreas,
   getAssignedEquipmentAreas,
   getBayHeaderByBlock,
   getEquipment,
@@ -20,24 +19,40 @@ import {
 import {
   dtoAssignedEquipmentAreas,
   dtoAssignment,
-  dtoAssignmentHeader,
   dtoAssignmentRow,
 } from "@/model/mc/bai/equipmentAllocationAssignment";
 import Cselect from "@/components/basicUI/Cselect";
 import CRadio from "@/components/basicUI/Cradio";
+import ActionButtons from "@/components/action-button";
+import Draggable from "react-draggable";
+type Column = { field: string; headerName: string };
+
 
 const Assignment: React.FC = () => {
   const t = useTranslations("EquipmentAllocation");
-  // const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  // const [editedRows, setEditedRows] = useState<dtoAssignment[]>([]); // Track các dòng đã được chỉnh sửa
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [blockSelect, setBlockSelect] = useState("");
   const [equipSelect, setEquipSelect] = useState("");
   const [rowData, setRowData] = useState<any[]>([]);
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
-  const [columnDefs, setColumnDefs] = useState<ColDef[]>([]);
+  const [columnDefs, setColumnDefs] = useState<Column[]>([]);
+  const [selectedCells, setSelectedCells] = useState<{
+    row: string;
+    bayIdx: number;
+    tier: number;
+    bayName: string;
+    chkOrder?: number;
+  }[]>([]);
+  const [tempCells, setTempCells] = useState<typeof selectedCells>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState<{
+    row: string;
+    bayIdx: number;
+    tier: number;
+    bayName: string;
+  } | null>(null);
 
   const [activeSelects, setActiveSelects] = useState({
     block: true,
@@ -64,58 +79,41 @@ const Assignment: React.FC = () => {
     try {
       const resBay = await getBayHeaderByBlock(blockSelect);
       const allData = resBay.data;
+      const headers = allData.header;   // DTO array of bays
+      const cols: Column[] = [
+        { field: "rowNo", headerName: "Row No" },
+        ...headers.map((h: any) => ({
+          field: `bay_${h.ndx}`,
+          headerName: `Bay ${h.bno2?.padStart(2, "0") ?? ""}(${h.bno4?.padStart(2, "0") ?? ""})`,
+        }))
+      ];
+      setColumnDefs(cols);
 
-      if (allData?.header) {
-        // Tạo danh sách cột động từ header, kiểm tra bno2 và bno4
-        const dynamicColumns: ColDef[] = [
-          { field: "rowNo", headerName: "Row No", editable: false },
-          ...allData.header.map((item: dtoAssignmentHeader) => ({
-            field: `bay_${item.ndx}`,
-            headerName: `Bay ${item.bno2 ?? ""} - ${item.bno4 ?? ""}`,
-            editable: true,
-          })),
-        ];
-        setColumnDefs(dynamicColumns);
-      }
-
-      let assignedData: dtoAssignedEquipmentAreas[] = [];
+      let assigned: dtoAssignedEquipmentAreas[] = [];
       if (equipSelect) {
-        const response = await getAssignedEquipmentAreas(
-          blockSelect,
-          equipSelect
-        );
-        assignedData = response.data || [];
+        const respAssign = await getAssignedEquipmentAreas(blockSelect, equipSelect);
+        assigned = respAssign.data || [];
       }
-
-      // Chuyển đổi dữ liệu rowNo thành danh sách hàng
-      const transformedData = (allData?.rowNo || []).map(
-        (row: dtoAssignmentRow) => {
-          const rowData: any = { rowNo: row.rno, id: row.rno };
-
-          allData.header.forEach((bay: dtoAssignmentHeader) => {
-            // const bayNumbers = (bay.bno2 ?? "").match(/\d+/g);
-            // const assigned = assignedData.find(
-            //   (item) => bayNumbers?.includes(item.bay.split("(")[0].padStart(2, "0")) && item.row == row.rno
-            // );
-            // rowData[`bay_${bay.ndx}`] = assigned ? assigned.chkOrder : "";
-
-            const assigned = assignedData.find((item) => {
-              const bayNumbers = item.bay.match(/\d+/g); // Lấy tất cả số trong chuỗi "01(02)" -> ["01", "02"]
-              return (
-                bayNumbers?.includes((bay.bno2 ?? "").padStart(2, "0")) &&
-                item.row === row.rno
-              );
-            });
-
-            rowData[`bay_${bay.ndx}`] = assigned ? assigned.chkOrder : "";
-          });
-          return rowData;
-        }
-      );
-
-      setRowData(transformedData);
-    } catch (error: any) {
-      toast.error(error?.response?.data || "Error fetching data");
+      const rows = (allData.rowNo || []).map((r: dtoAssignmentRow) => {
+        const paddedRow = r.rno.toString().padStart(2, "0");
+        const base: any = { rowNo: paddedRow, id: paddedRow }; // <- SỬA Ở ĐÂY
+      
+        headers.forEach((h: any) => {
+          const bayHeader = `Bay ${h.bno2?.padStart(2, "0") ?? ""}(${h.bno4?.padStart(2, "0") ?? ""})`;
+        
+          const found = assigned.find((item: any) =>
+            item.row === paddedRow && item.bay === bayHeader // <- FIX CHÍNH Ở ĐÂY
+          );
+        
+          base[`bay_${h.ndx}`] = found ? found.chkOrder : "";
+        });
+        
+        return base;
+      });
+      
+      setRowData(rows);
+    } catch (err: any) {
+      toast.error(err?.response?.data || 'Error fetching data');
     }
   }, [blockSelect, equipSelect]);
 
@@ -127,109 +125,117 @@ const Assignment: React.FC = () => {
     if (blockSelect || (blockSelect && equipSelect)) {
       fetchData();
     }
-  }, [blockSelect, equipSelect]);
+  }, [blockSelect, equipSelect, fetchData]);
 
-  const handleAssign = () => {
-    if (!gridRef.current) return;
+  const handleMouseDown = (row: string, bayIdx: number, tier: number, bayName: string) => {
+    setDragStart({ row, bayIdx, tier, bayName });
+    setTempCells([{ row, bayIdx, tier, bayName }]);
+    setIsDragging(true);
+  };
 
-    const selectedNodes = gridRef.current.api.getSelectedNodes();
-    if (selectedNodes.length === 0) return;
-
-    const updatedData = [...rowData];
-    const direction = form.getFieldValue("direction");
-    const isRowFirst = form.getFieldValue("numberingOrder") === "rowFirst";
-
-    // Tìm giá trị chkOrder lớn nhất trong dữ liệu hiện tại
-    let maxOrder = Math.max(
-      0,
-      ...updatedData.flatMap((row) =>
-        columnDefs
-          .slice(1)
-          .map((col) => (col.field ? Number(row[col.field] || 0) : 0))
-      )
-    );
-
-    console.log("Max chkOrder:", maxOrder);
-
-    const assignedOrder: dtoAssignedEquipmentAreas[] = [];
-
-    if (isRowFirst) {
-      updatedData.forEach((row) => {
-        const cols = direction.includes("rightToLeft")
-          ? [...columnDefs.slice(1)].reverse()
-          : [...columnDefs.slice(1)];
-
-        cols.forEach((col) => {
-          if (
-            selectedNodes.some((node) => node.data.id === row.id) &&
-            col.field
-          ) {
-            assignedOrder.push({
-              bay: col.headerName?.match(/\d+/g)?.join("") || "",
-              row: row.rowNo,
-              chkOrder: ++maxOrder, // Tăng giá trị chkOrder
-            });
-          }
-        });
-      });
-    } else {
-      const rows = direction.includes("BottomUp")
-        ? [...updatedData].reverse()
-        : [...updatedData];
-
-      columnDefs.slice(1).forEach((col) => {
-        rows.forEach((row) => {
-          if (
-            selectedNodes.some((node) => node.data.id === row.id) &&
-            col.field
-          ) {
-            assignedOrder.push({
-              bay: col.headerName?.match(/\d+/g)?.join("") || "",
-              row: row.rowNo,
-              chkOrder: ++maxOrder, // Tăng giá trị chkOrder
-            });
-          }
-        });
-      });
-    }
-
-    // Gán lại dữ liệu vào rowData
-    assignedOrder.forEach(({ bay, row, chkOrder }) => {
-      const foundRow = updatedData.find((r) => r.rowNo === row);
-      if (foundRow) {
-        const colKey = columnDefs.find((col) =>
-          col.headerName?.includes(bay)
-        )?.field;
-        if (colKey) {
-          foundRow[colKey] = chkOrder;
-        }
+  const handleMouseMove = (row: string, bayIdx: number, tier: number) => {
+    if (!isDragging || !dragStart || bayIdx !== dragStart.bayIdx) return;
+    const rows = rowData.map(r => r.rowNo);
+    const sIdx = rows.indexOf(dragStart.row);
+    const cIdx = rows.indexOf(row);
+    if (sIdx < 0 || cIdx < 0) return;
+    const [r0, r1] = [Math.min(sIdx, cIdx), Math.max(sIdx, cIdx)];
+    const [t0, t1] = [Math.min(dragStart.tier, tier), Math.max(dragStart.tier, tier)];
+    const newCells: any[] = [];
+    for (let ri = r0; ri <= r1; ri++) {
+      for (let ti = t0; ti <= t1; ti++) {
+        newCells.push({ row: rows[ri], bayIdx, tier: ti, bayName: dragStart.bayName });
       }
+    }
+    setTempCells(newCells);
+  };
+
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+  
+    // Thêm tempCells vào selectedCells (loại trùng)
+    setSelectedCells(prev => {
+      const merged = [...prev];
+      tempCells.forEach(tc => {
+        const exists = merged.some(sc =>
+          sc.row === tc.row &&
+          sc.bayIdx === tc.bayIdx &&
+          sc.tier  === tc.tier
+        );
+        if (!exists) merged.push(tc);
+      });
+      return merged;
     });
-
-    setRowData([...updatedData]);
-    gridRef.current?.api.refreshCells({ force: true });
-
-    console.log("Assigned Order:", assignedOrder);
+  
+    // Xóa vùng tạm
+    setTempCells([]);
+    setDragStart(null);
+  };
+  
+  const handleAssign = () => {
+    if (!selectedCells.length) return;
+    // const direction = form.getFieldValue('direction');
+    const rowFirst = form.getFieldValue('numberingOrder') === 'rowFirst';
+    let maxOrder = Math.max(0, ...rowData.flatMap(r => columnDefs.slice(1).map(c => +r[c.field] || 0)));
+    const sorted = [...selectedCells].sort((a, b) => {
+      const rA = rowData.findIndex(r => r.rowNo === a.row);
+      const rB = rowData.findIndex(r => r.rowNo === b.row);
+      if (rowFirst) return rA - rB;
+      return a.bayIdx - b.bayIdx;
+    });
+    const assignments = sorted.map(cell => {
+      const chkOrder = ++maxOrder;
+      rowData.forEach(r => { if (r.rowNo === cell.row) r[`bay_${cell.bayIdx}`] = chkOrder; });
+      return { ...cell, chkOrder };
+    });
+    setRowData([...rowData]);
+    setSelectedCells(assignments);
   };
 
   const handleUnassign = () => {
-    if (!gridRef.current) return;
-
-    const selectedNodes = gridRef.current.api.getSelectedNodes();
-    if (selectedNodes.length === 0) return;
-
-    const updatedData = [...rowData];
-
-    selectedNodes.forEach((node) => {
-      columnDefs.slice(1).forEach((col) => {
-        const foundRow = updatedData.find((row) => row.id === node.data.id);
-        if (foundRow && col.field) {
-          (foundRow as { [key: string]: any })[col.field] = "";
-        }
+    if (!selectedCells.length) return;
+    const newData = [...rowData];
+    // remove
+    selectedCells.forEach(cell => {
+      newData.forEach(r => { if (r.rowNo === cell.row) r[`bay_${cell.bayIdx}`] = ''; });
+    });
+    // collect remaining and reindex
+    const remaining: { row: string; bayIdx: number; order: number }[] = [];
+    newData.forEach(r => {
+      columnDefs.slice(1).forEach((col, i) => {
+        const val = +r[col.field] || 0;
+        if (val) remaining.push({ row: r.rowNo, bayIdx: i, order: val });
       });
     });
+    remaining.sort((a, b) => a.order - b.order);
+    remaining.forEach((item, idx) => {
+      newData.forEach(r => {
+        if (r.rowNo === item.row) r[`bay_${item.bayIdx}`] = idx + 1;
+      });
+    });
+    setRowData(newData);
+    setSelectedCells([]);
+  };
 
-    setRowData(updatedData);
+  const handleSave = async () => {
+    const payload = {
+      equNo: equipSelect,
+      block: blockSelect,
+      mode: form.getFieldValue('mode') || 'block',
+      assignments: selectedCells.map(c => {
+        const rowIdxNum = rowData.findIndex(r => r.rowNo === c.row);
+        return {
+          bay: c.bayName,
+          row: c.row,
+          bayIdx: String(c.bayIdx),            // ép về string
+          rowIdx: String(rowIdxNum),            // ép về string
+          chkOrder: c.chkOrder ?? 0,
+        };
+      }),
+    };
+    await addAssignedEquipmentAreas(payload);
+    toast.success('Saved');
   };
 
   const handleClearAll = () => {
@@ -255,13 +261,6 @@ const Assignment: React.FC = () => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  // // Lưu các dòng đã chỉnh sửa
-  // const onSave = useCallback(() => {
-  //   gridRef.current?.api.stopEditing();
-  //   console.log("All Edited Rows: ", editedRows);
-  //   message.success(t("datasave"));
-  // }, [editedRows, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -393,7 +392,7 @@ const Assignment: React.FC = () => {
                     width: "100%",
                     flexWrap: "wrap",
                   }}
-                > 
+                >
                   <Form.Item style={{ flex: 0.5, padding: 0 }}>
                     <div style={{ height: 73 }} className="select_group">
                       <Form.Item
@@ -456,30 +455,70 @@ const Assignment: React.FC = () => {
             </Col>
           </Row>
         </Form>
-
-        {/* Button */}
-        {/* <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-            marginBottom: 12,
-          }}
-        > */}
-          {/* <ActionButtons
-            onSave={onSave}
-            rowSelected={1}
-          /> */}
-        {/* </div> */}
       </div>
-      {/* Table */}
-      <AgGridComponent
-        rowData={rowData}
-        columnDefs={columnDefs}
-        gridRef={gridRef}
-        maxRowsVisible={10}
-        columnFlex={0}
-      />
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <ActionButtons
+          hideAdd
+          hideDelete
+          hideDivider
+          onSave={handleSave}
+        />
+      </div>
+      <Draggable handle=".draggable-handle">
+  <div className="grid-container">
+    {/* Header */}
+    <div className="grid-row header-row">
+      <div className="grid-cell header-cell">Row No</div>
+      {columnDefs.slice(1).map(col => (
+        <div key={col.field} className="grid-cell header-cell">
+          {col.headerName}
+        </div>
+      ))}
+    </div>
+
+    {/* Data rows */}
+    {rowData.map((row, ri) => (
+      <div key={ri} className="grid-row">
+        <div className="grid-cell highlight-cell">
+          {row.rowNo.toString().padStart(2, "0")}
+        </div>
+        {columnDefs.slice(1).map((col) => {
+  const bayIdx = Number(col.field?.replace("bay_", ""));
+  // const rowKey = row.rowNo.toString().padStart(2, "0");
+  const rowKey = String(row.rowNo);
+
+  const isSelecting = tempCells.some(c =>
+    c.row === rowKey && c.bayIdx === bayIdx && c.tier === 1
+  );
+  const isSelected = selectedCells.some(c =>
+    c.row === rowKey && c.bayIdx === bayIdx && c.tier === 1
+  );
+
+  let cls = "grid-cell";
+  if (isSelected) cls += " selected";
+  else if (isSelecting) cls += " selecting";
+
+  return (
+    <div
+      key={`cell-${rowKey}-${bayIdx}`}
+      className={cls}
+      onMouseDown={() => handleMouseDown(rowKey, bayIdx, 1, col.headerName)}
+      onMouseMove={() => handleMouseMove(rowKey, bayIdx, 1)}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={() => {
+        if (isDragging) handleMouseMove(rowKey, bayIdx, 1);
+      }}
+    >
+      {row[col.field]} {/* giá trị hiển thị từ rowData */}
+    </div>
+  );
+})}
+
+      </div>
+    ))}
+  </div>
+</Draggable>
+
     </div>
   );
 };

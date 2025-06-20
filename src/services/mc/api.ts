@@ -3,6 +3,7 @@ import { SearchFilter } from "../search";
 import api from "@/config/axios";
 import { yardConfig } from "@/model/mc/cau-hinh-bai/yardConfig";
 import { dtoYardJob } from "@/model/mc/bai/yardJob";
+import { AssignmentEquipmentPayload } from "@/model/mc/bai/equipmentLocation";
 
 // Công việc tại bãi
 export const getYardJob = (searchFilter: SearchFilter[] = []) => {
@@ -32,6 +33,10 @@ export const getEquipment = (searchFilter: SearchFilter[] = []) => {
 export const getAssignedEquipmentAreas = (block: string, equNo: string) => {
   const url = `/v1/mc/assigned-equipment-areas?block=${block}&equNo=${equNo}`;
   return api.get(url);
+};
+
+export const addAssignedEquipmentAreas = (data: AssignmentEquipmentPayload) => {
+  return api.post("/v1/mc/equipment", data);
 };
 
 // Cấu hình bãi

@@ -1,6 +1,7 @@
 .assignment_EquipmentAllocation-area {
   height: 100%;
   width: 100%;
+
   .ant-form-item {
     margin-bottom: 0px !important;
   }
@@ -25,5 +26,58 @@
     flex-direction: column;
     width: max-content;
     gap: 6px;
+  }
+
+  .draggable-handle {
+    display: flex;
+    flex-direction: column;
+    cursor: move;
+    background-color: var(--backgound-color-modal) !important;
+    width: 1200px;
+    height: auto;
+    padding: 20px;
+    max-width: 1200px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 2px solid #04c2c2;
+  }
+
+
+  .grid-row {
+    display: flex;
+  }
+
+  .grid-cell {
+    width: 100%;
+    height: 35px;
+    border: 1px solid #dddada;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .grid-cell.highlight-cell {
+    background-color: #adff2f;
+    /* Màu nền cho hàng/cột đầu tiên */
+  }
+
+  .grid-cell.selecting {
+    background-color: rgba(0, 150, 255, 0.3);
+  }
+
+  .grid-cell.selected {
+    background-color: rgba(0, 150, 255, 0.6);
+  }
+
+  .grid-container {
+    width: 100%;
+    display: inline-block;
+    max-width: 100%; // Đặt chiều rộng tối đa là 100% để không vượt khung cha
+    overflow-x: auto; // Bật cuộn ngang
+    overflow-y: hidden; // Nếu không cần cuộn dọc
+    white-space: nowrap; // Đảm bảo nội dung không xuống dòng
+    border: 1px solid gray;
+    padding: 5px;
+    overflow-x: auto;
   }
 }
