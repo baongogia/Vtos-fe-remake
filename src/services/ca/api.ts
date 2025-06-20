@@ -240,29 +240,37 @@ export const getTerminalInformation = () => {
   return api.get(`/v1/category/terminal-inf`);
 };
 
-export const updateTerminalInformation = (
-  id: string,
-  data: dtoTerminalInformation
-) => {
-  return api.put(`/v1/category/terminal-inf/${id}`, data);
-};
-
 // export const updateTerminalInformation = (
 //   id: string,
 //   data: dtoTerminalInformation
 // ) => {
-//   const formData = new FormData();
-//   Object.entries(data).forEach(([key, value]) => {
-//     if (value !== undefined && value !== null) {
-//       formData.append(key, value);
-//     }
-//   });
-//   return api.put(`/v1/category/terminal-inf/${id}`, formData, {
-//     headers: {
-//       "Content-Type": "multipart/form-data",
-//     },
-//   });
+//   return api.put(`/v1/category/terminal-inf/${id}`, data);
 // };
+
+export const updateTerminalInformation = (
+  id: string,
+  data: dtoTerminalInformation
+) => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      if (value instanceof File || value instanceof Blob) {
+        formData.append(key, value);
+      } else {
+        formData.append(key, String(value));
+      }
+    }
+  });
+
+  return api.put(`/v1/category/terminal-inf/${id}`, formData);
+};
+
+export const getFile = (filePath: string) => {
+  return api.get(`v1/category/file-minio/get-file?filePath=${filePath}`, {
+    responseType: "blob",
+  });
+};
+
 // Chi tiết dịch vụ tàu
 export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
   return api.post("/v1/category/notice-vessel-service-dtl", data);
