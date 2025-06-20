@@ -10,7 +10,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { deleteService, getService, getSolution, updateService } from "@/services/berth/api";
+import {
+  deleteService,
+  getService,
+  getSolution,
+  updateService,
+} from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -54,7 +59,9 @@ function TrainService() {
   const [selectedSolution, setSelectedSolution] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [editedRows, setEditedRows] = useState<dtoVesselService[]>([]);
+  console.log(" TrainService ~ editedRows:", editedRows);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
+  console.log(" TrainService ~ changedValues:", changedValues);
 
   const fetchAllOptions = useCallback(async () => {
     try {

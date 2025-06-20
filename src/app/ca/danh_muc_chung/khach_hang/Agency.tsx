@@ -113,6 +113,7 @@ const Operator: React.FC = () => {
       }> = [
         { field: "cusCD", label: t("noID") },
         { field: "cusName", label: t("Customer Name") },
+        { field: "vatCD", label: t("VATCode") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -191,6 +192,7 @@ const Operator: React.FC = () => {
       {
         field: "vatCD",
         headerName: t("VATCode"),
+        headerClass: "header-with-asterisk",
         editable: true,
         flex: 2,
         minWidth: 210,
