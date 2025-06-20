@@ -122,7 +122,7 @@
     "reviewStatus": "Tình trạng xem xét vệ sinh",
     "damageStatus": "Tình trạng hư hỏng Container",
     "DamageReviewStatus": "Tình trạng xem xét hư hỏng",
-    "PortOfDelivery": "Ca giao nhận",
+    "PortOfDelivery": "Cảng giao nhận",
     "PowerFailureStatus": "Tình trạng hư hỏng nguồn điện"
   },
   "ProductionShift": {
