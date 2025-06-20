@@ -1,9 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import {
@@ -15,7 +12,6 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox, InputNumber, Modal, Tabs } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -32,7 +28,6 @@ import { CheckboxCellEditor, CheckboxCellRenderer } from "ag-grid-community";
 import { useSelector } from "react-redux";
 import {
   clearAllItemErrors,
-  selectAllErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import {
@@ -50,8 +45,6 @@ const Operator: React.FC = () => {
 
   const t = useTranslations("Custommer");
   const mes = useTranslations("HandleNotion");
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
   const [data] = useState([
@@ -74,7 +67,6 @@ const Operator: React.FC = () => {
         value: true,
       });
       const res = await getCustomer(searchFilter);
-      const allData = res.data.data; // Retrieve all data
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
@@ -479,48 +471,40 @@ const Operator: React.FC = () => {
     rowData,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoCustomer[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            cusCD: "",
+            cusName: "",
+            vatCD: "",
+            tel: "",
+            fax: "",
+            address: "",
+            email: "",
+            isOwner: false,
+            isLogis: false,
+            isTrans: false,
+            isOther: false,
+            isActive: true,
+            isAgency: true,
+            isOpr: false,
+            paymentType: "Thanh toán ngay",
+          });
+        }
 
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoCustomer[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-          cusCD: "",
-          cusName: "",
-          vatCD: "",
-          tel: "",
-          fax: "",
-          address: "",
-          email: "",
-          isOwner: false,
-          isLogis: false,
-          isTrans: false,
-          isOther: false,
-          isActive: true,
-          isAgency: true,
-          isOpr: false,
-          paymentType: "Thanh toán ngay",
-        });
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+    },
+    [mes]
+  );
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -572,56 +556,10 @@ const Operator: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title="Thêm dòng mới"
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{mes("addRowsPrompt")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          min={1}
-          max={1000}
-          value={isNaN(newRowsCount) ? "" : newRowsCount}
-          onChange={(e: any) => {
-            const rawValue = e.target.value;
-            const parsed = Number(rawValue);
-
-            if (rawValue === "") {
-              setNewRowsCount(NaN);
-            } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
-              setNewRowsCount(parsed);
-            }
-          }}
-          onBlur={(e) => {
-            const parsed = Number(e.target.value);
-            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
-              setNewRowsCount(1);
-            }
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box-A"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -630,6 +568,21 @@ const Operator: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={16}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box-A",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

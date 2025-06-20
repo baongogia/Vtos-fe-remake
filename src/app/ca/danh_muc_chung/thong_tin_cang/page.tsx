@@ -4,6 +4,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { dtoTerminalInformation } from "@/model/ca/danh_muc_chung/terminalInformation";
 import {
+  getFile,
   getTerminalInformation,
   updateTerminalInformation,
 } from "@/services/ca/api";
@@ -13,15 +14,16 @@ import {
   Col,
   Form,
   GetProp,
-  Image,
   Row,
   Upload,
   UploadFile,
+  Modal,
+  Image,
 } from "antd";
 import FormItem from "antd/es/form/FormItem";
 import { UploadProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FaRegSave } from "react-icons/fa";
 import { toast } from "react-toastify";
 
@@ -32,9 +34,10 @@ function TerminalInformation() {
   // const [loading, setLoading] = useState(true);
   const t = useTranslations("TerminalInformation");
   const mes = useTranslations("HandleNotion");
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [previewTitle, setPreviewTitle] = useState("");
 
   const createFormItem = (
     name: string,
@@ -88,12 +91,13 @@ function TerminalInformation() {
   };
 
   const handlePreview = async (file: UploadFile) => {
-    if (!file.url && !file.preview) {
+    if (!file.url && !file.preview && file.originFileObj) {
       file.preview = await getBase64(file.originFileObj as FileType);
     }
 
     setPreviewImage(file.url || (file.preview as string));
     setPreviewOpen(true);
+    setPreviewTitle(file.name || "Image preview");
   };
 
   const customRequest = async ({ file, onSuccess, onError }: any) => {
@@ -117,23 +121,41 @@ function TerminalInformation() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      const file =
+        fileList[1]?.originFileObj ?? fileList[0]?.originFileObj ?? null;
       const updatedPayload = {
         ...terminalData,
         ...values,
-        image: fileList[0]?.url || fileList[0]?.preview || "",
-        // file: fileList[0]?.originFileObj || null,
+        file,
       };
-
       await updateTerminalInformation(updatedPayload.id, updatedPayload);
-
       setTerminalData(updatedPayload);
       toast.success(mes("success.saveData"));
+      await getImageLogo(updatedPayload.logo || "");
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
       toast.error(mes("error.processingRows", { error: errorMessage }));
     }
   };
+
+  const getImageLogo = useCallback(async (filePath: string) => {
+    try {
+      const res = await getFile(filePath);
+      const blob = new Blob([res.data], { type: "image/png" });
+      const imageUrl = URL.createObjectURL(blob);
+      setFileList([
+        {
+          uid: "1",
+          name: "logo.png",
+          status: "done",
+          url: imageUrl,
+        },
+      ]);
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchTerminalData = async () => {
@@ -148,6 +170,9 @@ function TerminalInformation() {
         if (snsData) {
           setTerminalData(snsData);
           form.setFieldsValue(snsData);
+          if (snsData.logo) {
+            getImageLogo(snsData.logo);
+          }
         } else {
           toast.warn(mes("nofind") + "portCD");
         }
@@ -161,7 +186,7 @@ function TerminalInformation() {
     };
 
     fetchTerminalData();
-  }, [form]);
+  }, [form, mes, getImageLogo]);
 
   const formItem = (
     <>
@@ -181,7 +206,7 @@ function TerminalInformation() {
             {createFormItem("shortName", t("shortName"), true)}
           </Col>
           {/* Upload image */}
-          <Col span={5} style={{ transform: "translateY(-10px)" }}>
+          <Col span={6} style={{ transform: "translateY(-10px)" }}>
             <Upload
               action="https://660d2bd96ddfa2943b33731c.mockapi.io/api/upload"
               customRequest={customRequest}
@@ -189,21 +214,22 @@ function TerminalInformation() {
               fileList={fileList}
               onPreview={handlePreview}
               onChange={handleChange}
+              className="upload-image-full"
             >
               {uploadButton}
             </Upload>
-            {previewImage && (
+            <Modal
+              open={previewOpen}
+              title={previewTitle}
+              footer={null}
+              onCancel={() => setPreviewOpen(false)}
+            >
               <Image
-                wrapperStyle={{ display: "none" }}
                 alt="preview"
-                preview={{
-                  visible: previewOpen,
-                  onVisibleChange: (visible) => setPreviewOpen(visible),
-                  afterOpenChange: (visible) => !visible && setPreviewImage(""),
-                }}
+                style={{ width: "100%" }}
                 src={previewImage}
               />
-            )}
+            </Modal>
           </Col>
         </Row>
 
@@ -275,6 +301,23 @@ function TerminalInformation() {
           <Form form={form} colon={false} className="antd-form">
             {formItem}
           </Form>
+          <style jsx global>{`
+            .upload-image-full .ant-upload-list-item-thumbnail img {
+              width: 100% !important;
+              height: 100% !important;
+              object-fit: cover !important;
+              border-radius: 4px !important;
+            }
+            .ant-upload-list-item.ant-upload-list-item-done {
+              border: none !important;
+              padding: 0 !important;
+            }
+            .ant-upload-list-item.ant-upload-list-item-done:before {
+              width: 100% !important;
+              height: 100% !important;
+              border-radius: 4px !important;
+            }
+          `}</style>
         </section>
       }
     />

@@ -1,10 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
 import {
@@ -28,7 +25,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Checkbox, Modal } from "antd";
+import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -51,8 +48,6 @@ const Operator: React.FC = () => {
     { code: "M", value: "Thanh toán sau" },
   ]);
   const t = useTranslations("Custommer");
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const mes = useTranslations("HandleNotion");
@@ -489,50 +484,50 @@ const Operator: React.FC = () => {
     } else {
       toast.info(t("info.noChanges"));
     }
-  }, [editedRows, validateRowData, changedValues, t, duplicateCusIDs, rowData]);
+  }, [
+    editedRows,
+    validateRowData,
+    changedValues,
+    t,
+    duplicateCusIDs,
+    rowData,
+    mes,
+  ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoCustomer[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            cusCD: "",
+            cusName: "",
+            vatCD: "",
+            tel: "",
+            fax: "",
+            address: "",
+            email: "",
+            isOwner: false,
+            isLogis: false,
+            isTrans: false,
+            isOther: false,
+            isActive: true,
+            isAgency: false,
+            isOpr: true,
+            paymentType: "Thanh toán ngay",
+          });
+        }
 
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoCustomer[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-          cusCD: "",
-          cusName: "",
-          vatCD: "",
-          tel: "",
-          fax: "",
-          address: "",
-          email: "",
-          isOwner: false,
-          isLogis: false,
-          isTrans: false,
-          isOther: false,
-          isActive: true,
-          isAgency: false,
-          isOpr: true,
-          paymentType: "Thanh toán ngay",
-        });
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(t("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(t("error.invalidRowCount"));
       }
-
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(t("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(t("error.invalidRowCount"));
-    }
-  }, [newRowsCount, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+    },
+    [t]
+  );
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -585,56 +580,10 @@ const Operator: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("addModalTitle")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          min={1}
-          max={1000}
-          value={isNaN(newRowsCount) ? "" : newRowsCount}
-          onChange={(e: any) => {
-            const rawValue = e.target.value;
-            const parsed = Number(rawValue);
-
-            if (rawValue === "") {
-              setNewRowsCount(NaN);
-            } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
-              setNewRowsCount(parsed);
-            }
-          }}
-          onBlur={(e) => {
-            const parsed = Number(e.target.value);
-            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
-              setNewRowsCount(1);
-            }
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -644,6 +593,21 @@ const Operator: React.FC = () => {
               maxRowsVisible={16}
               columnFlex={columnFlex}
               loading={loading}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

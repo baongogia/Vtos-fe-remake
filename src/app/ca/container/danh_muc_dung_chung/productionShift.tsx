@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { dtoDmgCode } from "@/model/ca/container/dmgCode";
 import {
   addDmgCode,
@@ -15,7 +13,6 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Modal } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -52,8 +49,6 @@ const ProductionShift: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<ExtendedDtoDmgCode[]>([]);
   const [rowData, setRowData] = useState<ExtendedDtoDmgCode[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -476,38 +471,30 @@ const ProductionShift: React.FC = () => {
     rowData,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: ExtendedDtoDmgCode[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`,
-          gnrlCode: "",
-          gnrlNm: "",
-          gnrlType: "SHI",
-          damageChk: false,
-          fromTime: "",
-          toTime: "",
-        });
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: ExtendedDtoDmgCode[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`,
+            gnrlCode: "",
+            gnrlNm: "",
+            gnrlType: "SHI",
+            damageChk: false,
+            fromTime: "",
+            toTime: "",
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+    },
+    [mes]
+  );
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -560,52 +547,6 @@ const ProductionShift: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          min={1}
-          max={1000}
-          value={isNaN(newRowsCount) ? "" : newRowsCount}
-          onChange={(e: any) => {
-            const rawValue = e.target.value;
-            const parsed = Number(rawValue);
-
-            if (rawValue === "") {
-              setNewRowsCount(NaN);
-            } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
-              setNewRowsCount(parsed);
-            }
-          }}
-          onBlur={(e) => {
-            const parsed = Number(e.target.value);
-            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
-              setNewRowsCount(1);
-            }
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <InputSearch
-          placeholder={t("search")}
-          id="filter-text-box-SHI"
-          onInput={onFilterTextBoxChanged}
-        />
-        <ActionButtons
-          onAdd={addRow}
-          onDelete={deleteRow}
-          onSave={onSave}
-          rowSelected={rowSelected}
-        />
-      </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
@@ -614,6 +555,21 @@ const ProductionShift: React.FC = () => {
         onSelectionChanged={onSelectionChanged}
         maxRowsVisible={11}
         columnFlex={1}
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box-SHI",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onDelete: deleteRow,
+          onSave: onSave,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+          onModalOk: handleModalOk,
+        }}
       />
     </div>
   );

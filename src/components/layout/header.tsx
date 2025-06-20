@@ -9,7 +9,6 @@ import {
 import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
-// import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
@@ -24,7 +23,7 @@ import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
-// import Profile from "@/app/profile/page";
+import Profile from "./profile";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -55,11 +54,9 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const { userProfile } = useSelector((state: RootState) => state.auth);
   const { shipData } = useSelector(selectShipData);
   const dispatch = useDispatch<AppDispatch>();
-
-  const [shipModalType, setShipModalType] = useState<string>("");
-
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [shipModalType, setShipModalType] = useState<string>("");
 
   useEffect(() => {
     setMounted(true);
@@ -1227,7 +1224,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   ].filter(Boolean); // Lọc những giá trị null/undefined
 
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  console.log(" isProfileModalOpen:", isProfileModalOpen);
   const items: MenuProps["items"] = [
     {
       label: (
@@ -1576,8 +1572,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       )}
       {/* Profile Slide Panel Modal */}
       {isProfileModalOpen && (
-        // <Profile setProfileModalOpen={setIsProfileModalOpen} />
-        <></>
+        <Profile setProfileModalOpen={setIsProfileModalOpen} />
       )}
     </>
   );

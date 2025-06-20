@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMethodDelivery } from "@/model/ca/container/method";
 import {
@@ -14,7 +12,6 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -40,8 +37,6 @@ function InfoMethod() {
   const t = useTranslations("InfoMethod");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMethodDelivery[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoMethodDelivery[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -508,47 +503,39 @@ function InfoMethod() {
     rowData,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoMethodDelivery[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`,
-          cjModeCD: "",
-          cjModeName: "",
-          cntrClass: "2",
-          isImport: false,
-          isExport: false,
-          isYard: false,
-          isLoLo: false,
-          ischkCFS: 1,
-          isShipSRV: false,
-          isYardSRV: false,
-          isCFSSRV: false,
-          isNonContSkVbit: false,
-          isClean: false,
-          execTime: false,
-          // isNonContSrv: false,
-        });
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoMethodDelivery[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`,
+            cjModeCD: "",
+            cjModeName: "",
+            cntrClass: "2",
+            isImport: false,
+            isExport: false,
+            isYard: false,
+            isLoLo: false,
+            ischkCFS: 1,
+            isShipSRV: false,
+            isYardSRV: false,
+            isCFSSRV: false,
+            isNonContSkVbit: false,
+            isClean: false,
+            execTime: false,
+            // isNonContSrv: false,
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+    },
+    [mes]
+  );
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -601,56 +588,10 @@ function InfoMethod() {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("title")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          min={1}
-          max={1000}
-          value={isNaN(newRowsCount) ? "" : newRowsCount}
-          onChange={(e: any) => {
-            const rawValue = e.target.value;
-            const parsed = Number(rawValue);
-
-            if (rawValue === "") {
-              setNewRowsCount(NaN);
-            } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
-              setNewRowsCount(parsed);
-            }
-          }}
-          onBlur={(e) => {
-            const parsed = Number(e.target.value);
-            if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
-              setNewRowsCount(1);
-            }
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -659,6 +600,21 @@ function InfoMethod() {
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={10}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }
