@@ -29,6 +29,7 @@ export default function Vessel() {
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
   const [validationErrors] = useState<string[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
 
   // Use `any` for gridRef to avoid TypeScript errors
@@ -51,6 +52,12 @@ export default function Vessel() {
       }
     };
     fetchColorData();
+  }, []);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
   // Column definitions
@@ -348,7 +355,7 @@ export default function Vessel() {
           onAdd={onAdd}
           onDelete={onDelete}
           onSave={onSave}
-          rowSelected={gridRef.current?.api.getSelectedNodes()?.length || 0}
+          rowSelected={rowSelected}
         />
       </div>
 
@@ -359,6 +366,7 @@ export default function Vessel() {
         columnFlex={1}
         gridRef={gridRef}
         onCellValueChanged={onCellValueChanged}
+        onSelectionChanged={onSelectionChanged}
       />
 
       {validationErrors.length > 0 && (

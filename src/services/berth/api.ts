@@ -66,13 +66,18 @@ export const getConfirmInfo = (
   shipVoy?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/berth/xac-nhan-thong-tin-tau?${queryString}`;
-  if (shipCD !== undefined) {
-    url += `&shipCD=${shipCD}`;
+  const params: string[] = [];
+  if (queryString) {
+    params.push(queryString);
   }
-  if (shipVoy !== undefined) {
-    url += `&shipVoy=${shipVoy}`;
+  if (shipCD) {
+    params.push(`shipCD=${shipCD}`);
   }
+  if (shipVoy) {
+    params.push(`shipVoy=${shipVoy}`);
+  }
+  const fullQuery = params.length > 0 ? `?${params.join("&")}` : "";
+  const url = `/v1/berth/xac-nhan-thong-tin-tau${fullQuery}`;
   return api.get(url);
 };
 

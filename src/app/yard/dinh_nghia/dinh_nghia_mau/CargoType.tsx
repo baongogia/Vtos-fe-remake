@@ -26,10 +26,17 @@ export default function CargoType() {
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<ExtendedColorSetting[]>([]);
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [validationErrors] = useState<string[]>([]);
 
   // Use `any` for gridRef to avoid TypeScript errors
   const gridRef = useRef<any>(null);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
   // Fetch initial data
   useEffect(() => {
@@ -208,7 +215,7 @@ export default function CargoType() {
           onAdd={onAdd}
           onDelete={onDelete}
           onSave={onSave}
-          rowSelected={gridRef.current?.api.getSelectedNodes()?.length || 0}
+          rowSelected={rowSelected}
         />
       </div>
 
@@ -227,6 +234,7 @@ export default function CargoType() {
             setEditedRows((prev) => [...prev, params.data]);
           }
         }}
+        onSelectionChanged={onSelectionChanged}
       />
 
       {validationErrors.length > 0 && (

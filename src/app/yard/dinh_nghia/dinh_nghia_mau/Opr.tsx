@@ -25,6 +25,7 @@ export default function Opr() {
   const t = useTranslations("ColorDefine");
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<ExtendedColorSetting[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
   const [validationErrors] = useState<string[]>([]);
 
@@ -42,6 +43,12 @@ export default function Opr() {
       }
     };
     fetchColorData();
+  }, []);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
   // Column definitions
@@ -209,7 +216,7 @@ export default function Opr() {
           onAdd={onAdd}
           onDelete={onDelete}
           onSave={onSave}
-          rowSelected={gridRef.current?.api.getSelectedNodes()?.length || 0}
+          rowSelected={rowSelected}
         />
       </div>
 
@@ -228,6 +235,7 @@ export default function Opr() {
             setEditedRows((prev) => [...prev, params.data]);
           }
         }}
+        onSelectionChanged={onSelectionChanged}
       />
 
       {validationErrors.length > 0 && (

@@ -1,5 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import {
+  getConfirmInfo,
+  getShipSchedule,
+  updateShipSchedule,
+} from "@/services/berth/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Row, Steps } from "antd"; // Import Modal và InputNumber từ Ant Design
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,27 +23,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Col, Row, Button, Form, Steps } from "antd"; // Import Modal và InputNumber từ Ant Design
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import Cselect from "@/components/basicUI/Cselect";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import "./index.scss";
-import { FaBackward } from "react-icons/fa";
 import { CiSaveDown2 } from "react-icons/ci";
+import { FaBackward } from "react-icons/fa";
 import { toast } from "react-toastify";
-import {
-  getConfirmInfo,
-  getShipSchedule,
-  updateShipSchedule,
-} from "@/services/berth/api";
-import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import dayjs from "dayjs";
+import "./index.scss";
 
 // Định nghĩa interface ConfirmShipInformation
 interface FormValues {
