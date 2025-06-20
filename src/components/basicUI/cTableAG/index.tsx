@@ -658,7 +658,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       {/* Add header with search and action buttons */}
       <div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", justifyContent: "left", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "left",
+              gap: "10px",
+              marginBottom: `${showActionButtons ? "0px" : "10px"}`,
+            }}
+          >
             {" "}
             {showSearch && (
               <InputSearch

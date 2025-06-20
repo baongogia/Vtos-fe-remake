@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -23,7 +21,7 @@ import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -401,20 +399,20 @@ const CancelVesselTransfer: React.FC = () => {
   }, []);
 
   // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  // const deleteRow = useCallback(() => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
+  //   if (selectedNodes && selectedNodes.length > 0) {
+  //     const selectedData = selectedNodes.map((node) => node.data);
+  //     const remainingRows = rowData.filter(
+  //       (row) => !selectedData.includes(row)
+  //     );
+  //     setRowData(remainingRows);
+  //     message.success(t("selectrowdel"));
+  //   } else {
+  //     message.warning(t("norowdel"));
+  //   }
+  // }, [rowData, t]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -422,6 +420,48 @@ const CancelVesselTransfer: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -623,51 +663,6 @@ const CancelVesselTransfer: React.FC = () => {
                   </Row>
                 </div>
                 {/* Button */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <InputSearch
-                    placeholder={t("search")}
-                    id="filter-text-box"
-                    onInput={onFilterTextBoxChanged}
-                  />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "12px",
-                    }}
-                    className=""
-                  >
-                    <Button
-                      htmlType="submit"
-                      className="btn-query"
-                      type="default"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                    </Button>
-
-                    <ActionButtons
-                      hideAdd={true}
-                      hideDelete={true}
-                      onDelete={deleteRow}
-                      onSave={onSave}
-                    />
-                  </div>
-                </div>
               </Form>
               {/* Table */}
               <AgGridComponent
@@ -677,6 +672,21 @@ const CancelVesselTransfer: React.FC = () => {
                 maxRowsVisible={9}
                 // onSelectionChanged={handleRowSelection}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  hideAdd: true,
+                  hideDelete: true,
+                  onSave: onSave,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                }}
               />
             </div>
           </>

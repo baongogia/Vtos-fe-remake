@@ -1,20 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { Button, Form, InputNumber, message, Modal } from "antd";
-import { useTranslations } from "next-intl";
-import { toast } from "react-toastify";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -23,6 +10,17 @@ import { getEmptyToExport, updateEmptyToExport } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Form, InputNumber, message, Modal } from "antd";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 const EmptyContTransVesselExport: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -306,28 +304,6 @@ const EmptyContTransVesselExport: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
-                <ActionButtons
-                  hideAdd={true}
-                  onDelete={deleteRow}
-                  onSave={updateSelectedRows}
-                />
-              </div>
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -335,6 +311,20 @@ const EmptyContTransVesselExport: React.FC = () => {
               maxRowsVisible={10}
               columnFlex={1}
               onSelectionChanged={onSelectionChanged}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                hideAdd: true,
+                onDelete: deleteRow,
+                onSave: updateSelectedRows,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

@@ -1,16 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
-import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
@@ -24,7 +26,7 @@ import {
   getDropdownShipper,
   getLocalSZPT,
   getOPRShipKey,
-  getPORTTableByShipKey
+  getPORTTableByShipKey,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
@@ -34,16 +36,7 @@ import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import {
-  Button,
-  Col,
-  Form,
-  InputNumber,
-  Modal,
-  Radio,
-  Row,
-  Upload,
-} from "antd";
+import { Button, Col, Form, Radio, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -59,8 +52,6 @@ import {
 } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { store } from "@/lib/store";
-import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 interface TemporaryLoadListProps {
   shipKey: string;
@@ -97,8 +88,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const t = useTranslations("TemporaryLoadList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -355,7 +344,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           searchFilter,
           contType,
           contSize,
-          statusSelected,
+          statusSelected
         );
         const data = res.data.data.data;
         const oprCd = await getOPRShipKey(shipKey);
@@ -434,18 +423,18 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: keyof dtoMnfLd;
         label: string;
       }> = [
-          { field: "cntrNo", label: t("containerNumber") },
-          { field: "cntrClass", label: t("containerClass") },
-          { field: "oprCD", label: t("operator") },
-          { field: "localSztp", label: t("size") },
-          { field: "status", label: t("feType") },
-          { field: "isLocal", label: t("domesticForeign") },
-          { field: "cCangXD", label: t("loadingPort") },
-          { field: "pod", label: t("dischargePort") },
-          { field: "cjModeCD", label: t("solution") },
-          { field: "dMethodCD", label: t("deliveryMethod") },
-          { field: "cargoTypeCD", label: t("cargoType") },
-        ];
+        { field: "cntrNo", label: t("containerNumber") },
+        { field: "cntrClass", label: t("containerClass") },
+        { field: "oprCD", label: t("operator") },
+        { field: "localSztp", label: t("size") },
+        { field: "status", label: t("feType") },
+        { field: "isLocal", label: t("domesticForeign") },
+        { field: "cCangXD", label: t("loadingPort") },
+        { field: "pod", label: t("dischargePort") },
+        { field: "cjModeCD", label: t("solution") },
+        { field: "dMethodCD", label: t("deliveryMethod") },
+        { field: "cargoTypeCD", label: t("cargoType") },
+      ];
 
       // Validate required fields
       requiredFields.forEach(({ field, label }) => {
@@ -539,11 +528,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: isValid ? "" : newErrors.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: isValid ? "" : newErrors.join("\n"),
+              }
             : row
         )
       );
@@ -993,7 +982,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "cjModeCD",
         headerClass: "header-with-asterisk",
         headerName:
-          t("solution") + (validationErrors.includes("cjModeCDCD") ? " ⚠️" : ""),
+          t("solution") +
+          (validationErrors.includes("cjModeCDCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         headerTooltip:
@@ -1380,7 +1370,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 shipCD,
                 shipYear,
                 shipVoy,
-                data: [filteredRow]
+                data: [filteredRow],
               });
             })
           );
@@ -1445,71 +1435,64 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     fetchData,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoMnfLd[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            quantity: 0,
+            blNo: "",
+            cntrNo: "",
+            oprCD: "",
+            bookNo: "",
+            localSztp: "",
+            isoSztp: "",
+            status: "",
+            cWeight: "",
+            vgm: false,
+            cmdWeight: "",
+            sealNo: "",
+            sealNo2: "",
+            cCangXD: "",
+            pod: "",
+            fpod: "",
+            cjModeCD: "",
+            dMethodCD: "",
+            cusCD: "",
+            cargoTypeCD: "",
+            cmdCD: "",
+            class: "",
+            unno: "",
+            temperature: "",
+            vent: "",
+            ventUnit: "",
+            cntrClass: "3",
+            isLocal: "",
+            note: "",
+            oogTop: "",
+            oogLeft: "",
+            oogRight: "",
+            oogBack: "",
+            oogFront: "",
+            term: "",
+            staffCD: "",
+            transistCD: "",
+            terminalCD: "",
+            hInsCD: "",
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
 
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoMnfLd[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-          quantity: 0,
-          blNo: "",
-          cntrNo: "",
-          oprCD: "",
-          bookNo: "",
-          localSztp: "",
-          isoSztp: "",
-          status: "",
-          cWeight: "",
-          vgm: false,
-          cmdWeight: "",
-          sealNo: "",
-          sealNo2: "",
-          cCangXD: "",
-          pod: "",
-          fpod: "",
-          cjModeCD: "",
-          dMethodCD: "",
-          cusCD: "",
-          cargoTypeCD: "",
-          cmdCD: "",
-          class: "",
-          unno: "",
-          temperature: "",
-          vent: "",
-          ventUnit: "",
-          cntrClass: "3",
-          isLocal: "",
-          note: "",
-          oogTop: "",
-          oogLeft: "",
-          oogRight: "",
-          oogBack: "",
-          oogFront: "",
-          term: "",
-          staffCD: "",
-          transistCD: "",
-          terminalCD: "",
-          hInsCD: "",
-        });
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+    },
+    [mes]
+  );
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -1593,27 +1576,113 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     },
     [columnDefs, rowData]
   );
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+            onClick={handleExport}
+            onMouseEnter={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "white";
+            }}
+            onMouseLeave={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "#EFB008";
+            }}
+          >
+            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
+          </Button>
+
+          <Upload
+            accept=".xlsx, .xls"
+            showUploadList={false}
+            beforeUpload={(file) => {
+              handleImportToAdd(file);
+              return false;
+            }}
+          >
+            <Button
+              className="btn-add"
+              type="primary"
+              style={{
+                padding: "18px",
+                border: "1px solid #5DC9EF",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                textTransform: "uppercase",
+                backgroundColor: "white",
+                color: "#5DC9EF",
+              }}
+              onMouseEnter={(e) => {
+                const icon = e.currentTarget.querySelector("svg");
+                if (icon) icon.style.color = "white";
+              }}
+              onMouseLeave={(e) => {
+                const icon = e.currentTarget.querySelector("svg");
+                if (icon) icon.style.color = "#39BF2D";
+              }}
+            >
+              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
+            </Button>
+          </Upload>
+          <div style={{ height: "37px" }} className="vertical-divider"></div>
+
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={4}
         option={{
@@ -1796,136 +1865,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 {/* Query */}
               </Form>
 
-              {/* Button */}
-              <Form
-                form={form}
-                onFinish={onFinish}
-                className="from-quey"
-                layout="vertical"
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: "10px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <InputSearch
-                    placeholder={t("search")}
-                    id="filter-text-boxs"
-                    onInput={onFilterTextBoxChanged}
-                  />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "12px",
-                    }}
-                    className=""
-                  >
-                    <Button
-                      className="btn-add"
-                      type="primary"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #5DC9EF",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        textTransform: "uppercase",
-                        backgroundColor: "white",
-                        color: "#5DC9EF",
-                      }}
-                      onClick={handleExport}
-                      onMouseEnter={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "white";
-                      }}
-                      onMouseLeave={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "#EFB008";
-                      }}
-                    >
-                      <AiOutlineExport color="#EFB008" size={20} />{" "}
-                      {t("exportExcel")}
-                    </Button>
-
-                    <Upload
-                      accept=".xlsx, .xls"
-                      showUploadList={false}
-                      beforeUpload={(file) => {
-                        handleImportToAdd(file);
-                        return false;
-                      }}
-                    >
-                      <Button
-                        className="btn-add"
-                        type="primary"
-                        style={{
-                          padding: "18px",
-                          border: "1px solid #5DC9EF",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          textTransform: "uppercase",
-                          backgroundColor: "white",
-                          color: "#5DC9EF",
-                        }}
-                        onMouseEnter={(e) => {
-                          const icon = e.currentTarget.querySelector("svg");
-                          if (icon) icon.style.color = "white";
-                        }}
-                        onMouseLeave={(e) => {
-                          const icon = e.currentTarget.querySelector("svg");
-                          if (icon) icon.style.color = "#39BF2D";
-                        }}
-                      >
-                        <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                        {t("importExcel")}
-                      </Button>
-                    </Upload>
-
-                    <div
-                      style={{ height: "37px" }}
-                      className="vertical-divider"
-                    ></div>
-
-                    <Col className="gutter-row">
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                        }}
-                        className=""
-                      >
-                        <Button
-                          htmlType="submit"
-                          className="btn-query"
-                          type="default"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                          }}
-                        >
-                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                        </Button>
-                      </div>
-                    </Col>
-                    <ActionButtons
-                      onAdd={addRow}
-                      onDelete={deleteRow}
-                      onSave={onSave}
-                      rowSelected={rowSelected}
-                    />
-                  </div>
-                </div>
-              </Form>
-
               {/* Table */}
               <AgGridComponent
                 rowData={rowData}
@@ -1935,6 +1874,22 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-boxs",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  onDelete: deleteRow,
+                  onSave: onSave,
+                  rowSelected,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                  onModalOk: handleModalOk,
+                }}
               />
             </div>
           </>

@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
@@ -48,7 +46,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, Modal } from "antd";
+import { Button, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -73,9 +71,6 @@ const TransitContainer: React.FC = () => {
   const [rowData, setRowData] = useState<dtoCntrThru[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  // ! Step 1
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -678,7 +673,9 @@ const TransitContainer: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const allCusIDs = rowData
+          .map((row) => row.cntrNo)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -686,7 +683,9 @@ const TransitContainer: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         // Check for duplicate vPos
-        const allVPos = rowData.map((row) => row.vPos);
+        const allVPos = rowData
+          .map((row) => row.vPos)
+          .filter((id) => id && id.trim() !== "");
         const vPosDuplicates = allVPos.filter(
           (id, index) => allVPos.indexOf(id) !== index
         );
@@ -1315,66 +1314,60 @@ const TransitContainer: React.FC = () => {
     rowData,
   ]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoCntrThru[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        const payload = {
-          // ! Step 7
-          unitKey: `${Date.now()}_${i}`,
-          shipKey: selectedShipKey?.shipKey || "",
-          vPos: "",
-          vNewPos: "",
-          cntrNo: "",
-          oprCD: null,
-          cusCD: null,
-          status: null,
-          localSztp: null,
-          isoSztp: null,
-          sealNo: null,
-          cmdWeight: null,
-          dMethodCD: null,
-          temperature: null,
-          dgCD: null,
-          fpod: null,
-          pod: null,
-          portCD: null,
-          cjModeCD: null,
-          note: null,
-          shiftTime: null,
-          cargoTypeCD: null,
-          term: null,
-          oogTop: null,
-          oogLeft: null,
-          oogRight: null,
-          oogBack: null,
-          oogFront: null,
-          tractor: null,
-          cBlock: null,
-          cBay: null,
-          cRow: null,
-          cTier: null,
-          cArea: null,
-          unno: null,
-          class: null,
-        };
-        newRows.push(payload);
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoCntrThru[] = [];
+        for (let i = 0; i < count; i++) {
+          const payload = {
+            // ! Step 7
+            unitKey: `${Date.now()}_${i}`,
+            shipKey: selectedShipKey?.shipKey || "",
+            vPos: "",
+            vNewPos: "",
+            cntrNo: "",
+            oprCD: null,
+            cusCD: null,
+            status: null,
+            localSztp: null,
+            isoSztp: null,
+            sealNo: null,
+            cmdWeight: null,
+            dMethodCD: null,
+            temperature: null,
+            dgCD: null,
+            fpod: null,
+            pod: null,
+            portCD: null,
+            cjModeCD: null,
+            note: null,
+            shiftTime: null,
+            cargoTypeCD: null,
+            term: null,
+            oogTop: null,
+            oogLeft: null,
+            oogRight: null,
+            oogBack: null,
+            oogFront: null,
+            tractor: null,
+            cBlock: null,
+            cBay: null,
+            cRow: null,
+            cTier: null,
+            cArea: null,
+            unno: null,
+            class: null,
+          };
+          newRows.push(payload);
+        }
+        setRowData((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]);
-      setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes, selectedShipKey?.shipKey]);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+    },
+    [mes, selectedShipKey?.shipKey]
+  );
   // ! Step 6
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -1490,34 +1483,44 @@ const TransitContainer: React.FC = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+          }}
+          className=""
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+          >
+            {t("print")}
+          </Button>
+
+          <div style={{ height: "37px" }} className="vertical-divider"></div>
+        </div>
+      </>
+    ),
+  };
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          title="newRowsCount"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -1553,62 +1556,30 @@ const TransitContainer: React.FC = () => {
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                >
-                  {t("print")}
-                </Button>
-
-                <div
-                  style={{ height: "37px" }}
-                  className="vertical-divider"
-                ></div>
-                <ActionButtons
-                  onAdd={addRow}
-                  onDelete={deleteRow}
-                  onSave={onSave}
-                  rowSelected={rowSelected}
-                />
-              </div>
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={11}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                buttonProps: buttonProps,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

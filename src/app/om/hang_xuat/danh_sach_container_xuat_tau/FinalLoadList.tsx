@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
@@ -8,7 +7,6 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
-import InputSearch from "@/components/basicUI/InputSearch";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
@@ -47,7 +45,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -89,8 +87,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const isActionRef = useRef("");
   const [rowStatus, setRowStatus] = useState<
@@ -955,7 +951,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
         toast.error(mes("error.duplicateIDs"));
@@ -1077,65 +1072,58 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     itemErrorsFromRedux,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: any[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        const yardPosition = ""; // Initialize yardPosition as an empty string or any default value
-        const [cBlock, cBay, cRow, cTier] = yardPosition.split("-");
-        newRows.push({
-          isCancelLKH: false,
-          cntrNo: "",
-          cmStatus: "",
-          oprCD: "",
-          localSztp: "",
-          isoSztp: "",
-          status: "",
-          cBlock: cBlock || "",
-          cBay: cBay || "",
-          cRow: cRow || "",
-          cTier: cTier || "",
-          bTraLai: false,
-          bookingNo: "",
-          cjModeOutCD: "",
-          portCD: "",
-          pod: "",
-          fpol: "",
-          cWeight: "",
-          vgm: false,
-          cntrClassCD: "",
-          unno: "",
-          currentTemperature: "",
-          sealNo: "",
-          sealNo1: "",
-          cusCD: "",
-          cargoTypeCD: "",
-          isLocal: "",
-          note: "",
-          cTLHQ: "",
-          transistCD: "",
-          terminalCD: "",
-        });
-      }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: any[] = [];
+        for (let i = 0; i < count; i++) {
+          const yardPosition = ""; // Initialize yardPosition as an empty string or any default value
+          const [cBlock, cBay, cRow, cTier] = yardPosition.split("-");
+          newRows.push({
+            isCancelLKH: false,
+            cntrNo: "",
+            cmStatus: "",
+            oprCD: "",
+            localSztp: "",
+            isoSztp: "",
+            status: "",
+            cBlock: cBlock || "",
+            cBay: cBay || "",
+            cRow: cRow || "",
+            cTier: cTier || "",
+            bTraLai: false,
+            bookingNo: "",
+            cjModeOutCD: "",
+            portCD: "",
+            pod: "",
+            fpol: "",
+            cWeight: "",
+            vgm: false,
+            cntrClassCD: "",
+            unno: "",
+            currentTemperature: "",
+            sealNo: "",
+            sealNo1: "",
+            cusCD: "",
+            cargoTypeCD: "",
+            isLocal: "",
+            note: "",
+            cTLHQ: "",
+            transistCD: "",
+            terminalCD: "",
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
 
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
+      }
+    },
+    [mes]
+  );
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
@@ -1172,28 +1160,80 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       decorated: true, // Enable decoration (color for table)
     });
   };
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            onClick={handleExport}
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+            onMouseEnter={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "white";
+            }}
+            onMouseLeave={(e) => {
+              const icon = e.currentTarget.querySelector("svg");
+              if (icon) icon.style.color = "#EFB008";
+            }}
+          >
+            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
+          </Button>
+          <div style={{ height: "37px" }} className="vertical-divider"></div>
 
+          <Button
+            onClick={() => {
+              form.submit();
+            }}
+            className="btn-query"
+            type="default"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+          </Button>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={4}
         option={{
@@ -1225,7 +1265,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                   }}
                   gutter={12}
                 >
-                  <Col className="gutter-row" style={{width: "20%"}}>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
                     <Form.Item name="option" style={{ margin: 0 }}>
                       <Cselect
                         label={t("status")}
@@ -1244,7 +1284,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" style={{width: "20%"}}>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
                     <Form.Item name="cntrNo" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("containernumber")}
@@ -1255,7 +1295,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" style={{width: "20%"}}>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
                     <Form.Item name="pod" style={{ margin: 0 }}>
                       <CPodSelect
                         style={{
@@ -1266,7 +1306,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" style={{width: "20%"}}>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
                     <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
                       <CcargoTypeSelect
                         label={t("protype")}
@@ -1277,7 +1317,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" style={{width: "20%"}}>
+                  <Col className="gutter-row" style={{ width: "20%" }}>
                     <Form.Item name="oprCD" style={{ margin: 0 }}>
                       <CoperatorSelect
                         isOpr
@@ -1341,7 +1381,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       ],
                     },
                   ].map((item, index) => (
-                    <Col key={index} className="gutter-row" style={{width: "20%"}}>
+                    <Col
+                      key={index}
+                      className="gutter-row"
+                      style={{ width: "20%" }}
+                    >
                       <div
                         style={{
                           border: "1px solid #d9d9d9",
@@ -1363,119 +1407,39 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       </div>
                     </Col>
                   ))}
-                  <Col className="gutter-row" style={{width: "20%", display: "flex", flexDirection: "column"}}>
-                    <div style={{width: "100%"}}>
-                    <Form.Item name="contType" style={{ margin: 0 }}>
-                      <Cselect
-                        label={t("contType")}
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                        }}
-                        options={[
-                          { value: null, label: "*" },
-                          { value: "GP", label: "GP:Dry" },
-                          { value: "RF", label: "RF:Reefer" },
-                          { value: "OT", label: "OT:Open Top" },
-                          { value: "TK", label: "TK:Tank" },
-                          { value: "FR", label: "FR:Flat Rack" },
-                          { value: "PF", label: "PF:Plaform" },
-                          { value: "OS", label: "OS:Open Side" },
-                          { value: "VT", label: "VT:Ventilated" },
-                          { value: "ZZ", label: "ZZ:Other" },
-                        ]}
-                      />
-                    </Form.Item>
-                    </div>
-                  </Col>
-                  
-                </Row>
-              </Form>
-
-              {/* Button */}
-              <Form
-                form={form}
-                onFinish={onFinish}
-                className="from-quey"
-                layout="vertical"
-              >
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
-                  }}
-                  className=""
-                >
-                  <Button
-                    className="btn-add"
-                    type="primary"
+                  <Col
+                    className="gutter-row"
                     style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
-                    }}
-                    onClick={handleExport}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#EFB008";
+                      width: "20%",
+                      display: "flex",
+                      flexDirection: "column",
                     }}
                   >
-                    <AiOutlineExport color="#EFB008" size={20} />{" "}
-                    {t("exportExcel")}
-                  </Button>
-                  <div
-                    style={{ height: "37px" }}
-                    className="vertical-divider"
-                  ></div>
-                   <div
-                      style={{
-                        display: "flex",
-                      }}
-                      className=""
-                    >
-                      <Button
-                        htmlType="submit"
-                        className="btn-query"
-                        type="default"
-                        style={{
-                          padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                      </Button>
+                    <div style={{ width: "100%" }}>
+                      <Form.Item name="contType" style={{ margin: 0 }}>
+                        <Cselect
+                          label={t("contType")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: "GP", label: "GP:Dry" },
+                            { value: "RF", label: "RF:Reefer" },
+                            { value: "OT", label: "OT:Open Top" },
+                            { value: "TK", label: "TK:Tank" },
+                            { value: "FR", label: "FR:Flat Rack" },
+                            { value: "PF", label: "PF:Plaform" },
+                            { value: "OS", label: "OS:Open Side" },
+                            { value: "VT", label: "VT:Ventilated" },
+                            { value: "ZZ", label: "ZZ:Other" },
+                          ]}
+                        />
+                      </Form.Item>
                     </div>
-
-                  <ActionButtons
-                    hideAdd={true}
-                    onAdd={addRow}
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                    rowSelected={rowSelected}
-                  />
-                </div>
-              </div>
+                  </Col>
+                </Row>
               </Form>
 
               {/* Table */}
@@ -1487,6 +1451,23 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  hideAdd: true,
+                  onDelete: deleteRow,
+                  onSave: onSave,
+                  rowSelected,
+                  buttonProps: buttonProps,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                  onModalOk: handleModalOk,
+                }}
               />
             </div>
           </>

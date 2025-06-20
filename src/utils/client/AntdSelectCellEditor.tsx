@@ -284,7 +284,7 @@ const AntdSelectCellEditor = forwardRef(
           onSearch={handleSearch}
           onChange={handleChange}
           notFoundContent={loading ? <Spin size="small" /> : "Không có dữ liệu"}
-          style={{ width: "100%", height: "100%" }}
+          style={{ width: "100%", height: "125%", borderRadius: "14px" }}
           options={options || []}
           onPopupScroll={handlePopupScroll}
           virtual

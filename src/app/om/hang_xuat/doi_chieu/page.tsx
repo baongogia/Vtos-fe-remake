@@ -5,7 +5,6 @@ import SearchContainer from "@/components/SearchContainer";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
-import InputSearch from "@/components/basicUI/InputSearch";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
@@ -529,78 +528,6 @@ const OMReconcile: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px", }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
-                {/* <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                  onMouseEnter={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "#EFB008";
-                  }}
-                >
-                  <AiOutlineExport color="#EFB008" size={20} />{" "}
-                  {t("exportExcel")}
-                </Button>
-
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                  onMouseEnter={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "#39BF2D";
-                  }}
-                >
-                  <AiOutlineImport color="#39BF2D" size={20} />
-                  {t("importExcel")}
-                </Button>
-                <div
-                  style={{ height: "37px" }}
-                  className="vertical-divider"
-                ></div> */}
-
-                {/* <ActionButtons rowSelected={rowSelected} /> */}
-              </div>
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -608,6 +535,13 @@ const OMReconcile: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={false}
             />
           </>
         }
