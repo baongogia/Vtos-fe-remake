@@ -4,7 +4,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CselectVesselType from "@/components/basicUI/CapiSelect/VesselTypeSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVessel } from "@/model/om/chon_tau/vessel";
 import { getShipBargeList } from "@/services/berth/api";
@@ -206,11 +205,6 @@ function ShipBargeInformationList() {
               paddingBottom: "12px",
             }}
           >
-            <InputSearch
-              placeholder={t("search")}
-              id="filter-text-box"
-              onInput={onFilterTextBoxChanged}
-            />
           </div>
           <AgGridComponent
             rowData={rowData}
@@ -218,6 +212,13 @@ function ShipBargeInformationList() {
             maxRowsVisible={10}
             columnFlex={0}
             gridRef={gridRef}
+            showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              
           />
         </>
       }

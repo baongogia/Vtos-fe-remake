@@ -4,7 +4,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CselectVesselType from "@/components/basicUI/CapiSelect/VesselTypeSelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoHistoryVessel } from "@/model/berth/truy_van/hisVessel";
@@ -24,14 +23,13 @@ interface FormValues {
   shipKeyFromForm?: string;
   date?: any;
   ata?: string | Dayjs;
-  // fromDate?: string | Dayjs;
-  // toDate?: string | Dayjs;
+  fromDate?: string | Dayjs;
+  toDate?: string | Dayjs;
   oprCD?: string;
   // vesselType?: string;
 }
 
 function LogFollowUp() {
-  const mes = useTranslations("HandleNotion");
   const t = useTranslations("LogFollowUp");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoHistoryVessel[]>([]);
@@ -39,11 +37,7 @@ function LogFollowUp() {
   const [form] = Form.useForm();
 
   const fetchData = useCallback(
-    async (shipKeyFromForm?: string, ata?: string, oprCD?: string) => {
-      if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
-        return;
-      }
+    async (shipKeyFromForm?: string, ata?: string, oprCD?: string, fromDate?: string, toDate?: string) => {
       try {
         const searchFilter: any = [];
         if (shipKeyFromForm)
@@ -64,7 +58,7 @@ function LogFollowUp() {
             type: FilterOperationType.IContains,
             value: oprCD,
           });
-        const res = await getHisVessel(searchFilter);
+        const res = await getHisVessel(searchFilter, fromDate, toDate);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data);
@@ -93,7 +87,7 @@ function LogFollowUp() {
         return;
       }
     }
-    fetchData(shipKeyFromForm, ATA, values.oprCD);
+    fetchData(shipKeyFromForm, ATA, values.oprCD, fromDate, toDate);
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -351,17 +345,18 @@ function LogFollowUp() {
               marginBottom: "12px",
             }}
           >
-            <InputSearch
-              placeholder={t("search")}
-              id="filter-text-box"
-              onInput={onFilterTextBoxChanged}
-            />
           </div>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             maxRowsVisible={12}
             gridRef={gridRef}
+            showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
           />
         </>
       }

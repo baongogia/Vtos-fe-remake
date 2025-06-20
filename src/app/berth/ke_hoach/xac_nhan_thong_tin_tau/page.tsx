@@ -374,7 +374,7 @@ const ConfirmShipInformation: React.FC = () => {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       toast.error(
         mes("error.updateInfor") +
-          (error.response?.data?.message || error.message || t("unknownError"))
+        (error.response?.data?.message || error.message || t("unknownError"))
       );
     }
   };
@@ -423,6 +423,12 @@ const ConfirmShipInformation: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -499,6 +505,12 @@ const ConfirmShipInformation: React.FC = () => {
                     maxRowsVisible={11}
                     columnFlex={1}
                     onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
+                    showSearch={false}
+                    inputSearchProps={{
+                      id: "filter-text-box",
+                      placeholder: t("search"),
+                      onInput: onFilterTextBoxChanged,
+                    }}
                   />
                 </div>
               </>
@@ -511,7 +523,7 @@ const ConfirmShipInformation: React.FC = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-            // onValuesChange={handleFormChange}
+          // onValuesChange={handleFormChange}
           >
             <Row gutter={[12, 12]}>
               <div className="titleForm">

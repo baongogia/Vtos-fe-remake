@@ -10,7 +10,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Form, Button, Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
@@ -36,7 +36,7 @@ interface Ship {
 
 function ViewDockPlan() {
   const t = useTranslations("ViewDockPlan");
-  const mes = useTranslations("HandleNotion");
+  // const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [rowData, setRowData] = React.useState([]);
   const gridRef = useRef<AgGridReact>(null);
@@ -50,14 +50,6 @@ function ViewDockPlan() {
     type?: string,
     oprCD?: string
   ) => {
-    if (!shipKeyFromForm) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
-      return;
-    }
     try {
       const searchFilter: any = [];
       if (shipKeyFromForm)
@@ -78,7 +70,7 @@ function ViewDockPlan() {
           type: FilterOperationType.IContains,
           value: oprCD,
         });
-      const res = await getBerthPlan(searchFilter);
+      const res = await getBerthPlan(searchFilter, fromDate, toDate);
       const fetchedData = res.data.data;
       setShipCD(fetchedData.shipCD);
       console.log(shipCD);
@@ -360,8 +352,6 @@ function ViewDockPlan() {
   const handleSelectShip = (selectedShip: Ship) => {
     if (selectedShip && selectedShip.shipKey) {
       form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    } else {
-      toast.warning(mes("warning.selectShipFirst"));
     }
   };
 
@@ -370,12 +360,15 @@ function ViewDockPlan() {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-    if (!shipKeyFromForm) {
-      toast.warning(mes("warning.selectShipFirst"));
-      return;
-    }
-    fetchBPlanData(shipKeyFromForm, fromDate, toDate, values.oprCD);
+
+    fetchBPlanData(shipKeyFromForm, fromDate, toDate, values.type, values.oprCD);
   };
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <LayoutContent
@@ -483,6 +476,12 @@ function ViewDockPlan() {
             gridRef={gridRef}
             rowSelection="single"
             onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
+            showSearch={false}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
           />
         </div>
       }
