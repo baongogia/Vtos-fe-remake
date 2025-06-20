@@ -33,7 +33,8 @@ function LayoutContent({
         className="content1"
         style={{
           width: "auto",
-          height: "auto",
+          height: "86vh",
+          overflow: "auto",
           backgroundColor: "#fff",
           padding: "12px",
           borderRadius: "10px",

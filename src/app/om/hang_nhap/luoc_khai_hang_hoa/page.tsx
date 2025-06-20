@@ -78,8 +78,6 @@ const ProductManifest: React.FC = () => {
   // State
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -1297,71 +1295,63 @@ const ProductManifest: React.FC = () => {
     duplicateCusIDs,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoMnfLd[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-          shipKey: selectedShipKey,
-          quantity: 0,
-          blNo: null,
-          cntrNo: "",
-          oprCD: null,
-          localSztp: null,
-          isoSztp: null,
-          status: null,
-          cmdWeight: null,
-          vgm: false,
-          wgtGrp: null,
-          sealNo: null,
-          sealNo2: null,
-          cCangXD: null,
-          pod: null,
-          fpod: null,
-          cjModeCD: "",
-          dMethodCD: "",
-          cusCD: null,
-          cargoTypeCD: "",
-          cmdCD: null,
-          class: null,
-          unno: null,
-          temperature: null,
-          vent: "",
-          ventUnit: null,
-          cntrClass: "1",
-          isLocal: "",
-          note: null,
-          oogTop: null,
-          oogLeft: null,
-          oogRight: null,
-          oogBack: null,
-          oogFront: null,
-          term: null,
-          sttMnf: null,
-          transistCD: "",
-          terminalCD: "",
-          hInsCD: "",
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoMnfLd[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            shipKey: selectedShipKey,
+            quantity: 0,
+            blNo: null,
+            cntrNo: "",
+            oprCD: null,
+            localSztp: null,
+            isoSztp: null,
+            status: null,
+            cmdWeight: null,
+            vgm: false,
+            wgtGrp: null,
+            sealNo: null,
+            sealNo2: null,
+            cCangXD: null,
+            pod: null,
+            fpod: null,
+            cjModeCD: "",
+            dMethodCD: "",
+            cusCD: null,
+            cargoTypeCD: "",
+            cmdCD: null,
+            class: null,
+            unno: null,
+            temperature: null,
+            vent: "",
+            ventUnit: null,
+            cntrClass: "1",
+            isLocal: "",
+            note: null,
+            oogTop: null,
+            oogLeft: null,
+            oogRight: null,
+            oogBack: null,
+            oogFront: null,
+            term: null,
+            sttMnf: null,
+            transistCD: "",
+            terminalCD: "",
+            hInsCD: "",
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]);
-      setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes, selectedShipKey]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+    },
+    [mes, selectedShipKey]
+  );
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
@@ -1563,35 +1553,78 @@ const ProductManifest: React.FC = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
+  // Need to rename buttonProp to buttonProps for type compatibility
+  const buttonProps = {
+    return: (
+      <>
+        <div
+          className="button-container"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            className="btn-add"
+            type="primary"
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              textTransform: "uppercase",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+            }}
+            onClick={handleExport}
+          >
+            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
+          </Button>
+
+          <Upload
+            accept=".xlsx, .xls"
+            showUploadList={false}
+            beforeUpload={(file) => {
+              handleImportToAdd(file);
+              return false;
+            }}
+          >
+            <Button
+              className="btn-add"
+              type="primary"
+              style={{
+                padding: "18px",
+                border: "1px solid #5DC9EF",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                textTransform: "uppercase",
+                backgroundColor: "white",
+                color: "#5DC9EF",
+              }}
+            >
+              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
+            </Button>
+          </Upload>
+
+          <div
+            style={{
+              height: "37px",
+            }}
+            className="vertical-divider"
+          ></div>
+        </div>
+      </>
+    ),
+  };
+
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -1670,94 +1703,29 @@ const ProductManifest: React.FC = () => {
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div
-                className="button-container"
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                  onClick={handleExport}
-                >
-                  <AiOutlineExport color="#EFB008" size={20} />{" "}
-                  {t("exportExcel")}
-                </Button>
-
-                <Upload
-                  accept=".xlsx, .xls"
-                  showUploadList={false}
-                  beforeUpload={(file) => {
-                    handleImportToAdd(file);
-                    return false;
-                  }}
-                >
-                  <Button
-                    className="btn-add"
-                    type="primary"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
-                    }}
-                  >
-                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                    {t("importExcel")}
-                  </Button>
-                </Upload>
-
-                <div
-                  style={{
-                    height: "37px",
-                  }}
-                  className="vertical-divider"
-                ></div>
-
-                <ActionButtons
-                  onAdd={addRow}
-                  onDelete={deleteRow}
-                  onSave={onSave}
-                  rowSelected={rowSelected}
-                />
-              </div>
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={15}
+              maxRowsVisible={10}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                buttonProps: buttonProps,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }
