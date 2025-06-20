@@ -28,7 +28,11 @@
     "confirmDelete": "Are you sure you want to delete",
     "item": "item ?",
     "Yes": "Yes",
-    "No": "No"
+    "No": "No",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "rowadd": "Add Row",
+    "rownumber": "Row Number"
   },
   "SetTing": {
     "terminal": "Terminal",
@@ -278,7 +282,9 @@
   },
   "AgGridComponent": {
     "totalRow": "Total rows",
-    "Nodata": "No Data"
+    "Nodata": "No Data",
+    "Filteredby": "Filtered by",
+    "Removefilter": "Remove filter"
   },
   "Transportation": {
     "placeholder": "Number of rows want to add",
@@ -357,7 +363,6 @@
     "duplicateID": "Duplicate ID: {id}",
     "error": {
       "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
-
       "invalidData": "Some rows have invalid data. Please correct them before saving.",
       "processingRows": "Error processing rows: {error}",
       "invalidRowCount": "Please enter a valid number of rows to add.",
@@ -6454,5 +6459,17 @@
     "note": "Note",
     "cangChuyen": "Change port",
     "canggiaonhan": "Receiving port"
+  },
+  "FilterArrayModal": {
+    "FilterArray": "Filter Array",
+    "SelectColumnsHelpText": "Select columns to include in filter:",
+    "DeselectAll": "Deselect All",
+    "SelectAll": "Select All",
+    "SearchColumns": "Search columns...",
+    "entervalue": "Enter filter values (one per line):",
+    "Selected": "selected",
+    "NoColumnsFound": "No columns match your search",
+    "ApplyFilter": "Apply Filters",
+    "Cancel": "Cancel"
   }
 }

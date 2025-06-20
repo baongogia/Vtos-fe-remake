@@ -116,10 +116,10 @@ const DeclareShipAnotherPort: React.FC = () => {
                 }));
                 setVoyOptions(voyDropdownOptions);
 
-                setVoy(nextVoy); // Cập nhật state
-                form.setFieldsValue({
-                  shipVoy: nextVoy, // Đồng bộ với form
-                });
+                // setVoy(nextVoy); // Cập nhật state
+                // form.setFieldsValue({
+                //   shipVoy: nextVoy, // Đồng bộ với form
+                // });
                 console.log("nextVoy" + nextVoy);
               } else {
                 const defaultVoy = "1"; // Giá trị mặc định
@@ -151,33 +151,35 @@ const DeclareShipAnotherPort: React.FC = () => {
   console.log("debouncedValue" + debouncedValue);
 
   useEffect(() => {
-    // Xử lý khi người dùng thay đổi shipVoy
     const handleShipVoyChange = (valueSelect: string) => {
-      setVoy(valueSelect); // Cập nhật giá trị `voy`
       const shipName = form.getFieldValue("shipName");
+      setVoy(valueSelect);
 
       const exist = voyOptions.some((voy) => voy.value === valueSelect);
 
       if (shipName && exist) {
-        // Cả `shipName` và `valueSelect` đều có => Update/Delete chế độ
+        // Nếu đã tồn tại shipVoy trong option
         setIsUpdateMode(true);
         setIsRegisterMode(false);
       } else if (shipName && !exist) {
-        // Chỉ có `shipName`, không có `shipVoy` => Đăng ký chế độ
+        // Nếu shipVoy chưa có trong danh sách
+        const voyValues = voyOptions.map((v) => parseInt(v.value, 10));
+        const maxVoy = voyValues.length > 0 ? Math.max(...voyValues) : 0;
+        const nextVoy = (maxVoy + 1).toString();
+
+        setVoy(nextVoy);
+        form.setFieldsValue({ shipVoy: nextVoy });
+
         setIsUpdateMode(false);
         setIsRegisterMode(true);
       } else {
-        // Không có dữ liệu hoặc không khớp => Disable tất cả nút
         setIsUpdateMode(false);
         setIsRegisterMode(false);
       }
-
-      form.setFieldsValue({
-        shipVoy: valueSelect, // Đồng bộ với form
-      });
     };
-    handleShipVoyChange(valueSelect);
-  }, [debouncedValue]);
+
+    handleShipVoyChange(debouncedValue);
+  }, [debouncedValue, voyOptions, form]);
 
   useEffect(() => {
     fetchDataCus();
@@ -281,6 +283,16 @@ const DeclareShipAnotherPort: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   return (
     <div className="declareShipAnotherPort-area">
       <div style={{ display: "flex", gap: "12px" }}>
@@ -336,19 +348,12 @@ const DeclareShipAnotherPort: React.FC = () => {
                                     form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
                                   }}
                                   onSelect={(value) => console.log(value)} // In ra giá trị được chọn
-                                  // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                                 />
                               </Form.Item>
                             </Col>
                             <Col className="gutter-row" span={12}>
                               <Form.Item
                                 name="imVoy"
-                                // rules={[
-                                //   {
-                                //     required: true,
-                                //     message: t("fillIn") + t("imVoy"),
-                                //   },
-                                // ]}
                               >
                                 <CInputLabel label={t("imVoy")} />
                               </Form.Item>
@@ -356,12 +361,6 @@ const DeclareShipAnotherPort: React.FC = () => {
                             <Col className="gutter-row" span={9}>
                               <Form.Item
                                 name="exVoy"
-                                // rules={[
-                                //   {
-                                //     required: true,
-                                //     message: t("fillIn") + t("exVoy"),
-                                //   },
-                                // ]}
                               >
                                 <CInputLabel label={t("exVoy")} />
                               </Form.Item>
@@ -413,7 +412,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                                       whiteSpace: "nowrap",
                                       flexShrink: 0,
                                     }}
-                                    disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
+                                    disabled={!isUpdateMode}
                                     onClick={handleSave} // Gọi hàm update
                                   >
                                     <GrUpdate size={20} />

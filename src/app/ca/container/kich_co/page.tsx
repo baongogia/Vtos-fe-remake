@@ -59,7 +59,7 @@ function MapSize() {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   // Search function
   const fetchDataCus = useCallback(
-    async (oprCD?: string) => {
+    async (oprCD?: string, showToast = false) => {
       try {
         if (!oprCD) {
           toast.warning("Chọn hãng khai thác");
@@ -78,10 +78,12 @@ function MapSize() {
         const allData = res.data.data; // Retrieve all data
         setRowData(allData);
 
-        if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
-        } else {
-          toast.success(mes("successs"));
+        if (showToast) {
+          if (allData.length <= 0) {
+            toast.warning(mes("nofind"));
+          } else {
+            toast.success(mes("successs"));
+          }
         }
       } catch (error: any) {
         toast.error(error.response.data);
@@ -96,7 +98,7 @@ function MapSize() {
   }, []);
 
   const onFinish = (values: { opr: string }) => {
-    fetchDataCus(values.opr);
+    fetchDataCus(values.opr, true);
   };
 
   const validateRowData = useCallback(
@@ -521,7 +523,7 @@ function MapSize() {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchDataCus();
+        fetchDataCus(operator, false);
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -534,6 +536,7 @@ function MapSize() {
   }, [
     editedRows,
     mes,
+    operator,
     changedValues,
     duplicateCusIDs,
     validateRowData,
@@ -586,7 +589,7 @@ function MapSize() {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deteleCntrSztpMap(data.id);
-            fetchDataCus();
+            fetchDataCus(operator, false);
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
           const index = remainingRows.findIndex(
@@ -611,7 +614,7 @@ function MapSize() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, operator, fetchDataCus]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

@@ -385,6 +385,13 @@ const TerminalsList: React.FC = () => {
                   ([, value]) => value !== null && value !== ""
                 )
               ) as dtoListBerth;
+
+              if (filteredRow.berthSeq) {
+                filteredRow.berthSeq = Number(filteredRow.berthSeq);
+              }
+              if (filteredRow.groupBerth) {
+                filteredRow.groupBerth = Number(filteredRow.groupBerth);
+              }
               await addListBerth(filteredRow);
             })
           );

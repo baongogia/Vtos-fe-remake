@@ -1,13 +1,14 @@
 .ag-theme-quartz {
   // Customize header styles
-  --ag-header-height: 55px;
+  --ag-header-height: 45px;
   --ag-selected-row-background-color: #f9f8ec;
   --ag-hover-row-background-color: #f9f8ec; // Set hover background color to match selected
+  --ag-font-size: 13px; // Decreased font size for the entire grid
 
   .ag-header {
-    background-color: #e6f7ff; // Header background color
-    color: #000; // Header text color
-    border-bottom: 2px solid #e6f7ff; // Header bottom border
+    background-color: #1872ce; // Header background color
+    color: #fff; // Header text color
+    border-bottom: 2px solid #1872ce; // Header bottom border
     font-family: "Roboto", sans-serif;
     font-weight: bold;
     font-style: normal;
@@ -17,8 +18,13 @@
     color-adjust: exact !important;
     forced-color-adjust: none !important;
   }
+  .ag-header-cell-text {
+    color: #fff !important;
+  }
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
     padding: 4px 15px;
+    display: flex;
+    align-items: center; // Vertical centering
   }
   // Pin header name
   .ag-theme-quartz .ag-header {
@@ -26,13 +32,16 @@
     top: 0;
     z-index: 1;
   }
+  .ag-icon {
+    color: #fff !important;
+  }
   // .stt-column {
-  //   background-color: #e6f7ff !important; // Default background color for STT column
+  //   background-color: #1872ce !important; // Default background color for STT column
   // }
 
   // Ensure the header of the first column (STT) also has a different background
   .ag-header-cell:first-of-type {
-    background-color: #e6f7ff !important; // Background color for STT header
+    background-color: #1872ce !important; // Background color for STT header
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -42,55 +51,78 @@
   // Customize body cells with border for all cells
   .ag-cell {
     border: 1px solid #b9e7f8; // Border for all sides of the cell
-    background-color: transparent; // Reset any background interference
+    background-color: rgba(
+      255,
+      255,
+      255,
+      0.8
+    ); // Slightly transparent background to see grid lines better
+    display: flex;
+    align-items: center; // Vertical centering
+    justify-content: flex-start; // Horizontal alignment
   }
 
-  // // Zebra striping for rows
-  // .ag-row {
-  //   background-color: transparent !important; // Reset any default background interference
+  // Zebra striping for rows (updated with extremely subtle even row color)
+  .ag-row {
+    &:nth-child(odd) {
+      background-color: rgba(
+        255,
+        255,
+        255,
+        0.9
+      ) !important; // White-ish background for odd rows
 
-  //   &:nth-child(odd) {
-  //     background-color: #fff !important; // White background for odd rows
-  //   }
+      .ag-cell {
+        background-color: rgba(
+          255,
+          255,
+          255,
+          0.9
+        ) !important; // Match cell background to row
+      }
+    }
 
-  //   &:nth-child(even) {
-  //     background-color: #f3f4f6 !important; // Light gray background for even rows
-  //   }
+    &:nth-child(even) {
+      background-color: rgba(
+        249,
+        252,
+        253,
+        0.9
+      ) !important; // Extremely subtle difference for even rows
 
-  //   // When hovering over a row, change the entire row background to #f9f8ec
-  //   &:hover {
-  //     background-color: #f9f8ec !important; // Hover background for the entire row
+      .ag-cell {
+        background-color: rgba(
+          249,
+          252,
+          253,
+          0.9
+        ) !important; // Match cell background to row
+      }
+    }
 
-  //     // Keep the STT column's background color unchanged on hover
-  //     .stt-column {
-  //       background-color: #e6f7ff !important; // Keep STT column color the same on hover
-  //     }
-  //   }
+    // When hovering over a row, change the entire row background
+    &:hover {
+      background-color: #f9f8ec !important; // Hover background for the entire row
 
-  //   // When the row is selected (clicked), change the entire row background including STT
-  //   &.ag-row-selected {
-  //     background-color: #f9f8ec !important; // Set the selected background color
+      .ag-cell {
+        background-color: #e6f1fb !important; // Change cell background on row hover
+      }
+    }
 
-  //     // Change the background for the STT column when the row is selected
-  //     .stt-column {
-  //       background-color: #f9f8ec !important; // STT column also changes on row selection
-  //     }
-  //   }
+    // When the row is selected (clicked)
+    &.ag-row-selected {
+      background-color: #f9f8ec !important; // Set the selected background color
 
-  //   // When the selected row is hovered, ensure consistency
-  //   &.ag-row-selected:hover {
-  //     background-color: #f9f8ec !important; // Hover background is the same as selected
-
-  //     // STT column should stay in the selected background color on hover
-  //     .stt-column {
-  //       background-color: #f9f8ec !important;
-  //     }
-  //   }
-  // }
+      .ag-cell {
+        background-color: #f9f8ec !important; // Cells in selected rows
+      }
+    }
+  }
 
   // Adding a border to the entire grid
   .ag-root-wrapper {
-    border: 1px solid #b9e7f8; // Main grid border
+    border: 1px solid #dee5e7; // Main grid border
+    background-color: #f0faff; // Light background to make grid lines more visible
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -105,6 +137,21 @@
     print-color-adjust: exact !important;
     color-adjust: exact !important;
     forced-color-adjust: none !important;
+  }
+
+  // Adding styles for filter array button
+  .filter-array-controls {
+    button {
+      transition: background-color 0.2s, transform 0.1s;
+
+      &:hover {
+        background-color: #d1ebf5;
+      }
+
+      &:active {
+        transform: translateY(1px);
+      }
+    }
   }
 }
 .ag-theme-quartz {
@@ -180,10 +227,11 @@
 .ag-theme-quartz-dark {
   // Customize header styles for dark mode
   --ag-header-height: 55px;
+  --ag-font-size: 13px; // Decreased font size for the entire grid in dark mode
 
   .ag-header {
     background-color: #003366; // Header background color
-    border-bottom: 2px solid #e6f7ff; // Header bottom border
+    border-bottom: 2px solid #1872ce; // Header bottom border
     font-family: "Roboto", sans-serif;
     font-weight: bold;
     font-style: normal;
@@ -195,6 +243,8 @@
   }
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
     padding: 4px 15px;
+    display: flex;
+    align-items: center; // Vertical centering
   }
   // Pin header name
   .ag-theme-quartz .ag-header {
@@ -215,12 +265,92 @@
   // Customize body cells with border for all cells
   .ag-cell {
     border: 1px solid #b9e7f8; // Border for all sides of the cell
-    background-color: #0000009d !important; // Reset any background interference
+    background-color: rgba(
+      0,
+      0,
+      0,
+      0.65
+    ) !important; // Adjusted for better visibility in dark mode
+    display: flex;
+    align-items: center; // Vertical centering
+  }
+
+  // Zebra striping for rows in dark mode (with extremely subtle contrast)
+  .ag-row {
+    &:nth-child(odd) {
+      background-color: rgba(
+        30,
+        30,
+        30,
+        0.9
+      ) !important; // Darker background for odd rows
+
+      .ag-cell {
+        background-color: rgba(
+          30,
+          30,
+          30,
+          0.9
+        ) !important; // Match cell background to row
+      }
+    }
+
+    &:nth-child(even) {
+      background-color: rgba(
+        31,
+        31,
+        31,
+        0.9
+      ) !important; // Barely different from odd rows
+
+      .ag-cell {
+        background-color: rgba(
+          31,
+          31,
+          31,
+          0.9
+        ) !important; // Match cell background to row
+      }
+    }
+
+    // When hovering over a row in dark mode
+    &:hover {
+      background-color: rgba(60, 60, 60, 0.9) !important; // Hover background
+
+      .ag-cell {
+        background-color: rgba(
+          60,
+          60,
+          60,
+          0.9
+        ) !important; // Change cell background on row hover
+      }
+    }
+
+    // Selected row in dark mode
+    &.ag-row-selected {
+      background-color: rgba(
+        70,
+        90,
+        100,
+        0.9
+      ) !important; // Selected row background
+
+      .ag-cell {
+        background-color: rgba(
+          70,
+          90,
+          100,
+          0.9
+        ) !important; // Cells in selected rows
+      }
+    }
   }
 
   // Adding a border to the entire grid
   .ag-root-wrapper {
     border: 1px solid #0000; // Main grid border
+    background-color: #1a1a1a; // Dark background to make grid lines more visible
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -301,5 +431,71 @@
     100% {
       height: 10px;
     }
+  }
+
+  // Adding styles for filter array button in dark mode
+  .filter-array-controls {
+    button {
+      transition: background-color 0.2s, transform 0.1s;
+
+      &:hover {
+        background-color: #3a4f64;
+      }
+
+      &:active {
+        transform: translateY(1px);
+      }
+    }
+  }
+}
+.filter-summary-container {
+  cursor: pointer;
+
+  .filter-summary {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Normal state shows filter summary
+  .filter-text {
+    display: block;
+  }
+
+  .remove-filter {
+    display: none;
+    color: #ff4d4f;
+  }
+
+  // On hover, hide summary and show remove option
+  &:hover {
+    .filter-text {
+      display: none;
+    }
+
+    .remove-filter {
+      display: block;
+    }
+  }
+}
+.loading-bar:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes loading-wave-animation {
+  0% {
+    height: 10px;
+  }
+
+  50% {
+    height: 50px;
+  }
+
+  100% {
+    height: 10px;
   }
 }

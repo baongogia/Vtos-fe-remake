@@ -134,7 +134,9 @@ const Transportation = () => {
         field: "licensePlate",
         headerClass: "header-with-asterisk",
         headerName: t("transportNo"),
-        editable: (params) => !params.data.id,
+        editable: true,
+        flex: 1,
+        minWidth: 230,
         cellStyle: (params) => {
           if (duplicateCusIDs.includes(params.value)) {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
@@ -148,7 +150,9 @@ const Transportation = () => {
         field: "rmNo",
         headerClass: "header-with-asterisk",
         headerName: t("remoocNo"),
-        editable: (params) => !params.data.id,
+        editable: true,
+        flex: 1,
+        minWidth: 230,
         cellStyle: (params) => {
           if (duplicateCusIDs.includes(params.value)) {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
@@ -162,6 +166,8 @@ const Transportation = () => {
         field: "trailerWeight",
         headerName: t("truckWeight"),
         editable: true,
+        flex: 1,
+        minWidth: 230,
         valueParser: (params) => parseFloat(params.newValue) || 0,
         type: "numberColumn",
         cellStyle: (params) => {
@@ -174,6 +180,8 @@ const Transportation = () => {
         field: "romoocWeight",
         headerName: t("remoocWeight"),
         editable: true,
+        flex: 1,
+        minWidth: 230,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "romoocWeight", params);
@@ -186,6 +194,8 @@ const Transportation = () => {
         field: "allowedTrailerWeight",
         headerName: t("truckWeightAllowed"),
         editable: true,
+        flex: 1,
+        minWidth: 230,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "allowedTrailerWeight", params);
@@ -197,6 +207,8 @@ const Transportation = () => {
         field: "allowedRoomocWeight",
         headerName: t("remoocWeightAllowed"),
         editable: true,
+        flex: 1,
+        minWidth: 230,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "allowedRoomocWeight", params);
@@ -211,6 +223,8 @@ const Transportation = () => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "phoneNumber", params);
         },
+        flex: 1,
+        minWidth: 230,
         headerName: t("driverNum"),
         editable: true,
       },
@@ -279,28 +293,47 @@ const Transportation = () => {
           ];
         }
       });
+
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-        // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData
-          .map((row) => row.licensePlate)
-          .filter((id) => id && id.trim() !== "");
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
-        // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
-        if (gridRef.current && gridRef.current.api) {
-          gridRef.current.api.refreshCells({
-            force: true,
-            rowNodes: [event.node],
-          });
-        }
-
         return updatedRows;
       });
+
+      // Efficient duplicate detection using Set, skip blank/undefined
+      // Efficient duplicate detection using Set, skip blank/undefined
+      const seen = new Set<string>();
+      const dupes = new Set<string>();
+
+      // Map để gom các dòng có cùng licensePlate
+      const idToRows: Record<string, dtoWeightCategory[]> = {};
+
+      rowData.forEach((row) => {
+        const id = row.licensePlate?.trim();
+        if (id && id !== "") {
+          if (!idToRows[id]) idToRows[id] = [];
+          idToRows[id].push(row);
+
+          if (seen.has(id)) {
+            dupes.add(id);
+          } else {
+            seen.add(id);
+          }
+        }
+      });
+      setDuplicateCusIDs(Array.from(dupes));
+
+      Object.entries(idToRows).forEach(([key, arr]) => {
+        if (arr.length > 1) {
+          console.log(`Các dòng có licensePlate trùng "${key}":`, arr);
+        }
+      });
+      if (gridRef.current && gridRef.current.api) {
+        gridRef.current.api.refreshCells({
+          force: true,
+          rowNodes: [event.node],
+        });
+      }
     },
     [rowData]
   );
@@ -505,10 +538,10 @@ const Transportation = () => {
         newRows.push({
           unitKey: `${Date.now()}_${i}`,
           licensePlate: "",
-          trailerWeight: "1",
-          romoocWeight: "1",
-          allowedTrailerWeight: "1",
-          allowedRoomocWeight: "1",
+          trailerWeight: "",
+          romoocWeight: "",
+          allowedTrailerWeight: "",
+          allowedRoomocWeight: "",
           rmNo: "",
           phoneNumber: "",
           trailerDate: new Date(),
@@ -641,7 +674,6 @@ const Transportation = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
-              columnFlex={0}
               loading={loading} // Truyền trạng thái loading
             />
           </>

@@ -28,7 +28,11 @@
     "confirmDelete": "Bạn có chắc chắn muốn xóa",
     "item": "mục ?",
     "Yes": "Có",
-    "No": "Không"
+    "No": "Không",
+    "ok": "Thêm",
+    "cancel": "Hủy",
+    "rowadd": "Thêm dòng",
+    "rownumber": "Số dòng bạn muốn thêm:"
   },
   "SetTing": {
     "terminal": "Hệ thống",
@@ -122,7 +126,7 @@
     "reviewStatus": "Tình trạng xem xét vệ sinh",
     "damageStatus": "Tình trạng hư hỏng Container",
     "DamageReviewStatus": "Tình trạng xem xét hư hỏng",
-    "PortOfDelivery": "Ca giao nhận",
+    "PortOfDelivery": "Cảng giao nhận",
     "PowerFailureStatus": "Tình trạng hư hỏng nguồn điện"
   },
   "ProductionShift": {
@@ -280,7 +284,9 @@
   },
   "AgGridComponent": {
     "totalRow": "Tổng số dòng",
-    "Nodata": "Không có dữ liệu"
+    "Nodata": "Không có dữ liệu",
+    "Filteredby": "Đang lọc theo",
+    "Removefilter": "Xóa bộ lọc"
   },
   "Transportation": {
     "transportNo": "Biển số xe",
@@ -359,7 +365,6 @@
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
-
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
       "processingRows": "Lỗi khi xử lý các hàng: {error}",
       "invalidRowCount": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
@@ -6491,5 +6496,17 @@
     "shipName": "Tên tàu",
     "callSign": "Call Sign",
     "operator": "Hãng khai thác"
+  },
+  "FilterArrayModal": {
+    "FilterArray": "Tìm kiếm mảng",
+    "SelectColumnsHelpText": " Chọn các cột để đưa vào bộ lọc:",
+    "Selected": "cột",
+    "SearchColumns": "Tìm kiếm cột ...",
+    "DeselectAll": "Xóa tất cả",
+    "SelectAll": "Chọn tất cả",
+    "NoColumnsFound": "Không có cột nào phù hợp với tìm kiếm của bạn",
+    "entervalue": "Nhập các giá trị bộ lọc (một giá trị trên mỗi dòng):",
+    "Cancel": "Hủy",
+    "ApplyFilter": "Áp dụng"
   }
 }

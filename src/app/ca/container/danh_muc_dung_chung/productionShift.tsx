@@ -230,34 +230,28 @@ const ProductionShift: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("fromTime"),
         editable: true,
-        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
+        cellEditor: DatepickerCellEditor,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "fromTime", params);
         },
         valueFormatter: (params) => {
-          const date = dayjs(params.value);
-          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+          const date = dayjs(params.value, "HH:mm:ss");
+          return date.isValid() ? date.format("HH:mm:ss") : "";
         },
       },
       {
         field: "toTime",
         headerName: t("toTime"),
         editable: true,
-        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
+        cellEditor: DatepickerCellEditor,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "toTime", params);
         },
         valueFormatter: (params) => {
-          const date = dayjs(params.value);
-          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+          const date = dayjs(params.value, "HH:mm:ss");
+          return date.isValid() ? date.format("HH:mm:ss") : "";
         },
       },
     ],
@@ -497,8 +491,8 @@ const ProductionShift: React.FC = () => {
           gnrlNm: "",
           gnrlType: "SHI",
           damageChk: false,
-          fromTime: new Date().toISOString(),
-          toTime: new Date().toISOString(),
+          fromTime: "",
+          toTime: "",
         });
       }
       // Use unshift to add new rows to the top

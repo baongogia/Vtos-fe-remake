@@ -1,19 +1,21 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react/display-name */
 import {
   checkPermissionByRsname,
   selectPermissions,
 } from "@/lib/store/slices/permissions";
 import { getCookie } from "@/utils/client/getCookie";
-import { Button, Popconfirm } from "antd";
+import { Button, Modal, Popconfirm } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
 
-type ActionButtonsProps = {
+// Export the type so it can be imported by other components
+export type ActionButtonsProps = {
   onAdd?: () => void;
   onSave?: () => void;
   onDelete?: () => void;
@@ -21,9 +23,17 @@ type ActionButtonsProps = {
   hideSave?: boolean;
   hideDelete?: boolean;
   hideDivider?: boolean;
-  // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   rowSelected?: string | number | undefined;
-  style?: React.CSSProperties; // Thêm prop containerStyle
+  style?: React.CSSProperties;
+  // New props for modal functionality
+  showAddRowsModal?: boolean;
+  modalTitle?: string;
+  modalInputLabel?: string;
+  modalInitialCount?: number;
+  onModalOk?: (count: number) => void;
+  onModalCancel?: () => void;
+  // Updated type to accept both ReactNode and objects with return property
+  buttonProps?: React.ReactNode | { return: React.ReactNode } | any;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
@@ -37,10 +47,18 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     hideDelete = false,
     hideDivider = false,
     style,
+    // New props with default values
+    showAddRowsModal = false,
+    modalInitialCount = 1,
+    onModalOk,
+    onModalCancel,
+    buttonProps, // Add buttonProps to destructuring
   }) => {
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
     const url = getCookie("_url");
+    const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+    const [newRowsCount, setNewRowsCount] = useState<number>(modalInitialCount);
 
     const urlMain = url?.toString().replace(/^\/+/, "");
     // Get selectedPermission from Redux store
@@ -65,12 +83,46 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const hiddenSave = normalizedMenuScopes?.includes("update");
     const hiddenDelete = normalizedMenuScopes?.includes("delete");
 
-    // // Update scopes when selectedPermission changes
-    // useEffect(() => {
-    //   if (selectedPermission) {
-    //     setScopes(selectedPermission.props.scopes); // Set scopes from selected permission
-    //   }
-    // }, [selectedPermission]);
+    // Handle add button click
+    const handleAddClick = () => {
+      if (showAddRowsModal) {
+        setIsModalVisible(true);
+      } else if (onAdd) {
+        onAdd();
+      }
+    };
+
+    // Handle modal ok button
+    const handleModalOk = () => {
+      if (onModalOk && !isNaN(newRowsCount)) {
+        onModalOk(newRowsCount);
+        setIsModalVisible(false);
+      }
+    };
+
+    // Handle modal cancel button
+    const handleModalCancel = () => {
+      if (onModalCancel) {
+        onModalCancel();
+      }
+      setIsModalVisible(false);
+    };
+
+    // Function to safely render buttonProps
+    const renderButtonProps = () => {
+      if (!buttonProps) {
+        return null;
+      }
+
+      // If buttonProps has a return property, render that
+      if (typeof buttonProps === "object" && buttonProps.return) {
+        return buttonProps.return;
+      }
+
+      // Otherwise render buttonProps directly
+      return buttonProps;
+    };
+
     return (
       <div
         style={{
@@ -78,15 +130,18 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
           gap: "12px",
           justifyContent: "flex-end",
           marginBottom: "12px ",
-          ...style, // Nhúng prop containerStyle vào đây
+          ...style,
         }}
       >
         <>
+          {/* Custom Button Props */}
+          {renderButtonProps()}
+
           {/* Button Add */}
           <Button
             className="btn-add"
             type="primary"
-            onClick={onAdd}
+            onClick={handleAddClick}
             disabled={!canAdd}
             style={{
               padding: "18px",
@@ -153,6 +208,47 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
           >
             <FaRegSave size={20} /> {t("save")}
           </Button>
+
+          {/* Modal for adding rows */}
+          <Modal
+            title={t("rowadd")}
+            open={isModalVisible}
+            onOk={handleModalOk}
+            onCancel={handleModalCancel}
+            okText={t("ok")}
+            cancelText={t("cancel")}
+          >
+            <label htmlFor="newRowsCount">{t("rownumber")}</label>
+            <input
+              type="number"
+              id="newRowsCount"
+              min={1}
+              max={1000}
+              value={isNaN(newRowsCount) ? "" : newRowsCount}
+              onChange={(e) => {
+                const rawValue = e.target.value;
+                const parsed = Number(rawValue);
+
+                if (rawValue === "") {
+                  setNewRowsCount(NaN);
+                } else if (!isNaN(parsed) && parsed >= 1 && parsed <= 1000) {
+                  setNewRowsCount(parsed);
+                }
+              }}
+              onBlur={(e) => {
+                const parsed = Number(e.target.value);
+                if (parsed < 1 || parsed > 1000 || isNaN(parsed)) {
+                  setNewRowsCount(1);
+                }
+              }}
+              style={{
+                marginLeft: "5px",
+                border: "1px solid #ccc",
+                padding: "4px",
+                borderRadius: "4px",
+              }}
+            />
+          </Modal>
         </>
       </div>
     );

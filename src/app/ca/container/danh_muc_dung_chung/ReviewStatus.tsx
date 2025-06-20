@@ -500,7 +500,8 @@ const SanitaryReviewStatus: React.FC = () => {
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
-      (document.getElementById("filter-text-box-CLD") as HTMLInputElement).value
+      (document.getElementById("filter-text-box-CLDs") as HTMLInputElement)
+        .value
     );
   }, []);
   if (!isClient) {
