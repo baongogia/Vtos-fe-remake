@@ -199,6 +199,10 @@ export const updateService = (id: string, data: dtoUpdateVesselService) => {
   return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
 };
 
+export const deleteService = (id: string) => {
+  return api.delete(`/v1/berth/dich-vu-tau/${id}`);
+};
+
 export const getSolution = (noticeVesselServiceCD?: string) => {
   let url = "/v1/berth/phuong-an";
   if (noticeVesselServiceCD !== undefined) {

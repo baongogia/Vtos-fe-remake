@@ -4098,7 +4098,13 @@
     "device": "Device",
     "device_direction": "Device Direction",
     "bay_direction": "Bay Direction",
-    "row_direction": "Row Direction"
+    "row_direction": "Row Direction",
+    "please_enter_block": "Please enter block",
+    "please_enter_podCD": "Please enter port code",
+    "please_enter_bay": "Please enter bay",
+    "please_enter_row": "Please enter row",
+    "please_enter_tier": "Please enter tier",
+    "please_enter_handling_equipment": "Please select handling equipment"
   },
   "SubAreaDefine": {
     "port_code": "Port Code",

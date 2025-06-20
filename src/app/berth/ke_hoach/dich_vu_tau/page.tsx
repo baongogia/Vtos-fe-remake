@@ -10,7 +10,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { getService, getSolution, updateService } from "@/services/berth/api";
+import { deleteService, getService, getSolution, updateService } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -32,6 +32,8 @@ import { addNoticeVesselServiceDtl } from "@/services/ca/api";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import moment from "moment";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { getItemId } from "@/utils/client/validationHelpers";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -51,6 +53,8 @@ function TrainService() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [selectedSolution, setSelectedSolution] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [editedRows, setEditedRows] = useState<dtoVesselService[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -152,9 +156,10 @@ function TrainService() {
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      const { id } = event.data;
-      const fieldName: string = event.colDef.field || "";
-      const newValue = event.newValue;
+      const { newValue } = event;
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const fieldName: any = event.colDef.field;
 
       if (fieldName === "cjModeName") {
         const isValidOption = methodOptions.includes(newValue);
@@ -194,19 +199,43 @@ function TrainService() {
         }
       }
 
-      // Update the form state instead of just the table
-      serviceForm.setFieldsValue({
-        [fieldName]: newValue,
+      setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...event.data,
+              [fieldName]: newValue,
+            },
+            id: id,
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { ...event.data, [fieldName]: newValue } },
+          ];
+        }
       });
 
-      // Update the rowData to reflect changes visually on the table
-      setRowData((prev) =>
-        prev.map((row) =>
-          row.id === id ? { ...row, [fieldName]: newValue } : row
-        )
-      );
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
+        }
+        return updatedRows;
+      });
     },
-    [methodOptions, rowData, serviceForm]
+    [rowData, methodOptions]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -307,6 +336,39 @@ function TrainService() {
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
+
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await deleteService(data.id);
+          }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
+        }
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
 
   useEffect(() => {
     if (ship && shipInforForm) {
@@ -526,9 +588,8 @@ function TrainService() {
                   </div>
                   <div>
                     <ActionButtons
-                      hideDelete
                       onAdd={addRow}
-                      onDelete={() => console.log("Delete")}
+                      onDelete={deleteRow}
                       onSave={onSave}
                       rowSelected={rowSelected}
                     />

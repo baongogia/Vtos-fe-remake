@@ -159,7 +159,10 @@ export default function YardDefine() {
           <Form form={form} onFinish={onSave}>
             <Row gutter={[12, 12]}>
               <Col span={6}>
-                <Form.Item name="block">
+                <Form.Item
+                  name="block"
+                  rules={[{ required: true, message: t("please_enter_block") }]}
+                >
                   <AutoCompleteWithLabel
                     label="Block"
                     value={form.getFieldValue("block")}
@@ -196,7 +199,10 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={6}>
-                <Form.Item name="podCD">
+                <Form.Item
+                  name="podCD"
+                  rules={[{ required: true, message: t("please_enter_podCD")}]}
+                >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("port_code")}
@@ -212,7 +218,10 @@ export default function YardDefine() {
                 <Divider style={{ margin: 0, color: "black" }} />
               </Col>
               <Col span={8}>
-                <Form.Item name="bay">
+                <Form.Item
+                  name="bay"
+                  rules={[{ required: true, message: t("please_enter_bay") }]}
+                >
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={"Bay"}
@@ -220,7 +229,10 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="row">
+                <Form.Item
+                  name="row"
+                  rules={[{ required: true, message: t("please_enter_row") }]}
+                >
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={"Row"}
@@ -228,7 +240,10 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="tier">
+                <Form.Item
+                  name="tier"
+                  rules={[{ required: true, message: t("please_enter_tier") }]}
+                >
                   <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={"Tier"}
@@ -236,7 +251,10 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="thietBiBocXep">
+                <Form.Item
+                  name="thietBiBocXep"
+                  rules={[{ required: true, message: t("please_enter_handling_equipment") }]}
+                >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("handling_equipment")}

@@ -480,6 +480,7 @@ const Reconcile: React.FC = () => {
         field: "hasCompared",
         headerName: t("reconcile"),
         cellStyle: { display: "flex", justifyContent: "center" },
+        editable: (params: any) => isRowValid(params.data),
       },
       {
         editable: false,
