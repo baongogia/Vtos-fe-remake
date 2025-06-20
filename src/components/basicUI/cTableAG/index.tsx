@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ErrorCellRenderer from "@/components/basicUI/cTableAG/ErrorCellRenderer";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import {
   CellClassParams,
@@ -18,16 +19,24 @@ import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
-import { useTheme } from "next-themes";
-import ErrorCellRenderer from "@/components/basicUI/cTableAG/ErrorCellRenderer";
+// Import icons for the filter button
+import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
+import InputSearch, {
+  InputSearchProps,
+} from "@/components/basicUI/InputSearch";
+import FilterArrayModal from "./FilterArrayModal";
+import { Tooltip } from "antd";
+
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
   MenuModule,
 ]);
 
+// Import ActionButtonsProps type for prop spreading
 interface AgGridComponentProps {
   rowData: any[];
   columnDefs: ColDef[];
@@ -56,6 +65,15 @@ interface AgGridComponentProps {
   domLayout?: string;
   onRowClicked?: (event: any) => void;
   getRowClass?: (params: any) => string;
+  // Search feature controls
+  showSearch?: boolean;
+
+  // Instead of listing individual props, use InputSearchProps for search component
+  inputSearchProps?: Partial<InputSearchProps>;
+
+  // Action buttons controls and props
+  showActionButtons?: boolean;
+  actionButtonsProps?: Partial<ActionButtonsProps>;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -69,37 +87,173 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   gridRef,
   getRowStyle,
   maxRowsVisible = 11,
-  columnFlex = 0, // The flex value passed by the user
+  columnFlex = 0,
   rowSelection = "multiple",
   rownumber = true,
   gridOptions = {},
   pinnedBottomRowData = [],
   headerHeight,
   sideBar = {},
-  loading = false, // Prop để quản lý trạng thái loading
+  loading = false,
   enableFilter = true,
-  showSTT = true, // Add default value
+  showSTT = true,
   pivotMode = false,
   onGridReady,
   onColumnHeaderClicked,
   domLayout = "normal" as "normal" | "autoHeight" | "print",
   onRowClicked = () => {},
   getRowClass = () => "",
+  // Search props
+  showSearch = false,
+  inputSearchProps = {},
+  // Action button props
+  showActionButtons = false,
+  actionButtonsProps = {},
 }) => {
   const t = useTranslations("AgGridComponent");
-  const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
+  const [totalRows, setTotalRows] = useState<number>(0);
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
+
+  // Add state for filter modal
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [selectedFilterColumns, setSelectedFilterColumns] = useState<string[]>(
+    []
+  );
+  const [filterValues, setFilterValues] = useState<string>("");
+  const [originalRowData, setOriginalRowData] = useState<any[]>([]);
+  const [filteredData, setFilteredData] = useState<any[]>([]);
+  const [isFiltered, setIsFiltered] = useState(false);
+
+  // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
+    // Always update the total rows with whatever data we have
     setTotalRows(rowData.length);
+
+    // Only update original data if we're not in filtered state or if this is first load
+    if (!isFiltered || originalRowData.length === 0) {
+      setOriginalRowData([...rowData]);
+    }
   }, [rowData]);
+
   // Quản lý trạng thái loading khi nhận props mới
   const [startCell, setStartCell] = useState<{
     rowIndex: number;
     colField: string;
   } | null>(null);
-  // Xử lý sự kiện Grid Ready
+
+  // Function to apply filters from the modal (improved)
+  const applyFilters = (selectedColumns: string[], values: string[]) => {
+    // If no columns selected or no values provided, reset to original data
+    if (selectedColumns.length === 0 || values.length === 0) {
+      setFilteredData([]);
+      setIsFiltered(false);
+      // If grid reference exists, update the grid data
+      if (gridRef.current?.api) {
+        gridRef.current.api.applyTransaction({ update: originalRowData });
+        setTotalRows(originalRowData.length);
+      }
+      return;
+    }
+
+    // Filter the data based on selected columns and values
+    const newFilteredData = originalRowData.filter((row) => {
+      // For each row, check if any of the selected columns contain any of the filter values
+      return selectedColumns.some((column) => {
+        if (row[column] === undefined || row[column] === null) return false;
+
+        // Get the cell value - this could be a direct value or something that needs label lookup
+        const cellValue = String(row[column]).toLowerCase();
+        let cellLabel = cellValue;
+
+        // Check if this is a field with value/label pairs in column definitions
+        const colDef = columnDefs.find((col) => col.field === column);
+        if (
+          colDef &&
+          colDef.cellEditorParams &&
+          typeof colDef.cellEditorParams === "object"
+        ) {
+          const params = colDef.cellEditorParams as any;
+          if (params.values && Array.isArray(params.values)) {
+            // Find matching option to get the label
+            const option = params.values.find(
+              (opt: any) => opt.value === row[column] || opt === row[column]
+            );
+            if (option) {
+              // If the option has a label property, use it for searching
+              if (option.label) {
+                cellLabel = option.label.toLowerCase();
+              }
+            }
+          }
+        }
+
+        // Check if any filter value is included in the cell value or cell label
+        return values.some((value) => {
+          const trimmedValue = value.trim().toLowerCase();
+          return (
+            trimmedValue !== "" &&
+            (cellValue.includes(trimmedValue) ||
+              cellLabel.includes(trimmedValue))
+          );
+        });
+      });
+    });
+
+    // Update the filtered data state
+    setFilteredData(newFilteredData);
+    setIsFiltered(true);
+
+    // If grid reference exists, update the grid data
+    if (gridRef.current?.api) {
+      gridRef.current.api.applyTransaction({ update: newFilteredData });
+      setTotalRows(newFilteredData.length);
+    }
+  };
+
+  // Function to handle opening the filter modal
+  const handleOpenFilterModal = () => {
+    setShowFilterModal(true);
+  };
+
+  // Function to handle closing the filter modal
+  const handleCloseFilterModal = () => {
+    setShowFilterModal(false);
+  };
+
+  // Function to handle filter application from the modal
+  const handleApplyFilter = (selectedColumns: string[], filterText: string) => {
+    setSelectedFilterColumns(selectedColumns);
+    setFilterValues(filterText);
+
+    // Convert multi-line text to array of values, filtering out empty lines
+    const values = filterText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line !== "");
+
+    // Apply the filters
+    applyFilters(selectedColumns, values);
+
+    // Close the modal
+    handleCloseFilterModal();
+  };
+
+  // Function to reset filters
+  const handleResetFilters = () => {
+    setSelectedFilterColumns([]);
+    setFilterValues("");
+    setFilteredData([]);
+    setIsFiltered(false);
+
+    if (gridRef.current?.api) {
+      gridRef.current.api.applyTransaction({ update: originalRowData });
+      setTotalRows(originalRowData.length);
+    }
+  };
+
+  // Hàm xử lý sự kiện Grid Ready
   // Hàm xử lý sự kiện chuột được nhấn xuống trên ô
   const handleMouseDown = (event: any) => {
     // Kiểm tra xem sự kiện có chứa thông tin về rowIndex và colField hay không
@@ -184,6 +338,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       setSelectedCells(new Set());
     }
   };
+
   // Hàm xử lý sự kiện nhấn phím (Ctrl+C để sao chép các ô đã chọn)
   const handleKeyDown = (event: KeyboardEvent) => {
     // Kiểm tra tổ hợp phím Ctrl+C
@@ -334,14 +489,19 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           return {
             backgroundColor: "#d3ebf5",
             border: "2px solid #0078d7",
-            fontWeight: "bold", // Đảm bảo fontWeight luôn có giá trị hợp lệ
+            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center", // Ensures vertical centering
           };
         }
         // Style mặc định
         return {
-          backgroundColor: "white",
+          backgroundColor:
+            theme === "dark" ? "rgba(0,0,0,0.65)" : "rgba(255,255,255,0.8)",
           border: "1px solid #b9e7f8",
-          fontWeight: "normal", // Đặt giá trị mặc định cho fontWeight
+          fontWeight: "normal",
+          display: "flex",
+          alignItems: "center", // Ensures vertical centering
         };
       },
       cellClass: (params: any) => {
@@ -384,6 +544,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             backgroundColor: "#8bd8f4",
             textAlign: "center",
             cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           };
         } else if (params.data.isError) {
           return {
@@ -391,11 +554,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             textAlign: "center",
             cursor: "pointer",
             zIndex: 99999, // Ensure STT column is above other cells
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           };
         }
         return {
           backgroundColor: "#e6f7ff",
           textAlign: "center",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         };
       },
       tooltipValueGetter: (params) => {
@@ -470,7 +639,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     </div>
   </div>
 `;
-  const rowHeight = 36;
+  const rowHeight = 36; // Maintained this height but content will be centered
 
   const gridHeight = useMemo(() => {
     if (rowData.length === 1) {
@@ -486,6 +655,56 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   return (
     <div>
+      {/* Add header with search and action buttons */}
+      <div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", justifyContent: "left", gap: "10px" }}>
+            {" "}
+            {showSearch && (
+              <InputSearch
+                // id="filter-text-box"
+                placeholder={t("search")}
+                {...inputSearchProps}
+                isFiltered={isFiltered}
+                onFilterClick={handleOpenFilterModal}
+                enableFilterButton={enableFilter}
+                // onResetFilter={handleResetFilters}
+                filterCount={selectedFilterColumns.length}
+              />
+            )}
+            {isFiltered && filterValues && (
+              <div
+                className="filter-summary-container"
+                onClick={handleResetFilters}
+              >
+                <Tooltip title={filterValues} placement="bottom">
+                  <div className="filter-summary">
+                    <strong
+                      className="filter-text"
+                      style={{ cursor: "pointer" }}
+                    >
+                      {t("Filteredby")}:{" "}
+                    </strong>
+                    <strong
+                      className="remove-filter"
+                      style={{ cursor: "pointer" }}
+                    >
+                      {t("Removefilter")}
+                    </strong>
+                    <span>
+                      {filterValues.length > 100
+                        ? `${filterValues.substring(0, 50)}...`
+                        : filterValues}
+                    </span>
+                  </div>
+                </Tooltip>
+              </div>
+            )}
+          </div>
+
+          {showActionButtons && <ActionButtons {...actionButtonsProps} />}
+        </div>
+      </div>
       <div
         ref={gridWrapperRef}
         onMouseUp={handleMouseUp}
@@ -501,7 +720,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       >
         <AgGridReact
           ref={gridRef}
-          rowData={rowData}
+          rowData={isFiltered ? filteredData : rowData}
           onRowSelected={onRowSelected}
           columnDefs={extendedColumnDefs}
           defaultColDef={defaultColDef}
@@ -517,7 +736,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           suppressRowClickSelection={false}
           rowSelection={rowSelection}
           domLayout={domLayout as "normal" | "autoHeight" | "print"}
-          rowHeight={56}
+          rowHeight={40}
           headerHeight={headerHeight}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
@@ -531,10 +750,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           onGridReady={(params) => {
             // Configure tooltip parameters directly on the API for immediate effect
             params.api.setGridOption("tooltipShowDelay", 0);
-            // params.api.setGridOption("tooltipInteraction", true); // Not a valid grid option key
 
             if (loading) params.api.showLoadingOverlay();
             else params.api.hideOverlay();
+
+            // Store original row data for filtering (only if not already in filtered state)
+            if (!isFiltered && originalRowData.length === 0) {
+              setOriginalRowData([...rowData]);
+            }
+
             if (onGridReady) {
               onGridReady(params);
             }
@@ -558,6 +782,25 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           </strong>
         </div>
       )}
+
+      {/* Filter Modal */}
+      <FilterArrayModal
+        isOpen={showFilterModal}
+        onClose={handleCloseFilterModal}
+        onApplyFilter={handleApplyFilter}
+        columns={columnDefs
+          .filter(
+            (col) =>
+              col.field && col.field !== "id" && typeof col.field === "string"
+          )
+          .map((col) => ({
+            field: col.field as string,
+            headerName: col.headerName || (col.field as string),
+          }))}
+        initialSelectedColumns={selectedFilterColumns}
+        initialFilterValues={filterValues}
+        theme={theme || "light"}
+      />
     </div>
   );
 };

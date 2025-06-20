@@ -202,6 +202,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
             rowSelection="single"
             onRowDoubleClicked={handleDoubleClick}
             loading={loading} // Truyền trạng thái loading
+            showSearch={true}
           />
         </>
       ),
