@@ -9,10 +9,11 @@ import LayoutContent from "@/components/layoutContent";
 import { getRestowContainer } from "@/services/rp/api";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface FormValues {
   shipKey: string,
@@ -27,6 +28,7 @@ function RestowContainerReport() {
   const [fullData, setFullData] = useState<any>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
+  const gridRef = useRef<AgGridReact>(null);
 
   const fetchData = useCallback(async (
     shipKey: string,
@@ -88,6 +90,13 @@ function RestowContainerReport() {
     { headerName: t("Note"), field: "ghiChu" },
     { headerName: t("Work Direction"), field: "huongCongViec" },
   ];
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <LayoutContent
       layoutType={9}
@@ -161,6 +170,12 @@ function RestowContainerReport() {
             maxRowsVisible={11}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

@@ -2,7 +2,6 @@
 "use client";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { getColdContainerHandover } from "@/services/rp/api";
@@ -11,7 +10,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
@@ -98,6 +97,13 @@ function ColdContainerHandoverRecord() {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -222,15 +228,18 @@ function ColdContainerHandoverRecord() {
       }
       content2={
         <>
-          <div style={{ marginBottom: "12px" }}>
-            <InputSearch placeholder={t("search")} />
-          </div>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             maxRowsVisible={8}
             columnFlex={0}
             gridRef={gridRef}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

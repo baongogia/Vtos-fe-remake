@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputShip from "@/components/chooseShip";
 import "./index.scss";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import CRadio from "@/components/basicUI/Cradio";
@@ -205,6 +205,13 @@ function CargoHandoverReconciliationRecord() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -346,6 +353,12 @@ function CargoHandoverReconciliationRecord() {
                   columnDefs={columnDefsImport}
                   gridRef={gridRef}
                   maxRowsVisible={10}
+                  showSearch={false}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: ("Tìm kiếm..."),
+                    onInput: onFilterTextBoxChanged,
+                  }}
                 />
               </div>
             </>

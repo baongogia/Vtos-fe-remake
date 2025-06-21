@@ -172,6 +172,13 @@ function BargeImportExportContainerReport() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -483,6 +490,12 @@ function BargeImportExportContainerReport() {
             columnFlex={0}
             gridRef={gridRef}
             // onCellValueChanged={onCellValueChanged}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

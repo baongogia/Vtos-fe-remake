@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -15,6 +15,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface FormValues {
   fromDate: string,
@@ -34,6 +35,7 @@ function YardDropOffOrPickupStatistics() {
   const [form] = Form.useForm();
   const [fullData, setFullData] = useState<any>(null);
   const [totalForm] = Form.useForm();
+  const gridRef = useRef<AgGridReact>(null);
 
   const fetchDataCus = async (
     fromDate: string,
@@ -113,6 +115,13 @@ function YardDropOffOrPickupStatistics() {
     ],
     [t]
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
 
   return (
@@ -266,6 +275,12 @@ function YardDropOffOrPickupStatistics() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }
@@ -387,8 +402,8 @@ function YardDropOffOrPickupStatistics() {
                     </Form.Item>
                   </b>
                 </span>
-              </div>            
-              </Col>
+              </div>
+            </Col>
           </Row>
         </Form>
       }

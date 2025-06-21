@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "./style.scss";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import LayoutContent from "@/components/layoutContent";
 import { Button, Col, DatePicker, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -13,8 +13,9 @@ import { RangePickerProps } from "antd/es/date-picker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { getContainerService } from "@/services/rp/api";
-
+import { AgGridReact } from "@ag-grid-community/react";
 function ContainerServices() {
+  const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const t = useTranslations("ContainerServices");
   const onOk = (
@@ -456,6 +457,13 @@ function ContainerServices() {
     }
   };
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <LayoutContent
       layoutType={9}
@@ -676,6 +684,12 @@ function ContainerServices() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

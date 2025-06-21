@@ -1,12 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "@ag-grid-community/styles/ag-grid.css";
 import "@ag-grid-community/styles/ag-theme-quartz.css";
@@ -313,6 +312,52 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const buttonProps = {
+    return: (
+               <div
+               style={{
+                display: "flex",
+                justifyContent: "flex-start",
+                gap: "6px",
+                alignItems: "center",
+                flexGrow: 1,
+              }}
+             >
+               <div
+                 style={{
+                   display: "flex",
+                   justifyContent: "flex-end",
+                   gap: "12px",
+                 }}
+                 className=""
+               >
+                 <Button
+                   className="btn-query"
+                   type="default"
+                   style={{
+                     padding: "18px",
+                     border: "1px solid #EFB008",
+                     borderRadius: "4px",
+                     fontWeight: "bold",
+                     backgroundColor: "white",
+                     color: "#EFB008",
+                     whiteSpace: "nowrap",
+                     flexShrink: 0,
+                   }}
+                 >
+                   <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                 </Button>
+               </div>
+             </div>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -676,42 +721,6 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
           }}
           className=""
         >
-          {/* Button */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              margin: "12px 0px",
-            }}
-          >
-            <InputSearch placeholder={t("search")} />
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: "12px",
-              }}
-              className=""
-            >
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "18px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("query")}
-              </Button>
-            </div>
-          </div>
-
           {/* Table */}
           <AgGridComponent
             rowData={rowDataWithTotal} // This is your normal row data without "Tổng" row
@@ -720,6 +729,21 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
             maxRowsVisible={6}
             pinnedBottomRowData={pinnedBottomRowData} // This will ensure the "Tổng" row is pinned
             getRowStyle={getRowStyle} // Ensure the style is applied to pinned rows
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
+            showActionButtons={true}
+            actionButtonsProps={{
+              hideAdd:true,
+              hideSave:true,
+              hideDelete:true,
+              showAddRowsModal: true,
+              modalInitialCount: 1,
+              buttonProps: buttonProps,
+            }}
           />
         </div>
       ) : null}

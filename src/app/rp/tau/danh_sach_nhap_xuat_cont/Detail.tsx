@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss";
 import { toast } from "react-toastify";
 import { getContainerInOutDetail } from "@/services/rp/api";
@@ -191,6 +190,13 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -207,9 +213,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       >
         {/* Button */}
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <InputSearch placeholder={t("search")} />
         </div>
-
         {/* Table */}
         <AgGridComponent
           rowData={rowData}
@@ -218,6 +222,12 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
           gridRef={gridRef}
           maxRowsVisible={6}
           // columnFlex={1}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
         />
       </div>
     </div>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import "./style.scss";
 import { Button, Col, DatePicker, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { getBienDongBai } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -26,7 +27,7 @@ interface SizeCheckboxes {
 function YardFluctuationReport() {
   const [form] = Form.useForm();
   const t = useTranslations("YardFluctuationReport");
-
+  const gridRef = useRef<AgGridReact>(null);
   // Handle size checkboxes
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
@@ -172,6 +173,13 @@ function YardFluctuationReport() {
       fetchData(requestData);
     }
   };
+  
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <LayoutContent
@@ -378,6 +386,12 @@ function YardFluctuationReport() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: ("Tìm kiếm..."),
+                onInput: onFilterTextBoxChanged,
+              }}
           />
         </>
       }

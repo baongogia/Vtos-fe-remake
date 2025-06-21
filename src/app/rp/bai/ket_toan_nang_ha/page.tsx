@@ -1,14 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, DatePicker, Form, message, Modal, Row } from "antd";
+import { Button, Col, DatePicker, Form, message, Row } from "antd";
 import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -52,9 +50,8 @@ function HandlingReconciliation() {
   const { RangePicker } = DatePicker;
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<Finalization[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
   // #region Handle
   const onOk = (
@@ -385,6 +382,12 @@ function HandlingReconciliation() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
@@ -404,11 +407,6 @@ function HandlingReconciliation() {
     console.log("All Edited Rows: ", editedRows);
     message.success(t("datasave"));
   }, [editedRows, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
@@ -495,35 +493,20 @@ function HandlingReconciliation() {
       );
     }
   };
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          title="newRowsCount"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={4}
         content1={
@@ -738,34 +721,35 @@ function HandlingReconciliation() {
                   </Row>
                 </div>
               </Form>
-
-              {/* Button */}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} />
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
-                  }}
-                  className=""
-                >
-                  <ActionButtons onDelete={deleteRow} onSave={onSave} />
-                </div>
-              </div>
-
               {/* Table */}
               <AgGridComponent
                 rowData={rowData}
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
+                onSelectionChanged={onSelectionChanged}
                 gridRef={gridRef}
                 maxRowsVisible={8.5}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  onDelete: deleteRow,
+                  onSave: onSave,
+                  rowSelected,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                  // buttonProps: buttonProps,
+                  // onModalOk: handleModalOk,
+                }}
               />
             </div>
           </>
         }
-        // content2={<TotalComponent />}
+      // content2={<TotalComponent />}
       />
     </div>
   );

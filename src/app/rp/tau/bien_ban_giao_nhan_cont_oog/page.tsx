@@ -4,7 +4,6 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { getOOGHandoverRecord } from "@/services/rp/api";
@@ -129,6 +128,13 @@ function OOGContainerHandoverRecord() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -207,7 +213,6 @@ function OOGContainerHandoverRecord() {
       content2={
         <>
           <div style={{ marginBottom: "12px" }}>
-            <InputSearch placeholder={t("search")} />
           </div>
           <AgGridComponent
             rowData={rowData}
@@ -215,6 +220,12 @@ function OOGContainerHandoverRecord() {
             maxRowsVisible={10}
             columnFlex={0}
             gridRef={gridRef}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

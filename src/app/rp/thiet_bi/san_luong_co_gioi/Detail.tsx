@@ -115,6 +115,13 @@ function Detail({
     [t]
   );
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <div>
       {" "}
@@ -123,6 +130,12 @@ function Detail({
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={11}
+        showSearch={false}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: ("Tìm kiếm..."),
+          onInput: onFilterTextBoxChanged,
+        }}
       />
     </div>
   );

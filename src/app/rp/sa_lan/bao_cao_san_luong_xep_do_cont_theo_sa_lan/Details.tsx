@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { getBaoCaoSanLuongXepDoContTheoSaLan } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 interface SumCont {
@@ -28,6 +29,7 @@ interface DetailsProps {
 }
 export default function Details({ filter, onSubmit, setFullData }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
+  const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     { headerName: t("containerNumber"), field: "containerNo" },
     { headerName: t("operator"), field: "operationCode" },
@@ -124,6 +126,13 @@ export default function Details({ filter, onSubmit, setFullData }: DetailsProps)
       );
     }
   }, [onSubmit, fetchData, filter]);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <AgGridComponent
       rowData={rowData}
@@ -131,6 +140,12 @@ export default function Details({ filter, onSubmit, setFullData }: DetailsProps)
       maxRowsVisible={42}
       columnFlex={0}
       gridRef={React.createRef()}
+      showSearch={false}
+      inputSearchProps={{
+        id: "filter-text-box",
+        placeholder: ("Tìm kiếm..."),
+        onInput: onFilterTextBoxChanged,
+      }}
     />
   );
 }

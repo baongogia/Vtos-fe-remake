@@ -4,7 +4,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import { Button, Col, Form, Row } from "antd";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import "./style.scss";
@@ -12,6 +12,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import { toast } from "react-toastify";
 import { getHandoverRecordDamagedContainer } from "@/services/rp/api";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -26,6 +27,7 @@ interface SizeCheckboxes {
 function DamagedContainerHandoverRecord() {
   const [form] = Form.useForm();
   const t = useTranslations("DamagedContainerHandoverRecord");
+  const gridRef = useRef<AgGridReact>(null);
   const [sizeCheckboxes, setSizeCheckboxes] = useState<SizeCheckboxes>({
     all: false,
     "20": false,
@@ -112,6 +114,13 @@ function DamagedContainerHandoverRecord() {
     const { shipKey, fe, cntrClass } = values;
     fetchData(shipKey, fe, cntrClass);
   };
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <LayoutContent
@@ -264,6 +273,12 @@ function DamagedContainerHandoverRecord() {
             maxRowsVisible={11}
             columnFlex={1}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

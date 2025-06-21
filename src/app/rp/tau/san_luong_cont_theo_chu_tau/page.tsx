@@ -4,7 +4,7 @@ import InputShip from "@/components/chooseShip";
 import { DatePickerProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row, DatePicker, Button, Form } from "antd";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { GetProps } from "react-redux";
 import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { getContainerThroughputReportOwnerVessel } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 
 function ContainerThroughputReportOwnerVessel() {
   const t = useTranslations("ContainerThroughputReportOwnerVessel");
@@ -20,6 +21,7 @@ function ContainerThroughputReportOwnerVessel() {
   const [rowData, setRowData] = useState([]);
   type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
   const { RangePicker } = DatePicker;
+  const gridRef = useRef<AgGridReact>(null);
   const onOk = (
     value: DatePickerProps["value"] | RangePickerProps["value"]
   ) => {
@@ -165,6 +167,13 @@ function ContainerThroughputReportOwnerVessel() {
     fetchData(values.selectedShip, fromDay, toDay, values.oprCD);
   };
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <LayoutContent
       layoutType={3}
@@ -246,6 +255,12 @@ function ContainerThroughputReportOwnerVessel() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

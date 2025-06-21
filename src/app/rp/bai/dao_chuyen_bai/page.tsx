@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import "./style.scss";
 import { Button, Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -15,6 +15,7 @@ import { getYardTransferOperations } from "@/services/rp/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface FormValues {
   fromDate: string,
@@ -30,6 +31,7 @@ function YardTransferOperations() {
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
   const [fullData, setFullData] = useState<any>(null);
+  const gridRef = useRef<AgGridReact>(null);
 
   const fetchDataCus = async (
     fromDate: string,
@@ -96,6 +98,12 @@ function YardTransferOperations() {
     ],
     [t]
   );
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <LayoutContent
@@ -223,6 +231,12 @@ function YardTransferOperations() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: ("Tìm kiếm..."),
+                    onInput: onFilterTextBoxChanged,
+                  }}
           />
         </>
       }
