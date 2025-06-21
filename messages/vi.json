@@ -2380,6 +2380,7 @@
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
+    "outGateDate": "Ngày ra cổng",
     "payNow": "Thu ngay",
     "payThen": "Thu sau",
     "searchCont": "Tìm cont",

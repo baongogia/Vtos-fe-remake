@@ -1,23 +1,24 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
-import {
-  selectShipData
-} from "@/lib/store/slices/shipDataSlice";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
-import { addWeightMax, deleteWeightMax, getWeightMax, updateWeightMax } from "@/services/ship-planning/api";
+import {
+  addWeightMax,
+  deleteWeightMax,
+  getWeightMax,
+  updateWeightMax,
+} from "@/services/ship-planning/api";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, message, Modal } from "antd";
+import { message } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -30,14 +31,17 @@ function WeightMax() {
   const [editedRows, setEditedRows] = useState<maxWeight[]>([]);
   const [rowData, setRowData] = useState<maxWeight[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [shipCD, setShipCD] = useState("");
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const shipData = useSelector(selectShipData);
   const [newRowsData, setNewRowsData] = useState<maxWeight[]>([]);
   const validChangedValues = changedValues.filter((row) => !!row.id);
-
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const fetchDataCus = useCallback(async () => {
     try {
       const searchFilter: any = [];
@@ -141,13 +145,17 @@ function WeightMax() {
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: validChangedValues.length })
+            mes("success.customersUpdated", {
+              count: validChangedValues.length,
+            })
           );
         }
 
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -167,34 +175,28 @@ function WeightMax() {
     }
   }, [editedRows, mes, changedValues, fetchDataCus, newRowsData]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: maxWeight[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          shipCD: shipCD,
-          cVBay: "00",
-          cVRow: "00",
-          cLoai: "A",
-          maxWeight: "0",
-        });
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: maxWeight[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            shipCD: shipCD,
+            cVBay: "00",
+            cVRow: "00",
+            cLoai: "A",
+            maxWeight: "0",
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]);
+        setNewRowsData((prev) => [...newRows, ...prev]); // ⬅ Thêm dòng này
+        // message.success(mes("rowsAdded", { count: newRowsCount }));
+      } else {
+        message.error(mes("invalidRowCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]);
-      setNewRowsData((prev) => [...newRows, ...prev]); // ⬅ Thêm dòng này
-      setIsModalVisible(false);
-      // message.success(mes("rowsAdded", { count: newRowsCount }));
-    } else {
-      message.error(mes("invalidRowCount"));
-    }
-  }, [newRowsCount, mes, shipCD]);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+    },
+    [mes, shipCD]
+  );
 
   //handle delete
   const deleteRow = useCallback(async () => {
@@ -212,9 +214,7 @@ function WeightMax() {
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex(
-            (row) => row.id === data.id
-          );
+          const index = remainingRows.findIndex((row) => row.id === data.id);
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
@@ -299,57 +299,39 @@ function WeightMax() {
     );
   }, []);
 
-
   if (!isClient) {
     return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
-            </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                onDelete: deleteRow,
+                onModalOk: handleModalOk,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

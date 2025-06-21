@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcontConditionSelect from "@/components/basicUI/CapiSelect/ContConditionSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
@@ -8,7 +7,6 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoMscStatus } from "@/model/cd/thay_doi/mscStatus";
@@ -498,15 +496,6 @@ const MscStatusManagement: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons onSave={onSave} />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -514,6 +503,21 @@ const MscStatusManagement: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={15}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                // rowSelected,
+                showAddRowsModal: false,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

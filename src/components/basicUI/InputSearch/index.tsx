@@ -35,7 +35,7 @@ const InputSearch: React.FC<InputSearchProps> = ({
   onPressEnter,
   onInput,
   // Filter props with defaults
-  enableFilterButton = false,
+  enableFilterButton = true,
   onFilterClick,
   isFiltered = false,
   // onResetFilter,

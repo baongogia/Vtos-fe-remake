@@ -151,7 +151,7 @@ const jsonData = {
     },
     {
       props: {
-        rsname: "berth/truy_van/nhat_ky_theo_doi_sau",
+        rsname: "berth/truy_van/nhat_ky_theo_doi_tau",
         scopes: ["view", "update", "create", "delete"],
       },
     },

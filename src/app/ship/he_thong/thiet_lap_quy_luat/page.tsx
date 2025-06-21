@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoSetting } from "@/model/ship/setting";
@@ -292,11 +290,6 @@ const Setting: React.FC = () => {
     );
   }, []);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newRows: dtoSetting[] = [];
@@ -358,19 +351,6 @@ const Setting: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                hideDelete
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -379,6 +359,21 @@ const Setting: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                onModalOk: handleModalOk,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }
