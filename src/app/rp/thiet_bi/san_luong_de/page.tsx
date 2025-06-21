@@ -3,7 +3,6 @@
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { getSanLuongDe } from "@/services/rp/api";
@@ -13,7 +12,7 @@ import { Button, Col, Form, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 dayjs.extend(utc);
@@ -127,6 +126,13 @@ function ChassisProductivity() {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []); 
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -437,7 +443,6 @@ function ChassisProductivity() {
           <>
             {/* Search */}
             <div style={{ display: "flex", marginBottom: "12px" }}>
-              <InputSearch placeholder={t("search")} />
             </div>
             {/* Table */}
             <AgGridComponent
@@ -446,6 +451,12 @@ function ChassisProductivity() {
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

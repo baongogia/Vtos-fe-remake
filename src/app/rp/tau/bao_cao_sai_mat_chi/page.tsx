@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import "./style.scss";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -15,12 +15,14 @@ import { getBaoCaoSaiMatChi } from "@/services/rp/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import { AgGridReact } from "@ag-grid-community/react";
 
 function SealMissingDamageReport() {
   const t = useTranslations("SealMissingDamageReport");
   const [form] = Form.useForm();
   const [selectedMethod, setSelectedMethod] = useState<"IN" | "OUT">("IN");
   const [fullData, setFullData] = useState<any>({});
+  const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs = [
     { headerName: t("Container"), field: "cntrNo" },
@@ -90,6 +92,13 @@ function SealMissingDamageReport() {
       values.cntrNo
     );
   };
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <LayoutContent
       layoutType={9}
@@ -239,6 +248,12 @@ function SealMissingDamageReport() {
             maxRowsVisible={12}
             columnFlex={1}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

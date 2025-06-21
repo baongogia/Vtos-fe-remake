@@ -11,6 +11,7 @@ import {
   containerService,
   containerServiceDetails,
 } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 import {
   Col,
   Row,
@@ -25,7 +26,7 @@ import {
   Button,
 } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
@@ -34,6 +35,7 @@ function OrderIssuance() {
   const [form2] = Form.useForm();
   const t = useTranslations("OrderIssuance");
   const [enableDay, setEnableDay] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
   // Handle select order
   const [containerCheckboxes, setContainerCheckboxes] = useState({
     containerDeliveryOrder: true,
@@ -198,6 +200,12 @@ function OrderIssuance() {
     { headerName: t("dischargePort"), field: "pod" },
     { headerName: t("destinationPort"), field: "fpol" },
   ];
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   // Tabs
   const items: TabsProps["items"] = [
@@ -213,6 +221,12 @@ function OrderIssuance() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       ),
@@ -229,6 +243,12 @@ function OrderIssuance() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       ),
@@ -370,8 +390,8 @@ function OrderIssuance() {
       hoanTat: statusCheckboxes.all
         ? ""
         : statusCheckboxes.completed
-        ? "Hoàn tất"
-        : "Chưa hoàn tất",
+          ? "Hoàn tất"
+          : "Chưa hoàn tất",
       fromDate: fromDate,
       toDate: toDate,
       shipKey: combinedValues.shipKey,

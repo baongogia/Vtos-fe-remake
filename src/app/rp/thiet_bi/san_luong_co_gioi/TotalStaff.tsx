@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import {
@@ -15,6 +15,7 @@ import {
   YAxis
 } from "recharts";
 import CustomPinnedRowRenderer from "./CustomPinnedRowRenderer";
+import { AgGridReact } from "@ag-grid-community/react";
 interface TotalStaffProps {
   shipKey: string;
 }
@@ -22,6 +23,7 @@ const TotalStaff: React.FC<TotalStaffProps> = ({ shipKey }) => {
   console.log(shipKey);
   const t = useTranslations("OutputStaff");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     {
       headerName: t("Staff"),
@@ -1004,6 +1006,13 @@ const TotalStaff: React.FC<TotalStaffProps> = ({ shipKey }) => {
     return result;
   };
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   const data = convertData(pinnedBottomRowData);
   return (
     <>
@@ -1054,6 +1063,12 @@ const TotalStaff: React.FC<TotalStaffProps> = ({ shipKey }) => {
               };
             }
             return "";
+          }}
+          showSearch={false}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: ("Tìm kiếm..."),
+            onInput: onFilterTextBoxChanged,
           }}
         />
       ) : null}

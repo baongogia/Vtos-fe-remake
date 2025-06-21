@@ -6,15 +6,17 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import "./style.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { getXepDoTauTheoChuyen } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 
 function VesselLoadingUnloadingReportByVoyage() {
   const [form] = Form.useForm();
   const t = useTranslations("VesselLoadingUnloadingReportByVoyage");
+  const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     { headerName: t("Item"), field: "item" },
     {
@@ -622,6 +624,14 @@ function VesselLoadingUnloadingReportByVoyage() {
     console.log("values", values);
     fetchData(values.shipKey || "", values.oprId || "");
   };
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <LayoutContent
       layoutType={9}
@@ -686,6 +696,12 @@ function VesselLoadingUnloadingReportByVoyage() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }
@@ -697,6 +713,12 @@ function VesselLoadingUnloadingReportByVoyage() {
             maxRowsVisible={4}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

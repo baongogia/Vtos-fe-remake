@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -129,16 +128,16 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   const [sidebarOptions, setSidebarOptions] = useState<SidebarOptions>(
     {
-    blockArea: "0",
-    operationCd: "1",
-    contClass: "1",
-    shipK: "1",
-    carType: "1",
-    contCond: "1",
-    pod: "1",
-    portCd: "1",
-  }
-);
+      blockArea: "0",
+      operationCd: "1",
+      contClass: "1",
+      shipK: "1",
+      carType: "1",
+      contCond: "1",
+      pod: "1",
+      portCd: "1",
+    }
+  );
 
   const sideBar = useMemo(() => {
     return {
@@ -170,10 +169,10 @@ function General({ filter, activeTabKey }: DetailProps) {
               setSidebarOptions((prev) => {
                 // Sao chép state hiện tại
                 const updatedOptions: SidebarOptions = { ...prev };
-            
+
                 // Lấy danh sách cột từ Grid API
                 const columnStates = params.columnApi.getColumnState();
-            
+
                 columnStates.forEach((columnState: any) => {
                   const colId = columnState.colId;
                   if (colId in updatedOptions) {
@@ -183,19 +182,19 @@ function General({ filter, activeTabKey }: DetailProps) {
                     }
                   }
                 });
-            
+
                 console.log("Updated Sidebar Options:", updatedOptions); // Debug log
                 return updatedOptions; // Trả về object mới để React cập nhật state
               });
             }
-                          
+
           },
         },
       ],
     };
   }, [t, sidebarOptions]);
 
-  
+
 
   const fetchDataCus = useCallback(async (
     searchFilter: any[],
@@ -227,7 +226,7 @@ function General({ filter, activeTabKey }: DetailProps) {
       return;
     }
     console.log("sidebarOpts", sidebarOpts);
-    
+
 
     try {
       const res = await getYardInventoryStatisticsTotal(
@@ -450,7 +449,7 @@ function General({ filter, activeTabKey }: DetailProps) {
   const getRowStyle = (params: any) => {
     if (params.node.rowPinned) {
       return {
-        color: "red", 
+        color: "red",
         fontWeight: "bold",
         fontSize: "25px",
         backgroundImage: "url('/assets/image/bg.png')",
@@ -459,7 +458,7 @@ function General({ filter, activeTabKey }: DetailProps) {
 
     if (params.data.solution === "Tổng") {
       return {
-        display: "none", 
+        display: "none",
       };
     }
 
@@ -475,6 +474,53 @@ function General({ filter, activeTabKey }: DetailProps) {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  const buttonProps = {
+    return: (
+      <div
+        className="button-container"
+        style={{
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "center",
+          flexGrow: 1,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+          }}
+          className=""
+        >
+          <Button
+            className="btn-query"
+            type="default"
+            htmlType="submit"
+            style={{
+              padding: "18px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} /> {t("query")}
+          </Button>
+        </div>
+      </div>
+    ),
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -848,48 +894,11 @@ function General({ filter, activeTabKey }: DetailProps) {
                     style={{
                       display: "flex",
                       flexDirection: "column",
-                      marginTop: "-30px",
                     }}
                     className=""
                   >
                     {/* Button */}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        margin: "12px 0px",
-                      }}
-                    >
-                      <InputSearch placeholder={t("search")} />
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          gap: "12px",
-                        }}
-                        className=""
-                      >
-                        <Button
-                          className="btn-query"
-                          type="default"
-                          htmlType="submit"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                          }}
-                        >
-                          <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                        </Button>
-                      </div>
-                    </div>
                     <AgGridComponent
-                      key={JSON.stringify(sidebarOptions)} // Tạo key động để ép re-render khi sidebarOptions thay đổi
                       rowData={rowData}
                       columnDefs={columnDefs}
                       gridRef={React.createRef()}
@@ -897,7 +906,22 @@ function General({ filter, activeTabKey }: DetailProps) {
                       // pinnedBottomRowData={pinnedBottomRowData}
                       sideBar={sideBar}
                       getRowStyle={getRowStyle}
-                    // columnFlex={1}
+                      // columnFlex={1}
+                      showSearch={true}
+                      inputSearchProps={{
+                        id: "filter-text-box",
+                        placeholder: t("search"),
+                        onInput: onFilterTextBoxChanged,
+                      }}
+                      showActionButtons={true}
+                      actionButtonsProps={{
+                        hideAdd: true,
+                        hideDelete: true,
+                        hideSave: true,
+                        showAddRowsModal: true,
+                        modalInitialCount: 1,
+                        buttonProps: buttonProps,
+                      }}
                     />
                   </div>
                 </>

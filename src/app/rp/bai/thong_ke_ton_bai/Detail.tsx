@@ -3,7 +3,6 @@
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
@@ -247,7 +246,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
 
       setFullData(res.data.sumCont);
       console.log("fullData", fullData);
-      
+
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -451,6 +450,13 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -853,12 +859,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   </Row>
                 </div>
               </Form>
-
-              {/* Button */}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} />
-              </div>
-
               {/* Table */}
               <AgGridComponent
                 rowData={rowData}
@@ -866,7 +866,13 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
                 maxRowsVisible={12}
-              // columnFlex={1}
+                // columnFlex={1}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
               />
             </div>
           </>

@@ -6,12 +6,13 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { getBaoCaoDongRut } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, DatePicker, Divider, Row } from "antd";
 import { Form } from "antd";
 import { RangePickerProps } from "antd/es/date-picker";
 import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
@@ -148,6 +149,7 @@ function StuffingUnstuffingReport() {
       setHttCheckboxes(updatedCheckboxes);
     }
   };
+  const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs = [
     { headerName: t("row"), field: "dong", type: "boolean" },
@@ -557,6 +559,12 @@ function StuffingUnstuffingReport() {
       );
     }
   };
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <LayoutContent
       layoutType={9}
@@ -812,6 +820,12 @@ function StuffingUnstuffingReport() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: ("Tìm kiếm..."),
+                    onInput: onFilterTextBoxChanged,
+                  }}
           />
         </>
       }

@@ -50,7 +50,7 @@ function Detail({
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<Detail[]>([]);
-  
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "containerNo", headerName: t("cntrNo"), editable: true },
@@ -115,6 +115,13 @@ function Detail({
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -125,6 +132,12 @@ function Detail({
       gridRef={gridRef}
       maxRowsVisible={12}
       columnFlex={1}
+      showSearch={true}
+      inputSearchProps={{
+        id: "filter-text-box",
+        placeholder: t("search"),
+        onInput: onFilterTextBoxChanged,
+      }}
     />
   );
 }

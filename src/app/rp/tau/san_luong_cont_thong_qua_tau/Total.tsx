@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { getContainerThroughputReport } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { toast } from "react-toastify";
@@ -31,6 +32,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportVesselToTal");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const [rowData, setRowData] = useState<any[]>([]);
+  const gridRef = useRef<AgGridReact>(null);
 
 
   const columnDefs = [
@@ -519,6 +521,13 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
     }
   }, [filter]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (count ? count > 0 : "") {
       fetchData();
@@ -557,6 +566,12 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
               };
             }
             return "";
+          }}
+          showSearch={false}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: ("Tìm kiếm..."),
+            onInput: onFilterTextBoxChanged,
           }}
         />
       ) : null}

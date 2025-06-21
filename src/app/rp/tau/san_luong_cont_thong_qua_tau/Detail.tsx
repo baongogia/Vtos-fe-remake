@@ -5,7 +5,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 interface SumCont {
@@ -189,6 +189,13 @@ const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
     }
   }, [count, fetchData]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <div>
       {" "}
@@ -198,6 +205,12 @@ const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
         gridRef={gridRef}
         maxRowsVisible={12}
         headerHeight={100}
+        showSearch={false}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: ("Tìm kiếm..."),
+          onInput: onFilterTextBoxChanged,
+        }}
       />
     </div>
   );

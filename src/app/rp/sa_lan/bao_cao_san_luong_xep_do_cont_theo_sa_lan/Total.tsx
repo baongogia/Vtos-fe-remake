@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { useTranslations } from "next-intl";
@@ -18,6 +18,7 @@ import {
 } from "recharts";
 import { toast } from "react-toastify";
 import { getBaoCaoSanLuongXepDoContTheoSaLanAll } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface DetailsProps {
   filter: any;
@@ -26,6 +27,7 @@ interface DetailsProps {
 export default function Total({ filter, onSubmit }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     { headerName: t("bargeVoyage"), field: "bargeVoyage" },
     { headerName: t("portDelivery"), field: "portDelivery" },
@@ -590,6 +592,13 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
     { name: "Total TEU", value: totalRow.totalFullTeus, category: "Tổng" },
   ];
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <>
       {toggleViewMode === "chart" ? (
@@ -647,6 +656,12 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
           headerHeight={36}
           columnFlex={0}
           gridRef={React.createRef()}
+          showSearch={false}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: ("Tìm kiếm..."),
+            onInput: onFilterTextBoxChanged,
+          }}
         />
       ) : null}
       {/* ToggleButton */}

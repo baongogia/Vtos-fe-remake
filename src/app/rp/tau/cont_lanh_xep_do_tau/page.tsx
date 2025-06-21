@@ -80,7 +80,7 @@ function ColdContainerLoadingUnloadingReport() {
     { headerName: t("Weight"), field: "cmdWeight" },
     { headerName: t("Seal Number"), field: "sealNo" },
     { headerName: t("Set Temp"), field: "temperature_cntr" },
-    { headerName: t("Actual Temp"), field: "temperature_rf" }, 
+    { headerName: t("Actual Temp"), field: "temperature_rf" },
     { headerName: t("Vent"), field: "vent" },
     { headerName: t("Vent Unit"), field: "ventUnit" },
     { headerName: t("Plug-In"), field: "datePlugIn" },
@@ -102,6 +102,13 @@ function ColdContainerLoadingUnloadingReport() {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -175,6 +182,12 @@ function ColdContainerLoadingUnloadingReport() {
             maxRowsVisible={11}
             columnFlex={0}
             gridRef={React.createRef()}
+            showSearch={false}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

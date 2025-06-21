@@ -178,7 +178,7 @@ function General({
         const allData = response.data.data;
         setRowData(allData);
         setFullData(response.data.sumCont);
-        
+
         if (allData.length === 0) {
           toast.warning(mes("nofind"));
         } else {
@@ -218,6 +218,13 @@ function General({
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -279,6 +286,12 @@ function General({
               total: rowData.reduce((acc, row) => acc + row.total, 0),
             },
           ]}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
         />
       ) : null}
 

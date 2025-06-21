@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import CustomPinnedRowRenderer from "./CustomPinnedRowRenderer";
+import { AgGridReact } from "@ag-grid-community/react";
 interface TotalWorkProps {
   shipKey: string;
 }
@@ -13,6 +14,7 @@ const TotalWork: React.FC<TotalWorkProps> = ({ shipKey }) => {
   console.log(shipKey);
   const t = useTranslations("OutputWork");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     {
       headerName: t("Work"),
@@ -459,6 +461,13 @@ const TotalWork: React.FC<TotalWorkProps> = ({ shipKey }) => {
   //   };
 
   //   const data = convertData(pinnedBottomRowData);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <>
       {toggleViewMode === "chart" ? (
@@ -868,6 +877,12 @@ const TotalWork: React.FC<TotalWorkProps> = ({ shipKey }) => {
               };
             }
             return "";
+          }}
+          showSearch={false}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: ("Tìm kiếm..."),
+            onInput: onFilterTextBoxChanged,
           }}
         />
       ) : null}
