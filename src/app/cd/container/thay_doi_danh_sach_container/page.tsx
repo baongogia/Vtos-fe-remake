@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
@@ -15,7 +14,6 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -1636,19 +1634,6 @@ const ContainerListChange: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={() => {}}
-                onDelete={() => {}}
-                onSave={onSave}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -1656,6 +1641,21 @@ const ContainerListChange: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                // rowSelected,
+                showAddRowsModal: false,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

@@ -2352,6 +2352,7 @@
   },
   "YardOperationChange": {
     "localSztp": "Local size",
+    "outGateDate": "Out Gate Date",
     "payNow": "Pay Now",
     "payThen": "Pay Then",
     "vesselYearVoyage": "Vessel / Year / Voyage",

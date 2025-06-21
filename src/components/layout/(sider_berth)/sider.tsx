@@ -83,7 +83,7 @@ export default function SiderBerth() {
       icon: <MdOutlinePreview />,
       title: t("view_dock_plan"),
     },
-    nhat_ky_theo_doi_sau: {
+    nhat_ky_theo_doi_tau: {
       icon: <BsJournalBookmark />,
       title: t("log_follow_up"),
     },

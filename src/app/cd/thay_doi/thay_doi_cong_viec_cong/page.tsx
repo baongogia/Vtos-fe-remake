@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
@@ -481,15 +479,6 @@ const VesselOperationChange: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons onSave={onSave} />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -497,6 +486,21 @@ const VesselOperationChange: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={15}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                // rowSelected,
+                showAddRowsModal: false,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

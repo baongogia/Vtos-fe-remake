@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -251,7 +250,6 @@ const EmptyManagement: React.FC = () => {
                   fetchData(data);
                 }}
               />
-              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent
@@ -261,6 +259,16 @@ const EmptyManagement: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={15}
               columnFlex={0}
+              showSearch={false}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                // rowSelected,
+                showAddRowsModal: false,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

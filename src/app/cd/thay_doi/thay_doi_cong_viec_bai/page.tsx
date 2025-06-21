@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
@@ -483,7 +481,7 @@ const YardOperationChange: React.FC = () => {
                   </Form.Item>
                 </Col>
 
-                <Col className="gutter-row" style={{ width: "9%" }}>
+                <Col className="gutter-row" style={{ width: "11%" }}>
                   <Form.Item name="roiCauRaPhao" valuePropName="checked">
                     <CcheckBox
                       checked={outGateDate.createdAt}
@@ -608,15 +606,6 @@ const YardOperationChange: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons onSave={onSave} />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -624,6 +613,21 @@ const YardOperationChange: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={7}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                // rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

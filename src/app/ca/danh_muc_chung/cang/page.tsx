@@ -536,8 +536,8 @@ const Port: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
+              gridRef={gridRef}
               maxRowsVisible={11.5}
               columnFlex={1}
               showSearch={true}
@@ -548,12 +548,12 @@ const Port: React.FC = () => {
               }}
               showActionButtons={true}
               actionButtonsProps={{
-                onDelete: deleteRow,
                 onSave: onSave,
+                onDelete: deleteRow,
+                onModalOk: handleModalOk,
                 rowSelected,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
-                onModalOk: handleModalOk,
               }}
             />
           </>
