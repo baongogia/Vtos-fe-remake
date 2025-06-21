@@ -1522,40 +1522,38 @@ const TransitContainer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
-        layoutType={3}
+        layoutType={1}
         content1={
-          <Form
-            style={{ display: "flex", justifyContent: "space-between" }}
-            layout="inline"
-          >
-            <Form.Item style={{ flexGrow: 0.15 }}>
-              <InputShip onSelectShip={handleSelectShip} />
-            </Form.Item>
-
-            <Button
-              className="btn-query"
-              htmlType="submit"
-              type="default"
-              style={{
-                padding: "17px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-              onClick={() => {
-                fetchDataCus();
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-          </Form>
-        }
-        content2={
           <>
+            <Form
+              style={{ display: "flex", justifyContent: "space-between", marginBottom: "16px" }}
+              layout="inline"
+            >
+              <Form.Item style={{ flex: 1, marginRight: "16px" }}>
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
+
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                type="default"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+                onClick={() => {
+                  fetchDataCus();
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Form>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
