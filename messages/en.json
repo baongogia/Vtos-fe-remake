@@ -284,7 +284,8 @@
     "totalRow": "Total rows",
     "Nodata": "No Data",
     "Filteredby": "Filtered by",
-    "Removefilter": "Remove filter"
+    "Removefilter": "Remove filter",
+    "search": "Search..."
   },
   "Transportation": {
     "placeholder": "Number of rows want to add",

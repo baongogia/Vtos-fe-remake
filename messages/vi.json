@@ -286,7 +286,8 @@
     "totalRow": "Tổng số dòng",
     "Nodata": "Không có dữ liệu",
     "Filteredby": "Đang lọc theo",
-    "Removefilter": "Xóa bộ lọc"
+    "Removefilter": "Xóa bộ lọc",
+    "search": "Tìm kiếm"
   },
   "Transportation": {
     "transportNo": "Biển số xe",
@@ -693,7 +694,7 @@
     }
   },
   "StowageBayPlan": {
-    "CusID": "Mã khách hàng",
+    "CusID": "Chủ hàng",
     "addModalTitle": "Thêm mới",
     "chontau": "Chọn tàu",
     "importExcel": "Nhập từ Excel",
