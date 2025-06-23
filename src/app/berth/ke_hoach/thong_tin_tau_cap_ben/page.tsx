@@ -44,23 +44,23 @@ function ShipArrivalInformation() {
   }, [selectedShipCD, selectShipYear, selectedShipVoy]);
 
   const fetchDataShipInfor = useCallback(async () => {
-      try {
-        const res = await getVesselPlan(shipKey);
-        const data = res.data;
-        // setVesselScheduleID(data.id);
-        // setImVoy(data.imVoy);
-        // setExVoy(data.exVoy);
-        form.setFieldsValue(data);
-        
-      } catch (error) {
-        console.log(error);
-      }
-    }, [shipKey]);
+    try {
+      const res = await getVesselPlan(shipKey);
+      const data = res.data;
+      // setVesselScheduleID(data.id);
+      // setImVoy(data.imVoy);
+      // setExVoy(data.exVoy);
+      form.setFieldsValue(data);
+      setSelectedOperator(data.oprCD);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [shipKey]);
 
   useEffect(() => {
     if (selectedShipVoy) {
       fetchData();
-      fetchDataShipInfor()
+      fetchDataShipInfor();
     }
   }, [selectedShipVoy, fetchData, fetchDataShipInfor]);
 
@@ -73,12 +73,18 @@ function ShipArrivalInformation() {
     {
       key: "2",
       label: t("craneAssignment"),
-      children: <CraneAssignment shipKey={shipKey} shipCD={shipCD} operator={selectedOperator} />,
+      children: (
+        <CraneAssignment
+          shipKey={shipKey}
+          shipCD={shipCD}
+          operator={selectedOperator}
+        />
+      ),
     },
     {
       key: "3",
       label: t("dockPlan"),
-      children: <DockPlan shipKey={shipKey} operator={selectedOperator}/>,
+      children: <DockPlan shipKey={shipKey} operator={selectedOperator} />,
     },
     {
       key: "4",
@@ -88,14 +94,14 @@ function ShipArrivalInformation() {
   ];
 
   useEffect(() => {
-        document.body.style.overflowX = "hidden";
-        document.documentElement.style.overflowX = "hidden";
-    
-        return () => {
-          document.body.style.overflowX = "auto";
-          document.documentElement.style.overflowX = "auto";
-        };
-      }, []);
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   return (
     <>
@@ -103,66 +109,66 @@ function ShipArrivalInformation() {
         layoutType={3}
         content1={
           <>
-          <Form
-                  form={form}
-                  name="validateOnly"
-                  layout="vertical"
-                  className="antd-form"
-                >
-            <Row gutter={[12, 12]}>
-              <Col span={8}>
-                <CVesselSelect
-                  label="Tàu"
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  onChange={(value) => setSelectedShipCD(value)}
-                />
-              </Col>
-              <Col span={8}>
-                <CVesselYearSelect
-                  label="Năm"
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  shipCD={selectedShipCD}
-                  onChange={(value) => setSelectShipYear(value)}
-                />
-              </Col>
-              <Col span={8}>
-                <CVesselVoySelect
-                  label="Chuyến"
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  shipCD={selectedShipCD}
-                  shipYear={selectShipYear}
-                  onChange={(value) => setSelectedShipVoy(value)}
-                />
-              </Col>
-              <Col span={8}>
-              <Form.Item name="oprCD" style={{ margin: 0 }}>
-                <CoperatorSelect
-                  isOpr
-                  label="Hãng khai thác"
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  onChange={(value) => setSelectedOperator(value)}
-                />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <CInputLabel label="User Voy" />
-              </Col>
-              <Col span={8}>
-                <Cselect className="full" label={t("ReceivingPort")} />
-              </Col>
-            </Row>
+            <Form
+              form={form}
+              name="validateOnly"
+              layout="vertical"
+              className="antd-form"
+            >
+              <Row gutter={[12, 12]}>
+                <Col span={8}>
+                  <CVesselSelect
+                    label="Tàu"
+                    style={{
+                      width: "100%",
+                      height: "36px",
+                    }}
+                    onChange={(value) => setSelectedShipCD(value)}
+                  />
+                </Col>
+                <Col span={8}>
+                  <CVesselYearSelect
+                    label="Năm"
+                    style={{
+                      width: "100%",
+                      height: "36px",
+                    }}
+                    shipCD={selectedShipCD}
+                    onChange={(value) => setSelectShipYear(value)}
+                  />
+                </Col>
+                <Col span={8}>
+                  <CVesselVoySelect
+                    label="Chuyến"
+                    style={{
+                      width: "100%",
+                      height: "36px",
+                    }}
+                    shipCD={selectedShipCD}
+                    shipYear={selectShipYear}
+                    onChange={(value) => setSelectedShipVoy(value)}
+                  />
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="oprCD" style={{ margin: 0 }}>
+                    <CoperatorSelect
+                      isOpr
+                      label="Hãng khai thác"
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                      }}
+                      onChange={(value) => setSelectedOperator(value)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <CInputLabel label="User Voy" />
+                </Col>
+                <Col span={8}>
+                  <Cselect className="full" label={t("ReceivingPort")} />
+                </Col>
+              </Row>
             </Form>
           </>
         }

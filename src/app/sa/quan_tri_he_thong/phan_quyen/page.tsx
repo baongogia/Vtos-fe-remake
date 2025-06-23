@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 import CRoleSelect from "@/components/basicUI/CapiSelect/RoleSelect";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoUserGroup } from "@/model/sa/userGroup";
 import {
@@ -19,10 +17,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
-import AgGridComponent from "../cau_hinh_menu/AgGrid";
-import "./index.scss";
+// import AgGridComponent from "../cau_hinh_menu/AgGrid";
 import Cbutton from "@/components/basicUI/Cbutton";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import Loading from "@/components/LoadingPage";
+import "./index.scss";
 
 interface FormValues {
   searchTerm2: string;
@@ -378,7 +377,7 @@ function Permission() {
           );
 
           // Update parent permissions based on children
-          const parentAll = updatedChildren.every(  
+          const parentAll = updatedChildren.every(
             (child) =>
               child.view && child.create && child.update && child.delete
           );
@@ -707,6 +706,26 @@ function Permission() {
     setIsClient(true);
   }, []);
 
+  const buttonProps = {
+    return: (
+      <>
+        <Cbutton
+          origin={{
+            bgcolor: "#FFF",
+            color: "#5DC9EF",
+            hoverBgColor: "#5DC9EF",
+            hoverColor: "#fff",
+            border: "1px solid #5DC9EF",
+          }}
+          style={{ marginRight: "12px" }}
+          onClick={toggleAllPermissions}
+        >
+          {isAllPermissions ? t("permitAll") : t("notPermitAll")}
+        </Cbutton>
+      </>
+    ),
+  };
+
   if (!isClient) {
     return null;
   }
@@ -783,38 +802,6 @@ function Permission() {
         layoutType={2}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChangedPer}
-              />
-              <div
-                style={{
-                  display: "flex",
-                }}
-              >
-                <Cbutton
-                  origin={{
-                    bgcolor: "#FFF",
-                    color: "#5DC9EF",
-                    hoverBgColor: "#5DC9EF",
-                    hoverColor: "#fff",
-                    border: "1px solid #5DC9EF",
-                  }}
-                  style={{ marginRight: "12px" }}
-                  onClick={toggleAllPermissions}
-                >
-                  {isAllPermissions ? t("permitAll") : t("notPermitAll")}
-                </Cbutton>
-                <ActionButtons onSave={onSave} />
-              </div>
-            </div>
             {loading && (
               <Loading fullscreen={true} message={t("savingSystem")} />
             )}
@@ -824,34 +811,42 @@ function Permission() {
               gridRef={gridRefPermission}
               maxRowsVisible={12}
               columnFlex={0}
-              gridHeight={800}
+              // gridHeight={800}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChangedPer,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                hideAdd: true,
+                hideDelete: true,
+                onSave: onSave,
+                buttonProps: buttonProps,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }
         content2={
           <div>
             <>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: "12px",
-                }}
-              >
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
-              </div>
-
               <AgGridComponent
                 rowData={rowDataUserList}
                 columnDefs={columnDefsUserList}
                 gridRef={gridRefUserList}
                 maxRowsVisible={12}
                 columnFlex={1}
-                gridHeight={800}
+                // gridHeight={800}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={false}
               />
             </>
           </div>
