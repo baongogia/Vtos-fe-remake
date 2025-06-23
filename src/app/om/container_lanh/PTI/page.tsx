@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Button, Radio, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Radio, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 // import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -18,7 +18,6 @@ import "./index.scss";
 import CRadio from "@/components/basicUI/Cradio";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { RadioChangeEvent } from "antd/lib";
 import { dtoPTI, dtoPTIRF } from "@/model/om/container_lanh/PTI";
@@ -163,8 +162,6 @@ const PTI: React.FC = () => {
       values.contSize
     );
   };
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -245,18 +242,6 @@ const PTI: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
-  const onFilterTextBoxChangedRF = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box-RF") as HTMLInputElement).value
-    );
-  }, []);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -314,9 +299,11 @@ const PTI: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -325,21 +312,6 @@ const PTI: React.FC = () => {
 
   return (
     <div className="pti-container">
-      <Modal
-        title="Thêm dòng mới"
-        visible={isModalVisible}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("addQuestion")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={3}
         content1={
@@ -455,11 +427,6 @@ const PTI: React.FC = () => {
                   marginBottom: "12px",
                 }}
               >
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
                 {/* <ActionButtons
                   onAdd={addRow}
                   onDelete={deleteRow}
@@ -472,6 +439,12 @@ const PTI: React.FC = () => {
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
                 maxRowsVisible={5}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
                 // columnFlex={1}
               />
             </div>
@@ -484,11 +457,6 @@ const PTI: React.FC = () => {
                   marginBottom: "12px",
                 }}
               >
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box-RF"
-                  onInput={onFilterTextBoxChangedRF}
-                />
                 {/* <ActionButtons
                   onAdd={addRow}
                   onDelete={deleteRow}
@@ -501,6 +469,12 @@ const PTI: React.FC = () => {
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
                 maxRowsVisible={5}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
                 // columnFlex={1}
               />
             </div>

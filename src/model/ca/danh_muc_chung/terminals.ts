@@ -1,7 +1,7 @@
 export interface dtoTerminals {
   id?: string;
-  nationCD: string;
+  nationCode: string;
   unitKey?: string;
-  portCD: string;
-  portName?: string | null;
+  terminalCode: string;
+  terminalName?: string | null;
 }

@@ -6,7 +6,6 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReeferMonitorDetail } from "@/model/om/container_lanh/reeferMonitorDetail";
@@ -508,13 +507,7 @@ function ReeferMonitorHistory() {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-            </div>
+            ></div>
             <>
               <div>
                 <h3 style={{ fontSize: "20px", marginBottom: "12px" }}>
@@ -525,6 +518,12 @@ function ReeferMonitorHistory() {
                   columnDefs={coldReeferColumnDefs}
                   gridRef={gridRef}
                   maxRowsVisible={4}
+                  showSearch={true}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: t("search"),
+                    onInput: onFilterTextBoxChanged,
+                  }}
                 />
               </div>
               <div style={{ marginTop: "12px" }}>
@@ -536,6 +535,12 @@ function ReeferMonitorHistory() {
                   columnDefs={pluggedInColumnDefs}
                   gridRef={gridRef}
                   maxRowsVisible={5}
+                  showSearch={true}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: t("search"),
+                    onInput: onFilterTextBoxChanged,
+                  }}
                 />
               </div>
             </>
