@@ -109,7 +109,7 @@ export const getBerthPlan = (
   toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/berth/xem-ke-hoach-ben?${queryString}`;
+  let url = `/v1/berth/xem-ke-hoach-ben${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -133,7 +133,7 @@ export const getHisVessel = (
   toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/berth/nhat-ki-theo-doi-tau?${queryString}`;
+  let url = `/v1/berth/nhat-ki-theo-doi-tau${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }

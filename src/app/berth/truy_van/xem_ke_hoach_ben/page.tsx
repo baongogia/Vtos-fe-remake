@@ -42,8 +42,9 @@ function ViewDockPlan() {
   const gridRef = useRef<AgGridReact>(null);
   const [berthPlanForm] = Form.useForm();
   const [shipCD, setShipCD] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const fetchBPlanData = async (
+  const fetchBPlanData = useCallback( async (
     shipKeyFromForm: string,
     fromDate: string,
     toDate: string,
@@ -51,6 +52,7 @@ function ViewDockPlan() {
     oprCD?: string
   ) => {
     try {
+    setLoading(true);
       const searchFilter: any = [];
       if (shipKeyFromForm)
         searchFilter.push({
@@ -79,7 +81,7 @@ function ViewDockPlan() {
     } catch (error) {
       console.log({ error });
     }
-  };
+  }, []);
 
   // const onRowSelect = async () => {
   //   // Lấy dữ liệu dòng được chọn từ gridRef
@@ -360,8 +362,13 @@ function ViewDockPlan() {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-
-    fetchBPlanData(shipKeyFromForm, fromDate, toDate, values.type, values.oprCD);
+    fetchBPlanData(
+      shipKeyFromForm,
+      fromDate,
+      toDate,
+      values.type,
+      values.oprCD
+    );
   };
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -369,6 +376,8 @@ function ViewDockPlan() {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  console.log("loading", loading);
+  
 
   return (
     <LayoutContent
@@ -474,14 +483,15 @@ function ViewDockPlan() {
             maxRowsVisible={10}
             columnFlex={0}
             gridRef={gridRef}
+            loading={loading}
             rowSelection="single"
             onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
             showSearch={false}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </div>
       }
