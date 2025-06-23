@@ -115,6 +115,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
+  console.log("loading", loading);
 
   // Add state for filter modal
   const [showFilterModal, setShowFilterModal] = useState(false);
@@ -629,6 +630,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   gridOptions.tooltipShowDelay = 0;
   gridOptions.tooltipMouseTrack = true;
 
+  // Add useEffect to handle loading state changes
+  useEffect(() => {
+    if (gridRef.current?.api) {
+      if (loading) {
+        gridRef.current.api.showLoadingOverlay();
+      } else {
+        gridRef.current.api.hideOverlay();
+      }
+    }
+  }, [loading]);
+
   const overlayLoadingTemplate = `
   <div class="containerr">
     <div class="loading-wave">
@@ -757,8 +769,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             // Configure tooltip parameters directly on the API for immediate effect
             params.api.setGridOption("tooltipShowDelay", 0);
 
-            if (loading) params.api.showLoadingOverlay();
-            else params.api.hideOverlay();
+            // Apply loading overlay immediately if needed
+            if (loading) {
+              params.api.showLoadingOverlay();
+            } else {
+              params.api.hideOverlay();
+            }
 
             // Store original row data for filtering (only if not already in filtered state)
             if (!isFiltered && originalRowData.length === 0) {

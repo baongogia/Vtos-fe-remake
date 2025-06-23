@@ -108,6 +108,7 @@ const StowageBayPlan: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
+  const [loading, setLoading] = useState(false);
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -249,9 +250,11 @@ const StowageBayPlan: React.FC = () => {
             toastId: "selectShipFirst",
           });
         }
+        setLoading(false); // Reset loading state if no shipKey
         return;
       }
       try {
+        setLoading(true); // Set loading to true at the start of the fetch operation
         // Filter data based on search term if provided
         const searchFilter: any = [];
         if (selectedShipKey?.shipKey)
@@ -333,6 +336,8 @@ const StowageBayPlan: React.FC = () => {
         setRowData(dataWithQuantity);
       } catch (error: any) {
         toast.error(error.response.data);
+      } finally {
+        setLoading(false); // Always set loading to false when operation completes
       }
     },
     [selectedShipKey?.shipKey, mes]
@@ -361,6 +366,8 @@ const StowageBayPlan: React.FC = () => {
     [localSztpOptions]
   );
   const onFinish = (values: FormValues) => {
+    // Remove this line since we'll manage loading state in fetchDataCus
+    // setLoading(true);
     isActionRef.current = "";
     fetchDataCus(
       values.cargoTypeCD,
@@ -1452,6 +1459,7 @@ const StowageBayPlan: React.FC = () => {
       });
 
       try {
+        setLoading(true); // Set loading state before save operations
         // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
         let allRowsToValidate: any[] = [];
 
@@ -1560,6 +1568,7 @@ const StowageBayPlan: React.FC = () => {
             // Create update object with ID included
             return {
               cntrDetailId: row.id,
+              shipKey: selectedShipKey?.shipKey || "",
               ...row.data,
             };
           });
@@ -1594,7 +1603,9 @@ const StowageBayPlan: React.FC = () => {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(errorMessage);
+        setLoading(false); // Make sure to reset loading on error
       }
+      // No finally block needed here since fetchDataCus will reset loading
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -1718,6 +1729,7 @@ const StowageBayPlan: React.FC = () => {
       const remainingRows = [...rowData];
 
       try {
+        setLoading(true); // Set loading state before delete operations
         for (const data of selectedData) {
           if (data.id) {
             // Xóa thông qua API nếu có id
@@ -1745,11 +1757,14 @@ const StowageBayPlan: React.FC = () => {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
+        setLoading(false); // Make sure to reset loading on error
       }
+      // No finally block needed here since fetchDataCus will reset loading
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -2006,7 +2021,11 @@ const StowageBayPlan: React.FC = () => {
               <Col className="gutter-row" xs={12} sm={12} md={12} lg={2}>
                 <Button
                   className="btn-query"
-                  htmlType="submit"
+                  // htmlType="submit"
+                  onClick={() => {
+                    setLoading(true);
+                    form.submit();
+                  }}
                   type="default"
                   style={{
                     width: "100%",
@@ -2030,6 +2049,7 @@ const StowageBayPlan: React.FC = () => {
         content2={
           <>
             <AgGridComponent
+              loading={loading}
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
