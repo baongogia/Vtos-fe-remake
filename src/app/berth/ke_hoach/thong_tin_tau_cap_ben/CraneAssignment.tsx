@@ -60,23 +60,22 @@ export default function CraneAssignment({
   const [form] = Form.useForm();
   const [editedRows, setEditedRows] = useState<dtoCraneAssignment[]>([]);
 
-  const fetchData = useCallback(async () => {
+  const fetchData = async () => {
     try {
       const res = await getVesselPlan(shipKey);
       const data = res.data;
       setVesselScheduleID(data.id);
       setVesselPlanData(data);
-
       form.setFieldsValue(data);
-      if (data <= 0) {
-        toast.warning(mes("nofind"));
-      } else {
-        toast.success(mes("successs"));
-      }
+      // if (data <= 0) {
+      //   toast.warning(mes("nofind"));
+      // } else {
+      //   toast.success(mes("successs"));
+      // }
     } catch (error) {
       console.log(error);
     }
-  }, [shipKey]);
+  };
 
   const fetchDataCus = useCallback(async () => {
     try {
@@ -126,7 +125,7 @@ export default function CraneAssignment({
       fetchDataCus();
       fetchData();
     }
-  }, [shipKey, fetchDataCus, fetchData]);
+  }, [shipKey]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -253,9 +252,7 @@ export default function CraneAssignment({
   const handleCellValueChange = useCallback((params: any) => {
     const updatedRow = { ...params.data };
     setEditedRows((prev) => {
-      const existingIndex = prev.findIndex(
-        (r) => getItemId(r) === getItemId(updatedRow)
-      );
+      const existingIndex = prev.findIndex((r) => r.equNo === updatedRow.equNo);
       if (existingIndex !== -1) {
         const updated = [...prev];
         updated[existingIndex] = updatedRow;
@@ -347,7 +344,17 @@ export default function CraneAssignment({
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, mes, fetchDataCus, operator, shipCD, shipKey, t, vesselPlanData, vesselScheduleID]);
+  }, [
+    editedRows,
+    mes,
+    fetchDataCus,
+    operator,
+    shipCD,
+    shipKey,
+    t,
+    vesselPlanData,
+    vesselScheduleID,
+  ]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -488,7 +495,6 @@ export default function CraneAssignment({
           showAddRowsModal: true,
           modalInitialCount: 1,
           buttonProps: buttonProps,
-
         }}
       />
     </div>

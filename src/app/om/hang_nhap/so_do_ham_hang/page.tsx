@@ -2,22 +2,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
+import { store } from "@/lib/store";
 import {
   addItemError,
   clearAllItemErrors,
   removeItemError,
-  selectAllErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
@@ -35,23 +33,27 @@ import {
   updateCntrDetailsExport,
 } from "@/services/om/api";
 import {
-  getCargoTypeTableNew,
-  getContainerStatus,
-  getDeliveryMethodNew,
   getDropdownShipper,
   getLocalSZPT,
   getOPRShipKey,
   getPORTTableByShipKey,
-  getTransitModeN,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { excelUtils } from "@/utils/client/excelUtils";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Modal, Row, Upload } from "antd";
+import { Button, Col, Form, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -68,15 +70,6 @@ import {
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { store } from "@/lib/store";
-import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 
 interface FormValues {
   cargoTypeCD?: string;

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect } from "react";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
 
 /**
  * Custom hook xử lý paste dữ liệu từ clipboard
@@ -13,7 +13,9 @@ const usePasteHandler = (
   getRowData: () => any[],
   setRowData: (newRowData: any[]) => void,
   gridRef: React.RefObject<any>,
-  onValuesChanged: (changes: { id: string; data: Record<string, any> }[]) => void
+  onValuesChanged: (
+    changes: { id: string; data: Record<string, any> }[]
+  ) => void
 ) => {
   const handlePasteData = useCallback(() => {
     if (gridRef.current?.api.getEditingCells()?.length > 0) {
@@ -31,7 +33,7 @@ const usePasteHandler = (
 
       const focusedCell = gridRef.current?.api.getFocusedCell();
       if (!focusedCell) {
-        toast.warning("Vui lòng chọn một ô trước khi dán dữ liệu.");
+        // toast.warning("Vui lòng chọn một ô trước khi dán dữ liệu.");
         return;
       }
 
@@ -39,13 +41,13 @@ const usePasteHandler = (
       const currentColumnField = column.getColDef().field;
 
       if (!currentColumnField) {
-        toast.error("Không xác định được cột để paste dữ liệu.");
+        // toast.error("Không xác định được cột để paste dữ liệu.");
         return;
       }
 
       const columnDefs = gridRef.current?.api.getColumnDefs();
       if (!columnDefs) {
-        toast.error("Không thể lấy danh sách cột.");
+        // toast.error("Không thể lấy danh sách cột.");
         return;
       }
 
@@ -55,7 +57,7 @@ const usePasteHandler = (
 
       const currentColIndex = columnOrder.indexOf(currentColumnField);
       if (currentColIndex === -1) {
-        toast.error("Không xác định được cột bắt đầu để paste dữ liệu.");
+        // toast.error("Không xác định được cột bắt đầu để paste dữ liệu.");
         return;
       }
 

@@ -27,8 +27,8 @@ import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
 import InputSearch, {
   InputSearchProps,
 } from "@/components/basicUI/InputSearch";
-import FilterArrayModal from "./FilterArrayModal";
 import { Tooltip } from "antd";
+import FilterArrayModal from "./FilterArrayModal";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -666,7 +666,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
               marginBottom: `${showActionButtons ? "0px" : "10px"}`,
             }}
           >
-            {" "}
             {showSearch && (
               <InputSearch
                 // id="filter-text-box"
