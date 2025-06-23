@@ -12,20 +12,48 @@
     border-radius: 8px;
     padding: 10px;
     gap: 6px;
+    width: auto;
   }
 
   .flex {
     display: flex;
     flex-direction: row;
     gap: 12px;
-    // flex-wrap: wrap;
   }
 
   .select_group-col {
     display: flex;
     flex-direction: column;
-    width: max-content;
+    flex: 1;
     gap: 6px;
+  }
+
+  .filter-container {
+    width: 100%;
+    display: flex;
+    gap: 12px; 
+    height:max-content;
+  }
+
+  .part1 {
+    display:flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 50%;
+  }
+
+  .direc-filter {
+    display:flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 50%;
+    height: max-content;
+  }
+
+  .divider {
+    border: 1px solid rgba(5, 5, 5, 0.06);
+    width: 1px;
+    height:100%;
   }
 
   .draggable-handle {
@@ -33,7 +61,8 @@
     flex-direction: column;
     cursor: move;
     background-color: var(--backgound-color-modal) !important;
-    width: 1200px;
+    width: 100%;
+    overflow-x: auto;
     height: auto;
     padding: 20px;
     max-width: 1200px;
@@ -46,14 +75,24 @@
 
   .grid-row {
     display: flex;
+    width: 100%;
   }
 
   .grid-cell {
-    width: 100%;
+    width: 132px;
+    min-width: 132px;
     height: 35px;
     border: 1px solid #dddada;
     border-radius: 0;
     cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center; 
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
   }
 
   .grid-cell.highlight-cell {
@@ -67,17 +106,30 @@
 
   .grid-cell.selected {
     background-color: rgba(0, 150, 255, 0.6);
-  }
+  } 
 
   .grid-container {
     width: 100%;
     display: inline-block;
-    max-width: 100%; // Đặt chiều rộng tối đa là 100% để không vượt khung cha
-    overflow-x: auto; // Bật cuộn ngang
-    overflow-y: hidden; // Nếu không cần cuộn dọc
-    white-space: nowrap; // Đảm bảo nội dung không xuống dòng
-    border: 1px solid gray;
-    padding: 5px;
+    max-width: 100%; 
     overflow-x: auto;
+    overflow-y: auto; 
+    white-space: nowrap; 
+    border: 1px solid gray;
+    user-select: none;
+    max-height: 460px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    position: relative; 
   }
+
+  .header-row  {
+    position: sticky;
+    top: 0;
+    background-color: #fff;  
+    z-index: 10;
+  }
+  
 }
