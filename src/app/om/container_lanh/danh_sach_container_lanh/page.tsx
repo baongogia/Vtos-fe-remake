@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReeferList } from "@/model/om/container_lanh/reeferList";
@@ -21,19 +19,26 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 interface FormValues {
-  isStore?: boolean,
-  shipKey?: string,
-  cntrClass?: string,
-  oprCD?: string,
-  huongCam?: string,
-  cmStatus?: string,
+  isStore?: boolean;
+  shipKey?: string;
+  cntrClass?: string;
+  oprCD?: string;
+  huongCam?: string;
+  cmStatus?: string;
 }
 
 function ReeferList() {
@@ -65,10 +70,17 @@ function ReeferList() {
       cntrClass?: string,
       oprCD?: string,
       huongCam?: string,
-      cmStatus?: string,
+      cmStatus?: string
     ) => {
       try {
-        const res = await getReeferList(isStore, shipKey, cntrClass, oprCD, huongCam, cmStatus);
+        const res = await getReeferList(
+          isStore,
+          shipKey,
+          cntrClass,
+          oprCD,
+          huongCam,
+          cmStatus
+        );
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -228,9 +240,7 @@ function ReeferList() {
       const requiredFields: Array<{
         field: keyof dtoReeferList;
         label: string;
-      }> = [
-          { field: "cntrNo", label: t("containerNo") },
-        ];
+      }> = [{ field: "cntrNo", label: t("containerNo") }];
 
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
@@ -247,11 +257,11 @@ function ReeferList() {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -267,7 +277,9 @@ function ReeferList() {
       { field: "shipVoy", headerName: t("trip"), editable: true },
       { field: "cntrClassCD", headerName: t("direction"), editable: true },
       {
-        field: "cntrNo", headerName: t("containerNo"), editable: true,
+        field: "cntrNo",
+        headerName: t("containerNo"),
+        editable: true,
         cellStyle: (params) => {
           if (duplicateChzGroup.includes(params.value)) {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
@@ -310,7 +322,9 @@ function ReeferList() {
       },
       { field: "note", headerName: t("note"), editable: true },
       {
-        field: "isRF", headerName: "IsRF", editable: true,
+        field: "isRF",
+        headerName: "IsRF",
+        editable: true,
         headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -401,7 +415,7 @@ function ReeferList() {
               cntrDetailId: row.id,
               isRF: isRFValue,
               note: row.data.note,
-            }))
+            })),
           };
           await updateReeferList(payload);
           toast.success(
@@ -432,19 +446,24 @@ function ReeferList() {
       // } else {
       //   toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, changedValues, duplicateChzGroup, mes, fetchData, rowData, validateRowData, isRFValue]);
+  }, [
+    editedRows,
+    changedValues,
+    duplicateChzGroup,
+    mes,
+    fetchData,
+    rowData,
+    validateRowData,
+    isRFValue,
+  ]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Show modal
-  }, []);
-
-  const handleModalOk = useCallback(() => { }, []);
+  const handleModalOk = useCallback(() => {}, []);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Hide modal
   }, []);
 
-  const deleteRow = useCallback(() => { }, []);
+  const deleteRow = useCallback(() => {}, []);
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -489,7 +508,11 @@ function ReeferList() {
               }}
               gutter={12}
             >
-              <Col className="gutter-row" span={2} style={{ textAlign: "center" }}>
+              <Col
+                className="gutter-row"
+                span={2}
+                style={{ textAlign: "center" }}
+              >
                 <CcheckBox checked={isStore} onChange={onChange}>
                   {t("saveyard")}
                 </CcheckBox>
@@ -585,24 +608,28 @@ function ReeferList() {
                 justifyContent: "space-between",
                 // marginBottom: "12px",
               }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // buttonProps: buttonProps,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

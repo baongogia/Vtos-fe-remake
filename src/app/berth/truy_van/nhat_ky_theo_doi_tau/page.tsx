@@ -35,10 +35,12 @@ function LogFollowUp() {
   const [rowData, setRowData] = useState<dtoHistoryVessel[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
 
   const fetchData = useCallback(
     async (shipKeyFromForm?: string, ata?: string, oprCD?: string, fromDate?: string, toDate?: string) => {
       try {
+        setLoading(true);
         const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
@@ -62,6 +64,8 @@ function LogFollowUp() {
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data);
+      } finally {
+        setLoading(false);
       }
     },
     []
@@ -245,7 +249,7 @@ function LogFollowUp() {
   if (!isClient) {
     return null; // Tránh render trên server
   }
-
+  console.log("loading", loading);
   return (
     <LayoutContent
       layoutType={3}
@@ -344,19 +348,19 @@ function LogFollowUp() {
               justifyContent: "space-between",
               marginBottom: "12px",
             }}
-          >
-          </div>
+          ></div>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             maxRowsVisible={12}
             gridRef={gridRef}
+            loading={loading}
             showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

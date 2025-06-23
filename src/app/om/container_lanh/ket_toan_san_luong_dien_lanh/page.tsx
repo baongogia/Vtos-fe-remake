@@ -1,19 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReportStorageReefer } from "@/model/om/container_lanh/reportStorageReefer";
 import { getReportStorageReefer } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -41,8 +39,6 @@ function ReportElectricalOutput() {
   // const [editedRows, setEditedRows] = useState<ReportReferOutput[]>([]);
   const [rowData, setRowData] = useState<dtoReportStorageReefer[]>([]);
   const [form] = Form.useForm();
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
-  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
   const [selectedRadio, setSelectedRadio] = useState("dateRange");
   const fetchReeferContMonitor = useCallback(
@@ -211,17 +207,7 @@ function ReportElectricalOutput() {
     // console.log("allEditedRows", editedRows);
     // message.success(t("dataSaved"));
   }, []);
-
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Show modal
-  }, []);
-
   const handleModalOk = useCallback(() => {}, []);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
-
   const deleteRow = useCallback(() => {}, []);
   useEffect(() => {
     console.log(form.getFieldsValue());
@@ -238,21 +224,6 @@ function ReportElectricalOutput() {
 
   return (
     <div>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -502,24 +473,28 @@ function ReportElectricalOutput() {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // buttonProps: buttonProps,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }
