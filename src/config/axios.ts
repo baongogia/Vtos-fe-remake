@@ -49,7 +49,7 @@ api.interceptors.request.use(
       }
     }
     config.headers.Authorization = `Bearer ${token}`;
-    config.headers["X-Tenant-ID"] = "ITC";
+    config.headers["X-Tenant-ID"] = "VNCMY";
     // // Check if it's a GET request and add default params
     // if (config.method?.toUpperCase() === "GET") {
     //   // Only add the default limit if it's not already in the params

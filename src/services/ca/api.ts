@@ -237,7 +237,7 @@ export const deleteCntrClass = (id: string) => {
 
 // Thông tin cảng
 export const getTerminalInformation = () => {
-  return api.get(`/v1/category/terminal-inf`);
+  return api.get(`/v1/category/terminal-inf-current-port`);
 };
 
 // export const updateTerminalInformation = (

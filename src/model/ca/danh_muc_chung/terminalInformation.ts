@@ -1,15 +1,15 @@
 export interface dtoTerminalInformation {
   id: string;
-  portCD: string;
+  terminalCode: string;
   shortName: string;
-  portVi: string;
-  portEng: string | null;
+  terminalVi: string;
+  terminalEng: string | null;
   tel: string | null;
   fax: string | null;
   address: string | null;
   email: string | null;
   website: string | null;
-  vatCD: string;
+  vatCd: string;
   regName: string;
   regNo: string | null;
   repName: string | null;
