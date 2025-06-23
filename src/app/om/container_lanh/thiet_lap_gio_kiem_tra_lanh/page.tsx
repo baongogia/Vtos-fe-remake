@@ -3,7 +3,6 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import { getRFConfig, updateRFConfig } from "@/services/om/api";
@@ -131,18 +130,6 @@ function SettingContInspectionTime() {
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={() => {}}
-                onDelete={() => {}}
-                onSave={onSave}
-              />
-            </div>
             <AgGridComponent
               rowData={rowData}
               onCellValueChanged={onCellValueChanged}
@@ -150,6 +137,20 @@ function SettingContInspectionTime() {
               gridRef={gridRef}
               maxRowsVisible={15}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: () => {},
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // buttonProps: buttonProps,
+              }}
             />
           </>
         }
