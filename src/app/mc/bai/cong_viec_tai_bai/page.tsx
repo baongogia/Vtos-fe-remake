@@ -99,7 +99,6 @@ const YardJob: React.FC = () => {
   }, []);
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
-    console.log("Selected Rows:", selectedRows);
 
     if (!selectedRows || selectedRows.length === 0) {
       toast.warning("No row selected.");
@@ -110,7 +109,6 @@ const YardJob: React.FC = () => {
     const code = rowData.cd;
     const ID = rowData.id;
     setYardJobID(ID);
-    console.log("shipCD:", rowData.vesselSchedule.shipCD);
 
     if (code) {
       try {
@@ -123,7 +121,6 @@ const YardJob: React.FC = () => {
 
         if (filteredData.length > 0) {
           const matchedData = filteredData[0];
-          console.log("matchedData: ", matchedData);
 
           filterModalForm.setFieldsValue({
             cBlock: matchedData.cBlock,
@@ -139,8 +136,7 @@ const YardJob: React.FC = () => {
           toast.warning("No matching data found for the selected row.");
         }
       } catch (error: any) {
-        console.error("Error fetching ship schedule:", error);
-        toast.error("Unable to fetch ship schedule data.");
+        toast.error("Unable to fetch ship schedule data.", error);
       }
     }
   };
@@ -279,6 +275,14 @@ const YardJob: React.FC = () => {
   const handleModalCancel = useCallback(() => {
     setIsYardEditModalVisible(false);
   }, []);
+
+  //tìm kiếm all col
+    const onFilterTextBoxChanged = useCallback(() => {
+      gridRef.current!.api.setGridOption(
+        "quickFilterText",
+        (document.getElementById("filter-text-box") as HTMLInputElement).value
+      );
+    }, []);
 
   if (!isClient) {
     return null;
@@ -619,7 +623,14 @@ const YardJob: React.FC = () => {
               maxRowsVisible={11}
               columnFlex={0}
               rowSelection="single"
-              onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
+              onSelectionChanged={onRowSelect} 
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
             />
           </>
         }
