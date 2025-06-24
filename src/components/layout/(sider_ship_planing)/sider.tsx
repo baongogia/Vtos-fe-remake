@@ -26,6 +26,10 @@ import {
 import { FiInfo } from "react-icons/fi";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { GrDocumentConfig } from "react-icons/gr";
+import { RiWeightFill } from "react-icons/ri";
+import { GiCrane } from "react-icons/gi";
+import { FaFileExport } from "react-icons/fa";
 
 interface GroupMapping {
   [key: string]: {
@@ -64,7 +68,7 @@ export default function SiderMain() {
   const t = useTranslations("SiderShip");
   const menuMapping: MenuMapping = {
     thiet_lap_quy_luat: {
-      icon: <AiOutlineHome />,
+      icon: <GrDocumentConfig />,
       title: t("thiet_lap_quy_luat"),
     },
     thong_tin_tau: {
@@ -76,7 +80,7 @@ export default function SiderMain() {
       title: t("thiet_ke_tau"),
     },
     trong_luong_toi_da: {
-      icon: <AiOutlineTruck />,
+      icon: <RiWeightFill />,
       title: t("trong_luong_toi_da"),
     },
     in_so_do_tau: {
@@ -100,7 +104,7 @@ export default function SiderMain() {
       title: t("thong_ke_ke_hoach_xep_do"),
     },
     gan_cau: {
-      icon: <AiOutlineFire />,
+      icon: <GiCrane />,
       title: t("gan_cau"),
     },
     in_ke_hoach: {
@@ -108,7 +112,7 @@ export default function SiderMain() {
       title: t("in_ke_hoach"),
     },
     cap_nhat_danh_sach_container_xuat_tau: {
-      icon: <AiOutlineFolderOpen />,
+      icon: <FaFileExport />,
       title: t("cap_nhat_danh_sach_container_xuat_tau"),
     },
     CMC: {
