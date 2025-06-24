@@ -409,6 +409,7 @@
     "CountryCode": "Country Code",
     "PortCode": "Port Code",
     "PortName": "Port Name",
+    "portNameEng": "Port Name English",
     "add": "Add new row",
     "information": "General Information",
     "shortName": "Short Name",

@@ -4,4 +4,6 @@ export interface dtoTerminals {
   unitKey?: string;
   terminalCode: string;
   terminalName?: string | null;
+  terminalVi?: string | null;
+  terminalEng?: string | null;
 }
