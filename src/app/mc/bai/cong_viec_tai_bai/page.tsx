@@ -604,18 +604,6 @@ const YardJob: React.FC = () => {
         }
         content2={
           <>
-            <div
-              style={{
-                marginBottom: "12px",
-              }}
-            >
-              {/* <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              /> */}
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -630,7 +618,7 @@ const YardJob: React.FC = () => {
                 placeholder: t("search"),
                 onInput: onFilterTextBoxChanged,
               }}
-              showActionButtons={true}
+              showActionButtons={false}
             />
           </>
         }
