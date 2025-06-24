@@ -89,7 +89,7 @@ const TeminalCodeSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+          { key: "0", value: null, label: "" }, // Add a null option with an empty label
           ...condition.map((Condition, index) => ({
             key: `${Condition.gnrlNm}-${index}`,
             value: Condition.gnrlNm,

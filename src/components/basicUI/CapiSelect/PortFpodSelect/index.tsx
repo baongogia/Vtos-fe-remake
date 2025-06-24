@@ -88,7 +88,7 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
@@ -102,7 +102,7 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          { key: "0", value: null, label: "" },
           ...port.map((fpod) => ({
             key: fpod.portCD,
             value: fpod.portCD,

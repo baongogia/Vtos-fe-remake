@@ -490,17 +490,18 @@ function TrainSchedule() {
 
   const handleMoveDown = () => {
     if (selectedAvailablePorts.length > 0) {
-      console.log("Selected Available Ports:", selectedAvailablePorts);
-
       const convertedPorts = selectedAvailablePorts.map((port) => {
         const [nationCode, terminalCode] = port.split(" : ");
         return `${nationCode}${terminalCode}`.trim();
       });
+
       // Compare with original data and update tracking arrays
       convertedPorts.forEach((port) => {
         if (!originalFpodData.includes(port)) {
           // If port wasn't in original data, add to addedFpod
           setAddedFpod((prev) => {
+            console.log("Adding port to addedFpod:", port);
+            console.log("Previous addedFpod:", prev);
             if (!prev.includes(port)) {
               return [...prev, port];
             }
