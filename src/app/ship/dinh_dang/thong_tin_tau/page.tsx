@@ -530,7 +530,10 @@ export default function InformationShip() {
                   </Radio.Group>
                 </Form.Item>
                 <Form.Item name={"note"} style={{ margin: 0 }} required={false}>
-                  <Input.TextArea style={{ height: 200 }} />
+                  <Input.TextArea
+                    placeholder={t("note")}
+                    style={{ height: 200 }}
+                  />
                 </Form.Item>
               </Col>
             </Row>

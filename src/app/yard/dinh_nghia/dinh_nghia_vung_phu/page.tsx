@@ -12,7 +12,7 @@ import {
   getAreaYard,
   updateAreaYard,
 } from "@/services/yard/api";
-import { getEquipment } from "@/services/ca/api";
+import { getEquipment, getTerminalInformation } from "@/services/ca/api";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { toast } from "react-toastify";
 import CSelectSAreaEdit from "@/components/basicUI/CapiSelect/CSelectSAreaEdit";
@@ -30,6 +30,7 @@ export default function SubAreaDefine() {
     { label: string; value: string }[]
   >([]);
   const [initialValues, setInitialValues] = useState<any>(null);
+  const [terminalCode, setTerminalCode] = useState<string>("");
   const fetchEqOptions = useCallback(async () => {
     const getEq = await getEquipment();
     const EqData = getEq.data.data.map((item: any) => ({
@@ -39,9 +40,22 @@ export default function SubAreaDefine() {
     setEquipOptions(EqData);
   }, []);
 
+  const fetchTerminalInfo = useCallback(async () => {
+    try {
+      const response = await getTerminalInformation();
+      const terminalData = response.data;
+      if (terminalData && terminalData.terminalCode) {
+        setTerminalCode(terminalData.terminalCode);
+      }
+    } catch (error) {
+      console.error("Lỗi khi lấy thông tin cảng:", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchEqOptions();
-  }, [fetchEqOptions]);
+    fetchTerminalInfo();
+  }, [fetchEqOptions, fetchTerminalInfo]);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -159,6 +173,8 @@ export default function SubAreaDefine() {
                 <Cselect
                   style={{ width: "100%", height: 36, borderRadius: 8 }}
                   label={t("port_code")}
+                  value={terminalCode}
+                  disabled
                 />
               </Col>
 
@@ -209,7 +225,7 @@ export default function SubAreaDefine() {
                 </div>
               </Col>
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"areaUse"}>
+                <Form.Item style={{ margin: 0 }} name={"areaUse"} rules={[{ required: true, message: t("please_enter_purpose_of_use")}]}>
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("purpose_of_use")}
@@ -248,7 +264,7 @@ export default function SubAreaDefine() {
                 </div>
               </Col>
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"equNo"}>
+                <Form.Item style={{ margin: 0 }} name={"equNo"} rules={[{ required: true, message: t("please_equipment_code")}]}>
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_code")}

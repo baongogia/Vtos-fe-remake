@@ -182,10 +182,10 @@ function WeightMax() {
         for (let i = 0; i < newRowsCount; i++) {
           newRows.push({
             shipCD: shipCD,
-            cVBay: "00",
-            cVRow: "00",
-            cLoai: "A",
-            maxWeight: "0",
+            cVBay: "",
+            cVRow: "",
+            cLoai: "",
+            maxWeight: "",
           });
         }
         setRowData((prev) => [...newRows, ...prev]);

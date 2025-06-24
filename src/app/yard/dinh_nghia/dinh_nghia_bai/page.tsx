@@ -200,7 +200,7 @@ export default function YardDefine() {
               </Col>
               <Col span={6}>
                 <Form.Item
-                  name="podCD"
+                  name="terminalCode"
                   rules={[{ required: true, message: t("please_enter_podCD")}]}
                 >
                   <Cselect
