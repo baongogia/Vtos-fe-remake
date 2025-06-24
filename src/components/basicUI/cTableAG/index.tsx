@@ -27,7 +27,9 @@ import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
 import InputSearch, {
   InputSearchProps,
 } from "@/components/basicUI/InputSearch";
+import { excelUtils } from "@/utils/client/excelUtils";
 import { Tooltip } from "antd";
+import { BsFiletypeXlsx } from "react-icons/bs";
 import FilterArrayModal from "./FilterArrayModal";
 
 ModuleRegistry.registerModules([
@@ -74,6 +76,11 @@ interface AgGridComponentProps {
   // Action buttons controls and props
   showActionButtons?: boolean;
   actionButtonsProps?: Partial<ActionButtonsProps>;
+
+  // Export Excel properties
+  showExportExcel?: boolean;
+  exportFileName?: string;
+  exportDecorated?: boolean;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -109,14 +116,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Action button props
   showActionButtons = false,
   actionButtonsProps = {},
+  // Excel export props
+  showExportExcel = true,
+  exportFileName = "Dữ-liệu-bảng",
+  exportDecorated = true,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0);
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
-  console.log("loading", loading);
-
   // Add state for filter modal
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedFilterColumns, setSelectedFilterColumns] = useState<string[]>(
@@ -665,6 +674,34 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
+  // Function to handle Excel export
+  const handleExportExcel = () => {
+    if (!gridRef.current?.api) {
+      return;
+    }
+
+    // Get the current visible data from the grid
+    const dataToExport = isFiltered ? filteredData : rowData;
+
+    // Create a properly formatted column structure that preserves display names and other important attributes
+    const columnsForExport = columnDefs.map((col) => ({
+      field: col.field,
+      headerName: col.headerName || col.field || "",
+      headerClass: col.headerClass, // Include headerClass for preserving required field indicators
+      valueFormatter: col.valueFormatter, // Include valueFormatter for proper data display
+    }));
+
+    // Use the excelUtils to export the data
+    excelUtils.exportToExcelSimple({
+      columns: columnsForExport,
+      data: dataToExport,
+      fileName: `${exportFileName}_${
+        new Date().toISOString().split("T")[0]
+      }.xlsx`,
+      decorated: exportDecorated,
+    });
+  };
+
   return (
     <div>
       {/* Add header with search and action buttons */}
@@ -723,6 +760,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           {showActionButtons && <ActionButtons {...actionButtonsProps} />}
         </div>
       </div>
+
       <div
         ref={gridWrapperRef}
         onMouseUp={handleMouseUp}
@@ -792,18 +830,35 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         />
       </div>
 
-      {rownumber && (
-        <div
-          style={{
-            marginTop: "10px",
-            textAlign: "right",
-          }}
-        >
-          <strong>
-            {t("totalRow")}: {totalRows}
-          </strong>
+      {/* Footer area with export button and row count */}
+      <div
+        style={{
+          marginTop: "10px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div>
+          {showExportExcel && (
+            <Tooltip title="Xuất Excel" placement="top">
+              <BsFiletypeXlsx
+                onClick={handleExportExcel}
+                size={24}
+                style={{ cursor: "pointer" }}
+              />
+            </Tooltip>
+          )}
         </div>
-      )}
+
+        {rownumber && (
+          <div>
+            <strong>
+              {t("totalRow")}: {totalRows}
+            </strong>
+          </div>
+        )}
+      </div>
 
       {/* Filter Modal */}
       <FilterArrayModal

@@ -424,6 +424,7 @@ const StowageBayPlan: React.FC = () => {
         { field: "pod", label: t("pod") },
         { field: "fpod", label: t("fpod") },
         { field: "cargoTypeCD", label: t("cargoTypeCD") },
+        { field: "cmdWeight", label: t("cmdWeight") },
       ];
 
       // Kiểm tra các trường bắt buộc
@@ -1135,10 +1136,20 @@ const StowageBayPlan: React.FC = () => {
         },
       },
       {
-        field: "cWeight",
+        field: "cmdWeight",
+        headerClass: "header-with-asterisk",
         headerName: t("cmdWeight"),
         editable: true,
         filter: true,
+        valueGetter: (params) => {
+          // Tự động thêm 2 chữ số sau dấu phẩy
+          const value = params.data.cmdWeight;
+          return value ? parseFloat(value).toFixed(2) : "";
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cmdWeight", params);
+        },
       },
       {
         field: "vgm",
@@ -1620,15 +1631,6 @@ const StowageBayPlan: React.FC = () => {
     fetchDataCus,
     duplicateCusIDs,
   ]);
-
-  const handleExport = () => {
-    excelUtils.exportToExcelSimple({
-      columns: columnDefs, // Pass column definitions
-      data: rowData, // Pass table data
-      fileName: "OOGContainerHandoverRecord.xlsx",
-      decorated: true, // Enable decoration (color for table)
-    });
-  };
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
@@ -1897,23 +1899,6 @@ const StowageBayPlan: React.FC = () => {
             flexWrap: "wrap",
           }}
         >
-          <Button
-            className="btn-add"
-            type="primary"
-            style={{
-              padding: "18px",
-              border: "1px solid #5DC9EF",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              backgroundColor: "white",
-              color: "#5DC9EF",
-            }}
-            onClick={handleExport}
-          >
-            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
-          </Button>
-
           <Upload
             accept=".xlsx, .xls"
             showUploadList={false}

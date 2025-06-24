@@ -16,6 +16,7 @@ import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
+import dayjs from "dayjs";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
@@ -168,6 +169,10 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       width: 200,
       sortable: true,
       editable: false,
+      valueFormatter: (params) => {
+        if (!params.value) return "";
+        return dayjs(params.value).format("DD/MM/YYYY HH:mm:ss");
+      },
     },
   ]);
 
