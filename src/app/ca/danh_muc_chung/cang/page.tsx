@@ -91,7 +91,7 @@ const Port: React.FC = () => {
       }> = [
         { field: "nationCode", label: t("CountryCode") },
         { field: "terminalCode", label: t("PortCode") },
-        { field: "terminalName", label: t("PortName") },
+        { field: "terminalVi", label: t("PortName") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -169,13 +169,22 @@ const Port: React.FC = () => {
         },
       },
       {
-        field: "terminalName",
+        field: "terminalVi",
         headerClass: "header-with-asterisk",
         headerName: t("portName"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "terminalName", params);
+          return itemErrorCellStyle(itemId, "terminalVi", params);
+        },
+      },
+      {
+        field: "terminalEng",
+        headerName: t("portNameEng"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "terminalEng", params);
         },
       },
     ],
@@ -462,7 +471,8 @@ const Port: React.FC = () => {
             unitKey: `${Date.now()}_${i}`,
             nationCode: "",
             terminalCode: "",
-            terminalName: "",
+            terminalVi: "",
+            terminalEng: "",
           });
         }
         // Use unshift to add new rows to the top

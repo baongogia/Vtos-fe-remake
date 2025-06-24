@@ -123,6 +123,10 @@ function TerminalInformation() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      if ("vatCD" in values) {
+        values.vatCd = values.vatCD;
+        delete values.vatCD;
+      }
       const file =
         fileList[1]?.originFileObj ?? fileList[0]?.originFileObj ?? null;
       const updatedPayload = {
@@ -202,7 +206,6 @@ function TerminalInformation() {
         <Row style={{ display: "flex", alignItems: "center" }} gutter={24}>
           <Col span={18}>
             {createFormItem("terminalCode", t("PortCode"), true, true)}
-            {/* {createFormItem("shortName", t("shortName"), true)} */}
           </Col>
           {/* Upload image */}
           <Col span={6} style={{ transform: "translateY(-10px)" }}>
@@ -227,6 +230,7 @@ function TerminalInformation() {
               <Image
                 alt="preview"
                 style={{ width: "100%" }}
+                preview={false}
                 src={previewImage}
               />
             </Modal>
@@ -263,7 +267,7 @@ function TerminalInformation() {
         </div>
 
         <Row gutter={12}>
-          <Col span={12}>{createFormItem("vatCd", t("taxCode"), true)}</Col>
+          <Col span={12}>{createFormItem("vatCD", t("taxCode"), true)}</Col>
           <Col span={12}>
             {createFormItem("regName", t("registrationName"), true)}
           </Col>

@@ -76,7 +76,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
@@ -88,7 +88,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Adding a null option
+          { key: "0", value: null, label: "" }, // Adding a null option
           ...states.map((state) => ({
             key: state.stateCode,
             value: state.stateCode,

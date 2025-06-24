@@ -47,7 +47,9 @@ const CareaMultiSelect: React.FC<MySelectProps> = ({
   maxTagPlaceholder,
 }) => {
   const [areas, setAreas] = useState<AreaData[]>([]);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
   const [isLabelFloating, setIsLabelFloating] = useState(false);
 
   // Fetch data from API
@@ -73,7 +75,7 @@ const CareaMultiSelect: React.FC<MySelectProps> = ({
 
   useEffect(() => {
     setIsLabelFloating(
-        !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
+      !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
     );
   }, [value, selectedValues, defaultValue]);
 
@@ -109,7 +111,7 @@ const CareaMultiSelect: React.FC<MySelectProps> = ({
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         options={[
-          { key: "0", value: null, label: "*" }, // "ALL"
+          { key: "0", value: null, label: "" }, // "ALL"
           ...areas.map((area, index) => ({
             key: `${area.areaCode}-${index}`,
             value: area.areaName,

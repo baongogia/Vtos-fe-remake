@@ -47,7 +47,9 @@ const CYardSelect: React.FC<MySelectProps> = ({
 }) => {
   const options = getCustomOptions();
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {

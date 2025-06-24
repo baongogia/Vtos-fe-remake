@@ -75,7 +75,7 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
@@ -87,7 +87,7 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+          { key: "0", value: null, label: "" }, // Add a null option with an empty label
           ...cntrType.map((cntrType, index) => ({
             key: `${cntrType.code}-${index}`,
             value: cntrType.code,

@@ -108,7 +108,7 @@ const CselectVesselType: React.FC<MySelectProps> = ({
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         options={[
-          { key: "0", value: null, label: "*" }, // "ALL"
+          { key: "0", value: null, label: "" }, // "ALL"
           ...vesselTypes.map((vessel, index) => ({
             key: `${vessel.vesselType}-${index}`,
             value: vessel.vesselType,

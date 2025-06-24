@@ -186,7 +186,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          { key: "0", value: null, label: "" },
           ...operators.map((operator, index) => {
             let label = operator.cusCD;
             if (isAll && vatFormat) {

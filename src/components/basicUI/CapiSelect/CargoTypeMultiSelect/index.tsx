@@ -46,7 +46,9 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
 }) => {
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
   const [isFocused, setIsFocused] = useState(false);
   const fetchCargoTypes = async () => {
     try {
@@ -70,7 +72,7 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
 
   useEffect(() => {
     setIsLabelFloating(
-        !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
+      !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
     );
   }, [value, selectedValues, defaultValue]);
 
@@ -107,13 +109,13 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
         className={`custom-select ${className || ""}`}
         value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
         onChange={(val) => {
-            handleChange(
-              mode === "multiple"
-                ? (val as (string | null)[])
-                : (val as string | null)
-            );
-            setIsLabelFloating(!!val || val === null);
-          }}
+          handleChange(
+            mode === "multiple"
+              ? (val as (string | null)[])
+              : (val as string | null)
+          );
+          setIsLabelFloating(!!val || val === null);
+        }}
         placeholder={placeholder}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
@@ -123,7 +125,7 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          { key: "0", value: null, label: "" },
           ...cargoTypes.map((cargoType, index) => ({
             key: `${cargoType.cargoTypeCode}-${index}`,
             value: cargoType.cargoTypeCode,
