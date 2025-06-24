@@ -1,13 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "react-toastify";
-import { Modal, ColorPicker } from "antd";
+import { ColorPicker } from "antd";
 import {
   createColorSetting,
   getColorByType,
@@ -15,11 +13,27 @@ import {
   deleteColorSetting,
   ColorSetting,
 } from "@/services/yard/api";
+import { useSelector } from "react-redux";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import type { CellValueChangedEvent } from "@ag-grid-community/core";
+import { ChangedValue } from "@/model/dtoUpdate";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { store } from "@/lib/store";
 
 interface ExtendedColorSetting extends ColorSetting {
   isNew?: boolean;
   isError?: boolean;
   tempId?: string;
+  unitKey?: string;
 }
 
 export default function Vessel() {
@@ -28,31 +42,33 @@ export default function Vessel() {
   const [rowData, setRowData] = useState<ExtendedColorSetting[]>([]);
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
   const [validationErrors] = useState<string[]>([]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
 
   // Use `any` for gridRef to avoid TypeScript errors
   const gridRef = useRef<any>(null);
   const isValidHex = (hex: string) =>
     /^#([A-Fa-f0-9]{3,4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/.test(hex);
-
+  const fetchColorData = useCallback(async () => {
+    try {
+      const data = await getColorByType("VESSEL");
+      const sanitizedData = data.data.data.map((item: ColorSetting) => ({
+        ...item,
+        bgColor: isValidHex(item.bgColor) ? item.bgColor : "#FFFFFF",
+      }));
+      setRowData(sanitizedData);
+    } catch {
+      toast.error("Failed to fetch initial data");
+    }
+  }, []);
   // Fetch initial data
   useEffect(() => {
-    const fetchColorData = async () => {
-      try {
-        const data = await getColorByType("VESSEL");
-        const sanitizedData = data.data.data.map((item: ColorSetting) => ({
-          ...item,
-          bgColor: isValidHex(item.bgColor) ? item.bgColor : "#FFFFFF",
-        }));
-        setRowData(sanitizedData);
-      } catch {
-        toast.error("Failed to fetch initial data");
-      }
-    };
     fetchColorData();
-  }, []);
+  }, [fetchColorData]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -60,26 +76,69 @@ export default function Vessel() {
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
+  const validateRowData = useCallback(
+    (data: ExtendedColorSetting): boolean => {
+      let isValid = true;
+      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const errorMessages: string[] = [];
+
+      const requiredFields: Array<{
+        field: keyof ExtendedColorSetting;
+        label: string;
+      }> = [
+        { field: "code", label: t("code") },
+        { field: "bgColor", label: t("bg_color") },
+        { field: "foreColor", label: t("force_color") },
+      ];
+
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
+
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t]
+  );
+
   // Column definitions
   const columnDefs = [
     {
-      headerName: "CODE",
+      headerName: t("code"),
       field: "code",
+      headerClass: "header-with-asterisk",
       sortable: true,
       filter: true,
       cellStyle: (params: any) => {
-        if (params.data.isError) {
-          return {
-            border: "1px solid red",
-            backgroundColor: "#F8D7DA",
-          };
+        if (duplicateCusIDs.includes(params.value)) {
+          return { border: "1px solid red", backgroundColor: "#ffe6e6" };
         }
-        return null;
+        const itemId = params.data ? getItemId(params.data) : "";
+        return itemErrorCellStyle(itemId, "code", params);
       },
     },
     {
       headerName: t("bg_color"),
       field: "bgColor",
+      headerClass: "header-with-asterisk",
       cellRenderer: (params: any) => {
         return (
           <ColorPicker
@@ -106,10 +165,15 @@ export default function Vessel() {
           </ColorPicker>
         );
       },
+      cellStyle: (params: any) => {
+        const itemId = params.data ? getItemId(params.data) : "";
+        return itemErrorCellStyle(itemId, "bgColor", params);
+      },
     },
     {
       headerName: t("force_color"),
       field: "foreColor",
+      headerClass: "header-with-asterisk",
       cellRenderer: (params: any) => {
         return (
           <ColorPicker
@@ -136,229 +200,348 @@ export default function Vessel() {
           </ColorPicker>
         );
       },
+      cellStyle: (params: any) => {
+        const itemId = params.data ? getItemId(params.data) : "";
+        return itemErrorCellStyle(itemId, "foreColor", params);
+      },
     },
     {
-      headerName: "DESCRIPTION",
+      headerName: t("description"),
       field: "description",
       sortable: true,
       filter: true,
     },
   ];
 
-  const onAdd = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: ExtendedColorSetting[] = [];
 
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: ExtendedColorSetting[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`,
+            code: "",
+            id: "",
+            type: "VESSEL",
+            bgColor: "#FFFFFF",
+            foreColor: "#FFFFFF",
+            description: "",
+            staffCd: "abc123",
+          });
+        }
 
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          code: "",
-          id: "",
-          type: "VESSEL",
-          bgColor: "#FF0000",
-          foreColor: "#FFFFFF",
-          description: "",
-          staffCd: "abc123",
-        });
+        setRowData((prev) => [...newRows, ...prev]);
+        setEditedRows((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-
-      setRowData((prev) => [...newRows, ...prev]);
-      setEditedRows((prev) => [...newRows, ...prev]);
-
-      setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
+    },
+    [mes]
+  );
 
   // Delete rows
   const onDelete = useCallback(async () => {
-    const selectedNodes = gridRef.current?.api?.getSelectedNodes?.();
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("delete.warning"));
-      return;
-    }
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node: any) => node.data);
+      const remainingRows = [...rowData];
 
-    const selectedData: ExtendedColorSetting[] = selectedNodes.map(
-      (node: { data: ExtendedColorSetting }) => node.data
-    );
-
-    const remainingRows = [...rowData];
-
-    try {
-      await Promise.all(
-        selectedData.map(async (row: ExtendedColorSetting) => {
-          if (row.id) await deleteColorSetting(row.id);
-          const index = remainingRows.findIndex((r) =>
-            r.tempId ? r.tempId === row.tempId : r.id === row.id
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deleteColorSetting(data.id);
+            fetchColorData();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.code === data.code
           );
-          if (index !== -1) remainingRows.splice(index, 1);
-        })
-      );
-
-      setRowData(remainingRows);
-      setEditedRows((prev) =>
-        prev.filter(
-          (p) =>
-            !selectedData.some((s: ExtendedColorSetting) =>
-              s.tempId ? s.tempId === p.tempId : s.id === p.id
-            )
-        )
-      );
-
-      toast.success(mes("delete.success"));
-    } catch {
-      toast.error(mes("delete.error"));
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+        }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) =>
+              !selectedData.some((data: any) => row.unitKey === data.unitKey)
+          )
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchColorData]);
+
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const onCellValueChanged = useCallback(
-    (params: any) => {
-      const updatedRow = params.data;
-      if (
-        !editedRows.some(
-          (r) => r.tempId === updatedRow.tempId || r.id === updatedRow.id
-        )
-      ) {
-        setEditedRows((prev) => [...prev, updatedRow]);
-      }
+    (event: CellValueChangedEvent<any, any>) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const itemId = getItemId(event.data);
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) return prevChangedValues;
 
-      setRowData((prevData) => {
-        const newData = prevData.map((row) => {
-          if (row.code === "") {
-            return { ...row, isError: false };
-          }
-          const duplicates = prevData.filter(
-            (r) =>
-              r.code === row.code &&
-              (r.tempId ? r.tempId !== row.tempId : r.id !== row.id)
-          );
-          return { ...row, isError: duplicates.length > 0 };
-        });
-        return newData;
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData
+          .map((row) => row.code)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node],
+          });
+        }
+
+        return updatedRows;
       });
     },
-    [editedRows]
+    [rowData]
   );
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
 
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+  usePasteHandler(
+    () => rowData,
+    (newData) => {
+      setRowData(newData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
   const onSave = useCallback(async () => {
-    if (editedRows.length === 0) {
-      toast.info(mes("save.noChanges"));
-      return { success: false, message: mes("save.noChanges") };
-    }
+    if (editedRows.length > 0) {
+      if (duplicateCusIDs.length > 0) {
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey !== undefined
+      );
 
-    // Check for duplicate codes in the edited rows
-    const codeSet = new Set();
-    const duplicateCodes = editedRows.filter((row) => {
-      if (codeSet.has(row.code)) {
-        row.isError = true; // Flag the row as having a duplicate code
-        return true;
-      } else {
-        codeSet.add(row.code);
+      const updatedRows = editedRows.filter((row) => {
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
+        }
         return false;
-      }
-    });
+      });
 
-    // If duplicates are found, show a toast and update the rowData with error flags
-    if (duplicateCodes.length > 0) {
-      toast.error(mes("error.duplicateCode"));
-      setRowData((prevData) =>
-        prevData.map((row) => ({
-          ...row,
-          isError: duplicateCodes.some(
-            (duplicate) => duplicate.code === row.code
-          ),
-        }))
-      );
-      return { success: false, message: mes("error.duplicateCode") };
+      try {
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
+
+        if (invalidRows.length > 0) {
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return;
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              // delete newRows.unitKey;
+              await createColorSetting(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+              };
+              await updateColorSetting(row.id, updateData);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
+        }
+
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        fetchColorData();
+        store.dispatch(clearAllItemErrors());
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
     }
-
-    try {
-      const newRows = editedRows.filter((row) => !row.id);
-      const updatedRows = editedRows.filter((row) => row.id);
-
-      if (newRows.length > 0) {
-        await Promise.all(
-          newRows.map(async (row) => {
-            const newEntry = { ...row };
-            delete newEntry.tempId;
-            await createColorSetting(newEntry);
-          })
-        );
-        toast.success(
-          mes("success.newCustomersAdded", { count: newRows.length })
-        );
-      }
-
-      if (updatedRows.length > 0) {
-        await Promise.all(
-          updatedRows.map(async (row) => await updateColorSetting(row.id, row))
-        );
-        toast.success(
-          mes("success.customersUpdated", { count: updatedRows.length })
-        );
-      }
-
-      setRowData((prevData) =>
-        prevData.map((row) => ({
-          ...row,
-          isError: false, // Reset errors after successful save
-          isSaved: true,
-        }))
-      );
-      setEditedRows([]);
-
-      return { success: true, message: mes("save.success") };
-    } catch (error) {
-      let errorMessage = mes("save.error", { error: "Unknown error" });
-      if (error instanceof Error)
-        errorMessage = mes("save.error", { error: error.message });
-      toast.error(mes("error.processingRows", { error: errorMessage }));
-      return { success: false, message: errorMessage };
-    }
-  }, [editedRows, mes]);
-
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    fetchColorData,
+    duplicateCusIDs,
+    validateRowData,
+    rowData,
+  ]);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          value={newRowsCount}
-          onChange={(e) => setNewRowsCount(Number(e.target.value))}
-          onBlur={(e) => {
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-          title="Number of new rows"
-          placeholder="Enter number of rows"
-        />
-      </Modal>
-
-      <div style={{ float: "right" }}>
-        <ActionButtons
-          onAdd={onAdd}
-          onDelete={onDelete}
-          onSave={onSave}
-          rowSelected={rowSelected}
-        />
-      </div>
-
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
@@ -367,6 +550,21 @@ export default function Vessel() {
         gridRef={gridRef}
         onCellValueChanged={onCellValueChanged}
         onSelectionChanged={onSelectionChanged}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showSearch={true}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onSave: onSave,
+          onDelete: onDelete,
+          onModalOk: handleModalOk,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+        }}
       />
 
       {validationErrors.length > 0 && (

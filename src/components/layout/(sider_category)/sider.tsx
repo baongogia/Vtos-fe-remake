@@ -12,7 +12,6 @@ import {
   AiOutlineTeam,
   AiOutlineTruck,
 } from "react-icons/ai";
-import { IoCarOutline } from "react-icons/io5";
 import { useTranslations } from "next-intl";
 import { PiStackLight, PiTruckTrailer } from "react-icons/pi";
 import { BiCategory } from "react-icons/bi";

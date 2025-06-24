@@ -4,9 +4,6 @@ import SiderComponents2 from "@/components/siderComponents/sider";
 import "./index.scss";
 import {
   AiOutlineApi,
-  AiOutlineAppstoreAdd,
-  AiOutlineCar,
-  AiOutlineContacts,
   AiOutlineContainer,
   AiOutlineDashboard,
   AiOutlineExpand,
@@ -18,7 +15,6 @@ import {
   AiOutlineNodeExpand,
   AiOutlineNodeIndex,
   AiOutlineProduct,
-  AiOutlineQrcode,
   AiOutlineRise,
   AiOutlineSchedule,
   AiOutlineSearch,

@@ -12,16 +12,12 @@ import {
   AiOutlineContacts,
   AiOutlineDropbox,
   AiOutlineEdit,
-  AiOutlineFire,
-  AiOutlineFolderOpen,
   AiOutlineGroup,
-  AiOutlineHome,
   AiOutlineInbox,
   AiOutlinePrinter,
   AiOutlineProfile,
   AiOutlineSchedule,
   AiOutlineSliders,
-  AiOutlineTruck,
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
 import { useTranslations } from "next-intl";

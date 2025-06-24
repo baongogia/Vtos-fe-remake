@@ -55,8 +55,8 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ShipDesign": {
-    "dataCopy": "Sao chép dữ liệu thành công cho bay đã chọn và các lựa chọn.",
-    "noMatchingData": "Không tìm thấy dữ liệu cho bay đã chọn và các lựa chọn.",
+    "dataCopy": "Sao chép dữ liệu thành công",
+    "noMatchingData": "Không tìm thấy dữ liệu",
     "noDataPaste": "Không có data để dán. Sao chép dữ liệu trước."
   },
   "SiderCategory": {
@@ -4165,6 +4165,9 @@
     "plan": "Kế hoạch",
     "pod": "Cảng dỡ hàng",
     "fpod": "Cảng đích",
+    "search": "Tìm kiếm...",
+    "code": "Mã",
+    "description": "Mô tả",
     "reset": "Đặt lại",
     "bg_color": "Màu nền",
     "force_color": "Màu chữ"
@@ -6191,6 +6194,7 @@
   "InformationShip": {
     "ship_infor": "Thông tin tàu",
     "ship_code": "Mã tàu",
+    "note": "Ghi chú",
     "ship_name": "Tên tàu",
     "please_select_ship_code": "Vui lòng chọn mã tàu",
     "please_enter_ship_name": "Vui lòng nhập tên tàu",
