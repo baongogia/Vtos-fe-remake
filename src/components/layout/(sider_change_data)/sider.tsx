@@ -12,16 +12,16 @@ import {
   AiOutlineQrcode,
   AiOutlineRetweet,
   AiOutlineSwap,
-  AiOutlineTeam,
 } from "react-icons/ai";
 import { FaDocker } from "react-icons/fa";
 import {
   IoBulbOutline,
-  IoRocketOutline,
   IoWarningOutline,
 } from "react-icons/io5";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { FaBuildingUser } from "react-icons/fa6";
+import { CiBoxList } from "react-icons/ci";
 
 interface GroupMapping {
   [key: string]: {
@@ -73,7 +73,7 @@ export default function SiderCD() {
       title: t("vesselOperationChange"),
     },
     thay_doi_hang_khai_thac: {
-      icon: <IoRocketOutline />,
+      icon: <FaBuildingUser />,
       title: t("operatorChange"),
     },
     quan_ly_tinh_trang_msc: {
@@ -90,7 +90,7 @@ export default function SiderCD() {
     },
     //container
     thay_doi_danh_sach_container: {
-      icon: <AiOutlineTeam />,
+      icon: <CiBoxList />,
       title: t("containerListChange"),
     },
     thay_doi_du_lieu_container: {
