@@ -11,7 +11,6 @@ import {
   ColDef,
   ModuleRegistry,
   RowDoubleClickedEvent,
-  ValueGetterParams,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import "@ag-grid-community/styles/ag-grid.css";
@@ -20,7 +19,13 @@ import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
 // Import icons for the filter button
 import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
@@ -69,7 +74,6 @@ interface AgGridComponentProps {
   getRowClass?: (params: any) => string;
   // Search feature controls
   showSearch?: boolean;
-
   // Instead of listing individual props, use InputSearchProps for search component
   inputSearchProps?: Partial<InputSearchProps>;
 
@@ -220,6 +224,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       gridRef.current.api.applyTransaction({ update: newFilteredData });
       setTotalRows(newFilteredData.length);
     }
+    if (gridRef.current?.api) {
+      setTimeout(() => {
+        gridRef.current?.api?.refreshCells({
+          columns: [""],
+          force: true,
+        });
+      }, 100);
+    }
   };
 
   // Function to handle opening the filter modal
@@ -256,6 +268,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     setFilterValues("");
     setFilteredData([]);
     setIsFiltered(false);
+
+    if (gridRef.current?.api) {
+      setTimeout(() => {
+        gridRef.current?.api?.refreshCells({
+          columns: [""],
+          force: true,
+        });
+      }, 100);
+    }
 
     if (gridRef.current?.api) {
       gridRef.current.api.applyTransaction({ update: originalRowData });
@@ -529,11 +550,29 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
     const sttColumn: ColDef = {
       headerName: "",
-      valueGetter: (params: ValueGetterParams<any, any>) => {
-        if (params.node?.rowPinned) {
-          return "";
+      field: "__stt",
+      cellRenderer: (params: any) => {
+        if (params.data?.isError) {
+          return ErrorCellRenderer(params);
         }
-        return params.node?.rowIndex != null ? params.node.rowIndex + 1 : "";
+
+        // Đếm từ đầu trong filtered data
+        if (params.api && params.node) {
+          let sttValue = 1;
+
+          params.api.forEachNodeAfterFilterAndSort(
+            (node: any, index: number) => {
+              if (node === params.node) {
+                sttValue = index + 1;
+                return; // break
+              }
+            }
+          );
+
+          return sttValue;
+        }
+
+        return "";
       },
       width: 70,
       pinned: "left",
@@ -542,12 +581,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       filter: false,
       suppressMenu: true,
       resizable: false,
-      cellRenderer: (params: any) => {
-        if (params.data?.isError) {
-          return ErrorCellRenderer(params);
-        }
-        return params.value;
-      },
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {
@@ -563,7 +596,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             backgroundColor: "#efb008",
             textAlign: "center",
             cursor: "pointer",
-            zIndex: 99999, // Ensure STT column is above other cells
+            zIndex: 99999,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -578,20 +611,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         };
       },
       tooltipValueGetter: (params) => {
-        // Display error messages when hovering over the STT cell
         if (params.data?.errorMessages) {
-          // Process the error messages for proper formatting
           const formattedMessage = params.data.errorMessages
-            .split("\n") // Split by newline characters first
+            .split("\n")
             .map((line: string) => {
-              // For lines that start with dash, replace dash with bullet point
               if (line.trim().startsWith("-")) {
                 return line.trim().replace(/^-/, "• ");
               }
-              return line.trim(); // Keep other lines as is
+              return line.trim();
             })
-            .join("\n"); // Join back with newline characters
-
+            .join("\n");
           return formattedMessage;
         }
         return "";
@@ -602,6 +631,29 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
     return [sttColumn, ...columnDefs];
   }, [columnDefs, showSTT]);
+
+  // Giữ onFilterChanged để refresh STT khi filter thay đổi
+  const onFilterChanged = useCallback(() => {
+    if (gridRef.current?.api) {
+      // Refresh STT column sau khi filter
+      setTimeout(() => {
+        gridRef.current?.api?.refreshCells({
+          columns: ["__stt"],
+          force: true,
+          suppressFlash: true,
+        });
+      }, 50);
+    }
+  }, []);
+
+  // Trong AgGridReact
+  <AgGridReact
+    ref={gridRef}
+    rowData={rowData}
+    columnDefs={extendedColumnDefs}
+    onFilterChanged={onFilterChanged}
+    // ... other props
+  />;
 
   // Create a custom tooltip component with better styling
   const CustomTooltip = (props: any) => {
@@ -799,6 +851,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           tooltipShowDelay={0}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
+          onFilterChanged={onFilterChanged}
           getRowClass={getRowClass}
           onRowClicked={onRowClicked}
           sideBar={sideBar}
