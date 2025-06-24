@@ -8,12 +8,10 @@ import {
   getDmgCode,
   updateDmgCode,
 } from "@/services/ca/api";
-import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -37,6 +35,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 
 type ExtendedDtoDmgCode = dtoDmgCode & {
   fromTime: string;
@@ -225,28 +224,20 @@ const ProductionShift: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("fromTime"),
         editable: true,
-        cellEditor: DatepickerCellEditor,
+        cellEditor: TimePickerCellEditor,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "fromTime", params);
-        },
-        valueFormatter: (params) => {
-          const date = dayjs(params.value, "HH:mm:ss");
-          return date.isValid() ? date.format("HH:mm:ss") : "";
         },
       },
       {
         field: "toTime",
         headerName: t("toTime"),
         editable: true,
-        cellEditor: DatepickerCellEditor,
+        cellEditor: TimePickerCellEditor,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "toTime", params);
-        },
-        valueFormatter: (params) => {
-          const date = dayjs(params.value, "HH:mm:ss");
-          return date.isValid() ? date.format("HH:mm:ss") : "";
         },
       },
     ],

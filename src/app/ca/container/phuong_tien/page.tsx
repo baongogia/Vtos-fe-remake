@@ -295,34 +295,25 @@ const Transportation = () => {
         return updatedRows;
       });
 
-      // Efficient duplicate detection using Set, skip blank/undefined
-      // Efficient duplicate detection using Set, skip blank/undefined
-      const seen = new Set<string>();
-      const dupes = new Set<string>();
-
-      // Map để gom các dòng có cùng licensePlate
-      const idToRows: Record<string, dtoWeightCategory[]> = {};
+      // Duplicate detection based on licensePlate and rmNo pairs
+      const plateMoocPairs = new Set<string>();
+      const duplicates = new Set<string>();
 
       rowData.forEach((row) => {
-        const id = row.licensePlate?.trim();
-        if (id && id !== "") {
-          if (!idToRows[id]) idToRows[id] = [];
-          idToRows[id].push(row);
+        const licensePlate = row.licensePlate?.trim();
+        const rmNo = row.rmNo?.trim();
 
-          if (seen.has(id)) {
-            dupes.add(id);
+        if (licensePlate && rmNo) {
+          const comboKey = `${licensePlate}||${rmNo}`;
+          if (plateMoocPairs.has(comboKey)) {
+            duplicates.add(comboKey);
           } else {
-            seen.add(id);
+            plateMoocPairs.add(comboKey);
           }
         }
       });
-      setDuplicateCusIDs(Array.from(dupes));
 
-      Object.entries(idToRows).forEach(([key, arr]) => {
-        if (arr.length > 1) {
-          console.log(`Các dòng có licensePlate trùng "${key}":`, arr);
-        }
-      });
+      setDuplicateCusIDs(Array.from(duplicates));
       if (gridRef.current && gridRef.current.api) {
         gridRef.current.api.refreshCells({
           force: true,
