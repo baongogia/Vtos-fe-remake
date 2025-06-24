@@ -80,8 +80,10 @@ function TerminalInformation() {
     file,
     fileList: newFileList,
   }) => {
+    // Ensure we only keep the latest file
+    const updatedFileList = newFileList.slice(-1);
     setFileList(
-      newFileList.map((item) => {
+      updatedFileList.map((item) => {
         if (item.uid === file.uid) {
           return { ...item, status: file.status };
         }
@@ -121,6 +123,10 @@ function TerminalInformation() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      if ("vatCD" in values) {
+        values.vatCd = values.vatCD;
+        delete values.vatCD;
+      }
       const file =
         fileList[1]?.originFileObj ?? fileList[0]?.originFileObj ?? null;
       const updatedPayload = {
@@ -162,10 +168,7 @@ function TerminalInformation() {
       // setLoading(true);
       try {
         const response = await getTerminalInformation();
-        const snsData: dtoTerminalInformation | undefined =
-          response.data?.data.find(
-            (item: dtoTerminalInformation) => item.portCD === "SNS"
-          );
+        const snsData: dtoTerminalInformation | undefined = response.data;
 
         if (snsData) {
           setTerminalData(snsData);
@@ -174,7 +177,7 @@ function TerminalInformation() {
             getImageLogo(snsData.logo);
           }
         } else {
-          toast.warn(mes("nofind") + "portCD");
+          toast.warn(mes("nofind") + "terminalCode");
         }
       } catch (error) {
         console.log(error);
@@ -202,8 +205,7 @@ function TerminalInformation() {
 
         <Row style={{ display: "flex", alignItems: "center" }} gutter={24}>
           <Col span={18}>
-            {createFormItem("portCD", t("PortCode"), true, true)}
-            {createFormItem("shortName", t("shortName"), true)}
+            {createFormItem("terminalCode", t("PortCode"), true, true)}
           </Col>
           {/* Upload image */}
           <Col span={6} style={{ transform: "translateY(-10px)" }}>
@@ -213,10 +215,11 @@ function TerminalInformation() {
               listType="picture-card"
               fileList={fileList}
               onPreview={handlePreview}
+              maxCount={1}
               onChange={handleChange}
               className="upload-image-full"
             >
-              {uploadButton}
+              {fileList.length < 1 && uploadButton}
             </Upload>
             <Modal
               open={previewOpen}
@@ -227,14 +230,15 @@ function TerminalInformation() {
               <Image
                 alt="preview"
                 style={{ width: "100%" }}
+                preview={false}
                 src={previewImage}
               />
             </Modal>
           </Col>
         </Row>
 
-        {createFormItem("portVi", t("PortName"), true)}
-        {createFormItem("portEng", t("EnName"))}
+        {createFormItem("terminalVi", t("PortName"), true)}
+        {createFormItem("terminalEng", t("EnName"))}
 
         {/* Thông tin liên hệ */}
         <div

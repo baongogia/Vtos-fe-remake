@@ -51,10 +51,14 @@ const CSolutionMultiSelect: React.FC<SolutionSelectProps> = ({
   const [modeP, setMode] = useState<dtoMethodDelivery[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
 
   useEffect(() => {
-    setIsLabelFloating(!!value?.length || !!selectedValues?.length || defaultValue?.length > 0);
+    setIsLabelFloating(
+      !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
+    );
   }, [value, selectedValues, defaultValue]);
 
   useEffect(() => {
@@ -80,10 +84,12 @@ const CSolutionMultiSelect: React.FC<SolutionSelectProps> = ({
 
         const res = await getModeTable(searchFilter);
         const allData = res.data.data;
-        const formattedData: dtoMethodDelivery[] = allData.map((modeP: { cjModeCD: string; cjModeName: string }) => ({
-          cjModeName: modeP.cjModeName || "",
-          cjModeCD: modeP.cjModeCD || "",
-        }));
+        const formattedData: dtoMethodDelivery[] = allData.map(
+          (modeP: { cjModeCD: string; cjModeName: string }) => ({
+            cjModeName: modeP.cjModeName || "",
+            cjModeCD: modeP.cjModeCD || "",
+          })
+        );
 
         setMode(formattedData);
       } catch (error) {
@@ -111,7 +117,11 @@ const CSolutionMultiSelect: React.FC<SolutionSelectProps> = ({
   };
 
   return (
-    <div className={`custom-select-container ${isLabelFloating || defaultValue || isFocused ? "focused" : ""} ${disabled ? "disabled" : ""}`}>
+    <div
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
+    >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
@@ -119,9 +129,13 @@ const CSolutionMultiSelect: React.FC<SolutionSelectProps> = ({
         onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val) => {
-          handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null));
+          handleChange(
+            mode === "multiple"
+              ? (val as (string | null)[])
+              : (val as string | null)
+          );
           setIsLabelFloating(!!val || val === null);
         }}
         placeholder={placeholder}
@@ -131,13 +145,13 @@ const CSolutionMultiSelect: React.FC<SolutionSelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-            { key: "0", value: null, label: "*" },
-            ...modeP.map((mode, index) => ({
-          key: `${mode.cjModeCD}-${index}`,
-          value: mode.cjModeCD,
-          label: mode.cjModeName,
-        }))
-    ]}
+          { key: "0", value: null, label: "" },
+          ...modeP.map((mode, index) => ({
+            key: `${mode.cjModeCD}-${index}`,
+            value: mode.cjModeCD,
+            label: mode.cjModeName,
+          })),
+        ]}
         maxTagCount={maxTagCount}
         maxTagPlaceholder={maxTagPlaceholder}
       />

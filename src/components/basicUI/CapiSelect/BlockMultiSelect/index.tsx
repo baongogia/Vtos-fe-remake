@@ -47,7 +47,9 @@ const CBlockMultiSelect: React.FC<MySelectProps> = ({
   maxTagPlaceholder,
 }) => {
   const [blocks, setBlocks] = useState<BlockData[]>([]);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
   const [isLabelFloating, setIsLabelFloating] = useState(false);
 
   // Fetch data from API
@@ -55,10 +57,12 @@ const CBlockMultiSelect: React.FC<MySelectProps> = ({
     try {
       const res = await getBlock();
       const allData = res.data.data;
-      const formattedData: BlockData[] = allData.map((block: { block: string }) => ({
-        blockName: block.block || "",
-        blockCode: block.block || "",
-      }));
+      const formattedData: BlockData[] = allData.map(
+        (block: { block: string }) => ({
+          blockName: block.block || "",
+          blockCode: block.block || "",
+        })
+      );
       setBlocks(formattedData);
     } catch (error) {
       console.error("Error fetching block data:", error);
@@ -110,7 +114,7 @@ const CBlockMultiSelect: React.FC<MySelectProps> = ({
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         options={[
-          { key: "0", value: null, label: "*" }, // "ALL"
+          { key: "0", value: null, label: "" }, // "ALL"
           ...blocks.map((block, index) => ({
             key: `${block.blockCode}-${index}`,
             value: block.blockName,

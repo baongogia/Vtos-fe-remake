@@ -330,7 +330,7 @@ const BerthRegister: React.FC = () => {
       {
         field: "oprCD",
         headerName: t("operator"),
-        editable: false,
+        editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,

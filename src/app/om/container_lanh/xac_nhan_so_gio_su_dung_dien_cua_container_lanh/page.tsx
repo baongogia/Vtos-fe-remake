@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReportReeferConfirm } from "@/model/om/container_lanh/reportReeferConfirm";
@@ -197,9 +195,6 @@ function ReeferElectricityUsageHours() {
     message.success(t("dataSaved"));
   }, [editedRows, t]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Show modal
-  }, []);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -361,16 +356,6 @@ function ReeferElectricityUsageHours() {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -379,6 +364,21 @@ function ReeferElectricityUsageHours() {
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // buttonProps: buttonProps,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

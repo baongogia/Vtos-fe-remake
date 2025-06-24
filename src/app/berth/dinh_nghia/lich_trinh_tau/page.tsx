@@ -152,7 +152,8 @@ function TrainSchedule() {
 
       // Convert port data format
       const formattedPorts = resTerminal?.data.data.map(
-        (port: any) => `${port.nationCD} : ${port.portCD} : ${port.portName}`
+        (port: any) =>
+          `${port.nationCode} : ${port.terminalCode} : ${port.terminalName}`
       );
       setOriginalPorts(formattedPorts); // Lưu danh sách gốc
       setAvailablePorts(formattedPorts);
@@ -490,8 +491,8 @@ function TrainSchedule() {
   const handleMoveDown = () => {
     if (selectedAvailablePorts.length > 0) {
       const convertedPorts = selectedAvailablePorts.map((port) => {
-        const [nationCD, portCD] = port.split(" : ");
-        return `${nationCD}${portCD}`.trim();
+        const [nationCode, terminalCode] = port.split(" : ");
+        return `${nationCode}${terminalCode}`.trim();
       });
 
       // Compare with original data and update tracking arrays
@@ -499,6 +500,8 @@ function TrainSchedule() {
         if (!originalFpodData.includes(port)) {
           // If port wasn't in original data, add to addedFpod
           setAddedFpod((prev) => {
+            console.log("Adding port to addedFpod:", port);
+            console.log("Previous addedFpod:", prev);
             if (!prev.includes(port)) {
               return [...prev, port];
             }
@@ -608,15 +611,15 @@ function TrainSchedule() {
   };
 
   useEffect(() => {
-      document.body.style.overflowX = "hidden";
-      document.documentElement.style.overflowX = "hidden";
-  
-      return () => {
-        document.body.style.overflowX = "auto";
-        document.documentElement.style.overflowX = "auto";
-      };
-    }, []);
-    
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   if (!isClient) {
     return null;
   }
@@ -652,8 +655,12 @@ function TrainSchedule() {
         layoutType={11}
         content1={
           <div className="form-container">
-            <Row gutter={[12, 12]} className="form-row" style={{width: "100%"}}>
-              <Col style={{width: "50%"}}>
+            <Row
+              gutter={[12, 12]}
+              className="form-row"
+              style={{ width: "100%" }}
+            >
+              <Col style={{ width: "50%" }}>
                 <CSelectLaneCode
                   style={{ width: "100%", height: 36 }}
                   label="Service Code"
@@ -666,7 +673,7 @@ function TrainSchedule() {
                 />
               </Col>
 
-              <Col style={{width: "50%"}}>
+              <Col style={{ width: "50%" }}>
                 <CInputLabel
                   label="Service Name"
                   value={serviceName}
@@ -702,7 +709,7 @@ function TrainSchedule() {
                   CLear
                 </Button>
                 <ActionButtons
-                style={{marginBottom: "0px !important"}}
+                  style={{ marginBottom: "0px !important" }}
                   hideAdd
                   onAdd={addRow}
                   onDelete={deleteRow}
@@ -871,9 +878,9 @@ function TrainSchedule() {
             </div>
             {/* Table */}
             <>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                
-              </div>
+              <div
+                style={{ display: "flex", justifyContent: "space-between" }}
+              ></div>
               <AgGridComponent
                 rowData={oprData}
                 columnDefs={columnDefs}
@@ -882,11 +889,11 @@ function TrainSchedule() {
                 gridRef={gridRef}
                 onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm
                 showSearch={true}
-                  inputSearchProps={{
-                    id: "filter-text-box",
-                    placeholder: "Tìm kiếm...",
-                    onInput: onFilterTextBoxChanged,
-                  }}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: "Tìm kiếm...",
+                  onInput: onFilterTextBoxChanged,
+                }}
                 // onSelectionChanged={onSelectionChanged}
               />
             </>

@@ -91,7 +91,7 @@ const DeliveryMethodSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          { key: "0", value: null, label: "" },
           ...deliveryMethod.map((deliveryMethod, index) => ({
             key: `${deliveryMethod.dMethodCD}-${index}`,
             value: deliveryMethod.dMethodCD,

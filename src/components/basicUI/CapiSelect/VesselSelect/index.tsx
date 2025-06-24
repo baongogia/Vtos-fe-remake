@@ -76,7 +76,7 @@ const CVesselSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);

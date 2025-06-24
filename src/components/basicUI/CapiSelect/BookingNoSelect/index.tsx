@@ -44,8 +44,6 @@ const BookingNoSelect: React.FC<MySelectProps> = ({
   const fetchBookingNo = async () => {
     try {
       const res = await getBookingNo();
-      console.log(res);
-
       const allData = res.data.data;
       const formattedData: BookingNoData[] = allData.map(
         (bookingNo: { bookingNo: string }): BookingNoData => ({
@@ -75,7 +73,7 @@ const BookingNoSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
@@ -87,7 +85,7 @@ const BookingNoSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          { key: "0", value: null, label: "" },
           ...bookingNo.map((bookingNo, index) => ({
             key: `${bookingNo.bookingNo}-${index}`,
             value: bookingNo.bookingNo,

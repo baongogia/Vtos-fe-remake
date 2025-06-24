@@ -54,7 +54,9 @@ const LoadConditionSelect: React.FC<MySelectProps> = ({
 
       const res = await getDmgCode(searchFilter);
       const allData = res.data.data;
-      const formattedData: dtoLoadConditionSelect[] = allData.sort((a: any, b: any) => a.gnrlCode.localeCompare(b.gnrlCode)); // Sắp xếp theo classCode
+      const formattedData: dtoLoadConditionSelect[] = allData.sort(
+        (a: any, b: any) => a.gnrlCode.localeCompare(b.gnrlCode)
+      ); // Sắp xếp theo classCode
       setCondition(formattedData);
     } catch (error) {
       console.error("Error fetching operator data:", error);
@@ -90,7 +92,7 @@ const LoadConditionSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+          { key: "0", value: null, label: "" }, // Add a null option with an empty label
           ...condition.map((Condition, index) => ({
             key: `${Condition.gnrlCode}-${index}`,
             value: Condition.gnrlCode,

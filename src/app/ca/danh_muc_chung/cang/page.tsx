@@ -89,9 +89,9 @@ const Port: React.FC = () => {
         field: keyof dtoTerminals;
         label: string;
       }> = [
-        { field: "nationCD", label: t("CountryCode") },
-        { field: "portCD", label: t("PortCode") },
-        { field: "portName", label: t("PortName") },
+        { field: "nationCode", label: t("CountryCode") },
+        { field: "terminalCode", label: t("PortCode") },
+        { field: "terminalVi", label: t("PortName") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -130,7 +130,7 @@ const Port: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "portCD",
+        field: "terminalCode",
         headerClass: "header-with-asterisk",
         headerName: t("PortCode"),
         editable: true,
@@ -139,43 +139,52 @@ const Port: React.FC = () => {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
           }
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "portCD", params);
+          return itemErrorCellStyle(itemId, "terminalCode", params);
         },
         valueSetter: (params) => {
           if (params.newValue) {
             // Chuyển đổi giá trị thành chữ in hoa
-            params.data.portCD = params.newValue.toUpperCase();
+            params.data.terminalCode = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
       },
       {
-        field: "nationCD",
+        field: "nationCode",
         headerClass: "header-with-asterisk",
         headerName: t("CountryCode"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "nationCD", params);
+          return itemErrorCellStyle(itemId, "nationCode", params);
         },
         valueSetter: (params) => {
           if (params.newValue) {
             // Chuyển đổi giá trị thành chữ in hoa
-            params.data.nationCD = params.newValue.toUpperCase();
+            params.data.nationCode = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
       },
       {
-        field: "portName",
+        field: "terminalVi",
         headerClass: "header-with-asterisk",
-        headerName: t("PortName"),
+        headerName: t("portName"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "portName", params);
+          return itemErrorCellStyle(itemId, "terminalVi", params);
+        },
+      },
+      {
+        field: "terminalEng",
+        headerName: t("portNameEng"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "terminalEng", params);
         },
       },
     ],
@@ -254,7 +263,7 @@ const Port: React.FC = () => {
         updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData
-          .map((row) => row.portCD)
+          .map((row) => row.terminalCode)
           .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -460,9 +469,10 @@ const Port: React.FC = () => {
         for (let i = 0; i < count; i++) {
           newRows.push({
             unitKey: `${Date.now()}_${i}`,
-            nationCD: "",
-            portCD: "",
-            portName: "",
+            nationCode: "",
+            terminalCode: "",
+            terminalVi: "",
+            terminalEng: "",
           });
         }
         // Use unshift to add new rows to the top
@@ -493,7 +503,7 @@ const Port: React.FC = () => {
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
           const index = remainingRows.findIndex(
-            (row) => row.portCD === data.portCD
+            (row) => row.terminalCode === data.terminalCode
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);

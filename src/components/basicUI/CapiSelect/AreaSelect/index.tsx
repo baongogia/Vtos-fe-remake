@@ -72,15 +72,16 @@ const CareaSelect: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating || defaultValue || isFocused ? "focused" : ""
-        } ${disabled ? "disabled" : ""}`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
+        value={value === null ? "" : value}
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
@@ -94,7 +95,7 @@ const CareaSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Adding a null option
+          { key: "0", value: null, label: "" }, // Adding a null option
           ...areas.map((area) => ({
             key: area.areaCode,
             value: area.areaName,

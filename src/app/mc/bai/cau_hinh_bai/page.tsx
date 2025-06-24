@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { yardConfig } from "@/model/mc/cau-hinh-bai/yardConfig";
@@ -30,6 +28,7 @@ const YardConfigure: React.FC = () => {
   const [editedRows, setEditedRows] = useState<yardConfig[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<yardConfig[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
 
   const fetchData = useCallback(async () => {
     const searchFilter: any = [];
@@ -144,6 +143,7 @@ const YardConfigure: React.FC = () => {
       console.log("Error when updated.");
     }
   }, [editedRows, t, changedValues]);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -153,6 +153,7 @@ const YardConfigure: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -169,6 +170,13 @@ const YardConfigure: React.FC = () => {
     }
   }, [rowData, t]);
 
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   if (!isClient) {
     return null;
   }
@@ -179,7 +187,7 @@ const YardConfigure: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            {/* <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch
                 placeholder={t("search")}
                 id="filter-text-box"
@@ -190,15 +198,33 @@ const YardConfigure: React.FC = () => {
                 onSave={onSave}
                 rowSelected={1}
               />
-            </div>
+            </div> */}
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={15}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                hideAdd: true,
+                rowSelected,
+                // buttonProps: buttonProps,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // onModalOk: handleModalOk,
+              }}
             />
 
             <div

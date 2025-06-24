@@ -500,6 +500,16 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
+                            id="shipName"
+                            name="shipName"
+                          >
+                            <CInputLabel label={t("shipName")} readOnly />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            className="antd-form__item"
+                            required={false}
                             id="imExVoy"
                             name="imExVoy"
                           >
@@ -514,16 +524,6 @@ const ContainerInforQuery = () => {
                             name="imExVoy"
                           >
                             <CInputLabel label={t("exportVoyage")} readOnly />
-                          </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="shipName"
-                            name="shipName"
-                          >
-                            <CInputLabel label={t("shipName")} readOnly />
                           </Form.Item>
                         </Col>
                         <Col span={12}>

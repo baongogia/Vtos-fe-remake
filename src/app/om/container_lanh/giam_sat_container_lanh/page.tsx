@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
@@ -8,7 +7,6 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
@@ -25,9 +23,7 @@ import {
   Button,
   Col,
   Form,
-  InputNumber,
   message,
-  Modal,
   Row,
   Switch,
 } from "antd";
@@ -56,8 +52,6 @@ function ReeferContainerMonitor() {
   const [editedRows, setEditedRows] = useState<dtoCntrRfDtl[]>([]);
   const [rowData, setRowData] = useState<dtoCntrRfDtl[]>([]);
   const [hour, setHour] = useState<dtoRFConfig[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   // Fetch RFConfig data
@@ -361,14 +355,10 @@ function ReeferContainerMonitor() {
     }
   }, [editedRows, mes, rowData, validateRowData]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
+  const handleModalOk = useCallback((count: number) => {
+    if (count > 0) {
       const newRows: dtoCntrRfDtl[] = Array.from(
-        { length: newRowsCount },
+        { length: count },
         () => ({
           cntrClass: null,
           cntrNo: null,
@@ -398,16 +388,12 @@ function ReeferContainerMonitor() {
 
       // Update the rowData state with the new rows added
       setRowData((prev) => [...prev, ...newRows]);
-      setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
+      message.success(t("rowsAdded", { count: count }));
     } else {
       message.error(t("invalidRowCount"));
     }
-  }, [newRowsCount, t]);
+  }, [t]);
 
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Hide modal
-  }, []);
 
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -436,22 +422,6 @@ function ReeferContainerMonitor() {
 
   return (
     <>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={3}
         content1={
@@ -577,24 +547,28 @@ function ReeferContainerMonitor() {
                 justifyContent: "space-between",
                 // marginBottom: "12px",
               }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                // buttonProps: buttonProps,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }
