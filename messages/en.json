@@ -4117,6 +4117,8 @@
   "SubAreaDefine": {
     "port_code": "Port Code",
     "area": "Area",
+    "please_equipment_code": "Please enter equipment code",
+    "please_enter_purpose_of_use": "Please enter purpose of use",
     "equipment_code": "Equipment Code",
     "save": "Save",
     "delete": "Delete",
