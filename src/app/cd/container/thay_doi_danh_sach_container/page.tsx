@@ -5,7 +5,6 @@ import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
-import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
@@ -1533,7 +1532,21 @@ const ContainerListChange: React.FC = () => {
                       <CoperatorSelect isOpr label={`${t("operator")}`} />
                     </Form.Item>
                     <Form.Item className="filterField" name="cntrType">
-                      <CntrTypeSelect label={`${t("ctnStatus")}`} />
+                      <Cselect
+                        label={t("ctnStatus")}
+                        style={{ width: "100%", height: "36px" }}
+                        allowClear
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "R", label: "Reserved" },
+                          { value: "B", label: "Baplie Reserved" },
+                          { value: "S", label: "Stacking" },
+                          { value: "O", label: "Outgoing" },
+                          { value: "I", label: "Incoming" },
+                          { value: "D", label: "Delivery" },
+                          { value: "Z", label: "Remashalling" },
+                        ]}
+                      />
                     </Form.Item>
                     <Form.Item className="filterField" name="hangnoingoai">
                       <Cselect

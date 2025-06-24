@@ -64,6 +64,7 @@ import { toast } from "react-toastify";
 import "./index.scss";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -115,6 +116,7 @@ const ProductManifest: React.FC = () => {
     blNo?: string;
     fpod?: string;
   }
+  const [loading, setLoading] = useState<boolean>(false);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
@@ -232,6 +234,7 @@ const ProductManifest: React.FC = () => {
         }
         return;
       }
+      setLoading(true);
       try {
         const searchFilter: any = [];
         if (selectedShipKey)
@@ -293,6 +296,8 @@ const ProductManifest: React.FC = () => {
         setChangedValues([]);
       } catch (error: any) {
         toast.error(error.response?.data || "Failed to fetch dataaa");
+      } finally {
+        setLoading(false);
       }
     },
     [mes, selectedShipKey]
@@ -348,6 +353,7 @@ const ProductManifest: React.FC = () => {
         { field: "transistCD", label: t("transistCD") },
         { field: "status", label: t("feType") },
         { field: "cjModeCD", label: t("cjModeCD") },
+        { field: "cmdWeight", label: t("cargoWeight") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -825,7 +831,15 @@ const ProductManifest: React.FC = () => {
       {
         field: "cmdWeight",
         headerName: t("cargoWeight"),
+        headerClass: "header-with-asterisk",
         editable: true,
+        valueGetter: (params) => {
+          // Tự động thêm 2 chữ số sau dấu phẩy
+          const value = params.data.cmdWeight;
+          console.log("cmdWeight value:", value);
+
+          return value ? parseFloat(value).toFixed(2) : "";
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cmdWeight", params);
@@ -1396,14 +1410,7 @@ const ProductManifest: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
-  const handleExport = () => {
-    excelUtils.exportToExcelSimple({
-      columns: columnDefs, // Pass column definitions
-      data: rowData, // Pass table data
-      fileName: "Mẫu-lược-khai-hàng-hóa.xlsx",
-      decorated: true, // Enable decoration (color for table)
-    });
-  };
+
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
@@ -1568,23 +1575,6 @@ const ProductManifest: React.FC = () => {
             flexWrap: "wrap",
           }}
         >
-          <Button
-            className="btn-add"
-            type="primary"
-            style={{
-              padding: "18px",
-              border: "1px solid #5DC9EF",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              backgroundColor: "white",
-              color: "#5DC9EF",
-            }}
-            onClick={handleExport}
-          >
-            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
-          </Button>
-
           <Upload
             accept=".xlsx, .xls"
             showUploadList={false}
@@ -1657,7 +1647,7 @@ const ProductManifest: React.FC = () => {
                   style={{ marginBottom: "8px" }}
                 >
                   <Form.Item style={{ height: 0 }} name="blNo">
-                    <BookingNoSelect
+                    <CInputLabel
                       style={{ width: "100%", height: 36 }}
                       label={`${t("blNumber")}`}
                     />
@@ -1707,11 +1697,14 @@ const ProductManifest: React.FC = () => {
           <>
             <AgGridComponent
               rowData={rowData}
+              loading={loading}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
+              showExportExcel={true}
+              exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",

@@ -4,20 +4,22 @@ import SiderComponents2 from "@/components/siderComponents/sider";
 import "./index.scss";
 import {
   AiOutlineBuild,
-  AiOutlineCompass,
   AiOutlineGlobal,
   AiOutlineHome,
   AiOutlineInfoCircle,
-  AiOutlineProduct,
   AiOutlineProfile,
-  AiOutlineShoppingCart,
   AiOutlineSolution,
   AiOutlineTeam,
   AiOutlineTruck,
 } from "react-icons/ai";
-import { IoCarOutline } from "react-icons/io5";
 import { useTranslations } from "next-intl";
-import { PiStackLight } from "react-icons/pi";
+import { PiStackLight, PiTruckTrailer } from "react-icons/pi";
+import { BiCategory } from "react-icons/bi";
+import { LuBoxes } from "react-icons/lu";
+import { BsListCheck } from "react-icons/bs";
+import { RiCustomSize } from "react-icons/ri";
+import { MdOutlineImportExport } from "react-icons/md";
+import { FaTrailer } from "react-icons/fa";
 
 interface GroupMapping {
   [key: string]: {
@@ -56,24 +58,27 @@ export default function SiderCate() {
   const t = useTranslations("SiderCategory");
   const menuMapping: MenuMapping = {
     khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
-    chassis: { icon: <IoCarOutline />, title: t("chassis") },
+    chassis: { icon: <FaTrailer />, title: t("chassis") },
     cang: { icon: <AiOutlineGlobal />, title: t("terminal") },
     thong_tin_cang: {
       icon: <AiOutlineInfoCircle />,
       title: t("terminalInformation"),
     },
-    chi_dan_xep_do: { icon: <IoCarOutline />, title: t("loading_guidelines") },
-    phuong_tien: { icon: <IoCarOutline />, title: t("transport") },
-    huong: { icon: <IoCarOutline />, title: t("direction") },
+    chi_dan_xep_do: {
+      icon: <BsListCheck />,
+      title: t("loading_guidelines"),
+    },
+    phuong_tien: { icon: <PiTruckTrailer />, title: t("transport") },
+    huong: { icon: <MdOutlineImportExport />, title: t("direction") },
     phuong_thuc: { icon: <AiOutlineBuild />, title: t("method") },
     phuong_an: { icon: <AiOutlineSolution />, title: t("plan") },
-    kich_co: { icon: <AiOutlineCompass />, title: t("map_size") },
+    kich_co: { icon: <RiCustomSize />, title: t("map_size") },
     danh_muc_dung_chung: {
-      icon: <AiOutlineProduct />,
+      icon: <BiCategory />,
       title: t("shared_directory"),
     },
     loai_hang: { icon: <AiOutlineProfile />, title: t("commodity_type") },
-    hang_hoa: { icon: <AiOutlineProduct />, title: t("commodity") },
+    hang_hoa: { icon: <LuBoxes />, title: t("commodity") },
     to_doi: { icon: <AiOutlineTeam />, title: t("worker_team") },
   };
   const groupMapping: GroupMapping = {
@@ -89,7 +94,7 @@ export default function SiderCate() {
     },
     hang_hoa: {
       title: t("title_group_3"),
-      icon: <AiOutlineShoppingCart />,
+      icon: <LuBoxes />,
       order: 3,
     },
   };

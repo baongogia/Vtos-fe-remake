@@ -168,7 +168,7 @@ const ConfirmShipInformation: React.FC = () => {
     [t]
   );
 
-  const setLastCompletedStep = () => {
+  const setLastCompletedStep = useCallback(() => {
     const steps = Object.values(values);
     const lastCompletedIndex = steps.reduce(
       (lastIndex, value, index) => (value ? index : lastIndex),
@@ -181,15 +181,13 @@ const ConfirmShipInformation: React.FC = () => {
     } else {
       setEnabledReturn(false);
     }
-  };
+  }, [values]);
 
   // Hàm xử lý thay đổi ngày, cập nhật giá trị vào state
   const handleDateChange = (step: number, date: dayjs.Dayjs | null) => {
     const stepKey = `step${step}` as keyof StepValues; // Chỉ định kiểu rõ ràng
     // Cập nhật giá trị ngày vào state
     const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null; // Chỉ cập nhật nếu có giá trị
-    // Cập nhật giá trị ngày vào state (chuyển dayjs thành string nếu cần thiết)
-
     // Lấy giá trị hiện tại của các bước
     const updatedValues = {
       ...values,
@@ -226,23 +224,17 @@ const ConfirmShipInformation: React.FC = () => {
     const stepFieldMappingEntry = stepFieldMapping.find(
       (item) => item.step === step - 1
     );
-    setRowData((prev) =>
-      prev.map((row) => {
-        if (row.shipKey === selectedShipKey) {
-          const newStatus = stepFieldMappingEntry?.value ?? row.status;
-          setStatusHistory((prevHistory) => [
-            ...prevHistory,
-            row.status ?? undefined,
-          ]);
 
-          return {
-            ...row,
-            status: newStatus,
-          };
+    // Update the selected row directly using AgGrid API
+    const api = gridRef.current?.api;
+    if (api && selectedShipKey) {
+      api.forEachNode((node) => {
+        if (node.data?.shipKey === selectedShipKey) {
+          const newStatus = stepFieldMappingEntry?.value ?? node.data.status;
+          node.setDataValue("status", newStatus);
         }
-        return row;
-      })
-    );
+      });
+    }
 
     // Đồng thời cập nhật giá trị này vào form
     const stepFieldMappingKey = stepFieldMapping.find(
@@ -308,7 +300,7 @@ const ConfirmShipInformation: React.FC = () => {
       setCurrentStep(0);
       setStatusHistory([]);
     }
-  }, [selectedShipKey]);
+  }, [selectedShipKey, shipScheduleForm]);
 
   const handleSave = async () => {
     try {
@@ -374,7 +366,7 @@ const ConfirmShipInformation: React.FC = () => {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       toast.error(
         mes("error.updateInfor") +
-        (error.response?.data?.message || error.message || t("unknownError"))
+          (error.response?.data?.message || error.message || t("unknownError"))
       );
     }
   };
@@ -419,7 +411,7 @@ const ConfirmShipInformation: React.FC = () => {
 
   useEffect(() => {
     setLastCompletedStep();
-  }, [values]);
+  }, [values, setLastCompletedStep]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -523,7 +515,7 @@ const ConfirmShipInformation: React.FC = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-          // onValuesChange={handleFormChange}
+            // onValuesChange={handleFormChange}
           >
             <Row gutter={[12, 12]}>
               <div className="titleForm">

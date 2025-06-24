@@ -56,6 +56,7 @@ const Reconcile: React.FC = () => {
   const [rowData, setRowData] = useState<dtoReconcile[]>([]);
   const isActionRef = useRef("");
   const gridRef = useRef<AgGridReact>(null);
+  const [loading, setLoading] = useState(false);
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -118,6 +119,7 @@ const Reconcile: React.FC = () => {
       if (!shipKeyFromForm) {
         return;
       }
+      setLoading(true);
       try {
         const searchFilter: any = [];
 
@@ -153,6 +155,8 @@ const Reconcile: React.FC = () => {
         }
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
+      } finally {
+        setLoading(false);
       }
     },
     []
@@ -589,6 +593,12 @@ const Reconcile: React.FC = () => {
         editable: true,
         field: "mCmdWeight",
         headerName: t("cargoWeight"),
+        valueGetter: (params) => {
+          // Tự động thêm 2 chữ số sau dấu phẩy
+          const value = params.data.mCmdWeight;
+          return value ? parseFloat(value).toFixed(2) : "";
+        },
+
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -954,6 +964,11 @@ const Reconcile: React.FC = () => {
         },
         field: "cCmdWeight",
         headerName: t("cmdWeight"),
+        valueGetter: (params: any) => {
+          // Tự động thêm 2 chữ số sau dấu phẩy
+          const value = params.data.cCmdWeight;
+          return value ? parseFloat(value).toFixed(2) : "";
+        },
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -1470,6 +1485,7 @@ const Reconcile: React.FC = () => {
           <>
             <AgGridComponent
               rowData={rowData}
+              loading={loading}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}

@@ -4,9 +4,6 @@ import SiderComponents2 from "@/components/siderComponents/sider";
 import "./index.scss";
 import {
   AiOutlineApi,
-  AiOutlineAppstoreAdd,
-  AiOutlineCar,
-  AiOutlineContacts,
   AiOutlineContainer,
   AiOutlineDashboard,
   AiOutlineExpand,
@@ -18,7 +15,6 @@ import {
   AiOutlineNodeExpand,
   AiOutlineNodeIndex,
   AiOutlineProduct,
-  AiOutlineQrcode,
   AiOutlineRise,
   AiOutlineSchedule,
   AiOutlineSearch,
@@ -31,6 +27,9 @@ import {
 } from "react-icons/ai";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { BiExport, BiImport } from "react-icons/bi";
+import { FaSearch, FaSnowflake } from "react-icons/fa";
+import { TbListSearch } from "react-icons/tb";
 
 interface GroupMapping {
   [key: string]: {
@@ -106,11 +105,11 @@ export default function SiderOM() {
       title: t("customs_declaration_update"),
     },
     truy_van_thong_tin_container: {
-      icon: <AiOutlineContacts />,
+      icon: <FaSearch />,
       title: t("container_information_query"),
     },
     truy_van_container_theo_danh_sach: {
-      icon: <AiOutlineCar />,
+      icon: <TbListSearch />,
       title: t("query_containers_by_list"),
     },
     truy_van_danh_sach_container: {
@@ -161,22 +160,22 @@ export default function SiderOM() {
   const groupMapping: GroupMapping = {
     hang_nhap: {
       title: t("title_group_1"),
-      icon: <AiOutlineTruck />,
+      icon: <BiImport />,
       order: 1, // Vị trí thứ 1
     },
     hang_xuat: {
       title: t("title_group_2"),
-      icon: <AiOutlineAppstoreAdd />,
+      icon: <BiExport />,
       order: 2, // Vị trí thứ 2
     },
     container: {
       title: t("title_group_3"),
-      icon: <AiOutlineQrcode />,
+      icon: <AiOutlineTruck />,
       order: 3, // Vị trí thứ 3
     },
     container_lanh: {
       title: t("title_group_4"),
-      icon: <AiOutlineProduct />,
+      icon: <FaSnowflake />,
       order: 4, // Vị trí thứ 4
     },
   };

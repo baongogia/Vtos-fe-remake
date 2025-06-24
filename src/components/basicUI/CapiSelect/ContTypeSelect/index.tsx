@@ -57,6 +57,12 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
       console.error("Error fetching operator data:", error);
     }
   };
+  console.log(
+    "CntrTypeSelect rendered with value:",
+    cntrType,
+    "defaultValue:",
+    defaultValue
+  );
 
   useEffect(() => {
     fetchCntrClass();
@@ -91,7 +97,7 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
           ...cntrType.map((cntrType, index) => ({
             key: `${cntrType.code}-${index}`,
             value: cntrType.code,
-            label: cntrType.code,
+            label: cntrType.description,
           })),
         ]}
       />

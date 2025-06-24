@@ -3,9 +3,7 @@ import React, { useEffect, useState } from "react";
 import SiderComponents2 from "@/components/siderComponents/sider";
 import "./index.scss";
 import {
-  AiOutlineAppstore,
-  AiOutlineCluster,
-  AiOutlineDocker,
+  AiFillBank,
   AiOutlineDownload,
   AiOutlineEye,
   AiOutlineFileDone,
@@ -18,7 +16,6 @@ import {
   AiOutlinePrinter,
   AiOutlineRedo,
   AiOutlineSearch,
-  AiOutlineTable,
   AiOutlineTool,
   AiOutlineTruck,
   AiOutlineUpload,
@@ -26,6 +23,9 @@ import {
 } from "react-icons/ai";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { FaShip } from "react-icons/fa";
+import { GiCargoShip, GiCrane } from "react-icons/gi";
+import { MdOutlineWarehouse } from "react-icons/md";
 
 interface GroupMapping {
   [key: string]: {
@@ -92,7 +92,7 @@ export default function SiderMC() {
     },
     //Tàu
     cong_viec_cau_tau: {
-      icon: <AiOutlineCluster />,
+      icon: <GiCrane />,
       title: t("shipJob"),
     },
     giam_sat_container_tren_tau: {
@@ -134,17 +134,17 @@ export default function SiderMC() {
     },
     sa_lan: {
       title: t("title_group_2"),
-      icon: <AiOutlineTable />,
+      icon: <FaShip />,
       order: 2, // Vị trí thứ 2
     },
     tau: {
       title: t("title_group_3"),
-      icon: <AiOutlineDocker />,
+      icon: <GiCargoShip />,
       order: 3, // Vị trí thứ 3
     },
     cfs: {
       title: t("title_group_4"),
-      icon: <AiOutlineAppstore />,
+      icon: <MdOutlineWarehouse />,
       order: 4, // Vị trí thứ 4
     },
     truy_van: {
@@ -154,7 +154,7 @@ export default function SiderMC() {
     },
     cong: {
       title: t("title_group_6"),
-      icon: <AiOutlineHome />,
+      icon: <AiFillBank />,
       order: 6, // Vị trí thứ 4
     },
     thiet_bi: {

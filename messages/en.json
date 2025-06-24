@@ -4152,7 +4152,12 @@
     "fpod": "Final Port of Discharge",
     "reset": "Reset",
     "bg_color": "Background Color",
-    "force_color": "Force Color"
+    "force_color": "Force Color",
+    "search": "Search...",
+    "code": "Code",
+    "bgColor": "Background Color",
+    "foreColor": "Foreground Color",
+    "description": "Description"
   },
   "WeightGrouping": {
     "journey": "Journey",
@@ -6160,6 +6165,7 @@
   "InformationShip": {
     "ship_infor": "Ship Information",
     "ship_code": "Ship Code",
+    "note": "Note",
     "ship_name": "Ship Name",
     "please_select_ship_code": "Please select a ship code",
     "please_enter_ship_name": "Please enter the ship name",

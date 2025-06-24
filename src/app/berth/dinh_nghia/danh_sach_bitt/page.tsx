@@ -168,11 +168,11 @@ const BittList: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -394,27 +394,29 @@ const BittList: React.FC = () => {
 
   // Thêm Modal để nhập số dòng mới
 
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback((count: number) => {
-    if (count > 0) {
-      const newRows: dtoListBitt[] = [];
-      for (let i = 0; i < count; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`,
-          berthCD: "",
-          bittCD: "",
-          coordX: "",
-          coordY: "",
-          note: "",
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoListBitt[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`,
+            berthCD: "",
+            bittCD: "",
+            coordX: "",
+            coordY: "",
+            note: "",
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.enterValidRowsCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-      toast.success(mes("success.rowsAdded", { count: count }));
-    } else {
-      toast.error(mes("error.enterValidRowsCount"));
-    }
-  }, [mes]);
+    },
+    [mes]
+  );
 
   // Xử lý khi nhấn Cancel trên Modal
   // Xóa các dòng được chọn
@@ -458,7 +460,6 @@ const BittList: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
-
   usePasteHandler(
     () => rowData,
     (newData) => {
@@ -587,7 +588,7 @@ const BittList: React.FC = () => {
 
   if (!isClient) {
     return null; // Tránh render trên server
-  } 
+  }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
@@ -633,7 +634,6 @@ const BittList: React.FC = () => {
                 modalInitialCount: 1,
                 buttonProps: buttonProps,
                 onModalOk: handleModalOk,
-
               }}
             />
           </>
