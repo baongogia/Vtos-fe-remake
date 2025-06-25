@@ -16,7 +16,7 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { getDisplaynDownloadHistory } from "@/services/his/api";
 import { toast } from "react-toastify";
 import InputShip from "@/components/chooseShip";
-import moment from "moment";
+import dayjs from "dayjs";
 
 // Định nghĩa interface DisplaynDownloadHistory
 export interface DisplaynDownloadHistory {
@@ -34,7 +34,7 @@ export interface DisplaynDownloadHistory {
   blNo: string; // Số vận đơn
   bookNo: string; // Số booking
   cusCD: string; // Chủ hàng
-  cargoType: string; // Loại hàng  -- chưa có 
+  cargoType: string; // Loại hàng  -- chưa có
   cmdCD: string; // Hàng hóa
   shipCD: string; // Mã tàu
   cjModeCD: string; // Phương án
@@ -76,10 +76,18 @@ const DisplaynDownloadHistory: React.FC = () => {
     blNo?: string,
     bookNo?: string,
     cntrNo?: string,
-    cntrClass?: string,
+    cntrClass?: string
   ) => {
     try {
-      const res = await getDisplaynDownloadHistory(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
+      const res = await getDisplaynDownloadHistory(
+        fromDate,
+        toDate,
+        shipKey,
+        blNo,
+        bookNo,
+        cntrNo,
+        cntrClass
+      );
       const data = res.data;
       setRowData(data);
       // if (data.length === 0) {
@@ -93,10 +101,10 @@ const DisplaynDownloadHistory: React.FC = () => {
   };
 
   const onFinish = (values: any) => {
-    const { DateRange, shipKey, blNo, bookNo, cntrNo, cntrClass} = values;
-      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
-      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
-      fetchData(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
+    const { DateRange, shipKey, blNo, bookNo, cntrNo, cntrClass } = values;
+    const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+    const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+    fetchData(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
   };
 
   const handleSelectedShip = (selectedShip: any) => {
@@ -105,13 +113,16 @@ const DisplaynDownloadHistory: React.FC = () => {
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "cntrNo", headerName: t("ctnNo"), editable: false },
-    { field: "changeDate", headerName: t("changedAt"), editable: false,
+    {
+      field: "changeDate",
+      headerName: t("changedAt"),
+      editable: false,
       type: "date",
       valueFormatter: (params: any) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
       },
-     },
+    },
     { field: "modifiedBy", headerName: t("changedBy"), editable: false },
     { field: "modifiedType", headerName: t("operation"), editable: false },
     { field: "hasCompared", headerName: t("confirm"), editable: false },
@@ -192,7 +203,7 @@ const DisplaynDownloadHistory: React.FC = () => {
                     <CRangePicker
                       placeholder={[t("fromDate"), t("toDate")]}
                       className="input-field"
-                      style={{height: "36px"}}
+                      style={{ height: "36px" }}
                     />
                   </Form.Item>
                 </div>
@@ -238,7 +249,7 @@ const DisplaynDownloadHistory: React.FC = () => {
                         backgroundColor: "white",
                         color: "#EFB008",
                         width: "100%",
-                        height: "36px"
+                        height: "36px",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -267,7 +278,7 @@ const DisplaynDownloadHistory: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }

@@ -19,7 +19,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { Dayjs } from "dayjs";
-import moment from "moment";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -135,8 +135,8 @@ const ContainerAlert: React.FC = () => {
         headerName: t("createDate"),
         editable: false,
         valueFormatter: (params: any) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:mm") : "";
         },
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
@@ -181,8 +181,8 @@ const ContainerAlert: React.FC = () => {
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor",
         valueFormatter: (params: any) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:mm") : "";
         },
       },
       { field: "holdReason", headerName: t("warningMessage"), editable: true },

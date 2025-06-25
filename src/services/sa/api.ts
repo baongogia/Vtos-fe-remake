@@ -25,6 +25,7 @@ export const postUser = (data: dtoUser) => {
 export const updateUserProfile = (id: string, data: dtoUser) => {
   return api.put(`/v1/sa/user/profile/${id}`, data);
 };
+
 export const updateUserPassword = (id: string, data: dtoPassword) => {
   return api.put(`/v1/sa/user/password/${id}`, data);
 };

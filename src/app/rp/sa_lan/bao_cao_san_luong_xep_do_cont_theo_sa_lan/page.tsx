@@ -11,7 +11,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Total from "./Total";
 import Details from "./Details";
 import { toast } from "react-toastify";
-import moment from "moment";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -67,7 +66,11 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
       label: t("details"),
       children: (
         <>
-          <Details filter={filter} onSubmit={submitCount} setFullData={setFullData}/>
+          <Details
+            filter={filter}
+            onSubmit={submitCount}
+            setFullData={setFullData}
+          />
         </>
       ),
     },
@@ -379,7 +382,7 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
                               onChange={(dates) => {
                                 if (dates) {
                                   // const fromDate = dates.toISOString();
-                                  const fromDate = moment(
+                                  const fromDate = dayjs(
                                     dates.toISOString()
                                   ).format("YYYY-MM-DD HH:mm:ss");
                                   // Cập nhật lại giá trị form với ngày đã chuyển đổi
@@ -403,7 +406,7 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
                               format="YYYY-MM-DD HH:mm:ss"
                               onChange={(dates) => {
                                 if (dates) {
-                                  const toDate = moment(
+                                  const toDate = dayjs(
                                     dates.toISOString()
                                   ).format("YYYY-MM-DD HH:mm:ss");
                                   // Cập nhật lại giá trị form với ngày đã chuyển đổi
@@ -560,7 +563,9 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
             <p style={{ fontWeight: 600 }}>45 F: {fullData?.sum45f ?? 0}</p>
           </Col>
           <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: {fullData?.totalContainers ?? 0}</p>
+            <p style={{ fontWeight: 600 }}>
+              {t("totalContainers")}: {fullData?.totalContainers ?? 0}
+            </p>
           </Col>
           <Col span={8}>
             <p style={{ fontWeight: 600 }}>20 E: {fullData?.sum20e ?? 0}</p>
@@ -572,7 +577,9 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
             <p style={{ fontWeight: 600 }}>45 E: {fullData?.sum45e ?? 0}</p>
           </Col>
           <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: {fullData?.totalTeu ?? 0}</p>
+            <p style={{ fontWeight: 600 }}>
+              {t("totalTEU")}: {fullData?.totalTeu ?? 0}
+            </p>
           </Col>
           <Col
             style={{
@@ -581,7 +588,9 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
             }}
             span={24}
           >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: {fullData?.totalWeight ?? 0}</p>
+            <p style={{ fontWeight: 600 }}>
+              {t("totalWeight")}: {fullData?.totalWeight ?? 0}
+            </p>
           </Col>
         </Row>
       }

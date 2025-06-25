@@ -34,7 +34,7 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { addNoticeVesselServiceDtl } from "@/services/ca/api";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
-import moment from "moment";
+import dayjs from "dayjs";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { ChangedValue } from "@/model/dtoUpdate";
@@ -310,30 +310,30 @@ function TrainService() {
     }
   };
 
-
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback((count: number) => {
-    if (count > 0) {
-      const newRows: any[] = [];
-      for (let i = 0; i < count; i++) {
-        newRows.push({
-          noticeVesselServiceCD: noticeVesselServiceCD,
-          cjModeName: "",
-          cjModeSL: 0,
-          cjModeCD: selectedSolution,
-          isNew: true, // Đánh dấu là dòng mới
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: any[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            noticeVesselServiceCD: noticeVesselServiceCD,
+            cjModeName: "",
+            cjModeSL: 0,
+            cjModeCD: selectedSolution,
+            isNew: true, // Đánh dấu là dòng mới
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]); // Thêm dòng mới vào dữ liệu hiện tại
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      setRowData((prev) => [...newRows, ...prev]); // Thêm dòng mới vào dữ liệu hiện tại
-      toast.success(mes("success.rowsAdded", { count: count }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [noticeVesselServiceCD, mes, selectedSolution]);
+    },
+    [noticeVesselServiceCD, mes, selectedSolution]
+  );
 
   // Xử lý khi nhấn Cancel trên Modal
-
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -371,7 +371,6 @@ function TrainService() {
   useEffect(() => {
     if (ship && shipInforForm) {
       shipInforForm.setFieldsValue(ship); // Đồng bộ dữ liệu từ `ship` vào form
-      console.log("Ship info updated in form:", ship); // Debug thông tin ship
     }
   }, [ship, shipInforForm]);
 
@@ -416,8 +415,8 @@ function TrainService() {
       });
 
       // Định dạng ngày
-      const formattedFromDate = moment(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
-      const formattedToDate = moment(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
+      const formattedFromDate = dayjs(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
+      const formattedToDate = dayjs(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
 
       // Hiển thị thông báo thành công
       if (roiCauRaPhaoBoolean && fromDate && toDate) {
@@ -438,7 +437,6 @@ function TrainService() {
       toast.error(mes("error.saveChanges", { error: error.message }));
     }
   }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD]);
-
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -490,7 +488,6 @@ function TrainService() {
             }}
           />
         </Form.Item>
-
       </div>
     ),
   };
@@ -501,7 +498,6 @@ function TrainService() {
 
   return (
     <div className="trainService-area">
-
       <Form
         form={serviceForm}
         name="validateOnly"

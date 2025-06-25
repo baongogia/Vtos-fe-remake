@@ -16,7 +16,6 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form } from "antd";
 import dayjs, { Dayjs } from "dayjs";
-import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -366,8 +365,8 @@ const VesselOperationChange: React.FC = () => {
                     name="date"
                     style={{ margin: 0 }}
                     initialValue={[
-                      moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                      moment().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
+                      dayjs().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
+                      dayjs().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
                     ]}
                   >
                     <CRangePicker

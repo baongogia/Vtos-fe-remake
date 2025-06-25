@@ -91,9 +91,13 @@ const ContainerInforQuery = () => {
             onFinish={onFinish}
           >
             <section className="antd-form__keyShip">
-              <Row gutter={16}>
+              <Row gutter={[12, 12]}>
                 <Col span={8}>
-                  <Form.Item required={false} name="cntrNo">
+                  <Form.Item
+                    className="antd-form__item"
+                    required={false}
+                    name="cntrNo"
+                  >
                     <CInputLabel
                       onPressEnter={(e) => {
                         if (e.key === "Enter") {
@@ -178,7 +182,7 @@ const ContainerInforQuery = () => {
             </section>
             <section>
               <>
-                <Row gutter={24}>
+                <Row gutter={[12, 12]}>
                   {/* section left 1 */}
                   <Col className="px-3" span={8}>
                     <Divider
@@ -188,7 +192,7 @@ const ContainerInforQuery = () => {
                     >
                       {t("ctnInformation")}
                     </Divider>
-                    <Row gutter={25}>
+                    <Row gutter={[12, 12]}>
                       <div style={{ display: "flex" }}>
                         <Col span={8}>
                           <Form.Item
@@ -464,7 +468,7 @@ const ContainerInforQuery = () => {
                       >
                         {t("shipInformation")}
                       </Divider>
-                      <Row gutter={25}>
+                      <Row gutter={[12, 12]}>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
@@ -506,26 +510,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label={t("shipName")} readOnly />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="imExVoy"
-                            name="imExVoy"
-                          >
-                            <CInputLabel label={t("importVoyage")} readOnly />
-                          </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="imExVoy"
-                            name="imExVoy"
-                          >
-                            <CInputLabel label={t("exportVoyage")} readOnly />
-                          </Form.Item>
-                        </Col>
+
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
@@ -534,6 +519,20 @@ const ContainerInforQuery = () => {
                             name="vPos"
                           >
                             <CInputLabel label={t("shipPosition")} readOnly />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            className="antd-form__item"
+                            required={false}
+                            id="imExVoy"
+                            name="imExVoy"
+                          >
+                            <CInputLabel
+                              label="Chuyến nhập / xuất"
+                              value={`${form.getFieldValue("imExVoy") || ""} `}
+                              readOnly
+                            />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -645,7 +644,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label={t("romoocNum")} readOnly />
                           </Form.Item>
                         </Col>
-                        <Col span={24}>
+                        <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -709,7 +708,7 @@ const ContainerInforQuery = () => {
                       >
                         {t("otherRelatedInfor")}
                       </Divider>
-                      <Row gutter={25}>
+                      <Row gutter={[12, 12]}>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"

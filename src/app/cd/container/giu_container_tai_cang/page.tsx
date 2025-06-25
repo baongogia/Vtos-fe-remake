@@ -138,13 +138,13 @@ const ContainerHoldAtPort: React.FC = () => {
 
   const columnDefs = useMemo(
     () => [
-      { field: "code", headerName: t("shipKey"), editable: false },
+      { field: "shipKey", headerName: t("shipKey"), editable: false },
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("voyage"), editable: false },
       { field: "cntrNo", headerName: t("ctnNum"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "classMode.className", headerName: t("class"), editable: false },
-      { field: "isoSZTP", headerName: t("sizeISO"), editable: false },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: false },
       { field: "terHoldCHK", headerName: t("hold"), editable: true },
       {
         field: "terHoldDate",

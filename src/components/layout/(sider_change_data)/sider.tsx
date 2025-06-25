@@ -14,10 +14,7 @@ import {
   AiOutlineSwap,
 } from "react-icons/ai";
 import { FaDocker } from "react-icons/fa";
-import {
-  IoBulbOutline,
-  IoWarningOutline,
-} from "react-icons/io5";
+import { IoBulbOutline, IoWarningOutline } from "react-icons/io5";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
 import { FaBuildingUser } from "react-icons/fa6";
@@ -217,7 +214,7 @@ export default function SiderCD() {
                         width: 90,
                         height: 75,
                         borderRadius: 14,
-                        background: `linear-gradient(to bottom left, #0d47a1 70%, #1e88e5)`,
+                        background: `linear-gradient(to right, #0d47a1, #1e88e5)`,
                         opacity: 0.85,
                         transform: "translateX(-2.7px)",
                         cursor: "pointer",

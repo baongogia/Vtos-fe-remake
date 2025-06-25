@@ -23,7 +23,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Checkbox, Col, Form, Row } from "antd";
-import moment from "moment";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -281,7 +281,7 @@ const ContainerListQuery: React.FC = () => {
         headerName: t("enteredYardDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
@@ -290,7 +290,7 @@ const ContainerListQuery: React.FC = () => {
         headerName: t("exitedYardDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },

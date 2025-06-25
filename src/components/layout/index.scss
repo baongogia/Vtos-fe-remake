@@ -92,7 +92,7 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
 ///////////////////////////HEADER//////////////////////////
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap");
 .headerS {
-  background-color: #02b8fa !important;
+  background-image: linear-gradient(271deg, #015c92, #00c4ff) !important;
   box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.4);
   height: 68px !important;
   border-radius: 0px 0px 10px 10px;
@@ -195,7 +195,7 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
   box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
   transform: skewX(-20deg);
   z-index: 1;
-  opacity: 0.7;
+  opacity: 0.5;
 }
 
 // Dark mode
@@ -303,7 +303,7 @@ $blueQueen: rgba(69, 105, 144, 1);
 }
 
 .profile-header {
-  background: linear-gradient(135deg, #295587, #3f87a6);
+  background: linear-gradient(271deg, #015c92, #00c4ff);
   color: #fff;
   font-weight: bold;
   font-size: 2.2vmin;

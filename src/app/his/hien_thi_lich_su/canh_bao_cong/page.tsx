@@ -12,9 +12,9 @@ import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { getHoldContainer } from "@/services/his/api";
+import dayjs from "dayjs";
 
 // Định nghĩa interface ContainerWarning
 export interface ContainerWarning {
@@ -39,15 +39,15 @@ const ContainerWarning: React.FC = () => {
     { field: "cntrNo", headerName: t("ctnNo"), editable: false },
     { field: "modifiedType", headerName: t("operation"), editable: false },
     {
-      field: "changeDate",  // thiếu trường 
+      field: "changeDate", // thiếu trường
       headerName: t("changeDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "changedBy", headerName: t("changedBy"), editable: false },  // thiếu trường 
+    { field: "changedBy", headerName: t("changedBy"), editable: false }, // thiếu trường
     { field: "oprID", headerName: t("operator"), editable: false },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     {
@@ -55,7 +55,7 @@ const ContainerWarning: React.FC = () => {
       headerName: t("expirationDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },

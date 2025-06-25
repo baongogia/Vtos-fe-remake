@@ -12,7 +12,6 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
-import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -150,7 +149,7 @@ function ReportReeferContOutput() {
         headerName: t("arrivalDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -159,7 +158,7 @@ function ReportReeferContOutput() {
         headerName: t("plugDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -168,7 +167,7 @@ function ReportReeferContOutput() {
         headerName: t("unPlugDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -177,7 +176,7 @@ function ReportReeferContOutput() {
         headerName: t("yardOutDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },

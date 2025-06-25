@@ -166,7 +166,6 @@ export default function LiftOnOffOrder() {
       await updateBayRef(payload);
       toast.success(mes("success.updateInfor"));
 
-      // Keep showing the effect for a moment after success
       setTimeout(() => {
         setShowSaveEffect(false);
       }, 1000);

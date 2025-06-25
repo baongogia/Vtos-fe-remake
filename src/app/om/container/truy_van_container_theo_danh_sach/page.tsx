@@ -6,7 +6,7 @@ import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetailsMain } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import moment from "moment";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -93,7 +93,7 @@ const QueryContainerByList: React.FC = () => {
         headerName: t("enteredYardDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
@@ -102,7 +102,7 @@ const QueryContainerByList: React.FC = () => {
         headerName: t("exitedYardDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },

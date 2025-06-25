@@ -7,7 +7,13 @@ import LayoutContent from "@/components/layoutContent";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
-import { addEDIFileName, deteleEDIFileName, getEDIFileFormat, getEDIFileName, updateEDIFileName } from "@/services/edi/api";
+import {
+  addEDIFileName,
+  deteleEDIFileName,
+  getEDIFileFormat,
+  getEDIFileName,
+  updateEDIFileName,
+} from "@/services/edi/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -39,7 +45,6 @@ function EDIFileFormat() {
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowSelected, setRowSelected] = useState<number>(0);
 
-
   const fetchData = useCallback(async (customerValue: string) => {
     try {
       const res = await getEDIFileFormat(customerValue);
@@ -70,7 +75,9 @@ function EDIFileFormat() {
     if (partnerCode) {
       try {
         const response = await getEDIFileName(partnerCode);
-        const detailData = Array.isArray(response.data.data) ? response.data.data : [];
+        const detailData = Array.isArray(response.data.data)
+          ? response.data.data
+          : [];
         setRowDataTemp(detailData);
         setRowData2(detailData);
       } catch (error: any) {
@@ -115,7 +122,8 @@ function EDIFileFormat() {
 
   const columnDefs2 = [
     {
-      headerName: t("msgId") + (validationErrors.includes("messageId") ? " ⚠️" : ""),
+      headerName:
+        t("msgId") + (validationErrors.includes("messageId") ? " ⚠️" : ""),
       headerClass: "header-with-asterisk",
       field: "messageId",
       headerTooltip:
@@ -150,30 +158,10 @@ function EDIFileFormat() {
     {
       headerName: t("fromDateFormat"),
       field: "fromDateFormat",
-      // type: "date",
-      // cellEditor: DatepickerCellEditor,
-      // cellEditorParams: {
-      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-      //   format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-      // },
-      // valueFormatter: (params: any) => {
-      //   const date = moment(params.value);
-      //   return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
-      // },
     },
     {
       headerName: t("toDateFormat"),
       field: "toDateFormat",
-      // type: "date",
-      // cellEditor: DatepickerCellEditor,
-      // cellEditorParams: {
-      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-      //   format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-      // },
-      // valueFormatter: (params: any) => {
-      //   const date = moment(params.value);
-      //   return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
-      // },
     },
     {
       headerName: t("fileFormat"),
@@ -221,7 +209,9 @@ function EDIFileFormat() {
 
       // Cập nhật danh sách các dòng đã chỉnh sửa
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.messageId !== event.data.messageId);
+        const updatedRows = prev.filter(
+          (row) => row.messageId !== event.data.messageId
+        );
         updatedRows.push(event.data);
 
         const allMessageIds = rowData2.map((row) => row.messageId);
@@ -244,40 +234,43 @@ function EDIFileFormat() {
     [rowData2]
   );
 
-  const validateRowData2 = useCallback((data: dtoFileNameList): boolean => {
-    const currentStatus = rowStatus.get(data.messageId || "") || {
-      isSaved: false,
-      isError: false,
-    };
+  const validateRowData2 = useCallback(
+    (data: dtoFileNameList): boolean => {
+      const currentStatus = rowStatus.get(data.messageId || "") || {
+        isSaved: false,
+        isError: false,
+      };
 
-    if (currentStatus.isSaved) return true;
-    let isValid = true;
-    const newErrors: string[] = [];
+      if (currentStatus.isSaved) return true;
+      let isValid = true;
+      const newErrors: string[] = [];
 
-    if (!validateField(t("messageId"), data.messageId, true, "messageId")) {
-      newErrors.push("messageId");
-      isValid = false;
-    }
-    setValidationErrors(newErrors);
+      if (!validateField(t("messageId"), data.messageId, true, "messageId")) {
+        newErrors.push("messageId");
+        isValid = false;
+      }
+      setValidationErrors(newErrors);
 
-    setRowStatus((prev) =>
-      new Map(prev).set(data.messageId || "", {
-        isSaved: isValid,
-        isError: !isValid,
-      })
-    );
+      setRowStatus((prev) =>
+        new Map(prev).set(data.messageId || "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
 
-    // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
-    setRowData2((prev) =>
-      prev.map((row) =>
-        row.messageId === data.messageId
-          ? { ...row, isError: !isValid, isSaved: isValid }
-          : row
-      )
-    );
+      // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
+      setRowData2((prev) =>
+        prev.map((row) =>
+          row.messageId === data.messageId
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
 
-    return isValid;
-  }, [t, rowStatus]);
+      return isValid;
+    },
+    [t, rowStatus]
+  );
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -287,7 +280,6 @@ function EDIFileFormat() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-
       // Lọc các dòng đã chỉnh sửa, chỉ lấy các dòng duy nhất dựa trên messageId
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         if (!acc.some((r: any) => r.messageId === row.messageId)) acc.push(row);
@@ -318,7 +310,8 @@ function EDIFileFormat() {
       const updatedRowIds = new Set<string>();
 
       const newRows = uniqueEditedRows.filter(
-        (row: any) => !rowDataTemp.some((existing) => existing.messageId === row.messageId)
+        (row: any) =>
+          !rowDataTemp.some((existing) => existing.messageId === row.messageId)
       );
 
       const updatedRows = editedRows.filter((row) => {
@@ -383,7 +376,9 @@ function EDIFileFormat() {
 
         setRowData2((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.messageId === row.messageId)
+            editedRows.some(
+              (editedRow) => editedRow.messageId === row.messageId
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -397,7 +392,16 @@ function EDIFileFormat() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [t, editedRows, rowDataTemp, mes, validateRowData2, changedValues, fetchData, customerValue]);
+  }, [
+    t,
+    editedRows,
+    rowDataTemp,
+    mes,
+    validateRowData2,
+    changedValues,
+    fetchData,
+    customerValue,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -453,7 +457,7 @@ function EDIFileFormat() {
       }
       setRowData2(remainingRows);
       toast.success(mes("success.rowsDeleted"));
-      // fetchData(customerValue); 
+      // fetchData(customerValue);
     } catch (error: any) {
       toast.error(
         mes("error.deletingRows", { error: error.response?.data?.message })
@@ -494,7 +498,7 @@ function EDIFileFormat() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                paddingBottom: "12px"
+                paddingBottom: "12px",
               }}
             >
               <Col span={6}>

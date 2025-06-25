@@ -239,6 +239,14 @@ html.dark .search {
 
 .search {
   width: 100%;
+  border: #003366 1px solid !important;
+  text-indent: 0% !important;
+}
+
+#filter-text-box::placeholder {
+  color: #003366;
+  opacity: 0.6;
+  letter-spacing: 0.5px;
 }
 
 .filter-icon-container {
@@ -267,7 +275,7 @@ html.dark .search {
 
 .search__icon {
   cursor: pointer;
-  color: #0078d7;
+  color: #003366;
 
   [data-theme="dark"] & {
     color: #8bd8f4;

@@ -13,9 +13,9 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { getHisCont } from "@/services/his/api";
+import dayjs from "dayjs";
 
 // Định nghĩa interface Container
 export interface Container {
@@ -89,26 +89,26 @@ const Container: React.FC = () => {
       headerName: t("changeDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "modifiedType", headerName: t("operation"), editable: false },  
+    { field: "modifiedType", headerName: t("operation"), editable: false },
     { field: "oprCD", headerName: t("operator"), editable: false },
     { field: "cntrClass", headerName: t("direction"), editable: false },
     { field: "localSztp", headerName: t("size"), editable: false },
     { field: "isoSztp", headerName: t("sizeIso"), editable: false },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     { field: "cmStatus", headerName: t("ctnStatus"), editable: false },
-    { field: "vsif", headerName: t("shipYearVoy"), editable: false },   // chưa biết
+    { field: "vsif", headerName: t("shipYearVoy"), editable: false }, // chưa biết
     { field: "imExVoy", headerName: t("tripNX"), editable: false },
     {
       field: "dateIn",
       headerName: t("enteredYardDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
     },
@@ -117,35 +117,35 @@ const Container: React.FC = () => {
       headerName: t("exitedYardDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
     },
-    { field: "cjModeOutCD", headerName: t("exportSolution"), editable: false, },
+    { field: "cjModeOutCD", headerName: t("exportSolution"), editable: false },
     { field: "dMethodOutCD", headerName: t("exportMethod"), editable: false },
     { field: "bookingNo", headerName: t("bookingNo"), editable: false },
     { field: "cmdCD", headerName: t("commandNo"), editable: false },
     { field: "cWeight", headerName: t("cargoWeight"), editable: false },
     { field: "vgm", headerName: t("vgm"), editable: false },
     { field: "wgtGrp", headerName: t("weightGroup"), editable: false },
-    { field: "viTriBai", headerName: t("yardPosition"), editable: false },  
-    { field: "vPos", headerName: t("shipPosition"), editable: false },   
+    { field: "viTriBai", headerName: t("yardPosition"), editable: false },
+    { field: "vPos", headerName: t("shipPosition"), editable: false },
     { field: "sealNo", headerName: t("sealNumber"), editable: false },
     { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
     { field: "portCD", headerName: t("loadingPort"), editable: false },
     { field: "pod", headerName: t("dischargePort"), editable: false },
-    { field: "fpod", headerName: t("destinationPort"), editable: false, },
+    { field: "fpod", headerName: t("destinationPort"), editable: false },
     { field: "cjModeCD", headerName: t("solution"), editable: false },
-    { field: "dMethodCD", headerName: t("deliverySolution"), editable: false, },
+    { field: "dMethodCD", headerName: t("deliverySolution"), editable: false },
     { field: "cusCD", headerName: t("cargoOwner"), editable: false },
     { field: "cargoType", headerName: t("cargoType"), editable: false },
     { field: "cmdCD", headerName: t("cargo"), editable: false },
     { field: "class", headerName: t("class"), editable: false },
     { field: "unno", headerName: t("unNo"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
-    { field: "isLocal", headerName: t("domesticOrForeign"), editable: false, },
+    { field: "isLocal", headerName: t("domesticOrForeign"), editable: false },
     { field: "note", headerName: t("note"), editable: false },
-    { field: "specialWarnMsg", headerName: t("internalNote"), editable: false }, 
+    { field: "specialWarnMsg", headerName: t("internalNote"), editable: false },
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
     { field: "oogRight", headerName: t("oogRight"), editable: false },
@@ -156,9 +156,9 @@ const Container: React.FC = () => {
     { field: "sttMnf", headerName: t("transit"), editable: false },
     { field: "cTLHQ", headerName: t("tlhq"), editable: false },
     { field: "terHoldCHK", headerName: t("hold"), editable: false },
-    { field: "contCondition", headerName: t("shellStatus"), editable: false }, 
-    { field: "hInsCD", headerName: t("loadUnloadGuide"), editable: false, },  
-    { field: "tKHXNo", headerName: t("declaration"), editable: false }, 
+    { field: "contCondition", headerName: t("shellStatus"), editable: false },
+    { field: "hInsCD", headerName: t("loadUnloadGuide"), editable: false },
+    { field: "tKHXNo", headerName: t("declaration"), editable: false },
   ]);
 
   const handleSelectedShip = (selectedShip: any) => {
@@ -166,8 +166,8 @@ const Container: React.FC = () => {
   };
 
   const fetchData = async (
-    cntrNo?: string, 
-    shipKey?: string, 
+    cntrNo?: string,
+    shipKey?: string,
     fromDate?: string,
     toDate?: string
   ) => {

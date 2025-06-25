@@ -31,6 +31,10 @@
   }
 }
 
+.nopadding {
+  padding: 0 !important;
+}
+
 .ant-checkbox-wrapper {
   @media (max-width: 1024px) {
     margin-left: 15%;

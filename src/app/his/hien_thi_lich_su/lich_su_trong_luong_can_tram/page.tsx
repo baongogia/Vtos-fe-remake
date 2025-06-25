@@ -13,9 +13,9 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { getContWeigh } from "@/services/his/api";
+import dayjs from "dayjs";
 
 // Định nghĩa interface WeightStationHistory
 export interface WeightStationHistory {
@@ -52,7 +52,7 @@ const WeightStationHistory: React.FC = () => {
       headerName: t("weighingStartTime"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -61,7 +61,7 @@ const WeightStationHistory: React.FC = () => {
       headerName: t("weighingEndTime"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -102,21 +102,20 @@ const WeightStationHistory: React.FC = () => {
 
   const onFinish = (values: any) => {
     const { DateRange, cntrNo } = values;
-  
+
     if (!DateRange) {
       toast.warning("Vui lòng chọn khoảng thời gian");
       return;
     }
-  
+
     const fromDate = DateRange[0]?.toISOString() ?? "";
     const toDate = DateRange[1]?.toISOString() ?? "";
-    const optionWeight = values.optionWeight !== undefined ? values.optionWeight : 0;
+    const optionWeight =
+      values.optionWeight !== undefined ? values.optionWeight : 0;
 
-  
     fetchData(fromDate, toDate, optionWeight, cntrNo);
   };
-  
-  
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -151,18 +150,14 @@ const WeightStationHistory: React.FC = () => {
               <Row gutter={12}>
                 <Col span={8}>
                   <div className="vessel-schedule">
-                  <Form.Item name="optionWeight" initialValue={0}>
-  <Radio.Group className="radioGroup">
-    <CRadio className="radioFirst" value={0}>
-      {t("yardDropContainerWeighing")}
-    </CRadio>
-    <CRadio value={1}>
-      {t("serviceWeighing")}
-    </CRadio>
-  </Radio.Group>
-</Form.Item>
-
-
+                    <Form.Item name="optionWeight" initialValue={0}>
+                      <Radio.Group className="radioGroup">
+                        <CRadio className="radioFirst" value={0}>
+                          {t("yardDropContainerWeighing")}
+                        </CRadio>
+                        <CRadio value={1}>{t("serviceWeighing")}</CRadio>
+                      </Radio.Group>
+                    </Form.Item>
                   </div>
                 </Col>
                 <Col span={7}>

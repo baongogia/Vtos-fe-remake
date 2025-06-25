@@ -1,12 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
-import { getUser } from "@/services/sa/api";
+import { getUser, logout, updateUserPassword } from "@/services/sa/api";
 import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import { RootState } from "@/lib/RootReducer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   FaEnvelope,
   FaPhone,
@@ -16,6 +17,8 @@ import {
 } from "react-icons/fa";
 import { Col, Row } from "antd";
 import CInputLabel from "../basicUI/CInputLabel";
+import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface User {
   id: number;
@@ -57,10 +60,67 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
   const [userData, setUserData] = useState<User[]>([]);
   const [exitAnim, setExitAnim] = useState(false);
   const [showReset, setShowReset] = useState(false);
-  console.log(" Profile ~ userData:", userData);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const { userProfile } = useSelector((state: RootState) => state.auth);
-  console.log(" Profile ~ userProfile:", userProfile);
+
+  function findUserIdFromUserProfile(
+    userData: User[],
+    userProfile: any
+  ): number | null {
+    const foundUser = userData.find(
+      (user) => user.username === userProfile?.userName
+    );
+    return foundUser ? foundUser.id : null;
+  }
+
+  const userId = findUserIdFromUserProfile(userData, userProfile);
+
   const [canShowResetForm, setCanShowResetForm] = useState(false);
+
+  const select = useSelector(selectAuthLogin);
+  const dispatch = useDispatch();
+  const handleLogOut = useCallback(async () => {
+    try {
+      await logout(select.accessToken, select.refreshToken);
+      dispatch(clearAuthData());
+      dispatch(clearShipData());
+      localStorage.removeItem("activeGroup");
+      localStorage.removeItem("hoveredItem");
+      // Xóa cookies
+      document.cookie = "token=; Max-Age=0; path=/;";
+      document.cookie = "refreshToken=; Max-Age=0; path=/;";
+      window.location.href = "/";
+    } catch (error: any) {
+      toast.error(error.response?.data?.message);
+    }
+  }, [select, dispatch]);
+
+  const changePassword = useCallback(async () => {
+    if (userId === null) {
+      toast.error("User ID not found");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Mật khẩu mới và xác nhận mật khẩu không khớp");
+      return;
+    }
+    try {
+      const res = await updateUserPassword(userId.toString(), {
+        credentials: [
+          {
+            value: newPassword,
+          },
+        ],
+      });
+      if (res.status === 200) {
+        toast.success("Mật khẩu đã được cập nhật!");
+        handleLogOut();
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data || "Failed to change password");
+    }
+  }, [userId, newPassword, confirmPassword, handleLogOut]);
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -192,7 +252,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     }}
                     className="flip-btn"
                   >
-                    Quên mật khẩu?
+                    Thay đổi mật khẩu
                   </button>
                 </div>
               </div>
@@ -205,19 +265,23 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     <Col span={24}>
                       <CInputLabel
                         style={{ height: 40 }}
-                        label="Mật khẩu hiện tại"
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <CInputLabel
-                        style={{ height: 40 }}
                         label="Mật khẩu mới"
+                        value={newPassword}
+                        type="password"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          setNewPassword(e.target.value)
+                        }
                       />
                     </Col>
                     <Col span={24}>
                       <CInputLabel
                         style={{ height: 40 }}
                         label="Xác nhận mật khẩu mới"
+                        value={confirmPassword}
+                        type="password"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          setConfirmPassword(e.target.value)
+                        }
                       />
                     </Col>
                     <Col span={12}>
@@ -226,6 +290,8 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                         onClick={() => {
                           setShowReset(false);
                           setCanShowResetForm(false);
+                          setNewPassword("");
+                          setConfirmPassword("");
                         }}
                       >
                         Quay lại
@@ -235,9 +301,11 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                       <button
                         className="reset-btn"
                         onClick={() => {
-                          toast.success("Mật khẩu đã được cập nhật!");
+                          changePassword();
                           setShowReset(false);
                           setCanShowResetForm(false);
+                          setNewPassword("");
+                          setConfirmPassword("");
                         }}
                       >
                         Cập nhật

@@ -13,9 +13,9 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { getHisGateMonitor } from "@/services/his/api";
+import dayjs from "dayjs";
 
 // Định nghĩa interface GateWork
 export interface GateWork {
@@ -105,7 +105,7 @@ const GateWork: React.FC = () => {
       headerName: t("changeDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -167,7 +167,7 @@ const GateWork: React.FC = () => {
       headerName: t("importDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -176,7 +176,7 @@ const GateWork: React.FC = () => {
       headerName: t("commandDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
     },
@@ -196,7 +196,7 @@ const GateWork: React.FC = () => {
       headerName: t("electricityExpDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -231,7 +231,7 @@ const GateWork: React.FC = () => {
   };
 
   const fetchData = async (
-    cntrNo?: string, 
+    cntrNo?: string,
     shipKey?: string,
     fromDate?: string,
     toDate?: string

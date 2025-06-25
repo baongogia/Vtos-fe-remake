@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Input, InputProps } from "antd";
 import "./index.scss";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 interface InputWithLabelProps extends InputProps {
   label: string;
   defaultValue?: string;
   value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
-  type?: "text" | "number";
+  type?: "text" | "number" | "password";
   activeLabelBgColor?: string; // New prop for label background color
 }
 
@@ -25,6 +26,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
   const [inputValue, setInputValue] = useState<string | undefined>(
     value || defaultValue
   );
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     // Cập nhật inputValue khi value thay đổi
@@ -47,9 +49,13 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     }
   };
 
+  const toggleShowPassword = () => {
+    setShowPassword(!showPassword);
+  };
+
   return (
     <div className="input-with-label">
-      <div className="input-wrapper">
+      <div className="input-wrapper" style={{ position: "relative" }}>
         <Input
           {...inputProps}
           value={inputValue}
@@ -57,8 +63,25 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
           onChange={handleInputChange}
           onFocus={() => setHasFocus(true)}
           onBlur={() => setHasFocus(false)}
+          type={
+            type === "password" ? (showPassword ? "text" : "password") : type
+          }
           className="input-field"
         />
+        {type === "password" && (
+          <div
+            onClick={toggleShowPassword}
+            style={{
+              position: "absolute",
+              right: 12,
+              top: "50%",
+              transform: "translateY(-50%)",
+              cursor: "pointer",
+            }}
+          >
+            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          </div>
+        )}
         <div
           className={`label
     ${

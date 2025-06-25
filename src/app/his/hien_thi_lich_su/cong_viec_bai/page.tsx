@@ -13,9 +13,9 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import moment from "moment";
 import { toast } from "react-toastify";
 import { getYardWork } from "@/services/his/api";
+import dayjs from "dayjs";
 
 // Định nghĩa interface YardWork
 export interface YardWork {
@@ -47,11 +47,11 @@ export interface YardWork {
   oogBack: string; // OOG Sau
   oogFront: string; // OOG Trước
   transist: string; // Vận chuyển
-  terminalCD: string; // Số lệnh  -- chưa biết 
-  yardCrane: string; // Cẩu bãi  -- chưa biết 
-  vesselCrane: string; // Cẩu tàu  -- chưa biết 
+  terminalCD: string; // Số lệnh  -- chưa biết
+  yardCrane: string; // Cẩu bãi  -- chưa biết
+  vesselCrane: string; // Cẩu tàu  -- chưa biết
   cPOL: string; // Cảng xếp
-  yardPosition: string; // Vị trí bãi  -- chưa biết 
+  yardPosition: string; // Vị trí bãi  -- chưa biết
   dtttCode: string; // Mã DTTT
   httt: string; // HTTT
   ctractor: string; // Xe kéo
@@ -102,25 +102,25 @@ const YardWork: React.FC = () => {
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "cntrNo", headerName: t("ctnNo"), editable: false },
-    { field: "changedBy", headerName: t("changedAt"), editable: false }, 
+    { field: "changedBy", headerName: t("changedAt"), editable: false },
     {
       field: "changeDate",
       headerName: t("changeDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
     { field: "iModifiedBy", headerName: t("changedBy"), editable: false },
-    { field: "modifiedType", headerName: t("operation"), editable: false }, 
+    { field: "modifiedType", headerName: t("operation"), editable: false },
     { field: "vsif", headerName: t("shipYearVoy"), editable: false },
     { field: "imExVoy", headerName: t("tripNX"), editable: false },
-    { field: "cYardJob", headerName: t("workType"), editable: false }, 
+    { field: "cYardJob", headerName: t("workType"), editable: false },
     { field: "oprCD", headerName: t("operator"), editable: false },
     { field: "cntrClass", headerName: t("direction"), editable: false },
     { field: "isoSztp", headerName: t("sizeIso"), editable: false },
-    { field: "cFE", headerName: t("fullEmpty"), editable: false }, 
+    { field: "cFE", headerName: t("fullEmpty"), editable: false },
     { field: "cJobStatus", headerName: t("workStatus"), editable: false },
     { field: "cWeight", headerName: t("weight"), editable: false },
     { field: "cPOD", headerName: t("dischargePort"), editable: false },
@@ -146,9 +146,9 @@ const YardWork: React.FC = () => {
     { field: "equPre", headerName: t("yardCrane"), editable: false },
     { field: "equ", headerName: t("vesselCrane"), editable: false },
     { field: "cPOL", headerName: t("loadingPort"), editable: false },
-    { field: "yardPosition", headerName: t("yardPosition"), editable: false }, // thiếu trường 
-    { field: "payer", headerName: t("dtttCode"), editable: false }, 
-    { field: "paymentType", headerName: t("httt"), editable: false }, 
+    { field: "yardPosition", headerName: t("yardPosition"), editable: false }, // thiếu trường
+    { field: "payer", headerName: t("dtttCode"), editable: false },
+    { field: "paymentType", headerName: t("httt"), editable: false },
     { field: "ctractor", headerName: t("trailer"), editable: false },
     { field: "remark", headerName: t("remark"), editable: false },
   ]);
@@ -239,7 +239,7 @@ const YardWork: React.FC = () => {
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }
