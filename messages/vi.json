@@ -4073,7 +4073,7 @@
     "delete_plan": "Xóa kế hoạch"
   },
   "SiderHisViewer": {
-    "container": "Công",
+    "container": "Container",
     "crane_work": "Công việc cẩu",
     "yard_work": "Công việc bãi",
     "gate_work": "Công việc cổng",
