@@ -170,7 +170,7 @@ export default function SiderSite() {
                         width: 90,
                         height: 75,
                         borderRadius: 14,
-                        background: `linear-gradient(to bottom left, #0d47a1 70%, #1e88e5)`,
+                        background: `linear-gradient(to right, #0d47a1, #1e88e5)`,
                         opacity: 0.85,
                         transform: "translateX(-2.7px)",
                         cursor: "pointer",

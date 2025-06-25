@@ -26,7 +26,6 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
-import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -496,8 +495,8 @@ const YardOperationChange: React.FC = () => {
                     name="date"
                     style={{ margin: 0 }}
                     initialValue={[
-                      moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                      moment().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
+                      dayjs().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
+                      dayjs().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
                     ]}
                   >
                     <CRangePicker

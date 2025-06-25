@@ -19,16 +19,8 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Form,
-  message,
-  Row,
-  Switch,
-} from "antd";
+import { Button, Col, Form, message, Row, Switch } from "antd";
 import dayjs from "dayjs";
-import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -160,7 +152,7 @@ function ReeferContainerMonitor() {
         headerName: t("plugDate"),
         editable: true,
         valueFormatter: (params) => {
-          return moment(params.value).format("DD/MM/YYYY");
+          return dayjs(params.value).format("DD/MM/YYYY");
         },
       },
       {
@@ -186,8 +178,8 @@ function ReeferContainerMonitor() {
 
   const onFinish = (values: FormValues) => {
     const checkDate = values.checkDate
-      ? moment(values.checkDate).toISOString()
-      : moment().toISOString();
+      ? dayjs(values.checkDate).toISOString()
+      : dayjs().toISOString();
 
     fetchReeferContMonitor(
       checkDate,
@@ -355,11 +347,10 @@ function ReeferContainerMonitor() {
     }
   }, [editedRows, mes, rowData, validateRowData]);
 
-  const handleModalOk = useCallback((count: number) => {
-    if (count > 0) {
-      const newRows: dtoCntrRfDtl[] = Array.from(
-        { length: count },
-        () => ({
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: dtoCntrRfDtl[] = Array.from({ length: count }, () => ({
           cntrClass: null,
           cntrNo: null,
           isoSztp: null,
@@ -383,17 +374,17 @@ function ReeferContainerMonitor() {
           },
           note: null,
           // Additional fields as required
-        })
-      );
+        }));
 
-      // Update the rowData state with the new rows added
-      setRowData((prev) => [...prev, ...newRows]);
-      message.success(t("rowsAdded", { count: count }));
-    } else {
-      message.error(t("invalidRowCount"));
-    }
-  }, [t]);
-
+        // Update the rowData state with the new rows added
+        setRowData((prev) => [...prev, ...newRows]);
+        message.success(t("rowsAdded", { count: count }));
+      } else {
+        message.error(t("invalidRowCount"));
+      }
+    },
+    [t]
+  );
 
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();

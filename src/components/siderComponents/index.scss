@@ -160,20 +160,13 @@
   place-content: center;
   text-shadow: 0 1px 0 #000;
   --border-angle: 0turn;
-  // --main-bg: conic-gradient(
-  //   from var(--border-angle),
-  //   rgb(20, 15, 72),
-  //   rgb(18, 23, 89) 5%,
-  //   rgb(17, 34, 82) 60%,
-  //   rgb(7, 10, 102) 95%
-  // );
   border: solid 4px transparent;
   border-radius: 2em;
   --gradient-border: conic-gradient(
     from var(--border-angle),
     transparent 25%,
-    rgb(0, 217, 255),
-    rgb(0, 115, 255) 99%,
+    #295587,
+    #3f87a6 99%,
     transparent
   );
   // background: var(--main-bg) padding-box, var(--gradient-border) border-box,

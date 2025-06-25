@@ -15,7 +15,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
-import moment from "moment";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -287,7 +287,7 @@ function ReeferMonitorHistory() {
         headerName: t("plugDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
         },
       },

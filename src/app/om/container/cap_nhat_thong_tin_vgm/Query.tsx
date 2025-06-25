@@ -10,8 +10,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Form, Radio } from "antd";
 import { RadioChangeEvent } from "antd/lib";
-import { Dayjs } from "dayjs";
-import moment from "moment";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -96,7 +95,7 @@ const QueryVGMInfor: React.FC = () => {
         headerName: t("updateTime"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
@@ -116,7 +115,7 @@ const QueryVGMInfor: React.FC = () => {
         headerName: t("weightDate"),
         editable: false,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },

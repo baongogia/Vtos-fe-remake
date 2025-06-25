@@ -6,7 +6,7 @@
   --ag-font-size: 13px; // Decreased font size for the entire grid
 
   .ag-header {
-    background-color: #1872ce; // Header background color
+    background-color: #015c92; // Header background color
     color: #fff; // Header text color
     border-bottom: 2px solid #1872ce; // Header bottom border
     font-family: "Roboto", sans-serif;
@@ -41,7 +41,11 @@
 
   // Ensure the header of the first column (STT) also has a different background
   .ag-header-cell:first-of-type {
-    background-color: #1872ce !important; // Background color for STT header
+    background-color: linear-gradient(
+      135deg,
+      #295587,
+      #3f87a6
+    ) !important; // Background color for STT header
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -241,6 +245,7 @@
     color-adjust: exact !important;
     forced-color-adjust: none !important;
   }
+
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
     padding: 4px 15px;
     display: flex;

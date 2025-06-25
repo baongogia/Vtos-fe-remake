@@ -13,13 +13,13 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import moment from "moment";
 import { getQuayJobHis } from "@/services/his/api";
 import { toast } from "react-toastify";
+import dayjs from "dayjs";
 
 export interface CraneWork {
-  cntrNo: string; 
-  screen: string; // Màn hình  -- Chưa biết 
+  cntrNo: string;
+  screen: string; // Màn hình  -- Chưa biết
   updateAt: string; // Ngày cập nhật
   changeBy: string; // Thay đổi bởi
   oprCD: string; // Thao tác
@@ -68,7 +68,7 @@ const CraneWork: React.FC = () => {
       headerName: t("updateAt"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
@@ -80,7 +80,11 @@ const CraneWork: React.FC = () => {
     { field: "imVoy", headerName: t("imVoy"), editable: false },
     { field: "exVoy", headerName: t("exVoy"), editable: false },
     { field: "cntrClass", headerName: t("direction"), editable: false },
-    { field: "cBay" + "-" + "cRow" + "-" + "cTier", headerName: t("shipPosition"), editable: false },
+    {
+      field: "cBay" + "-" + "cRow" + "-" + "cTier",
+      headerName: t("shipPosition"),
+      editable: false,
+    },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     { field: "poLoading", headerName: t("loadingPort"), editable: false },
     { field: "poDischarge", headerName: t("dischargePort"), editable: false },
@@ -98,21 +102,21 @@ const CraneWork: React.FC = () => {
       headerName: t("startDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
     {
-      field: "fdate", 
+      field: "fdate",
       headerName: t("completionDate"),
       editable: false,
       valueFormatter: (params) => {
-        const date = moment(params.value);
+        const date = dayjs(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
     { field: "cMaLoaiPT1", headerName: t("equipment"), editable: false },
-    {  
+    {
       field: "cMaLoaiPT2",
       headerName: t("tractorTruckTitle"),
       editable: false,

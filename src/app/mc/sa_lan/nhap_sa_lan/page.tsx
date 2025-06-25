@@ -12,7 +12,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import Allocation from "./Allocation";
 import JobRotation from "./JobRotation";
-import moment from "moment";
+import dayjs from "dayjs";
 
 function BargeImport() {
   const t = useTranslations("BargeImport");
@@ -39,8 +39,8 @@ function BargeImport() {
       return;
     }
     const formattedDates: [string | null, string | null] = [
-      moment(dates[0]?.toDate()).format("YYYY-MM-DD"),
-      moment(dates[1]?.toDate()).format("YYYY-MM-DD"),
+      dayjs(dates[0]?.toDate()).format("YYYY-MM-DD"),
+      dayjs(dates[1]?.toDate()).format("YYYY-MM-DD"),
     ];
     serviceForm.setFieldsValue({ dateRange: formattedDates });
     // Cập nhật vào state

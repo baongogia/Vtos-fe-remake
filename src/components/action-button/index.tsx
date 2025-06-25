@@ -8,11 +8,11 @@ import { getCookie } from "@/utils/client/getCookie";
 import { Button, Modal, Popconfirm } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
-import { FaRegSave } from "react-icons/fa";
-import { IoIosAddCircle } from "react-icons/io";
-import { RiDeleteBin6Line } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
+import { IoAddCircleOutline } from "react-icons/io5";
+import { TbCloudDownload } from "react-icons/tb";
+import { GoTrash } from "react-icons/go";
 
 // Export the type so it can be imported by other components
 export type ActionButtonsProps = {
@@ -145,17 +145,43 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
             disabled={!canAdd}
             style={{
               padding: "18px",
-              border: "1px solid #5DC9EF",
+              border: "1px solid #265b8e",
               borderRadius: "4px",
               fontWeight: "bold",
               backgroundColor: "white",
-              color: "#5DC9EF",
+              color: "#265b8e",
               opacity: !canAdd ? 0.3 : 1,
               display: hideAdd ? "none" : !hiddenAdd ? "none" : "",
             }}
           >
-            <IoIosAddCircle size={20} /> {t("add")}
+            <IoAddCircleOutline size={20} /> {t("add")}
           </Button>
+          {/* Button Save */}
+          <Button
+            className="btn-save"
+            type="primary"
+            onClick={onSave}
+            disabled={!canSave}
+            style={{
+              padding: "18px",
+              border: "1px solid #106754",
+              borderRadius: "4px",
+              backgroundColor: "white",
+              color: "#106754",
+              fontWeight: "bold",
+              opacity: !canSave ? 0.3 : 1,
+              display: hideSave ? "none" : !hiddenSave ? "none" : "",
+            }}
+          >
+            <TbCloudDownload size={20} /> {t("save")}
+          </Button>
+
+          <div
+            className="vertical-divider"
+            style={{
+              display: hideDivider ? "none" : "inline-block",
+            }}
+          ></div>
 
           {/* Button Delete */}
           <Popconfirm
@@ -171,43 +197,18 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               disabled={!canDelete}
               style={{
                 padding: "18px",
-                border: "1px solid #D83232",
+                border: "1px solid #b22222",
                 backgroundColor: "white",
                 borderRadius: "4px",
+                color: "#b22222",
                 fontWeight: "bold",
                 opacity: !canDelete ? 0.3 : 1,
                 display: hideDelete ? "none" : !hiddenDelete ? "none" : "",
               }}
             >
-              <RiDeleteBin6Line size={20} /> {t("delete")}
+              <GoTrash size={19} /> {t("delete")}
             </Button>
           </Popconfirm>
-          <div
-            className="vertical-divider"
-            style={{
-              display: hideDivider ? "none" : "inline-block",
-            }}
-          ></div>
-
-          {/* Button Save */}
-          <Button
-            className="btn-save"
-            type="primary"
-            onClick={onSave}
-            disabled={!canSave}
-            style={{
-              padding: "18px",
-              border: "1px solid #12825F",
-              borderRadius: "4px",
-              backgroundColor: "white",
-              color: "#12825F",
-              fontWeight: "bold",
-              opacity: !canSave ? 0.3 : 1,
-              display: hideSave ? "none" : !hiddenSave ? "none" : "",
-            }}
-          >
-            <FaRegSave size={20} /> {t("save")}
-          </Button>
 
           {/* Modal for adding rows */}
           <Modal

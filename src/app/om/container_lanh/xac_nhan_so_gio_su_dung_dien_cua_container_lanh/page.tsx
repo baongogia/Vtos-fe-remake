@@ -14,9 +14,8 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
-import moment, { Moment } from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -27,7 +26,7 @@ interface FormValues {
   cntrClass?: string;
   status?: string;
   month?: number;
-  year?: number | Moment;
+  year?: number | Dayjs;
 }
 function ReeferElectricityUsageHours() {
   const t = useTranslations("ReeferElectricityUsageHours");
@@ -113,9 +112,7 @@ function ReeferElectricityUsageHours() {
     // Đảm bảo month luôn có giá trị hợp lệ
     // Kiểm tra và lấy giá trị month, year nếu có
     const month = values.month ? Number(values.month) : undefined; // Trả về undefined nếu không có giá trị
-    const year = values.year
-      ? (values.year as moment.Moment).year()
-      : moment().year(); // Trả về undefined nếu không có giá trị
+    const year = values.year ? (values.year as Dayjs).year() : dayjs().year(); // Trả về undefined nếu không có giá trị
 
     fetchData(
       shipKeyFromForm,
@@ -140,7 +137,7 @@ function ReeferElectricityUsageHours() {
         headerName: t("arrivalDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -149,7 +146,7 @@ function ReeferElectricityUsageHours() {
         headerName: t("plugDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -158,7 +155,7 @@ function ReeferElectricityUsageHours() {
         headerName: t("unplugDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
+          const date = dayjs(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
@@ -355,8 +352,7 @@ function ReeferElectricityUsageHours() {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

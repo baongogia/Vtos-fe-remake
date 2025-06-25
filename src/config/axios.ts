@@ -1,10 +1,13 @@
 import axios from "axios";
 import dotenv from "dotenv";
+import { toast } from "react-toastify";
+
 dotenv.config();
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_HOST_API,
 });
 
+let isLoggingOut = false;
 function getCookie(name: string) {
   const value = `; ${document.cookie}`;
   const parts = value.split(`; ${name}=`);
@@ -12,59 +15,95 @@ function getCookie(name: string) {
   return undefined;
 }
 
-// Add a request interceptor
-api.interceptors.request.use(
-  async function (config) {
-    // const token = store.getState().auth.accessToken;
-    // const refreshToken = store.getState().auth.refreshToken;
-    const token = getCookie("token"); // Lấy token từ cookie
-    const refreshToken = getCookie("refreshToken"); // Lấy refreshToken từ cookie
-    //chạy trước khi call api
-    // const token = localStorage.getItem("token");
-    //set token cho api
-    if (token) {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const payload = JSON.parse(window.atob(base64));
-      const currentDate = Math.floor(Date.now() / 1000);
-      const expDate = payload.exp;
-      const timeLeft = expDate - currentDate;
-      const timeLeftInMinutes = Math.floor(timeLeft / 60);
-      if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
-        try {
-          console.log(
-            "Token is about to expire in less than 8 minutes. Refreshing token..."
-          );
+function logoutUser() {
+  if (isLoggingOut) return;
+  isLoggingOut = true;
+  document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
+  document.cookie =
+    "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
+  setTimeout(() => {
+    window.location.href = "/";
+  }, 1500);
+}
 
-          const res = await axios.post(
-            `${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`,
-            { refreshToken: refreshToken }
-          );
-          // store.dispatch(setAuthData(res.data));
-          document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-          document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-        } catch (error) {
-          console.log("Error: " + error);
-        }
+const publicEndpoints = [
+  "/v1/auth/login",
+  "/v1/auth/refresh-token",
+  "/v1/auth/register",
+  "/v1/auth/forgot-password",
+  "/v1/auth/reset-password",
+];
+
+function isPublicEndpoint(url: string) {
+  return publicEndpoints.some((endpoint) => url.includes(endpoint));
+}
+
+// Add a request interceptor
+api.interceptors.request.use(async function (config) {
+  const token = getCookie("token");
+  const refreshToken = getCookie("refreshToken");
+
+  if (isPublicEndpoint(config.url || "")) {
+    config.headers["X-Tenant-ID"] = "VNCMY";
+    return config;
+  }
+
+  if (!token) {
+    return Promise.reject(new Error("No token"));
+  }
+
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(window.atob(base64));
+    const currentDate = Math.floor(Date.now() / 1000);
+    const expDate = payload.exp;
+    const timeLeft = expDate - currentDate;
+    const timeLeftInMinutes = Math.floor(timeLeft / 60);
+
+    // CHỈ refresh token, không logout
+    if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
+      try {
+        const res = await axios.post(
+          `${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`,
+          { refreshToken: refreshToken }
+        );
+
+        document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+        document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+
+        config.headers.Authorization = `Bearer ${res.data.accessToken}`;
+      } catch (refreshError) {
+        console.log("refreshError:", refreshError);
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } else {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch (decodeError) {
+    console.log("decodeError:", decodeError);
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  config.headers["X-Tenant-ID"] = "VNCMY";
+  return config;
+});
+
+// CHỈ handle logout trong response interceptor
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      !isPublicEndpoint(error.config?.url || "")
+    ) {
+      if (!isLoggingOut) {
+        toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
+        logoutUser();
       }
     }
-    config.headers.Authorization = `Bearer ${token}`;
-    config.headers["X-Tenant-ID"] = "VNCMY";
-    // // Check if it's a GET request and add default params
-    // if (config.method?.toUpperCase() === "GET") {
-    //   // Only add the default limit if it's not already in the params
-    //   if (!config.params?.limit) {
-    //     config.params = {
-    //       ...config.params,
-    //       limit: process.env.NEXT_PUBLIC_LIMIT_QUERY, // Default limit for GET requests
-    //     };
-    //   }
-    // }
-    return config;
-  },
-  function (error) {
-    // Do something with request error
     return Promise.reject(error);
   }
 );
+
 export default api;

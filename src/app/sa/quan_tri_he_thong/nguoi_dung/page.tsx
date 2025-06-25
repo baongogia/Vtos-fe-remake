@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
@@ -22,7 +20,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Form, InputNumber, Modal } from "antd";
+import { Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -32,8 +30,6 @@ function User() {
   const t = useTranslations("User");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoUser[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoUser[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoUser[]>([]);
@@ -531,52 +527,45 @@ function User() {
     }
   }, [editedRows, rowDataTemp, validateRowData, t]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoUser[] = [];
-      const selectedRoleData =
-        roleOption.find((role) => role.roleName === selectedRole) ||
-        roleOption[0];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          id: "",
-          username: "",
-          firstName: "",
-          lastName: "",
-          email: "",
-          emailVerified: true,
-          enabled: true,
-          attributes: {
-            phone: [""],
-            birthday: [""],
-          },
-          groups: [
-            {
-              id: selectedRoleData.id,
-              name: selectedRoleData.roleName,
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoUser[] = [];
+        const selectedRoleData =
+          roleOption.find((role) => role.roleName === selectedRole) ||
+          roleOption[0];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            id: "",
+            username: "",
+            firstName: "",
+            lastName: "",
+            email: "",
+            emailVerified: true,
+            enabled: true,
+            attributes: {
+              phone: [""],
+              birthday: [""],
             },
-          ],
-          credentials: [{ value: "" }],
-          isNew: true,
-        });
+            groups: [
+              {
+                id: selectedRoleData.id,
+                name: selectedRoleData.roleName,
+              },
+            ],
+            credentials: [{ value: "" }],
+            isNew: true,
+          });
+        }
+        setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
+        toast.success(`${newRowsCount} ${t("success.rowadded")}`);
+      } else {
+        toast.error(t("plsvalid"));
       }
-      setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      toast.success(`${newRowsCount} ${t("success.rowadded")}`);
-    } else {
-      toast.error(t("plsvalid"));
-    }
-  }, [newRowsCount, rowData, roleOption, selectedRole, t]);
+    },
+    [roleOption, selectedRole, t]
+  );
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
@@ -618,21 +607,6 @@ function User() {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <Form form={form}>
         <Modal
           title={t("changePass")}
@@ -667,19 +641,7 @@ function User() {
                 display: "flex",
                 justifyContent: "space-between",
               }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
+            ></div>
 
             <AgGridComponent
               rowData={rowData}
@@ -689,6 +651,21 @@ function User() {
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={12}
               columnFlex={0}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deleteRow,
+                onSave: onSave,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalOk,
+              }}
             />
           </>
         }

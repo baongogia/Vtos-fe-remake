@@ -1,7 +1,7 @@
 import { Checkbox, DatePicker, Form, Input, Select } from "antd";
-import moment from "moment";
 import React from "react";
 import CinputNumber from "../basicUI/CinputNumber";
+import dayjs from "dayjs";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface EditableCellProps {
   editing: boolean;
@@ -45,7 +45,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
         return (
           <DatePicker
             defaultValue={
-              record[dataIndex] ? moment(record[dataIndex]) : undefined
+              record[dataIndex] ? dayjs(record[dataIndex]) : undefined
             }
             format="YYYY-MM-DD"
             onChange={(date, dateString) => handleUpdateRow(dateString)}
