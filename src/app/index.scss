@@ -111,7 +111,8 @@
 
   .antd-form {
     &__item {
-      margin-bottom: 12px !important;
+      margin: 0px !important;
+      padding: 0px !important;
       label {
         color: #4f575e !important;
       }
@@ -793,7 +794,8 @@ html.dark {
 html.dark .moon {
   opacity: 1;
   transform: scale(1) translateY(0);
-  animation: moon-fly-in 1.5s ease-out forwards, moon-glow 2s infinite alternate ease-in-out;
+  animation: moon-fly-in 1.5s ease-out forwards,
+    moon-glow 2s infinite alternate ease-in-out;
 }
 
 @keyframes moon-glow {
@@ -809,7 +811,7 @@ html.dark .moon {
 
 @keyframes moon-fly-in {
   0% {
-    right: -150px; 
+    right: -150px;
     opacity: 0;
   }
   50% {
