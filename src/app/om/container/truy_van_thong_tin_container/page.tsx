@@ -91,7 +91,7 @@ const ContainerInforQuery = () => {
             onFinish={onFinish}
           >
             <section className="antd-form__keyShip">
-              <Row gutter={[12, 12]}>
+              <Row gutter={12}>
                 <Col span={8}>
                   <Form.Item
                     className="antd-form__item"
@@ -182,7 +182,7 @@ const ContainerInforQuery = () => {
             </section>
             <section>
               <>
-                <Row gutter={[12, 12]}>
+                <Row gutter={28}>
                   {/* section left 1 */}
                   <Col className="px-3" span={8}>
                     <Divider
@@ -192,7 +192,7 @@ const ContainerInforQuery = () => {
                     >
                       {t("ctnInformation")}
                     </Divider>
-                    <Row gutter={[12, 12]}>
+                    <Row gutter={12}>
                       <div style={{ display: "flex" }}>
                         <Col span={8}>
                           <Form.Item
@@ -468,7 +468,7 @@ const ContainerInforQuery = () => {
                       >
                         {t("shipInformation")}
                       </Divider>
-                      <Row gutter={[12, 12]}>
+                      <Row gutter={12}>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
@@ -708,7 +708,7 @@ const ContainerInforQuery = () => {
                       >
                         {t("otherRelatedInfor")}
                       </Divider>
-                      <Row gutter={[12, 12]}>
+                      <Row gutter={12}>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"

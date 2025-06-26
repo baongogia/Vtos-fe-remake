@@ -158,7 +158,7 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
               </Menu.Item>
               <Menu.Item key="foreColor">
                 <RenderColorPicker
-                  label="màu chữ"
+                  label="Màu chữ"
                   fieldKey="foreColor"
                   value={blockData.foreColor}
                 />
@@ -203,6 +203,9 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
             outline: "none",
             textAlign: "center",
             color: "#000000",
+            width: "100%",
+            padding: 0,
+            margin: 0,
           }}
         />
       </div>
