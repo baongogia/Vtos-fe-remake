@@ -4126,7 +4126,9 @@
     "purpose_of_use": "Purpose of Use",
     "capacity": "Capacity",
     "rotate_angle": "Rotate Angle",
-    "reset": "Reset"
+    "reset": "Reset",
+    "please_enter_area": "Please enter area",
+    "please_enter_equipment_code": "Please enter equipment code"
   },
   "EquipmetDefine": {
     "save": "Save",
@@ -4141,7 +4143,11 @@
     "max_job": "Max Job",
     "bay_direction": "Bay Direction",
     "row_direction": "Row Direction",
-    "ctn": "Ctn/Hours"
+    "ctn": "Ctn/Hours",
+    "please_enter_equipment_group": "Please enter the equipment group!",
+    "please_enter_equipment_code": "Please enter the equipment code!",
+    "please_enter_max_lifting_capacity": "Please enter the maximum lifting capacity!",
+    "please_enter_productivity": "Please enter the productivity!"
   },
   "ColorDefine": {
     "vessel": "Vessel",

@@ -18,6 +18,8 @@ import { toast } from "react-toastify";
 import CSelectSAreaEdit from "@/components/basicUI/CapiSelect/CSelectSAreaEdit";
 import { getAreaInfor } from "@/services/selectTableApi";
 import useDebounce from "@/hook/useDebounce";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
@@ -103,16 +105,19 @@ export default function SubAreaDefine() {
 
   const onSave = async (values: any) => {
     try {
+      store.dispatch(clearAllItemErrors());
+      await form.validateFields(); // Validate lại form
+      
       if (!area) {
         toast.error("Vui lòng chọn khu vực!");
         return;
       }
       const payload = {
-        area: values.area,
-        equNo: values.equNo,
-        capacity: values.capacity,
-        areaUse: values.areaUse,
-        deg: values.deg,
+        area: values.area || area,
+        equNo: values.equNo || null,
+        capacity: values.capacity || null,
+        areaUse: values.areaUse || null,
+        deg: values.deg ? parseFloat(values.deg) : null,
       };
 
       if (existingArea) {
@@ -142,8 +147,14 @@ export default function SubAreaDefine() {
   const handleDelete = async () => {
     try {
       if (area) {
-        await deleteAreaYard(areaID); // Gửi dữ liệu theo đúng interface
+        await deleteAreaYard(areaID); 
         toast.success(mes("success.dataDeleted"));
+        form.resetFields();
+        setArea(null);
+        setAreaID("");
+        setExistingArea(false);
+        setInitialValues(null);
+        store.dispatch(clearAllItemErrors());
       } else {
         toast.error(mes("error.undefineData"));
       }
@@ -157,6 +168,11 @@ export default function SubAreaDefine() {
   const resetClick = async () => {
     try {
       form.resetFields();
+      setArea(null);
+      setAreaID("");
+      setExistingArea(false);
+      setInitialValues(null);
+      store.dispatch(clearAllItemErrors());
     } catch (error: any) {
       console.log(error);
     }
@@ -167,7 +183,14 @@ export default function SubAreaDefine() {
       layoutType={1}
       content1={
         <>
-          <Form form={form} layout="vertical" onFinish={onSave}>
+          <Form 
+            form={form} 
+            layout="vertical" 
+            onFinish={(values) => {
+              store.dispatch(clearAllItemErrors());
+              onSave(values);
+            }}
+          >
             <Row gutter={[12, 12]}>
               <Col span={12}>
                 <Cselect
@@ -179,7 +202,7 @@ export default function SubAreaDefine() {
               </Col>
 
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"area"}>
+                <Form.Item style={{ margin: 0 }} name={"area"} rules={[{ required: true, message: t("please_enter_area")}]}>
                   <CSelectSAreaEdit
                     style={{ width: "100%", height: 36 }}
                     label={t("area")}
