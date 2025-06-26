@@ -62,20 +62,27 @@ api.interceptors.request.use(async function (config) {
     const timeLeftInMinutes = Math.floor(timeLeft / 60);
 
     // CHỈ refresh token, không logout
+    let refreshPromise: Promise<any> | null = null;
     if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
-      try {
-        const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`,
-          { refreshToken: refreshToken }
-        );
+      if (!refreshPromise) {
+        try {
+          refreshPromise = axios
+            .post(`${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`, {
+              refreshToken: refreshToken,
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
 
-        document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-        document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+          const res = await refreshPromise;
+          document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+          document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
 
-        config.headers.Authorization = `Bearer ${res.data.accessToken}`;
-      } catch (refreshError) {
-        console.log("refreshError:", refreshError);
-        config.headers.Authorization = `Bearer ${token}`;
+          config.headers.Authorization = `Bearer ${res.data.accessToken}`;
+        } catch (refreshError) {
+          console.log("refreshError:", refreshError);
+          config.headers.Authorization = `Bearer ${token}`;
+        }
       }
     } else {
       config.headers.Authorization = `Bearer ${token}`;
