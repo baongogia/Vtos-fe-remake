@@ -5,7 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
 import {
@@ -15,10 +15,11 @@ import {
   updateWeightMax,
 } from "@/services/ship-planning/api";
 import usePasteHandler from "@/utils/client/usePasteHandler";
-import { getItemId } from "@/utils/client/validationHelpers";
+import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { message } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -32,16 +33,73 @@ function WeightMax() {
   const [rowData, setRowData] = useState<maxWeight[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [shipCD, setShipCD] = useState("");
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const shipData = useSelector(selectShipData);
-  const [newRowsData, setNewRowsData] = useState<maxWeight[]>([]);
-  const validChangedValues = changedValues.filter((row) => !!row.id);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
+  const validateRowData = useCallback((data: maxWeight): boolean => {
+    let isValid = true;
+    const itemId = getItemId(data);
+    const errorMessages: string[] = [];
+    const requiredFields: Array<{
+      field: keyof maxWeight;
+      label: string;
+    }> = [
+        { field: "cVBay", label: "cVBay" },
+        { field: "cVRow", label: "cVRow" },
+        { field: "cLoai", label: "cLoai" },
+        { field: "maxWeight", label: t("maxWeight") },
+      ];
+
+    requiredFields.forEach(({ field, label }) => {
+      if (!validateField(label, data[field], true, field, "string", itemId)) {
+        isValid = false;
+        const errorMsg = `${label} không được để trống`;
+        if (!errorMessages.includes(errorMsg)) {
+          errorMessages.push(errorMsg);
+        }
+      }
+    });
+
+    setRowData((prevRowData) =>
+      prevRowData.map((row) =>
+        getItemId(row) === itemId
+          ? {
+            ...row,
+            isError: !isValid,
+            isSaved: isValid,
+            errorMessages: errorMessages.join("\n"),
+          }
+          : row
+      )
+    );
+
+    return isValid;
+  }, [t]);
+
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+
   const fetchDataCus = useCallback(async () => {
     try {
       const searchFilter: any = [];
@@ -55,20 +113,24 @@ function WeightMax() {
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, []);
+  }, [shipData.shipData?.shipCD]);
 
   useEffect(() => {
     fetchDataCus();
-    console.log("shipCD", shipData.shipData?.shipCD);
-  }, [fetchDataCus, shipData.shipData?.shipCD]);
+  }, [fetchDataCus]);
 
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    const id = event.data.id; // Lấy id của dòng
-    const fieldName: keyof maxWeight = event.colDef.field as keyof maxWeight; // Tên trường
-    const newValue = event.newValue; // Giá trị mới
+    const id = event.data.id;
+    const itemId = getItemId(event.data);
+    const { newValue } = event;
+    const fieldName: any = event.colDef.field;
 
-    // Cập nhật mảng changedValues
+    // Reset validation errors khi user sửa
+    store.dispatch(clearAllItemErrors());
+
     setChangedValues((prevChangedValues) => {
+      if (!id) return prevChangedValues;
+
       const existingItemIndex = prevChangedValues.findIndex(
         (item) => item.id === id
       );
@@ -88,99 +150,159 @@ function WeightMax() {
       }
     });
 
-    // Cập nhật danh sách các dòng đã chỉnh sửa
     setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.id === event.data.id);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.id === event.data.id ? { ...event.data } : row
-        );
+      const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+      updatedRows.push({ ...event.data, [fieldName]: newValue });
+
+      if (gridRef.current && gridRef.current.api) {
+        gridRef.current.api.refreshCells({
+          force: true,
+          rowNodes: [event.node],
+        });
       }
-      return [...prev, { ...event.data }];
+
+      return updatedRows;
     });
   }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cVBay", headerName: "cVBay", editable: true },
-      { field: "cVRow", headerName: "cVRow", editable: true },
-      { field: "cLoai", headerName: "cLoai", editable: true },
-      { field: "maxWeight", headerName: t("maxWeight"), editable: true },
+      {
+        field: "cVBay",
+        headerName: "cVBay",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cVBay", params);
+        },
+      },
+      {
+        field: "cVRow",
+        headerName: "cVRow",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cVRow", params);
+        },
+      },
+      {
+        field: "cLoai",
+        headerName: "cLoai",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cLoai", params);
+        },
+      },
+      {
+        field: "maxWeight",
+        headerName: t("maxWeight"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "maxWeight", params);
+        },
+      },
     ],
-    [t]
+    [t, itemErrorCellStyle]
   );
 
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader();
-    }
-  }, [t]);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0 || newRowsData.length > 0) {
+    if (editedRows.length > 0) {
       try {
-        // 🔸 Thêm mới từ dữ liệu riêng biệt
-        if (newRowsData.length > 0) {
-          await Promise.all(
-            newRowsData.map(async (row) => {
-              await addWeightMax(row); // <-- gọi API add với đúng dữ liệu modal
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRowsData.length })
-          );
+        // Reset validation errors trước khi validate lại
+        store.dispatch(clearAllItemErrors());
+
+        // Validate tất cả các dòng đã edit
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          if (gridRef.current?.api && invalidRows.length > 0) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(firstInvalidRowIndex, "middle");
+            }
+          }
+
+          toast.error("Vui lòng điền đầy đủ thông tin các trường bắt buộc");
+          return;
         }
 
-        // 🔸 Cập nhật dòng đã chỉnh sửa
-        if (validChangedValues.length > 0) {
+        // Kiểm tra trùng lặp
+        const allRows = [...rowData];
+        const duplicateKeys = new Set<string>();
+
+        allRows.forEach((row, index) => {
+          if (!row.cVBay || !row.cVRow || !row.cLoai) return;
+
+          const key = `${row.cVBay}_${row.cVRow}_${row.cLoai}`;
+          for (let i = index + 1; i < allRows.length; i++) {
+            const compareRow = allRows[i];
+            if (!compareRow.cVBay || !compareRow.cVRow || !compareRow.cLoai) continue;
+
+            if (`${compareRow.cVBay}_${compareRow.cVRow}_${compareRow.cLoai}` === key) {
+              duplicateKeys.add(key);
+              break;
+            }
+          }
+        });
+
+        if (duplicateKeys.size > 0) {
+          toast.error(mes("error.duplicateIDs"));
+          return;
+        }
+
+        // Xử lý thêm mới
+        const newRows = editedRows.filter((row) => !row.id);
+        if (newRows.length > 0) {
           await Promise.all(
-            validChangedValues.map(async (row: any) => {
-              const updateData: any = { ...row.data };
+            newRows.map(async (row) => {
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== null && value !== ""
+                )
+              ) as maxWeight;
+              await addWeightMax(filteredRow);
+            })
+          );
+          toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
+        }
+
+        // Xử lý cập nhật
+        if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row) => {
+              const updateData = { ...row.data };
               await updateWeightMax(row.id, updateData);
             })
           );
-          toast.success(
-            mes("success.customersUpdated", {
-              count: validChangedValues.length,
-            })
-          );
+          toast.success(mes("success.customersUpdated", { count: changedValues.length }));
         }
 
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => getItemId(editedRow) === getItemId(row)
-            )
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
+        // Reset states và refresh data
         setEditedRows([]);
         setChangedValues([]);
-        setNewRowsData([]); // ⬅ Reset sau khi lưu
-        fetchDataCus();
+        await fetchDataCus();
         store.dispatch(clearAllItemErrors());
+
       } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
+        const errorMessage = error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, fetchDataCus, newRowsData]);
+  }, [editedRows, validateRowData, mes, changedValues, fetchDataCus, rowData]);
 
   const handleModalOk = useCallback(
-    (newRowsCount: number) => {
-      if (newRowsCount > 0) {
+    (count: number) => {
+      if (count > 0) {
         const newRows: maxWeight[] = [];
-        for (let i = 0; i < newRowsCount; i++) {
+        for (let i = 0; i < count; i++) {
           newRows.push({
+            unitKey: `${Date.now()}_${i}`,
             shipCD: shipCD,
             cVBay: "",
             cVRow: "",
@@ -189,19 +311,17 @@ function WeightMax() {
           });
         }
         setRowData((prev) => [...newRows, ...prev]);
-        setNewRowsData((prev) => [...newRows, ...prev]); // ⬅ Thêm dòng này
-        // message.success(mes("rowsAdded", { count: newRowsCount }));
+        setEditedRows((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: count }));
       } else {
-        message.error(mes("invalidRowCount"));
+        toast.error(mes("error.enterValidRowsCount"));
       }
     },
     [mes, shipCD]
   );
 
-  //handle delete
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
       const remainingRows = [...rowData];
@@ -209,21 +329,19 @@ function WeightMax() {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            // Xóa thông qua API nếu có id
             await deleteWeightMax(data.id);
-            fetchDataCus();
           }
-          // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex((row) => row.id === data.id);
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
         }
-        setEditedRows((prevEditedRows) =>
-          prevEditedRows.filter(
-            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
-          )
-        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -234,9 +352,8 @@ function WeightMax() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchDataCus]);
+  }, [rowData, mes]);
 
-  // Sử dụng hook để hỗ trợ dán dữ liệu
   usePasteHandler(
     () => rowData,
     (newData) => {
@@ -291,12 +408,15 @@ function WeightMax() {
     }
   );
 
-  //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
+  }, []);
+
+  useEffect(() => {
+    setIsClient(true);
   }, []);
 
   if (!isClient) {

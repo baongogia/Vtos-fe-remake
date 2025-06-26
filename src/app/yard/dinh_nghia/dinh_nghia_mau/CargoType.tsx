@@ -593,6 +593,9 @@ export default function CARGOTYPE() {
             marginTop: 12,
           }}
           origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+          onClick={() => {
+            fetchColorData();
+          }}
         >
           {t("reset")}
         </Cbutton>

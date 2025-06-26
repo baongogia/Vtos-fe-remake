@@ -4141,7 +4141,9 @@
     "purpose_of_use": "Mục đích sử dụng",
     "capacity": "Sức chứa",
     "rotate_angle": "Xoay góc",
-    "reset": "Đặt lại"
+    "reset": "Đặt lại",
+    "please_enter_area": "Vui lòng nhập khu vực",
+    "please_enter_equipment_code": "Vui lòng nhập mã thiết bị"
   },
   "EquipmetDefine": {
     "save": "Lưu",
@@ -4156,7 +4158,11 @@
     "max_job": "Max Job",
     "bay_direction": "Hướng Bay",
     "row_direction": "Hướng Row",
-    "ctn": "Ctn/Giờ"
+    "ctn": "Ctn/Giờ",
+    "please_enter_equipment_group": "Vui lòng nhập nhóm thiết bị!",
+    "please_enter_equipment_code": "Vui lòng nhập mã thiết bị!",
+    "please_enter_max_lifting_capacity": "Vui lòng nhập sức nâng tối đa!",
+    "please_enter_productivity": "Vui lòng nhập năng suất!"
   },
   "ColorDefine": {
     "vessel": "Tàu",
