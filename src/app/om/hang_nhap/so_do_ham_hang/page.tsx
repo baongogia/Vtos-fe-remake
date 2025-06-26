@@ -620,6 +620,22 @@ const StowageBayPlan: React.FC = () => {
           });
         }
         return false;
+      } else {
+        store.dispatch(removeItemError({ itemId, field: "vPos" }));
+
+        updateRowDataAndTrackChanges(
+          itemId,
+          idChange,
+          { isError: false, isSaved: true },
+          undefined
+        );
+
+        if (gridRef.current && gridRef.current.api) {
+          gridRef.current.api.refreshCells({
+            rowNodes: [node],
+            columns: ["vPos"],
+          });
+        }
       }
       return true;
     },
@@ -878,7 +894,7 @@ const StowageBayPlan: React.FC = () => {
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
-          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
           toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");

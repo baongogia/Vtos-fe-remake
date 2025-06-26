@@ -604,7 +604,7 @@ const TransitContainer: React.FC = () => {
               [rowIndex]: options,
             }));
           }
-          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
           toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
@@ -1526,7 +1526,11 @@ const TransitContainer: React.FC = () => {
         content1={
           <>
             <Form
-              style={{ display: "flex", justifyContent: "space-between", marginBottom: "16px" }}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "16px",
+              }}
               layout="inline"
             >
               <Form.Item style={{ flex: 1, marginRight: "16px" }}>

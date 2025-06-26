@@ -611,7 +611,7 @@ const ProductManifest: React.FC = () => {
               [rowIndex]: options,
             }));
           }
-          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
           toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
@@ -846,7 +846,7 @@ const ProductManifest: React.FC = () => {
         },
       },
       { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "wgtGrp", headerName: t("category"), editable: true },
+      { field: "wgtGrp", headerName: t("category"), editable: false },
       {
         field: "sealNo",
         headerName: t("sealNumber"),

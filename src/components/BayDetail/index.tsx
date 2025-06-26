@@ -134,9 +134,9 @@ function BayDetail({
   const [isPositionModalVisible, setIsPositionModalVisible] = useState(false);
   const [formBayRowTier] = Form.useForm();
   const [isjobStatus, setIsJobStatus] = useState<string>();
-  console.log("isjobStatus", isjobStatus);
+  // console.log("isjobStatus", isjobStatus);
 
-  console.log("jobDataaaaa", jobData);
+  // console.log("jobDataaaaa", jobData);
 
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedContainerDetail, setSelectedContainerDetail] =
@@ -154,7 +154,7 @@ function BayDetail({
     [bay: string]: { [pos: number]: string };
   }>({});
   const [api, contextHolder] = notification.useNotification();
-  console.log("selectedBayToDisplay", selectedBayToDisplay);
+  // console.log("selectedBayToDisplay", selectedBayToDisplay);
 
   const handleAPRON = async () => {
     if (!jobData) return;
@@ -337,7 +337,7 @@ function BayDetail({
     },
     [submitSuccessfully]
   );
-  console.log("jobData", jobData);
+  // console.log("jobData", jobData);
   const handleComplete = async () => {
     if (!jobData) return;
 
@@ -360,8 +360,8 @@ function BayDetail({
       cMaLoaiPT2: cMaLoaiPT2 || "",
       remark: values.remark,
     };
-    console.log("jobStatus", jobStatus);
-    console.log("jobType", jobType);
+    // console.log("jobStatus", jobStatus);
+    // console.log("jobType", jobType);
 
     if (jobStatus === "B") {
       if (
@@ -850,13 +850,13 @@ function BayDetail({
 
         // Process container20 (for odd bay numbers)
         if (isOdd) {
-          console.log("cntrNo, cVBay, cVRow, cVTier, jobTypeRF", {
-            cntrNo,
-            cVBay,
-            cVRow,
-            cVTier,
-            jobTypeRF,
-          });
+          // console.log("cntrNo, cVBay, cVRow, cVTier, jobTypeRF", {
+          //   cntrNo,
+          //   cVBay,
+          //   cVRow,
+          //   cVTier,
+          //   jobTypeRF,
+          // });
 
           // First, find and mark the exact matching container
           const matchIndex = updatedContainer20.findIndex(
@@ -920,19 +920,19 @@ function BayDetail({
               item.cRow === cVRow &&
               item.cTier === cVTier
           );
-          console.log("matchIndex", matchIndex);
+          // console.log("matchIndex", matchIndex);
 
           if (matchIndex !== -1) {
             // Add job properties to the matched container
-            console.log("jobTypeRF", jobTypeRF);
+            // console.log("jobTypeRF", jobTypeRF);
 
             setIsStatus(false);
             updatedContainer40IncrementedData[matchIndex].jobTypeRF = jobTypeRF;
           }
-          console.log(
-            "updatedContainer40IncrementedData",
-            updatedContainer40IncrementedData
-          );
+          // console.log(
+          //   "updatedContainer40IncrementedData",
+          //   updatedContainer40IncrementedData
+          // );
 
           // Check if there are any containers with higher tier numbers
           const hasHigherTiers20 = updatedContainer20.some(
@@ -1035,8 +1035,8 @@ function BayDetail({
   };
   const getRowTier = async (value?: string, selectChange?: string) => {
     if (!shipData?.shipCD) return;
-    console.log("Fetching bay row tier data for shipCD:", shipData.shipCD);
-    console.log("Value:", value, "Select Change:", selectChange);
+    // console.log("Fetching bay row tier data for shipCD:", shipData.shipCD);
+    // console.log("Value:", value, "Select Change:", selectChange);
     const searchFilter: any = [];
     searchFilter.push({
       key: "shipCD",
@@ -1088,8 +1088,8 @@ function BayDetail({
       </div>
     );
   }
-  console.log("container20:", container20);
-  console.log("container40IncrementedData", container40IncrementedData);
+  // console.log("container20:", container20);
+  // console.log("container40IncrementedData", container40IncrementedData);
 
   // Trả về giao diện bay chi tiết khi có dữ liệu
   return (
