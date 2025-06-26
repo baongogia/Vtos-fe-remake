@@ -660,7 +660,7 @@ function MenuConfiguration() {
           const changedData =
             changedValues.find((cv) => cv.id === row.id)?.data || {};
           return {
-            id: row.id!,
+            resourceId: row.id!,
             name: changedData.screenName || row.screenName,
             displayName: changedData.function || row.function,
             attributes: {
@@ -681,7 +681,7 @@ function MenuConfiguration() {
       // Updated parent rows
       if (updatedParents.length > 0) {
         const parentPayload = updatedParents.map((row) => ({
-          id: row.id!,
+          resourceId: row.id!,
           name:
             changedValues.find((cv) => cv.id === row.id)?.data.menu || row.menu,
           displayName: row.menu,
