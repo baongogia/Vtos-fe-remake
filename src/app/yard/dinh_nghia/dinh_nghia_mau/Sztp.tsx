@@ -592,6 +592,9 @@ export default function SZTP() {
             padding: "0 24px",
             marginTop: 12,
           }}
+          onClick={() => {
+            fetchColorData();
+          }}
           origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
         >
           {t("reset")}

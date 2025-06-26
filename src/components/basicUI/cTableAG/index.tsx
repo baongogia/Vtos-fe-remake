@@ -33,9 +33,9 @@ import InputSearch, {
   InputSearchProps,
 } from "@/components/basicUI/InputSearch";
 import { excelUtils } from "@/utils/client/excelUtils";
-import { Tooltip } from "antd";
 import { BsFiletypeXlsx } from "react-icons/bs";
 import FilterArrayModal from "./FilterArrayModal";
+import { Tooltip } from "antd/lib";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -645,15 +645,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       }, 50);
     }
   }, []);
-
-  // Trong AgGridReact
-  <AgGridReact
-    ref={gridRef}
-    rowData={rowData}
-    columnDefs={extendedColumnDefs}
-    onFilterChanged={onFilterChanged}
-    // ... other props
-  />;
 
   // Create a custom tooltip component with better styling
   const CustomTooltip = (props: any) => {

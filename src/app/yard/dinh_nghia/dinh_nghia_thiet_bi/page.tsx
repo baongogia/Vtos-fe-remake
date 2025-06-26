@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
@@ -12,7 +13,9 @@ import {
   getEquipment,
   updateEquipment,
 } from "@/services/yard/api";
+import { getTerminalInformation } from "@/services/ca/api";
 import { toast } from "react-toastify";
+import CSelectEquipmentNo from "@/components/basicUI/CapiSelect/cSelectEquipmentNo";
 
 type Equipment = {
   id: number;
@@ -30,26 +33,38 @@ export default function EquipmetDefine() {
   const t = useTranslations("EquipmetDefine");
   const [form] = Form.useForm();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
-  const [equipmentOptions, setEquipmentOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
+  const [selectedEquipNo, setSelectedEquipNo] = useState<string>("");
+  const [selectedEquipId, setSelectedEquipId] = useState<string>("");
   const [selectedGroup, setSelectedGroup] = useState("");
+  const [refetchEquipTrigger, setRefetchEquipTrigger] = useState(0);
+  const [terminalCode, setTerminalCode] = useState<string>("");
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
+
   const fetchDataCus = useCallback(async (group: string) => {
     try {
       const res = await getEquipment(group);
       const allData: Equipment[] = res.data;
-
       setEquipmentList(allData);
-      setEquipmentOptions(
-        allData.map((item) => ({
-          value: item.equNo,
-          label: item.equNo,
-        }))
-      );
     } catch (error: any) {
       toast.error(error.response?.data);
     }
   }, []);
+
+  const fetchTerminalInfo = useCallback(async () => {
+    try {
+      const response = await getTerminalInformation();
+      const terminalData = response.data;
+      if (terminalData && terminalData.terminalCode) {
+        setTerminalCode(terminalData.terminalCode);
+      }
+    } catch (error) {
+      console.error("Lỗi khi lấy thông tin cảng:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTerminalInfo();
+  }, [fetchTerminalInfo]);
 
   useEffect(() => {
     if (selectedGroup) {
@@ -59,12 +74,16 @@ export default function EquipmetDefine() {
 
   // Xử lý khi chọn một mã thiết bị
   const handleEquipmentChange = (value: string) => {
+    setSelectedEquipNo(value);
+    
+    // Kiểm tra xem giá trị có trong danh sách không
     const selectedEquipment = equipmentList.find(
       (item) => item.equNo === value
     );
-    if (!selectedEquipment || !selectedGroup) {
+
+    // Reset form khi không có giá trị hoặc không có nhóm thiết bị
+    if (!value || !selectedGroup) {
       form.resetFields([
-        "equNo",
         "maxWgt",
         "wph",
         "mkrName",
@@ -73,9 +92,15 @@ export default function EquipmetDefine() {
         "rowDirection",
         "passTier",
       ]);
+      setSelectedEquipId("");
+      setIsUpdateMode(false);
       return;
     }
+
+    // Nếu tìm thấy thiết bị trong danh sách -> Update mode
     if (selectedEquipment) {
+      setSelectedEquipId(selectedEquipment.id.toString());
+      setIsUpdateMode(true);
       form.setFieldsValue({
         maxWgt: selectedEquipment.maxWgt,
         wph: selectedEquipment.wph,
@@ -85,8 +110,22 @@ export default function EquipmetDefine() {
         rowDirection: selectedEquipment.rowDirection,
         passTier: selectedEquipment.passTier,
       });
+    } else {
+      // Nếu không tìm thấy -> Create mode
+      setSelectedEquipId("");
+      setIsUpdateMode(false);
+      form.resetFields([
+        "maxWgt",
+        "wph",
+        "mkrName",
+        "maxJob",
+        "bayDirection",
+        "rowDirection",
+        "passTier",
+      ]);
     }
   };
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -103,35 +142,44 @@ export default function EquipmetDefine() {
         return;
       }
 
+      if (!data.equNo) {
+        toast.error("Vui lòng nhập mã thiết bị!");
+        return;
+      }
       const res = await getEquipment(selectedGroup);
       const equipmentList: Equipment[] = res.data;
 
-      const existingEquipment = equipmentList.find(
-        (item) => item.equNo === data.equNo
+      // Kiểm tra trùng lặp equNo, loại trừ thiết bị đang được update
+      const isDuplicate = equipmentList.some(
+        (item) => item.equNo === data.equNo && item.id !== Number(selectedEquipId)
       );
+
+      if (isDuplicate) {
+        toast.error(`Mã thiết bị ${data.equNo} đã tồn tại!`);
+        return;
+      }
 
       const payload = {
         equNo: data.equNo,
-        maxWgt: data.maxWgt,
-        wph: data.wph,
+        maxWgt: Number(data.maxWgt),
+        wph: Number(data.wph),
         mkrName: data.mkrName,
-        maxJob: data.maxJob,
+        maxJob: Number(data.maxJob),
         bayDirection: data.bayDirection,
         rowDirection: data.rowDirection,
-        passTier: data.passTier,
+        passTier: Number(data.passTier),
       };
 
-      if (existingEquipment) {
-        await updateEquipment(existingEquipment.id, payload);
+      if (selectedEquipId) {
+        await updateEquipment(Number(selectedEquipId), payload);
         toast.success(`Cập nhật thiết bị ${data.equNo} thành công!`);
       } else {
         await createEquipment(payload);
         toast.success(`Tạo mới thiết bị ${data.equNo} thành công!`);
       }
+      setRefetchEquipTrigger(prev => prev + 1);
     } catch (error: any) {
-      toast.error(
-        "Lỗi khi lưu thiết bị: " + (error.response?.data || error.message)
-      );
+      toast.error(error.response?.data || "Có lỗi xảy ra khi lưu thiết bị!");
     }
   };
 
@@ -143,15 +191,19 @@ export default function EquipmetDefine() {
           <Form form={form} onFinish={onSave}>
             <Row gutter={[12, 24]}>
               <Col span={12}>
-                <Form.Item name={"portCode"} style={{ margin: 0 }}>
-                  <Cselect
-                    style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("port_code")}
-                  />
-                </Form.Item>
+                <Cselect
+                  style={{ width: "100%", height: 36, borderRadius: 8 }}
+                  label={t("port_code")}
+                  value={terminalCode}
+                  disabled
+                />
               </Col>
               <Col span={12}>
-                <Form.Item name={"equipmentGroup"} style={{ margin: 0 }}>
+                <Form.Item 
+                  name={"equipmentGroup"} 
+                  style={{ margin: 0 }}
+                  rules={[{ required: true, message: t("please_enter_equipment_group") }]}
+                >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_group")}
@@ -172,29 +224,53 @@ export default function EquipmetDefine() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name={"equNo"} style={{ margin: 0 }}>
-                  <Cselect
+                <Form.Item 
+                  name={"equNo"} 
+                  style={{ margin: 0 }}
+                  rules={[{ required: true, message: t("please_enter_equipment_code") }]}
+                >
+                  <CSelectEquipmentNo
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_code")}
-                    options={equipmentOptions}
-                    onChange={handleEquipmentChange}
+                    value={selectedEquipNo}
+                    onChange={(val) => {
+                      setSelectedEquipNo(val);
+                      handleEquipmentChange(val);
+                    }}
+                    onSelectEquipment={(equipment) => {
+                      if (equipment) {
+                        setSelectedEquipId(equipment.id);
+                        setIsUpdateMode(true);
+                      }
+                    }}
+                    refetchTrigger={refetchEquipTrigger}
                   />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name={"maxWgt"} style={{ margin: 0 }}>
-                  <Cselect
+                <Form.Item 
+                  name={"maxWgt"} 
+                  style={{ margin: 0 }}
+                  rules={[{ required: true, message: t("please_enter_max_lifting_capacity") }]}
+                >
+                  <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("max_lifting_capacity")}
+                    type="number"
                   />
                 </Form.Item>
               </Col>
 
               <Col style={{ position: "relative" }} span={12}>
-                <Form.Item name={"wph"} style={{ margin: 0 }}>
+                <Form.Item 
+                  name={"wph"} 
+                  style={{ margin: 0 }}
+                  rules={[{ required: true, message: t("please_enter_productivity") }]}
+                >
                   <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("productivity")}
+                    type="number"
                   />
                 </Form.Item>
                 <div
@@ -220,7 +296,7 @@ export default function EquipmetDefine() {
 
               <Col span={12}>
                 <Form.Item name={"mkrName"} style={{ margin: 0 }}>
-                  <Cselect
+                  <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_name")}
                   />
@@ -229,7 +305,7 @@ export default function EquipmetDefine() {
 
               <Col span={12}>
                 <Form.Item name={"passTier"} style={{ margin: 0 }}>
-                  <Cselect
+                  <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("passtier")}
                   />
@@ -238,7 +314,7 @@ export default function EquipmetDefine() {
 
               <Col span={12}>
                 <Form.Item name={"maxJob"} style={{ margin: 0 }}>
-                  <Cselect
+                  <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("max_job")}
                   />
