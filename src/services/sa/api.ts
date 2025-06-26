@@ -114,7 +114,7 @@ export const updateMenu = (
   // }[]
   data: any
 ) => {
-  return api.put("/v1/sa/resource/{id}", data);
+  return api.put("/v1/sa/resource", data);
 };
 
 // Login
