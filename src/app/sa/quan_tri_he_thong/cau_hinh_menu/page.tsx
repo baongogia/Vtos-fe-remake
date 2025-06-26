@@ -3,7 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { deleteMenu, getMenu, updateMenu } from "@/services/sa/api";
+import { deleteMenu, getMenu, updateMenu, addMenu } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Modal } from "antd";
@@ -43,20 +43,33 @@ interface ColumnDef extends ColDef {
   cellRenderer?: (params: CellRendererParams) => JSX.Element | string;
 }
 
+interface ChangedValue {
+  id: string;
+  data: Partial<dtoMenuConfiguration>;
+}
+
 function MenuConfiguration() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("MenuConfiguration");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
   const [editedRows, setEditedRows] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
   const fetchData = useCallback(async () => {
     try {
@@ -233,9 +246,55 @@ function MenuConfiguration() {
     value: boolean,
     row: dtoMenuConfiguration & { type: string; isExpanded: boolean }
   ) => {
+    const rowId = row.id || row.unitKey;
+    if (!rowId) return;
+
+    // Update changedValues
+    setChangedValues((prev) => {
+      const existingItemIndex = prev.findIndex((item) => item.id === rowId);
+      const updatedData = {
+        [field]: value,
+        ...(field === "all" && {
+          view: value,
+          create: value,
+          update: value,
+          delete: value,
+        }),
+      };
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prev];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            ...updatedData,
+          },
+        };
+        return updatedChangedValues;
+      }
+      return [...prev, { id: rowId, data: updatedData }];
+    });
+
+    // Update editedRows
+    setEditedRows((prev) => {
+      const updatedRows = prev.filter((r) => (r.id || r.unitKey) !== rowId);
+      const updatedRow = {
+        ...row,
+        [field]: value,
+        ...(field === "all" && {
+          view: value,
+          create: value,
+          update: value,
+          delete: value,
+        }),
+      };
+      updatedRows.push(updatedRow);
+      return updatedRows;
+    });
+
+    // Update gridData
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
-        // Case 1: Updating a parent row
         if (item.id === row.id && item.type === "parent") {
           const updatedItem = {
             ...item,
@@ -258,31 +317,8 @@ function MenuConfiguration() {
                 }),
               })) || [],
           };
-
-          // Add the updated parent and children to editedRows, ensuring no duplicates
-          setEditedRows((prevEditedRows) => {
-            const childIds = (updatedItem.children || []).map(
-              (child) => child.id
-            );
-            const filteredRows = prevEditedRows.filter(
-              (editedRow) =>
-                editedRow.id !== row.id && !childIds.includes(editedRow.id)
-            );
-            return [
-              ...filteredRows,
-              updatedItem,
-              ...(updatedItem.children || []).map((child) => ({
-                ...child,
-                type: child.type || "child",
-                isExpanded: child.isExpanded ?? false,
-              })),
-            ];
-          });
-
           return updatedItem;
         }
-
-        // Case 2: Updating a child row
         if (item.children?.some((child) => child.id === row.id)) {
           const updatedChildren = item.children.map((child) =>
             child.id === row.id
@@ -296,10 +332,8 @@ function MenuConfiguration() {
                     delete: value,
                   }),
                 }
-              : { ...child }
+              : child
           );
-
-          // Update parent permissions based on children
           const parentAll = updatedChildren.every(
             (child) =>
               child.view && child.create && child.update && child.delete
@@ -308,8 +342,7 @@ function MenuConfiguration() {
           const parentCreate = updatedChildren.every((child) => child.create);
           const parentUpdate = updatedChildren.every((child) => child.update);
           const parentDelete = updatedChildren.every((child) => child.delete);
-
-          const updatedItem = {
+          return {
             ...item,
             all: parentAll,
             view: parentView,
@@ -318,38 +351,9 @@ function MenuConfiguration() {
             delete: parentDelete,
             children: updatedChildren,
           };
-
-          // Add the updated parent and child to editedRows, ensuring no duplicates
-          setEditedRows((prevEditedRows) => {
-            const editedChild = updatedChildren.find(
-              (child) => child.id === row.id
-            );
-            const filteredRows = prevEditedRows.filter(
-              (editedRow) =>
-                editedRow.id !== row.id &&
-                (!editedChild || editedRow.id !== editedChild.id)
-            );
-            return [
-              ...filteredRows,
-              updatedItem,
-              ...(editedChild
-                ? [
-                    {
-                      ...editedChild,
-                      type: editedChild.type || "child",
-                      isExpanded: editedChild.isExpanded ?? false,
-                    },
-                  ]
-                : []),
-            ];
-          });
-
-          return updatedItem;
         }
-
-        // Case 3: Update the child row directly in gridData (for flattened rows)
         if (item.id === row.id && item.type === "child") {
-          const updatedItem = {
+          return {
             ...item,
             [field]: value,
             ...(field === "all" && {
@@ -359,70 +363,10 @@ function MenuConfiguration() {
               delete: value,
             }),
           };
-
-          // Add the updated child to editedRows
-          setEditedRows((prevEditedRows) => {
-            const filteredRows = prevEditedRows.filter(
-              (editedRow) => editedRow.id !== row.id
-            );
-            return [
-              ...filteredRows,
-              {
-                ...updatedItem,
-                type: updatedItem.type || "child",
-                isExpanded: updatedItem.isExpanded ?? false,
-              },
-            ];
-          });
-
-          // Also update the child in the parent's children array
-          return (
-            prevData
-              .map((parentItem) => {
-                if (
-                  parentItem.type === "parent" &&
-                  parentItem.children?.some((child) => child.id === row.id)
-                ) {
-                  const updatedChildren = parentItem.children.map((child) =>
-                    child.id === row.id ? updatedItem : { ...child }
-                  );
-                  const parentAll = updatedChildren.every(
-                    (child) =>
-                      child.view && child.create && child.update && child.delete
-                  );
-                  const parentView = updatedChildren.every(
-                    (child) => child.view
-                  );
-                  const parentCreate = updatedChildren.every(
-                    (child) => child.create
-                  );
-                  const parentUpdate = updatedChildren.every(
-                    (child) => child.update
-                  );
-                  const parentDelete = updatedChildren.every(
-                    (child) => child.delete
-                  );
-
-                  return {
-                    ...parentItem,
-                    all: parentAll,
-                    view: parentView,
-                    create: parentCreate,
-                    update: parentUpdate,
-                    delete: parentDelete,
-                    children: updatedChildren,
-                  };
-                }
-                return parentItem;
-              })
-              .find((parentItem) => parentItem.id === item.id) || updatedItem
-          );
         }
-
         return item;
       });
 
-      // Rebuild flattened gridData to reflect expanded state
       const flattenedData = updatedData.reduce((acc, item) => {
         if (item.type === "parent") {
           acc.push(item);
@@ -439,10 +383,87 @@ function MenuConfiguration() {
         }
         return acc;
       }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-
       return flattenedData;
     });
   };
+
+  const onCellValueChanged = useCallback((event: any) => {
+    const { newValue, data, colDef } = event;
+    const rowId = data.id || data.unitKey;
+    if (!rowId) return;
+
+    const fieldName = colDef.field;
+    if (!fieldName) return;
+
+    // Update changedValues
+    setChangedValues((prev) => {
+      const existingItemIndex = prev.findIndex((item) => item.id === rowId);
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prev];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      }
+      return [...prev, { id: rowId, data: { [fieldName]: newValue } }];
+    });
+
+    // Update editedRows
+    setEditedRows((prev) => {
+      const updatedRows = prev.filter(
+        (row) => (row.id || row.unitKey) !== rowId
+      );
+      updatedRows.push({ ...data, [fieldName]: newValue });
+      if (gridRef.current && gridRef.current.api) {
+        gridRef.current.api.refreshCells({
+          force: true,
+          rowNodes: [event.node],
+        });
+      }
+      return updatedRows;
+    });
+
+    // Update gridData for parent or child
+    setGridData((prevData) => {
+      const updatedData = prevData.map((item) => {
+        if (item.id === data.id && item.type === "parent") {
+          return { ...item, [fieldName]: newValue };
+        }
+        if (item.children?.some((child) => child.id === data.id)) {
+          const updatedChildren = item.children.map((child) =>
+            child.id === data.id ? { ...child, [fieldName]: newValue } : child
+          );
+          return { ...item, children: updatedChildren };
+        }
+        if (item.id === data.id && item.type === "child") {
+          return { ...item, [fieldName]: newValue };
+        }
+        return item;
+      });
+
+      const flattenedData = updatedData.reduce((acc, item) => {
+        if (item.type === "parent") {
+          acc.push(item);
+          if (item.isExpanded) {
+            acc.push(
+              ...(item.children || []).map((child) => ({
+                ...child,
+                type: child.type || "child",
+                isExpanded: child.isExpanded ?? false,
+                resourceId: child.id,
+              }))
+            );
+          }
+        }
+        return acc;
+      }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+      return flattenedData;
+    });
+  }, []);
 
   const scopeKeyMapping: Record<string, string> = {
     view: "view",
@@ -540,7 +561,6 @@ function MenuConfiguration() {
           }
           return acc;
         }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-
         return flattenedData;
       });
     }
@@ -563,64 +583,133 @@ function MenuConfiguration() {
     name: "Create",
   };
 
+  const validateRowData = (row: dtoMenuConfiguration) => {
+    if (row.type === "child") {
+      // Allow new rows with at least one permission set
+      return row.view || row.create || row.update || row.delete;
+    }
+    if (row.type === "parent") {
+      return row.menu.trim() !== "";
+    }
+    return true;
+  };
+
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
       toast.warning(t("noChangesToSave"));
       return;
     }
     setLoading(true);
-    const payload: {
-      resourceId: string;
-      menu: string;
-      screenName: string;
-      function: string;
-      attributes: {
-        parent: [string];
-      };
-      scopes: { id: string; name: string }[];
-    }[] = [];
-
-    editedRows.forEach((row) => {
-      if (row.type === "child") {
-        const menuData: {
-          resourceId: string;
-          menu: string;
-          screenName: string;
-          function: string;
-          attributes: {
-            parent: [string];
-          };
-          scopes: { id: string; name: string }[];
-        } = {
-          resourceId: row.id!,
-          menu: row.menu,
-          screenName: row.screenName,
-          function: row.function,
-          attributes: {
-            parent: [row.parent || ""],
-          },
-          scopes: [],
-        };
-
-        if (row.view) menuData.scopes.push(viewMapping);
-        if (row.create) menuData.scopes.push(createMapping);
-        if (row.update) menuData.scopes.push(updateMapping);
-        if (row.delete) menuData.scopes.push(deleteMapping);
-
-        payload.push(menuData);
-      }
-    });
 
     try {
-      await updateMenu(payload);
-      toast.success(t("successUpdate"));
-      fetchData();
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey && row.type === "child"
+      );
+      const updatedRows = editedRows.filter(
+        (row) => row.id && row.type === "child"
+      );
+
+      const updatedParents = editedRows.filter(
+        (row) => row.id && row.type === "parent"
+      );
+
+      const allRowsValidate = [...newRows, ...updatedRows, ...updatedParents];
+      const invalidRows = allRowsValidate.filter(
+        (row) => !validateRowData(row)
+      );
+
+      if (invalidRows.length > 0) {
+        setGridData((prevData) =>
+          prevData.map((row) =>
+            invalidRows.some(
+              (invalidRow) =>
+                (invalidRow.id || invalidRow.unitKey) ===
+                (row.id || row.unitKey)
+            )
+              ? { ...row, isError: true }
+              : { ...row, isError: false }
+          )
+        );
+        toast.error(mes("errorUpdate"));
+        setLoading(false);
+        return;
+      }
+
+      // New child rows
+      if (newRows.length > 0) {
+        const newPayload = newRows.map((row) => ({
+          name: row.screenName || `NewMenu_${row.unitKey}`,
+          displayName: row.function || `NewFunction_${row.unitKey}`,
+          attributes: {
+            parent: [row.parent || "Default Parent"],
+          },
+          scopes: [
+            ...(row.view ? [viewMapping] : []),
+            ...(row.create ? [createMapping] : []),
+            ...(row.update ? [updateMapping] : []),
+            ...(row.delete ? [deleteMapping] : []),
+          ],
+        }));
+        await addMenu(newPayload);
+        toast.success(mes("success.rowsAdded", { count: newRows.length }));
+      }
+
+      // Updated child rows
+      if (updatedRows.length > 0) {
+        const updatePayload = updatedRows.map((row) => {
+          const changedData =
+            changedValues.find((cv) => cv.id === row.id)?.data || {};
+          return {
+            resourceId: row.id!,
+            name: changedData.screenName || row.screenName,
+            displayName: changedData.function || row.function,
+            attributes: {
+              parent: [row.parent || "Default Parent"],
+            },
+            scopes: [
+              ...(changedData.view ?? row.view ? [viewMapping] : []),
+              ...(changedData.create ?? row.create ? [createMapping] : []),
+              ...(changedData.update ?? row.update ? [updateMapping] : []),
+              ...(changedData.delete ?? row.delete ? [deleteMapping] : []),
+            ],
+          };
+        });
+        await updateMenu(updatePayload);
+        toast.success(t("successUpdate"));
+      }
+
+      // Updated parent rows
+      if (updatedParents.length > 0) {
+        const parentPayload = updatedParents.map((row) => ({
+          resourceId: row.id!,
+          name:
+            changedValues.find((cv) => cv.id === row.id)?.data.menu || row.menu,
+          displayName: row.menu,
+          attributes: {
+            parent: [],
+          },
+          scopes: [
+            ...(row.view ? [viewMapping] : []),
+            ...(row.create ? [createMapping] : []),
+            ...(row.update ? [updateMapping] : []),
+            ...(row.delete ? [deleteMapping] : []),
+          ],
+        }));
+
+        await updateMenu(parentPayload);
+        // toast.success(t("parentsUpdated", { count: updatedParents.length }));
+      }
+
+      setEditedRows([]);
+      setChangedValues([]);
+      await fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data || t("updateFailed"));
+      toast.error(t("updateFailed"));
+      console.error(error);
     } finally {
       setLoading(false);
     }
-  }, [editedRows, t]);
+  }, [editedRows, changedValues, t, fetchData]);
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -648,46 +737,95 @@ function MenuConfiguration() {
     }
   }, [gridData, mes]);
 
-  // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
+    setIsModalVisible(true);
   }, []);
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: dtoMenuConfiguration[] = [];
+      const newRows: (dtoMenuConfiguration & {
+        type: string;
+        isExpanded: boolean;
+      })[] = [];
       for (let i = 0; i < newRowsCount; i++) {
+        const unitKey = `${Date.now()}_${i}`;
         newRows.push({
-          unitKey: `${Date.now()}_${i}`,
+          unitKey,
           menu: "",
-          screenName: "",
-          function: "",
+          screenName: "sa/quan_tri_he_thong/phan_quyen",
+          function: "Phân quyền",
           all: false,
-          view: false,
+          view: true,
           create: false,
           update: false,
           delete: false,
+          type: "child",
+          isExpanded: false,
+          parent: "Default Parent",
         });
       }
-      // Use unshift to add new rows to the top
-      // setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
+      setEditedRows((prev) => [...newRows, ...prev]);
+      setGridData((prev) => {
+        const updatedData = [...prev];
+        const defaultParent = updatedData.find(
+          (item) => item.menu === "Default Parent" && item.type === "parent"
+        );
+        if (!defaultParent) {
+          updatedData.push({
+            type: "parent",
+            menu: "Default Parent",
+            screenName: "",
+            function: "",
+            id: `parent-Default Parent`,
+            all: false,
+            view: false,
+            create: false,
+            update: false,
+            delete: false,
+            isExpanded: true,
+            children: newRows,
+          });
+        } else {
+          defaultParent.children = [
+            ...(defaultParent.children || []),
+            ...newRows,
+          ];
+          defaultParent.isExpanded = true;
+        }
+        return updatedData.reduce((acc, item) => {
+          acc.push(item);
+          if (item.isExpanded) {
+            acc.push(
+              ...(item.children || []).map((child) => ({
+                ...child,
+                type: child.type || "child",
+                isExpanded: child.isExpanded ?? false,
+                resourceId: child.id,
+              }))
+            );
+          }
+          return acc;
+        }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+      });
+
+      setIsModalVisible(false);
       toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      toast.error(mes("errorUpdate"));
+      setLoading(false);
     }
-  }, [newRowsCount, mes]);
+  }, [newRowsCount]);
 
-  // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
+    setIsModalVisible(false);
   }, []);
 
   const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
+    gridRef.current?.api.setFilterModel({
+      quickFilterText: (
+        document.getElementById("filter-text-box") as HTMLInputElement
+      ).value,
+    });
   }, []);
 
   useEffect(() => {
@@ -716,17 +854,13 @@ function MenuConfiguration() {
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">{t("addQuestion")}</label>
+        <label htmlFor="newRowsCount">{mes("addRowsPrompt")}</label>
         <input
           type="number"
           id="newRowsCountt"
           value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
+          onChange={(e: any) => setNewRowsCount(Number(e.target.value))}
           onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
             const value = Number(e.target.value);
             setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
           }}
@@ -757,11 +891,11 @@ function MenuConfiguration() {
                   onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={onSave}
-                  rowSelected={0}
+                  rowSelected={rowSelected}
                 />
               </div>
             </div>
-            {loading && <Loading fullscreen={true} message={t("savingMenu")} />}
+            {loading && <Loading fullscreen message={t("savingMenu")} />}
             <AgGridComponent2
               gridHeight={880}
               rowData={gridData}
@@ -769,6 +903,8 @@ function MenuConfiguration() {
               gridRef={gridRef}
               maxRowsVisible={11}
               columnFlex={1}
+              onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
             />
           </>
         }

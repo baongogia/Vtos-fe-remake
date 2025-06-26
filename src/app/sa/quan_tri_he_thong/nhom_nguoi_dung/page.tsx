@@ -1,20 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoRole } from "@/model/sa/role";
-import {
-  addRole,
-  deleteRole,
-  getRole,
-  updateRole
-} from "@/services/sa/api";
+import { addRole, deleteRole, getRole, updateRole } from "@/services/sa/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -24,8 +16,6 @@ function UserGroup() {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoRole[]>([]);
   const mes = useTranslations("HandleNotion");
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoRole[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
@@ -299,34 +289,27 @@ function UserGroup() {
     }
   }, [editedRows, rowDataTemp, validateRowData, mes]);
 
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoRole[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          roleName: "",
-          description: "",
-          isNew: true,
-        });
+  const handleModalOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoRole[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            roleName: "",
+            description: "",
+            isNew: true,
+          });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      toast.error(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
+    },
+    [mes]
+  );
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
@@ -362,44 +345,10 @@ function UserGroup() {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -408,6 +357,21 @@ function UserGroup() {
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={12}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                onDelete: deleteRow,
+                onModalOk: handleModalOk,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
             />
           </>
         }

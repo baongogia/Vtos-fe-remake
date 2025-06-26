@@ -5,7 +5,7 @@
   --ag-hover-row-background-color: #f9f8ec; // Set hover background color to match selected
 
   .ag-header {
-    background-color: #e6f7ff; // Header background color
+    background-color: #015c92; // Header background color
     color: #000; // Header text color
     border-bottom: 2px solid #e6f7ff; // Header bottom border
     font-family: "Roboto", sans-serif;
@@ -23,7 +23,7 @@
 
   // Ensure the header of the first column (STT) also has a different background
   .ag-header-cell:first-of-type {
-    background-color: #e6f7ff !important; // Background color for STT header
+    background-color: #015c92 !important; // Background color for STT header
   }
 
   // Customize body cells with border for all cells
