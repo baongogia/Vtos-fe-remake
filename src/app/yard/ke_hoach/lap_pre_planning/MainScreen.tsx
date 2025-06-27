@@ -1406,6 +1406,41 @@ const MainScreen: React.FC = () => {
               <div>
                 <ChooseBarge onSelectShip={handleSelectShip} />
               </div>
+              <div style={{ width: "100%" }}>
+                <Row gutter={12}>
+                  <Col span={18}>
+                    <Button
+                      onClick={() => setIsOverlayVisible(true)}
+                      className="btn-query"
+                      htmlType="submit"
+                      style={{
+                        height: "36px",
+                        border: "1px solid #b9e7f8",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "#5dc9ef",
+                        color: "black",
+                        opacity: "1",
+                        width: "100%",
+                        fontSize: "0.92vw",
+                      }}
+                    >
+                      <GrView size={20} />
+                      {t("blockPreplanView")}
+                    </Button>
+                  </Col>
+                  <Col span={6}>
+                    <Button
+                      onClick={handleSave}
+                      loading={isSaving}
+                      disabled={isSaving}
+                      className="btn-save-pre"
+                    >
+                      {isSaving ? <Spin /> : "Lưu"}
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
             </div>
 
             <div className="setting-form">
@@ -1679,40 +1714,6 @@ const MainScreen: React.FC = () => {
                     />
                   </Form.Item>
                 </div>
-              </div>
-              <div style={{ width: "100%" }}>
-                <Row gutter={12}>
-                  <Col span={18}>
-                    <Button
-                      onClick={() => setIsOverlayVisible(true)}
-                      className="btn-query"
-                      htmlType="submit"
-                      style={{
-                        height: "36px",
-                        border: "1px solid #b9e7f8",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "#5dc9ef",
-                        color: "black",
-                        opacity: "1",
-                        width: "100%",
-                      }}
-                    >
-                      <GrView size={20} />
-                      {t("blockPreplanView")}
-                    </Button>
-                  </Col>
-                  <Col span={6}>
-                    <Button
-                      onClick={handleSave}
-                      loading={isSaving}
-                      disabled={isSaving}
-                      className="btn-save-pre"
-                    >
-                      {isSaving ? <Spin /> : "Lưu"}
-                    </Button>
-                  </Col>
-                </Row>
               </div>
             </div>
           </div>

@@ -7,13 +7,14 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import {
+  checkArrivedStatus,
   getConfirmInfo,
   getShipSchedule,
   updateShipSchedule,
 } from "@/services/berth/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Row, Steps } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Col, Form, Row, Steps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -64,6 +65,7 @@ const ConfirmShipInformation: React.FC = () => {
     []
   );
   const [enabledReturn, setEnabledReturn] = useState(false);
+  const [shipArrivedStatus, setShipArrivedStatus] = useState<boolean>(false);
   const [values, setValues] = useState({
     step1: null,
     step2: null,
@@ -93,22 +95,52 @@ const ConfirmShipInformation: React.FC = () => {
     }
   }, []);
 
+  const checkShipArrivedStatus = useCallback(async (shipCD: string) => {
+    try {
+      const res = await checkArrivedStatus(shipCD);
+      return res.data;
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error checking arrived status");
+    }
+  }, []);
+
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef
-    const selectedNodes = gridRef.current?.api.getSelectedNodes(); // Lấy các dòng được chọn
-    const selectedData = selectedNodes?.map((node) => node.data); // Lấy dữ liệu của các dòng
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    const selectedData = selectedNodes?.map((node) => node.data);
     if (!selectedData || selectedData.length === 0) {
       console.error("Không có dòng nào được chọn.");
       return;
     }
-    const rowData = selectedData[0]; // Chỉ lấy dòng đầu tiên (vì chỉ chọn 1 dòng)
-    const shipKey = rowData.shipKey; // Lấy `shipKey` từ dòng được chọn
+
+    const rowData = selectedData[0];
+    const shipKey = rowData.shipKey;
+
     if (shipKey) {
       setSelectedShipKey(shipKey);
+      let shipArrivedStatus = false;
       try {
-        const responseShipSchedule = await getShipSchedule(shipKey); // Gọi API để lấy dữ liệu
+        if (rowData.shipCD) {
+          const arrivedStatus = await checkShipArrivedStatus(rowData.shipCD);
+          shipArrivedStatus = !!arrivedStatus;
+          if (!shipArrivedStatus) {
+            toast.warning("Tàu chưa cập bến");
+          }
+        }
+      } catch (error) {
+        console.error("Error checking ship arrived status:", error);
+        toast.error("Không thể kiểm tra trạng thái cập bến!");
+        shipArrivedStatus = false;
+      }
+
+      // Set state để disable/enable các step
+      setShipArrivedStatus(shipArrivedStatus);
+
+      try {
+        const responseShipSchedule = await getShipSchedule(shipKey);
         const scheduleData = responseShipSchedule.data;
         const vesselScheduleID = responseShipSchedule.data.id;
+
         // Cập nhật form với dữ liệu từ API
         shipScheduleForm.setFieldsValue({
           etb: scheduleData.etb,
@@ -139,7 +171,6 @@ const ConfirmShipInformation: React.FC = () => {
           step9: scheduleData.atd || null,
         });
 
-        // setShipSchedule([scheduleData]); // Cập nhật state `shipSchedule`
         setVesselScheduleID(vesselScheduleID);
       } catch (error: any) {
         console.error("Lỗi khi gọi API getShipSchedule:", error);
@@ -184,15 +215,16 @@ const ConfirmShipInformation: React.FC = () => {
   }, [values]);
 
   // Hàm xử lý thay đổi ngày, cập nhật giá trị vào state
-  const handleDateChange = (step: number, date: dayjs.Dayjs | null) => {
-    const stepKey = `step${step}` as keyof StepValues; // Chỉ định kiểu rõ ràng
-    // Cập nhật giá trị ngày vào state
-    const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null; // Chỉ cập nhật nếu có giá trị
+  const handleDateChange = async (step: number, date: dayjs.Dayjs | null) => {
+    const stepKey = `step${step}` as keyof StepValues;
+    const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;
+
     // Lấy giá trị hiện tại của các bước
     const updatedValues = {
       ...values,
       [stepKey]: updatedValue,
     };
+
     // Kiểm tra ràng buộc thứ tự
     const steps = [
       updatedValues.step3, // ATA
@@ -257,34 +289,52 @@ const ConfirmShipInformation: React.FC = () => {
       return;
     }
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
+      const newCurrentStep = currentStep - 1;
+      setCurrentStep(newCurrentStep);
 
-    const currentFieldStep = stepFieldMapping.find(
-      (item) => item.step === currentStep
-    );
-    if (currentFieldStep) {
-      const stepKey = `step${currentFieldStep.step}` as keyof StepValues;
-      setValues((prev) => ({ ...prev, [stepKey]: null }));
+      const currentFieldStep = stepFieldMapping.find(
+        (item) => item.step === currentStep
+      );
+      if (currentFieldStep) {
+        const stepKey = `step${currentFieldStep.step}` as keyof StepValues;
+
+        setValues((prev) => ({
+          ...prev,
+          [stepKey]: null,
+        }));
+
+        // Update form field
+        shipScheduleForm.setFieldsValue({
+          [currentFieldStep.field]: null,
+        });
+      }
+
+      // Update row status mà không làm mất selection
+      const api = gridRef.current?.api;
+      if (api && selectedShipKey && statusHistory.length > 0) {
+        const lastStatus = statusHistory[statusHistory.length - 1];
+
+        // Update row data
+        api.forEachNode((node) => {
+          if (node.data?.shipKey === selectedShipKey) {
+            node.setDataValue("status", lastStatus);
+          }
+        });
+
+        // Update status history
+        setStatusHistory((prevHistory) => prevHistory.slice(0, -1));
+      }
     }
-    setRowData((prev) =>
-      prev.map((row) => {
-        if (row.shipKey === selectedShipKey && statusHistory.length > 0) {
-          const lastStatus = statusHistory[statusHistory.length - 1];
-          // Xóa trạng thái cuối cùng khỏi lịch sử
-          setStatusHistory((prevHistory) => prevHistory.slice(0, -1));
-          return {
-            ...row,
-            status: lastStatus,
-          };
-        }
-        return row;
-      })
-    );
   };
 
   useEffect(() => {
     if (selectedShipKey) {
+      // shipScheduleForm.resetFields();
+      // setValues({...});
+      // setCurrentStep(0);
+      // setStatusHistory([]);
+    } else {
+      setShipArrivedStatus(false);
       shipScheduleForm.resetFields();
       setValues({
         step1: null,
@@ -372,28 +422,42 @@ const ConfirmShipInformation: React.FC = () => {
   };
 
   const renderDescription = (step: number) => {
-    const stepKey = `step${step + 1}` as keyof StepValues; // Chỉ định kiểu rõ ràng cho stepKey
-    const currentValue = values[stepKey]; // Lấy giá trị tương ứng của step từ values
+    const stepKey = `step${step + 1}` as keyof StepValues;
+    const currentValue = values[stepKey];
+    const isEditable = currentStep === step;
 
-    const isEditable = currentStep === step; // Kiểm tra xem step hiện tại có thể chỉnh sửa không
+    const isATAOrLater = step >= 2;
+    const isDisabledDueToArrival = isATAOrLater && !shipArrivedStatus;
 
-    return isEditable ? (
+    return isEditable && !isDisabledDueToArrival ? (
       <CdatePicker
-        value={currentValue ? dayjs(currentValue) : null} // Đảm bảo chuyển đổi về `dayjs` nếu có giá trị
-        // value={currentValue || null} // Sử dụng dayjs để đảm bảo giá trị hợp lệ
+        value={currentValue ? dayjs(currentValue) : null}
         label={t("chooseDate")}
         showTime
         format="DD-MM-YYYY HH:mm:ss"
         placeholder={t("chooseDatePlaceholder")}
         style={{ width: "100%", height: "36px", border: "none" }}
-        onChange={(date: any) => handleDateChange(step + 1, date)} // Truyền số bước (step + 1)
+        onChange={(date: any) => handleDateChange(step + 1, date)}
       />
     ) : (
-      <span>
-        {currentValue
-          ? dayjs(currentValue).format("DD/MM/YYYY hh:mm:ss A")
-          : t("noValue")}
-      </span> // Chuyển đổi ngày thành string khi hiển thị
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+        }}
+      >
+        <span
+          style={{
+            color: isDisabledDueToArrival ? "#ccc" : "inherit",
+            fontStyle: isDisabledDueToArrival ? "italic" : "normal",
+          }}
+        >
+          {currentValue
+            ? dayjs(currentValue).format("DD/MM/YYYY hh:mm:ss A")
+            : t("noValue")}
+        </span>
+      </div>
     );
   };
 
@@ -625,8 +689,8 @@ const ConfirmShipInformation: React.FC = () => {
                     }}
                     onClick={handleSave}
                   >
-                    <CiSaveDown2 size={20} />
                     {t("save")}
+                    <CiSaveDown2 size={20} />
                   </Button>
                 </Form.Item>
               </Col>
@@ -637,5 +701,4 @@ const ConfirmShipInformation: React.FC = () => {
     </div>
   );
 };
-
 export default ConfirmShipInformation;

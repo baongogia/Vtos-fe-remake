@@ -1,8 +1,19 @@
 import { Col, Row, Spin } from "antd";
 import { BiSolidCategory } from "react-icons/bi";
 import { MdManageAccounts } from "react-icons/md";
+import {
+  FaTools,
+  FaShip,
+  FaExchangeAlt,
+  FaAnchor,
+  FaScroll,
+  FaChartLine,
+  FaSatelliteDish,
+  FaClipboard,
+} from "react-icons/fa";
+import { GiFactory } from "react-icons/gi";
 import "./index.scss";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
@@ -12,24 +23,40 @@ interface Module {
   moduleCode: string;
   moduleName: string;
 }
-// const listModule: Module[] = JSON.parse(
-//   `[{\"module_code\": \"CA\", \"module_name\": \"Category\"},{\"module_code\": \"OM\", \"module_name\": \"Operation Management\"},
-//   {\"module_code\": \"MC\", \"module_name\": \"Monitoring and Control\"},{\"module_code\": \"YARD\", \"module_name\": \"Yard Planning\"},
-//    {\"module_code\": \"SHIP\", \"module_name\": \"Ship Planning\"},{\"module_code\": \"CD\", \"module_name\": \"Change Data\"},{\"module_code\": \"BERTH\",
-//     \"module_name\": \"Berth Planning\"}, {\"module_code\": \"HIS\", \"module_name\": \"His Viewer\"},{\"module_code\": \"RP\", \"module_name\": \"Statistical Report\"},
-//     {\"module_code\": \"EDI\", \"module_name\": \"Electronic Data Interchange\"}, {\"module_code\": \"SA\", \"module_name\": \"System Administrators\"}]`
-// );
 
-// Hàm xóa cookie
 const deleteCookie = (cookieName: string) => {
   document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 };
 
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
+  const [activeModule, setActiveModule] = useState<string | null>(null);
   const dispatch = useDispatch();
-  // Hàm điều hướng và xử lý loading
   const { listModule } = useSelector(selectAuthLogin);
+
+  const detectCurrentModule = useCallback(() => {
+    const pathname = window.location.pathname;
+    if (pathname.startsWith("/ship")) return "SHIP";
+    if (pathname.startsWith("/ca")) return "CA";
+    if (pathname.startsWith("/om")) return "OM";
+    if (pathname.startsWith("/mc")) return "MC";
+    if (pathname.startsWith("/yard")) return "YARD";
+    if (pathname.startsWith("/cd")) return "CD";
+    if (pathname.startsWith("/berth")) return "BERTH";
+    if (pathname.startsWith("/his")) return "HIS";
+    if (pathname.startsWith("/rp")) return "RP";
+    if (pathname.startsWith("/edi")) return "EDI";
+    if (pathname.startsWith("/so")) return "SO";
+    if (pathname.startsWith("/sa")) return "SA";
+    return null;
+  }, []);
+
+  useEffect(() => {
+    setLoadingModule(null);
+    const currentModule = detectCurrentModule();
+    setActiveModule(currentModule);
+  }, [detectCurrentModule]);
+
   const handleClick = async (module: string) => {
     setLoadingModule(module);
     const category = localStorage.getItem("selectedMenuItem");
@@ -87,7 +114,6 @@ const ChooseCategory = () => {
         navigate("/so");
         break;
       case "SA":
-        // document.cookie = `_url=/sa/nguoi_dung; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
         navigate("/sa");
         break;
       default:
@@ -100,37 +126,33 @@ const ChooseCategory = () => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return "🚢";
+        return <FaShip size={20} />;
       case "CA":
-        return <BiSolidCategory />;
+        return <BiSolidCategory size={20} />;
       case "OM":
-        return "📊";
+        return <FaChartLine size={20} />;
       case "MC":
-        return "🛠️";
+        return <FaTools size={20} />;
       case "YARD":
-        return "🏗️";
+        return <GiFactory size={20} />;
       case "CD":
-        return "🔄";
+        return <FaExchangeAlt size={20} />;
       case "BERTH":
-        return "⚓";
+        return <FaAnchor size={20} />;
       case "HIS":
-        return "📜";
+        return <FaScroll size={20} />;
       case "RP":
-        return "📈";
+        return <FaChartLine size={20} />;
       case "EDI":
-        return "📡";
+        return <FaSatelliteDish size={20} />;
       case "SO":
-        return "📝";
+        return <FaClipboard size={20} />;
       case "SA":
-        return <MdManageAccounts />;
+        return <MdManageAccounts size={20} />;
       default:
         return "";
     }
   };
-
-  useEffect(() => {
-    setLoadingModule(null);
-  }, []);
 
   return (
     <div className="category">
@@ -141,13 +163,31 @@ const ChooseCategory = () => {
             span={12}
             onClick={() => handleClick(module?.moduleCode)}
           >
-            <div className="category__name">
+            <div
+              className={`category__name ${
+                activeModule === module?.moduleCode
+                  ? "category__name--active"
+                  : ""
+              }`}
+            >
               {loadingModule === module?.moduleCode ? (
-                <Spin />
-              ) : (
-                <div style={{ textAlign: "center", lineHeight: "100%" }}>
-                  {icon(module?.moduleCode)} {module?.moduleName}
+                <div
+                  className=""
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: "100%",
+                    color: "#128dba",
+                  }}
+                >
+                  <Spin size="large" />
                 </div>
+              ) : (
+                <>
+                  <div>{icon(module?.moduleCode)}</div>
+                  <div>{module?.moduleName}</div>
+                </>
               )}
             </div>
           </Col>

@@ -38,13 +38,15 @@ const Assignment: React.FC = () => {
   const [rowData, setRowData] = useState<any[]>([]);
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const [columnDefs, setColumnDefs] = useState<Column[]>([]);
-  const [selectedCells, setSelectedCells] = useState<{
-    row: string;
-    bayIdx: number;
-    tier: number;
-    bayName: string;
-    chkOrder?: number;
-  }[]>([]);
+  const [selectedCells, setSelectedCells] = useState<
+    {
+      row: string;
+      bayIdx: number;
+      tier: number;
+      bayName: string;
+      chkOrder?: number;
+    }[]
+  >([]);
   const [tempCells, setTempCells] = useState<typeof selectedCells>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState<{
@@ -79,19 +81,24 @@ const Assignment: React.FC = () => {
     try {
       const resBay = await getBayHeaderByBlock(blockSelect);
       const allData = resBay.data;
-      const headers = allData.header;   // DTO array of bays
+      const headers = allData.header; // DTO array of bays
       const cols: Column[] = [
         { field: "rowNo", headerName: "Row No" },
         ...headers.map((h: any) => ({
           field: `bay_${h.ndx}`,
-          headerName: `${h.bno2?.padStart(2, "0") ?? ""}(${h.bno4?.padStart(2, "0") ?? ""})`,
-        }))
+          headerName: `${h.bno2?.padStart(2, "0") ?? ""}(${
+            h.bno4?.padStart(2, "0") ?? ""
+          })`,
+        })),
       ];
       setColumnDefs(cols);
 
       let assigned: dtoAssignedEquipmentAreas[] = [];
       if (equipSelect) {
-        const respAssign = await getAssignedEquipmentAreas(blockSelect, equipSelect);
+        const respAssign = await getAssignedEquipmentAreas(
+          blockSelect,
+          equipSelect
+        );
         assigned = respAssign.data || [];
       }
       const rows = (allData.rowNo || []).map((r: dtoAssignmentRow) => {
@@ -99,21 +106,22 @@ const Assignment: React.FC = () => {
         const base: any = { rowNo: paddedRow, id: paddedRow };
         headers.forEach((h: any) => {
           const bayKey = `bay_${h.ndx}`;
-          const bayHeader = `${h.bno2?.padStart(2, "0") ?? ""}(${h.bno4?.padStart(2, "0") ?? ""})`;
-          const found = assigned.find((item: any) =>
-            item.row === paddedRow && item.bay === bayHeader
+          const bayHeader = `${h.bno2?.padStart(2, "0") ?? ""}(${
+            h.bno4?.padStart(2, "0") ?? ""
+          })`;
+          const found = assigned.find(
+            (item: any) => item.row === paddedRow && item.bay === bayHeader
           );
 
           base[bayKey] = found ? found.chkOrder : "";
         });
-
 
         return base;
       });
 
       setRowData(rows);
     } catch (err: any) {
-      toast.error(err?.response?.data || 'Error fetching data');
+      toast.error(err?.response?.data || "Error fetching data");
     }
   }, [blockSelect, equipSelect]);
 
@@ -127,12 +135,17 @@ const Assignment: React.FC = () => {
     }
   }, [blockSelect, equipSelect, fetchData]);
 
-  const handleMouseDown = (row: string, bayIdx: number, tier: number, bayName: string) => {
+  const handleMouseDown = (
+    row: string,
+    bayIdx: number,
+    tier: number,
+    bayName: string
+  ) => {
     // setDragStart({ row, bayIdx, tier, bayName });
     // setTempCells([{ row, bayIdx, tier, bayName }]);
     // setIsDragging(true);
 
-    setSelectedCells([]);    // clear vùng chọn cũ
+    setSelectedCells([]); // clear vùng chọn cũ
     setDragStart({ row, bayIdx, tier, bayName });
     setTempCells([{ row, bayIdx, tier, bayName }]);
     setIsDragging(true);
@@ -141,15 +154,21 @@ const Assignment: React.FC = () => {
   const handleMouseMove = (row: string, bayIdx: number, tier: number) => {
     if (!isDragging || !dragStart) return;
 
-    const rows = rowData.map(r => r.rowNo);
+    const rows = rowData.map((r) => r.rowNo);
     const sRowIdx = rows.indexOf(dragStart.row);
     const eRowIdx = rows.indexOf(row);
 
     if (sRowIdx < 0 || eRowIdx < 0) return;
 
     const [r0, r1] = [Math.min(sRowIdx, eRowIdx), Math.max(sRowIdx, eRowIdx)];
-    const [b0, b1] = [Math.min(dragStart.bayIdx, bayIdx), Math.max(dragStart.bayIdx, bayIdx)];
-    const [t0, t1] = [Math.min(dragStart.tier, tier), Math.max(dragStart.tier, tier)];
+    const [b0, b1] = [
+      Math.min(dragStart.bayIdx, bayIdx),
+      Math.max(dragStart.bayIdx, bayIdx),
+    ];
+    const [t0, t1] = [
+      Math.min(dragStart.tier, tier),
+      Math.max(dragStart.tier, tier),
+    ];
 
     const newCells: any[] = [];
 
@@ -157,9 +176,9 @@ const Assignment: React.FC = () => {
       for (let bi = b0; bi <= b1; bi++) {
         for (let ti = t0; ti <= t1; ti++) {
           const rowNo = rows[ri];
-          // const col = columnDefs[bi + 1]; 
+          // const col = columnDefs[bi + 1];
           const field = `bay_${bi}`;
-          const col = columnDefs.find(c => c.field === field);
+          const col = columnDefs.find((c) => c.field === field);
           if (!col) continue;
 
           // const field = col.field;
@@ -207,42 +226,52 @@ const Assignment: React.FC = () => {
   const handleAssign = () => {
     if (!selectedCells.length) return;
 
-    const rowFirst = form.getFieldValue('numberingOrder') === 'rowFirst';
-    const direction = form.getFieldValue('direction');
+    const rowFirst = form.getFieldValue("numberingOrder") === "rowFirst";
+    const direction = form.getFieldValue("direction");
 
-    const rows = rowData.map(r => r.rowNo);
+    const rows = rowData.map((r) => r.rowNo);
 
     // Sort theo radio
-    const sorted = [...selectedCells].filter(cell => {
-      const row = rowData.find(r => r.rowNo === cell.row);
-      const val = row?.[`bay_${cell.bayIdx}`];
-      return !val; // Chỉ giữ ô chưa được đánh số
-    }).sort((a, b) => {
-      const rA = rows.indexOf(a.row);
-      const rB = rows.indexOf(b.row);
-      const bA = a.bayIdx;
-      const bB = b.bayIdx;
+    const sorted = [...selectedCells]
+      .filter((cell) => {
+        const row = rowData.find((r) => r.rowNo === cell.row);
+        const val = row?.[`bay_${cell.bayIdx}`];
+        return !val; // Chỉ giữ ô chưa được đánh số
+      })
+      .sort((a, b) => {
+        const rA = rows.indexOf(a.row);
+        const rB = rows.indexOf(b.row);
+        const bA = a.bayIdx;
+        const bB = b.bayIdx;
 
-      let rowCompare = rA - rB;
-      let colCompare = bA - bB;
+        let rowCompare = rA - rB;
+        let colCompare = bA - bB;
 
-      switch (direction) {
-        case "leftToRightTopDown":
-          return rowFirst ? (rowCompare || colCompare) : (colCompare || rowCompare);
-        case "rightToLeftTopDown":
-          colCompare = -colCompare;
-          return rowFirst ? (rowCompare || colCompare) : (colCompare || rowCompare);
-        case "leftToRightBottomUp":
-          rowCompare = -rowCompare;
-          return rowFirst ? (rowCompare || colCompare) : (colCompare || rowCompare);
-        case "rightToLeftBottomUp":
-          rowCompare = -rowCompare;
-          colCompare = -colCompare;
-          return rowFirst ? (rowCompare || colCompare) : (colCompare || rowCompare);
-        default:
-          return 0;
-      }
-    });
+        switch (direction) {
+          case "leftToRightTopDown":
+            return rowFirst
+              ? rowCompare || colCompare
+              : colCompare || rowCompare;
+          case "rightToLeftTopDown":
+            colCompare = -colCompare;
+            return rowFirst
+              ? rowCompare || colCompare
+              : colCompare || rowCompare;
+          case "leftToRightBottomUp":
+            rowCompare = -rowCompare;
+            return rowFirst
+              ? rowCompare || colCompare
+              : colCompare || rowCompare;
+          case "rightToLeftBottomUp":
+            rowCompare = -rowCompare;
+            colCompare = -colCompare;
+            return rowFirst
+              ? rowCompare || colCompare
+              : colCompare || rowCompare;
+          default:
+            return 0;
+        }
+      });
 
     let maxOrder = Math.max(
       0,
@@ -269,9 +298,9 @@ const Assignment: React.FC = () => {
     if (!selectedCells.length) return;
 
     // 1. Xóa giá trị ở các ô đã chọn
-    const newData = rowData.map(r => ({ ...r }));
-    selectedCells.forEach(cell => {
-      const row = newData.find(r => r.rowNo === cell.row);
+    const newData = rowData.map((r) => ({ ...r }));
+    selectedCells.forEach((cell) => {
+      const row = newData.find((r) => r.rowNo === cell.row);
       if (row) {
         row[`bay_${cell.bayIdx}`] = "";
       }
@@ -283,8 +312,8 @@ const Assignment: React.FC = () => {
       bayIdx: number;
       oldOrder: number;
     }[] = [];
-    newData.forEach(r => {
-      columnDefs.slice(1).forEach(col => {
+    newData.forEach((r) => {
+      columnDefs.slice(1).forEach((col) => {
         const idx = Number(col.field.replace("bay_", ""));
         const val = +r[col.field] || 0;
         if (val > 0) {
@@ -297,7 +326,7 @@ const Assignment: React.FC = () => {
     remaining.sort((a, b) => a.oldOrder - b.oldOrder);
     remaining.forEach((cell, i) => {
       const newOrder = i + 1;
-      const row = newData.find(r => r.rowNo === cell.row);
+      const row = newData.find((r) => r.rowNo === cell.row);
       if (row) {
         row[`bay_${cell.bayIdx}`] = newOrder;
       }
@@ -324,11 +353,11 @@ const Assignment: React.FC = () => {
 
   const handleSave = async () => {
     const assignmentsPayload = rowData.flatMap((r, rowIdx) =>
-      columnDefs.slice(1).map(col => {
+      columnDefs.slice(1).map((col) => {
         const bayIdx = Number(col.field.replace("bay_", ""));
         const chkOrder = +r[col.field] || 0;
         return {
-          bay: col.headerName,             // hoặc format lại nếu cần
+          bay: col.headerName, // hoặc format lại nếu cần
           row: r.rowNo,
           bayIdx: String(bayIdx),
           rowIdx: String(rowIdx),
@@ -345,7 +374,7 @@ const Assignment: React.FC = () => {
     };
 
     await addAssignedEquipmentAreas(payload);
-    toast.success("Saved all");
+    toast.success("Phân bổ thiết bị thành công");
   };
 
   useEffect(() => {
@@ -370,7 +399,7 @@ const Assignment: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          marginBottom: '12px',
+          marginBottom: "12px",
           gap: "12px",
           width: "100%",
         }}
@@ -383,7 +412,7 @@ const Assignment: React.FC = () => {
           className="antd-form"
           initialValues={{
             numberingOrder: "rowFirst",
-            direction: "leftToRightTopDown"
+            direction: "leftToRightTopDown",
           }}
         >
           <div className="filter-container">
@@ -468,7 +497,10 @@ const Assignment: React.FC = () => {
 
                       <div>
                         <Cbutton
-                          origin={{ bgcolor: "#D83232", hoverBgColor: "#D83232" }}
+                          origin={{
+                            bgcolor: "#D83232",
+                            hoverBgColor: "#D83232",
+                          }}
                           onClick={handleClearAll}
                         >
                           <div
@@ -491,12 +523,9 @@ const Assignment: React.FC = () => {
             {/* <div className="divider"></div> */}
             <Divider style={{ margin: 0, height: "140px" }} type="vertical" />
             <div className="direc-filter">
-              <Form.Item style={{ padding: 0, width: "100%", }}>
+              <Form.Item style={{ padding: 0, width: "100%" }}>
                 <div className="select_group">
-                  <Form.Item
-                    style={{ width: "100%" }}
-                    name="numberingOrder"
-                  >
+                  <Form.Item style={{ width: "100%" }} name="numberingOrder">
                     <Radio.Group
                       onChange={(e) =>
                         form.setFieldsValue({
@@ -525,7 +554,7 @@ const Assignment: React.FC = () => {
                 </div>
               </Form.Item>
 
-              <Form.Item style={{ padding: 0, width: "100%", }} name="direction">
+              <Form.Item style={{ padding: 0, width: "100%" }} name="direction">
                 <Radio.Group
                   onChange={(e) =>
                     form.setFieldsValue({ direction: e.target.value })
@@ -556,27 +585,21 @@ const Assignment: React.FC = () => {
           </div>
         </Form>
       </div>
-      <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
-        <ActionButtons
-          hideAdd
-          hideDelete
-          hideDivider
-          onSave={handleSave}
-        />
-      </div>
-      <Draggable
-        handle=".draggable-handle"
-        onStop={() => setTempCells([])}
+      <div
+        style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}
       >
-        <div
-          className="grid-container"
-          onMouseUp={() => setTempCells([])}
-        >
+        <ActionButtons hideAdd hideDelete hideDivider onSave={handleSave} />
+      </div>
+      <Draggable handle=".draggable-handle" onStop={() => setTempCells([])}>
+        <div className="grid-container" onMouseUp={() => setTempCells([])}>
           {/* Header */}
           <div className="grid-row header-row">
             <div className="grid-cell header-cell">Row No</div>
-            {columnDefs.slice(1).map(col => (
-              <div key={col.field} className="grid-cell header-cell highlight-cell">
+            {columnDefs.slice(1).map((col) => (
+              <div
+                key={col.field}
+                className="grid-cell header-cell highlight-cell"
+              >
                 Bay {col.headerName}
               </div>
             ))}
@@ -584,23 +607,24 @@ const Assignment: React.FC = () => {
 
           {/* Data rows */}
           {rowData.map((row, ri) => (
-            <div key={ri} className="grid-row"
-            >
+            <div key={ri} className="grid-row">
               <div className="grid-cell highlight-cell">
                 {row.rowNo.toString().padStart(2, "0")}
               </div>
               {columnDefs.slice(1).map((col) => {
                 const bayIdx = Number(col.field?.replace("bay_", ""));
                 const rowKey = String(row.rowNo);
-                const isSelected = selectedCells.some(c =>
-                  c.row === rowKey && c.bayIdx === bayIdx && c.tier === 1
+                const isSelected = selectedCells.some(
+                  (c) => c.row === rowKey && c.bayIdx === bayIdx && c.tier === 1
                 );
 
                 return (
                   <div
                     key={`cell-${rowKey}-${bayIdx}`}
                     className={`grid-cell${isSelected ? " selected" : ""}`}
-                    onMouseDown={() => handleMouseDown(rowKey, bayIdx, 1, col.headerName)}
+                    onMouseDown={() =>
+                      handleMouseDown(rowKey, bayIdx, 1, col.headerName)
+                    }
                     onMouseMove={() => handleMouseMove(rowKey, bayIdx, 1)}
                     onMouseUp={handleMouseUp}
                     onMouseLeave={() => {

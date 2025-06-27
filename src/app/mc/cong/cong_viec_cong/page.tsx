@@ -2,7 +2,6 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { getGateJob } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -205,18 +204,19 @@ function GateJob() {
       }
       content2={
         <>
-          <div style={{ marginBottom: "12px" }}>
-            <InputSearch
-              placeholder={t("search")}
-              id="filter-text-box"
-              onInput={onFilterTextBoxChanged}
-            />
-          </div>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             gridRef={gridRef}
             maxRowsVisible={12}
+            showExportExcel={true}
+            exportFileName="Mẫu-công-việc-cổng.xlsx"
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }

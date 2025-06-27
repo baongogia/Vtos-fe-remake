@@ -9,13 +9,10 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-// import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { toast } from "react-toastify";
 import { deteleJobRotation, GetJobRotation } from "@/services/mc/api";
-import ActionButtons from "@/components/action-button";
 
 interface JobRotation {
   ship: string;
@@ -172,7 +169,7 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <div
+      {/* <div
         style={{
           display: "flex",
           justifyContent: "space-between",
@@ -190,13 +187,30 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
           onDelete={handleDelete}
           rowSelected={rowSelected}
         />
-      </div>
+      </div> */}
       <AgGridComponent
         rowData={rowData}
         onSelectionChanged={onSelectionChanged}
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={10}
+        showExportExcel={true}
+        exportFileName="Mẫu-Quay-Job-Nhập-sà-lan.xlsx"
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onDelete: handleDelete,
+          hideAdd: true,
+          hideSave: true,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+        }}
       />
     </div>
   );

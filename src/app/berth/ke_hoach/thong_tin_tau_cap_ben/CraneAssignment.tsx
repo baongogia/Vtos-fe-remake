@@ -94,6 +94,13 @@ export default function CraneAssignment({
 
   const fetchCraneAssignmentStatus = useCallback(
     async (fromDate: string, toDate: string, equNo: string) => {
+      if (!fromDate || !toDate) {
+        toast.warning("Vui lòng nhập từ ngày đến ngày");
+        return;
+      } else if (!equNo) {
+        toast.warning("Vui lòng chọn thiết bị");
+        return;
+      }
       try {
         const responseCraneAssignmentStatus = await getCraneAssignmentStatus(
           fromDate,
@@ -101,7 +108,6 @@ export default function CraneAssignment({
           equNo
         );
         const data = responseCraneAssignmentStatus.data?.data;
-
         if (Array.isArray(data)) {
           setRowData1(data);
         } else {

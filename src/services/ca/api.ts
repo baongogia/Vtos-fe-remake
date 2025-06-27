@@ -272,8 +272,19 @@ export const getFile = (filePath: string) => {
 };
 
 // Chi tiết dịch vụ tàu
+export const getNoticeVesselServiceDtl = () => {
+  return api.get(`/v1/berth/notice-vessel-service-dtl`);
+}; 
 export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
-  return api.post("/v1/category/notice-vessel-service-dtl", data);
+  return api.post("/v1/berth/notice-vessel-service-dtl", data);
+};
+
+export const updateNoticeVesselServiceDtl = (id: string, data: dtoNoticeVesselServiceDtl) => {
+  return api.put(`/v1/berth/notice-vessel-service-dtl/${id}`, data);
+};
+
+export const deleteNoticeVesselServiceDtl = (id: string) => {
+  return api.delete(`/v1/berth/notice-vessel-service-dtl/${id}`);
 };
 
 // Chỉ dẫn xếp dỡ

@@ -54,10 +54,22 @@ const CblockSelect: React.FC<MySelectProps> = ({
     try {
       const res = await getBlock();
       const allData = res.data.data;
-      const formattedData: BlockData[] = allData.map((block: { block: string }) => ({
-        blockName: block.block || "",
-        blockCode: block.block || "",
-      }));
+
+      // Loại bỏ duplicate dựa trên blockName
+      const uniqueBlocks = new Set();
+      const formattedData: BlockData[] = [];
+
+      allData.forEach((block: { block: string }) => {
+        const blockName = block.block || "";
+        if (!uniqueBlocks.has(blockName) && blockName !== "") {
+          uniqueBlocks.add(blockName);
+          formattedData.push({
+            blockName: blockName,
+            blockCode: blockName,
+          });
+        }
+      });
+
       setBlocks(formattedData);
     } catch (error) {
       console.error("Error fetching block data:", error);

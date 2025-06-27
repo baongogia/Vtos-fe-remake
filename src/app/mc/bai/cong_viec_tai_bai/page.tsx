@@ -75,7 +75,7 @@ const YardJob: React.FC = () => {
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  }, []);
+  }, [filterTableForm]);
 
   useEffect(() => {
     fetchData();
@@ -265,7 +265,7 @@ const YardJob: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, yardJobID]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -277,12 +277,12 @@ const YardJob: React.FC = () => {
   }, []);
 
   //tìm kiếm all col
-    const onFilterTextBoxChanged = useCallback(() => {
-      gridRef.current!.api.setGridOption(
-        "quickFilterText",
-        (document.getElementById("filter-text-box") as HTMLInputElement).value
-      );
-    }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null;
@@ -611,7 +611,7 @@ const YardJob: React.FC = () => {
               maxRowsVisible={11}
               columnFlex={0}
               rowSelection="single"
-              onSelectionChanged={onRowSelect} 
+              onSelectionChanged={onRowSelect}
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",

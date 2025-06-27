@@ -6,7 +6,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dtoOrderNo } from "@/model/mc/bai/orderNo";
-import { getOrderNo, getOrderNoDetail } from "@/services/mc/api";
+import { getCntrNoList, getOrderNo, getOrderNoDetail } from "@/services/mc/api";
 import { getRefNo, getStateModeDaoChuyen } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { ColDef } from "@ag-grid-community/core";
@@ -25,24 +25,38 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 
 interface FormValues {
   fromDate?: string | Dayjs;
   toDate?: string | Dayjs;
   refNo?: string;
+  cntrNo: string;
+  commandNo?: string;
+  status?: string;
+  area?: string;
+  block?: string;
+  bay?: string;
+  row?: string;
 }
 
 const Waiting: React.FC = () => {
   const [form] = Form.useForm();
+  const [cntrListForm] = Form.useForm();
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShiftingInYard");
   const gridRef = useRef<AgGridReact>(null);
+  const gridRefCntrList = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
   const [rowDataDetail, setRowDataDetail] = useState<any[]>([]);
-  // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  const [orderNoDetailData, setOrderNoDetailData] = useState<any[]>([]);
+  const [orderNo, setOrderNo] = useState(false);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+
   const [ord] = useState([
     { value: "CPU", label: "By Control" },
     { value: "CFS", label: "Stuffing/Unstuffing" },
@@ -123,11 +137,30 @@ const Waiting: React.FC = () => {
     [mes]
   );
 
+  const fetchDataOrderNo = useCallback(
+    async (cntrNo: string) => {
+      try {
+        const res = await getCntrNoList(cntrNo);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setOrderNoDetailData(data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
+
   const onRowClicked = useCallback(
     (event: any) => {
       const orderNo = event.data.orderNo;
       if (orderNo) {
         fetchDataDetail(orderNo);
+        setOrderNo(orderNo);
       }
     },
     [fetchDataDetail]
@@ -137,6 +170,11 @@ const Waiting: React.FC = () => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchDataCus(fromDate, toDate, values.refNo);
+  };
+
+  const onFinishCntrList = () => {
+    const cntrNo = cntrListForm.getFieldValue("cntrNo");
+    fetchDataOrderNo(cntrNo);
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -223,6 +261,37 @@ const Waiting: React.FC = () => {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  const columnDefsCntrList: ColDef[] = useMemo(
+    () => [
+      {
+        field: "check",
+        headerName: t("check"),
+        cellRenderer: "agCheckboxCellRenderer",
+        valueGetter: (params) => !!params.data.check,
+        valueSetter: (params) => {
+          params.data.check = params.newValue;
+          return true;
+        },
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
+      { field: "cntrNo", headerName: t("containerNumber") },
+      { field: "oprCD", headerName: t("oprCD") },
+      { field: "size", headerName: t("size") },
+      { field: "isoSize", headerName: t("isoSize") },
+      { field: "status", headerName: t("feStatus"), editable: true },
+      { field: "direction", headerName: t("direction") },
+      { field: "cargoWeight", headerName: t("cargoWeight") },
+      { field: "berthLocation", headerName: t("previousLocation") },
+      { field: "area", headerName: t("area") }
+    ],
+    [t]
+  );
+
 
   useEffect(() => {
     if (gridRef.current) {
@@ -319,12 +388,27 @@ const Waiting: React.FC = () => {
     }
   }, [rowData, t]);
 
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="waiting-container">
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}
@@ -346,6 +430,65 @@ const Waiting: React.FC = () => {
             setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
           }}
           style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
+      <Modal
+        title={t("detailInfo")}
+        visible={isDetailModalVisible}
+        onCancel={() => setIsDetailModalVisible(false)}
+        footer={null}
+        width={1200}
+      >
+        <Form
+          form={cntrListForm}
+          name="validateOnly"
+          layout="vertical"
+          className="antd-form"
+          onFinish={onFinishCntrList}
+        >
+          <div className="firstRow">
+            <div className="filterField">
+              <Form.Item
+                required={false}
+                id="cntrNo"
+                name="cntrNo"
+                style={{ margin: 0 }}
+              >
+                <CInputLabel label={t("cntrNo")} />
+              </Form.Item>
+            </div>
+            <div className="filterField">
+              <Form.Item
+                required={false}
+                id="commandNo"
+                name="commandNo"
+                style={{ margin: 0 }}
+              >
+                <CInputLabel label={t("commandNo")} />
+              </Form.Item>
+            </div>
+            <div className="filterField">
+              <Form.Item
+                required={false}
+                name="fe"
+                style={{ margin: 0 }}
+              >
+                <CFESelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("destinationPort")}`}
+                />
+              </Form.Item>
+            </div>
+          </div>
+        </Form>
+        <AgGridComponent
+          rowData={orderNoDetailData}
+          columnDefs={columnDefsCntrList}
+          gridRef={gridRefCntrList}
+          maxRowsVisible={6}
+          columnFlex={1}
+          showSearch={true}
         />
       </Modal>
       <div
@@ -416,25 +559,47 @@ const Waiting: React.FC = () => {
         rowData={rowData}
         columnDefs={columnDefs}
         // onCellValueChanged={onCellValueChanged}
+        onSelectionChanged={onSelectionChanged}
         onRowClicked={onRowClicked}
         gridRef={gridRef}
         maxRowsVisible={4}
         columnFlex={1}
+        exportFileName="Mẫu-đảo-chuyển-tại-bãi.xlsx"
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onAdd: addRow,
+          onDelete: deleteRow,
+          // onSave: onSave,
+          rowSelected,
+          // buttonProps: buttonProps,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+          // onModalOk: handleModalOk,
+        }}
       />
       <div
-        className="order-no"
         style={{
           padding: "12px",
-          width: "5%",
           textAlign: "center",
-          backgroundColor: "#E8F7FD",
-          borderRadius: "10px",
-          textWrap: "nowrap",
-          border: "1px solid #5DC9EF",
+          fontSize: "15px",
+          cursor: "pointer",
+          textDecoration: "underline",
+          color: "#007bff",
+        }}
+        className="order-no"
+        onClick={() => {
+          setIsDetailModalVisible(true);
         }}
       >
-        {t("Orderno")}
+        {t("Orderno")}: {orderNo ? orderNo : ""}
       </div>
+
       <div style={{ marginTop: "24px" }} className="">
         <AgGridComponent
           rowData={rowDataDetail}

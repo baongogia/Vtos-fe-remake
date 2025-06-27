@@ -126,7 +126,7 @@ const MscStatusManagement: React.FC = () => {
         toast.error(error.response?.data || "Error fetching worker data");
       }
     },
-    []
+    [mes, t]
   );
 
   const onFinish = (values: FormValues) => {
@@ -305,7 +305,7 @@ const MscStatusManagement: React.FC = () => {
     } else {
       console.log("Error when updated.");
     }
-  }, [editedRows, t, changedValues]);
+  }, [editedRows, t, changedValues, form, mes]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -313,6 +313,19 @@ const MscStatusManagement: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
+  // Giá trị mặc định date range
+  const getDefaultDateRange = () => {
+    const today = dayjs();
+    const fromDate = today.startOf("day");
+    const toDate = today.endOf("day");
+
+    return {
+      date: [fromDate, toDate],
+      fromDate: fromDate.toISOString(),
+      toDate: toDate.toISOString(),
+    };
+  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -332,6 +345,9 @@ const MscStatusManagement: React.FC = () => {
               onFinish={onFinish}
               className="from-quey"
               layout="vertical"
+              initialValues={{
+                ...getDefaultDateRange(),
+              }}
             >
               <Row gutter={[12, 12]} style={{ marginBottom: "12px" }}>
                 <Col className="gutter-row" span={10}>
@@ -512,9 +528,6 @@ const MscStatusManagement: React.FC = () => {
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
-                // onDelete: deleteRow,
-                // onModalOk: handleModalOk,
-                // rowSelected,
                 showAddRowsModal: false,
                 modalInitialCount: 1,
               }}

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
@@ -64,6 +63,7 @@ const Complete: React.FC = () => {
   const [form] = Form.useForm();
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShiftingInYard");
+  const [rowSelected, setRowSelected] = useState<number>(0);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -95,6 +95,59 @@ const Complete: React.FC = () => {
         headerName: t("completionDate"),
         editable: true,
       },
+    ],
+    [t]
+  );
+
+  const columnDefs2: ColDef[] = useMemo(
+    () => [
+      {
+        field: "check", headerName: t("check"), editable: true,
+        cellRenderer: "agCheckboxCellRenderer",
+        valueGetter: (params) => !!params.data.check,
+        valueSetter: (params) => {
+          params.data.check = params.newValue;
+          return true;
+        },
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
+      {
+        field: "cntrNo",
+        headerName: t("containerNumber"),
+        editable: true,
+      },
+      { field: "size", headerName: t("size"), editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("feStatus"), editable: true },
+      { field: "direction", headerName: t("direction"), editable: true },
+      {
+        field: "cargoWeight",
+        headerName: t("cargoWeight"),
+        editable: true,
+      },
+      {
+        field: "previousLocation",
+        headerName: t("previousLocation"),
+        editable: true,
+      },
+      { field: "forklift1", headerName: t("forklift1"), editable: true },
+      { field: "block", headerName: t("block"), editable: true },
+      { field: "bay", headerName: t("bay"), editable: true },
+      { field: "row", headerName: t("row"), editable: true },
+      { field: "tier", headerName: t("tier"), editable: true },
+      { field: "area", headerName: t("area"), editable: true },
+      { field: "moveType", headerName: t("moveType"), editable: true },
+      { field: "forklift2", headerName: t("forklift2"), editable: true },
+      { field: "tugboat", headerName: t("tugboat"), editable: true },
+      {
+        field: "completionDate",
+        headerName: t("completionDate"),
+        editable: true,
+      }
     ],
     [t]
   );
@@ -269,6 +322,20 @@ const Complete: React.FC = () => {
     }
   }, [rowData, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -278,7 +345,7 @@ const Complete: React.FC = () => {
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}
-        onOk={handleModalOk}
+        // onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
@@ -361,17 +428,35 @@ const Complete: React.FC = () => {
           </Row>
         </Form>
 
-        <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+        {/* <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} /> */}
       </div>
 
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
+        onSelectionChanged={onSelectionChanged}
         onRowClicked={onRowClicked}
         gridRef={gridRef}
         maxRowsVisible={5.5}
-        columnFlex={0}
+        columnFlex={1}
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onAdd: addRow,
+          onDelete: deleteRow,
+          onSave: onSave,
+          rowSelected,
+          // buttonProps: buttonProps,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+          onModalOk: handleModalOk,
+        }}
       />
       <div
         style={{
@@ -398,42 +483,7 @@ const Complete: React.FC = () => {
       <div style={{ marginTop: "24px" }} className="">
         <AgGridComponent
           rowData={rowDataDetail}
-          columnDefs={[
-            { field: "check", headerName: t("check"), editable: true },
-            {
-              field: "containerNumber",
-              headerName: t("containerNumber"),
-              editable: true,
-            },
-            { field: "size", headerName: t("size"), editable: true },
-            { field: "isoSize", headerName: t("isoSize"), editable: true },
-            { field: "feStatus", headerName: t("feStatus"), editable: true },
-            { field: "direction", headerName: t("direction"), editable: true },
-            {
-              field: "cargoWeight",
-              headerName: t("cargoWeight"),
-              editable: true,
-            },
-            {
-              field: "previousLocation",
-              headerName: t("previousLocation"),
-              editable: true,
-            },
-            { field: "forklift1", headerName: t("forklift1"), editable: true },
-            { field: "block", headerName: t("block"), editable: true },
-            { field: "bay", headerName: t("bay"), editable: true },
-            { field: "row", headerName: t("row"), editable: true },
-            { field: "tier", headerName: t("tier"), editable: true },
-            { field: "area", headerName: t("area"), editable: true },
-            { field: "moveType", headerName: t("moveType"), editable: true },
-            { field: "forklift2", headerName: t("forklift2"), editable: true },
-            { field: "tugboat", headerName: t("tugboat"), editable: true },
-            {
-              field: "completionDate",
-              headerName: t("completionDate"),
-              editable: true,
-            },
-          ]}
+          columnDefs={columnDefs2}
           onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
           maxRowsVisible={5.5}

@@ -259,7 +259,7 @@ const GateOperationChange: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   const fetchOptions = useCallback(async (selectedValue: string) => {
@@ -919,7 +919,14 @@ const GateOperationChange: React.FC = () => {
         return [...prev, updatedRow];
       });
     },
-    [methodOptions, cargoOptions, modeOptions, hangNoiNgoaiOptions, rowData]
+    [
+      methodOptions,
+      cargoOptions,
+      modeOptions,
+      rowData,
+      groupOptions,
+      validationErrors,
+    ]
   );
 
   // const onSave = useCallback(async () => {
@@ -1085,7 +1092,6 @@ const GateOperationChange: React.FC = () => {
     changedValues,
     groupOptions,
     editedRows.length,
-    hangNoiNgoaiOptions,
     methodOptions,
     modeOptions,
     t,
@@ -1102,6 +1108,19 @@ const GateOperationChange: React.FC = () => {
     return null; // Tránh render trên server
   }
 
+  // Giá trị mặc định date range
+  const getDefaultDateRange = () => {
+    const today = dayjs();
+    const fromDate = today.startOf("day");
+    const toDate = today.endOf("day");
+
+    return {
+      date: [fromDate, toDate],
+      fromDate: fromDate.toISOString(),
+      toDate: toDate.toISOString(),
+    };
+  };
+
   return (
     <div style={{ width: "100%", height: "100%" }}>
       {/* Content */}
@@ -1114,6 +1133,7 @@ const GateOperationChange: React.FC = () => {
               onFinish={onFinish}
               className="from-quey"
               layout="vertical"
+              initialValues={getDefaultDateRange()}
             >
               <Row
                 gutter={12}
@@ -1128,29 +1148,37 @@ const GateOperationChange: React.FC = () => {
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="date" style={{ margin: 0 }}>
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      style={{ width: "100%", height: "36px" }}
-                      onChange={(dates) => {
-                        if (dates && dates[0] && dates[1]) {
-                          // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                          const fromDate = dates[0].toISOString();
-                          const toDate = dates[1].toISOString();
-                          form.setFieldsValue({
-                            fromDate,
-                            toDate,
-                          });
-                        } else {
-                          form.setFieldsValue({
-                            fromDate: undefined,
-                            toDate: undefined,
-                          });
-                        }
-                      }}
-                    />
-                  </Form.Item>
+                <Col className="gutter-row" span={7}>
+                  <Row
+                    gutter={12}
+                    style={{ display: "flex", alignItems: "center" }}
+                  >
+                    <Col span={6}>{t("completedDate")}</Col>
+                    <Col span={18}>
+                      <Form.Item name="date" style={{ margin: 0 }}>
+                        <CRangePicker
+                          placeholder={[t("fromDate"), t("toDate")]}
+                          style={{ width: "100%", height: "36px" }}
+                          onChange={(dates) => {
+                            if (dates && dates[0] && dates[1]) {
+                              // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                              const fromDate = dates[0].toISOString();
+                              const toDate = dates[1].toISOString();
+                              form.setFieldsValue({
+                                fromDate,
+                                toDate,
+                              });
+                            } else {
+                              form.setFieldsValue({
+                                fromDate: undefined,
+                                toDate: undefined,
+                              });
+                            }
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
                 </Col>
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="yardJob" style={{ margin: 0 }}>
@@ -1170,7 +1198,7 @@ const GateOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={4}>
+                <Col className="gutter-row" span={2}>
                   <Form.Item name="status" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
@@ -1198,6 +1226,11 @@ const GateOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
+                <Col className="gutter-row" span={7}>
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                    <CInputLabel label={t("contnumber")} />
+                  </Form.Item>
+                </Col>
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="jobStatus" style={{ margin: 0 }}>
                     <Cselect
@@ -1220,12 +1253,7 @@ const GateOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                    <CInputLabel label={t("contnumber")} />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
+                <Col className="gutter-row" span={2}>
                   <Button
                     htmlType="submit"
                     className="btn-query"
@@ -1234,6 +1262,7 @@ const GateOperationChange: React.FC = () => {
                       padding: "17px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
+                      width: "100%",
                       fontWeight: "bold",
                       backgroundColor: "white",
                       textAlign: "center",

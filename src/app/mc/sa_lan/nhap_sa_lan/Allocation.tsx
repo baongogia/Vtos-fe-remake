@@ -11,14 +11,12 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { toast } from "react-toastify";
 import {
   deteleAllocation,
   GetImportSaLan,
   updateAllocation,
 } from "@/services/mc/api";
-import ActionButtons from "@/components/action-button";
 
 interface AllocationProps {
   formData: {
@@ -242,31 +240,29 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: "12px",
-        }}
-      >
-        <InputSearch
-          placeholder={t("search")}
-          id="filter-text-box"
-          onInput={onFilterTextBoxChanged}
-        />
-        <ActionButtons
-          hideAdd
-          onDelete={handleDelete}
-          onSave={handleSave}
-          rowSelected={rowSelected}
-        />
-      </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
         onSelectionChanged={onSelectionChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
+        showExportExcel={true}
+        exportFileName="Mẫu-nhập-sà-lan.xlsx"
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onDelete: handleDelete,
+          onSave: handleSave,
+          hideAdd: true,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+        }}
       />
     </div>
   );
