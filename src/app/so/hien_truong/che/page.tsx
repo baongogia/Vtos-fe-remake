@@ -20,6 +20,7 @@ import {
   Form,
   Input,
   Modal,
+  notification,
   Radio,
   Row,
   Segmented,
@@ -27,7 +28,6 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { toast } from "react-toastify";
 import "./index.scss";
 
 interface ContainerData {
@@ -91,6 +91,7 @@ function CHE() {
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
+  const [api, contextHolder] = notification.useNotification();
   const [containerOnByBay, setContainerOnByBay] = useState<any[]>([]);
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   const [containerAreaData, setContainerAreaData] = useState<AreaData>();
@@ -140,7 +141,12 @@ function CHE() {
         }
       }
     } catch (error: any) {
-      toast.error(error.message);
+      api.error({
+        message: "Lỗi",
+        description: error.message,
+        placement: "topRight",
+        duration: 3,
+      });
     }
   };
   useEffect(() => {
@@ -163,7 +169,12 @@ function CHE() {
         cntrNo?: string;
       } = {};
       if (!equip) {
-        toast.warning("Vui lòng chọn thiết bị trước khi lấy công việc");
+        api.warning({
+          message: "Chưa chọn thiết bị",
+          description: "Vui lòng chọn thiết bị trước khi lấy công việc",
+          placement: "topRight",
+          duration: 3,
+        });
         return;
       }
       if (!isAutoGetJob) {
@@ -187,14 +198,30 @@ function CHE() {
       if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
         setFilteredJobs(jobRes.data);
         if (value) {
-          toast.success("Đã lấy công việc thành công");
+          api.success({
+            message: "Hoàn tất chọn thông tin",
+            description: "Đã lấy công việc thành công",
+            placement: "topRight",
+            duration: 3,
+            className: "custom-notification",
+          });
         }
       } else {
         setFilteredJobs({ jobList: [] });
-        toast.warning("Không tìm thấy công việc");
+        api.warning({
+          message: "Cảnh báo",
+          description: "Không tìm thấy công việc",
+          placement: "topRight",
+          duration: 3,
+        });
       }
     } catch (error: any) {
-      toast.error(error.message);
+      api.error({
+        message: "Lỗi",
+        description: error.message,
+        placement: "topRight",
+        duration: 3,
+      });
     }
   };
   useEffect(() => {
@@ -286,6 +313,50 @@ function CHE() {
     return true;
   };
 
+  const isContainerValidToPlace = (
+    tierIndex: number,
+    rowIndex: number,
+    containers: ContainerData[],
+    selectedContainer: ContainerData | null
+  ): boolean => {
+    const targetTier = tierIndex + 1;
+    const targetRow = rowIndex + 1;
+
+    if (targetTier > 1) {
+      const below = containers.find(
+        (c: ContainerData) =>
+          parseInt(c.cTier) === targetTier - 1 &&
+          parseInt(c.cRow) === targetRow &&
+          (selectedContainer == null ||
+            c.cntrNo !== selectedContainer.cntrNo ||
+            c.cntrDetailCD !== selectedContainer.cntrDetailCD)
+      );
+      return !!below;
+    }
+    return true;
+  };
+
+  const contNotAllowedToDaoChuyen = (
+    containers: ContainerData[],
+    selectedContainer: ContainerData | null
+  ): boolean => {
+    if (!selectedContainer) return false;
+
+    const currentTier = parseInt(selectedContainer.cTier);
+    const currentRow = parseInt(selectedContainer.cRow);
+
+    // Check if there is a container above the selected container
+    const hasContainerAbove = containers.some(
+      (c: ContainerData) =>
+        parseInt(c.cTier) === currentTier + 1 &&
+        parseInt(c.cRow) === currentRow &&
+        (c.cntrNo !== selectedContainer.cntrNo ||
+          c.cntrDetailCD !== selectedContainer.cntrDetailCD)
+    );
+
+    return hasContainerAbove;
+  };
+
   // Xử lý click cell trong lưới bay map, kiểm tra nghiệp vụ trước khi thực hiện drop
   const handleBayCellClick = async (
     tierIndex: number,
@@ -294,25 +365,43 @@ function CHE() {
     changeJobPosition: any
   ) => {
     if (!selectedContainer) return;
+    if (contNotAllowedToDaoChuyen(containerOnByBay, selectedContainer)) {
+      api.warning({
+        message: "Lỗi khi đặt cont",
+        description: "Không thể đảo chuyển vì có container ở trên!",
+        placement: "topRight",
+        duration: 3,
+      });
+      return;
+    }
     if (
       !isValidPlacement(
         tierIndex,
         rowIndex,
         containerOnByBay,
         selectedContainer.isoSztp
+      ) ||
+      !isContainerValidToPlace(
+        tierIndex,
+        rowIndex,
+        containerOnByBay,
+        selectedContainer
       )
     ) {
       const targetTier = tierIndex + 1;
       const targetRow = rowIndex + 1;
-      let msg;
+      let msg = "Không thể đặt container tại vị trí này!";
       if (targetTier > 1) {
         const below = containerOnByBay.find(
           (c: ContainerData) =>
             parseInt(c.cTier) === targetTier - 1 &&
-            parseInt(c.cRow) === targetRow
+            parseInt(c.cRow) === targetRow &&
+            (selectedContainer == null ||
+              c.cntrNo !== selectedContainer.cntrNo ||
+              c.cntrDetailCD !== selectedContainer.cntrDetailCD)
         );
         if (!below) {
-          msg = "Không thể đặt container tại vị trí này!";
+          msg = "Cont bị hổng chân";
         } else {
           const belowSize = getContainerSize(below.isoSztp);
           const newSize = getContainerSize(selectedContainer.isoSztp);
@@ -321,7 +410,12 @@ function CHE() {
           }
         }
       }
-      toast.error(msg);
+      api.warning({
+        message: "Lỗi khi đặt cont",
+        description: msg,
+        placement: "topRight",
+        duration: 3,
+      });
       return;
     }
     const thisPosition = {
@@ -372,20 +466,36 @@ function CHE() {
             selectedContainer.id,
             payloadDaoChuyen
           );
-          toast.success("Đã đảo chuyển vị trí thành công!");
+          api.success({
+            message: "Thao tác thành công",
+            description: "Đã đảo chuyển vị trí thành công!",
+            placement: "topRight",
+            duration: 2,
+            className: "custom-notification",
+          });
           setSelectedContainer(null);
           fetch();
         } else {
           // Nếu là container từ jobList, gọi API changeJobPosition như cũ
           await changeJobPosition(payload);
-          toast.success("Đã cập nhật vị trí thành công!");
+          api.success({
+            message: "Thành công",
+            description: "Đã cập nhật vị trí thành công!",
+            placement: "topRight",
+            duration: 3,
+          });
         }
 
         // fetch();
         handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
         setPendingDrop(thisPosition);
       } catch (e: any) {
-        toast.error(e?.message || "Lỗi cập nhật vị trí!");
+        api.error({
+          message: "Lỗi",
+          description: e?.message || "Lỗi cập nhật vị trí!",
+          placement: "topRight",
+          duration: 3,
+        });
       }
     } else {
       setPendingDrop(thisPosition);
@@ -532,14 +642,14 @@ function CHE() {
                               cTier: Data.cTier,
                               cRow: Data.cRow,
                             });
-                            // Hiệu ứng toast khi chọn container để đảo chuyển
-                            toast.info(
-                              "Container đã được chọn để đảo chuyển. Chọn vị trí đích.",
-                              {
-                                autoClose: 2000,
-                                position: "top-center",
-                              }
-                            );
+                            // Hiệu ứng thông báo khi chọn container để đảo chuyển
+                            api.info({
+                              message: "Thông báo",
+                              description:
+                                "Container đã được chọn để đảo chuyển. Chọn vị trí đích.",
+                              placement: "topRight",
+                              duration: 3,
+                            });
                           }
                         }
                       } else {
@@ -833,531 +943,562 @@ function CHE() {
   // );
 
   return (
-    <div className="cheArea">
-      <LayoutContent
-        layoutType={15}
-        content1={
-          <Form form={form}>
-            <Row
-              style={{
-                display: "flex",
-                alignItems: "center",
-                background: "#0056b3",
-                padding: "10px",
-                borderRadius: "8px",
-              }}
-              gutter={[12, 12]}
-            >
-              {/* Chọn thiết bị */}
-              <Col span={6}>
-                <Form.Item
-                  name="equipment"
-                  style={{ margin: 0, width: "100% !important" }}
-                >
-                  <InputEquipment
-                    onSelectEquip={handleSelectEquip}
-                    onSelectBlock={handleSelectBlock}
-                    onSelectBay={handleSelectBay}
-                    onBayListChange={setBayList}
-                    initialBay={bay}
-                    initialBlock={block}
-                  />
-                </Form.Item>
-              </Col>
-
-              {/* Thông tin thiết bị */}
-              <Col span={9}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "white",
-                    padding: "5px 10px",
-                    borderLeft: "1px solid #fff",
-                    borderRight: "1px solid #fff",
-                    width: "100%",
-                    height: "36px",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <button
-                    onClick={() => {
-                      const currentBayIndex = bayList.findIndex(
-                        (b) => `${b}` === bay
-                      );
-                      const prevIndex =
-                        (currentBayIndex - 1 + bayList.length) % bayList.length;
-                      const newBay = `${bayList[prevIndex]}`;
-                      setBay(newBay);
-                      form.setFieldsValue({ bay: newBay });
-                    }}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid #fff",
-                      color: "white",
-                      padding: "5px",
-                      height: 36,
-                      cursor: "pointer",
-                      width: 36,
-                      fontWeight: "bold",
-                      borderRadius: "4px",
-                    }}
-                  >
-                    {"<"}
-                  </button>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexGrow: 1,
-                      justifyContent: "center",
-                      gap: "10px",
-                    }}
-                  >
-                    <Form.Item name="block" style={{ margin: 0, width: "30%" }}>
-                      <Input
-                        defaultValue="Block"
-                        style={{
-                          width: "100%",
-                          height: 36,
-                          textAlign: "center",
-                          fontStyle: "italic",
-                          borderRadius: "4px",
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          fontWeight: "bold",
-                          color: "white",
-                        }}
-                      />
-                    </Form.Item>
-                    <Form.Item name={"bay"} style={{ margin: 0, width: "30%" }}>
-                      <Input
-                        defaultValue="Bay"
-                        style={{
-                          width: "100%",
-                          height: 36,
-                          textAlign: "center",
-                          fontStyle: "italic",
-                          borderRadius: "4px",
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          fontWeight: "bold",
-                          color: "white",
-                        }}
-                      />
-                    </Form.Item>
-                    <Form.Item name="area" style={{ margin: 0, width: "30%" }}>
-                      <Input
-                        defaultValue="Area"
-                        style={{
-                          width: "100%",
-                          height: 36,
-                          textAlign: "center",
-                          fontStyle: "italic",
-                          borderRadius: "4px",
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          fontWeight: "bold",
-                          color: "white",
-                        }}
-                      />
-                    </Form.Item>
-                    <Form.Item name="cntrNo" style={{ margin: 0, flexGrow: 1 }}>
-                      <Input
-                        defaultValue="Container No"
-                        style={{
-                          width: "100%",
-                          height: 36,
-                          textAlign: "center",
-                          fontStyle: "italic",
-                          borderRadius: "4px",
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          fontWeight: "bold",
-                          color: "white",
-                        }}
-                      />
-                    </Form.Item>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const currentBayIndex = bayList.findIndex(
-                        (b) => `${b}` === bay
-                      );
-                      const nextIndex = (currentBayIndex + 1) % bayList.length;
-                      const newBay = `${bayList[nextIndex]}`;
-                      setBay(newBay);
-                      form.setFieldsValue({ bay: newBay });
-                    }}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid #fff",
-                      color: "white",
-                      padding: "5px",
-                      height: 36,
-                      width: 36,
-                      fontWeight: "bold",
-                      cursor: "pointer",
-                      borderRadius: "4px",
-                    }}
-                  >
-                    {">"}
-                  </button>
-                </div>
-              </Col>
-
-              {/* Chọn thao tác bằng Segmented */}
-              <Col span={9}>
-                <Form.Item name="selection" style={{ margin: 0 }}>
-                  <Segmented
-                    options={[
-                      "Tất cả",
-                      "Nhập tàu",
-                      "Xuất tàu",
-                      "Hạ bãi",
-                      "Xuất bãi",
-                      "Đảo chuyển",
-                    ]}
-                    style={{
-                      background: "#0056b3",
-                      border: "1px solid #fff",
-                      borderRadius: "8px",
-                      padding: "5px",
-                      width: "100%",
-                      textAlign: "center",
-                      color: "#fff",
-                    }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-        }
-        content2={
-          <Form form={form}>
-            <Row gutter={[12, 12]}>
-              {/* Ô tìm kiếm */}
-              <Col span={24}>
-                <InputNumKeyboard
-                  key={1}
-                  onSearch={(value) => {
-                    handleGetCongViec(
-                      value,
-                      block ?? undefined,
-                      bay,
-                      selectedArea,
-                      equip
-                    );
-                  }}
-                />
-              </Col>
-              <Col span={24}>
-                <div className="job-toggle-section">
-                  <div className="title-main">Lấy công việc</div>
-                  <div className="radio-container">
-                    <Radio
-                      checked={isAutoGetJob}
-                      onClick={() => setAutoGetJob(!isAutoGetJob)}
-                      className="job-toggle-radio"
-                    ></Radio>
-                  </div>
-                </div>
-              </Col>
-
-              {/* Danh sách công việc */}
-              {filteredJobs ? (
-                <Col span={24}>
-                  <Form.Item name="operationCode" style={{ margin: 0 }}>
-                    {filteredJobs?.jobList.map((job: any, index: any) => (
-                      <Card
-                        key={index}
-                        className="tally-container-card"
-                        onClick={() => handleClickYardJob(job)}
-                        style={{
-                          boxShadow:
-                            selectedContainer?.cntrNo === job.cntrNo
-                              ? "0 0 10px #0056b3"
-                              : "",
-                        }}
-                        bordered={true}
-                        hoverable
-                      >
-                        <Tooltip
-                          title="Job Type"
-                          placement="bottom"
-                          overlayClassName="container-tooltip"
-                        >
-                          <div
-                            className="job-type-badge badge"
-                            style={{
-                              backgroundColor:
-                                selectedContainer?.cntrNo === job.cntrNo
-                                  ? "#0056b3"
-                                  : "",
-                            }}
-                          >
-                            {job.cYardJob}
-                          </div>
-                        </Tooltip>
-
-                        <div className="container-card-content">
-                          {/* Container number (split display) */}
-                          <div className="container-number">
-                            {job.cntrNo ? (
-                              <>
-                                <span className="prefix">
-                                  {job.cntrNo.substring(0, 4)}
-                                </span>
-                                <span className="suffix">
-                                  {job.cntrNo.substring(4)}
-                                </span>
-                              </>
-                            ) : (
-                              "N/A"
-                            )}
-                          </div>
-
-                          {/* Condensed details in just 2 rows */}
-                          <div className="container-details">
-                            {/* Row 1: Size, Type, Operator, Weight */}
-                            <div className="detail-row">
-                              <div className="detail-item">
-                                <Tooltip
-                                  title="Hãng khai thác"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.oprCD || "N/A"}
-                                  </span>
-                                </Tooltip>
-
-                                <Tooltip
-                                  title="Kích cỡ ISO"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.isoSztp || "N/A"}
-                                  </span>
-                                </Tooltip>
-
-                                <Tooltip
-                                  title="Full/Empty"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.cFE || "N/A"}
-                                  </span>
-                                </Tooltip>
-                                <Tooltip
-                                  title="Phương án"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.cjModeCD || "N/A"}
-                                  </span>
-                                </Tooltip>
-                              </div>
-                            </div>
-
-                            {/* Row 2: PODs, Position, Seal, etc. */}
-                            <div className="detail-row">
-                              <div className="detail-item">
-                                <Tooltip
-                                  title="Cảng"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.cPOD || "N/A"}
-                                  </span>
-                                </Tooltip>
-                                <Tooltip
-                                  title="Trọng lượng"
-                                  placement="top"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.cmdWeight || "N/A"}
-                                  </span>
-                                </Tooltip>
-
-                                <Tooltip
-                                  title="Mã kéo"
-                                  placement="bottom"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.ctractor || "..."}
-                                  </span>
-                                </Tooltip>
-
-                                <Tooltip
-                                  title="Điều kiện Container"
-                                  placement="bottom"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value">
-                                    {job.contCondition || "..."}
-                                  </span>
-                                </Tooltip>
-                                <Tooltip
-                                  title="Vị trí bãi"
-                                  placement="bottom"
-                                  overlayClassName="container-tooltip"
-                                >
-                                  <span className="detail-value emphasized">
-                                    {job.cBlock &&
-                                    job.cBay &&
-                                    job.cRow &&
-                                    job.cTier
-                                      ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
-                                      : "..."}
-                                  </span>
-                                </Tooltip>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </Card>
-                    ))}
-                  </Form.Item>
-                </Col>
-              ) : (
-                <></>
-              )}
-            </Row>
-          </Form>
-        }
-        content3={
-          <div style={{ overflowX: "auto" }}>
-            {equip && block && bay && bayMapData ? (
-              renderBayMap(bayMapData.row, bayMapData.tier, containerOnByBay)
-            ) : (equip && selectedArea === "APRON") ||
-              selectedArea === "OOG" ? (
-              <div
+    <>
+      {contextHolder}
+      <div className="cheArea">
+        <LayoutContent
+          layoutType={15}
+          content1={
+            <Form form={form}>
+              <Row
                 style={{
                   display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
+                  alignItems: "center",
+                  background: "#0056b3",
+                  padding: "10px",
+                  borderRadius: "8px",
                 }}
+                gutter={[12, 12]}
               >
+                {/* Chọn thiết bị */}
+                <Col span={6}>
+                  <Form.Item
+                    name="equipment"
+                    style={{ margin: 0, width: "100% !important" }}
+                  >
+                    <InputEquipment
+                      onSelectEquip={handleSelectEquip}
+                      onSelectBlock={handleSelectBlock}
+                      onSelectBay={handleSelectBay}
+                      onBayListChange={setBayList}
+                      initialBay={bay}
+                      initialBlock={block}
+                    />
+                  </Form.Item>
+                </Col>
+
+                {/* Thông tin thiết bị */}
+                <Col span={9}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      color: "white",
+                      padding: "5px 10px",
+                      borderLeft: "1px solid #fff",
+                      borderRight: "1px solid #fff",
+                      width: "100%",
+                      height: "36px",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <button
+                      onClick={() => {
+                        const currentBayIndex = bayList.findIndex(
+                          (b) => `${b}` === bay
+                        );
+                        const prevIndex =
+                          (currentBayIndex - 1 + bayList.length) %
+                          bayList.length;
+                        const newBay = `${bayList[prevIndex]}`;
+                        setBay(newBay);
+                        form.setFieldsValue({ bay: newBay });
+                      }}
+                      style={{
+                        background: "transparent",
+                        border: "1px solid #fff",
+                        color: "white",
+                        padding: "5px",
+                        height: 36,
+                        cursor: "pointer",
+                        width: 36,
+                        fontWeight: "bold",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {"<"}
+                    </button>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexGrow: 1,
+                        justifyContent: "center",
+                        gap: "10px",
+                      }}
+                    >
+                      <Form.Item
+                        name="block"
+                        style={{ margin: 0, width: "30%" }}
+                      >
+                        <Input
+                          defaultValue="Block"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            textAlign: "center",
+                            fontStyle: "italic",
+                            borderRadius: "4px",
+                            backgroundColor: "rgba(255,255,255,0.1)",
+                            fontWeight: "bold",
+                            color: "white",
+                          }}
+                        />
+                      </Form.Item>
+                      <Form.Item
+                        name={"bay"}
+                        style={{ margin: 0, width: "30%" }}
+                      >
+                        <Input
+                          defaultValue="Bay"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            textAlign: "center",
+                            fontStyle: "italic",
+                            borderRadius: "4px",
+                            backgroundColor: "rgba(255,255,255,0.1)",
+                            fontWeight: "bold",
+                            color: "white",
+                          }}
+                        />
+                      </Form.Item>
+                      <Form.Item
+                        name="area"
+                        style={{ margin: 0, width: "30%" }}
+                      >
+                        <Input
+                          defaultValue="Area"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            textAlign: "center",
+                            fontStyle: "italic",
+                            borderRadius: "4px",
+                            backgroundColor: "rgba(255,255,255,0.1)",
+                            fontWeight: "bold",
+                            color: "white",
+                          }}
+                        />
+                      </Form.Item>
+                      <Form.Item
+                        name="cntrNo"
+                        style={{ margin: 0, flexGrow: 1 }}
+                      >
+                        <Input
+                          defaultValue="Container No"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            textAlign: "center",
+                            fontStyle: "italic",
+                            borderRadius: "4px",
+                            backgroundColor: "rgba(255,255,255,0.1)",
+                            fontWeight: "bold",
+                            color: "white",
+                          }}
+                        />
+                      </Form.Item>
+                    </div>
+                    <button
+                      onClick={() => {
+                        const currentBayIndex = bayList.findIndex(
+                          (b) => `${b}` === bay
+                        );
+                        const nextIndex =
+                          (currentBayIndex + 1) % bayList.length;
+                        const newBay = `${bayList[nextIndex]}`;
+                        setBay(newBay);
+                        form.setFieldsValue({ bay: newBay });
+                      }}
+                      style={{
+                        background: "transparent",
+                        border: "1px solid #fff",
+                        color: "white",
+                        padding: "5px",
+                        height: 36,
+                        width: 36,
+                        fontWeight: "bold",
+                        cursor: "pointer",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {">"}
+                    </button>
+                  </div>
+                </Col>
+
+                {/* Chọn thao tác bằng Segmented */}
+                <Col span={9}>
+                  <Form.Item name="selection" style={{ margin: 0 }}>
+                    <Segmented
+                      options={[
+                        "Tất cả",
+                        "Nhập tàu",
+                        "Xuất tàu",
+                        "Hạ bãi",
+                        "Xuất bãi",
+                        "Đảo chuyển",
+                      ]}
+                      style={{
+                        background: "#0056b3",
+                        border: "1px solid #fff",
+                        borderRadius: "8px",
+                        padding: "5px",
+                        width: "100%",
+                        textAlign: "center",
+                        color: "#fff",
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          }
+          content2={
+            <Form form={form}>
+              <Row gutter={[12, 12]}>
+                {/* Ô tìm kiếm */}
+                <Col span={24}>
+                  <InputNumKeyboard
+                    key={1}
+                    onSearch={(value) => {
+                      handleGetCongViec(
+                        value,
+                        block ?? undefined,
+                        bay,
+                        selectedArea,
+                        equip
+                      );
+                    }}
+                  />
+                </Col>
+                <Col span={24}>
+                  <div className="job-toggle-section">
+                    <div className="title-main">Lấy công việc</div>
+                    <div className="radio-container">
+                      <Radio
+                        checked={isAutoGetJob}
+                        onClick={() => setAutoGetJob(!isAutoGetJob)}
+                        className="job-toggle-radio"
+                      ></Radio>
+                    </div>
+                  </div>
+                </Col>
+
+                {/* Danh sách công việc */}
+                {filteredJobs ? (
+                  <Col span={24}>
+                    <Form.Item name="operationCode" style={{ margin: 0 }}>
+                      {filteredJobs?.jobList.map((job: any, index: any) => (
+                        <Card
+                          key={index}
+                          className="tally-container-card"
+                          onClick={() => handleClickYardJob(job)}
+                          style={{
+                            boxShadow:
+                              selectedContainer?.cntrNo === job.cntrNo
+                                ? "0 0 10px #0056b3"
+                                : "",
+                          }}
+                          bordered={true}
+                          hoverable
+                        >
+                          <Tooltip
+                            title="Job Type"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <div
+                              className="job-type-badge badge"
+                              style={{
+                                backgroundColor:
+                                  selectedContainer?.cntrNo === job.cntrNo
+                                    ? "#0056b3"
+                                    : "",
+                              }}
+                            >
+                              {job.cYardJob}
+                            </div>
+                          </Tooltip>
+
+                          <div className="container-card-content">
+                            {/* Container number (split display) */}
+                            <div className="container-number">
+                              {job.cntrNo ? (
+                                <>
+                                  <span className="prefix">
+                                    {job.cntrNo.substring(0, 4)}
+                                  </span>
+                                  <span className="suffix">
+                                    {job.cntrNo.substring(4)}
+                                  </span>
+                                </>
+                              ) : (
+                                "N/A"
+                              )}
+                            </div>
+
+                            {/* Condensed details in just 2 rows */}
+                            <div className="container-details">
+                              {/* Row 1: Size, Type, Operator, Weight */}
+                              <div className="detail-row">
+                                <div className="detail-item">
+                                  <Tooltip
+                                    title="Hãng khai thác"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.oprCD || "N/A"}
+                                    </span>
+                                  </Tooltip>
+
+                                  <Tooltip
+                                    title="Kích cỡ ISO"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.isoSztp || "N/A"}
+                                    </span>
+                                  </Tooltip>
+
+                                  <Tooltip
+                                    title="Full/Empty"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.cFE || "N/A"}
+                                    </span>
+                                  </Tooltip>
+                                  <Tooltip
+                                    title="Phương án"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.cjModeCD || "N/A"}
+                                    </span>
+                                  </Tooltip>
+                                </div>
+                              </div>
+
+                              {/* Row 2: PODs, Position, Seal, etc. */}
+                              <div className="detail-row">
+                                <div className="detail-item">
+                                  <Tooltip
+                                    title="Cảng"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.cPOD || "N/A"}
+                                    </span>
+                                  </Tooltip>
+                                  <Tooltip
+                                    title="Trọng lượng"
+                                    placement="top"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.cmdWeight || "N/A"}
+                                    </span>
+                                  </Tooltip>
+
+                                  <Tooltip
+                                    title="Mã kéo"
+                                    placement="bottom"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.ctractor || "..."}
+                                    </span>
+                                  </Tooltip>
+
+                                  <Tooltip
+                                    title="Điều kiện Container"
+                                    placement="bottom"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value">
+                                      {job.contCondition || "..."}
+                                    </span>
+                                  </Tooltip>
+                                  <Tooltip
+                                    title="Vị trí bãi"
+                                    placement="bottom"
+                                    overlayClassName="container-tooltip"
+                                  >
+                                    <span className="detail-value emphasized">
+                                      {job.cBlock &&
+                                      job.cBay &&
+                                      job.cRow &&
+                                      job.cTier
+                                        ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
+                                        : "..."}
+                                    </span>
+                                  </Tooltip>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </Form.Item>
+                  </Col>
+                ) : (
+                  <></>
+                )}
+              </Row>
+            </Form>
+          }
+          content3={
+            <div style={{ overflowX: "auto" }}>
+              {equip && block && bay && bayMapData ? (
+                renderBayMap(bayMapData.tier, bayMapData.row, containerOnByBay)
+              ) : (equip && selectedArea === "APRON") ||
+                selectedArea === "OOG" ? (
                 <div
                   style={{
-                    width: "67.3vw",
-                    height: 140,
-                    backgroundColor: "rgb(35, 85, 173)",
-                    borderRadius: 8,
                     display: "flex",
-                    alignItems: "center",
-                    padding: 12,
-                    justifyContent: "space-between",
+                    flexDirection: "column",
+                    gap: "12px",
                   }}
                 >
                   <div
                     style={{
-                      color: "white",
-                      fontWeight: "500",
+                      width: "67.3vw",
+                      height: 140,
+                      backgroundColor: "rgb(35, 85, 173)",
+                      borderRadius: 8,
                       display: "flex",
-                      flexDirection: "column",
-                      gap: 8,
+                      alignItems: "center",
+                      padding: 12,
+                      justifyContent: "space-between",
                     }}
                   >
-                    <p>Sức chứa: {containerAreaData?.capacity}</p>
-                    <p> Sử dụng: {containerAreaData?.capacityUsed}</p>
-                    <p>Còn lại: {containerAreaData?.capacityLeft}</p>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "12px",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <InputNumKeyboard onSearch={onSearch} />
-                    <Button
+                    <div
                       style={{
-                        backgroundColor: "rgba(0, 180, 255)",
                         color: "white",
-                        border: "none",
+                        fontWeight: "500",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 8,
                       }}
                     >
-                      Đảo chuyển vào vùng
-                    </Button>
-                    <Button
+                      <p>Sức chứa: {containerAreaData?.capacity}</p>
+                      <p> Sử dụng: {containerAreaData?.capacityUsed}</p>
+                      <p>Còn lại: {containerAreaData?.capacityLeft}</p>
+                    </div>
+                    <div
                       style={{
-                        backgroundColor: "rgba(0, 180, 255)",
-                        color: "white",
-                        border: "none",
+                        display: "flex",
+                        gap: "12px",
+                        flexDirection: "column",
                       }}
                     >
-                      Hạ công việc vào vùng
-                    </Button>
+                      <InputNumKeyboard onSearch={onSearch} />
+                      <Button
+                        style={{
+                          backgroundColor: "rgba(0, 180, 255)",
+                          color: "white",
+                          border: "none",
+                        }}
+                      >
+                        Đảo chuyển vào vùng
+                      </Button>
+                      <Button
+                        style={{
+                          backgroundColor: "rgba(0, 180, 255)",
+                          color: "white",
+                          border: "none",
+                        }}
+                      >
+                        Hạ công việc vào vùng
+                      </Button>
+                    </div>
                   </div>
+                  {bayMapData && containerAreaData
+                    ? renderBayMap(
+                        bayMapData.row,
+                        bayMapData.tier,
+                        containerOnByBay
+                      )
+                    : ""}
                 </div>
-                {bayMapData && containerAreaData
-                  ? renderBayMap(
-                      bayMapData.row,
-                      bayMapData.tier,
-                      containerOnByBay
-                    )
-                  : ""}
-              </div>
-            ) : null}
-          </div>
-        }
-      />
-      {/* Modal xác nhận hoàn tất công việc */}
-      <Modal
-        open={completeModal.open}
-        onCancel={() => setCompleteModal({ open: false, job: null })}
-        onOk={async () => {
-          if (!completeModal.job) return;
-          const job = completeModal.job;
-          console.log({ job });
-
-          try {
-            const payload: any = {
-              cntrDetailCD: job.cntrDetailCD,
-              cntrNo: job.cntrNo,
-              cYardJob: job.cYardJob,
-              equPre: equip,
-              cBlock: block?.location,
-              cBay: job.cBay,
-              cRow: job.cRow,
-              cTier: job.cTier,
-            };
-            if (job.cArea) payload.cArea = job.cArea;
-            if (job.cmdWeight) payload.cmdWeight = job.cmdWeight;
-            if (job.ctractor) payload.cTractor = job.ctractor;
-            console.log("Complete job payload with optional fields:", payload);
-
-            await completeJobChe(job.id, payload);
-            toast.success("Hoàn tất công việc thành công!");
-            setCompleteModal({ open: false, job: null });
-            // Reload job list
-            const jobRes = await getAllJobList(
-              block?.location,
-              bay,
-              selectedArea,
-              equip
-            );
-            if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
-              setFilteredJobs(jobRes.data);
-            } else {
-              setFilteredJobs({ jobList: [] });
-            }
-          } catch (e: any) {
-            toast.error(e?.message || "Lỗi hoàn tất công việc!");
-            setCompleteModal({ open: false, job: null });
+              ) : null}
+            </div>
           }
-        }}
-        okText="Có"
-        cancelText="Không"
-        title="Xác nhận hoàn tất"
-      >
-        <div>Bạn có muốn hoàn tất công việc này không?</div>
-      </Modal>
-    </div>
+        />
+        {/* Modal xác nhận hoàn tất công việc */}
+        <Modal
+          open={completeModal.open}
+          onCancel={() => setCompleteModal({ open: false, job: null })}
+          onOk={async () => {
+            if (!completeModal.job) return;
+            const job = completeModal.job;
+            console.log({ job });
+
+            try {
+              const payload: any = {
+                cntrDetailCD: job.cntrDetailCD,
+                cntrNo: job.cntrNo,
+                cYardJob: job.cYardJob,
+                equPre: equip,
+                cBlock: block?.location,
+                cBay: job.cBay,
+                cRow: job.cRow,
+                cTier: job.cTier,
+              };
+              if (job.cArea) payload.cArea = job.cArea;
+              if (job.cmdWeight) payload.cmdWeight = job.cmdWeight;
+              if (job.ctractor) payload.cTractor = job.ctractor;
+              console.log(
+                "Complete job payload with optional fields:",
+                payload
+              );
+
+              await completeJobChe(job.id, payload);
+              api.success({
+                message: "Thành công",
+                description: "Hoàn tất công việc thành công!",
+                placement: "topRight",
+                duration: 3,
+              });
+              await fetch();
+              setCompleteModal({ open: false, job: null });
+              // Reload job list
+              const jobRes = await getAllJobList(
+                block?.location,
+                bay,
+                selectedArea,
+                equip
+              );
+              if (jobRes.data.jobList && jobRes.data.jobList.length > 0) {
+                setFilteredJobs(jobRes.data);
+              } else {
+                setFilteredJobs({ jobList: [] });
+              }
+            } catch (e: any) {
+              api.error({
+                message: "Lỗi",
+                description: e?.message || "Lỗi hoàn tất công việc!",
+                placement: "topRight",
+                duration: 3,
+              });
+              setCompleteModal({ open: false, job: null });
+            }
+          }}
+          okText="Có"
+          cancelText="Không"
+          title="Xác nhận hoàn tất"
+        >
+          <div>Bạn có muốn hoàn tất công việc này không?</div>
+        </Modal>
+      </div>
+    </>
   );
 }
 
