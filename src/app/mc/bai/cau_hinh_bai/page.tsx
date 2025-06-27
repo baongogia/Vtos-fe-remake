@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
@@ -18,7 +17,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { IoMdSave } from "react-icons/io";
 import { toast } from "react-toastify";
 
 const YardConfigure: React.FC = () => {
@@ -38,7 +36,7 @@ const YardConfigure: React.FC = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -142,7 +140,7 @@ const YardConfigure: React.FC = () => {
     } else {
       console.log("Error when updated.");
     }
-  }, [editedRows, t, changedValues]);
+  }, [editedRows, t, changedValues, mes]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -187,26 +185,13 @@ const YardConfigure: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            {/* <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={1}
-              />
-            </div> */}
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={15}
+              maxRowsVisible={11}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{
@@ -227,7 +212,7 @@ const YardConfigure: React.FC = () => {
               }}
             />
 
-            <div
+            {/* <div
               style={{ display: "flex", justifyContent: "center", gap: "12px" }}
             >
               <Cbutton
@@ -254,7 +239,7 @@ const YardConfigure: React.FC = () => {
               >
                 {t("close")}
               </Cbutton>
-            </div>
+            </div> */}
           </>
         }
       />

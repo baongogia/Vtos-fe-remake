@@ -184,6 +184,10 @@ export const getOrderNoDetail = (orderNo: string) => {
   return api.get(`/v1/mc/order-no-detail?orderNo=${orderNo}`);
 };
 
+export const getCntrNoList = (cntrNo: string) => {
+  return api.get(`/v1/mc/order-no-cntrNo-list?cntrNo=${cntrNo}`); // link tạm vì chưa có API
+};
+
 export const getOrderNoCom = (
   searchFilter = [],
   fromDate: string,

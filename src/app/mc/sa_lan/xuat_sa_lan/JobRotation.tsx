@@ -9,13 +9,10 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-// import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { toast } from "react-toastify";
 import { deteleExportJobRotation, GetExportJob } from "@/services/mc/api";
-import ActionButtons from "@/components/action-button";
 
 interface JobRotation {
   ship: string;
@@ -147,6 +144,14 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
     }
   }, [rowData, mes]);
 
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -163,29 +168,29 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: "12px",
-        }}
-      >
-        <InputSearch placeholder={t("search")} />
-
-        <ActionButtons
-          hideAdd
-          hideSave
-          onDelete={handleDelete}
-          rowSelected={rowSelected}
-        />
-      </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
         onSelectionChanged={onSelectionChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
-        // columnFlex={1}
+        showExportExcel={true}
+        exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onDelete: handleDelete,
+          hideAdd: true,
+          hideSave: true,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+        }}
       />
     </div>
   );

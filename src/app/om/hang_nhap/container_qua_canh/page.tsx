@@ -1483,38 +1483,40 @@ const TransitContainer: React.FC = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
-  const buttonProps = {
-    return: (
-      <>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-          }}
-          className=""
-        >
-          <Button
-            className="btn-add"
-            type="primary"
-            style={{
-              padding: "18px",
-              border: "1px solid #5DC9EF",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              backgroundColor: "white",
-              color: "#5DC9EF",
-            }}
-          >
-            {t("print")}
-          </Button>
 
-          <div style={{ height: "37px" }} className="vertical-divider"></div>
-        </div>
-      </>
-    ),
-  };
+  // const buttonProps = {
+  //   return: (
+  //     <>
+  //       <div
+  //         style={{
+  //           display: "flex",
+  //           justifyContent: "flex-end",
+  //           gap: "12px",
+  //         }}
+  //         className=""
+  //       >
+  //         <Button
+  //           className="btn-add"
+  //           type="primary"
+  //           style={{
+  //             padding: "18px",
+  //             border: "1px solid #5DC9EF",
+  //             borderRadius: "4px",
+  //             fontWeight: "bold",
+  //             textTransform: "uppercase",
+  //             backgroundColor: "white",
+  //             color: "#5DC9EF",
+  //           }}
+  //         >
+  //           {t("print")}
+  //         </Button>
+
+  //         <div style={{ height: "37px" }} className="vertical-divider"></div>
+  //       </div>
+  //     </>
+  //   ),
+  // };
+
   if (!isClient) {
     return null;
   }
@@ -1577,7 +1579,7 @@ const TransitContainer: React.FC = () => {
                 onDelete: deleteRow,
                 onSave: onSave,
                 rowSelected,
-                buttonProps: buttonProps,
+                // buttonProps: buttonProps,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,

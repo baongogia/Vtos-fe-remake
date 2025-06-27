@@ -20,10 +20,12 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [value, setValue] = useState("20");
-  const [gridValues, setGridValues] = useState<{ [key: string]: string }>({});
-
+  const [gridValues20, setGridValues20] = useState<{ [key: string]: string }>({});
+  const [gridValues40, setGridValues40] = useState<{ [key: string]: string }>({});
+  
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
+    // setGridValues({});
   };
   if (!isOpen && !isAnimating) return null;
 
@@ -34,6 +36,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
       onClose();
     }, 300);
   };
+
   const renderGrid = () => {
     const rows = Number(blockData?.row) || 0; // Số hàng
     const columns = Number(blockData?.bay) || 0; // Số cột
@@ -42,7 +45,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
 
     const handleInputChange = (row: number, col: number, newValue: string) => {
       const key = `${row}-${col}`;
-      const updatedValues = { ...gridValues, [key]: newValue };
+      const updatedValues = { ...gridValues20, [key]: newValue };
       console.log(updatedValues);
 
       // Nếu nhập cả ô 0-1 và 0-2 chính xác, tự động cập nhật giá trị còn lại
@@ -57,17 +60,17 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
               .toString()
               .padStart(2, "0");
           }
-        } else if (value === "40" && value1 === "02" && value2 === "06") {
-          for (let c = 3; c <= (Number(blockData?.bay) || 0); c++) {
-            const colKey = `0-${c}`;
-            updatedValues[colKey] = (parseInt(value2, 10) + (c - 2) * 4)
-              .toString()
-              .padStart(2, "0");
-          }
+          // } else if (value === "40" && value1 === "02" && value2 === "04") {
+          //   for (let c = 3; c <= (Number(blockData?.bay) || 0); c++) {
+          //     const colKey = `0-${c}`;
+          //     updatedValues[colKey] = (parseInt(value2, 10) + (c - 2) * 4)
+          //       .toString()
+          //       .padStart(2, "0");
+          //   }
         }
       }
 
-      setGridValues(updatedValues); // Cập nhật trạng thái
+      setGridValues20(updatedValues); // Cập nhật trạng thái
     };
     for (let row = 0; row < rows + 1; row++) {
       const cells = [];
@@ -77,18 +80,84 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         const isFirstCell = row === 0 && col === 0; // Kiểm tra nếu là ô đầu tiên (B/R)
         const isEditable = isFirstRow || isFirstColumn;
         const key = `${row}-${col}`;
-        let cellValue = gridValues[key] || (isFirstCell ? "B/R" : ""); // Sử dụng gridValues để lưu giá trị nhập vào
+        let cellValue = gridValues20[key] || (isFirstCell ? "B/R" : ""); // Sử dụng gridValues để lưu giá trị nhập vào
         if (isFirstColumn && row !== 0) {
           cellValue = row.toString().padStart(2, "0");
         }
         cells.push(
           <Input
             key={`${row}-${col}`}
-            className={`grid-cell-input ${
-              !isFirstCell && (isFirstRow || isFirstColumn)
+            className={`grid-cell-input ${!isFirstCell && (isFirstRow || isFirstColumn)
                 ? "highlight-cell"
                 : ""
-            }`}
+              }`}
+            onChange={(e) => {
+              if (isEditable) {
+                handleInputChange(row, col, e.target.value); // Cập nhật giá trị khi nhập liệu
+              }
+            }}
+            value={cellValue}
+            readOnly={!isEditable || isFirstCell}
+          />
+        );
+      }
+      grid.push(
+        <div key={`row-${row}`} className="grid-row">
+          {cells}
+        </div>
+      );
+    }
+
+    return <div className="grid-container">{grid}</div>;
+  };
+
+  const renderGrid40 = () => {
+    const rows = Number(blockData?.row) || 0; // Số hàng
+    const columns = Number(blockData?.bay) || 0; // Số cột
+
+    const grid = [];
+
+    const handleInputChange = (row: number, col: number, newValue: string) => {
+      const key = `${row}-${col}`;
+      const updatedValues = { ...gridValues40, [key]: newValue };
+      console.log(updatedValues);
+
+      // Nếu nhập cả ô 0-1 và 0-2 chính xác, tự động cập nhật giá trị còn lại
+      if (row === 0) {
+        const value1 = updatedValues["0-1"];
+        const value2 = updatedValues["0-2"];
+
+        if (value === "40" && value1 === "02" && value2 === "04") {
+          for (let c = 3; c <= (Number(blockData?.bay) || 0); c++) {
+            const colKey = `0-${c}`;
+            updatedValues[colKey] = (parseInt(value2, 10) + (c - 2) * 2)
+              .toString()
+              .padStart(2, "0");
+          }
+        }
+      }
+
+      setGridValues40(updatedValues); // Cập nhật trạng thái
+    };
+    for (let row = 0; row < rows + 1; row++) {
+      const cells = [];
+      for (let col = 0; col < columns + 1; col++) {
+        const isFirstRow = row === 0; // Kiểm tra nếu là hàng đầu tiên
+        const isFirstColumn = col === 0; // Kiểm tra nếu là cột đầu tiên
+        const isFirstCell = row === 0 && col === 0; // Kiểm tra nếu là ô đầu tiên (B/R)
+        const isEditable = isFirstRow || isFirstColumn;
+        const key = `${row}-${col}`;
+        let cellValue = gridValues40[key] || (isFirstCell ? "B/R" : ""); // Sử dụng gridValues để lưu giá trị nhập vào
+        if (isFirstColumn && row !== 0) {
+          cellValue = row.toString().padStart(2, "0");
+        }
+        cells.push(
+          <Input
+            key={`${row}-${col}`}
+            className={`grid-cell-input ${!isFirstCell && (isFirstRow || isFirstColumn)
+                ? "highlight-cell"
+                : ""
+              }`}
             onChange={(e) => {
               if (isEditable) {
                 handleInputChange(row, col, e.target.value); // Cập nhật giá trị khi nhập liệu
@@ -112,9 +181,8 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
   return (
     <div className="yardDesign">
       <div
-        className={`modal-background modal-content ${
-          isAnimating ? "hidden" : ""
-        }`}
+        className={`modal-background modal-content ${isAnimating ? "hidden" : ""
+          }`}
       >
         <Draggable handle=".draggable-handle">
           <div className="draggable-modal">
@@ -133,7 +201,9 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
               </div>
               <Row gutter={16} className="modal-body">
                 <Col span={21} className="modal-body__left">
-                  {renderGrid()}
+                  {/* {renderGrid()} */}
+                  {value === "20" && renderGrid()}
+                  {value === "40" && renderGrid40()}
                 </Col>
                 <Col span={3} className="modal-body__right">
                   <Radio.Group

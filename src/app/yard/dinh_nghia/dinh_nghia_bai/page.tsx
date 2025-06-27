@@ -20,6 +20,7 @@ import { HiOutlinePencilAlt } from "react-icons/hi";
 import { toast } from "react-toastify";
 import "./index.scss";
 import DraggableComponent from "./yardDesgin";
+import { useWatch } from "antd/es/form/Form";
 
 type YardDefine = {
   id: number;
@@ -48,6 +49,10 @@ export default function YardDefine() {
   const [blockOptions, setBlockOptions] = useState<
     { value: string; label: string }[]
   >([]);
+
+  const bay = useWatch("bay", form);
+const row = useWatch("row", form);
+const tier = useWatch("tier", form);
 
   const toggleModal = () => {
     setIsModalOpen((prev) => !prev);
@@ -127,6 +132,7 @@ export default function YardDefine() {
       } else {
         await createYardDefine(payload);
         toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
+        fetchBlockOptions();
         form.resetFields();
       }
     } catch (error: any) {
@@ -139,8 +145,10 @@ export default function YardDefine() {
   const handleDelete = async () => {
     try {
       if (selectedBlock) {
-        await deleteYardDefine(blockID); // Gửi dữ liệu theo đúng interface
+        await deleteYardDefine(blockID); 
         toast.success(mes("success.dataDeleted"));
+        form.resetFields();
+        fetchBlockOptions();
       } else {
         toast.error(mes("error.undefineData"));
       }
@@ -150,6 +158,16 @@ export default function YardDefine() {
       );
     }
   };
+
+  useEffect(() => {
+    if (bay && row && tier) {
+      const computedCapacity = Number(bay) * Number(row) * Number(tier);
+      form.setFieldsValue({ capacity: computedCapacity });
+    } else {
+      form.setFieldsValue({ capacity: null });
+    }
+  }, [bay, row, tier, form]);
+  
 
   return (
     <>
@@ -178,9 +196,10 @@ export default function YardDefine() {
               <Col span={6}>
                 <Form.Item name="capacity">
                   <CInputLabel
-                    // disabled
+                    disabled
                     style={{ width: "100%", height: 36 }}
                     label={t("capacity")}
+                    // value={capacity}
                   />
                 </Form.Item>
               </Col>

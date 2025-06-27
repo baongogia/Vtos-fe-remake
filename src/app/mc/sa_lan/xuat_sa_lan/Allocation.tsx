@@ -30,13 +30,7 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
   const prevFormDataRef = useRef<AllocationProps["formData"] | null>(null);
-  //   const [rowSelected, setRowSelected] = useState<number>(0);
-  //   const onSelectionChanged = useCallback(() => {
-  //     // Cập nhật số lượng dòng được chọn
-  //     const selectedNodes = gridRef.current?.api.getSelectedNodes();
-  //     setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  //   }, []);
-  // Get data from API
+  
   const fetchDataCus = useCallback(async () => {
     if (!selectedShipKey) {
       if (!toast.isActive("selectShipFirst")) {
@@ -156,6 +150,14 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
     [t]
   );
 
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -191,7 +193,14 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={10}
-        // columnFlex={1}
+        showExportExcel={true}
+        exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
       />
     </div>
   );

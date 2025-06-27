@@ -96,6 +96,8 @@ function TruckAllocation() {
                 gridRef={tractorTruckGridRef}
                 maxRowsVisible={14}
                 columnFlex={1}
+                showExportExcel={true}
+                exportFileName="Mẫu-Phân-bổ-xe-đầu-kéo.xlsx"
               />
             </Col>
             <Col span={12}>
@@ -106,6 +108,8 @@ function TruckAllocation() {
                 gridRef={jettyGridRef}
                 maxRowsVisible={14}
                 columnFlex={1}
+                showExportExcel={true}
+                exportFileName="Mẫu-Phân-bổ-cầu-bờ.xlsx"
               />
             </Col>
           </Row>
