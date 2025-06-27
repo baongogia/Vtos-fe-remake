@@ -3503,7 +3503,8 @@
     "noRowsSelected": "Không có hàng nào được chọn.",
     "addRows": "Thêm dòng",
     "enterRowsCount": "Số dòng bạn muốn thêm",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "error": "CvBay trùng lặp"
   },
   "PrePlanList": {
     "status": "Trạng thái",

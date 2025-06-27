@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import axios from "axios";
 import dotenv from "dotenv";
 import { toast } from "react-toastify";

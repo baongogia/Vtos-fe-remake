@@ -3466,7 +3466,8 @@
     "noRowsSelected": "No rows selected.",
     "addRows": "Add Rows",
     "enterRowsCount": "Enter rows count",
-    "search": "Search..."
+    "search": "Search...",
+    "error": "Duplicate CvBay"
   },
   "PrePlanList": {
     "status": "Status",

@@ -24,6 +24,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 function WeightMax() {
   const mes = useTranslations("HandleNotion");
@@ -66,7 +67,6 @@ function WeightMax() {
         { field: "cVBay", label: "cVBay" },
         { field: "cVRow", label: "cVRow" },
         { field: "cLoai", label: "cLoai" },
-        { field: "maxWeight", label: t("maxWeight") },
       ];
 
     requiredFields.forEach(({ field, label }) => {
@@ -169,6 +169,7 @@ function WeightMax() {
     () => [
       {
         field: "cVBay",
+        headerClass: "header-with-asterisk",
         headerName: "cVBay",
         editable: true,
         cellStyle: (params) => {
@@ -178,6 +179,7 @@ function WeightMax() {
       },
       {
         field: "cVRow",
+        headerClass: "header-with-asterisk",
         headerName: "cVRow",
         editable: true,
         cellStyle: (params) => {
@@ -187,6 +189,7 @@ function WeightMax() {
       },
       {
         field: "cLoai",
+        headerClass: "header-with-asterisk",
         headerName: "cLoai",
         editable: true,
         cellStyle: (params) => {
@@ -225,8 +228,6 @@ function WeightMax() {
               gridRef.current.api.ensureIndexVisible(firstInvalidRowIndex, "middle");
             }
           }
-
-          toast.error("Vui lòng điền đầy đủ thông tin các trường bắt buộc");
           return;
         }
 
@@ -235,14 +236,14 @@ function WeightMax() {
         const duplicateKeys = new Set<string>();
 
         allRows.forEach((row, index) => {
-          if (!row.cVBay || !row.cVRow || !row.cLoai) return;
+          if (!row.cVBay) return;
 
-          const key = `${row.cVBay}_${row.cVRow}_${row.cLoai}`;
+          const key = row.cVBay;
           for (let i = index + 1; i < allRows.length; i++) {
             const compareRow = allRows[i];
-            if (!compareRow.cVBay || !compareRow.cVRow || !compareRow.cLoai) continue;
+            if (!compareRow.cVBay) continue;
 
-            if (`${compareRow.cVBay}_${compareRow.cVRow}_${compareRow.cLoai}` === key) {
+            if (compareRow.cVBay === key) {
               duplicateKeys.add(key);
               break;
             }
@@ -250,7 +251,7 @@ function WeightMax() {
         });
 
         if (duplicateKeys.size > 0) {
-          toast.error(mes("error.duplicateIDs"));
+          toast.error(t("error"));
           return;
         }
 
