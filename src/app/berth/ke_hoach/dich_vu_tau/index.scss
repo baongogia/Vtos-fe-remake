@@ -10,6 +10,11 @@
   align-items: start;
   width: 100%;
 }
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}
 
 @media (max-width: 1024px) {
   .cont1 {

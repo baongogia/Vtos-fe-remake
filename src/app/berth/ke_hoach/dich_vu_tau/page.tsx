@@ -10,9 +10,9 @@ import LayoutContent from "@/components/layoutContent";
 import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import {
-  deleteService,
+  // deleteService,
   getService,
-  getSolution,
+  // getSolution,
   updateService,
 } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -32,12 +32,28 @@ import { getModeTable } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 // import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { addNoticeVesselServiceDtl } from "@/services/ca/api";
+import { 
+  addNoticeVesselServiceDtl,
+  updateNoticeVesselServiceDtl,
+  deleteNoticeVesselServiceDtl,
+  getNoticeVesselServiceDtl
+} from "@/services/ca/api";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import dayjs from "dayjs";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { store } from "@/lib/store";
+import { useSelector } from "react-redux";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -59,6 +75,11 @@ function TrainService() {
   console.log(" TrainService ~ editedRows:", editedRows);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   console.log(" TrainService ~ changedValues:", changedValues);
+  
+  // Add validation hooks (giống danh_sach_bitt)
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -130,10 +151,8 @@ function TrainService() {
             setNoticeVesselServiceCD(formattedShip.noticeVesselServiceCD);
             setShipKey(formattedShip.shipKey);
             setDichvutauCD(formattedShip.id);
-            const resSolution = await getSolution(
-              formattedShip.noticeVesselServiceCD
-            );
-            setRowData(resSolution.data.data);
+            const resSolution = await getNoticeVesselServiceDtl();
+            setRowData(resSolution.data.data || resSolution.data);
           } else {
             toast.error(mes("error.undefineCtn"));
           }
@@ -157,54 +176,57 @@ function TrainService() {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+  // Validation function (giống danh_sach_bitt)
+  const validateRowData = useCallback(
+    (data: any): boolean => {
+      let isValid = true;
+      const itemId = getItemId(data);
+      const errorMessages: string[] = [];
+
+      const requiredFields: Array<{ field: string; label: string }> = [
+        { field: "cjModeName", label: t("solution") },
+        { field: "cjModeSL", label: t("quantity") },
+      ];
+
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
+        }
+      });
+
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t]
+  );
 
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const { newValue } = event;
+    async (event: CellValueChangedEvent) => {
       const id = event.data.id;
       const itemId = getItemId(event.data);
+      const { newValue } = event;
       const fieldName: any = event.colDef.field;
 
-      if (fieldName === "cjModeName") {
-        const isValidOption = methodOptions.includes(newValue);
-        if (!isValidOption) {
-          toast.warning("Invalid solution. Please select a valid option.");
-          setRowData((prev) =>
-            prev.map((row) =>
-              row.id === id ? { ...row, cjModeName: event.oldValue } : row
-            )
-          );
-          return;
-        }
-
-        const isDuplicate = rowData.some(
-          (row) => row.cjModeName === newValue && row.id !== id
-        );
-        if (isDuplicate) {
-          toast.warning("Solution is duplicated. Please choose a unique one.");
-          setRowData((prev) =>
-            prev.map((row) =>
-              row.id === id ? { ...row, cjModeName: event.oldValue } : row
-            )
-          );
-          return;
-        }
-      }
-
-      if (fieldName === "cjModeSL") {
-        if (isNaN(newValue) || newValue < 0) {
-          toast.warning("Quantity must be a valid positive number.");
-          setRowData((prev) =>
-            prev.map((row) =>
-              row.id === id ? { ...row, cjModeSL: event.oldValue } : row
-            )
-          );
-          return;
-        }
-      }
-
       setChangedValues((prevChangedValues) => {
-        if (!id) return prevChangedValues;
+        if (!id || event.data.unitKey) {
+          return prevChangedValues;
+        }
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -213,16 +235,15 @@ function TrainService() {
           updatedChangedValues[existingItemIndex] = {
             ...updatedChangedValues[existingItemIndex],
             data: {
-              ...event.data,
+              ...updatedChangedValues[existingItemIndex].data,
               [fieldName]: newValue,
             },
-            id: id,
           };
           return updatedChangedValues;
         } else {
           return [
             ...prevChangedValues,
-            { id, data: { ...event.data, [fieldName]: newValue } },
+            { id: id, data: { [fieldName]: newValue } },
           ];
         }
       });
@@ -239,16 +260,17 @@ function TrainService() {
         return updatedRows;
       });
     },
-    [rowData, methodOptions]
+    [rowData]
   );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         headerName: t("solution"),
+        headerClass: "header-with-asterisk",
         field: "cjModeName",
         sortable: true,
-        editable: (params: any) => !params.data.id,
+        editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
@@ -261,13 +283,22 @@ function TrainService() {
           },
         },
         filter: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cjModeName", params);
+        },
       },
       {
         headerName: t("quantity"),
+        headerClass: "header-with-asterisk",
         field: "cjModeSL",
         sortable: true,
         editable: true,
         filter: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cjModeSL", params);
+        },
       },
     ],
     [t, methodOptions]
@@ -317,11 +348,11 @@ function TrainService() {
         const newRows: any[] = [];
         for (let i = 0; i < count; i++) {
           newRows.push({
+            unitKey: `${Date.now()}_${i}`,
             noticeVesselServiceCD: noticeVesselServiceCD,
             cjModeName: "",
             cjModeSL: 0,
             cjModeCD: selectedSolution,
-            isNew: true, // Đánh dấu là dòng mới
           });
         }
         setRowData((prev) => [...newRows, ...prev]); // Thêm dòng mới vào dữ liệu hiện tại
@@ -342,9 +373,10 @@ function TrainService() {
       const remainingRows = [...rowData];
       try {
         for (const data of selectedData) {
-          if (data.id) {
-            await deleteService(data.id);
+          if (data.id && !data.unitKey) {
+            await deleteNoticeVesselServiceDtl(data.id);
           }
+          
           const index = remainingRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
           );
@@ -375,68 +407,143 @@ function TrainService() {
   }, [ship, shipInforForm]);
 
   const onSave = useCallback(async () => {
-    const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
-    const formValues = serviceForm.getFieldsValue();
-    const { roiCauRaPhao, filterDateRange } = formValues;
+    if (editedRows.length > 0) {
+      const newRows = editedRows.filter((row) => (row as any).unitKey !== undefined);
 
-    // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
-    let fromDate = undefined;
-    let toDate = undefined;
-    if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
-      fromDate = filterDateRange[0].toISOString();
-      toDate = filterDateRange[1].toISOString();
-    }
-    const roiCauRaPhaoBoolean = !!roiCauRaPhao;
+      const formValues = serviceForm.getFieldsValue();
+      const { roiCauRaPhao, filterDateRange } = formValues;
 
-    try {
-      // Xử lý thêm mới (POST)
-      if (newRows.length > 0) {
-        await Promise.all(
-          newRows.map(async (row) => {
-            const filteredRow = { ...row }; // Tạo bản sao
-            delete filteredRow.isNew; // Xóa thuộc tính isNew
-            await addNoticeVesselServiceDtl(filteredRow); // API thêm mới
-          })
-        );
-        toast.success(mes("success.addedRows", { count: newRows.length }));
+      // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
+      let fromDate = undefined;
+      let toDate = undefined;
+      if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
+        fromDate = filterDateRange[0].toISOString();
+        toDate = filterDateRange[1].toISOString();
       }
+      const roiCauRaPhaoBoolean = !!roiCauRaPhao;
 
-      // Xử lý lưu (PUT)
-      const formData = serviceForm.getFieldsValue();
-      // await updateService(dichvutauCD, dto); // Lấy id của dòng đầu tiên để update (hoặc có thể xử lý riêng nếu cần)
+      try {
+        let allRowsToValidate: any[] = [];
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
 
-      await updateService(dichvutauCD, {
-        ...formData,
-        shipKey: shipKey,
-        roiCauRaPhao: roiCauRaPhaoBoolean,
-        note: formData.note,
-        fromDate: formData.fromDate,
-        toDate: formData.toDate,
-      });
+        if (changedValues.length > 0) {
+          const updatedRows = editedRows.filter((row) => 
+            changedValues.some(change => change.id === (row as any).id)
+          );
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
 
-      // Định dạng ngày
+        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
+
+        if (invalidRows.length > 0) {
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => (invalidRow.unitKey && invalidRow.unitKey === (row as any).unitKey) || 
+                                (invalidRow.id && invalidRow.id === (row as any).id)
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+
+          if (gridRef.current && gridRef.current.api && invalidRows.length > 0) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
+          return; 
+        }
+
+        if (newRows.length > 0) {
+          const newEntries = await Promise.all(
+            newRows.map(async (row) => {
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== null && value !== ""
+                )
+              ) as any;
+              // Xóa unitKey trước khi gửi API
+              delete filteredRow.unitKey;
+              await addNoticeVesselServiceDtl(filteredRow);
+            })
+          );
+
+          toast.success(
+            mes("success.newCustomersAdded", { count: newEntries.length })
+          );
+        }
+
+        if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
+              };
+              await updateNoticeVesselServiceDtl(row.id, updateData);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
+        }
+
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+
+        setEditedRows([]);
+        setChangedValues([]);
+        store.dispatch(clearAllItemErrors());
+        
+        await updateService(dichvutauCD, {
+          ...formValues,
+          shipKey: shipKey,
+          roiCauRaPhao: roiCauRaPhaoBoolean,
+          note: formValues.note,
+          fromDate: formValues.fromDate,
+          toDate: formValues.toDate,
+        });
+
+        // Định dạng ngày
       const formattedFromDate = dayjs(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
       const formattedToDate = dayjs(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
 
-      // Hiển thị thông báo thành công
-      if (roiCauRaPhaoBoolean && fromDate && toDate) {
-        toast.success(
-          `Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`
-        );
+        // Hiển thị thông báo thành công
+        if (roiCauRaPhaoBoolean && fromDate && toDate) {
+          toast.success(
+            `Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`
+          );
+        }
+        
+        fetchDataCus(); // Làm mới dữ liệu từ API
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      // Làm mới dữ liệu sau khi lưu
-      setRowData((prevRowData) =>
-        prevRowData.map((row) => ({
-          ...row,
-          isNew: false, // Xóa trạng thái isNew sau khi lưu
-        }))
-      );
-      fetchDataCus(); // Làm mới dữ liệu từ API
-    } catch (error: any) {
-      toast.error(mes("error.saveChanges", { error: error.message }));
+    } else {
+      toast.info(mes("info.noChanges"));
     }
-  }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD]);
+  }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD, changedValues, shipKey, editedRows, validateRowData]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -449,16 +556,12 @@ function TrainService() {
   }, []);
   const buttonProps = {
     return: (
-      <div
-        className="button-container"
-        style={{
-          display: "flex",
-          justifyContent: "flex-start",
-          gap: "6px",
-          alignItems: "center",
-          flexGrow: 1,
-        }}
-      >
+      <div style={{
+        display: "flex",
+        gap: "6px",
+        alignItems: "center",
+        marginRight: "325px",
+      }}>
         <Form.Item
           name="roiCauRaPhao"
           valuePropName="checked"
