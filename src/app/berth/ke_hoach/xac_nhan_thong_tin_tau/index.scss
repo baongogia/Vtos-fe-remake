@@ -13,6 +13,12 @@
     padding: 12px;
   }
 
+  html.dark & {
+    .right-form {
+      background-color: #000;
+    }
+  }
+
   .titleForm {
     width: 100%;
     padding-left: 6px;

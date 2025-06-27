@@ -101,11 +101,13 @@ const CcontConditionSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "" },
-          ...contConditions.map((contType, index) => ({
-            key: `${contType.gnrlCode}-${index}`,
-            value: contType.gnrlCode,
-            label: contType.gnrlCode,
-          })),
+          ...contConditions
+            .sort((a, b) => a.gnrlCode.localeCompare(b.gnrlCode))
+            .map((contType, index) => ({
+              key: `${contType.gnrlCode}-${index}`,
+              value: contType.gnrlCode,
+              label: contType.gnrlCode,
+            })),
         ]}
       />
     </div>

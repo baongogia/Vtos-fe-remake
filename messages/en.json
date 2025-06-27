@@ -2430,6 +2430,7 @@
     "direction": "Direction",
     "cargoType": "Cargo Type",
     "domesticOrForeign": "Domestic/Foreign",
+    "completedDate": "Completion Date",
     "jobType": "Job Type",
     "team": "Team",
     "equipment": "Equipment",

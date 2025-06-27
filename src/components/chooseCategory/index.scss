@@ -1,26 +1,56 @@
 .category {
   &__name {
-    padding: 20px;
+    padding: 12px;
     margin: 12px 0px;
     border: 2.5px solid #99a4b4;
+    height: 77.5px;
     font-weight: 600;
     border-radius: 8px;
     text-wrap: nowrap;
     text-align: center;
     background-color: #fff;
-    transform: all 0.5s;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
 
   &__name:hover {
     cursor: pointer;
-    transform: all 0.5s;
     border-color: #128dba;
     color: #128dba;
     background-color: #e8f7fd;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   }
 }
 
-html.dark .category{
+.category__name--active {
+  border-color: #128dba;
+  background: linear-gradient(-135deg, #e8f7fd, #c0e5f4, #e8f7fd);
+  background-size: 400% 400%;
+  animation: gradientMove 5s ease infinite;
+  color: #128dba;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(18, 141, 186, 0.4);
+  transition: all 0.3s ease;
+
+  svg {
+    color: #128dba;
+  }
+}
+
+@keyframes gradientMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+html.dark .category {
   &__name {
     background-color: #2b2b2b;
     border: 2.5px solid #4f545c;
@@ -31,5 +61,19 @@ html.dark .category{
     border-color: #128dba;
     color: #128dba;
     background-color: #1a1a1a;
+  }
+}
+
+html.dark .category__name--active {
+  background: linear-gradient(135deg, #1a1a1a, #2b2b2b, #1a1a1a);
+  background-size: 400% 400%;
+  animation: gradientMove 5s ease infinite;
+  border-color: #128dba;
+  color: #128dba;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(18, 141, 186, 0.4);
+
+  svg {
+    color: #128dba;
   }
 }

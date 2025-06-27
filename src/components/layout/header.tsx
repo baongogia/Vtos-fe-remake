@@ -1212,11 +1212,17 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
 
   // Kiểm tra để hiển thị Breadcrumb chỉ với giá trị hợp lệ
   const breadcrumbItems = [
-    submoduleName && { title: submoduleName },
-    category && { title: category },
+    submoduleName && {
+      title: <span style={{ fontSize: "0.83vw" }}>{submoduleName}</span>,
+    },
+    category && {
+      title: <span style={{ fontSize: "0.83vw" }}>{category}</span>,
+    },
     subCategoryName && {
       title: (
-        <span style={{ color: "#DDDDDD", fontSize: "16px", fontWeight: "500" }}>
+        <span
+          style={{ color: "#DDDDDD", fontSize: "0.83vw", fontWeight: "500" }}
+        >
           {subCategoryName}
         </span>
       ),

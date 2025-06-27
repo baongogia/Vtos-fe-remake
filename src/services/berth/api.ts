@@ -82,7 +82,7 @@ export const getConfirmInfo = (
 };
 
 export const getShipSchedule = (shipKey?: string) => {
-  let url = "/v1/berth/lich-tau";
+  let url = "/v1/berth/xac-nhan-thong-tin-tau/lich-tau";
   if (shipKey !== undefined) {
     url += `?shipKey=${shipKey}`;
   }
@@ -94,7 +94,13 @@ export const updateShipSchedule = (id: string, data: any) => {
 };
 
 export const backStatusShipSchedule = (id: string, data: any) => {
-  return api.put(`/v1/berth/back-status${id}`, data);
+  return api.put(`/v1/berth/xac-nhan-thong-tin-tau/back-status${id}`, data);
+};
+
+export const checkArrivedStatus = (shipCD: string) => {
+  return api.get(
+    `/v1/berth/xac-nhan-thong-tin-tau/check-arrived-status?shipCD=${shipCD}`
+  );
 };
 
 // Đăng ký cầu bến
@@ -119,7 +125,6 @@ export const getBerthPlan = (
   return api.get(url);
 };
 
-
 // Danh sách thông tin Tàu/Sà lan
 export const getShipBargeList = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -142,7 +147,6 @@ export const getHisVessel = (
   }
   return api.get(url);
 };
-
 
 // Thông tin tàu cập bến
 export const getVesselPlan = (shipKey: string) => {

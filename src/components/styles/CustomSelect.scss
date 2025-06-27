@@ -6,7 +6,7 @@
     top: 50%;
     left: 12px;
     transform: translateY(-50%);
-    font-size: 13px;
+    font-size: 0.75vw;
     color: black;
     background: white;
     transition: all 0.2s ease-in-out;
@@ -17,7 +17,7 @@
   &.focused .floating-label {
     top: 1px;
     left: 8px;
-    font-size: 12px;
+    font-size: 0.7vw;
     color: black;
     padding: 0px 5px;
   }
