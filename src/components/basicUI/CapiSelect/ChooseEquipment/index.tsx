@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useState, useEffect } from "react";
-import { Modal, List, Typography, Input } from "antd";
+import { getBayChe, getBlockChe, getThietBiChe } from "@/services/so/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Input, List, Modal, notification, Typography } from "antd";
 import { useTranslations } from "next-intl";
-import { toast } from "react-toastify";
+import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../../Cbutton";
 import "./index.scss";
-import { getBayChe, getBlockChe, getThietBiChe } from "@/services/so/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface InputEquipmentProps {
   onSelectEquip?: (selectedDevice: any) => void;
@@ -29,7 +28,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   initialBay,
 }) => {
   const t = useTranslations("InputEquipment");
-  const mes = useTranslations("HandleNotion");
+  const [api, contextHolder] = notification.useNotification();
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<string>("");
@@ -65,7 +64,12 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
-      toast.info(mes("nofind"));
+      api.info({
+        message: "Thông báo",
+        description: "Không tìm thấy dữ liệu",
+        placement: "topRight",
+        duration: 3,
+      });
     } else {
       setInputValue(e.target.value);
     }
@@ -118,9 +122,14 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
         }
       }
     } catch (error: any) {
-      toast.error(error.message);
+      api.error({
+        message: "Lỗi",
+        description: error.message,
+        placement: "topRight",
+        duration: 3,
+      });
     }
-  }, [selectedDevice, selectedBlock, onBayListChange]);
+  }, [selectedDevice, selectedBlock, onBayListChange, api]);
 
   React.useEffect(() => {
     fetchAllOptions();
@@ -142,7 +151,12 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       }`
     );
     setIsModalOpen(false);
-    toast.success(mes("successs"));
+    api.success({
+      message: "Thành công",
+      description: "Nạp dữ liệu thành công",
+      placement: "topRight",
+      duration: 3,
+    });
   };
 
   const handleCancel = () => {
@@ -155,6 +169,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
 
   return (
     <>
+      {contextHolder}
       <Input
         placeholder={t("selectEquipment")}
         value={inputValue}
