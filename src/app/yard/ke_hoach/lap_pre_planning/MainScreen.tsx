@@ -71,6 +71,7 @@ export interface LayoutData {
   block: string;
   bno2: string;
   bno4: string;
+  ndx: string;
   rno: string;
 }
 
@@ -757,6 +758,16 @@ const MainScreen: React.FC = () => {
         selectedRows.forEach((row) => {
           selectedTiers.forEach((tier) => {
             const positionKey = `${row}-${tier}`;
+            //check nếu row có trong blockRows và tier có trong blockTiers nếu r.rno === tier thì lấy nInx ra
+            // Tìm rowObj từ blockRows nơi rno === row
+            const rowObj = blockRows.find(
+              (r) => (size === "20" ? r.bno2 : r.bno4) === row
+            );
+
+            // Tìm tierObj từ blockTiers nơi rno === tier
+            const tierObj = blockTiers.find((t) => t.rno === tier);
+            console.log("rowObj", rowObj);
+            console.log("tierObj", tierObj);
 
             // Skip positions that already have containers
             if (!updatedPositions.has(positionKey)) {
@@ -765,6 +776,8 @@ const MainScreen: React.FC = () => {
                 id: `${blockName}-${row}-${tier}-${Date.now()}-${Math.random()
                   .toString(36)
                   .substring(2, 9)}`,
+                bayIndex: rowObj ? rowObj.ndx : "",
+                tierIndex: tierObj ? tierObj.ndx : "",
                 cBay: row,
                 cRow: tier,
                 color: bgColor.substring(1),
@@ -1094,12 +1107,15 @@ const MainScreen: React.FC = () => {
           }
         });
       });
+      console.log("Containers to Add:", containersToAdd);
+      console.log("Containers to Update:", containersToUpdate);
+      console.log("Containers to Delete:", containersToDelete);
 
       // Example: transform containersToAdd to match API payload structure
       const payloadAdd = containersToAdd.map((item) => ({
         block: item.blockName,
-        bay: item.cBay,
-        row: item.cRow,
+        bay: item.bayIndex.toString(),
+        row: item.tierIndex.toString(),
         shipCD: form.getFieldValue("shipCD") || "*",
         ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,
@@ -1124,8 +1140,8 @@ const MainScreen: React.FC = () => {
       }));
       const updatePayload = containersToUpdate.map((item) => ({
         ypPrePlanId: item.id,
-        bay: item.cBay,
-        row: item.cRow,
+        bay: item.bayIndex,
+        row: item.tierIndex,
         shipCD: form.getFieldValue("shipCD") || "*",
         ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,

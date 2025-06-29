@@ -556,41 +556,42 @@ function TrainService() {
   }, []);
   const buttonProps = {
     return: (
-      <div style={{
-        display: "flex",
-        gap: "6px",
-        alignItems: "center",
-        marginRight: "325px",
-      }}>
-        <Form.Item
-          name="roiCauRaPhao"
-          valuePropName="checked"
-          style={{ marginBottom: 0 }}
-        >
-          <CcheckBox
-            checked={createdAtCheck.createdAt}
-            onChange={() => handleDateChange("createdAt")}
-          >
-            {t("unberthToBuoy")}
-          </CcheckBox>
-        </Form.Item>
-        <Form.Item name="filterDateRange" style={{ marginBottom: 0 }}>
-          <CRangePicker
-            placeholder={[t("fromDate"), t("toDate")]}
-            className="input-field"
-            disabled={!createdAtCheck.createdAt}
-            onChange={(dates) => {
-              if (dates && dates[0] && dates[1]) {
-                const fromDate = dates[0].toISOString();
-                const toDate = dates[1].toISOString();
-                serviceForm.setFieldsValue({
-                  fromDate,
-                  toDate,
-                });
-              }
-            }}
-          />
-        </Form.Item>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          width: "100%",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <Form.Item name="roiCauRaPhao" valuePropName="checked">
+            <CcheckBox
+              checked={createdAtCheck.createdAt}
+              onChange={() => handleDateChange("createdAt")}
+            >
+              {t("unberthToBuoy")}
+            </CcheckBox>
+          </Form.Item>
+          <Form.Item name="filterDateRange" style={{ marginBottom: 0 }}>
+            <CRangePicker
+              placeholder={[t("fromDate"), t("toDate")]}
+              className="input-field"
+              disabled={!createdAtCheck.createdAt}
+              onChange={(dates) => {
+                if (dates && dates[0] && dates[1]) {
+                  const fromDate = dates[0].toISOString();
+                  const toDate = dates[1].toISOString();
+                  serviceForm.setFieldsValue({
+                    fromDate,
+                    toDate,
+                  });
+                }
+              }}
+            />
+          </Form.Item>
+        </div>
+        <div style={{ minWidth: 80, flex: 1 }} />
       </div>
     ),
   };
@@ -672,7 +673,7 @@ function TrainService() {
                     {/* <div style={{ width: "30%" }}>
                       <Form.Item name="solution">
                         <CSolutionSelect
-                          style={{ width: "100%", height: "36px" }}
+                          style={{ width: "100%", height: 36 }}
                           label={t("solution")} />
                       </Form.Item>
                     </div> */}
