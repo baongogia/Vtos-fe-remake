@@ -580,22 +580,37 @@ const BerthRegister: React.FC = () => {
         gridRef.current?.api.stopEditing();
       }
       try {
-        if (fieldName === "shipCD") {
-          const res = await getVesseDetail(newValue, event.data.shipYear);
-          setRowData((prev) =>
-            prev.map((row) =>
-              row.shipCD === event.data.shipCD
-                ? {
-                  ...row,
-                  shipName: newValue, // Update shipName based on response
-                  shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                  oprCD: res.data.oprCD,
-                  id: res.data.id,
-                }
-                : row
-            )
-          );
-        }
+        
+if (fieldName === "shipCD") {
+  const res = await getVesseDetail(newValue, event.data.shipYear);
+  
+  setRowData((prev) => {
+    // Tìm các row cùng shipCD
+    const sameShipRows = prev.filter(row => 
+      row.shipCD === newValue && row !== event.data
+    );
+    
+    // Tính shipVoy mới = max + 1
+    const maxVoy = sameShipRows.length > 0 
+      ? Math.max(...sameShipRows.map(row => parseInt(row.shipVoy) || 0))
+      : parseInt(res.data.shipVoy) || 0;
+    
+    const newShipVoy = (maxVoy + 1).toString();
+
+    return prev.map((row) => {
+      if (row === event.data) {
+        return {
+          ...row,
+          shipCD: newValue,
+          shipName: res.data.shipName,
+          shipVoy: newShipVoy,
+          oprCD: res.data.oprCD
+        };
+      }
+      return row;
+    });
+  });
+}
 
         if (fieldName === "shipName") {
           if (newValue) {
