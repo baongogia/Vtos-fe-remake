@@ -11,8 +11,8 @@ body {
 .schedule-container {
   border: 1.4px solid #ccc;
   border-radius: 8px;
-  height: 415px;
-  width: 101.4%;
+  // height: 415px;
+  // width: 101.4%;
   margin-left: -12px;
   margin-top: -12px;
   margin-bottom: -12px;
@@ -89,6 +89,10 @@ body {
   text-align: center;
 }
 
+.content4 {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .unalo-check {
     gap: 10px !important;
@@ -100,3 +104,4 @@ body {
     font-size: 11px;
   }
 }
+

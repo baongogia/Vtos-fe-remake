@@ -3242,7 +3242,8 @@
     "applyToAll": "Apply to all",
     "equipment": "Equipment",
     "containerPosition": "Container Position",
-    "region": "Area"
+    "region": "Area",
+    "pleaseEnterLocation": "Please enter the location for the container"
   },
   "ShiftingInYard": {
     "fromDate": "From Date",
@@ -6490,5 +6491,10 @@
     "NoColumnsFound": "No columns match your search",
     "ApplyFilter": "Apply Filters",
     "Cancel": "Cancel"
+  },
+  "CraneAssignment": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "vesselSchedule": "Vessel Schedule"
   }
 }

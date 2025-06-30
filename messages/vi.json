@@ -3285,7 +3285,8 @@
     "applyToAll": "Thay đổi xe nâng cho tất cả",
     "equipment": "Thiết bị bãi",
     "containerPosition": "Vị trí container",
-    "region": "Vùng"
+    "region": "Vùng",
+    "pleaseEnterLocation": "Vui lòng nhập đầy đủ vị trí cho container"
   },
   "ShiftingInYard": {
     "fromDate": "Từ ngày",
@@ -6525,5 +6526,10 @@
     "entervalue": "Nhập các giá trị bộ lọc (một giá trị trên mỗi dòng):",
     "Cancel": "Hủy",
     "ApplyFilter": "Áp dụng"
+  },
+  "CraneAssignment": {
+    "ok": "OK",
+    "cancel": "Hủy",
+    "vesselSchedule": "Lịch trình cẩu tàu"
   }
 }

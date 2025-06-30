@@ -174,6 +174,7 @@ const MainScreen: React.FC = () => {
       console.error("Lỗi khi tải dữ liệu cho block A3:", error);
     }
   };
+  
   const fetchColorBlock = async () => {
     try {
       setIsOverallLoading(true);
@@ -187,7 +188,6 @@ const MainScreen: React.FC = () => {
       console.error("Lỗi khi tải dữ liệu cho block :", error);
     }
   };
-  // console.log("YP_PREPLAN", YP_PREPLAN);
 
   // Hàm fetch layout từ API với loading từng block
   const fetchLayout = async (blockNameMain: string[]) => {
@@ -352,7 +352,7 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchColorBlock();
-  }, []);
+  }, [fetchColorBlock]);
 
   //! Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
