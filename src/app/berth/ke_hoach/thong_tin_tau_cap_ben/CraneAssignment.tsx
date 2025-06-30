@@ -60,7 +60,7 @@ export default function CraneAssignment({
   const [form] = Form.useForm();
   const [editedRows, setEditedRows] = useState<dtoCraneAssignment[]>([]);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await getVesselPlan(shipKey);
       const data = res.data;
@@ -75,7 +75,7 @@ export default function CraneAssignment({
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [shipKey, form]);
 
   const fetchDataCus = useCallback(async () => {
     try {
@@ -131,7 +131,7 @@ export default function CraneAssignment({
       fetchDataCus();
       fetchData();
     }
-  }, [shipKey]);
+  }, [shipKey, fetchData, fetchDataCus]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -169,7 +169,7 @@ export default function CraneAssignment({
         field: "dEndTime",
         headerName: t("ToDate"),
         editable: true,
-        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        // cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
           format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
         },
@@ -177,6 +177,8 @@ export default function CraneAssignment({
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        cellEditor: DatepickerCellEditor,
+  // cellEditorPopup: true,
       },
       {
         field: "berthDate",
@@ -281,16 +283,19 @@ export default function CraneAssignment({
       });
 
       for (const row of updatedRows) {
-        if (
-          row.dStartTime &&
-          row.dEndTime &&
-          dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))
-        ) {
+        // ✅ Kiểm tra thiếu thời gian
+        if (!row.dStartTime || !row.dEndTime) {
+          toast.error("Vui lòng nhập từ ngày đến ngày");
+          return;
+        }
+      
+        // ✅ Kiểm tra thứ tự thời gian
+        if (dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))) {
           toast.error(t("notValid"));
           return;
         }
       }
-
+      
       try {
         if (updatedRows.length > 0) {
           await Promise.all(

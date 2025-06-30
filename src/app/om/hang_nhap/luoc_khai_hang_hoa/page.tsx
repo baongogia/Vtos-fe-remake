@@ -850,6 +850,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "sealNo",
         headerName: t("sealNumber"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
