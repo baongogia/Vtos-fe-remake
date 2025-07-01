@@ -16,7 +16,7 @@ import {
 } from "@/services/ship-planning/api";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
-import { validateField } from "@/utils/client/validateTable/validateField ";
+// import { validateField } from "@/utils/client/validateTable/validateField ";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -56,44 +56,44 @@ function WeightMax() {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  const validateRowData = useCallback((data: maxWeight): boolean => {
-    let isValid = true;
-    const itemId = getItemId(data);
-    const errorMessages: string[] = [];
-    const requiredFields: Array<{
-      field: keyof maxWeight;
-      label: string;
-    }> = [
-        { field: "cVBay", label: "cVBay" },
-        { field: "cVRow", label: "cVRow" },
-        { field: "cLoai", label: "cLoai" },
-      ];
+  // const validateRowData = useCallback((data: maxWeight): boolean => {
+  //   let isValid = true;
+  //   const itemId = getItemId(data);
+  //   const errorMessages: string[] = [];
+  //   const requiredFields: Array<{
+  //     field: keyof maxWeight;
+  //     label: string;
+  //   }> = [
+  //       { field: "cVBay", label: "cVBay" },
+  //       { field: "cVRow", label: "cVRow" },
+  //       { field: "cLoai", label: "cLoai" },
+  //     ];
 
-    requiredFields.forEach(({ field, label }) => {
-      if (!validateField(label, data[field], true, field, "string", itemId)) {
-        isValid = false;
-        const errorMsg = `${label} không được để trống`;
-        if (!errorMessages.includes(errorMsg)) {
-          errorMessages.push(errorMsg);
-        }
-      }
-    });
+  //   requiredFields.forEach(({ field, label }) => {
+  //     if (!validateField(label, data[field], true, field, "string", itemId)) {
+  //       isValid = false;
+  //       const errorMsg = `${label} không được để trống`;
+  //       if (!errorMessages.includes(errorMsg)) {
+  //         errorMessages.push(errorMsg);
+  //       }
+  //     }
+  //   });
 
-    setRowData((prevRowData) =>
-      prevRowData.map((row) =>
-        getItemId(row) === itemId
-          ? {
-            ...row,
-            isError: !isValid,
-            isSaved: isValid,
-            errorMessages: errorMessages.join("\n"),
-          }
-          : row
-      )
-    );
+  //   setRowData((prevRowData) =>
+  //     prevRowData.map((row) =>
+  //       getItemId(row) === itemId
+  //         ? {
+  //           ...row,
+  //           isError: !isValid,
+  //           isSaved: isValid,
+  //           errorMessages: errorMessages.join("\n"),
+  //         }
+  //         : row
+  //     )
+  //   );
 
-    return isValid;
-  }, [t]);
+  //   return isValid;
+  // }, [t]);
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -169,9 +169,9 @@ function WeightMax() {
     () => [
       {
         field: "cVBay",
-        headerClass: "header-with-asterisk",
+        // headerClass: "header-with-asterisk",
         headerName: "cVBay",
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cVBay", params);
@@ -179,9 +179,9 @@ function WeightMax() {
       },
       {
         field: "cVRow",
-        headerClass: "header-with-asterisk",
+        // headerClass: "header-with-asterisk",
         headerName: "cVRow",
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cVRow", params);
@@ -189,9 +189,9 @@ function WeightMax() {
       },
       {
         field: "cLoai",
-        headerClass: "header-with-asterisk",
+        // headerClass: "header-with-asterisk",
         headerName: "cLoai",
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cLoai", params);
@@ -217,19 +217,19 @@ function WeightMax() {
         store.dispatch(clearAllItemErrors());
 
         // Validate tất cả các dòng đã edit
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-        if (invalidRows.length > 0) {
-          if (gridRef.current?.api && invalidRows.length > 0) {
-            const firstInvalidRowIndex = rowData.findIndex(
-              (row) => getItemId(row) === getItemId(invalidRows[0])
-            );
-            if (firstInvalidRowIndex >= 0) {
-              gridRef.current.api.ensureIndexVisible(firstInvalidRowIndex, "middle");
-            }
-          }
-          return;
-        }
+        // if (invalidRows.length > 0) {
+        //   if (gridRef.current?.api && invalidRows.length > 0) {
+        //     const firstInvalidRowIndex = rowData.findIndex(
+        //       (row) => getItemId(row) === getItemId(invalidRows[0])
+        //     );
+        //     if (firstInvalidRowIndex >= 0) {
+        //       gridRef.current.api.ensureIndexVisible(firstInvalidRowIndex, "middle");
+        //     }
+        //   }
+        //   return;
+        // }
 
         // Kiểm tra trùng lặp
         const allRows = [...rowData];
@@ -295,7 +295,7 @@ function WeightMax() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, validateRowData, mes, changedValues, fetchDataCus, rowData]);
+  }, [editedRows, mes, changedValues, fetchDataCus, rowData]);
 
   const handleModalOk = useCallback(
     (count: number) => {
@@ -436,7 +436,7 @@ function WeightMax() {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={8}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{
