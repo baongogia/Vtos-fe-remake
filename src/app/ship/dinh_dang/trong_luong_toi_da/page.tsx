@@ -444,7 +444,7 @@ function WeightMax() {
                 placeholder: t("search"),
                 onInput: onFilterTextBoxChanged,
               }}
-              showActionButtons={true}
+              showActionButtons={false}
               actionButtonsProps={{
                 onSave: onSave,
                 onDelete: deleteRow,

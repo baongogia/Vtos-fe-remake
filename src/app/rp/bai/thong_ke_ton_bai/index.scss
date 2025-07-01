@@ -254,3 +254,11 @@
     background-color: #fcebeb;
   }  
 }
+
+.statistics-container {
+  background-color: white;
+}
+
+html.dark .statistics-container {
+  background-color: var(--bg-card);
+}

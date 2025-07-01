@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Detail from "./Detail";
 import { useState } from "react";
 import General from "./General";
+import "./index.scss";
 
 function YardInventoryStatistics() {
   const t = useTranslations("YardInventoryStatistics");
@@ -37,7 +38,7 @@ function YardInventoryStatistics() {
     },
   ];
   return (
-    <div style={{ backgroundColor: "white" }} className="">
+    <div className="statistics-container">
       <Tabs items={items} tabBarStyle={{ paddingLeft: 12, paddingRight: 12, paddingTop: 12 }} onChange={setActiveTabKey} />
     </div>
   );
