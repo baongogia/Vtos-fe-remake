@@ -546,7 +546,7 @@ function CraneAllocation() {
                 ...item[section],
                 equColor: null,
                 hatchSeq: null,
-                equNo: null, // Đặt equNo thành null khi xóa
+                equNo: null,
               },
             }
             : item
@@ -1020,12 +1020,6 @@ function CraneAllocation() {
                                         section as "deck" | "hold",
                                         "IM"
                                       );
-                                    // } else if (imSeq.hold && imSeq.hold.seq !== null) {
-                                    //   handlePasteColor(
-                                    //     imSeq.hatchIndex,
-                                    //     "hold",
-                                    //     "IM"
-                                    //   );
                                     }
                                   }}
                                 >
@@ -1545,14 +1539,22 @@ function CraneAllocation() {
                 gap: "12px",
               }}
             >
-              <div>
+              <div className="vesselSche-button">
                 <Cbutton onClick={handleAddClick}>Lịch trình cẩu tàu</Cbutton>
               </div>
               <div>
                 <Cbutton onClick={handleSetSequence}>THIẾT LẬP TRÌNH TỰ</Cbutton>
               </div>
-              <div>
-                <Cbutton onClick={handleSaveChanges} disabled={isSaving}>
+              <div className="save-button">
+                <Cbutton 
+                onClick={handleSaveChanges} 
+                disabled={isSaving}
+                style={{
+                  border: "1px solid #106754",
+                  backgroundColor: "#ffffff",
+                  color:" #106754",
+                }}
+                >
                   {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
                 </Cbutton>
               </div>

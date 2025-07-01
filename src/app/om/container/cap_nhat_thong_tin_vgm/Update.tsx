@@ -15,10 +15,6 @@ import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
 
-// interface FormValues {
-//   cntrNo?: string;
-// }
-
 const UpdateVGMInfor = () => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UpdateVGMInfor");
@@ -30,7 +26,6 @@ const UpdateVGMInfor = () => {
   const [cntrDetailCD, setCntrDetailCD] = useState("");
   const [cntrClassCD, setCntrClassCD] = useState("");
   const [vgm, setVGM] = useState(false);
-  // const [formValues, setFormValues] = useState<FormValues>({});
 
   const fetchDataCus = useCallback(async (cntrNo?: string) => {
     try {
@@ -78,14 +73,14 @@ const UpdateVGMInfor = () => {
             country: data?.country || "",
             remark: data?.remark || "",
           };
-
+          
           setContainer(formattedContainer);
           form.setFieldsValue(formattedContainer);
-          setVermassID(data?.vermassInfoId || null); // Safe access
-          setCntrDetailID(data?.cntrDetailId || null); // Safe access
-          setCntrDetailCD(data?.cntrDetailCD || null); // Safe access
-          setCntrClassCD(data?.cntrClassCD || null); // Safe access
-          setVGM(data?.vgm || false); // Safe access
+          setVermassID(data?.vermassInfoId);
+          setCntrDetailID(data?.cntrDetailId || null);
+          setCntrDetailCD(data?.cntrDetailCD || null);
+          setCntrClassCD(data?.cntrClassCD || null);
+          setVGM(data?.vgm || false);
         } else {
           toast.error(mes("error.undefineCtn"));
         }
@@ -94,32 +89,28 @@ const UpdateVGMInfor = () => {
       }
       console.log(vermassID);
     } catch (error: any) {
-      toast.error(error.response?.data || mes("error.uploadData"));
+      form.resetFields();
+      const rawMessage = error?.response?.data?.message;
+
+      if (rawMessage) {
+        // Chuyển message về dạng key (nếu cần)
+        const VgmNotFound = rawMessage
+          .replace(/\s+/g, "") // xóa khoảng trắng
+          .replace(/\\/g, "")  // xóa escape char nếu có
+          .replace(/[^a-zA-Z0-9]/g, ""); // xóa ký tự đặc biệt
+
+        // Dịch nếu có, fallback nếu không
+        const translated = t("VgmNotFound") !== VgmNotFound
+          ? t("VgmNotFound")
+          : rawMessage;
+
+        toast.error(translated);
+      } else {
+        toast.error(t("SomethingWrong")); // fallback message
+      }
+
     }
   }, []);
-
-  const [containerNumber, setContainerNumber] = useState<string>("");
-
-  useEffect(() => {
-    const setFormValues = async () => {
-      // Lấy giá trị `cntrNo` từ form
-      const currentCntrNo = form.getFieldValue("cntrNo");
-      setContainerNumber(currentCntrNo);
-      console.log(currentCntrNo);
-
-      // Kiểm tra nếu `container` có dữ liệu
-      if (container) {
-        form.resetFields(); // Reset form trước khi set giá trị mới
-
-        // Gán dữ liệu từ `container` vào form
-        await form.setFieldsValue({
-          ...container,
-        });
-      }
-    };
-
-    setFormValues();
-  }, [container, form]);
 
   const handleFormChange = () => {
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -135,8 +126,6 @@ const UpdateVGMInfor = () => {
   const handleSave = async () => {
     try {
       const formData = form.getFieldsValue();
-      // const vermassId = vermassID;
-      // const cntrDetailId = cntrDetailID;
       if (vermassID) {
         await updateVGMInforUpdate(vermassID, {
           ...formData,
@@ -168,19 +157,20 @@ const UpdateVGMInfor = () => {
   };
 
   const handleQuery = () => {
-    // Lấy giá trị cntrNo từ form
     const cntrNo = form.getFieldValue("cntrNo");
 
     if (cntrNo) {
-      // Cập nhật vào state formValues
-      // setFormValues({ cntrNo });
-
-      // Gọi API hoặc logic xử lý với giá trị cntrNo
       fetchDataCus(cntrNo);
     } else {
       toast.error("Please enter container number");
     }
   };
+
+  useEffect(() => {
+    form.setFieldsValue({
+      weighDate: dayjs(), // Đặt thời gian hiện tại
+    });
+  }, [form]);
 
   return (
     <div className="updateVGMInfor-area">
@@ -203,7 +193,7 @@ const UpdateVGMInfor = () => {
               <CInputLabel
                 label={t("ctnNo")}
                 value="cntrNo"
-                defaultValue={containerNumber}
+                // defaultValue={containerNumber}
               />
             </Form.Item>
             <Button
@@ -415,16 +405,16 @@ const UpdateVGMInfor = () => {
                           required={false}
                           id="cmdWeight"
                           name="cmdWeight"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("weight"),
-                            },
-                            {
-                              pattern: /^[0-9]*\.?[0-9]+$/, // Regex for numeric input, including decimal numbers
-                              message: t("pleaseEnterAValidNumber"), // Custom error message for invalid input
-                            },
-                          ]}
+                          // rules={[
+                          //   {
+                          //     required: true,
+                          //     message: t("fillIn") + t("weight"),
+                          //   },
+                          //   {
+                          //     pattern: /^[0-9]*\.?[0-9]+$/, 
+                          //     message: t("pleaseEnterAValidNumber"), 
+                          //   },
+                          // ]}
                           style={{ width: "100%" }}
                         >
                           <CInputLabel
@@ -528,12 +518,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="staffCD"
                         name="staffCD"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("weighingOperator"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("weighingOperator"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("weighingOperator")} />
                       </Form.Item>
@@ -544,12 +534,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="companyName"
                         name="companyName"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("company"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("company"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("company")} />
                       </Form.Item>
@@ -559,20 +549,12 @@ const UpdateVGMInfor = () => {
                     <Col span={8}>
                       <Form.Item
                         className="antd-form__item"
-                        required={false}
-                        id="weighDate"
+                        // required={false}
+                        // id="weighDate"
                         name="weighDate"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("documentDate"),
-                          },
-                        ]}
                       >
                         <CdatePicker
-                          value={
-                            form.getFieldValue("weighDate") || dayjs() // Sử dụng dayjs() là ngày hiện tại nếu chưa có giá trị
-                          }
+                          value={form.getFieldValue("weighDate")}
                           format="YYYY-MM-DD HH:mm:ss"
                           placeholder={t("documentDate")}
                           style={{
@@ -580,7 +562,7 @@ const UpdateVGMInfor = () => {
                             height: "36px",
                             borderRadius: 8,
                           }}
-                          disabled={!!form.getFieldValue("weighDate")} // Disable nếu đã có giá trị
+                          disabled={true}
                         />
                       </Form.Item>
                     </Col>
@@ -592,12 +574,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="weighMethod"
                         name="weighMethod"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("method"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("method"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("method")} />
                       </Form.Item>
@@ -608,12 +590,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="address"
                         name="address"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("address"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("address"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("address")} />
                       </Form.Item>
@@ -626,12 +608,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="country"
                         name="country"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("nation"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("nation"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("nation")} />
                       </Form.Item>
@@ -642,12 +624,12 @@ const UpdateVGMInfor = () => {
                         required={false}
                         id="city"
                         name="city"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("city"),
-                          },
-                        ]}
+                      // rules={[
+                      //   {
+                      //     required: true,
+                      //     message: t("fillIn") + t("city"),
+                      //   },
+                      // ]}
                       >
                         <CInputLabel label={t("city")} />
                       </Form.Item>

@@ -1295,7 +1295,8 @@
     "note": "Ghi chú",
     "query": "Truy vấn",
     "fillIn": "Vui lòng nhập ",
-    "save": "Lưu"
+    "save": "Lưu",
+    "VgmNotFound": "Không tồn tại container ở trạng thái Stacking"
   },
   "CustomsDeclarationUpdate": {
     "successUpdate": "Đã cập nhật dữ liệu thành công",

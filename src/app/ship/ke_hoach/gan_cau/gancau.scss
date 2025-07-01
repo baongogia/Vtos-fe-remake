@@ -11,8 +11,8 @@ body {
 .schedule-container {
   border: 1.4px solid #ccc;
   border-radius: 8px;
-  // height: 415px;
-  // width: 101.4%;
+  height: 415px;
+  width: 101.4%;
   margin-left: -12px;
   margin-top: -12px;
   margin-bottom: -12px;
@@ -87,6 +87,22 @@ body {
   margin: 4px;
   border-radius: 4px;
   text-align: center;
+}
+
+.vesselSche-button {
+  button {
+    border:1px solid #5dc9ef;
+    background-color: #ffffff;
+    color: #5dc9ef;
+  }
+}
+
+.save-button {
+  button {
+    border: 1px solid #106754;
+    background-color: #ffffff;
+    color: #106754;
+  }
 }
 
 .content4 {
