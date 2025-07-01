@@ -124,7 +124,7 @@ export default function ContainerDischargePlan() {
           alignItems: "center",
           justifyContent: "space-between",
         }}
-        gutter={2}
+        gutter={12}
       >
         <Col className="gutter-row" span={3}>
           <div
@@ -208,7 +208,7 @@ export default function ContainerDischargePlan() {
             </div>
 
             <Cselect
-              style={{ width: "150px", paddingLeft: "10px" }}
+              style={{ width: "20vw", paddingLeft: "10px" }}
               value={pod}
               onChange={(value) => setPod(value)}
               options={[

@@ -235,7 +235,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
     }))
   );
-  const getBayDesign = async () => {
+  const getBayDesign = useCallback(async () => {
     if (!shipData.shipData?.shipCD) return;
     const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
     setBayDesign(res.data.data);
@@ -262,10 +262,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
         poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
       }))
     );
-  };
+  }, [shipData.shipData]);
   useEffect(() => {
     getBayDesign();
   }, [
+    getBayDesign,
     shipData.shipData?.shipCD,
     shipData.shipData?.shipVoy,
     shipData.shipData?.shipYear,
@@ -397,6 +398,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
         const coupleBay: any[] = findArrayContainingValue(bayPairs, bay) || [];
         const counterSeq: number =
           findMaxCntrSeqDo(GC_WORK, coupleBay)?.maxCntrSeq ?? 0;
+
+        // Reset countSum khi bắt đầu sequence mode
+        countSum.current = 0;
+
         setIsDragging(true);
         setDragStart({ bay, tier, row, type });
         setTemporarySelection([{ bay, tier, row, counterSeq, type }]); // Khởi tạo vùng tạm
@@ -526,7 +531,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
     // Cập nhật state matchingItems
     setMatchingItems(foundItems);
-  }, [allBayDataGC, pod]); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
+  }, [allBayDataGC, GC_WORK, pod]); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
 
   // console.log({ matchingItems });
 
@@ -646,7 +651,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const [tmp, setTmp] = useState<any[]>([]);
   const countSum = useRef(0);
   let countSeqMain = 0;
-  let tmpcountSeqMain = 0;
   const handleCellClick = (
     bay: string,
     tier: number,
@@ -692,45 +696,26 @@ const BayContainer: React.FC<BayContainerProps> = ({
           foundItem?.cntrSeq === undefined ||
           foundItem?.cntrSeq === null
         ) {
+          // Tính sequence number tiếp theo dựa trên maxCntrSeq đã có
+          let nextSeq: number;
+
           if (isScan) {
-            // countSum.current = 0;
-            if (countSeqMain === 0) {
-              countSeqMain = 1;
-              tmpcountSeqMain = 1;
-              // console.log("countArry", countSeqMain);
-              countSum.current += countSeqMain;
-              // console.log("countSum", countSum.current);
+            // Với scan mode, tăng sequence liên tục từ max sequence + 1
+            if (countSum.current === 0) {
+              countSum.current = countSeqMain + 1; // Bắt đầu từ max sequence + 1
             } else {
-              tmpcountSeqMain = 0;
-              // console.log("countArry", countSeqMain);
-              countSum.current += countSeqMain;
-              // console.log("countSum", countSum.current);
+              countSum.current++; // Tăng dần cho các lần tiếp theo
             }
+            nextSeq = countSum.current;
           } else {
-            if (countSeqMain === 0) {
-              countSeqMain = 1;
-              countSum.current = 0;
-              tmpcountSeqMain = 1;
-              // console.log("countSum", countSum.current);
-              // console.log("countArry", countSeqMain);
-              countSum.current += countSeqMain;
-              // console.log("countSum", countSum.current);
-            } else {
-              tmpcountSeqMain = 0;
-              countSum.current = 0;
-              // console.log("countSum", countSum.current);
-              // console.log("countArry", countSeqMain);
-              countSum.current += countSeqMain;
-              // console.log("countSum", countSum.current);
-            }
+            // Với single mode, luôn sử dụng max sequence + 1
+            nextSeq = countSeqMain + 1;
+            countSum.current = nextSeq;
           }
 
           const updatedItem: any = {
             ...foundItem,
-            cntrSeq:
-              tmpcountSeqMain === 1
-                ? Number(countSum.current)
-                : Number(countSum.current + 1), // Đảm bảo counter luôn là số
+            cntrSeq: Number(nextSeq), // Đảm bảo counter luôn là số
           };
           // console.log("updatedItem", updatedItem);
           // Thêm thông tin vào mảng tmpPos
@@ -753,8 +738,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           // Trả về phần tử đã được cập nhật cntrSeq
           return {
             ...foundItem,
-            cntrSeq:
-              tmpcountSeqMain === 1 ? countSum.current : countSum.current + 1,
+            cntrSeq: nextSeq,
           };
         }
 
@@ -762,6 +746,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
       }; // Tìm trong container20 và container40IncrementedData
       if (selectedAction === "Sequence") {
         let isUpdated = false;
+
+        // Reset countSum khi bắt đầu sequence mode cho single click (không phải scan)
+        if (!isScan) {
+          countSum.current = 0;
+        }
+
         // const value = handleCheckChange();
         // if (value.PROFILE20.length > 0 || value.PROFILE40.length > 0) {
         //   setOpen(true);
@@ -789,7 +779,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isTwoCnt &&
             !updatedContainer20?.isoSztp?.startsWith("2")
           ) {
-            countSum.current--;
             // toast.error(
             //   "Kích thước không đúng! Vui lòng chọn Container 40!!!."
             // );
@@ -798,7 +787,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isFourCnt &&
             updatedContainer20?.isoSztp?.startsWith("2")
           ) {
-            countSum.current--;
             // toast.error("Kích thước không đúng! Vui lòng chọn Container 20!!!");
             return;
           }
@@ -806,7 +794,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
           if (updatedContainer20 !== null) {
             tmp.push({
-              counter: countSum.current + 1,
+              counter: updatedContainer20.cntrSeq, // Sử dụng sequence number từ updatedContainer20
               data: updatedContainer20,
             });
             // console.log({ tmp });
@@ -866,13 +854,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
             // toast.error(
             //   "Kích thước không đúng! Vui lòng chọn Container 40!!!."
             // );
-            countSum.current--;
             return;
           } else if (
             cntStatus[bay]?.isFourCnt &&
             updatedContainer40?.isoSztp?.startsWith("2")
           ) {
-            countSum.current--;
             // toast.error("Kích thước không đúng! Vui lòng chọn Container 20!!!");
             return;
           }
@@ -885,7 +871,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 .padStart(2, "0"), // Convert cBay, subtract 1, and ensure 2-digit format
             };
 
-            tmp.push({ counter: countSum.current + 1, data: updatedData });
+            tmp.push({
+              counter: updatedContainer40.cntrSeq,
+              data: updatedData,
+            }); // Sử dụng sequence number từ updatedContainer40
             // console.log({ tmp });
             setTmp(tmp); // Cập nhật state tmp
 
@@ -1174,6 +1163,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
           const matchedDetail = cntrdetails?.find(
             (detail: any) => detail.cntrNo === matchedGCWork.cntrNo
           );
+          console.log(" cntrdetails:", cntrdetails);
+          console.log("matchedDetail", matchedDetail);
           console.log("matchedGCWork", matchedGCWork);
 
           if (matchedDetail) {
@@ -1182,17 +1173,24 @@ const BayContainer: React.FC<BayContainerProps> = ({
               infoShip:
                 `${shipData.shipData?.shipCD}/${shipData.shipData?.shipYear}/${shipData.shipData?.shipVoy}` ||
                 "",
-              cntrClassCD: matchedDetail.cntrClassCD,
+              cntrClassCD: "Import",
               portCD: matchedDetail.portCD,
               fpol: matchedDetail.fpol,
               pod: matchedDetail.pod,
               isoSztp: matchedDetail.isoSztp,
               position:
-                `${matchedDetail.cXBay}/${matchedDetail.cXRow}/${matchedDetail.cXTier}` ||
-                "",
+                matchedDetail.cXBay &&
+                matchedDetail.cXRow &&
+                matchedDetail.cXTier
+                  ? `${matchedDetail.cXBay}-${matchedDetail.cXRow}-${matchedDetail.cXTier}`
+                  : "---",
               positionYard:
-                `${matchedDetail.cBlock}-${matchedDetail.cBay}-${matchedDetail.cRow}-${matchedDetail.cTier}` ||
-                "",
+                matchedDetail.cBlock &&
+                matchedDetail.cBay &&
+                matchedDetail.cRow &&
+                matchedDetail.cTier
+                  ? `${matchedDetail.cBlock}-${matchedDetail.cBay}-${matchedDetail.cRow}-${matchedDetail.cTier}`
+                  : "---",
               cmdWeight: matchedDetail.cmdWeight,
               status: matchedDetail.status,
               temperature: matchedDetail.temperature,
@@ -1204,17 +1202,24 @@ const BayContainer: React.FC<BayContainerProps> = ({
               infoShip:
                 `${shipData.shipData?.shipCD}/${shipData.shipData?.shipYear}/${shipData.shipData?.shipVoy}` ||
                 "",
-              cntrClassCD: matchedGCWork.cntrClass,
+              cntrClassCD: "Import",
               portCD: matchedGCWork.poLoading,
               fpol: matchedGCWork.fpoDischarge,
               pod: matchedGCWork.poDischarge,
               isoSztp: matchedGCWork.isoSztp,
               position:
-                `${matchedGCWork.cVBay}/${matchedGCWork.cVRow}/${matchedGCWork.cVTier}` ||
-                "",
+                matchedGCWork.cVBay &&
+                matchedGCWork.cVRow &&
+                matchedGCWork.cVTier
+                  ? `${matchedGCWork.cVBay}-${matchedGCWork.cVRow}-${matchedGCWork.cVTier}`
+                  : "---",
               positionYard:
-                `${matchedGCWork.cBlock}-${matchedGCWork.cBay}-${matchedGCWork.cRow}-${matchedGCWork.cTier}` ||
-                "",
+                matchedGCWork.cBlock &&
+                matchedGCWork.cBay &&
+                matchedGCWork.cRow &&
+                matchedGCWork.cTier
+                  ? `${matchedGCWork.cBlock}-${matchedGCWork.cBay}-${matchedGCWork.cRow}-${matchedGCWork.cTier}`
+                  : "---",
               cmdWeight: matchedGCWork.nTlCnt,
               status: matchedGCWork.status,
               temperature: matchedGCWork.temperature,
@@ -1412,9 +1417,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         layout="vertical"
         onFinish={(e) => {
           e.preventDefault();
-          // Xử lý dữ liệu form tại đây
-          // console.log("Form submitted");
-          setFormVisible(false); // Ẩn form sau khi xử lý
+          setFormVisible(false);
         }}
       >
         <Row gutter={16}>
@@ -1654,6 +1657,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
     tmp,
     GC_WORK,
     tmpGC_WORK,
+    getBayDesign,
+    shipData?.shipData?.shipKey,
   ]);
 
   // console.log("40I", container40IncrementedData);

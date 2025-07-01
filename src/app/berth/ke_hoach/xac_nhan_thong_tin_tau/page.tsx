@@ -122,7 +122,7 @@ const ConfirmShipInformation: React.FC = () => {
       try {
         if (rowData.shipCD) {
           const arrivedStatus = await checkShipArrivedStatus(rowData.shipCD);
-          shipArrivedStatus = !!arrivedStatus;
+          shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
             toast.warning("Tàu chưa cập bến");
           }

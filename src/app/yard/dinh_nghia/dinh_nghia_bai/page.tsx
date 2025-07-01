@@ -15,12 +15,13 @@ import {
 } from "@/services/yard/api";
 import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { toast } from "react-toastify";
 import "./index.scss";
 import DraggableComponent from "./yardDesgin";
 import { useWatch } from "antd/es/form/Form";
+import { getTerminalInformation } from "@/services/ca/api";
 
 type YardDefine = {
   id: number;
@@ -49,6 +50,7 @@ export default function YardDefine() {
   const [blockOptions, setBlockOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [terminalCode, setTerminalCode] = useState<string>("");
 
   const bay = useWatch("bay", form);
 const row = useWatch("row", form);
@@ -94,9 +96,22 @@ const tier = useWatch("tier", form);
     }
   };
 
+  const fetchTerminalInfo = useCallback(async () => {
+    try {
+      const response = await getTerminalInformation();
+      const terminalData = response.data;
+      if (terminalData && terminalData.terminalCode) {
+        setTerminalCode(terminalData.terminalCode);
+      }
+    } catch (error) {
+      console.error("Lỗi khi lấy thông tin cảng:", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchBlockOptions();
-  }, []);
+    fetchTerminalInfo();
+  }, [fetchTerminalInfo]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -218,18 +233,17 @@ const tier = useWatch("tier", form);
                 </Form.Item>
               </Col>
               <Col span={6}>
-                <Form.Item
-                  name="terminalCode"
-                  rules={[{ required: true, message: t("please_enter_podCD")}]}
-                >
+                <Form.Item>
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("port_code")}
-                    options={[
-                      { value: "1", label: "HAP" },
-                      { value: "2", label: "HAPPP" },
-                      { value: "3", label: "HAPAN" },
-                    ]}
+                    value={terminalCode}
+                    disabled
+                    // options={[
+                    //   { value: "1", label: "HAP" },
+                    //   { value: "2", label: "HAPPP" },
+                    //   { value: "3", label: "HAPAN" },
+                    // ]}
                   />
                 </Form.Item>
               </Col>
