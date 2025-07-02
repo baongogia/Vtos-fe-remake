@@ -352,7 +352,7 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchColorBlock();
-  }, [fetchColorBlock]);
+  }, []);
 
   //! Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
