@@ -53,8 +53,8 @@ export default function YardDefine() {
   const [terminalCode, setTerminalCode] = useState<string>("");
 
   const bay = useWatch("bay", form);
-const row = useWatch("row", form);
-const tier = useWatch("tier", form);
+  const row = useWatch("row", form);
+  const tier = useWatch("tier", form);
 
   const toggleModal = () => {
     setIsModalOpen((prev) => !prev);
@@ -137,7 +137,7 @@ const tier = useWatch("tier", form);
       } catch (error) {
         console.log("Block chưa tồn tại, tiến hành tạo mới...", error);
       }
-
+      values.rotation = Number(values.rotation);
       const payload = { ...values };
 
       if (existingBlock) {
@@ -160,7 +160,7 @@ const tier = useWatch("tier", form);
   const handleDelete = async () => {
     try {
       if (selectedBlock) {
-        await deleteYardDefine(blockID); 
+        await deleteYardDefine(blockID);
         toast.success(mes("success.dataDeleted"));
         form.resetFields();
         fetchBlockOptions();
@@ -168,9 +168,7 @@ const tier = useWatch("tier", form);
         toast.error(mes("error.undefineData"));
       }
     } catch (error: any) {
-      toast.error(
-        mes("error.deletingDatas") + (error.response?.data || error.message)
-      );
+      toast.error(error.response?.data.message || error.message);
     }
   };
 
@@ -182,7 +180,6 @@ const tier = useWatch("tier", form);
       form.setFieldsValue({ capacity: null });
     }
   }, [bay, row, tier, form]);
-  
 
   return (
     <>
@@ -224,7 +221,7 @@ const tier = useWatch("tier", form);
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("rotate_angle")}
                     options={[
-                      { value: 0, label: "0" },
+                      { value: "0", label: "0" },
                       { value: 90, label: "90" },
                       { value: 180, label: "180" },
                       { value: 270, label: "270" },
@@ -286,7 +283,12 @@ const tier = useWatch("tier", form);
               <Col span={12}>
                 <Form.Item
                   name="thietBiBocXep"
-                  rules={[{ required: true, message: t("please_enter_handling_equipment") }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("please_enter_handling_equipment"),
+                    },
+                  ]}
                 >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -321,24 +323,17 @@ const tier = useWatch("tier", form);
                     padding: 12,
                     gap: 8,
                   }}
+                  icon={<HiOutlinePencilAlt />}
                   onClick={() => setIsModalOpen(true)}
                   origin={{
-                    bgcolor: "var(--backgound-color-modal)",
                     color: "#5DC9EF",
                     border: "1px solid #5DC9EF",
                     hoverColor: "#5DC9EF",
+                    hoverBgColor: "#5DC9EF",
+                    bgcolor: "#fff",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      backgroundColor: "transparent",
-                    }}
-                  >
-                    <HiOutlinePencilAlt size={20} />
-                    {t("blockDesign")}
-                  </div>
+                  {t("blockDesign")}
                 </Cbutton>
               </Col>
               <Col span={12}>
@@ -411,6 +406,7 @@ const tier = useWatch("tier", form);
                 <div
                   style={{
                     display: "flex",
+                    gap: 12,
                     marginRight: 6,
                   }}
                 >
@@ -429,7 +425,6 @@ const tier = useWatch("tier", form);
                       textTransform: "uppercase",
                       letterSpacing: "1px",
                       padding: "0 24px",
-                      marginLeft: 12,
                     }}
                     origin={{ bgcolor: "#349476", hoverBgColor: "#9ddcc8" }}
                     onClick={() => form.submit()}

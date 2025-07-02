@@ -74,6 +74,11 @@ html.dark {
     margin-bottom: 10px;
     border-radius: 4px;
     border: 2px solid #04c2c2;
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
   }
 
   .modal-content {

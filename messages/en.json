@@ -6496,5 +6496,10 @@
     "ok": "OK",
     "cancel": "Cancel",
     "vesselSchedule": "Vessel Schedule"
+  },
+  "yardDesign": {
+    "luu": "Save",
+    "saveSuccess": "Data saved successfully",
+    "saveError": "Failed to save data"
   }
 }

@@ -6532,5 +6532,10 @@
     "ok": "OK",
     "cancel": "Hủy",
     "vesselSchedule": "Lịch trình cẩu tàu"
+  },
+  "yardDesign": {
+    "luu": "Lưu",
+    "saveSuccess": "Lưu dữ liệu thành công!!",
+    "saveError": "Lưu dữ liệu thất bại!"
   }
 }
