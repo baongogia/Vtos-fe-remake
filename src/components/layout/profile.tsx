@@ -258,8 +258,11 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
             </div>
 
             {showReset && canShowResetForm && (
-              <div className={`${showReset ? "animate-up" : ""}`}>
-                <div className="" style={{ padding: "12px" }}>
+              <div
+                style={{ overflowX: "hidden" }}
+                className={`${showReset ? "animate-up" : ""}`}
+              >
+                <div style={{ padding: "12px", overflowX: "hidden" }}>
                   <Row gutter={[12, 24]}>
                     <Col span={24}>
                       <CInputLabel
