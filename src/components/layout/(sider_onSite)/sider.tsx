@@ -1,13 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import "./index.scss";
-import {
-  AiOutlineBarChart,
-  AiOutlineDatabase,
-  AiOutlineSwap,
-} from "react-icons/ai";
+import { AiOutlineBarChart, AiOutlineSwap } from "react-icons/ai";
 import { FiMap } from "react-icons/fi";
-import { GiCargoShip } from "react-icons/gi";
+import { GiCargoCrane, GiCargoShip } from "react-icons/gi";
 import { IoCubeOutline } from "react-icons/io5";
 import { RiExchangeLine } from "react-icons/ri";
 import SiderComponents2 from "@/components/siderComponents/sider";
@@ -49,7 +45,7 @@ export default function SiderSite() {
   const t = useTranslations("SiderSite");
   const menuMapping: MenuMapping = {
     che: {
-      icon: <AiOutlineDatabase />,
+      icon: <GiCargoCrane />,
       title: t("che"),
     },
     empty_request: { icon: <IoCubeOutline />, title: t("empty_request") },
