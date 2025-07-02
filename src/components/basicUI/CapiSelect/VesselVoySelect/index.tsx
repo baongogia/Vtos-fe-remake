@@ -57,7 +57,12 @@ const CVesselVoySelect: React.FC<MySelectProps> = ({
               shipVoy: voyData.shipVoy || "",
             })
           );
-          setShipVoy(formattedData);
+          const sortedData = formattedData.sort((a, b) => {
+            const voyA = parseInt(a.shipVoy) || 0;
+            const voyB = parseInt(b.shipVoy) || 0;
+            return voyA - voyB;
+          });
+          setShipVoy(sortedData);
         } catch (error) {
           console.error("Error fetching vessel years:", error);
         }

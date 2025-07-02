@@ -255,6 +255,11 @@ const ProductManifest: React.FC = () => {
             type: FilterOperationType.IContains,
             value: fpod,
           });
+          //Cách sử dụng orderedBy prisma 
+        searchFilter.push({
+          key: "createdAt",
+          type: "asc",
+        });
         const res = await getLkhh(searchFilter);
         const allData = res.data.data;
         const oprCd = await getOPRShipKey(selectedShipKey);
@@ -732,6 +737,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "blNo",
         headerName: t("blNumber"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -850,6 +856,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "sealNo",
         headerName: t("sealNumber"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";

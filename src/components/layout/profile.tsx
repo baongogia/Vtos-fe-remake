@@ -194,7 +194,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
               </span>
               <div className="profile-fields">
                 {["email", "phone", "birthDay", "group", "userName"].map(
-                  (field, index) => {
+                  (field) => {
                     let icon, label, value;
                     switch (field) {
                       case "email":
@@ -226,8 +226,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     return (
                       <p
                         key={field}
-                        className={showReset ? "spinning-out" : "spinning-in"}
-                        style={{ animationDelay: `${index * 0.1}s` }}
+                        className={showReset ? "slide-out" : "slide-in"}
                       >
                         <strong>
                           {icon} {label}

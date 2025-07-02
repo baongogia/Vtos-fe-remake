@@ -18,6 +18,7 @@ import { MenuModule } from "@ag-grid-enterprise/menu";
 import React, { useEffect, useMemo, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -51,6 +52,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   gridHeight = "500px",
 }) => {
   const t = useTranslations("AgGridComponent");
+  const { theme } = useTheme();
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
 
   // Update totalRows based on rowData length
@@ -111,7 +113,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           height: gridHeight,
           overflow: "auto",
         }}
-        className={"ag-theme-quartz"}
+        className={theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"}
       >
         <AgGridReact
           debug={true}

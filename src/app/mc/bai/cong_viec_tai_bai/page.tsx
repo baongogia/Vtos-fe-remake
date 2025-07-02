@@ -88,6 +88,26 @@ const YardJob: React.FC = () => {
   const handleYardEdit = useCallback(() => {
     setIsYardEditModalVisible(true);
   }, []);
+
+  const handleLocationFieldChange = useCallback(() => {
+    filterModalForm.setFieldsValue({ cArea: undefined });
+  }, [filterModalForm]);
+
+  const handleBlockChange = useCallback((value: string) => {
+    setBlockSelect(value);
+    handleLocationFieldChange();
+  }, [handleLocationFieldChange]);
+
+  const handleAreaChange = useCallback(() => {
+    filterModalForm.setFieldsValue({
+      cBlock: undefined,
+      cBay: undefined,
+      cRow: undefined,
+      cTier: undefined
+    });
+    setBlockSelect("");
+  }, [filterModalForm]);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -203,7 +223,10 @@ const YardJob: React.FC = () => {
   const handleSave = async () => {
     try {
       const formData = filterModalForm.getFieldsValue();
-
+      if ((!formData.cBlock || !formData.cBay || !formData.cRow || !formData.cTier) && !formData.cArea) {
+        toast.error(t("pleaseEnterLocation"));
+        return;
+      }
       if (yardJobID) {
         await updateYardJob(yardJobID, {
           ...formData,
@@ -333,9 +356,7 @@ const YardJob: React.FC = () => {
                   <CblockSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("block")}`}
-                    onChange={(value) => {
-                      setBlockSelect(value);
-                    }}
+                    onChange={handleBlockChange}
                   />
                 </Form.Item>
               </Col>
@@ -349,6 +370,7 @@ const YardJob: React.FC = () => {
                       height: 36,
                       borderRadius: 12,
                     }}
+                    onChange={handleLocationFieldChange}
                   />
                 </Form.Item>
               </Col>
@@ -362,6 +384,7 @@ const YardJob: React.FC = () => {
                       height: 36,
                       borderRadius: 12,
                     }}
+                    onChange={handleLocationFieldChange}
                   />
                 </Form.Item>
               </Col>
@@ -376,6 +399,7 @@ const YardJob: React.FC = () => {
                       height: 36,
                       borderRadius: 12,
                     }}
+                    onChange={handleLocationFieldChange}
                   />
                 </Form.Item>
               </Col>
@@ -388,6 +412,7 @@ const YardJob: React.FC = () => {
                       alignItems: "center",
                     }}
                     label={t("region")}
+                    onChange={handleAreaChange}
                   />
                 </Form.Item>
               </Col>

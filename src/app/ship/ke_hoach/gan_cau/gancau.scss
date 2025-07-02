@@ -89,6 +89,26 @@ body {
   text-align: center;
 }
 
+.vesselSche-button {
+  button {
+    border:1px solid #5dc9ef;
+    background-color: #ffffff;
+    color: #5dc9ef;
+  }
+}
+
+.save-button {
+  button {
+    border: 1px solid #106754;
+    background-color: #ffffff;
+    color: #106754;
+  }
+}
+
+.content4 {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .unalo-check {
     gap: 10px !important;
@@ -100,3 +120,4 @@ body {
     font-size: 11px;
   }
 }
+

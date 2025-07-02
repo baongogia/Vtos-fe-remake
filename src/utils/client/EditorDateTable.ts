@@ -14,33 +14,52 @@ export class DatepickerCellEditor implements ICellEditorComp {
   }
 
   // Hàm khởi tạo
+  // init(params: { value: string }): void {
+  //   let value = params.value || "";
+
+  //   // Kiểm tra và chuyển đổi giá trị sang định dạng ISO nếu cần
+  //   if (value && !this.isValidISO(value)) {
+  //     const date = new Date(value);
+  //     if (!isNaN(date.getTime())) {
+  //       value = date.toISOString(); // Giữ nguyên ISO đầy đủ, bao gồm "Z"
+  //     } else {
+  //       value = ""; // Trả về ngày hiện tại nếu giá trị không hợp lệ
+  //     }
+  //   }
+
+  //   if (value && typeof value === "string") {
+  //     const date = new Date(value);
+  //     const tzOffset = date.getTimezoneOffset() * 60000;
+  //     const localDate = new Date(date.getTime() - tzOffset);
+  //     this.eInput.value = localDate.toISOString().slice(0, 19);
+  //   } else if (!isNaN(Date.parse(value))) {
+  //     const date = new Date(value);
+  //     const tzOffset = date.getTimezoneOffset() * 60000;
+  //     const localDate = new Date(date.getTime() - tzOffset);
+  //     this.eInput.value = localDate.toISOString().slice(0, 19);
+  //   } else {
+  //     this.eInput.value = "";
+  //   }
+  // }
   init(params: { value: string }): void {
-    let value = params.value || "";
-
-    // Kiểm tra và chuyển đổi giá trị sang định dạng ISO nếu cần
+    const value = params.value || "";
+  
+    let date: Date;
     if (value && !this.isValidISO(value)) {
-      const date = new Date(value);
-      if (!isNaN(date.getTime())) {
-        value = date.toISOString(); // Giữ nguyên ISO đầy đủ, bao gồm "Z"
-      } else {
-        value = ""; // Trả về ngày hiện tại nếu giá trị không hợp lệ
-      }
+      date = new Date(value);
+    } else {
+      date = new Date(value);
     }
-
-    if (value && typeof value === "string") {
-      const date = new Date(value);
-      const tzOffset = date.getTimezoneOffset() * 60000;
-      const localDate = new Date(date.getTime() - tzOffset);
-      this.eInput.value = localDate.toISOString().slice(0, 19);
-    } else if (!isNaN(Date.parse(value))) {
-      const date = new Date(value);
-      const tzOffset = date.getTimezoneOffset() * 60000;
-      const localDate = new Date(date.getTime() - tzOffset);
-      this.eInput.value = localDate.toISOString().slice(0, 19);
+  
+    if (!isNaN(date.getTime())) {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      // ✅ datetime-local chỉ nhận định dạng: "YYYY-MM-DDTHH:mm:ss"
+      this.eInput.value = local.toISOString().slice(0, 19);
     } else {
       this.eInput.value = "";
     }
   }
+  
 
   // Kiểm tra xem giá trị có phải là ISO 8601 hay không
   private isValidISO(value: string): boolean {
@@ -60,16 +79,25 @@ export class DatepickerCellEditor implements ICellEditorComp {
 
   // Lấy giá trị từ input và trả về dưới dạng ISO 8601
   // Trả về giá trị sau khi chỉnh sửa
+  // getValue(): string {
+  //   const value = this.eInput.value;
+  //   // Nếu giá trị không hợp lệ, trả về ngày hiện tại
+  //   if (!value) {
+  //     return ""; // Trả về ngày hiện tại nếu không có giá trị
+  //   }
+  //   // return value; // Trả về giá trị hợp lệ (ISO 8601)
+  //   const date = new Date(value);
+  //   return date.toISOString();
+  // }
   getValue(): string {
     const value = this.eInput.value;
-    // Nếu giá trị không hợp lệ, trả về ngày hiện tại
-    if (!value) {
-      return ""; // Trả về ngày hiện tại nếu không có giá trị
-    }
-    // return value; // Trả về giá trị hợp lệ (ISO 8601)
-    const date = new Date(value);
-    return date.toISOString();
+    if (!value) return "";
+  
+    // ✅ Phải thêm lại timezone vì input type datetime-local không chứa timezone
+    const date = new Date(value); // value là local time
+    return date.toISOString(); // chuẩn ISO 8601
   }
+  
 
   // Hàm xác nhận khi người dùng rời khỏi cell editor
   // afterGuiAttached?(): void {

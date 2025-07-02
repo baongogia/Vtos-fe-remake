@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row, Tabs, TabsProps, Tooltip } from "antd";
+import { Col, Modal, Row, Tabs, TabsProps, Tooltip } from "antd";
 import Allocation2 from "./Allocation";
 import Unallocation from "./Unallocation";
 import "./gancau.scss";
@@ -20,6 +20,7 @@ import {
 import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 
 interface NumberBoxProps {
   number1: string;
@@ -58,6 +59,7 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
 );
 
 function CraneAllocation() {
+  const t = useTranslations("CraneAssignment");
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const { shipData } = useSelector(selectShipData);
   // const [equNo, setEquNo] = useState("");
@@ -73,6 +75,7 @@ function CraneAllocation() {
   const [ImQty, setImQty] = useState<any[]>([]);
   const [ExQty, setExQty] = useState<any[]>([]);
   const [schedule, setSchedule] = useState<any[]>([]);
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
 
   const fetchEquipment = async () => {
     try {
@@ -423,14 +426,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [type]: {
-                  ...item[type],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
-                },
-              }
+              ...item,
+              [type]: {
+                ...item[type],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+              },
+            }
             : item
         )
       );
@@ -439,14 +442,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [type]: {
-                  ...item[type],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
-                },
-              }
+              ...item,
+              [type]: {
+                ...item[type],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+              },
+            }
             : item
         )
       );
@@ -538,30 +541,30 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null, // Đặt equNo thành null khi xóa
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null,
+              },
+            }
             : item
         )
       );
-    } else {
+    } else if (classType === "EX") {
       setExSeq((prev) =>
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null, // Đặt equNo thành null khi xóa
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null, // Đặt equNo thành null khi xóa
+              },
+            }
             : item
         )
       );
@@ -690,781 +693,907 @@ function CraneAllocation() {
     }
   };
 
+  const handleAddClick = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleModalOk = () => {
+    setIsModalVisible(false);
+  };
+
+  const handleModalCancel = () => {
+    setIsModalVisible(false);
+  };
+
   return (
-    <LayoutContent
-      layoutType={6}
-      content1={
-        <>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              height: "490px",
-              borderRadius: "8px",
-              padding: "24px 24px",
-              gap: "24px",
-              overflow: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "31.5px",
-              }}
-            >
-              <h3>BOW</h3>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "3px",
-                }}
+    <>
+      <Modal
+        title={t("vesselSchedule")}
+        open={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+        okText={t("ok")}
+        cancelText={t("cancel")}
+      >
+        {/* <div className="schedule-container"> */}
+        <Row className="schedule-row">
+          {schedule.map((date) => (
+            <>
+              {/* Datetime Column */}
+              <Col span={3} className="datetime-column">
+                <span className="datetime-column-date">
+                  <div style={{ color: date.colorDayInWeek }}>
+                    {date.dayInWeek}
+                  </div>
+                  <div>{dayjs(date.dayInMonth).format("DD/MM/YYYY")}</div>
+                </span>
+              </Col>
+
+              {/* Time Column */}
+              <Col span={2} className="time-column">
+                {data.map((item, index) => (
+                  <div key={index} className="time-slot">
+                    {dayjs(date.dayInMonth).format("DD/MM/YYYY")} {item.time}
+                  </div>
+                ))}
+              </Col>
+
+              {/* Containers Grid */}
+              <Col
+                span={19}
+                style={{ position: "relative" }}
+                className="container-column"
               >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontWeight: "700",
-                    marginBottom: "12px",
-                  }}
-                >
-                  {Array.from({ length: parseInt(count) }).map((_, index) => {
-                    const baseNumber = index * 4 + 1; // Tăng theo nhóm 4 để giữ đúng quy luật
-                    const number1 = baseNumber;
-                    const number2 = baseNumber + 1;
-                    const number3 = baseNumber + 2;
-
-                    return (
-                      <NumberBox
-                        key={number1}
-                        number1={String(number1).padStart(2, "0")}
-                        number2={String(number2).padStart(2, "0")}
-                        number3={String(number3).padStart(2, "0")}
-                      />
-                    );
-                  })}
-                </div>
-
-                <div>
-                  <Row gutter={[3, 3]} style={{ width: "max-content" }}>
-                    {bayHatchArrange.map((item) => {
-                      const deckTierCount = parseInt(item.deckTier, 10);
-                      const holdTierCount = parseInt(item.holdTier, 10);
-
-                      const emptyDeckTiers = maxDeckTiers - deckTierCount; // Thêm ô trống cho DeckTier
-                      const emptyHoldTiers = maxHoldTiers - holdTierCount; // Thêm ô trống cho HoldTier
-
+                {Array.from({ length: 144 }).map((_, rowIndex) => (
+                  <div key={rowIndex} className="container-row">
+                    {Array.from({ length: 5 }).map((_, colIndex) => {
+                      const container =
+                        data[rowIndex]?.containers.find(
+                          (c) => c.column === colIndex + 1
+                        ) || null;
+                      const baseRowHeight = 50;
                       return (
-                        <Col key={`col-${item.hatchIndex}`}>
+                        <div
+                          key={colIndex}
+                          className="container-cell"
+                          style={{
+                            backgroundColor:
+                              container?.color || "transparent",
+                            gridColumn: container
+                              ? `span ${container.colSpan || 4}`
+                              : undefined,
+                            gridRow: container
+                              ? `span ${container.rowSpan || 1}`
+                              : undefined,
+                          }}
+                        >
                           <div
                             style={{
+                              backgroundColor: container?.color,
+                              height: `${baseRowHeight * (container?.rowSpan || 1)
+                                }px`,
                               display: "flex",
-                              flexDirection: "column",
                               alignItems: "center",
+                              position: "relative",
+                              padding: "8px",
+                              justifyContent: "center",
+                              color: "white",
+                              fontWeight: "bold",
+                              borderRadius: "4px",
+                              textAlign: "center",
+                              width: "140%",
+                              zIndex: 1,
                             }}
                           >
-                            {/* Ô trống để căn chỉnh DeckTier */}
-                            {Array.from({ length: emptyDeckTiers }).map(
-                              (_, index) => (
-                                <div
-                                  key={`empty-deck-${index}`}
-                                  style={{
-                                    width: "66px",
-                                    height: "25px",
-                                    border: "1.4px solid transparent",
-                                  }}
-                                />
-                              )
-                            )}
-
-                            {/* DeckTier (Hàng xanh) */}
-                            {Array.from({ length: deckTierCount }).map(
-                              (_, index) => (
-                                <div
-                                  key={`deck-${index}`}
-                                  style={{
-                                    width: "66px",
-                                    height: "25px",
-                                    border: "1.4px solid black",
-                                    backgroundColor: "#ADD8E6",
-                                  }}
-                                />
-                              )
-                            )}
-
-                            {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
-                            <div
-                              style={{
-                                width: "66px",
-                                height: "5px",
-                                backgroundColor: "black",
-                              }}
-                            />
-
-                            {/* HoldTier (Hàng đỏ) */}
-                            {Array.from({ length: holdTierCount }).map(
-                              (_, index) => (
-                                <div
-                                  key={`hold-${index}`}
-                                  style={{
-                                    width: "66px",
-                                    height: "25px",
-                                    border: "1.4px solid black",
-                                    backgroundColor: "red",
-                                  }}
-                                />
-                              )
-                            )}
-
-                            {/* Ô trống để căn chỉnh HoldTier */}
-                            {Array.from({ length: emptyHoldTiers }).map(
-                              (_, index) => (
-                                <div
-                                  key={`empty-hold-${index}`}
-                                  style={{
-                                    width: "66px",
-                                    height: "25px",
-                                    border: "1.4px solid transparent",
-                                  }}
-                                />
-                              )
+                            {container?.text}
+                            {container?.isNamHam && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: -30,
+                                  backgroundColor: "#12825F",
+                                  height: "22px",
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "white",
+                                  fontWeight: "bold",
+                                  borderRadius: "4px",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Nắp hầm
+                              </div>
                             )}
                           </div>
-                        </Col>
+                        </div>
                       );
                     })}
-                  </Row>
-                </div>
-              </div>
-              <h3>STERN</h3>
-            </div>
+                  </div>
+                ))}
+              </Col>
+            </>
+          ))}
+        </Row>
+        {/* </div> */}
+      </Modal>
+
+      <LayoutContent
+        layoutType={6}
+        content1={
+          <>
             <div
               style={{
                 display: "flex",
-                justifyContent: "center",
+                flexDirection: "column",
+                height: "490px",
+                borderRadius: "8px",
+                padding: "24px 24px",
                 gap: "24px",
-                width: "max-content",
+                overflow: "auto",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
+                  alignItems: "center",
+                  gap: "31.5px",
                 }}
               >
+                <h3>BOW</h3>
                 <div
                   style={{
                     display: "flex",
-                    backgroundColor: "#DDDDDD",
-                    padding: "12px 24px",
-                    gap: "24px",
-                    width: "max-content",
+                    flexDirection: "column",
+                    gap: "3px",
                   }}
                 >
-                  <h3 style={{ color: "blue" }}>IM</h3>
-                  <div style={{ display: "flex", gap: "3px" }}>
-                    {ImSeq.map((imSeq) => (
-                      <div
-                        key={imSeq.hatchIndex}
-                        style={{ display: "flex", flexDirection: "column" }}
-                      >
-                        {["deck", "hold"].map(
-                          (section) =>
-                            imSeq[section] !== null && (
-                              <div
-                                key={section}
-                                onContextMenu={(e) => {
-                                  e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
-                                  if (imSeq[section].seq !== null) {
-                                    setDeletingCell({
-                                      hatchIndex: imSeq.hatchIndex,
-                                      section,
-                                      classType: "IM",
-                                    });
-                                  }
-                                }}
-                                onClick={() => {
-                                  if (imSeq.deck && imSeq.deck.seq !== null) {
-                                    handlePasteColor(
-                                      imSeq.hatchIndex,
-                                      "deck",
-                                      "IM"
-                                    );
-                                  }
-                                }}
-                              >
-                                <Tooltip
-                                  open={
-                                    deletingCell?.hatchIndex ===
-                                      imSeq.hatchIndex &&
-                                    deletingCell?.section === section &&
-                                    deletingCell?.classType === "IM"
-                                  }
-                                  title={
-                                    <button
-                                      onClick={() =>
-                                        handleDeleteCell(
-                                          imSeq.hatchIndex,
-                                          section,
-                                          "IM"
-                                        )
-                                      }
-                                    >
-                                      Xóa
-                                    </button>
-                                  }
-                                  placement="top"
-                                  arrow
-                                >
-                                  <div
-                                    style={{
-                                      width: "66px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      backgroundColor:
-                                        imSeq[section].seq !== null
-                                          ? imSeq[section].equColor || "white"
-                                          : "transparent",
-                                      cursor: imSeq[section]?.lock
-                                        ? "pointer"
-                                        : "not-allowed",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      fontSize: "16px",
-                                      fontWeight: "bold",
-                                    }}
-                                    onClick={() => {
-                                      if (imSeq[section].seq !== null) {
-                                        setDeletingCell({
-                                          hatchIndex: imSeq.hatchIndex,
-                                          section,
-                                          classType: "IM",
-                                        });
-                                      }
-                                    }}
-                                  >
-                                    {imSeq[section].seq === null ? (
-                                      <div
-                                        style={{
-                                          width: "66px",
-                                          height: "25px",
-                                        }}
-                                      >
-                                        <div
-                                          style={{
-                                            width: "68px",
-                                            height: "1px",
-                                            backgroundColor: "black",
-                                            transform: "rotate(20deg)",
-                                            transformOrigin: "-2px 3px",
-                                          }}
-                                        ></div>
-                                        <div
-                                          style={{
-                                            width: "68px",
-                                            height: "1px",
-                                            backgroundColor: "black",
-                                            transform: "rotate(-20deg)",
-                                            transformOrigin: "97% 10px",
-                                          }}
-                                        ></div>
-                                      </div>
-                                    ) : (
-                                      <div>{imSeq[section].hatchSeq}</div>
-                                    )}
-                                  </div>
-                                </Tooltip>
-                              </div>
-                            )
-                        )}
-                      </div>
-                    ))}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontWeight: "700",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    {Array.from({ length: parseInt(count) }).map((_, index) => {
+                      const baseNumber = index * 4 + 1; // Tăng theo nhóm 4 để giữ đúng quy luật
+                      const number1 = baseNumber;
+                      const number2 = baseNumber + 1;
+                      const number3 = baseNumber + 2;
+
+                      return (
+                        <NumberBox
+                          key={number1}
+                          number1={String(number1).padStart(2, "0")}
+                          number2={String(number2).padStart(2, "0")}
+                          number3={String(number3).padStart(2, "0")}
+                        />
+                      );
+                    })}
                   </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    backgroundColor: "#DDDDDD",
-                    padding: "12px 24px",
-                    gap: "24px",
-                    width: "max-content",
-                  }}
-                >
-                  <h3 style={{ color: "red" }}>EX</h3>
-                  <div style={{ display: "flex", gap: "3px" }}>
-                    {ExSeq.map((exSeq) => (
-                      <div
-                        key={exSeq.hatchIndex}
-                        style={{ display: "flex", flexDirection: "column" }}
-                      >
-                        {["deck", "hold"].map(
-                          (section) =>
-                            exSeq[section] !== null && (
-                              <div
-                                key={section}
-                                onContextMenu={(e) => {
-                                  e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
-                                  if (exSeq[section].seq !== null) {
-                                    setDeletingCell({
-                                      hatchIndex: exSeq.hatchIndex,
-                                      section,
-                                      classType: "EX",
-                                    });
-                                  }
-                                }}
-                                onClick={() => {
-                                  if (exSeq.deck && exSeq.deck.seq !== null) {
-                                    handlePasteColor(
-                                      exSeq.hatchIndex,
-                                      "deck",
-                                      "EX"
-                                    );
-                                  }
-                                }}
-                              >
-                                <Tooltip
-                                  open={
-                                    deletingCell?.hatchIndex ===
-                                      exSeq.hatchIndex &&
-                                    deletingCell?.section === section &&
-                                    deletingCell?.classType === "EX"
-                                  }
-                                  title={
-                                    <button
-                                      onClick={() =>
-                                        handleDeleteCell(
-                                          exSeq.hatchIndex,
-                                          section,
-                                          "EX"
-                                        )
-                                      }
-                                    >
-                                      Xóa
-                                    </button>
-                                  }
-                                  placement="top"
-                                  arrow
-                                >
-                                  <div
-                                    style={{
-                                      width: "66px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      backgroundColor:
-                                        exSeq[section].seq !== null
-                                          ? exSeq[section].equColor || "white"
-                                          : "transparent",
-                                      cursor: exSeq[section]?.lock
-                                        ? "pointer"
-                                        : "not-allowed",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      fontSize: "16px",
-                                      fontWeight: "bold",
-                                    }}
-                                    onClick={() => {
-                                      if (exSeq[section].seq !== null) {
-                                        setDeletingCell({
-                                          hatchIndex: exSeq.hatchIndex,
-                                          section,
-                                          classType: "EX",
-                                        });
-                                      }
-                                    }}
-                                  >
-                                    {exSeq[section].seq === null ? (
-                                      <div
-                                        style={{
-                                          width: "66px",
-                                          height: "25px",
-                                        }}
-                                      >
-                                        <div
-                                          style={{
-                                            width: "68px",
-                                            height: "1px",
-                                            backgroundColor: "black",
-                                            transform: "rotate(20deg)",
-                                            transformOrigin: "-2px 3px",
-                                          }}
-                                        ></div>
-                                        <div
-                                          style={{
-                                            width: "68px",
-                                            height: "1px",
-                                            backgroundColor: "black",
-                                            transform: "rotate(-20deg)",
-                                            transformOrigin: "97% 10px",
-                                          }}
-                                        ></div>
-                                      </div>
-                                    ) : (
-                                      <div>{exSeq[section].hatchSeq}</div>
-                                    )}
-                                  </div>
-                                </Tooltip>
-                              </div>
-                            )
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "24px",
-                width: "max-content",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    backgroundColor: "#DDDDDD",
-                    padding: "12px 23px",
-                    gap: "24px",
-                    width: "max-content",
-                  }}
-                >
-                  <p style={{ color: "blue" }}>
-                    IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}
-                  </p>
-                  <div style={{ display: "flex", gap: "3px" }}>
-                    {ImQty.map((hatch) => (
-                      <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
-                        <Col>
-                          {/* Deck (Trên) */}
-                          {hatch.deck && (
-                            <div
-                              style={{
-                                width: "66px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white",
-                              }}
-                            >
-                              <div style={{ display: "flex" }}>
-                                {hatch.deck.map((slot: any) => (
-                                  <div
-                                    style={{
-                                      width: "22px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                    key={`deck-slot-${slot.slot}`}
-                                  >
-                                    {slot.qty > 0 ? slot.qty : ""}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
+                  <div>
+                    <Row gutter={[3, 3]} style={{ width: "max-content" }}>
+                      {bayHatchArrange.map((item) => {
+                        const deckTierCount = parseInt(item.deckTier, 10);
+                        const holdTierCount = parseInt(item.holdTier, 10);
 
-                          {/* Hold (Dưới) */}
-                          {hatch.hold && (
-                            <div
-                              style={{
-                                width: "66px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white",
-                              }}
-                            >
-                              <div style={{ display: "flex" }}>
-                                {hatch.hold.map((slot: any) => (
-                                  <div
-                                    style={{
-                                      width: "22px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                    key={`hold-slot-${slot.slot}`}
-                                  >
-                                    {slot.qty > 0 ? slot.qty : ""}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </Col>
-                      </Row>
-                    ))}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    backgroundColor: "#DDDDDD",
-                    padding: "12px 24px",
-                    gap: "24px",
-                  }}
-                >
-                  <p style={{ color: "red" }}>
-                    EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}
-                  </p>
-                  <div style={{ display: "flex", gap: "3px" }}>
-                    {ExQty.map((hatch) => (
-                      <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
-                        <Col>
-                          {/* Deck (Trên) */}
-                          {hatch.deck && (
-                            <div
-                              style={{
-                                width: "66px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white",
-                              }}
-                            >
-                              <div style={{ display: "flex" }}>
-                                {hatch.deck.map((slot: any) => (
-                                  <div
-                                    style={{
-                                      width: "22px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                    key={`deck-slot-${slot.slot}`}
-                                  >
-                                    {slot.qty > 0 ? slot.qty : ""}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
+                        const emptyDeckTiers = maxDeckTiers - deckTierCount; // Thêm ô trống cho DeckTier
+                        const emptyHoldTiers = maxHoldTiers - holdTierCount; // Thêm ô trống cho HoldTier
 
-                          {/* Hold (Dưới) */}
-                          {hatch.hold && (
-                            <div
-                              style={{
-                                width: "66px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white",
-                              }}
-                            >
-                              <div style={{ display: "flex" }}>
-                                {hatch.hold.map((slot: any) => (
-                                  <div
-                                    style={{
-                                      width: "22px",
-                                      height: "25px",
-                                      border: "1.4px solid black",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                    key={`hold-slot-${slot.slot}`}
-                                  >
-                                    {slot.qty > 0 ? slot.qty : ""}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </Col>
-                      </Row>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      }
-      content2={
-        <div>
-          <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
-        </div>
-      }
-      content3={
-        <div className="schedule-container">
-          <Row className="schedule-row">
-            {schedule.map((date) => (
-              <>
-                {/* Datetime Column */}
-                <Col span={3} className="datetime-column">
-                  <span className="datetime-column-date">
-                    <div style={{ color: date.colorDayInWeek }}>
-                      {date.dayInWeek}
-                    </div>
-                    <div>{dayjs(date.dayInMonth).format("DD/MM/YYYY")}</div>
-                  </span>
-                </Col>
-
-                {/* Time Column */}
-                <Col span={2} className="time-column">
-                  {data.map((item, index) => (
-                    <div key={index} className="time-slot">
-                      {dayjs(date.dayInMonth).format("DD/MM/YYYY")} {item.time}
-                    </div>
-                  ))}
-                </Col>
-
-                {/* Containers Grid */}
-                <Col
-                  span={19}
-                  style={{ position: "relative" }}
-                  className="container-column"
-                >
-                  {Array.from({ length: 144 }).map((_, rowIndex) => (
-                    <div key={rowIndex} className="container-row">
-                      {Array.from({ length: 5 }).map((_, colIndex) => {
-                        const container =
-                          data[rowIndex]?.containers.find(
-                            (c) => c.column === colIndex + 1
-                          ) || null;
-                        const baseRowHeight = 50;
                         return (
-                          <div
-                            key={colIndex}
-                            className="container-cell"
-                            style={{
-                              backgroundColor:
-                                container?.color || "transparent",
-                              gridColumn: container
-                                ? `span ${container.colSpan || 4}`
-                                : undefined,
-                              gridRow: container
-                                ? `span ${container.rowSpan || 1}`
-                                : undefined,
-                            }}
-                          >
+                          <Col key={`col-${item.hatchIndex}`}>
                             <div
                               style={{
-                                backgroundColor: container?.color,
-                                height: `${
-                                  baseRowHeight * (container?.rowSpan || 1)
-                                }px`,
                                 display: "flex",
+                                flexDirection: "column",
                                 alignItems: "center",
-                                position: "relative",
-                                padding: "8px",
-                                justifyContent: "center",
-                                color: "white",
-                                fontWeight: "bold",
-                                borderRadius: "4px",
-                                textAlign: "center",
-                                width: "140%",
-                                zIndex: 1,
                               }}
                             >
-                              {container?.text}
-                              {container?.isNamHam && (
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    bottom: -30,
-                                    backgroundColor: "#12825F",
-                                    height: "22px",
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    color: "white",
-                                    fontWeight: "bold",
-                                    borderRadius: "4px",
-                                    textAlign: "center",
-                                  }}
-                                >
-                                  Nắp hầm
-                                </div>
+                              {/* Ô trống để căn chỉnh DeckTier */}
+                              {Array.from({ length: emptyDeckTiers }).map(
+                                (_, index) => (
+                                  <div
+                                    key={`empty-deck-${index}`}
+                                    style={{
+                                      width: "66px",
+                                      height: "25px",
+                                      border: "1.4px solid transparent",
+                                    }}
+                                  />
+                                )
+                              )}
+
+                              {/* DeckTier (Hàng xanh) */}
+                              {Array.from({ length: deckTierCount }).map(
+                                (_, index) => (
+                                  <div
+                                    key={`deck-${index}`}
+                                    style={{
+                                      width: "66px",
+                                      height: "25px",
+                                      border: "1.4px solid black",
+                                      backgroundColor: "#ADD8E6",
+                                    }}
+                                  />
+                                )
+                              )}
+
+                              {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
+                              <div
+                                style={{
+                                  width: "66px",
+                                  height: "5px",
+                                  backgroundColor: "black",
+                                }}
+                              />
+
+                              {/* HoldTier (Hàng đỏ) */}
+                              {Array.from({ length: holdTierCount }).map(
+                                (_, index) => (
+                                  <div
+                                    key={`hold-${index}`}
+                                    style={{
+                                      width: "66px",
+                                      height: "25px",
+                                      border: "1.4px solid black",
+                                      backgroundColor: "red",
+                                    }}
+                                  />
+                                )
+                              )}
+
+                              {/* Ô trống để căn chỉnh HoldTier */}
+                              {Array.from({ length: emptyHoldTiers }).map(
+                                (_, index) => (
+                                  <div
+                                    key={`empty-hold-${index}`}
+                                    style={{
+                                      width: "66px",
+                                      height: "25px",
+                                      border: "1.4px solid transparent",
+                                    }}
+                                  />
+                                )
                               )}
                             </div>
-                          </div>
+                          </Col>
                         );
                       })}
+                    </Row>
+                  </div>
+                </div>
+                <h3>STERN</h3>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  gap: "24px",
+                  width: "max-content",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      backgroundColor: "#DDDDDD",
+                      padding: "12px 24px",
+                      gap: "24px",
+                      width: "max-content",
+                    }}
+                  >
+                    <h3 style={{ color: "blue" }}>IM</h3>
+                    <div style={{ display: "flex", gap: "3px" }}>
+                      {ImSeq.map((imSeq) => (
+                        <div
+                          key={imSeq.hatchIndex}
+                          style={{ display: "flex", flexDirection: "column" }}
+                        >
+                          {["deck", "hold"].map(
+                            (section) =>
+                              imSeq[section] !== null && (
+                                <div
+                                  key={section}
+                                  onContextMenu={(e) => {
+                                    e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                    if (imSeq[section]) {
+                                      setDeletingCell({
+                                        hatchIndex: imSeq.hatchIndex,
+                                        section: section as "deck" | "hold",
+                                        classType: "IM",
+                                      });
+                                    }
+                                  }}
+                                  onClick={() => {
+                                    if (imSeq[section]) {
+                                      handlePasteColor(
+                                        imSeq.hatchIndex,
+                                        section as "deck" | "hold",
+                                        "IM"
+                                      );
+                                    }
+                                  }}
+                                >
+                                  <Tooltip
+                                    open={
+                                      deletingCell?.hatchIndex === imSeq.hatchIndex &&
+                                      deletingCell?.section === section &&
+                                      deletingCell?.classType === "IM"
+                                    }
+                                    title={
+                                      <button
+                                        onClick={() =>
+                                          handleDeleteCell(
+                                            imSeq.hatchIndex,
+                                            section as "deck" | "hold",
+                                            "IM"
+                                          )
+                                        }
+                                      >
+                                        Xóa
+                                      </button>
+                                    }
+                                    placement="top"
+                                    arrow
+                                  >
+                                    <div
+                                      style={{
+                                        width: "66px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        backgroundColor:
+                                          imSeq[section].seq !== null
+                                            ? imSeq[section].equColor || "white"
+                                            : "transparent",
+                                        cursor: imSeq[section]?.seq
+                                          ? "pointer"
+                                          : "not-allowed",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontSize: "16px",
+                                        fontWeight: "bold",
+                                      }}
+                                      onClick={() => {
+                                        if (imSeq[section].seq !== null) {
+                                          setDeletingCell({
+                                            hatchIndex: imSeq.hatchIndex,
+                                            section: section as "deck" | "hold",
+                                            classType: "IM",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      {imSeq[section].seq === null ? (
+                                        <div
+                                          style={{
+                                            width: "66px",
+                                            height: "25px",
+                                          }}
+                                        >
+                                          <div
+                                            style={{
+                                              width: "68px",
+                                              height: "1px",
+                                              backgroundColor: "black",
+                                              transform: "rotate(20deg)",
+                                              transformOrigin: "-2px 3px",
+                                            }}
+                                          ></div>
+                                          <div
+                                            style={{
+                                              width: "68px",
+                                              height: "1px",
+                                              backgroundColor: "black",
+                                              transform: "rotate(-20deg)",
+                                              transformOrigin: "97% 10px",
+                                            }}
+                                          ></div>
+                                        </div>
+                                      ) : (
+                                        <div>{imSeq[section].hatchSeq}</div>
+                                      )}
+                                    </div>
+                                  </Tooltip>
+                                </div>
+                              )
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </Col>
-              </>
-            ))}
-          </Row>
-        </div>
-      }
-      content4={
-        <div
-          style={{
-            width: "101.3%",
-            height: "104%",
-            padding: "12px",
-            marginLeft: "-12px",
-            marginTop: "-12px",
-            marginBottom: "-12px",
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-          }}
-          className=""
-        >
-          <div
-            style={{
-              display: "flex",
-              gap: "12px",
-            }}
-          >
-            <div>
-              <Cbutton onClick={handleSetSequence}>THIẾT LẬP TRÌNH TỰ</Cbutton>
-            </div>
-            <div>
-              <Cbutton onClick={handleSaveChanges} disabled={isSaving}>
-                {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
-              </Cbutton>
-            </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      backgroundColor: "#DDDDDD",
+                      padding: "12px 24px",
+                      gap: "24px",
+                      width: "max-content",
+                    }}
+                  >
+                    <h3 style={{ color: "red" }}>EX</h3>
+                    <div style={{ display: "flex", gap: "3px" }}>
+                      {ExSeq.map((exSeq) => (
+                        <div
+                          key={exSeq.hatchIndex}
+                          style={{ display: "flex", flexDirection: "column" }}
+                        >
+                          {["deck", "hold"].map(
+                            (section) =>
+                              exSeq[section] !== null && (
+                                <div
+                                  key={section}
+                                  onContextMenu={(e) => {
+                                    e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                    if (exSeq[section].seq !== null) {
+                                      setDeletingCell({
+                                        hatchIndex: exSeq.hatchIndex,
+                                        section,
+                                        classType: "EX",
+                                      });
+                                    }
+                                  }}
+                                  onClick={() => {
+                                    if (exSeq.deck && exSeq.deck.seq !== null) {
+                                      handlePasteColor(
+                                        exSeq.hatchIndex,
+                                        "deck",
+                                        "EX"
+                                      );
+                                    }
+                                  }}
+                                >
+                                  <Tooltip
+                                    open={
+                                      deletingCell?.hatchIndex ===
+                                      exSeq.hatchIndex &&
+                                      deletingCell?.section === section &&
+                                      deletingCell?.classType === "EX"
+                                    }
+                                    title={
+                                      <button
+                                        onClick={() =>
+                                          handleDeleteCell(
+                                            exSeq.hatchIndex,
+                                            section,
+                                            "EX"
+                                          )
+                                        }
+                                      >
+                                        Xóa
+                                      </button>
+                                    }
+                                    placement="top"
+                                    arrow
+                                  >
+                                    <div
+                                      style={{
+                                        width: "66px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        backgroundColor:
+                                          exSeq[section].seq !== null
+                                            ? exSeq[section].equColor || "white"
+                                            : "transparent",
+                                        cursor: exSeq[section]?.lock
+                                          ? "pointer"
+                                          : "not-allowed",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontSize: "16px",
+                                        fontWeight: "bold",
+                                      }}
+                                      onClick={() => {
+                                        if (exSeq[section].seq !== null) {
+                                          setDeletingCell({
+                                            hatchIndex: exSeq.hatchIndex,
+                                            section,
+                                            classType: "EX",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      {exSeq[section].seq === null ? (
+                                        <div
+                                          style={{
+                                            width: "66px",
+                                            height: "25px",
+                                          }}
+                                        >
+                                          <div
+                                            style={{
+                                              width: "68px",
+                                              height: "1px",
+                                              backgroundColor: "black",
+                                              transform: "rotate(20deg)",
+                                              transformOrigin: "-2px 3px",
+                                            }}
+                                          ></div>
+                                          <div
+                                            style={{
+                                              width: "68px",
+                                              height: "1px",
+                                              backgroundColor: "black",
+                                              transform: "rotate(-20deg)",
+                                              transformOrigin: "97% 10px",
+                                            }}
+                                          ></div>
+                                        </div>
+                                      ) : (
+                                        <div>{exSeq[section].hatchSeq}</div>
+                                      )}
+                                    </div>
+                                  </Tooltip>
+                                </div>
+                              )
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-            <div
-              style={{
-                border: "1px solid #CBD4E1",
-              }}
-            ></div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  gap: "24px",
+                  width: "max-content",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      backgroundColor: "#DDDDDD",
+                      padding: "12px 23px",
+                      gap: "24px",
+                      width: "max-content",
+                    }}
+                  >
+                    <p style={{ color: "blue" }}>
+                      IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}
+                    </p>
+                    <div style={{ display: "flex", gap: "3px" }}>
+                      {ImQty.map((hatch) => (
+                        <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
+                          <Col>
+                            {/* Deck (Trên) */}
+                            {hatch.deck && (
+                              <div
+                                style={{
+                                  width: "66px",
+                                  border: "1.4px solid black",
+                                  backgroundColor: "white",
+                                }}
+                              >
+                                <div style={{ display: "flex" }}>
+                                  {hatch.deck.map((slot: any) => (
+                                    <div
+                                      style={{
+                                        width: "22px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                      key={`deck-slot-${slot.slot}`}
+                                    >
+                                      {slot.qty > 0 ? slot.qty : ""}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Hold (Dưới) */}
+                            {hatch.hold && (
+                              <div
+                                style={{
+                                  width: "66px",
+                                  border: "1.4px solid black",
+                                  backgroundColor: "white",
+                                }}
+                              >
+                                <div style={{ display: "flex" }}>
+                                  {hatch.hold.map((slot: any) => (
+                                    <div
+                                      style={{
+                                        width: "22px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                      key={`hold-slot-${slot.slot}`}
+                                    >
+                                      {slot.qty > 0 ? slot.qty : ""}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </Col>
+                        </Row>
+                      ))}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      backgroundColor: "#DDDDDD",
+                      padding: "12px 24px",
+                      gap: "24px",
+                    }}
+                  >
+                    <p style={{ color: "red" }}>
+                      EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}
+                    </p>
+                    <div style={{ display: "flex", gap: "3px" }}>
+                      {ExQty.map((hatch) => (
+                        <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
+                          <Col>
+                            {/* Deck (Trên) */}
+                            {hatch.deck && (
+                              <div
+                                style={{
+                                  width: "66px",
+                                  border: "1.4px solid black",
+                                  backgroundColor: "white",
+                                }}
+                              >
+                                <div style={{ display: "flex" }}>
+                                  {hatch.deck.map((slot: any) => (
+                                    <div
+                                      style={{
+                                        width: "22px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                      key={`deck-slot-${slot.slot}`}
+                                    >
+                                      {slot.qty > 0 ? slot.qty : ""}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Hold (Dưới) */}
+                            {hatch.hold && (
+                              <div
+                                style={{
+                                  width: "66px",
+                                  border: "1.4px solid black",
+                                  backgroundColor: "white",
+                                }}
+                              >
+                                <div style={{ display: "flex" }}>
+                                  {hatch.hold.map((slot: any) => (
+                                    <div
+                                      style={{
+                                        width: "22px",
+                                        height: "25px",
+                                        border: "1.4px solid black",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                      key={`hold-slot-${slot.slot}`}
+                                    >
+                                      {slot.qty > 0 ? slot.qty : ""}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </Col>
+                        </Row>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        }
+        content2={
+          <div>
+            <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
+          </div>
+        }
+        // content3={
+        //   <div className="schedule-container">
+        //     <Row className="schedule-row">
+        //       {schedule.map((date) => (
+        //         <>
+        //           {/* Datetime Column */}
+        //           <Col span={3} className="datetime-column">
+        //             <span className="datetime-column-date">
+        //               <div style={{ color: date.colorDayInWeek }}>
+        //                 {date.dayInWeek}
+        //               </div>
+        //               <div>{dayjs(date.dayInMonth).format("DD/MM/YYYY")}</div>
+        //             </span>
+        //           </Col>
+
+        //           {/* Time Column */}
+        //           <Col span={2} className="time-column">
+        //             {data.map((item, index) => (
+        //               <div key={index} className="time-slot">
+        //                 {dayjs(date.dayInMonth).format("DD/MM/YYYY")} {item.time}
+        //               </div>
+        //             ))}
+        //           </Col>
+
+        //           {/* Containers Grid */}
+        //           <Col
+        //             span={19}
+        //             style={{ position: "relative" }}
+        //             className="container-column"
+        //           >
+        //             {Array.from({ length: 144 }).map((_, rowIndex) => (
+        //               <div key={rowIndex} className="container-row">
+        //                 {Array.from({ length: 5 }).map((_, colIndex) => {
+        //                   const container =
+        //                     data[rowIndex]?.containers.find(
+        //                       (c) => c.column === colIndex + 1
+        //                     ) || null;
+        //                   const baseRowHeight = 50;
+        //                   return (
+        //                     <div
+        //                       key={colIndex}
+        //                       className="container-cell"
+        //                       style={{
+        //                         backgroundColor:
+        //                           container?.color || "transparent",
+        //                         gridColumn: container
+        //                           ? `span ${container.colSpan || 4}`
+        //                           : undefined,
+        //                         gridRow: container
+        //                           ? `span ${container.rowSpan || 1}`
+        //                           : undefined,
+        //                       }}
+        //                     >
+        //                       <div
+        //                         style={{
+        //                           backgroundColor: container?.color,
+        //                           height: `${
+        //                             baseRowHeight * (container?.rowSpan || 1)
+        //                           }px`,
+        //                           display: "flex",
+        //                           alignItems: "center",
+        //                           position: "relative",
+        //                           padding: "8px",
+        //                           justifyContent: "center",
+        //                           color: "white",
+        //                           fontWeight: "bold",
+        //                           borderRadius: "4px",
+        //                           textAlign: "center",
+        //                           width: "140%",
+        //                           zIndex: 1,
+        //                         }}
+        //                       >
+        //                         {container?.text}
+        //                         {container?.isNamHam && (
+        //                           <div
+        //                             style={{
+        //                               position: "absolute",
+        //                               bottom: -30,
+        //                               backgroundColor: "#12825F",
+        //                               height: "22px",
+        //                               width: "100%",
+        //                               display: "flex",
+        //                               alignItems: "center",
+        //                               justifyContent: "center",
+        //                               color: "white",
+        //                               fontWeight: "bold",
+        //                               borderRadius: "4px",
+        //                               textAlign: "center",
+        //                             }}
+        //                           >
+        //                             Nắp hầm
+        //                           </div>
+        //                         )}
+        //                       </div>
+        //                     </div>
+        //                   );
+        //                 })}
+        //               </div>
+        //             ))}
+        //           </Col>
+        //         </>
+        //       ))}
+        //     </Row>
+        //   </div>
+        // }
+        content3={
+          <div
+            className=""
+          >
             <div
               style={{
                 display: "flex",
-                fontSize: "14px",
-                fontWeight: "700",
+                gap: "12px",
               }}
             >
-              {equipmentList.map((item) => (
-                <div
-                  key={item.equNo}
-                  style={{
-                    padding: "8px 12px",
-                    backgroundColor: item.color,
-                    color: "white",
-                    cursor: "pointer",
-                    border:
-                      selectedColor === item.color ? "2px solid black" : "none",
-                  }}
-                  onClick={() => handleSelectColor(item.color, item.equNo)}
-                  // onChange={() => setEquNo(item.equNo)}
+              <div className="vesselSche-button">
+                <Cbutton onClick={handleAddClick}>Lịch trình cẩu tàu</Cbutton>
+              </div>
+              <div>
+                <Cbutton onClick={handleSetSequence}>THIẾT LẬP TRÌNH TỰ</Cbutton>
+              </div>
+              <div className="save-button">
+                <Cbutton 
+                onClick={handleSaveChanges} 
+                disabled={isSaving}
+                style={{
+                  border: "1px solid #106754",
+                  backgroundColor: "#ffffff",
+                  color:" #106754",
+                }}
                 >
-                  {item.equNo}
-                </div>
-              ))}
+                  {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
+                </Cbutton>
+              </div>
+
+              <div
+                style={{
+                  border: "1px solid #CBD4E1",
+                }}
+              ></div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "14px",
+                  fontWeight: "700",
+                }}
+              >
+                {equipmentList.map((item) => (
+                  <div
+                    key={item.equNo}
+                    style={{
+                      padding: "8px 12px",
+                      backgroundColor: item.color,
+                      color: "white",
+                      cursor: "pointer",
+                      border:
+                        selectedColor === item.color ? "2px solid black" : "none",
+                    }}
+                    onClick={() => handleSelectColor(item.color, item.equNo)}
+                  // onChange={() => setEquNo(item.equNo)}
+                  >
+                    {item.equNo}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      }
-    />
+        }
+      />
+    </>
   );
 }
 

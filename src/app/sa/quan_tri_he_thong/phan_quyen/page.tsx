@@ -738,16 +738,7 @@ function Permission() {
         className="from-quey"
         layout="vertical"
       >
-        <div
-          style={{
-            flex: 2,
-            backgroundColor: "#fff",
-            height: "auto",
-            padding: "12px",
-            borderRadius: "10px",
-            marginBottom: "12px",
-          }}
-        >
+        <div className="permission-form-container">
           <Row gutter={12} className="row-container">
             <Col span={4} className="gutter-row">
               <Form.Item name="roleName">

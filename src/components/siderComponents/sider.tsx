@@ -209,68 +209,97 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
       let width = canvas.offsetWidth;
       let height = canvas.offsetHeight;
-      const particles = 60;
-      const minRadius = 2;
-      const maxRadius = 5;
-      const x = width / particles;
+      const particles = 25;
+      const minRadius = 2.5;
+      const maxRadius = 4.5;
 
+      // Tạo bubbles với tham số cố định, không phụ thuộc vào kích thước
       const Bubbles = Array.from({ length: particles }, (_, i) => ({
-        x: i * x,
-        y: height * Math.random(),
-        r: minRadius + Math.random() * (maxRadius - minRadius),
-        speed: 10 * Math.random(),
-        alpha: 0.5,
+        x: (i / particles) * 100, // Vị trí theo phần trăm (0-100)
+        y: Math.random() * 100, // Vị trí theo phần trăm (0-100)
+        r: minRadius + Math.random() * (maxRadius - minRadius), // Kích thước cố định
+        speed: 0.1 + Math.random() * 0.3, // Tốc độ chậm hơn (0.1-0.4)
+        alpha: 0.3 + Math.random() * 0.4, // Alpha cố định (0.3-0.7)
       }));
 
-      let animationFrameId: number; // Lưu trữ ID của requestAnimationFrame
+      let animationFrameId: number;
+      let isAnimating = true;
 
       const drawBubbles = () => {
-        canvas.width = width;
-        canvas.height = height;
+        if (!isAnimating) return;
+
+        // Cập nhật kích thước canvas nếu cần
+        const currentWidth = canvas.offsetWidth;
+        const currentHeight = canvas.offsetHeight;
+
+        if (canvas.width !== currentWidth || canvas.height !== currentHeight) {
+          canvas.width = currentWidth;
+          canvas.height = currentHeight;
+          width = currentWidth;
+          height = currentHeight;
+        }
+
+        ctx.clearRect(0, 0, width, height);
 
         Bubbles.forEach((b) => {
+          // Chuyển đổi vị trí phần trăm thành pixel thực tế
+          const realX = (b.x / 100) * width;
+          const realY = (b.y / 100) * height;
+
           ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+          ctx.arc(realX, realY, b.r, 0, 2 * Math.PI);
 
-          b.alpha = 0.5 * (b.y / height);
+          // Alpha gradient được cải thiện để bong bóng rõ nét hơn
+          const alphaFactor = Math.max(0.4, (100 - b.y) / 100); // Tối thiểu 0.4
+          const finalAlpha = Math.min(0.9, b.alpha * alphaFactor * 1.2); // Tăng độ rõ
 
-          if (b.speed > 1) {
-            b.speed = Math.random() * 1.5;
-          }
-
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
-          ctx.stroke();
-          ctx.fillStyle = `hsla(203, 75%, 69%, ${b.alpha})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${finalAlpha * 0.15})`;
           ctx.fill();
 
+          // Vẽ border với hiệu ứng glow nhẹ
+          ctx.strokeStyle = `rgba(255, 255, 255, ${finalAlpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+
+          // Thêm inner glow nhẹ để bong bóng đẹp hơn
+          if (finalAlpha > 0.3) {
+            ctx.beginPath();
+            ctx.arc(realX, realY, b.r - 0.5, 0, 2 * Math.PI);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${finalAlpha * 0.3})`;
+            ctx.lineWidth = 0.3;
+            ctx.stroke();
+          }
+
+          // Di chuyển bubble theo phần trăm (không phụ thuộc vào kích thước canvas)
           b.y -= b.speed;
 
-          if (b.y < 0) {
-            b.y = height;
-            b.speed = Math.random() * 5;
+          // Reset bubble khi ra khỏi màn hình
+          if (b.y < -5) {
+            b.y = 105; // Reset về dưới màn hình (105%)
+            // Giữ nguyên tốc độ và vị trí x ban đầu
           }
         });
 
         animationFrameId = requestAnimationFrame(drawBubbles);
       };
 
-      const draw = () => {
-        drawBubbles();
-      };
-
       const resizeCanvas = debounce(() => {
+        // Chỉ cập nhật kích thước canvas, không thay đổi gì khác
         width = canvas.offsetWidth;
         height = canvas.offsetHeight;
-        draw();
-      }, 200);
+        // Không reset bubbles, không thay đổi tốc độ hay vị trí
+      }, 100);
 
       // Khởi chạy animation
-      draw();
+      drawBubbles();
       window.addEventListener("resize", resizeCanvas);
 
       return () => {
+        isAnimating = false;
         window.removeEventListener("resize", resizeCanvas);
-        cancelAnimationFrame(animationFrameId); // Hủy animation khi component bị unmount hoặc re-render
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+        }
       };
     });
   }, []);
@@ -292,12 +321,28 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
         const activeTab = tabsRef.current.querySelector(".active");
         if (activeTab) {
-          selectorRef.current.style.width = `${
-            (activeTab as HTMLElement).offsetWidth
-          }px`;
-          selectorRef.current.style.transform = `translateX(${
-            (activeTab as HTMLElement).offsetLeft
-          }px)`;
+          const selector = selectorRef.current;
+          const currentLeft = parseInt(
+            selector.style.transform.replace(/[^\d-]/g, "") || "0"
+          );
+          const targetLeft = (activeTab as HTMLElement).offsetLeft;
+          const targetWidth = (activeTab as HTMLElement).offsetWidth;
+
+          // Thêm class transitioning để trigger animation
+          selector.classList.add("transitioning");
+
+          // Set CSS custom properties cho smooth animation
+          selector.style.setProperty("--start-x", `${currentLeft}px`);
+          selector.style.setProperty("--end-x", `${targetLeft}px`);
+
+          // Apply transform và width với smooth transition
+          selector.style.width = `${targetWidth}px`;
+          selector.style.transform = `translateX(${targetLeft}px)`;
+
+          // Remove transitioning class sau khi animation hoàn thành
+          setTimeout(() => {
+            selector.classList.remove("transitioning");
+          }, 800);
         }
       });
     };
@@ -411,7 +456,10 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
           <div className="wrapper">
             <nav className="tabs" ref={tabsRef}>
               <div
-                style={{ transitionDuration: "300ms" }}
+                style={{
+                  transitionDuration: "0.8s",
+                  transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)",
+                }}
                 className="selector"
                 ref={selectorRef}
               ></div>
@@ -425,7 +473,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                       "/default"
                     }
                     style={{ position: "relative" }}
-                    className={activeGroup === groupKey ? "active" : ""}
+                    className={`${activeGroup === groupKey ? "active" : ""}`}
                     onClick={(e) => {
                       if (
                         (phanhe !== "sa" && phanhe !== "ship") ||
@@ -451,10 +499,16 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                     <canvas
                       style={{
                         position: "absolute",
-                        bottom: 0,
-                        width: "100%",
-                        zIndex: 10,
-                        left: 0,
+                        top: "2px",
+                        left: "2px",
+                        right: "2px",
+                        bottom: "2px",
+                        width: "calc(100% - 4px)",
+                        height: "calc(100% - 4px)",
+                        zIndex: -1,
+                        borderRadius: "48px",
+                        overflow: "hidden",
+                        pointerEvents: "none",
                       }}
                       className="tabs-bubbles"
                       ref={(el) => {

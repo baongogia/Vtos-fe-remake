@@ -122,7 +122,7 @@ const ConfirmShipInformation: React.FC = () => {
       try {
         if (rowData.shipCD) {
           const arrivedStatus = await checkShipArrivedStatus(rowData.shipCD);
-          shipArrivedStatus = !!arrivedStatus;
+          shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
             toast.warning("Tàu chưa cập bến");
           }
@@ -146,7 +146,7 @@ const ConfirmShipInformation: React.FC = () => {
           etb: scheduleData.etb,
           etd: scheduleData.etd,
           ata: scheduleData.ata,
-          atb: scheduleData.atb,
+          berthDate: scheduleData.berthDate,
           atw: scheduleData.atw,
           atwl: scheduleData.atwl,
           atc: scheduleData.atc,
@@ -163,7 +163,7 @@ const ConfirmShipInformation: React.FC = () => {
           step1: scheduleData.etb || null,
           step2: scheduleData.etd || null,
           step3: scheduleData.ata || null,
-          step4: scheduleData.atb || null,
+          step4: scheduleData.berthDate || null,
           step5: scheduleData.atw || null,
           step6: scheduleData.atwl || null,
           step7: scheduleData.atc || null,
@@ -465,7 +465,7 @@ const ConfirmShipInformation: React.FC = () => {
     { step: 0, field: "etb", title: "ETB" },
     { step: 1, field: "etd", title: "ETD" },
     { step: 2, field: "ata", title: "ATA (Arrive)", value: "A" },
-    { step: 3, field: "atb", title: "ATB (Berth)", value: "B" },
+    { step: 3, field: "berthDate", title: "ATB (Berth)", value: "B" },
     { step: 4, field: "atw", title: "ATSD (Start Discharging)", value: "W" },
     { step: 5, field: "atwl", title: "ATFD (Finish Discharging)" },
     { step: 6, field: "atc", title: "ATSL (Start Loading)" },

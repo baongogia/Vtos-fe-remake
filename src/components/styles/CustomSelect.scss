@@ -56,6 +56,7 @@
 
 html.dark .custom-select-container {
   .floating-label {
+    color: var(--text-primary) !important;
     background-color: var(--bg-card) !important;
   }
   &.focused .floating-label {
@@ -68,6 +69,7 @@ html.dark .custom-select-container {
       background-color: inherit !important;
     }
     .ant-select-selector {
+      color: var(--text-primary) !important;
       background-color: var(--bg-hover) !important;
     }
     .custom-select {
