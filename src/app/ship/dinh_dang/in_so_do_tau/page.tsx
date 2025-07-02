@@ -75,8 +75,8 @@ function PrintShipPlan() {
         break-inside: avoid !important;
         width: 100% !important;
         height: 270mm !important;
-        max-height: 270mm !important;
-        margin: 0 !important;
+        max-height: 176mm !important;
+        margin: 0mm !important;
         padding: 5mm !important;
         box-sizing: border-box !important;
         display: block !important;
@@ -213,9 +213,9 @@ function PrintShipPlan() {
                 <HiClipboardDocumentList className="btn-icon" />
                 <span className="btn-text">Print Details</span>
               </button>
-              <div className="print-tip-text">
+              {/* <div className="print-tip-text">
                 💡 Select &quot;Odd pages only&quot; in print dialog
-              </div>
+              </div> */}
             </div>
           </div>
           <div className="card-overlay"></div>
