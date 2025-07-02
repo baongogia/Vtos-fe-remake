@@ -255,11 +255,6 @@ const ProductManifest: React.FC = () => {
             type: FilterOperationType.IContains,
             value: fpod,
           });
-          //Cách sử dụng orderedBy prisma 
-        searchFilter.push({
-          key: "createdAt",
-          type: "asc",
-        });
         const res = await getLkhh(searchFilter);
         const allData = res.data.data;
         const oprCd = await getOPRShipKey(selectedShipKey);
