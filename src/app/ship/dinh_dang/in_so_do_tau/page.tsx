@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
-import { FiBox } from "react-icons/fi";
+import { FiBox, FiPrinter } from "react-icons/fi";
 import { IoGridOutline } from "react-icons/io5";
+import { HiClipboardDocumentList } from "react-icons/hi2";
 import "./index.scss";
 import BayContainerPrint from "@/components/BayDesign";
 import { useReactToPrint } from "react-to-print";
@@ -14,33 +14,125 @@ function PrintShipPlan() {
   const [selectedData, setSelectedData] = useState("");
   const componentRef = React.useRef(null);
   const handleAfterPrint = React.useCallback(() => {
-    console.log("`onAfterPrint` called");
-    // Reset any changes made during printing
     document.body.style.overflow = "";
   }, []);
 
-  const handleBeforePrint = React.useCallback(() => {
-    console.log("`onBeforePrint` called");
-    // Add any pre-print preparation if needed
-    document.body.style.overflow = "visible";
-    return Promise.resolve();
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
+    };
   }, []);
 
   const printFn = useReactToPrint({
     contentRef: componentRef,
     documentTitle: "Ship Bay Plan",
-    onBeforePrint: handleBeforePrint,
     onAfterPrint: handleAfterPrint,
     pageStyle: `
     @media print {
       body {
         zoom: ${
-          selectedData === "general" ? "100%" : "116%"
+          selectedData === "general" ? "110%" : "116%"
         }; /* Điều chỉnh tỷ lệ */
       }
       @page {
-        size: ${selectedData === "general" ? "641mm 678mm" : "100%"};
-        margin: 10mm;
+        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
+        margin: 0;
+      }
+
+      /* Đảm bảo tất cả các page đều có cùng cấu hình */
+      @page :first {
+        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
+        margin: 0;
+      }
+
+      @page :left {
+        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
+        margin: 0;
+      }
+
+      @page :right {
+        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
+        margin: 0;
+      }
+
+      /* Force odd pages only */
+      @media print {
+        @page {
+          orphans: 1;
+          widows: 1;
+        }
+      }
+
+      ${
+        selectedData === "details"
+          ? `      /* Đảm bảo mỗi bay nằm trên một trang riêng */
+      .section__bay {
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        width: 100% !important;
+        height: 270mm !important;
+        max-height: 270mm !important;
+        margin: 0 !important;
+        padding: 5mm !important;
+        box-sizing: border-box !important;
+        display: block !important;
+        overflow: hidden !important;
+      }
+
+      .section__bay:last-child {
+        page-break-after: auto !important;
+      }
+
+      /* Container chứa các bay */
+      .couple-bay {
+        display: block !important;
+        width: 100% !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }      .print-container__couple-bay {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      /* Đảm bảo không có element nào tràn ra ngoài theo chiều ngang */
+      * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Đảm bảo các element con trong bay hiển thị đầy đủ */
+      .couple-bay * {
+        overflow: visible !important;
+      }
+      `
+          : selectedData === "general"
+          ? `
+      /* Cấu hình cho General */
+      .print-container {
+        width: 100% !important;
+        height: 689mm !important;
+        max-height: 689mm !important;
+        margin: 0 !important;
+        padding: 5mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        transform: scale(1.05) !important;
+        transform-origin: top left !important;
+      }
+
+      /* Đảm bảo không có element nào tràn ra ngoài */
+      * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      `
+          : ""
       }
     }
   `,
@@ -61,89 +153,79 @@ function PrintShipPlan() {
     };
   }, []);
 
-  // Remove horizontal scrollbar
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
-
   return (
-    <>
-      <Row>
-        <Col
+    <div className="print-ship-plan-container">
+      <div className="print-options-grid">
+        <div
           onClick={() => setSelectedData("general")}
-          style={{
-            backgroundColor:
-              selectedData === "general"
-                ? "rgba(0, 204, 255, 0.5)"
-                : "rgba(175, 172, 190, 0.5)",
-          }}
-          className="printmap"
-          span={12}
+          className={`print-option-card ${
+            selectedData === "general" ? "active" : ""
+          }`}
         >
-          {t("general")}
-          <button
-            style={{
-              position: "absolute",
-              top: "52%",
-              left: "45%",
-              transform: "translate(-50%,-50%)",
-              margin: 20,
-              opacity: selectedData === "general" ? 1 : 0,
-              zIndex: 1,
-            }}
-            onClick={() => printFn()}
-            className="custom-btn btn-printmap"
-          >
-            <span>Click!</span>
-            <span>Print</span>
-          </button>
-          <div className="printmap__icon">
-            <IoGridOutline size={250} />
+          <div className="card-content">
+            <div className="icon-wrapper">
+              <IoGridOutline size={120} />
+            </div>
+            <h3 className="option-title">{t("general")}</h3>
+            <div
+              className={`print-button-wrapper ${
+                selectedData === "general" ? "visible" : ""
+              }`}
+            >
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  printFn();
+                }}
+                className="modern-print-btn"
+              >
+                <FiPrinter className="btn-icon" />
+                <span className="btn-text">Print General</span>
+              </button>
+            </div>
           </div>
-        </Col>
-        <Col
+          <div className="card-overlay"></div>
+        </div>
+
+        <div
           onClick={() => setSelectedData("details")}
-          style={{
-            backgroundColor:
-              selectedData === "details"
-                ? "rgba(0, 204, 255, 0.5)"
-                : "rgba(175, 172, 190, 0.5)",
-          }}
-          className="printmap__part2"
-          span={12}
+          className={`print-option-card ${
+            selectedData === "details" ? "active" : ""
+          }`}
         >
-          {t("detail")}
-          <button
-            style={{
-              position: "absolute",
-              top: "52%",
-              left: "45%",
-              transform: "translate(-50%,-50%)",
-              margin: 20,
-              opacity: selectedData === "details" ? 1 : 0,
-              zIndex: 1,
-            }}
-            className="custom-btn btn-printmap"
-            onClick={() => printFn()}
-          >
-            <span>Click!</span>
-            <span>Print</span>
-          </button>
-          <div className="printmap__icon">
-            <FiBox size={250} />
+          <div className="card-content">
+            <div className="icon-wrapper">
+              <FiBox size={120} />
+            </div>
+            <h3 className="option-title">{t("detail")}</h3>
+            <div
+              className={`print-button-wrapper ${
+                selectedData === "details" ? "visible" : ""
+              }`}
+            >
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  printFn();
+                }}
+                className="modern-print-btn"
+              >
+                <HiClipboardDocumentList className="btn-icon" />
+                <span className="btn-text">Print Details</span>
+              </button>
+              <div className="print-tip-text">
+                💡 Select &quot;Odd pages only&quot; in print dialog
+              </div>
+            </div>
           </div>
-        </Col>
-      </Row>
+          <div className="card-overlay"></div>
+        </div>
+      </div>
+
       <div style={{ display: "none" }}>
         <BayContainerPrint ref={componentRef} />
       </div>
-    </>
+    </div>
   );
 }
 
