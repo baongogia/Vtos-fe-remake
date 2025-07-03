@@ -664,7 +664,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
     const cellData = allBayDataGC.find(
       (data) => data.cBay === bay && data.position === position
     );
-    console.log("Dữ liệu ô đã chọn:", cellData);
     if (cellData) {
       // Tính toán giá trị mới cho counterMain và cntrSeqCounter ngay lập tức
       // Tăng counterMain mỗi lần gọi hàm
@@ -1247,6 +1246,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string
   ) => {
     e.preventDefault();
+    console.log("Right click on cell:", cellKey, "Bay:", bay);
 
     // Kiểm tra xem ô có nằm trong container20 hoặc container40 không
     const isInContainer20 = container20.some(
@@ -1382,9 +1382,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
       onClick={({ key }) => {
         if (key === "deleteSequence") {
           if (selectedCell && selectedCellBay) {
-            // console.log(
-            //   `Xóa deleteSequence: Bay ${selectedCellBay}, Key ${selectedCell}`
-            // );
+            console.log(
+              `Xóa deleteSequence: Bay ${selectedCellBay}, Key ${selectedCell}`
+            );
             deleteFromContainer(selectedCellBay, selectedCell); // Gọi hàm xóa
           } else {
             // console.error("Không có thông tin Bay hoặc Key được chọn!");
@@ -1668,10 +1668,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // console.log("40I", savedContainer40IncrementedData);
   // console.log("40D", savedContainer40DecrementedData);
 
-  console.log("GC", GC_WORK);
-  console.log("tmpGC_WORK", tmpGC_WORK);
-  console.log("container20", container20);
-  console.log("container40", container40);
+  // console.log("GC", GC_WORK);
+  // console.log("tmpGC_WORK", tmpGC_WORK);
+  // console.log("container20", container20);
+  // console.log("container40", container40);
 
   return (
     <div
@@ -2525,7 +2525,25 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                             HOLD
                                           )
                                         }
+                                        onContextMenu={(e) => {
+                                          if (selectedAction === "Sequence") {
+                                            handleRightClick(
+                                              e,
+                                              key,
+                                              selectedBay
+                                            );
+                                          }
+                                        }}
                                         onMouseUp={handleDragEnd}
+                                        onClick={(e) => {
+                                          if (selectedAction === "Detail") {
+                                            handleClickDetail(
+                                              e,
+                                              key,
+                                              selectedBay
+                                            );
+                                          }
+                                        }}
                                         onMouseMove={() =>
                                           handleDragMove(
                                             selectedBay,

@@ -114,15 +114,20 @@ export const updateWeightGroup = (
 
 // Dinh nghia bai
 export const getYardDefine = (block: string) => {
-  return api.get(`v1/yardPlanning/yard-define?block=${block}`);
+  return api.get(`/v1/yardPlanning/yard-define?block=${block}`);
+};
+
+//Lấy bay theo block
+export const getBayByBlockYard = (block: string) => {
+  return api.get(`/v1/yardPlanning/yard-define/block-design?block=${block}`);
 };
 
 export const createYardDefine = (data: any) => {
-  return api.post(`v1/yardPlanning/yard-define`, data);
+  return api.post(`/v1/yardPlanning/yard-define`, data);
 };
 
 export const updateYardDefine = (id: number, data: any) => {
-  return api.put(`v1/yardPlanning/yard-define/${id}`, data);
+  return api.put(`/v1/yardPlanning/yard-define/${id}`, data);
 };
 
 export const deleteYardDefine = (id: string) => {
