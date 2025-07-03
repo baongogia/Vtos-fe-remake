@@ -562,7 +562,7 @@ const UpdateVGMInfor = () => {
                             height: "36px",
                             borderRadius: 8,
                           }}
-                          disabled={true}
+                          // disabled={true}
                         />
                       </Form.Item>
                     </Col>
