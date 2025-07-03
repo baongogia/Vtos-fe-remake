@@ -97,12 +97,14 @@ const ConfirmShipInformation: React.FC = () => {
 
   const checkShipArrivedStatus = useCallback(async (shipCD: string) => {
     try {
-      const res = await checkArrivedStatus(shipCD.slice(0, 4));
+      const trimmedShipCD = shipCD.split("/")[0]; // Lấy phần trước dấu /
+      const res = await checkArrivedStatus(trimmedShipCD);
       return res.data;
     } catch (error: any) {
       toast.error(error.response?.data || "Error checking arrived status");
     }
   }, []);
+  
 
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef

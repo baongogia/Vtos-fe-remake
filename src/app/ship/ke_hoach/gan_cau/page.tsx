@@ -898,7 +898,7 @@ function CraneAllocation() {
                                   <div
                                     key={`empty-deck-${index}`}
                                     style={{
-                                      width: "66px",
+                                      width: "100px",
                                       height: "25px",
                                       border: "1.4px solid transparent",
                                     }}
@@ -912,7 +912,7 @@ function CraneAllocation() {
                                   <div
                                     key={`deck-${index}`}
                                     style={{
-                                      width: "66px",
+                                      width: "100px",
                                       height: "25px",
                                       border: "1.4px solid black",
                                       backgroundColor: "#ADD8E6",
@@ -924,7 +924,7 @@ function CraneAllocation() {
                               {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
                               <div
                                 style={{
-                                  width: "66px",
+                                  width: "100px",
                                   height: "5px",
                                   backgroundColor: "black",
                                 }}
@@ -936,7 +936,7 @@ function CraneAllocation() {
                                   <div
                                     key={`hold-${index}`}
                                     style={{
-                                      width: "66px",
+                                      width: "100px",
                                       height: "25px",
                                       border: "1.4px solid black",
                                       backgroundColor: "red",
@@ -951,7 +951,7 @@ function CraneAllocation() {
                                   <div
                                     key={`empty-hold-${index}`}
                                     style={{
-                                      width: "66px",
+                                      width: "100px",
                                       height: "25px",
                                       border: "1.4px solid transparent",
                                     }}
@@ -1047,7 +1047,7 @@ function CraneAllocation() {
                                   >
                                     <div
                                       style={{
-                                        width: "66px",
+                                        width: "100px",
                                         height: "25px",
                                         border: "1.4px solid black",
                                         backgroundColor:
@@ -1076,7 +1076,7 @@ function CraneAllocation() {
                                       {imSeq[section].seq === null ? (
                                         <div
                                           style={{
-                                            width: "66px",
+                                            width: "100px",
                                             height: "25px",
                                           }}
                                         >
@@ -1177,7 +1177,7 @@ function CraneAllocation() {
                                   >
                                     <div
                                       style={{
-                                        width: "66px",
+                                        width: "100px",
                                         height: "25px",
                                         border: "1.4px solid black",
                                         backgroundColor:
@@ -1206,7 +1206,7 @@ function CraneAllocation() {
                                       {exSeq[section].seq === null ? (
                                         <div
                                           style={{
-                                            width: "66px",
+                                            width: "100px",
                                             height: "25px",
                                           }}
                                         >
@@ -1279,7 +1279,7 @@ function CraneAllocation() {
                             {hatch.deck && (
                               <div
                                 style={{
-                                  width: "66px",
+                                  width: "100px",
                                   border: "1.4px solid black",
                                   backgroundColor: "white",
                                 }}
@@ -1308,7 +1308,7 @@ function CraneAllocation() {
                             {hatch.hold && (
                               <div
                                 style={{
-                                  width: "66px",
+                                  width: "100px",
                                   border: "1.4px solid black",
                                   backgroundColor: "white",
                                 }}
@@ -1356,7 +1356,7 @@ function CraneAllocation() {
                             {hatch.deck && (
                               <div
                                 style={{
-                                  width: "66px",
+                                  width: "100px",
                                   border: "1.4px solid black",
                                   backgroundColor: "white",
                                 }}
@@ -1385,7 +1385,7 @@ function CraneAllocation() {
                             {hatch.hold && (
                               <div
                                 style={{
-                                  width: "66px",
+                                  width: "100px",
                                   border: "1.4px solid black",
                                   backgroundColor: "white",
                                 }}
@@ -1394,7 +1394,7 @@ function CraneAllocation() {
                                   {hatch.hold.map((slot: any) => (
                                     <div
                                       style={{
-                                        width: "22px",
+                                        width: "33px",
                                         height: "25px",
                                         border: "1.4px solid black",
                                         display: "flex",
