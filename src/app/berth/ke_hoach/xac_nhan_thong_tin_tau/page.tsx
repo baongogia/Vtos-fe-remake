@@ -97,12 +97,14 @@ const ConfirmShipInformation: React.FC = () => {
 
   const checkShipArrivedStatus = useCallback(async (shipCD: string) => {
     try {
-      const res = await checkArrivedStatus(shipCD);
+      const trimmedShipCD = shipCD.split("/")[0]; // Lấy phần trước dấu /
+      const res = await checkArrivedStatus(trimmedShipCD);
       return res.data;
     } catch (error: any) {
       toast.error(error.response?.data || "Error checking arrived status");
     }
   }, []);
+  
 
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef
@@ -146,7 +148,7 @@ const ConfirmShipInformation: React.FC = () => {
           etb: scheduleData.etb,
           etd: scheduleData.etd,
           ata: scheduleData.ata,
-          berthDate: scheduleData.berthDate,
+          atb: scheduleData.atb,
           atw: scheduleData.atw,
           atwl: scheduleData.atwl,
           atc: scheduleData.atc,
@@ -163,7 +165,7 @@ const ConfirmShipInformation: React.FC = () => {
           step1: scheduleData.etb || null,
           step2: scheduleData.etd || null,
           step3: scheduleData.ata || null,
-          step4: scheduleData.berthDate || null,
+          step4: scheduleData.atb || null,
           step5: scheduleData.atw || null,
           step6: scheduleData.atwl || null,
           step7: scheduleData.atc || null,
@@ -328,12 +330,7 @@ const ConfirmShipInformation: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedShipKey) {
-      // shipScheduleForm.resetFields();
-      // setValues({...});
-      // setCurrentStep(0);
-      // setStatusHistory([]);
-    } else {
+    if (!selectedShipKey) {
       setShipArrivedStatus(false);
       shipScheduleForm.resetFields();
       setValues({
@@ -354,11 +351,12 @@ const ConfirmShipInformation: React.FC = () => {
 
   const handleSave = async () => {
     try {
-      const formData = shipScheduleForm.getFieldsValue(); // Lấy dữ liệu form
+      const formData = shipScheduleForm.getFieldsValue();
       delete formData.alongside;
       delete formData.berthNo;
       delete formData.fromPos;
       delete formData.toPos;
+  
       const stepsData = Object.entries(values).reduce((acc, [key, value]) => {
         const fieldMapping = stepFieldMapping.find(
           (item) => `step${item.step + 1}` === key
@@ -368,28 +366,28 @@ const ConfirmShipInformation: React.FC = () => {
         }
         return acc;
       }, {} as Record<string, string | null>);
-
-      // Gộp dữ liệu form và steps
+  
       const updatedData = {
         ...formData,
         ...stepsData,
-        shipKey: selectedShipKey, // Bắt buộc giữ nguyên shipKey
       };
 
-      // Chỉ lấy các trường thay đổi
-      const originalData = rowData.find(
-        (row) => row.shipKey === selectedShipKey
-      );
+      // Danh sách các trường được phép cập nhật
+      const allowedFields = ["ata", "atb", "atw", "atcd", "atwl", "atc", "atd"];
+  
+      // Lọc các trường thay đổi và chỉ giữ lại trường cho phép
       const changedFields = Object.entries(updatedData).reduce<
         Record<string, any>
       >((acc, [key, value]) => {
-        if (value !== (originalData as Record<string, any>)?.[key]) {
+        if (
+          allowedFields.includes(key) 
+        ) {
           acc[key] = value;
         }
         return acc;
-      }, {} as Record<string, any>);
-
-      // Convert các trường ngày thành ISO string
+      }, {});
+  
+      // Convert ngày sang ISO nếu hợp lệ
       const payload = Object.entries(changedFields).reduce(
         (acc, [key, value]) => {
           acc[key] =
@@ -400,13 +398,9 @@ const ConfirmShipInformation: React.FC = () => {
         },
         {} as Record<string, any>
       );
-      if (selectedShipKey) {
-        payload.shipKey = selectedShipKey;
-      }
-
-      // Gửi dữ liệu cập nhật
+  
       const response = await updateShipSchedule(vesselScheduleID, payload);
-
+  
       if (response && response.status === 200) {
         toast.success(mes("success.updateInfor"));
       } else {
@@ -420,6 +414,7 @@ const ConfirmShipInformation: React.FC = () => {
       );
     }
   };
+  
 
   const renderDescription = (step: number) => {
     const stepKey = `step${step + 1}` as keyof StepValues;
@@ -436,7 +431,7 @@ const ConfirmShipInformation: React.FC = () => {
         showTime
         format="DD-MM-YYYY HH:mm:ss"
         placeholder={t("chooseDatePlaceholder")}
-        style={{ width: "100%", height: "36px", border: "none" }}
+        style={{ width: "100%", height: "36px" }}
         onChange={(date: any) => handleDateChange(step + 1, date)}
       />
     ) : (
@@ -465,7 +460,7 @@ const ConfirmShipInformation: React.FC = () => {
     { step: 0, field: "etb", title: "ETB" },
     { step: 1, field: "etd", title: "ETD" },
     { step: 2, field: "ata", title: "ATA (Arrive)", value: "A" },
-    { step: 3, field: "berthDate", title: "ATB (Berth)", value: "B" },
+    { step: 3, field: "atb", title: "ATB (Berth)", value: "B" },
     { step: 4, field: "atw", title: "ATSD (Start Discharging)", value: "W" },
     { step: 5, field: "atwl", title: "ATFD (Finish Discharging)" },
     { step: 6, field: "atc", title: "ATSL (Start Loading)" },

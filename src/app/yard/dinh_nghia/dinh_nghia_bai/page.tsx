@@ -10,6 +10,7 @@ import { getDistinctBlock } from "@/services/om/api";
 import {
   createYardDefine,
   deleteYardDefine,
+  getBayByBlockYard,
   getYardDefine,
   updateYardDefine,
 } from "@/services/yard/api";
@@ -51,6 +52,8 @@ export default function YardDefine() {
     { value: string; label: string }[]
   >([]);
   const [terminalCode, setTerminalCode] = useState<string>("");
+  const [bay20Values, setBay20Values] = useState<string[]>([]);
+  const [bay40Values, setBay40Values] = useState<string[]>([]);
 
   const bay = useWatch("bay", form);
   const row = useWatch("row", form);
@@ -77,12 +80,17 @@ export default function YardDefine() {
   const fetchBlock = async (value: string) => {
     try {
       const res = await getYardDefine(value);
+      const resBay = await getBayByBlockYard(value);
       if (res.data) {
         setBlockData(res.data);
+        setBay20Values(resBay.data?.bay20 || []);
+        setBay40Values(resBay.data?.bay40 || []);
         form.setFieldsValue(res.data);
         setBlockID(res.data?.id); // vesselScheduleID
       } else {
         setBlockData([]);
+        setBay20Values([]);
+        setBay40Values([]);
         const currentBlock = form.getFieldValue("block"); // Lấy giá trị block hiện tại
         form.resetFields(); // Reset toàn bộ form
         form.setFieldsValue({ block: currentBlock }); // Giữ lại giá trị block
@@ -440,6 +448,8 @@ export default function YardDefine() {
       <DraggableComponent
         isOpen={isModalOpen}
         blockData={blockData}
+        bay20Values={bay20Values}
+        bay40Values={bay40Values}
         onClose={toggleModal}
       />
     </>

@@ -22,23 +22,44 @@ const generateNumberArray = (count: number): string[] => {
 interface DraggableComponentProps {
   isOpen: boolean;
   blockData: any;
+  bay20Values?: string[];
+  bay40Values?: string[];
   onClose: () => void;
 }
 
 const DraggableComponent: React.FC<DraggableComponentProps> = ({
   isOpen,
   blockData,
+  bay20Values = [],
+  bay40Values = [],
   onClose,
 }) => {
   const t = useTranslations("yardDesign");
   const [isAnimating, setIsAnimating] = useState(false);
   const [value, setValue] = useState("20");
+
+  // Khởi tạo gridValues20 và gridValues40
   const [gridValues20, setGridValues20] = useState<{ [key: string]: string }>(
     {}
   );
   const [gridValues40, setGridValues40] = useState<{ [key: string]: string }>(
     {}
   );
+
+  // Sử dụng useEffect để cập nhật giá trị khi props thay đổi
+  React.useEffect(() => {
+    const initialValues20: { [key: string]: string } = {};
+    bay20Values.forEach((value, index) => {
+      initialValues20[`0-${index + 1}`] = value;
+    });
+    setGridValues20(initialValues20);
+
+    const initialValues40: { [key: string]: string } = {};
+    bay40Values.forEach((value, index) => {
+      initialValues40[`0-${index + 1}`] = value;
+    });
+    setGridValues40(initialValues40);
+  }, [bay20Values, bay40Values]);
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
