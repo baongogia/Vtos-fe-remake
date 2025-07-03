@@ -35,6 +35,13 @@
   }
 }
 
+html.dark .declareShipAnotherPort-area {
+    .label {
+      background-color: var(--bg-card) !important;
+      color: var(--text-primary) !important;
+    }
+}
+
 @media (max-width: 1024px) {
   .otherPort {
     padding-left: 0px;

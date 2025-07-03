@@ -26,7 +26,7 @@ import {
   Segmented,
   Tooltip,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import "./index.scss";
 
@@ -91,6 +91,10 @@ function CHE() {
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
+  const [actionType, setActionType] = useState<"DROP" | "REPOSITION" | null>(
+    null
+  );
+  const lastFetchedBlock = useRef<string | null>(null);
   const [api, contextHolder] = notification.useNotification();
   const [containerOnByBay, setContainerOnByBay] = useState<any[]>([]);
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
@@ -100,15 +104,14 @@ function CHE() {
   const [pendingDrop, setPendingDrop] = useState<{
     cTier: string;
     cRow: string;
+    cBay?: string;
   } | null>(null);
-
   const [block, setBlock] = useState<BlockData | null>(null);
   const [bayMapData, setBayMapData] = useState<{
     tier: string;
     row: string;
   } | null>(null);
   const [bayList, setBayList] = useState<string[]>([]);
-
   // Modal xác nhận hoàn tất công việc
   const [completeModal, setCompleteModal] = useState<{
     open: boolean;
@@ -184,7 +187,14 @@ function CHE() {
           if (block?.location) params.cBlock = block.location;
           if (bay) params.cBay = bay;
           if (equip) params.equPre = equip;
-          if (value) params.cntrNo = value;
+          // if (value) params.cntrNo = value;
+        }
+      } else {
+        if (selectedArea) {
+          params.area = selectedArea;
+        } else {
+          if (block?.location) params.cBlock = block.location;
+          if (equip) params.equPre = "*";
         }
       }
 
@@ -224,18 +234,45 @@ function CHE() {
       });
     }
   };
+
+  useEffect(() => {
+    if (!block?.location) return;
+    if (lastFetchedBlock.current !== block.location) {
+      const isReady = bay && equip;
+      const equPre = isAutoGetJob ? "*" : equip;
+
+      if ((isAutoGetJob || isReady) && equPre) {
+        handleGetCongViec(
+          undefined,
+          block,
+          isAutoGetJob ? undefined : bay,
+          undefined,
+          equPre
+        );
+        lastFetchedBlock.current = block.location;
+      }
+    }
+  }, [block?.location, bay, equip, isAutoGetJob]);
+
   useEffect(() => {
     try {
-      const jobsWithFromCard = filteredJobs.jobList.map((job) => ({
-        ...job,
-        isFromCard: true,
-      }));
+      const normalizedCurrentBay = bay?.split("(")[0].trim();
+      const jobsWithFromCard = filteredJobs.jobList
+        .filter((job) => {
+          const jobBay = job.cBay?.split("(")[0].trim();
+          return jobBay === normalizedCurrentBay;
+        })
+        .map((job) => ({
+          ...job,
+          isFromCard: true,
+        }));
 
       setContainerOnByBay([...containerData, ...jobsWithFromCard]);
     } catch (error) {
       console.log("Error in CHE component:", error);
     }
-  }, [filteredJobs, containerData]);
+  }, [filteredJobs, containerData, bay]);
+
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -421,11 +458,12 @@ function CHE() {
     const thisPosition = {
       cTier: (tierIndex + 1).toString(),
       cRow: (rowIndex + 1).toString(),
+      cBay: bay,
     };
 
     if (pendingDrop) {
       try {
-        console.log("selectedContainer", selectedContainer);
+        // console.log("selectedContainer", selectedContainer);
 
         const payload: any = {
           cntrDetailCD: selectedContainer.cntrDetailCD,
@@ -454,20 +492,48 @@ function CHE() {
         if (selectedArea) payload.cArea = selectedArea;
 
         // Kiểm tra xem container đó đến từ containerData hay từ jobList
-        const isContainerData = containerData.some(
-          (cont) =>
-            cont.cntrNo === selectedContainer.cntrNo &&
-            cont.cntrDetailCD === selectedContainer.cntrDetailCD
-        );
+        // const isContainerData = containerData.some(
+        //   (cont) =>
+        //     cont.cntrNo === selectedContainer.cntrNo &&
+        //     cont.cntrDetailCD === selectedContainer.cntrDetailCD
+        // );
+        // const isContainerData = !selectedContainer.isFromCard;
+        // console.log("Is Container Data:", isContainerData);
+        // console.log("Selected Container:", selectedContainer);
+        // console.log("containerData", containerData);
 
-        if (isContainerData) {
-          // Nếu là container từ containerData, chỉ log và thông báo đảo chuyển
+        // if (isContainerData) {
+        //   // Nếu là container từ containerData, chỉ log và thông báo đảo chuyển
+        //   await changeJobPositionDaoChuyen(
+        //     selectedContainer.id,
+        //     payloadDaoChuyen
+        //   );
+        //   api.success({
+        //     message: "Thao tác thành công",
+        //     description: "Đã đảo chuyển vị trí thành công!",
+        //     placement: "topRight",
+        //     duration: 2,
+        //     className: "custom-notification",
+        //   });
+        //   setSelectedContainer(null);
+        //   fetch();
+        // } else {
+        //   // Nếu là container từ jobList, gọi API changeJobPosition như cũ
+        //   await changeJobPosition(payload);
+        //   api.success({
+        //     message: "Thành công",
+        //     description: "Đã cập nhật vị trí thành công!",
+        //     placement: "topRight",
+        //     duration: 3,
+        //   });
+        // }
+        if (actionType === "REPOSITION") {
           await changeJobPositionDaoChuyen(
             selectedContainer.id,
             payloadDaoChuyen
           );
           api.success({
-            message: "Thao tác thành công",
+            message: "Đã đảo chuyển",
             description: "Đã đảo chuyển vị trí thành công!",
             placement: "topRight",
             duration: 2,
@@ -475,11 +541,10 @@ function CHE() {
           });
           setSelectedContainer(null);
           fetch();
-        } else {
-          // Nếu là container từ jobList, gọi API changeJobPosition như cũ
+        } else if (actionType === "DROP") {
           await changeJobPosition(payload);
           api.success({
-            message: "Thành công",
+            message: "Đã hạ cont",
             description: "Đã cập nhật vị trí thành công!",
             placement: "topRight",
             duration: 3,
@@ -579,7 +644,8 @@ function CHE() {
                     const isPendingDrop =
                       pendingDrop &&
                       parseInt(pendingDrop.cTier) === tierIndex + 1 &&
-                      parseInt(pendingDrop.cRow) === rowIndex + 1;
+                      parseInt(pendingDrop.cRow) === rowIndex + 1 &&
+                      pendingDrop.cBay === bay;
                     // Check if there's a real container here
                     const Data = containerOnByBay.find(
                       (container) =>
@@ -621,11 +687,39 @@ function CHE() {
                         );
 
                         if (isFromJobList) {
-                          // Nếu là container từ jobList, mở modal xác nhận hoàn tất
-                          setCompleteModal({
-                            open: true,
-                            job: getFullJobData(Data, filteredJobs.jobList),
-                          });
+                          // Đưa vào pendingDrop, chưa mở modal
+                          const isSame =
+                            selectedContainer?.cntrNo === Data.cntrNo &&
+                            selectedContainer?.cntrDetailCD ===
+                              Data.cntrDetailCD;
+                          if (isSame) {
+                            setSelectedContainer(null);
+                            setActionType(null);
+                            setPendingDrop(null);
+                            if (isSame) {
+                              setCompleteModal({
+                                open: true,
+                                job: getFullJobData(Data, filteredJobs.jobList),
+                              });
+                            }
+                          } else {
+                            setSelectedContainer(Data);
+                            setPendingDrop({
+                              cTier: Data.cTier,
+                              cRow: Data.cRow,
+                              cBay: bay,
+                            });
+                            setActionType("DROP");
+
+                            // Thông báo để di chuyển vị trí hạ cont
+                            api.info({
+                              message: "Thông báo",
+                              description:
+                                "Chọn vị trí đích để hoàn tất công việc.",
+                              placement: "topRight",
+                              duration: 3,
+                            });
+                          }
                         } else {
                           // Nếu là container từ containerData, thì set làm selectedContainer để đảo chuyển
                           const isSame =
@@ -636,12 +730,15 @@ function CHE() {
                           if (isSame) {
                             setSelectedContainer(null);
                             setPendingDrop(null);
+                            setActionType(null);
                           } else {
                             setSelectedContainer(Data);
                             setPendingDrop({
                               cTier: Data.cTier,
                               cRow: Data.cRow,
+                              cBay: bay,
                             });
+                            setActionType("REPOSITION");
                             // Hiệu ứng thông báo khi chọn container để đảo chuyển
                             api.info({
                               message: "Thông báo",
@@ -885,18 +982,19 @@ function CHE() {
       </div>
     );
   };
+
+  // Bấm vào YardJob để chọn container
   const handleClickYardJob = (job: any) => {
     if (!job.cArea) {
       let bayDisplay = job.cBay || "Bay";
       if (job.cBay) {
         const bayNumber = parseInt(job.cBay, 10);
         if (!isNaN(bayNumber)) {
-          const adjacentBay =
-            bayNumber % 2 === 0 ? bayNumber - 1 : bayNumber + 1;
-          // Ensure both numbers are displayed with leading zeros if original had them
-          const bayFormat = job.cBay.padStart(2, "0");
-          const adjacentBayFormat = adjacentBay.toString().padStart(2, "0");
-          bayDisplay = `${bayFormat}(${adjacentBayFormat})`;
+          const mainBay = bayNumber % 2 === 0 ? bayNumber - 1 : bayNumber;
+          const pairBay = bayNumber % 2 === 0 ? bayNumber : bayNumber + 1;
+          const mainBayStr = mainBay.toString().padStart(2, "0");
+          const pairBayStr = pairBay.toString().padStart(2, "0");
+          bayDisplay = `${mainBayStr}(${pairBayStr})`;
         }
       }
 
@@ -924,6 +1022,7 @@ function CHE() {
         setPendingDrop({
           cTier: job.cTier,
           cRow: job.cRow,
+          cBay: job.cBay,
         });
       } else {
         setPendingDrop(null);

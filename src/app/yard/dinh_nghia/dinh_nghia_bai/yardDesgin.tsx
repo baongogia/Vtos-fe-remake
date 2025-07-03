@@ -1,11 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import { Col, Input, Radio, Row } from "antd";
+import { RadioChangeEvent } from "antd/lib";
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import Draggable from "react-draggable";
 import { IoMdClose } from "react-icons/io";
 import "./index.scss";
-import { Col, Input, Radio, Row } from "antd";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import { RadioChangeEvent } from "antd/lib";
+import { saveDefineYard } from "@/services/yard/api";
+import { toast } from "react-toastify";
+import { MdOutlineSaveAs } from "react-icons/md";
+
+// Hàm tạo mảng string từ số đầu vào
+const generateNumberArray = (count: number): string[] => {
+  return Array.from({ length: count }, (_, index) =>
+    (index + 1).toString().padStart(2, "0")
+  );
+};
 
 interface DraggableComponentProps {
   isOpen: boolean;
@@ -18,11 +30,16 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
   blockData,
   onClose,
 }) => {
+  const t = useTranslations("yardDesign");
   const [isAnimating, setIsAnimating] = useState(false);
   const [value, setValue] = useState("20");
-  const [gridValues20, setGridValues20] = useState<{ [key: string]: string }>({});
-  const [gridValues40, setGridValues40] = useState<{ [key: string]: string }>({});
-  
+  const [gridValues20, setGridValues20] = useState<{ [key: string]: string }>(
+    {}
+  );
+  const [gridValues40, setGridValues40] = useState<{ [key: string]: string }>(
+    {}
+  );
+
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
     // setGridValues({});
@@ -87,10 +104,11 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         cells.push(
           <Input
             key={`${row}-${col}`}
-            className={`grid-cell-input ${!isFirstCell && (isFirstRow || isFirstColumn)
+            className={`grid-cell-input ${
+              !isFirstCell && (isFirstRow || isFirstColumn)
                 ? "highlight-cell"
                 : ""
-              }`}
+            }`}
             onChange={(e) => {
               if (isEditable) {
                 handleInputChange(row, col, e.target.value); // Cập nhật giá trị khi nhập liệu
@@ -154,10 +172,11 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         cells.push(
           <Input
             key={`${row}-${col}`}
-            className={`grid-cell-input ${!isFirstCell && (isFirstRow || isFirstColumn)
+            className={`grid-cell-input ${
+              !isFirstCell && (isFirstRow || isFirstColumn)
                 ? "highlight-cell"
                 : ""
-              }`}
+            }`}
             onChange={(e) => {
               if (isEditable) {
                 handleInputChange(row, col, e.target.value); // Cập nhật giá trị khi nhập liệu
@@ -178,11 +197,40 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
     return <div className="grid-container">{grid}</div>;
   };
 
+  const handleSave = async () => {
+    if (!blockData) {
+      return;
+    }
+    try {
+      // Xử lý lưu dữ liệu ở đây
+      const rowData = generateNumberArray(Number(blockData?.row) || 0);
+      // Convert gridValues20 từ object thành string array
+      const gridValues20Array: string[] = Object.values(gridValues20);
+      // Convert gridValues40 từ object thành string array
+      const gridValues40Array: string[] = Object.values(gridValues40);
+      const dataToSave = {
+        block: blockData?.block || "",
+        bayNumber: Number(blockData?.bay),
+        rowNumber: Number(blockData?.row),
+        bay20: gridValues20Array,
+        bay40: gridValues40Array,
+        row: rowData,
+      };
+      await saveDefineYard(dataToSave);
+      toast.success(`${t("saveSuccess")}`);
+    } catch (e) {
+      console.error("Error converting grid values:", e);
+    }
+
+    handleClose();
+  };
+
   return (
     <div className="yardDesign">
       <div
-        className={`modal-background modal-content ${isAnimating ? "hidden" : ""
-          }`}
+        className={`modal-background modal-content ${
+          isAnimating ? "hidden" : ""
+        }`}
       >
         <Draggable handle=".draggable-handle">
           <div className="draggable-modal">
@@ -247,6 +295,20 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
                   />
                 </Col>
               </Row>
+              <div className="modal-footer">
+                <Cbutton
+                  icon={<MdOutlineSaveAs size={20} />}
+                  origin={{
+                    bgcolor: "#04c2c2",
+                    color: "#fff",
+                    hoverBgColor: "#167979",
+                    hoverColor: "#fff",
+                  }}
+                  onClick={handleSave}
+                >
+                  {t("luu")}
+                </Cbutton>
+              </div>
             </div>
           </div>
         </Draggable>

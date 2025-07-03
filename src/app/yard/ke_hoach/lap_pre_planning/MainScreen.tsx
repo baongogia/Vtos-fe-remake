@@ -174,7 +174,7 @@ const MainScreen: React.FC = () => {
       console.error("Lỗi khi tải dữ liệu cho block A3:", error);
     }
   };
-  
+
   const fetchColorBlock = async () => {
     try {
       setIsOverallLoading(true);
@@ -352,7 +352,7 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchColorBlock();
-  }, [fetchColorBlock]);
+  }, []);
 
   //! Xử lý khi submit form
   const onFinish = async (values: FormValues) => {
@@ -401,10 +401,25 @@ const MainScreen: React.FC = () => {
     {
       headerName: t("color"),
       field: "color",
-      cellStyle: (params: { value: string }) => ({
-        backgroundColor: "#" + params.value,
-        color: "#FFFFFF",
-      }),
+      editable: false,
+      cellRenderer: (params: { value: string }) => {
+        const color = params.value;
+        const validHex = /^([0-9A-Fa-f]{6})$/;
+        if (!validHex.test(color)) return color;
+        return (
+          <div
+            style={{
+              backgroundColor: `#${color}`,
+              color: "white",
+              height: "100%",
+              display: "flex",
+              width: "100%",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          ></div>
+        );
+      },
     },
     { field: "sz", headerName: t("size"), editable: false },
     { field: "hcChk", headerName: t("hcCHK"), editable: false },

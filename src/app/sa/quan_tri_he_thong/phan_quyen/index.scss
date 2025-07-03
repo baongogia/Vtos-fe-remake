@@ -9,3 +9,16 @@
 .row-container {
   height: 35px !important;
 }
+
+.permission-form-container {
+  background-color: white;
+  height: auto;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  flex: 2;
+}
+
+html.dark .permission-form-container {
+  background-color: var(--bg-card);
+}

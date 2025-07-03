@@ -1,12 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Form, Button, Modal } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import { useTranslations } from "next-intl";
 import { IoMenu } from "react-icons/io5";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -172,6 +171,43 @@ const ApiHistory: React.FC = () => {
       setLoading(false);
     }
   };
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const buttonProps = {
+    return: (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: "12px",
+        }}
+      >
+        <Button
+          className="query-btn"
+          type="primary"
+          style={{
+            marginTop: "5px",
+            padding: "12px",
+            border: "1px solid #EFB008",
+            borderRadius: "4px",
+            fontWeight: "bold",
+            backgroundColor: "white",
+            color: "#EFB008",
+          }}
+          htmlType="submit"
+          onClick={fetchDataCus}
+          disabled={loading}
+        >
+          <AiOutlineLoading3Quarters size={20} className="loading-icon" />
+          {t("query")}
+        </Button>
+      </div>
+    ),
+  };
   useEffect(() => {
     fetchDataCus();
   }, [mes]);
@@ -181,33 +217,7 @@ const ApiHistory: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "12px",
-              }}
-            >
-              <InputSearch placeholder={t("searchPlaceholder")} />
-              <Button
-                className="query-btn"
-                type="primary"
-                style={{
-                  padding: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                }}
-                htmlType="submit"
-                onClick={fetchDataCus}
-                disabled={loading}
-              >
-                <AiOutlineLoading3Quarters size={20} className="loading-icon" />
-                {t("query")}
-              </Button>
-            </div>
+
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -215,6 +225,19 @@ const ApiHistory: React.FC = () => {
               rowSelection="multiple"
               maxRowsVisible={17}
               loading={loading}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("searchPlaceholder"),
+                onInput: onFilterTextBoxChanged,
+              }} showActionButtons={true}
+              actionButtonsProps={{
+                hideAdd: true,
+                hideDelete: true,
+                hideSave: true,
+                hideDivider: true,
+                buttonProps: buttonProps,
+              }}
             />
           </>
         }

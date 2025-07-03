@@ -6,7 +6,7 @@ import CradioGroup from "@/components/basicUI/CradioGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
 import { Button, Modal, Form, Divider, Row, Col, Tooltip } from "antd";
-import {  } from "react-icons/ai";
+import {} from "react-icons/ai";
 import "./index.scss";
 import { FaCloudDownloadAlt, FaList } from "react-icons/fa";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -170,7 +170,7 @@ export default function GateSurvey() {
                   width: "150px",
                 }}
               >
-                <FaCloudDownloadAlt  size={20} /> {t("query")}
+                <FaCloudDownloadAlt size={20} /> {t("query")}
               </Button>
             </Form.Item>
           </Form>
@@ -178,10 +178,10 @@ export default function GateSurvey() {
           <Tooltip
             placement="leftTop"
             color="#02b8fa"
-            title={t("list")} 
-            visible={isTooltipVisible} 
+            title={t("list")}
+            visible={isTooltipVisible}
             overlayInnerStyle={{
-              fontSize: "12px", 
+              fontSize: "12px",
               padding: "10px",
             }}
           >
@@ -260,7 +260,7 @@ export default function GateSurvey() {
                       width: "150px",
                     }}
                   >
-                    <FaCloudDownloadAlt  size={20} /> {t("query")}
+                    <FaCloudDownloadAlt size={20} /> {t("query")}
                   </Button>
                 </Form.Item>
               </Form>
@@ -503,9 +503,19 @@ export default function GateSurvey() {
               </Col>
 
               <Col span={24}>
-                <Form.Item name="containerCondition" style={{display: "flex", justifyContent: "end"}}>
-                  <Button style={{ padding: "20px", fontSize: "1.2rem", backgroundColor: "#1770cc", color: "#ffff" }}>
-                    <GiConfirmed size={24}/> {t("confirm")}
+                <Form.Item
+                  name="containerCondition"
+                  style={{ display: "flex", justifyContent: "end" }}
+                >
+                  <Button
+                    style={{
+                      padding: "20px",
+                      fontSize: "1.2rem",
+                      backgroundColor: "#1770cc",
+                      color: "#ffff",
+                    }}
+                  >
+                    <GiConfirmed size={24} /> {t("confirm")}
                   </Button>
                 </Form.Item>
               </Col>

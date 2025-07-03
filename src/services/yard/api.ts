@@ -475,3 +475,8 @@ export const deletePrePlanning = (data: any) => {
 export const SaveGroupingCriteriaByType = (data: any) => {
   return api.put(`/v1/yardPlanning/group-factor`, data);
 };
+
+//ĐỊNH NGHĨA BÃI
+export const saveDefineYard = (data: any) => {
+  return api.post(`/v1/yardPlanning/yard-define/thiet-ke-block`, data);
+};

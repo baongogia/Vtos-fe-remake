@@ -26,7 +26,12 @@ type FilterQueryStringType = FilterQueryStringTypeItem[];
 
 export const filterQueryString = (
   listFilter: FilterQueryStringType,
-  orderFilter: ISingleOrder[] = []
+  orderFilter: ISingleOrder[] = [
+    // {
+    //   field: "createdAt",
+    //   dir: "desc",
+    // },
+  ]
 ) => {
   const filter: ISingleFilter<any>[] = [];
   const order: ISingleOrder[] = [];
