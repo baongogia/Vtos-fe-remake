@@ -66,7 +66,7 @@ const UpdateVGMInfor = () => {
             refNo: data?.refNo || "",
             staffCD: data?.staffCD || "",
             companyName: data?.companyName || "",
-            weighDate: data?.weighDate || dayjs,
+            weighDate: data?.weighDate || dayjs(),
             weighMethod: data?.weighMethod || "",
             address: data?.address || "",
             city: data?.city || "",
@@ -549,12 +549,11 @@ const UpdateVGMInfor = () => {
                     <Col span={8}>
                       <Form.Item
                         className="antd-form__item"
-                        // required={false}
-                        // id="weighDate"
+                        id="weighDate"
                         name="weighDate"
                       >
                         <CdatePicker
-                          value={form.getFieldValue("weighDate")}
+                          label={t("documentDate")}
                           format="YYYY-MM-DD HH:mm:ss"
                           placeholder={t("documentDate")}
                           style={{
