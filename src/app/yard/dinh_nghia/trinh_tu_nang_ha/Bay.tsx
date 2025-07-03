@@ -356,6 +356,10 @@ const BayView: React.FC<BayViewProps> = ({
 
     // Load new data
     (async () => {
+      console.log("Fetching bay reference data for block:", blockData);
+      if (!blockData || blockData.length === 0) {
+        return;
+      }
       try {
         const brt = await getBRT(BLOCK);
         const { mxbay, mxrow, mxtier, bay, row } = brt.data;
@@ -364,7 +368,7 @@ const BayView: React.FC<BayViewProps> = ({
         console.error(e);
       }
       try {
-        const br = await getBayRef(BLOCK);
+        const br = await getBayRef(BLOCK, blockData[0]?.typeCd);
         const formatted = br.data.map((it: any) => ({
           ...it,
           tier: +it.tier,
