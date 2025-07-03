@@ -38,6 +38,10 @@ const Assignment: React.FC = () => {
   const [rowData, setRowData] = useState<any[]>([]);
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const [columnDefs, setColumnDefs] = useState<Column[]>([]);
+  const [isAssign, setIsAssign] = useState(false);
+  const [isUnAssign, setIsUnAssign] = useState(false);
+  const [isUnAssignAll, setIsUnAssignAll] = useState(false);
+
   const [selectedCells, setSelectedCells] = useState<
     {
       row: string;
@@ -201,21 +205,6 @@ const Assignment: React.FC = () => {
   const handleMouseUp = () => {
     if (!isDragging) return;
     setIsDragging(false);
-
-    // Thêm tempCells vào selectedCells (loại trùng)
-    // setSelectedCells(prev => {
-    //   const merged = [...prev];
-    //   tempCells.forEach(tc => {
-    //     const exists = merged.some(sc =>
-    //       sc.bayName === tc.bayName &&
-    //       sc.row === tc.row &&
-    //       sc.bayIdx === tc.bayIdx &&
-    //       sc.tier === tc.tier
-    //     );
-    //     if (!exists) merged.push(tc);
-    //   });
-    //   return merged;
-    // });
     setSelectedCells(tempCells);
 
     // Xóa vùng tạm
@@ -290,7 +279,7 @@ const Assignment: React.FC = () => {
 
     setRowData([...rowData]);
     setSelectedCells(assignments);
-    // setSelectedCells([]);
+    setIsAssign(true);
     setTempCells([]);
   };
 
@@ -335,6 +324,7 @@ const Assignment: React.FC = () => {
     // 4. Cập nhật state
     setRowData(newData);
     setSelectedCells([]);
+    setIsUnAssign(true);
   };
 
   const handleClearAll = () => {
@@ -349,32 +339,51 @@ const Assignment: React.FC = () => {
     });
 
     setRowData(clearedData);
+    setIsUnAssignAll(true);
   };
 
   const handleSave = async () => {
+    // // Kiểm tra nếu không có ô nào được gán số
+    // const hasChanges = rowData.some((row) =>
+    //   columnDefs.slice(1).some((col) => +row[col.field] > 0)
+    // );
+  
+    if ( !isAssign && !isUnAssign && !isUnAssignAll) {
+      toast.warning("Không có dữ liệu bị thay đổi");
+      return;
+    }
+  
     const assignmentsPayload = rowData.flatMap((r, rowIdx) =>
-      columnDefs.slice(1).map((col) => {
+      columnDefs.slice(1).flatMap((col) => {
         const bayIdx = Number(col.field.replace("bay_", ""));
-        const chkOrder = +r[col.field] || 0;
-        return {
-          bay: col.headerName, // hoặc format lại nếu cần
-          row: r.rowNo,
-          bayIdx: String(bayIdx),
-          rowIdx: String(rowIdx + 1),
-          chkOrder,
-        };
+        const chkOrder = +r[col.field];
+  
+        if (chkOrder !== 0) {
+          return {
+            bay: col.headerName, // hoặc format lại nếu cần
+            row: r.rowNo,
+            bayIdx: String(bayIdx),
+            rowIdx: String(rowIdx + 1),
+            chkOrder,
+          };
+        }
+  
+        return []; // Bỏ qua nếu chkOrder = 0
       })
     );
-
+  
     const payload = {
       equNo: equipSelect,
       block: blockSelect,
       mode: form.getFieldValue("mode") || "block",
       assignments: assignmentsPayload,
     };
-
+  
     await addAssignedEquipmentAreas(payload);
     toast.success("Phân bổ thiết bị thành công");
+    setIsAssign(false);
+setIsUnAssign(false);
+setIsUnAssignAll(false);
   };
 
   useEffect(() => {
@@ -436,6 +445,7 @@ const Assignment: React.FC = () => {
                         onChange={(value) => {
                           setBlockSelect(value);
                         }}
+                        showSearch
                         disabled={!activeSelects.block} // Disable nếu không check
                       />
                     </Form.Item>
@@ -454,6 +464,7 @@ const Assignment: React.FC = () => {
                         onChange={(value) => {
                           setEquipSelect(value);
                         }}
+                        showSearch
                         disabled={!activeSelects.block} // Disable nếu không check
                       />
                     </Form.Item>

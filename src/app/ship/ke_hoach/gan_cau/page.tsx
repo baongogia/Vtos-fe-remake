@@ -41,6 +41,12 @@ interface TimeSlot {
   containers: ContainerBlock[];
 }
 
+interface DeletingCellType {
+  hatchIndex: number;
+  section: string;
+  classType: string;
+}
+
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
     style={{
@@ -62,11 +68,8 @@ function CraneAllocation() {
   const t = useTranslations("CraneAssignment");
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const { shipData } = useSelector(selectShipData);
-  // const [equNo, setEquNo] = useState("");
   const [count, setCount] = useState("");
-  // const [hatchArrange, setHatchArrange] = useState<dtoHatchArrange | undefined>();
   const [bayHatchArrange, setBayHatchArrange] = useState<any[]>([]);
-  // const [ImExSeq, setImExSeq] = useState<dtoImExSeq | undefined>();
   const [firstImSeq, setFirstImSeq] = useState<any[]>([]);
   const [ImSeq, setImSeq] = useState<any[]>([]);
   const [firstExSeq, setFirstExSeq] = useState<any[]>([]);
@@ -76,6 +79,12 @@ function CraneAllocation() {
   const [ExQty, setExQty] = useState<any[]>([]);
   const [schedule, setSchedule] = useState<any[]>([]);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  // Set color cho SQE
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedEquNo, setSelectedEquNo] = useState<string | null>(null);
+  const [isSettingSeq, setIsSettingSeq] = useState(false);
+  const [missingSeqList, setMissingSeqList] = useState<number[]>([]);
+  const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(null);
 
   const fetchEquipment = async () => {
     try {
@@ -86,6 +95,7 @@ function CraneAllocation() {
       console.error("Error fetching equipment data:", error);
     }
   };
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -153,7 +163,7 @@ function CraneAllocation() {
   useEffect(() => {
     fetchEquipment();
     fetchSchedule();
-  }, [shipData?.shipKey]);
+  }, [shipData]);
 
   useEffect(() => {
     fetchBayHatch();
@@ -376,6 +386,33 @@ function CraneAllocation() {
     },
   ];
 
+  // Bấm nút thiết lập trình tự
+  const handleSetSequence = () => {
+    setDeletingCell(null);
+
+    // 1. Gom mảng hatchSeq hiện có
+    const seqArr = [...ImSeq, ...ExSeq]
+      .flatMap(item =>
+        (["deck", "hold"] as const)
+          .map(sec => item[sec]?.hatchSeq)
+          .filter((n): n is number => n != null)
+      );
+
+    // 2. Tính max và tìm các số thiếu từ max → 1
+    const maxSeq = seqArr.length > 0 ? Math.max(...seqArr) : 0;
+    const missing: number[] = [];
+    for (let i = maxSeq; i >= 1; i--) {
+      if (!seqArr.includes(i)) missing.push(i);
+    }
+
+    // 3. Nếu không còn thiếu, queue = [maxSeq + 1]
+    const queue = missing.length > 0 ? missing : [maxSeq + 1];
+
+    // 4. Lưu hàng đợi số thiếu và bật chế độ gán
+    setMissingSeqList(queue);
+    setIsSettingSeq(true);
+  };
+
   // Tìm số hàng DeckTier lớn nhất
   const maxDeckTiers = Math.max(
     ...bayHatchArrange.map((item) => parseInt(item.deckTier, 10))
@@ -385,22 +422,6 @@ function CraneAllocation() {
   const maxHoldTiers = Math.max(
     ...bayHatchArrange.map((item) => parseInt(item.holdTier, 10))
   );
-
-  // Set color cho SQE
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedEquNo, setSelectedEquNo] = useState<string | null>(null);
-  const [colorSequence, setColorSequence] = useState<
-    Record<string, Record<number, number>>
-  >({});
-  interface DeletingCellType {
-    hatchIndex: number;
-    section: string;
-    classType: string;
-  }
-
-  const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(
-    null
-  ); // Lưu ô cần xóa
 
   const handleSelectColor = (color: string, equNo: string) => {
     console.log(color);
@@ -419,7 +440,9 @@ function CraneAllocation() {
       return;
     }
 
-    console.log("Selected color:", selectedColor);
+    const allSeqs = [...ImSeq, ...ExSeq]
+      .flatMap(item => ['deck', 'hold'].map(sec => item[sec]?.seq ?? 0));
+    const maxSeq = Math.max(0, ...allSeqs);
 
     if (classType === "IM") {
       setImSeq((prev) =>
@@ -431,7 +454,8 @@ function CraneAllocation() {
                 ...item[type],
                 equColor: selectedColor,
                 equNo: selectedEquNo,
-                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                // seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                seq: maxSeq + 1,
               },
             }
             : item
@@ -447,7 +471,8 @@ function CraneAllocation() {
                 ...item[type],
                 equColor: selectedColor,
                 equNo: selectedEquNo,
-                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                // seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                seq: maxSeq + 1,
               },
             }
             : item
@@ -456,79 +481,65 @@ function CraneAllocation() {
     }
   };
 
-  const handleSetSequence = () => {
-    setColorSequence((prev) => {
-      const newSequence = { ...prev };
+  const handleCellColorClick = (hatchIndex: number, section: "deck" | "hold", classType: "IM" | "EX") => {
+    if (!selectedColor || !selectedEquNo || isSettingSeq) return;
+    if (classType === "IM") {
+      setImSeq(prev =>
+        prev.map(item =>
+          item.hatchIndex === hatchIndex
+            ? { ...item, [section]: { ...item[section], equColor: selectedColor, equNo: selectedEquNo } }
+            : item
+        )
+      );
+    } else {
+      setExSeq(prev =>
+        prev.map(item =>
+          item.hatchIndex === hatchIndex
+            ? { ...item, [section]: { ...item[section], equColor: selectedColor, equNo: selectedEquNo } }
+            : item
+        )
+      );
+    }
+  };
 
-      // Tạo một đối tượng lưu giá trị hSeq cao nhất cho từng màu
-      const maxColorSeq: Record<string, number> = {};
+  const handleCellSeqClick = (
+    hatchIndex: number,
+    section: "deck" | "hold",
+    classType: "IM" | "EX"
+  ) => {
+    if (!isSettingSeq || missingSeqList.length === 0) return;
 
-      ImSeq.forEach((item) => {
-        ["deck", "hold"].forEach((type) => {
-          if (
-            item[type] &&
-            item[type].equColor &&
-            item[type].equColor !== "transparent"
-          ) {
-            const color = item[type].equColor;
+    // Lấy số đầu tiên trong queue
+    const seqToAssign = missingSeqList[0];
 
-            // Lấy số lớn nhất hiện có của màu này
-            const currentMax = maxColorSeq[color] || 0;
-            const nextNumber = currentMax + 1;
-
-            // Lưu lại giá trị lớn nhất
-            maxColorSeq[color] = nextNumber;
-
-            // Gán giá trị mới vào `newSequence`
-            newSequence[color] = {
-              ...(newSequence[color] || {}),
-              [item.hatchIndex]: nextNumber,
-            };
-
-            // Cập nhật giá trị `hSeq`
-            item[type].hatchSeq = nextNumber;
+    const assignFn = (prev: any[]) =>
+      prev.map(item =>
+        item.hatchIndex === hatchIndex &&
+          item[section]?.equColor &&      // chỉ gán nếu đã tô màu
+          !item[section]?.hatchSeq         // và chưa có hatchSeq
+          ? {
+            ...item,
+            [section]: {
+              ...item[section],
+              hatchSeq: seqToAssign,
+            },
           }
-        });
-      });
-      ExSeq.forEach((item) => {
-        ["deck", "hold"].forEach((type) => {
-          if (
-            item[type] &&
-            item[type].equColor &&
-            item[type].equColor !== "transparent"
-          ) {
-            const color = item[type].equColor;
+          : item
+      );
 
-            // Lấy số lớn nhất hiện có của màu này
-            const currentMax = maxColorSeq[color] || 0;
-            const nextNumber = currentMax + 1;
+    if (classType === "IM") {
+      setImSeq(assignFn);
+    } else {
+      setExSeq(assignFn);
+    }
 
-            // Lưu lại giá trị lớn nhất
-            maxColorSeq[color] = nextNumber;
+    // Pop số vừa dùng và update queue
+    setMissingSeqList(prev => prev.slice(1));
 
-            // Gán giá trị mới vào `newSequence`
-            newSequence[color] = {
-              ...(newSequence[color] || {}),
-              [item.hatchIndex]: nextNumber,
-            };
-
-            // Cập nhật giá trị `hSeq`
-            item[type].hatchSeq = nextNumber;
-          }
-        });
-      });
-
-      return newSequence;
-    });
-
-    // Cập nhật state `ImSeq` để phản ánh thay đổi `hSeq`
-    setImSeq((prev) =>
-      prev.map((item) => ({
-        ...item,
-        deck: item.deck ? { ...item.deck, hatchSeq: item.deck.hatchSeq } : null,
-        hold: item.hold ? { ...item.hold, hatchSeq: item.hold.hatchSeq } : null,
-      }))
-    );
+    // Nếu queue hết thì tắt chế độ thiết lập thứ tự
+    if (missingSeqList.length <= 1) {
+      setIsSettingSeq(false);
+    }
   };
 
   const handleDeleteCell = (
@@ -572,8 +583,12 @@ function CraneAllocation() {
     setDeletingCell(null); // Ẩn tooltip sau khi xóa
   };
 
-  console.log("ImSeq", ImSeq);
-  console.log("firstImSeq", firstImSeq);
+  // Ẩn tooltip khi click ra ngoài
+  useEffect(() => {
+    const handleClickOutside = () => setDeletingCell(null);
+    window.addEventListener("mousedown", handleClickOutside);
+    return () => window.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   function compareArrays(array1: any[], array2: any[]): Partial<any>[] {
     const differences: Partial<any>[] = [];
@@ -792,7 +807,7 @@ function CraneAllocation() {
                                   position: "absolute",
                                   bottom: -30,
                                   backgroundColor: "#12825F",
-                                  height: "22px",
+                                  height: "33px",
                                   width: "100%",
                                   display: "flex",
                                   alignItems: "center",
@@ -899,7 +914,7 @@ function CraneAllocation() {
                                     key={`empty-deck-${index}`}
                                     style={{
                                       width: "100px",
-                                      height: "25px",
+                                      height: "30px",
                                       border: "1.4px solid transparent",
                                     }}
                                   />
@@ -913,7 +928,7 @@ function CraneAllocation() {
                                     key={`deck-${index}`}
                                     style={{
                                       width: "100px",
-                                      height: "25px",
+                                      height: "30px",
                                       border: "1.4px solid black",
                                       backgroundColor: "#ADD8E6",
                                     }}
@@ -937,7 +952,7 @@ function CraneAllocation() {
                                     key={`hold-${index}`}
                                     style={{
                                       width: "100px",
-                                      height: "25px",
+                                      height: "30px",
                                       border: "1.4px solid black",
                                       backgroundColor: "red",
                                     }}
@@ -952,7 +967,7 @@ function CraneAllocation() {
                                     key={`empty-hold-${index}`}
                                     style={{
                                       width: "100px",
-                                      height: "25px",
+                                      height: "30px",
                                       border: "1.4px solid transparent",
                                     }}
                                   />
@@ -1003,24 +1018,25 @@ function CraneAllocation() {
                               imSeq[section] !== null && (
                                 <div
                                   key={section}
-                                  onContextMenu={(e) => {
-                                    e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
-                                    if (imSeq[section]) {
-                                      setDeletingCell({
-                                        hatchIndex: imSeq.hatchIndex,
-                                        section: section as "deck" | "hold",
-                                        classType: "IM",
-                                      });
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                    if (isSettingSeq) {
+                                      // Chỉ gán số nếu đã có màu
+                                      if (imSeq[section].equColor && !imSeq[section].hatchSeq) {
+                                        handleCellSeqClick(imSeq.hatchIndex, section as "deck" | "hold", "IM");
+                                      }
+                                    } else {
+                                      // Gán màu nếu chưa ở chế độ thiết lập trình tự
+                                      handleCellColorClick(imSeq.hatchIndex, section as "deck" | "hold", "IM");
                                     }
                                   }}
-                                  onClick={() => {
-                                    if (imSeq[section]) {
-                                      handlePasteColor(
-                                        imSeq.hatchIndex,
-                                        section as "deck" | "hold",
-                                        "IM"
-                                      );
-                                    }
+                                  onContextMenu={e => {
+                                    e.preventDefault();
+                                    setDeletingCell({
+                                      hatchIndex: imSeq.hatchIndex,
+                                      section: section as "deck" | "hold",
+                                      classType: "IM",
+                                    });
                                   }}
                                 >
                                   <Tooltip
@@ -1031,13 +1047,10 @@ function CraneAllocation() {
                                     }
                                     title={
                                       <button
-                                        onClick={() =>
-                                          handleDeleteCell(
-                                            imSeq.hatchIndex,
-                                            section as "deck" | "hold",
-                                            "IM"
-                                          )
-                                        }
+                                        onClick={() => {
+                                          // e.stopPropagation();
+                                          handleDeleteCell(imSeq.hatchIndex, section as "deck" | "hold", "IM");
+                                        }}
                                       >
                                         Xóa
                                       </button>
@@ -1048,15 +1061,15 @@ function CraneAllocation() {
                                     <div
                                       style={{
                                         width: "100px",
-                                        height: "25px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         backgroundColor:
-                                          imSeq[section].seq !== null
+                                          imSeq[section].hatchSeq !== null
                                             ? imSeq[section].equColor || "white"
                                             : "transparent",
-                                        cursor: imSeq[section]?.seq
-                                          ? "pointer"
-                                          : "not-allowed",
+                                        cursor: isSettingSeq
+                                          ? (imSeq[section].equColor && !imSeq[section].hatchSeq ? "pointer" : "not-allowed")
+                                          : (selectedColor ? "pointer" : "not-allowed"),
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
@@ -1064,7 +1077,7 @@ function CraneAllocation() {
                                         fontWeight: "bold",
                                       }}
                                       onClick={() => {
-                                        if (imSeq[section].seq !== null) {
+                                        if (imSeq[section].hatchSeq !== null) {
                                           setDeletingCell({
                                             hatchIndex: imSeq.hatchIndex,
                                             section: section as "deck" | "hold",
@@ -1073,11 +1086,11 @@ function CraneAllocation() {
                                         }
                                       }}
                                     >
-                                      {imSeq[section].seq === null ? (
+                                      {imSeq[section].hatchSeq === null ? (
                                         <div
                                           style={{
                                             width: "100px",
-                                            height: "25px",
+                                            height: "30px",
                                           }}
                                         >
                                           <div
@@ -1161,13 +1174,10 @@ function CraneAllocation() {
                                     }
                                     title={
                                       <button
-                                        onClick={() =>
-                                          handleDeleteCell(
-                                            exSeq.hatchIndex,
-                                            section,
-                                            "EX"
-                                          )
-                                        }
+                                        onClick={e => {
+                                          e.stopPropagation();
+                                          handleDeleteCell(exSeq.hatchIndex, section as "deck" | "hold", "EX");
+                                        }}
                                       >
                                         Xóa
                                       </button>
@@ -1178,7 +1188,7 @@ function CraneAllocation() {
                                     <div
                                       style={{
                                         width: "100px",
-                                        height: "25px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         backgroundColor:
                                           exSeq[section].seq !== null
@@ -1197,7 +1207,7 @@ function CraneAllocation() {
                                         if (exSeq[section].seq !== null) {
                                           setDeletingCell({
                                             hatchIndex: exSeq.hatchIndex,
-                                            section,
+                                            section: section as "deck" | "hold",
                                             classType: "EX",
                                           });
                                         }
@@ -1207,7 +1217,7 @@ function CraneAllocation() {
                                         <div
                                           style={{
                                             width: "100px",
-                                            height: "25px",
+                                            height: "30px",
                                           }}
                                         >
                                           <div
@@ -1288,8 +1298,8 @@ function CraneAllocation() {
                                   {hatch.deck.map((slot: any) => (
                                     <div
                                       style={{
-                                        width: "22px",
-                                        height: "25px",
+                                        width: "33px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         display: "flex",
                                         alignItems: "center",
@@ -1317,8 +1327,8 @@ function CraneAllocation() {
                                   {hatch.hold.map((slot: any) => (
                                     <div
                                       style={{
-                                        width: "22px",
-                                        height: "25px",
+                                        width: "33px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         display: "flex",
                                         alignItems: "center",
@@ -1365,8 +1375,8 @@ function CraneAllocation() {
                                   {hatch.deck.map((slot: any) => (
                                     <div
                                       style={{
-                                        width: "22px",
-                                        height: "25px",
+                                        width: "33px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         display: "flex",
                                         alignItems: "center",
@@ -1395,7 +1405,7 @@ function CraneAllocation() {
                                     <div
                                       style={{
                                         width: "33px",
-                                        height: "25px",
+                                        height: "30px",
                                         border: "1.4px solid black",
                                         display: "flex",
                                         alignItems: "center",
@@ -1424,111 +1434,6 @@ function CraneAllocation() {
             <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
           </div>
         }
-        // content3={
-        //   <div className="schedule-container">
-        //     <Row className="schedule-row">
-        //       {schedule.map((date) => (
-        //         <>
-        //           {/* Datetime Column */}
-        //           <Col span={3} className="datetime-column">
-        //             <span className="datetime-column-date">
-        //               <div style={{ color: date.colorDayInWeek }}>
-        //                 {date.dayInWeek}
-        //               </div>
-        //               <div>{dayjs(date.dayInMonth).format("DD/MM/YYYY")}</div>
-        //             </span>
-        //           </Col>
-
-        //           {/* Time Column */}
-        //           <Col span={2} className="time-column">
-        //             {data.map((item, index) => (
-        //               <div key={index} className="time-slot">
-        //                 {dayjs(date.dayInMonth).format("DD/MM/YYYY")} {item.time}
-        //               </div>
-        //             ))}
-        //           </Col>
-
-        //           {/* Containers Grid */}
-        //           <Col
-        //             span={19}
-        //             style={{ position: "relative" }}
-        //             className="container-column"
-        //           >
-        //             {Array.from({ length: 144 }).map((_, rowIndex) => (
-        //               <div key={rowIndex} className="container-row">
-        //                 {Array.from({ length: 5 }).map((_, colIndex) => {
-        //                   const container =
-        //                     data[rowIndex]?.containers.find(
-        //                       (c) => c.column === colIndex + 1
-        //                     ) || null;
-        //                   const baseRowHeight = 50;
-        //                   return (
-        //                     <div
-        //                       key={colIndex}
-        //                       className="container-cell"
-        //                       style={{
-        //                         backgroundColor:
-        //                           container?.color || "transparent",
-        //                         gridColumn: container
-        //                           ? `span ${container.colSpan || 4}`
-        //                           : undefined,
-        //                         gridRow: container
-        //                           ? `span ${container.rowSpan || 1}`
-        //                           : undefined,
-        //                       }}
-        //                     >
-        //                       <div
-        //                         style={{
-        //                           backgroundColor: container?.color,
-        //                           height: `${
-        //                             baseRowHeight * (container?.rowSpan || 1)
-        //                           }px`,
-        //                           display: "flex",
-        //                           alignItems: "center",
-        //                           position: "relative",
-        //                           padding: "8px",
-        //                           justifyContent: "center",
-        //                           color: "white",
-        //                           fontWeight: "bold",
-        //                           borderRadius: "4px",
-        //                           textAlign: "center",
-        //                           width: "140%",
-        //                           zIndex: 1,
-        //                         }}
-        //                       >
-        //                         {container?.text}
-        //                         {container?.isNamHam && (
-        //                           <div
-        //                             style={{
-        //                               position: "absolute",
-        //                               bottom: -30,
-        //                               backgroundColor: "#12825F",
-        //                               height: "22px",
-        //                               width: "100%",
-        //                               display: "flex",
-        //                               alignItems: "center",
-        //                               justifyContent: "center",
-        //                               color: "white",
-        //                               fontWeight: "bold",
-        //                               borderRadius: "4px",
-        //                               textAlign: "center",
-        //                             }}
-        //                           >
-        //                             Nắp hầm
-        //                           </div>
-        //                         )}
-        //                       </div>
-        //                     </div>
-        //                   );
-        //                 })}
-        //               </div>
-        //             ))}
-        //           </Col>
-        //         </>
-        //       ))}
-        //     </Row>
-        //   </div>
-        // }
         content3={
           <div
             className=""
@@ -1543,17 +1448,17 @@ function CraneAllocation() {
                 <Cbutton onClick={handleAddClick}>Lịch trình cẩu tàu</Cbutton>
               </div>
               <div>
-                <Cbutton onClick={handleSetSequence}>THIẾT LẬP TRÌNH TỰ</Cbutton>
+                <Cbutton onClick={handleSetSequence} disabled={isSettingSeq}>THIẾT LẬP TRÌNH TỰ</Cbutton>
               </div>
               <div className="save-button">
-                <Cbutton 
-                onClick={handleSaveChanges} 
-                disabled={isSaving}
-                style={{
-                  border: "1px solid #106754",
-                  backgroundColor: "#ffffff",
-                  color:" #106754",
-                }}
+                <Cbutton
+                  onClick={handleSaveChanges}
+                  disabled={isSaving}
+                  style={{
+                    border: "1px solid #106754",
+                    backgroundColor: "#ffffff",
+                    color: " #106754",
+                  }}
                 >
                   {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
                 </Cbutton>
