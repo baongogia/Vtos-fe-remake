@@ -360,7 +360,7 @@ const Assignment: React.FC = () => {
           bay: col.headerName, // hoặc format lại nếu cần
           row: r.rowNo,
           bayIdx: String(bayIdx),
-          rowIdx: String(rowIdx),
+          rowIdx: String(rowIdx + 1),
           chkOrder,
         };
       })
