@@ -142,7 +142,7 @@ function ShipDesign() {
         console.error("Error fetching bay details:", error);
       }
     } else {
-      console.log(`Bay ${bayAmount} is already loaded.`);
+      // console.log(`Bay ${bayAmount} is already loaded.`);
       updateBayConfigurations(shipDesignData);
     }
   };
@@ -243,8 +243,8 @@ function ShipDesign() {
 
     setShipDesignData(updatedData);
 
-    console.log("Data pasted into bay:", selectedBay, newData);
-    message.success("Data pasted successfully.");
+    // console.log("Data pasted into bay:", selectedBay, newData);
+    message.success(t("dataPasteSuccess"));
     updateBayState(selectedBay, updatedData);
     updateBayConfigurations(shipDesignData);
   };
@@ -625,32 +625,32 @@ function ShipDesign() {
       const dataUpdateBayDesgin: any = {
         bays: groupedBayData,
       };
-      console.log(dataUpdateBayDesgin);
+      // console.log(dataUpdateBayDesgin);
 
       setLoading(true);
       if (dataBayAmount.bays.length > 0) {
         await addShipDesign(shipCD, dataBayAmount);
         setAddedBays([]);
-        toast.success("Thêm thông tin sơ đồ tàu thành công");
+        toast.success(t("toastAddBaySuccess"));
       }
       if (dataBayAmountUpdate.bays.length > 0) {
         await updateShipDesign(shipCD, dataBayAmountUpdate);
         setEditedBays([]);
-        toast.success("Cập nhật thông tin sơ đồ tàu thành công");
+        toast.success(`${t("toastUpdateBaySuccess")}`);
       }
       if (dataBayAmountDelete.bayHatchIds.length > 0) {
         await deleteShipDesign(dataBayAmountDelete);
         setDeletedBays([]);
-        toast.success("Xóa thông tin sơ đồ tàu thành công");
+        toast.success(`${t("toastDeleteBaySuccess")}`);
       }
       if (baysToAdd.length > 0) {
         await addBayDesign(shipCD, dataAddBayDesgin);
-        toast.success("Thêm bay mới thành công.");
+        toast.success(`${t("toastAddBayDesignSuccess")}`);
       }
 
       if (baysToUpdate.length >= 0) {
         await updateBayDesign(shipCD, dataUpdateBayDesgin);
-        toast.success("Cập nhật bay thành công.");
+        toast.success(`${t("toastUpdateBayDesignSuccess")}`);
       }
       setShipDesignData([]);
       setInitialBayData([]);
@@ -658,7 +658,7 @@ function ShipDesign() {
       fetchBayDetail(dataBay[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
-      toast.error("Lưu thất bại !!!");
+      toast.error(`${t("toastErrorSaveBay")}`);
     } finally {
       setLoading(false);
     }
@@ -669,7 +669,7 @@ function ShipDesign() {
   };
   const handleClear = () => {
     if (!selectedBay) {
-      message.warning("Không có bay nào được chọn để xóa.");
+      message.warning(`${t("toastWarningClear")}`);
       return;
     }
     // Lọc ra các dữ liệu không thuộc bay đang chọn
@@ -687,9 +687,9 @@ function ShipDesign() {
     setHighedDivs(new Set());
     setSnowedDivs(new Set());
 
-    message.success(`Đã xóa tất cả dữ liệu trong bay ${selectedBay}.`);
+    message.success(`${t("toast")} ${selectedBay}.`);
 
-    console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
+    // console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
   };
 
   //updateBay
@@ -1317,8 +1317,8 @@ function ShipDesign() {
 
       setDataBay(updatedDataBay);
       setAddedBays(updatedAddedBays);
-      console.log("Updated dataBay:", updatedDataBay);
-      console.log("Updated addedBays:", updatedAddedBays);
+      // console.log("Updated dataBay:", updatedDataBay);
+      // console.log("Updated addedBays:", updatedAddedBays);
 
       // Thêm vào `editedBays` nếu có `id`
       if (editableValueBay?.id) {
