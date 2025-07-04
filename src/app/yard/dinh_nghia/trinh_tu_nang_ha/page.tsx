@@ -8,16 +8,18 @@ import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
 import { toast } from "react-toastify";
 import BayView from "./Bay";
 import RowView from "./Row";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [viewMode, setViewMode] = useState<"Bay" | "Row">("Bay");
   const [selectedBlock, setSelectedBlock] = useState<string>("");
   const [blockOptions, setBlockOptions] = useState<
@@ -154,6 +156,7 @@ export default function LiftOnOffOrder() {
   }, []);
 
   const saveSequence = async () => {
+    console.log("Saving sequence with editedRows:", editedRows);
     const seqmodels = editedRows.length
       ? editedRows.map((row) => ({ typeCd: row.typeCd, detail: row.detail }))
       : blockData.map((row) => ({ typeCd: row.typeCd, detail: row.detail }));
@@ -208,6 +211,70 @@ export default function LiftOnOffOrder() {
 
     return baseStyle;
   };
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+  const onCellValueChanged = useCallback(
+    async (event: CellValueChangedEvent) => {
+      if (event.rowIndex === null) return;
+      const updatedData = [...blockData];
+      updatedData[event.rowIndex] = {
+        ...updatedData[event.rowIndex],
+        typeCd: event.data.typeCd,
+        detail: event.data.detail,
+      };
+      setBlockData(updatedData);
+
+      setEditedRows((prev: any) => {
+        const exists = prev.find((r: any) => r.rowIndex === event.rowIndex);
+        if (exists) {
+          return prev.map((r: any) =>
+            r.rowIndex === event.rowIndex
+              ? {
+                  ...r,
+                  typeCd: event.data.typeCd,
+                  detail: event.data.detail,
+                }
+              : r
+          );
+        }
+        return [
+          ...prev,
+          {
+            rowIndex: event.rowIndex, // đã kiểm tra null nên an toàn
+            typeCd: event.data.typeCd,
+            detail: event.data.detail,
+          },
+        ];
+      });
+    },
+    []
+  );
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: any[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
+            typeCd: "",
+            block: selectedBlock,
+            detail: "",
+            rowIndex: blockData.length + i, // Đặt rowIndex dựa trên số
+          });
+        }
+        setBlockData((prev) => [...newRows, ...prev]);
+        toast.success(mes("success.rowsAdded", { count: count }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
+      }
+    },
+    [mes, selectedBlock, blockData]
+  );
 
   // Add CSS for save animation
   useEffect(() => {
@@ -297,40 +364,17 @@ export default function LiftOnOffOrder() {
           gridRef={gridRef}
           rowData={blockData}
           columnDefs={columnDefs}
-          onCellValueChanged={(params) => {
-            if (params.rowIndex === null) return;
-            const updatedData = [...blockData];
-            updatedData[params.rowIndex] = {
-              ...updatedData[params.rowIndex],
-              typeCd: params.data.typeCd,
-              detail: params.data.detail,
-            };
-            setBlockData(updatedData);
-
-            setEditedRows((prev: any) => {
-              const exists = prev.find(
-                (r: any) => r.rowIndex === params.rowIndex
-              );
-              if (exists) {
-                return prev.map((r: any) =>
-                  r.rowIndex === params.rowIndex
-                    ? {
-                        ...r,
-                        typeCd: params.data.typeCd,
-                        detail: params.data.detail,
-                      }
-                    : r
-                );
-              }
-              return [
-                ...prev,
-                {
-                  rowIndex: params.rowIndex, // đã kiểm tra null nên an toàn
-                  typeCd: params.data.typeCd,
-                  detail: params.data.detail,
-                },
-              ];
-            });
+          onSelectionChanged={onSelectionChanged}
+          onCellValueChanged={onCellValueChanged}
+          showActionButtons
+          actionButtonsProps={{
+            hideSave: true,
+            hideDelete: true,
+            hideDivider: true,
+            rowSelected,
+            modalInitialCount: 1,
+            showAddRowsModal: true,
+            onModalOk: handleModalOk,
           }}
         />
       }

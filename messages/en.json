@@ -57,7 +57,16 @@
   "ShipDesign": {
     "dataCopy": "Data copied successfully for selected bay and options.",
     "noMatchingData": "No matching data found for the selected bay and options.",
-    "noDataPaste": "No data to paste. Please copy data first."
+    "noDataPaste": "No data to paste. Please copy data first.",
+    "dataPasteSuccess": "Data pasted successfully.",
+    "toast": "All data in the compartment has been erased",
+    "toastAddBaySuccess": "Added ship diagram information successfully",
+    "toastUpdateBaySuccess": "Ship diagram information updated successfully",
+    "toastDeleteBaySuccess": "Deleted ship chart information successfully",
+    "toastAddBayDesignSuccess": " New flight added successfully.",
+    "toastUpdateBayDesignSuccess": "Flight update successful.",
+    "toastErrorSaveBay": "Save failed!!!",
+    "toastWarningClear": "No bays are selected for deletion."
   },
   "SiderCategory": {
     "title_group_1": "General category",

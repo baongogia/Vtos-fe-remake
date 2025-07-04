@@ -57,7 +57,16 @@
   "ShipDesign": {
     "dataCopy": "Sao chép dữ liệu thành công",
     "noMatchingData": "Không tìm thấy dữ liệu",
-    "noDataPaste": "Không có data để dán. Sao chép dữ liệu trước."
+    "noDataPaste": "Không có data để dán. Sao chép dữ liệu trước.",
+    "dataPasteSuccess": "Dán dữ liệu thành công!",
+    "toast": "Đã xóa tất cả dữ liệu trong bay",
+    "toastAddBaySuccess": "Thêm thông tin sơ đồ tàu thành công",
+    "toastUpdateBaySuccess": "Cập nhật thông tin sơ đồ tàu thành công",
+    "toastDeleteBaySuccess": "Xóa thông tin sơ đồ tàu thành công",
+    "toastAddBayDesignSuccess": "Thêm bay mới thành công.",
+    "toastUpdateBayDesignSuccess": "Cập nhật bay thành công.",
+    "toastErrorSaveBay": "Lưu thất bại !!!",
+    "toastWarningClear": "Không có bay nào được chọn để xóa."
   },
   "SiderCategory": {
     "title_group_1": "Danh mục chung",

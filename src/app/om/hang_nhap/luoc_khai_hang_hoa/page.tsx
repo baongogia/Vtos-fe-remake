@@ -1,12 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 // import CAccountSelect from "@/components/basicUI/CapiSelect/AccountSelect";
-import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
+import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
@@ -36,6 +35,7 @@ import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpe
 import { excelUtils } from "@/utils/client/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
@@ -45,7 +45,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Modal, Row, Upload } from "antd";
+import { Button, Col, Form, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -54,17 +54,10 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
-import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
-import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
