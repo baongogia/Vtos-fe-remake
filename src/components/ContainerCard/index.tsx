@@ -15,6 +15,8 @@ const ContainerCard = ({
   loading = false,
   selected = false, // Default to false
 }: ContainerCardProps) => {
+  console.log("ContainerCard job:", job);
+
   return (
     <Card
       className={`tally-container-card ${selected ? "card-selected" : ""}`}
@@ -53,7 +55,7 @@ const ContainerCard = ({
         <div className="sequence-badges">
           <div className="sequence-badge badge">
             <div className="seq-item cntr">
-              {job.cntrJobSeq?.toString() || "..."}
+              {job.cntrSeq?.toString() || "..."}
             </div>
             <div className="seq-item hatch">{job.hatchSeq || "..."}</div>
           </div>

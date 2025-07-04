@@ -171,8 +171,10 @@ export const getBlockData = (block: string) => {
 export const getBRT = (block: string) => {
   return api.get(`/v1/yardPlanning/sequence-setup/bay-row-view?block=${block}`);
 };
-export const getBayRef = (block: string) => {
-  return api.get(`/v1/yardPlanning/sequence-setup/bayref?block=${block}`);
+export const getBayRef = (block: string, typeCd: string) => {
+  return api.get(
+    `/v1/yardPlanning/sequence-setup/bayref?block=${block}&typeCd=${typeCd}`
+  );
 };
 
 export const updateBayRef = (data: any) => {

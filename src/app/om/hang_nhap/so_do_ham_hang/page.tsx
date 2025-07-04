@@ -1463,7 +1463,6 @@ const StowageBayPlan: React.FC = () => {
         );
         return;
       }
-      console.log("itemErrorsFromRedux", itemErrorsFromRedux);
 
       const hasVPosErrors = itemErrorsFromRedux.some((item) =>
         item.errors.some((err) => err.field === "vPos")
@@ -1474,6 +1473,8 @@ const StowageBayPlan: React.FC = () => {
         return;
       }
       const updatedRowIds = new Set<string>();
+      console.log("Edited Rows:", editedRows);
+
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -1534,6 +1535,12 @@ const StowageBayPlan: React.FC = () => {
 
           return; // Dừng lại nếu có lỗi
         }
+        // Xử lý thêm các hàng mới và cập nhật các hàng đã có
+        let hasAddErrors = false;
+        let hasUpdateErrors = false;
+        let addErrorCount = 0;
+        let updateErrorCount = 0;
+
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           const newEntries = newRows.map((row) => {
@@ -1547,6 +1554,8 @@ const StowageBayPlan: React.FC = () => {
           };
           const erro = await addListCntrDetailsExport(data);
           if (erro.data.length > 0) {
+            hasAddErrors = true;
+            addErrorCount = erro.data.length;
             console.log("Errors from addListCntrDetailsExport:", erro.data);
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
@@ -1578,15 +1587,11 @@ const StowageBayPlan: React.FC = () => {
                 return isInErrorData;
               })
             );
-
-            toast.error(
-              `Có ${erro.data.length} dòng lỗi. Vui lòng kiểm tra lại.`
+          } else {
+            toast.success(
+              mes("success.newCustomersAdded", { count: newEntries.length })
             );
-            return;
           }
-          toast.success(
-            mes("success.newCustomersAdded", { count: newEntries.length })
-          );
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -1603,10 +1608,55 @@ const StowageBayPlan: React.FC = () => {
           const data = {
             containers: updatedEntries as dtoCntrDetails[],
           };
-          await updateCntrDetailsExport(data as dtoCntrDetails);
-          toast.success(
-            mes("success.customersUpdated", { count: changedValues.length })
+          const erro = await updateCntrDetailsExport(data as dtoCntrDetails);
+          if (erro.data.length > 0) {
+            hasUpdateErrors = true;
+            updateErrorCount = erro.data.length;
+            console.log("Errors from updateCntrDetailsExport:", erro.data);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.cntrDetailId === row.id
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.unitKey) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.cntrDetailId === row.id
+                );
+                return isInErrorData;
+              })
+            );
+          } else {
+            toast.success(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          }
+        }
+
+        // Nếu có lỗi từ quá trình thêm mới hoặc cập nhật, dừng lại và không tiến hành các bước tiếp theo
+        if (hasAddErrors || hasUpdateErrors) {
+          const totalErrors = addErrorCount + updateErrorCount;
+          toast.error(
+            `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
           );
+          return;
         }
 
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
@@ -1646,6 +1696,7 @@ const StowageBayPlan: React.FC = () => {
     changedValues,
     fetchDataCus,
     duplicateCusIDs,
+    selectedShipKey?.shipKey,
   ]);
   const handleImportToAdd = useCallback(
     async (file: File) => {
@@ -1791,82 +1842,79 @@ const StowageBayPlan: React.FC = () => {
   }, []);
   // Sử dụng hook để hỗ trợ dán dữ liệu
   usePasteHandler(
-    () => rowData, // Hàm lấy dữ liệu hiện tại
+    () => rowData,
     (newData) => {
-      setRowData(newData); // Cập nhật dữ liệu mới
-      // console.log("Dữ liệu sau khi paste:", newData);
-      // Kiểm tra và thêm vào `editedRows`
-      setEditedRows((prevEditedRows) => {
-        try {
-          // Create a copy of the previous edited rows
-          const updatedEditedRows = [...prevEditedRows];
+      // Convert string boolean values to actual booleans
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
 
-          // Track any issues during processing
-          const issues: string[] = [];
-
-          newData.forEach((newItem) => {
-            // Skip items without container numbers
-            if (!newItem.cntrNo) {
-              issues.push("Found item without container number");
-              return;
+        // Check for boolean fields based on columnDefs
+        columnDefs.forEach((col) => {
+          const field = col.field as string;
+          if (field && processedItem[field] !== undefined) {
+            // Handle known boolean fields explicitly
+            if (field === "vgm") {
+              if (typeof processedItem[field] === "string") {
+                processedItem[field] =
+                  processedItem[field]?.toString().toLowerCase() === "true" ||
+                  processedItem[field] === "1";
+              }
             }
-
-            const existingIndex = updatedEditedRows.findIndex(
-              (editedItem) => getItemId(editedItem) === getItemId(newItem)
-            );
-
-            if (existingIndex !== -1) {
-              // If the item exists, update it while preserving existing data
-              updatedEditedRows[existingIndex] = {
-                ...updatedEditedRows[existingIndex],
-                ...newItem,
-                shipKey:
-                  updatedEditedRows[existingIndex].shipKey ||
-                  newItem.shipKey ||
-                  selectedShipKey?.shipKey ||
-                  "",
-              };
-            } else {
-              // Add new item with shipKey if possible
-              updatedEditedRows.push({
-                ...newItem,
-                shipKey: newItem.shipKey || selectedShipKey?.shipKey || "",
-                shipCD: newItem.shipCD || selectedShipKey?.shipCD || "",
-                shipYear: newItem.shipYear || selectedShipKey?.shipYear || 0,
-                shipVoy: newItem.shipVoy || selectedShipKey?.shipVoy || "",
-                cmStatus: newItem.cmStatus || "B",
-              });
-            }
-          });
-
-          // Log any issues for debugging
-          if (issues.length > 0) {
-            console.warn("Issues during paste processing:", issues);
           }
+        });
 
-          return updatedEditedRows;
-        } catch (error) {
-          console.error("Error processing pasted data:", error);
-          // On error, return original data to prevent data loss
-          return prevEditedRows;
-        }
+        return processedItem;
       });
-    }, // Hàm cập nhật dữ liệu
-    gridRef, // Tham chiếu tới bảng
+
+      setRowData(processedData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        processedData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
     (changes) => {
-      // console.log("Danh sách các thay đổi khi paste:", changes);
+      // Apply the same boolean conversion to changes
+      const processedChanges = changes.map((change) => {
+        if (!change.id || !change.data) return change;
+
+        const processedData = { ...change.data };
+        // Handle known boolean fields
+        if ("vgm" in processedData && typeof processedData.vgm === "string") {
+          processedData.vgm =
+            processedData.vgm?.toString().toLowerCase() === "true" ||
+            processedData.vgm === "1";
+        }
+
+        return { ...change, data: processedData };
+      });
+
       setChangedValues((prevChangedValues) => {
         const updatedChanges = [...prevChangedValues];
 
-        changes.forEach((newChange) => {
-          // Bỏ qua các mục không có id
+        processedChanges.forEach((newChange) => {
           if (!newChange.id) return;
           const existingIndex = updatedChanges.findIndex(
             (change) => change.id === newChange.id
           );
 
           if (existingIndex !== -1) {
-            // Nếu id đã tồn tại, cập nhật data
             updatedChanges[existingIndex] = {
               ...updatedChanges[existingIndex],
               data: {
@@ -1875,7 +1923,6 @@ const StowageBayPlan: React.FC = () => {
               },
             };
           } else {
-            // Nếu id chưa tồn tại, thêm vào danh sách
             updatedChanges.push(newChange);
           }
         });
