@@ -2,6 +2,7 @@ export interface dtoGCWORK {
   id?: string;
   code?: string;
   shipKey: string;
+  isContOnJob?: boolean;
   cntrClass?: string | null;
   cntrNo?: string | null;
   jobStatus?: string | null;

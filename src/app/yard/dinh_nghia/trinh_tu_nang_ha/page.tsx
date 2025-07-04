@@ -298,8 +298,7 @@ export default function LiftOnOffOrder() {
           rowData={blockData}
           columnDefs={columnDefs}
           onCellValueChanged={(params) => {
-            if (params.rowIndex === null) return; // 👈 Thêm kiểm tra null
-
+            if (params.rowIndex === null) return;
             const updatedData = [...blockData];
             updatedData[params.rowIndex] = {
               ...updatedData[params.rowIndex],
@@ -364,6 +363,7 @@ export default function LiftOnOffOrder() {
                 ) : (
                   <RowView
                     BLOCK={selectedBlock}
+                    blockData={blockData}
                     setBays={setBays}
                     isDeleteMode={isDeleteMode}
                   />
