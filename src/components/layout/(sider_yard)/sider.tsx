@@ -32,6 +32,7 @@ interface MenuMapping {
     title: string;
     group?: string;
     link?: string;
+    order?: number;
   };
 }
 
@@ -55,48 +56,76 @@ export default function SiderYard() {
   };
   const t = useTranslations("SiderYard");
   const menuMapping: MenuMapping = {
-    dinh_nghia_bai: { icon: <FiMap />, title: t("yard_define") },
-    dinh_nghia_mau: { icon: <AiOutlineBgColors />, title: t("color_define") },
+    dinh_nghia_bai: {
+      icon: <FiMap />,
+      title: t("yard_define"),
+      group: "dinh_nghia",
+    },
+    dinh_nghia_mau: {
+      icon: <AiOutlineBgColors />,
+      title: t("color_define"),
+      group: "dinh_nghia",
+    },
     dinh_nghia_thiet_bi: {
       icon: <GiFactory />,
       title: t("equipment_define"),
+      group: "dinh_nghia",
     },
     dinh_nghia_vung_phu: {
       icon: <RiMapPin2Line />,
       title: t("sub_area_define"),
+      group: "dinh_nghia",
     },
     nhom_trong_luong: {
       icon: <RiWeightFill />,
       title: t("weight_group"),
+      group: "dinh_nghia",
     },
     tieu_chi_gom_nhom: {
       icon: <FiFilter />,
       title: t("group_criteria"),
+      group: "dinh_nghia",
     },
     trinh_tu_nang_ha: {
       icon: <FaDumbbell />,
       title: t("lifting_procedure"),
-    },
-    chon_tau: { icon: <IoMdBoat />, title: t("select_vessel") },
-    danh_sach_container_theo_vung: {
-      icon: <FaBoxes />,
-      title: t("container_list_by_area"),
-    },
-    hien_thi_toan_block: {
-      icon: <MdViewModule />,
-      title: t("display_all_blocks"),
-    },
-    ke_hoach_vung: {
-      icon: <BsMap />,
-      title: t("area_plan"),
+      group: "dinh_nghia",
     },
     lap_pre_planning: {
       icon: <AiOutlineFileAdd />,
       title: t("create_pre_planning"),
+      group: "ke_hoach",
+      order: 3,
+    },
+    chon_tau: {
+      icon: <IoMdBoat />,
+      title: t("select_vessel"),
+      group: "ke_hoach",
+      order: 1,
+    },
+    danh_sach_container_theo_vung: {
+      icon: <FaBoxes />,
+      title: t("container_list_by_area"),
+      group: "ke_hoach",
+      order: 4,
+    },
+    hien_thi_toan_block: {
+      icon: <MdViewModule />,
+      title: t("display_all_blocks"),
+      group: "ke_hoach",
+      order: 2,
+    },
+    ke_hoach_vung: {
+      icon: <BsMap />,
+      title: t("area_plan"),
+      group: "ke_hoach",
+      order: 5,
     },
     xoa_plan: {
       icon: <AiOutlineDelete />,
       title: t("delete_plan"),
+      group: "ke_hoach",
+      order: 6,
     },
   };
   const groupMapping: GroupMapping = {

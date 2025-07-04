@@ -24,6 +24,7 @@ interface MenuMapping {
   [key: string]: {
     title?: string;
     icon?: JSX.Element;
+    order?: number;
   };
 }
 
@@ -97,6 +98,13 @@ export const createCategoriesData = (
         }
 
         categoriesData[groupKeyFormatted].push(category);
+
+        // Sắp xếp categories theo order nếu có
+        categoriesData[groupKeyFormatted].sort((a, b) => {
+          const orderA = menuMapping[Object.keys(menuMapping).find(k => menuMapping[k].title === a.title) || '']?.order || 999;
+          const orderB = menuMapping[Object.keys(menuMapping).find(k => menuMapping[k].title === b.title) || '']?.order || 999;
+          return orderA - orderB;
+        });
 
         // Điều chỉnh link dựa trên số lượng phân mục
         if (categoriesData[groupKeyFormatted].length === 1) {
