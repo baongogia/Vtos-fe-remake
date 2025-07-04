@@ -1653,6 +1653,18 @@ const StowageBayPlan: React.FC = () => {
         // Nếu có lỗi từ quá trình thêm mới hoặc cập nhật, dừng lại và không tiến hành các bước tiếp theo
         if (hasAddErrors || hasUpdateErrors) {
           const totalErrors = addErrorCount + updateErrorCount;
+          if (addErrorCount === 0) {
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => !row.hasOwnProperty("unitKey"))
+            );
+          } else if (updateErrorCount === 0) {
+            setEditedRows((prevEditedRows) =>
+              //lộc tất cả tk có id
+              prevEditedRows.filter(
+                (row) => row.id === undefined || row.id === null
+              )
+            );
+          }
           toast.error(
             `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
           );

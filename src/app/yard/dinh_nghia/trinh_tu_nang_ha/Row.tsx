@@ -10,6 +10,7 @@ const globalRefNoTracker = new Map<string, number>();
 type RowViewProps = {
   BLOCK: string;
   isDeleteMode: boolean;
+  blockData?: any[]; // Optional prop to pass block data
   setBays: React.Dispatch<
     React.SetStateAction<
       {
@@ -43,7 +44,12 @@ interface Data {
   rowIdx: number;
 }
 
-const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
+const RowView: React.FC<RowViewProps> = ({
+  BLOCK,
+  setBays,
+  blockData,
+  isDeleteMode,
+}) => {
   const hasShownToast = useRef(false);
   const normalizeRow = (r: string) => r.padStart(2, "0");
   const [isDragging, setIsDragging] = useState(false);
@@ -96,6 +102,9 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
 
     // Load new data
     (async () => {
+      if (!blockData || blockData.length === 0) {
+        return;
+      }
       try {
         const brt = await getBRT(BLOCK);
         const { mxbay, mxrow, mxtier, bay, row } = brt.data;
@@ -104,7 +113,7 @@ const RowView: React.FC<RowViewProps> = ({ BLOCK, setBays, isDeleteMode }) => {
         console.error(e);
       }
       try {
-        const br = await getBayRef(BLOCK);
+        const br = await getBayRef(BLOCK, blockData[0]?.typeCd);
         const formatted = br.data.map((it: any) => ({
           ...it,
           tier: +it.tier,

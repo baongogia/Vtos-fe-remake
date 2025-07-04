@@ -59,6 +59,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import CustomInvalidCntrNoISORenderer from "../../../../components/checkContainerISO/CustomInvalidCntrISO";
+
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -1148,6 +1149,8 @@ const TransitContainer: React.FC = () => {
       }
 
       const updatedRowIds = new Set<string>();
+      console.log("editedRows:", editedRows);
+
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -1201,9 +1204,13 @@ const TransitContainer: React.FC = () => {
               );
             }
           }
-
           return;
         }
+        // Xử lý thêm các hàng mới và cập nhật các hàng đã có
+        let hasAddErrors = false;
+        let hasUpdateErrors = false;
+        let addErrorCount = 0;
+        let updateErrorCount = 0;
         if (newRows.length > 0) {
           const dataNew = newRows.map(async (row) => {
             const filteredRow = Object.fromEntries(
@@ -1220,6 +1227,8 @@ const TransitContainer: React.FC = () => {
           const resolvedDataNew = await Promise.all(dataNew);
           const erro = await addCntrThru(resolvedDataNew);
           if (erro.data.length > 0) {
+            hasAddErrors = true;
+            addErrorCount = erro.data.length;
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
               prevRowData.map((row) => {
@@ -1250,34 +1259,86 @@ const TransitContainer: React.FC = () => {
                 return isInErrorData;
               })
             );
-
-            toast.error(
-              `Có ${erro.data.length} dòng lỗi. Vui lòng kiểm tra lại.`
+          } else {
+            toast.success(
+              mes("success.newCustomersAdded", { count: dataNew.length })
             );
-            return;
           }
-
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
         }
         if (updatedRows.length > 0) {
-          await Promise.all(
+          const updatedEntries = await Promise.all(
             changedValues.map(async (row: any) => {
               const { cargoTypeCD, ...restData } = row.data;
-              const updateData: any = {
+              return {
                 cntrThruId: row.id,
                 cargoType: cargoTypeCD,
                 ...restData,
               };
-              await updateCntrThru([updateData]);
             })
           );
-          toast.success(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
-        }
+          const erro = await updateCntrThru(updatedEntries);
+          if (erro.data.length > 0) {
+            hasUpdateErrors = true;
+            updateErrorCount = erro.data.length;
+            console.log("Errors from updateCntrDetailsExport:", erro.data);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.cntrThruId === row.id
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
 
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.unitKey) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.cntrThruId === row.id
+                );
+                return isInErrorData;
+              })
+            );
+          } else {
+            toast.success(
+              mes("success.customersUpdated", {
+                count: changedValues.length,
+              })
+            );
+          }
+        }
+        // Nếu có lỗi từ quá trình thêm mới hoặc cập nhật, dừng lại và không tiến hành các bước tiếp theo
+        if (hasAddErrors || hasUpdateErrors) {
+          const totalErrors = addErrorCount + updateErrorCount;
+          if (addErrorCount === 0) {
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => !row.hasOwnProperty("unitKey"))
+            );
+          } else if (updateErrorCount === 0) {
+            setEditedRows((prevEditedRows) =>
+              //lộc tất cả tk có id
+              prevEditedRows.filter(
+                (row) => row.id === undefined || row.id === null
+              )
+            );
+          }
+          toast.error(
+            `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
+          );
+          return;
+        }
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
             editedRows.some(
@@ -1524,7 +1585,7 @@ const TransitContainer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
-        layoutType={1}
+        layoutType={3}
         content1={
           <>
             <Form
@@ -1560,6 +1621,10 @@ const TransitContainer: React.FC = () => {
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
             </Form>
+          </>
+        }
+        content2={
+          <>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

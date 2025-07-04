@@ -44,6 +44,7 @@ import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { updateCntrSeq } from "./updateCntrSeq";
+import { MdOutlineWorkHistory } from "react-icons/md";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -67,6 +68,7 @@ export interface SavedDataGC extends SavedData {
   class?: string;
   weight?: number;
   unno?: string;
+  isContOnJob?: boolean;
   cntrNo?: string;
   cntrSeq?: number | null;
   isoSztp?: string | null;
@@ -495,6 +497,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         nTlCnt,
         class: className,
         unno,
+        isContOnJob,
       }) => {
         // Tìm mục tương ứng trong allBayDataGC
         const matchedData = allBayDataGC.find(
@@ -514,6 +517,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                   : pod === "FPOD"
                   ? fpoDischarge ?? ""
                   : "", // Đảm bảo poDischarge luôn là string
+              isContOnJob: isContOnJob ?? false, // Đảm bảo isContOnJob là boolean
               class: className ?? null, // Đảm bảo class luôn là string
               unno: unno ?? "", // Đảm bảo poDischarge luôn là string
               cntrNo: cntrNo ?? null, // Đảm bảo cntrNo là string hoặc null
@@ -578,6 +582,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               iCntHc: item.iCntHc,
               iCntRf: item.iCntRf,
               weight: item.weight,
+              isContOnJob: item.isContOnJob,
               class: item.class,
               unno: item.unno,
               poDischarge: item.poDischarge,
@@ -631,6 +636,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               nTlCnt: item.nTlCnt,
               cargoType: item.cargoType,
               status: item.status,
+              isContOnJob: item.isContOnJob,
             }
           : null;
       })
@@ -1998,6 +2004,29 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                             color: "black",
                                                             position:
                                                               "absolute",
+                                                            bottom: "-2px",
+                                                            right: "23px",
+                                                            fontWeight: "bold",
+                                                            fontSize: "10px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.isContOnJob ? (
+                                                            <MdOutlineWorkHistory
+                                                              size={12}
+                                                              color="#000"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
                                                             top: "2px",
                                                             right: "30px",
                                                             fontWeight: "bold",
@@ -2232,6 +2261,29 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           }}
                                                         >
                                                           {item.class}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            bottom: "-2px",
+                                                            right: "23px",
+                                                            fontWeight: "bold",
+                                                            fontSize: "10px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.isContOnJob ? (
+                                                            <MdOutlineWorkHistory
+                                                              size={12}
+                                                              color="#000"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
                                                         </div>
                                                         <div
                                                           style={{
