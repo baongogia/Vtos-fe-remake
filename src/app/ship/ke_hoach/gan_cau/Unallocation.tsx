@@ -6,25 +6,13 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Form } from "antd";
 import { useTranslations } from "next-intl";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./gancau.scss";
-import {
-  dtoUnAllocation,
-  dtoUnallocationRequest,
-} from "@/model/ship/ke-hoach/Allocation";
+import { dtoUnAllocation, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { toast } from "react-toastify";
-import {
-  getAllocation,
-  updateUnallocation,
-} from "@/services/ship-planning/api";
+import { getAllocation, updateUnallocation } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
 
 function Unallocation() {
@@ -42,12 +30,7 @@ function Unallocation() {
     async (inBound: boolean, outBound: boolean, lock: boolean) => {
       try {
         if (!shipData?.shipKey) return;
-        const res = await getAllocation(
-          shipData.shipKey,
-          inBound,
-          outBound,
-          lock
-        );
+        const res = await getAllocation(shipData.shipKey, inBound, outBound, lock);
         const data = res.data;
         setRowData(data);
       } catch (error) {
@@ -72,7 +55,7 @@ function Unallocation() {
 
   const handleUnallocation = async () => {
     if (!shipData?.shipKey) {
-      toast.error(t("missingShipKey"));
+      toast.error("Missing shipKey!");
       return;
     }
 
@@ -95,13 +78,14 @@ function Unallocation() {
 
     try {
       await updateUnallocation(updateData);
-      toast.success(t("successAllocation"));
+      toast.success("Allocation created successfully!");
       fetchData(inBound, outBound, true);
     } catch (error) {
-      toast.error(t("failedAllocation"));
+      toast.error("Failed to create allocation!");
       console.error(error);
     }
   };
+
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -149,18 +133,10 @@ function Unallocation() {
           }}
         >
           <div style={{ display: "flex", gap: "30px" }}>
-            <CcheckBox
-              value={inBound}
-              checked={inBound}
-              onChange={() => handleCheckChange("inBound")}
-            >
+            <CcheckBox value={inBound} checked={inBound} onChange={() => handleCheckChange("inBound")}>
               Inbound
             </CcheckBox>
-            <CcheckBox
-              value={outBound}
-              checked={outBound}
-              onChange={() => handleCheckChange("outBound")}
-            >
+            <CcheckBox value={outBound} checked={outBound} onChange={() => handleCheckChange("outBound")}>
               Outbound
             </CcheckBox>
           </div>

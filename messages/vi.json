@@ -3679,9 +3679,6 @@
     "shiftNo": "Mã ca",
     "unAllocated": "Hủy phân bổ",
     "select": "Chọn",
-    "missingShipKey": "Vui lòng chọn tàu !!",
-    "successAllocation": "Phân bổ thành công!",
-    "failedAllocation": "Phân bổ thất bại!",
     "successUnallocation": "Hủy phân bổ thành công!",
     "failedUnallocation": "Hủy phân bổ thất bại!",
     "noRowsSelected": "Không có hàng nào được chọn!"
