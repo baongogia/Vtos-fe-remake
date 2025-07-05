@@ -196,7 +196,7 @@ const BayView: React.FC<BayViewProps> = ({
           )
       )
       .map((cell) => {
-        const rowIdx = drawRow.row.findIndex((r) => r.rno === cell.row);
+        const rowIdx = drawRow.row.findIndex((r) => r.rno === cell.row) + 1;
         return {
           typeCd,
           bay: bayName, // Use the actual bay name from dragStartPoint
@@ -373,7 +373,7 @@ const BayView: React.FC<BayViewProps> = ({
       try {
         const typeCdToUse = selectedTypeCd || blockData[0]?.typeCd;
         if (!typeCdToUse) return;
-  
+
         const br = await getBayRef(BLOCK, typeCdToUse);
         const formatted = br.data.map((it: any) => ({
           ...it,
@@ -382,14 +382,14 @@ const BayView: React.FC<BayViewProps> = ({
           rowIdx: +it.rowIdx,
           row: normalizeRow(it.row),
         }));
-        
+
         setData(formatted);
         originalDataRef.current = [...formatted]; // Save original data
       } catch (e) {
         console.error(e);
       }
     })();
-  }, [BLOCK, selectedTypeCd, blockData[0]?.typeCd]);
+  }, [BLOCK, selectedTypeCd, blockData]);
 
   // Simplified updateBaysList function that just uses data
   const updateBaysList = useCallback(
@@ -592,7 +592,7 @@ const BayView: React.FC<BayViewProps> = ({
                             bayString,
                             bayIdx,
                             tier,
-                            rowIndex
+                            rowIndex + 1
                           )
                         }
                         onMouseMove={() => handleMouseMove(row, bayIdx, tier)}

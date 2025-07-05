@@ -4,7 +4,12 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { createSeqmodel, getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
+import {
+  createSeqmodel,
+  getBlockData,
+  getBlockOtp,
+  updateBayRef,
+} from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -29,7 +34,7 @@ export default function LiftOnOffOrder() {
     { typeCd: string; block: string; detail: string }[]
   >([]);
   const [editedRows, setEditedRows] = useState<
-    { typeCd: string; detail: string; rowIndex: number, unitKey: number }[]
+    { typeCd: string; detail: string; rowIndex: number; unitKey: number }[]
   >([]);
   const [selectedTypeCd, setSelectedTypeCd] = useState<string>("");
 
@@ -180,7 +185,9 @@ export default function LiftOnOffOrder() {
             await createSeqmodel(filteredRow);
           })
         );
-        toast.success(mes("success.newCustomersAdded", { count: newEntries.length }));
+        toast.success(
+          mes("success.newCustomersAdded", { count: newEntries.length })
+        );
       }
 
       setTimeout(() => {
@@ -229,7 +236,7 @@ export default function LiftOnOffOrder() {
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    const selectedRows = selectedNodes?.map(node => node.data) || [];
+    const selectedRows = selectedNodes?.map((node) => node.data) || [];
 
     // Cập nhật số lượng dòng được chọn
     setRowSelected(selectedRows.length);
@@ -262,10 +269,10 @@ export default function LiftOnOffOrder() {
           return prev.map((r: any) =>
             r.rowIndex === event.rowIndex
               ? {
-                ...r,
-                typeCd: event.data.typeCd,
-                detail: event.data.detail,
-              }
+                  ...r,
+                  typeCd: event.data.typeCd,
+                  detail: event.data.detail,
+                }
               : r
           );
         }
