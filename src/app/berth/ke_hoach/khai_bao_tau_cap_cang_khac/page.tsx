@@ -177,13 +177,11 @@ const DeclareShipAnotherPort: React.FC = () => {
       });
     };
     handleShipVoyChange(valueSelect);
-  }, [debouncedValue]);
+  }, [debouncedValue, form, voyOptions, valueSelect]);
 
   useEffect(() => {
     fetchDataCus();
   }, [
-    form.getFieldValue("shipName"),
-    form.getFieldValue("shipYear"),
     fetchDataCus,
   ]);
 
@@ -413,7 +411,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                                       whiteSpace: "nowrap",
                                       flexShrink: 0,
                                     }}
-                                    disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
+                                    // disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
                                     onClick={handleSave} // Gọi hàm update
                                   >
                                     <GrUpdate size={20} />

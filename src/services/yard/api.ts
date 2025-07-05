@@ -177,6 +177,10 @@ export const getBayRef = (block: string, typeCd: string) => {
   );
 };
 
+export const createSeqmodel = (data: any) => {
+  return api.post(`/v1/yardPlanning/sequence-setup`, data);
+};
+
 export const updateBayRef = (data: any) => {
   return api.put(`v1/yardPlanning/sequence-setup`, data);
 };
