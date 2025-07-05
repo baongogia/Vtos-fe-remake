@@ -60,7 +60,8 @@ const Chassis: React.FC = () => {
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      console.error('Error fetching data:', error);
+      toast.error(mes("error.serverError"));
     }
   };
   // Handle selected rows

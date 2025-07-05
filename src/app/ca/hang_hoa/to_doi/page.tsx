@@ -58,7 +58,8 @@ const WorkerTeam: React.FC = () => {
       const res = await getWGroup();
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      console.error('Error fetching data:', error);
+      toast.error(mes("error.serverError"));
     }
   };
 

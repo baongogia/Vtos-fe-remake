@@ -159,7 +159,8 @@ function TerminalInformation() {
         },
       ]);
     } catch (error: any) {
-      toast.error(error.message);
+      console.error("Error loading logo:", error);
+      toast.error(mes("error.serverError"));
     }
   }, []);
 

@@ -2239,6 +2239,8 @@
     "nofind": "NO Data",
     "successs": "Load Data successfully!",
     "duplicateID": "Duplicate ID: {id}",
+    "switchToAddMode": "Switch to Add Mode",
+    "switchToDeleteMode": "Switch to Delete Mode",
     "delete": {
       "confirm": "Are you sure you want to delete the selected rows?",
       "success": "Selected rows deleted successfully!",
@@ -2259,6 +2261,7 @@
       "deletingRows": "Error deleting rows: {error}",
       "enterValidRowsCount": "Please enter a valid number of rows to add.",
       "fetchingData": "Error fetching data",
+      "serverError": "Error occurred while loading data from server",
       "undefineData": "Information not found",
       "undefineCtn": "Container information not found"
     },

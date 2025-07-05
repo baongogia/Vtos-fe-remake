@@ -57,7 +57,7 @@ function MapSize() {
     async (oprCD?: string, showToast = false) => {
       try {
         if (!oprCD) {
-          toast.warning("Chọn hãng khai thác");
+          toast.warning(mes("warning.selectOpr"));
           return;
         }
         // Filter data based on search term if provided
@@ -81,7 +81,8 @@ function MapSize() {
           }
         }
       } catch (error: any) {
-        toast.error(error.response.data);
+        console.error("Error fetching data:", error);
+        toast.error(mes("error.serverError"));
       }
     },
     [mes]

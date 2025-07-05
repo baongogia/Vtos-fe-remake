@@ -2253,6 +2253,8 @@
     "nofind": "Không tìm thấy dữ liệu",
     "successs": "Nạp dữ liệu thành công!",
     "duplicateID": "ID trùng lặp: {id}",
+    "switchToAddMode": "Chuyển sang chế độ Thêm",
+    "switchToDeleteMode": "Chuyển sang chế độ Xóa",
     "delete": {
       "confirm": "Bạn có chắc chắn muốn xóa các dòng đã chọn không?",
       "success": "Đã xóa thành công các dòng đã chọn!",
@@ -2275,6 +2277,7 @@
       "enterCtnNo": "Vui lòng nhập số container",
       "undefineCtn": "Không tìm thấy thông tin container",
       "undefineData": "Không tìm thấy thông tin",
+      "serverError": "Lỗi xảy ra khi tải dữ liệu từ server",
       "serverInfor": "Lỗi khi lấy dữ liệu từ server",
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",
@@ -4829,7 +4832,9 @@
     "selectShip": "Chọn tàu",
     "choose": "Chọn",
     "cancel": "Hủy",
-    "search": "Tìm kiếm"
+    "search": "Tìm kiếm",
+    "switchToAddMode": "Chuyển sang chế độ Thêm",
+    "switchToDeleteMode": "Chuyển sang chế độ Xóa"
   },
   "MenuConfiguration": {
     "menu": "Danh sách",

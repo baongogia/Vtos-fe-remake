@@ -60,7 +60,8 @@ const ContainerSection: React.FC = () => {
       const res = await getDmgCode(searchFilter);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      console.error('Error fetching data:', error);
+      toast.error(mes("error.serverError"));
     }
   };
   useEffect(() => {

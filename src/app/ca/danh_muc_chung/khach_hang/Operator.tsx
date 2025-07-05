@@ -72,7 +72,8 @@ const Operator: React.FC = () => {
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverError"));
     } finally {
       setLoading(false);
     }
@@ -479,10 +480,10 @@ const Operator: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(t("error.processingRows", { error: errorMessage }));
+        toast.error(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(t("info.noChanges"));
+      toast.info(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -521,9 +522,9 @@ const Operator: React.FC = () => {
 
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        toast.success(t("success.rowsAdded", { count: newRowsCount }));
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(t("error.invalidRowCount"));
+        toast.error(mes("error.invalidRowCount"));
       }
     },
     [t]
