@@ -2275,6 +2275,7 @@
       "enterCtnNo": "Vui lòng nhập số container",
       "undefineCtn": "Không tìm thấy thông tin container",
       "undefineData": "Không tìm thấy thông tin",
+      "serverError": "Lỗi xảy ra khi tải dữ liệu từ server",
       "serverInfor": "Lỗi khi lấy dữ liệu từ server",
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",

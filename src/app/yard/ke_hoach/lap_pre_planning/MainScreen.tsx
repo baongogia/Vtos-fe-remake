@@ -333,7 +333,7 @@ const MainScreen: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [feStatus]
   );
 
   //! Hàm lấy dữ liệu thống kê
@@ -352,6 +352,7 @@ const MainScreen: React.FC = () => {
 
   useEffect(() => {
     fetchColorBlock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   //! Xử lý khi submit form
@@ -1139,7 +1140,7 @@ const MainScreen: React.FC = () => {
         laneCD: form.getFieldValue("laneCode") || "*",
         dmgCond: form.getFieldValue("dmgCond") || "*",
         dispatchMode: "*",
-        fe: form.getFieldValue("status") || "*",
+        fe: feStatus || "*",
         owner: "*",
         cntrCond: form.getFieldValue("soundGrade") || "*",
         tp: form.getFieldValue("type") || "*",
@@ -1153,6 +1154,7 @@ const MainScreen: React.FC = () => {
         cRow: item.cRow,
         color: item.color,
       }));
+      console.log(" payloadAdd ~ payloadAdd:", payloadAdd);
       const updatePayload = containersToUpdate.map((item) => ({
         ypPrePlanId: item.id,
         bay: item.bayIndex,
@@ -1165,7 +1167,7 @@ const MainScreen: React.FC = () => {
         laneCD: form.getFieldValue("laneCode") || "*",
         dmgCond: form.getFieldValue("dmgCond") || "*",
         dispatchMode: "*",
-        fe: form.getFieldValue("status") || "*",
+        fe: feStatus || "*",
         owner: "*",
         cntrCond: form.getFieldValue("soundGrade") || "*",
         tp: form.getFieldValue("type") || "*",
