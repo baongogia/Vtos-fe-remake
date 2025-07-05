@@ -15,7 +15,12 @@ import { toast } from "react-toastify";
 import { getAllocation, updateUnallocation } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
 
-function Unallocation() {
+interface UnallocationProps {
+  setIsUnallocation: (value: boolean) => void;
+}
+
+  const Unallocation: React.FC<UnallocationProps> = ({ setIsUnallocation}) => {
+  
   const t = useTranslations("Unallocation");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -78,10 +83,11 @@ function Unallocation() {
 
     try {
       await updateUnallocation(updateData);
-      toast.success("Allocation created successfully!");
+      toast.success(t("successUnallocation"));
       fetchData(inBound, outBound, true);
+      setIsUnallocation(true);
     } catch (error) {
-      toast.error("Failed to create allocation!");
+      toast.error(t("failedUnallocation"));
       console.error(error);
     }
   };

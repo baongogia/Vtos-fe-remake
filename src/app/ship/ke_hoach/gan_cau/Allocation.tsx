@@ -15,9 +15,12 @@ import { getAllocation, createAllocation } from "@/services/ship-planning/api";
 import { toast } from "react-toastify";
 import Cbutton from "@/components/basicUI/Cbutton";
 
-function Allocation2() {
+interface AllocationProps {
+  setIsAllocation: (value: boolean) => void;
+}
+
+const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
   const t = useTranslations("Allocation2");
-  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoAllocation[]>([]);
@@ -37,7 +40,7 @@ function Allocation2() {
         console.error(error);
       }
     },
-    [shipData, mes]
+    [shipData]
   );
 
   // Fetch dữ liệu khi thay đổi giá trị checkbox
@@ -80,6 +83,7 @@ function Allocation2() {
       await createAllocation(updateData);
       toast.success(t("successAllocation"));
       fetchData(inBound, outBound);
+      setIsAllocation(true);
     } catch (error) {
       toast.error(t("failedAllocation"));
       console.error(error);
