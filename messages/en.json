@@ -3663,6 +3663,9 @@
     "shiftNo": "Shift No",
     "unAllocated": "Un allocated",
     "select": "Select",
+    "missingShipKey": "Missing shipKey!",
+    "successAllocation": "Allocation created successfully!",
+    "failedAllocation": "Failed to create allocation!",
     "successUnallocation": "Unallocation successful!",
     "failedUnallocation": "Unallocation failed!",
     "noRowsSelected": "No rows selected!"
