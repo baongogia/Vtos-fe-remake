@@ -6,7 +6,7 @@ import Allocation2 from "./Allocation";
 import Unallocation from "./Unallocation";
 import "./gancau.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import {
@@ -46,12 +46,13 @@ interface DeletingCellType {
   hatchIndex: number;
   section: string;
   classType: string;
+  lock: boolean;
 }
 
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
     style={{
-      width: "67px",
+      width: "100px",
       height: "67px",
       display: "flex",
       justifyContent: "space-between",
@@ -87,8 +88,10 @@ function CraneAllocation() {
   const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(
     null
   );
+  const [isAllocation, setIsAllocation] = useState(false);
+  const [isUnallocation, setIsUnallocation] = useState(false);
 
-  const fetchEquipment = async () => {
+  const fetchEquipment = useCallback(async () => {
     try {
       if (!shipData?.shipKey) return;
       const response = await getEquipment(shipData.shipKey);
@@ -96,7 +99,7 @@ function CraneAllocation() {
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
-  };
+  }, [shipData?.shipKey]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -108,7 +111,7 @@ function CraneAllocation() {
     };
   }, []);
 
-  const fetchBayHatch = async () => {
+  const fetchBayHatch = useCallback(async () => {
     try {
       if (!shipData?.shipCD) return;
       const response = await getBayHatch(shipData.shipCD);
@@ -117,9 +120,9 @@ function CraneAllocation() {
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
-  };
+  }, [shipData?.shipCD]);
 
-  const fetchImExSeq = async () => {
+  const fetchImExSeq = useCallback(async () => {
     try {
       if (!shipData?.shipKey && !shipData?.shipCD) return;
       const response = await getListOrder(
@@ -133,9 +136,9 @@ function CraneAllocation() {
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
-  };
+  }, [shipData?.shipKey, shipData?.shipCD]);
 
-  const fetchImExQty = async () => {
+  const fetchImExQty = useCallback(async () => {
     try {
       if (!shipData?.shipKey && !shipData?.shipCD) return;
       const response = await getListQty(
@@ -148,9 +151,9 @@ function CraneAllocation() {
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
-  };
+  }, [shipData?.shipKey, shipData?.shipCD]);
 
-  const fetchSchedule = async () => {
+  const fetchSchedule = useCallback(async () => {
     try {
       if (!shipData?.shipKey) return;
       const response = await getSchedule(shipData.shipKey);
@@ -158,21 +161,25 @@ function CraneAllocation() {
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
-  };
+  }, [shipData?.shipKey]);
 
   useEffect(() => {
     fetchEquipment();
     fetchSchedule();
-  }, [shipData]);
-
-  useEffect(() => {
     fetchBayHatch();
-  }, [shipData?.shipCD]);
-
-  useEffect(() => {
     fetchImExSeq();
     fetchImExQty();
-  }, [shipData?.shipKey, shipData?.shipCD]);
+  }, [fetchEquipment, fetchSchedule, fetchBayHatch, fetchImExSeq, fetchImExQty]);
+
+  useEffect(() => {
+    if (isAllocation || isUnallocation) {
+      fetchEquipment();
+      fetchSchedule();
+      fetchBayHatch();
+      fetchImExSeq();
+      fetchImExQty();
+    }
+  }, [isAllocation, isUnallocation, fetchEquipment, fetchSchedule, fetchBayHatch, fetchImExSeq, fetchImExQty]);
 
   const onChange = (key: string) => {
     console.log(key);
@@ -182,12 +189,12 @@ function CraneAllocation() {
     {
       key: "1",
       label: "Phân bổ",
-      children: <Allocation2 />,
+      children: <Allocation2 setIsAllocation={setIsAllocation} />,
     },
     {
       key: "2",
       label: "Hủy phân bổ",
-      children: <Unallocation />,
+      children: <Unallocation setIsUnallocation={setIsUnallocation} />,
     },
   ];
 
@@ -434,13 +441,13 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+              },
+            }
             : item
         )
       );
@@ -449,13 +456,13 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+              },
+            }
             : item
         )
       );
@@ -477,15 +484,15 @@ function CraneAllocation() {
     const assignFn = (prev: any[]) =>
       prev.map((item) =>
         item.hatchIndex === hatchIndex &&
-        item[section]?.equColor &&
-        !item[section]?.hatchSeq
+          item[section]?.equColor &&
+          !item[section]?.hatchSeq
           ? {
-              ...item,
-              [section]: {
-                ...item[section],
-                hatchSeq: seqToAssign,
-              },
-            }
+            ...item,
+            [section]: {
+              ...item[section],
+              hatchSeq: seqToAssign,
+            },
+          }
           : item
       );
 
@@ -512,14 +519,14 @@ function CraneAllocation() {
         const newImSeq = prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null,
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null,
+              },
+            }
             : item
         );
         return newImSeq;
@@ -529,14 +536,14 @@ function CraneAllocation() {
         const newExSeq = prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null,
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null,
+              },
+            }
             : item
         );
         return newExSeq;
@@ -608,22 +615,21 @@ function CraneAllocation() {
     return result;
   }
 
-  const [dataChange, setDataChange] = useState<any[]>([]);
-  console.log(dataChange);
+  // const [dataChange, setDataChange] = useState<any[]>([]);
 
-  useEffect(() => {
-    const handleDataChange = (): void => {
-      const dataHehe = compareArrays(firstImSeq, ImSeq);
-      const changeDataIm = transformArray(dataHehe, "IM");
-      const dataHeheEx = compareArrays(firstExSeq, ExSeq);
-      const changeDataEx = transformArray(dataHeheEx, "EX");
+  // useEffect(() => {
+  //   const handleDataChange = (): void => {
+  //     const dataHehe = compareArrays(firstImSeq, ImSeq);
+  //     const changeDataIm = transformArray(dataHehe, "IM");
+  //     const dataHeheEx = compareArrays(firstExSeq, ExSeq);
+  //     const changeDataEx = transformArray(dataHeheEx, "EX");
 
-      const newDataChange = [...changeDataIm, ...changeDataEx];
-      setDataChange(newDataChange);
-    };
+  //     const newDataChange = [...changeDataIm, ...changeDataEx];
+  //     setDataChange(newDataChange);
+  //   };
 
-    handleDataChange();
-  }, [ImSeq, ExSeq, firstImSeq, firstExSeq]);
+  //   handleDataChange();
+  // }, [ImSeq, ExSeq, firstImSeq, firstExSeq]);
 
   const [isSaving, setIsSaving] = useState(false);
 
@@ -738,9 +744,8 @@ function CraneAllocation() {
                           <div
                             style={{
                               backgroundColor: container?.color,
-                              height: `${
-                                baseRowHeight * (container?.rowSpan || 1)
-                              }px`,
+                              height: `${baseRowHeight * (container?.rowSpan || 1)
+                                }px`,
                               display: "flex",
                               alignItems: "center",
                               position: "relative",
@@ -787,6 +792,7 @@ function CraneAllocation() {
         </Row>
       </Modal>
 
+<div style={{height: "calc(100vh - 82px)"}}>
       <LayoutContent
         layoutType={6}
         content1={
@@ -795,7 +801,7 @@ function CraneAllocation() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                height: "490px",
+                height: "auto",
                 borderRadius: "8px",
                 padding: "24px 24px",
                 gap: "24px",
@@ -968,13 +974,12 @@ function CraneAllocation() {
                                   key={section}
                                   onContextMenu={(e) => {
                                     e.preventDefault();
-                                    if (imSeq[section].hatchSeq !== null) {
-                                      setDeletingCell({
-                                        hatchIndex: imSeq.hatchIndex,
-                                        section: section as "deck" | "hold",
-                                        classType: "IM",
-                                      });
-                                    }
+                                    setDeletingCell({
+                                      hatchIndex: imSeq.hatchIndex,
+                                      section: section as "deck" | "hold",
+                                      classType: "IM",
+                                      lock: imSeq[section].lock, // thêm trường lock vào deletingCell
+                                    });
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -1002,24 +1007,28 @@ function CraneAllocation() {
                                   <Tooltip
                                     open={
                                       deletingCell?.hatchIndex ===
-                                        imSeq.hatchIndex &&
+                                      imSeq.hatchIndex &&
                                       deletingCell?.section === section &&
                                       deletingCell?.classType === "IM"
                                     }
                                     title={
-                                      <button
-                                        style={{ pointerEvents: "auto" }}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDeleteCell(
-                                            imSeq.hatchIndex,
-                                            section as "deck" | "hold",
-                                            "IM"
-                                          );
-                                        }}
-                                      >
-                                        Xóa
-                                      </button>
+                                      imSeq[section].lock === true ? (
+                                        <span style={{ color: "red" }}>không được xóa</span>
+                                      ) : (
+                                        <button
+                                          style={{ pointerEvents: "auto" }}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteCell(
+                                              imSeq.hatchIndex,
+                                              section as "deck" | "hold",
+                                              "IM"
+                                            );
+                                          }}
+                                        >
+                                          Xóa
+                                        </button>
+                                      )
                                     }
                                     placement="top"
                                     arrow
@@ -1030,19 +1039,20 @@ function CraneAllocation() {
                                         height: "30px",
                                         border: "1.4px solid black",
                                         backgroundColor:
-                                          imSeq[section].equColor ||
-                                          "transparent",
+                                          imSeq[section].seq !== null
+                                            ? imSeq[section].equColor || "white"
+                                            : "transparent",
                                         cursor:
                                           imSeq[section].lock === true
                                             ? "not-allowed"
                                             : isSettingSeq
-                                            ? imSeq[section].equColor &&
-                                              !imSeq[section].hatchSeq
-                                              ? "pointer"
-                                              : "not-allowed"
-                                            : selectedColor
-                                            ? "pointer"
-                                            : "not-allowed",
+                                              ? imSeq[section].equColor &&
+                                                !imSeq[section].hatchSeq
+                                                ? "pointer"
+                                                : "not-allowed"
+                                              : selectedColor
+                                                ? "pointer"
+                                                : "not-allowed",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
@@ -1087,13 +1097,12 @@ function CraneAllocation() {
                                   key={section}
                                   onContextMenu={(e) => {
                                     e.preventDefault();
-                                    if (exSeq[section].hatchSeq !== null) {
-                                      setDeletingCell({
-                                        hatchIndex: exSeq.hatchIndex,
-                                        section: section as "deck" | "hold",
-                                        classType: "EX",
-                                      });
-                                    }
+                                    setDeletingCell({
+                                      hatchIndex: exSeq.hatchIndex,
+                                      section: section as "deck" | "hold",
+                                      classType: "EX",
+                                      lock: exSeq[section].lock,
+                                    });
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -1121,24 +1130,28 @@ function CraneAllocation() {
                                   <Tooltip
                                     open={
                                       deletingCell?.hatchIndex ===
-                                        exSeq.hatchIndex &&
+                                      exSeq.hatchIndex &&
                                       deletingCell?.section === section &&
                                       deletingCell?.classType === "EX"
                                     }
                                     title={
-                                      <button
-                                        style={{ pointerEvents: "auto" }}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDeleteCell(
-                                            exSeq.hatchIndex,
-                                            section as "deck" | "hold",
-                                            "EX"
-                                          );
-                                        }}
-                                      >
-                                        Xóa
-                                      </button>
+                                      exSeq[section].lock === true ? (
+                                        <span style={{ color: "red" }}>Không được xóa</span>
+                                      ) : (
+                                        <button
+                                          style={{ pointerEvents: "auto" }}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteCell(
+                                              exSeq.hatchIndex,
+                                              section as "deck" | "hold",
+                                              "EX"
+                                            );
+                                          }}
+                                        >
+                                          Xóa
+                                        </button>
+                                      )
                                     }
                                     placement="top"
                                     arrow
@@ -1155,13 +1168,13 @@ function CraneAllocation() {
                                           exSeq[section].lock === true
                                             ? "not-allowed"
                                             : isSettingSeq
-                                            ? exSeq[section].equColor &&
-                                              !exSeq[section].hatchSeq
-                                              ? "pointer"
-                                              : "not-allowed"
-                                            : selectedColor
-                                            ? "pointer"
-                                            : "not-allowed",
+                                              ? exSeq[section].equColor &&
+                                                !exSeq[section].hatchSeq
+                                                ? "pointer"
+                                                : "not-allowed"
+                                              : selectedColor
+                                                ? "pointer"
+                                                : "not-allowed",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
@@ -1358,7 +1371,12 @@ function CraneAllocation() {
           </>
         }
         content2={
-          <div>
+          <div
+            style={{
+              height: "auto",
+              overflow: "auto",
+            }}
+          >
             <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
           </div>
         }
@@ -1427,6 +1445,7 @@ function CraneAllocation() {
           </div>
         }
       />
+      </div>
     </>
   );
 }

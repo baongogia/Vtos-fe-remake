@@ -234,6 +234,7 @@ export default function ContainerDischargePlan() {
             style={{ marginBottom: "0px" }}
             hideAdd
             hideDelete
+            hideDivider
             onSave={() => {
               setOnSaveProfile(true);
             }}
