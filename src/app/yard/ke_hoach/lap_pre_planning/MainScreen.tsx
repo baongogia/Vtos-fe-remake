@@ -101,7 +101,7 @@ const MainScreen: React.FC = () => {
   const toggleDeleteMode = () => {
     setIsDeleteMode((prev) => !prev);
     toast.info(
-      isDeleteMode ? "Switched to Add Mode" : "Switched to Delete Mode"
+      isDeleteMode ? mes("switchToAddMode") : mes("switchToDeleteMode")
     );
   };
 
