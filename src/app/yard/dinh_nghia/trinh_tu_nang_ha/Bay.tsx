@@ -9,6 +9,7 @@ import "./style.scss";
 type BayViewProps = {
   BLOCK: string;
   blockData: any;
+  selectedTypeCd: string;
   setBays: React.Dispatch<
     React.SetStateAction<
       {
@@ -46,6 +47,7 @@ interface Data {
 const BayView: React.FC<BayViewProps> = ({
   BLOCK,
   setBays,
+  selectedTypeCd,
   blockData,
   isDeleteMode = false,
 }) => {
@@ -356,7 +358,8 @@ const BayView: React.FC<BayViewProps> = ({
 
     // Load new data
     (async () => {
-      console.log("Fetching bay reference data for block:", blockData);
+      console.log("selectedTypeCd", selectedTypeCd);
+
       if (!blockData || blockData.length === 0) {
         return;
       }
@@ -368,7 +371,10 @@ const BayView: React.FC<BayViewProps> = ({
         console.error(e);
       }
       try {
-        const br = await getBayRef(BLOCK, blockData[0]?.typeCd);
+        const typeCdToUse = selectedTypeCd || blockData[0]?.typeCd;
+        if (!typeCdToUse) return;
+  
+        const br = await getBayRef(BLOCK, typeCdToUse);
         const formatted = br.data.map((it: any) => ({
           ...it,
           tier: +it.tier,
@@ -376,13 +382,14 @@ const BayView: React.FC<BayViewProps> = ({
           rowIdx: +it.rowIdx,
           row: normalizeRow(it.row),
         }));
+        
         setData(formatted);
         originalDataRef.current = [...formatted]; // Save original data
       } catch (e) {
         console.error(e);
       }
     })();
-  }, [BLOCK]);
+  }, [BLOCK, selectedTypeCd, blockData[0]?.typeCd]);
 
   // Simplified updateBaysList function that just uses data
   const updateBaysList = useCallback(
