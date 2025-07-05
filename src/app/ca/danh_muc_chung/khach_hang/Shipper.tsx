@@ -70,8 +70,8 @@ const Shipper: React.FC = () => {
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
     } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error(mes("error.serverError"));
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverInfor"));
     } finally {
       setLoading(false);
     }

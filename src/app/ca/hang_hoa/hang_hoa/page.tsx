@@ -56,8 +56,8 @@ const Commodity: React.FC = () => {
       const res = await getCommodity();
       setRowData(res.data.data);
     } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error(mes("error.serverError"));
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverInfor"));
     }
   };
 

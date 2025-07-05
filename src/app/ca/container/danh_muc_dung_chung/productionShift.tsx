@@ -77,8 +77,8 @@ const ProductionShift: React.FC = () => {
         })
       );
     } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error(mes("error.serverError"));
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverInfor"));
     }
   };
   // Handle selected rows

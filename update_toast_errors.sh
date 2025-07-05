@@ -13,10 +13,10 @@ find /Users/NgoBao/vtos-fe/src/app/ca -name "*.tsx" -o -name "*.ts" | while read
 
         # Replace the pattern
         sed -i '' 's/toast\.error(error\.response\.data);/console.error('\''Error fetching data:'\'', error);\
-      toast.error(mes("error.serverError"));/g' "$file"
+      toast.error(mes("error.serverInfor"));/g' "$file"
 
         # Verify the change was made
-        if grep -q "mes(\"error\.serverError\")" "$file"; then
+        if grep -q "mes(\"error\.serverInfor\")" "$file"; then
             echo "✓ Successfully updated: $file"
             rm "$file.backup"
         else

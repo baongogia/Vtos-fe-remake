@@ -82,7 +82,7 @@ function MapSize() {
         }
       } catch (error: any) {
         console.error("Error fetching data:", error);
-        toast.error(mes("error.serverError"));
+        toast.error(mes("error.serverInfor"));
       }
     },
     [mes]

@@ -73,7 +73,7 @@ const Operator: React.FC = () => {
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error(mes("error.serverError"));
+      toast.error(mes("error.serverInfor"));
     } finally {
       setLoading(false);
     }
