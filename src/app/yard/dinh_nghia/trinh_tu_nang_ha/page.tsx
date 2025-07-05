@@ -4,7 +4,7 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
+import { createSeqmodel, getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -29,8 +29,10 @@ export default function LiftOnOffOrder() {
     { typeCd: string; block: string; detail: string }[]
   >([]);
   const [editedRows, setEditedRows] = useState<
-    { typeCd: string; detail: string; rowIndex: number }[]
+    { typeCd: string; detail: string; rowIndex: number, unitKey: number }[]
   >([]);
+  const [selectedTypeCd, setSelectedTypeCd] = useState<string>("");
+
   const [bays, setBays] = useState<
     {
       typeCd?: string;
@@ -56,7 +58,6 @@ export default function LiftOnOffOrder() {
       console.error(e);
     }
   };
-  console.log("blockData", blockData);
 
   const fetchBlockData = async (block: string) => {
     try {
@@ -75,9 +76,8 @@ export default function LiftOnOffOrder() {
   };
 
   const columnDefs = [
-    { headerName: t("typecd"), field: "typeCd", editable: true, width: 130 },
-    { headerName: "Block", field: "block", editable: false, width: 130 },
-    { headerName: t("detail"), field: "detail", editable: true, width: 130 },
+    { headerName: t("typecd"), field: "typeCd", editable: true },
+    { headerName: t("detail"), field: "detail", editable: true },
   ];
 
   const selectView = () => (
@@ -156,18 +156,32 @@ export default function LiftOnOffOrder() {
   }, []);
 
   const saveSequence = async () => {
-    console.log("Saving sequence with editedRows:", editedRows);
     const seqmodels = editedRows.length
       ? editedRows.map((row) => ({ typeCd: row.typeCd, detail: row.detail }))
       : blockData.map((row) => ({ typeCd: row.typeCd, detail: row.detail }));
 
     const payload = { seqmodels, bays };
+    const newRows = editedRows.filter((row) => row.unitKey !== undefined);
 
     try {
       setIsSaving(true);
       setShowSaveEffect(true); // Start save effect
       await updateBayRef(payload);
       toast.success(mes("success.updateInfor"));
+
+      if (newRows.length > 0) {
+        const newEntries = await Promise.all(
+          newRows.map(async (row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(
+                ([, value]) => value !== null && value !== ""
+              )
+            ) as { typeCd: string; detail: string; unitKey: number };
+            await createSeqmodel(filteredRow);
+          })
+        );
+        toast.success(mes("success.newCustomersAdded", { count: newEntries.length }));
+      }
 
       setTimeout(() => {
         setShowSaveEffect(false);
@@ -211,12 +225,26 @@ export default function LiftOnOffOrder() {
 
     return baseStyle;
   };
+
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+    const selectedRows = selectedNodes?.map(node => node.data) || [];
+
+    // Cập nhật số lượng dòng được chọn
+    setRowSelected(selectedRows.length);
+
+    // Gọi hàm xử lý khi chọn dòng
+    onRowSelect(selectedRows);
   }, []);
+
+  const onRowSelect = (selectedRows: any[]) => {
+    if (selectedRows.length > 0) {
+      const selectTypeCd = selectedRows[0].typeCd;
+      setSelectedTypeCd(selectTypeCd);
+    }
+  };
+
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       if (event.rowIndex === null) return;
@@ -234,10 +262,10 @@ export default function LiftOnOffOrder() {
           return prev.map((r: any) =>
             r.rowIndex === event.rowIndex
               ? {
-                  ...r,
-                  typeCd: event.data.typeCd,
-                  detail: event.data.detail,
-                }
+                ...r,
+                typeCd: event.data.typeCd,
+                detail: event.data.detail,
+              }
               : r
           );
         }
@@ -402,6 +430,7 @@ export default function LiftOnOffOrder() {
                     BLOCK={selectedBlock}
                     blockData={blockData}
                     setBays={setBays}
+                    selectedTypeCd={selectedTypeCd}
                     isDeleteMode={isDeleteMode}
                   />
                 ) : (
