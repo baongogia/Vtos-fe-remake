@@ -2261,7 +2261,7 @@
       "deletingRows": "Error deleting rows: {error}",
       "enterValidRowsCount": "Please enter a valid number of rows to add.",
       "fetchingData": "Error fetching data",
-      "serverError": "Error occurred while loading data from server",
+      "serverInfor": "Error occurred while loading data from server",
       "undefineData": "Information not found",
       "undefineCtn": "Container information not found"
     },

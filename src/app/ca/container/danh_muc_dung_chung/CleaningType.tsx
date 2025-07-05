@@ -63,8 +63,8 @@ const CleaningType: React.FC = () => {
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error(mes("error.serverError"));
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverInfor"));
     }
   };
 

@@ -69,8 +69,8 @@ const Operator: React.FC = () => {
       const res = await getCustomer(searchFilter);
       setRowData(res.data.data);
     } catch (error: any) {
-      console.error('Error fetching data:', error);
-      toast.error(mes("error.serverError"));
+      console.error("Error fetching data:", error);
+      toast.error(mes("error.serverInfor"));
     }
   };
 
