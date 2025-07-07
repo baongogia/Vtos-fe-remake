@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import "./index.scss";
+import Link from "antd/es/typography/Link";
 
 interface Category {
   icon: JSX.Element;
@@ -66,22 +67,24 @@ const SiderComponents2: React.FC<SectionProps> = ({
         );
 
         return (
-          <div
-            key={index}
-            className={`item-card ${isActive ? "active" : ""}`}
-            onClick={() => {
-              openMenu(); // Đóng menu
-              handleClick(index, category); // Xử lý click
-            }}
-          >
-            <a
+          <>
+            <Link
               href={category.link}
               style={{ color: "white" }}
               className="item-card__link"
             >
-              {content}
-            </a>
-          </div>
+              <div
+                key={index}
+                className={`item-card ${isActive ? "active" : ""}`}
+                onClick={() => {
+                  openMenu(); // Đóng menu
+                  handleClick(index, category); // Xử lý click
+                }}
+              >
+                {content}
+              </div>
+            </Link>
+          </>
         );
       })}
     </div>
