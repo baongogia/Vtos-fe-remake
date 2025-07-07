@@ -2255,6 +2255,7 @@
     "duplicateID": "ID trùng lặp: {id}",
     "switchToAddMode": "Chuyển sang chế độ Thêm",
     "switchToDeleteMode": "Chuyển sang chế độ Xóa",
+    "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết",
     "delete": {
       "confirm": "Bạn có chắc chắn muốn xóa các dòng đã chọn không?",
       "success": "Đã xóa thành công các dòng đã chọn!",
@@ -4787,7 +4788,11 @@
     "vesselCode": "Mã tàu",
     "operator": "Hãng khai thác",
     "blNo": "Số vận đơn",
+    "cntrClass": "Hướng",
     "type": "Loại",
+    "wgtGrp": "Nhóm trọng lượng",
+    "pod": "Cảng Dỡ",
+    "fpod": "Cảng Đích",
     "dry": "Khô",
     "reefer": "Lạnh",
     "openTop": "Hở nắp",
@@ -4833,7 +4838,8 @@
     "cancel": "Hủy",
     "search": "Tìm kiếm",
     "switchToAddMode": "Chuyển sang chế độ Thêm",
-    "switchToDeleteMode": "Chuyển sang chế độ Xóa"
+    "switchToDeleteMode": "Chuyển sang chế độ Xóa",
+    "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết"
   },
   "MenuConfiguration": {
     "menu": "Danh sách",
