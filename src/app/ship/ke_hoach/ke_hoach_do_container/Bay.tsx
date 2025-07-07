@@ -1631,30 +1631,29 @@ const BayContainer: React.FC<BayContainerProps> = ({
   };
 
   useEffect(() => {
-    if (handeSaveProfile) {
-      try {
-        console.log("tmpGC_WORK", tmpGC_WORK);
+    const handleSave = async () => {
+      if (handeSaveProfile) {
+        try {
+          const dataDete = findDifferences(tmpGC_WORK, GC_WORK);
+          const filteredArray = dataDete.map((item) => ({
+            cntrNo: item.cntrNo,
+            shipKey: shipData?.shipData?.shipKey,
+            cntrClass: item.cntrClass,
+            cntrSeq: item.cntrSeq,
+          }));
 
-        const dataDete = findDifferences(tmpGC_WORK, GC_WORK);
-        console.log("dataDete", dataDete);
-
-        const filteredArray = dataDete.map((item) => ({
-          // gcWorkId: item.id,
-          cntrNo: item.cntrNo,
-          shipKey: shipData?.shipData?.shipKey,
-          cntrClass: item.cntrClass,
-          cntrSeq: item.cntrSeq,
-        }));
-        // console.log("filteredArray", filteredArray);
-        saveSeq(filteredArray);
-        setTmp([]);
-        toast.success("Lưu profile thành công!!");
-        getBayDesign();
-      } catch (error) {
-        console.log(error);
+          await saveSeq(filteredArray); // Wait for saveSeq to complete
+          setTmp([]);
+          toast.success("Lưu profile thành công!!");
+          getBayDesign(); // Run after saveSeq completes
+        } catch (error) {
+          console.log(error);
+        }
+        setOnSaveProfile(false);
       }
-      setOnSaveProfile(false);
-    }
+    };
+
+    handleSave();
   }, [
     handeSaveProfile,
     setOnSaveProfile,
