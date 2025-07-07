@@ -29,6 +29,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import "./index.scss";
+import { useTranslations } from "next-intl";
 
 interface ContainerData {
   id: string;
@@ -88,6 +89,7 @@ function CHE() {
   const [equip, setEquip] = useState("");
   const [selectedArea, setSelectedArea] = useState("");
   const [containerData, setContainerData] = useState<ContainerData[]>([]);
+  const t = useTranslations("CHE");
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
@@ -145,7 +147,7 @@ function CHE() {
       }
     } catch (error: any) {
       api.error({
-        message: "Lỗi",
+        message: t("error"),
         description: error.message,
         placement: "topRight",
         duration: 3,
@@ -173,8 +175,8 @@ function CHE() {
       } = {};
       if (!equip) {
         api.warning({
-          message: "Chưa chọn thiết bị",
-          description: "Vui lòng chọn thiết bị trước khi lấy công việc",
+          message: t("equipment_not_selected"),
+          description: t("equipment_please_select"),
           placement: "topRight",
           duration: 3,
         });
@@ -209,8 +211,8 @@ function CHE() {
         setFilteredJobs(jobRes.data);
         if (value) {
           api.success({
-            message: "Hoàn tất chọn thông tin",
-            description: "Đã lấy công việc thành công",
+            message: t("job_info_complete"),
+            description: t("job_get_success"),
             placement: "topRight",
             duration: 3,
             className: "custom-notification",
@@ -219,15 +221,15 @@ function CHE() {
       } else {
         setFilteredJobs({ jobList: [] });
         api.warning({
-          message: "Cảnh báo",
-          description: "Không tìm thấy công việc",
+          message: t("warning"),
+          description: t("job_not_found"),
           placement: "topRight",
           duration: 3,
         });
       }
     } catch (error: any) {
       api.error({
-        message: "Lỗi",
+        message: t("error"),
         description: error.message,
         placement: "topRight",
         duration: 3,
@@ -404,8 +406,8 @@ function CHE() {
     if (!selectedContainer) return;
     if (contNotAllowedToDaoChuyen(containerOnByBay, selectedContainer)) {
       api.warning({
-        message: "Lỗi khi đặt cont",
-        description: "Không thể đảo chuyển vì có container ở trên!",
+        message: t("container_placement_error"),
+        description: t("container_has_container_above"),
         placement: "topRight",
         duration: 3,
       });
@@ -427,7 +429,7 @@ function CHE() {
     ) {
       const targetTier = tierIndex + 1;
       const targetRow = rowIndex + 1;
-      let msg = "Không thể đặt container tại vị trí này!";
+      let msg = t("container_invalid_position");
       if (targetTier > 1) {
         const below = containerOnByBay.find(
           (c: ContainerData) =>
@@ -443,12 +445,12 @@ function CHE() {
           const belowSize = getContainerSize(below.isoSztp);
           const newSize = getContainerSize(selectedContainer.isoSztp);
           if (belowSize === 40 && newSize === 20) {
-            msg = "Không thể đặt container tại vị trí này!";
+            msg = t("container_invalid_position");
           }
         }
       }
       api.warning({
-        message: "Lỗi khi đặt cont",
+        message: t("container_placement_error"),
         description: msg,
         placement: "topRight",
         duration: 3,
@@ -533,8 +535,8 @@ function CHE() {
             payloadDaoChuyen
           );
           api.success({
-            message: "Đã đảo chuyển",
-            description: "Đã đảo chuyển vị trí thành công!",
+            message: t("container_repositioned"),
+            description: t("container_reposition_success"),
             placement: "topRight",
             duration: 2,
             className: "custom-notification",
@@ -544,8 +546,8 @@ function CHE() {
         } else if (actionType === "DROP") {
           await changeJobPosition(payload);
           api.success({
-            message: "Đã hạ cont",
-            description: "Đã cập nhật vị trí thành công!",
+            message: t("container_dropped"),
+            description: t("container_position_updated"),
             placement: "topRight",
             duration: 3,
           });
@@ -556,8 +558,8 @@ function CHE() {
         setPendingDrop(thisPosition);
       } catch (e: any) {
         api.error({
-          message: "Lỗi",
-          description: e?.message || "Lỗi cập nhật vị trí!",
+          message: t("error"),
+          description: e?.message || t("container_position_update_error"),
           placement: "topRight",
           duration: 3,
         });
@@ -713,9 +715,8 @@ function CHE() {
 
                             // Thông báo để di chuyển vị trí hạ cont
                             api.info({
-                              message: "Thông báo",
-                              description:
-                                "Chọn vị trí đích để hoàn tất công việc.",
+                              message: t("notification"),
+                              description: t("job_select_drop_position"),
                               placement: "topRight",
                               duration: 3,
                             });
@@ -741,9 +742,8 @@ function CHE() {
                             setActionType("REPOSITION");
                             // Hiệu ứng thông báo khi chọn container để đảo chuyển
                             api.info({
-                              message: "Thông báo",
-                              description:
-                                "Container đã được chọn để đảo chuyển. Chọn vị trí đích.",
+                              message: t("notification"),
+                              description: t("container_selected_for_reposition"),
                               placement: "topRight",
                               duration: 3,
                             });
@@ -942,16 +942,16 @@ function CHE() {
                                 >
                                   {renderData.contCode ?? ""}
                                 </strong>
+                                </div>
                               </div>
-                            </div>
-                          </>
-                        ) : (
-                          <div className=""></div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                            </>
+                          ) : (
+                            <div className=""></div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
               ))
               .reverse()}
           </div>
@@ -1232,12 +1232,12 @@ function CHE() {
                   <Form.Item name="selection" style={{ margin: 0 }}>
                     <Segmented
                       options={[
-                        "Tất cả",
-                        "Nhập tàu",
-                        "Xuất tàu",
-                        "Hạ bãi",
-                        "Xuất bãi",
-                        "Đảo chuyển",
+                        t("all"),
+                        t("enter_ship"),
+                        t("exit_ship"),
+                        t("drop_bay"),
+                        t("exit_bay"),
+                        t("reposition"),
                       ]}
                       style={{
                         background: "#0056b3",
@@ -1274,7 +1274,7 @@ function CHE() {
                 </Col>
                 <Col span={24}>
                   <div className="job-toggle-section">
-                    <div className="title-main">Lấy công việc</div>
+                    <div className="title-main">{t("get_job")}</div>
                     <div className="radio-container">
                       <Radio
                         checked={isAutoGetJob}
@@ -1344,7 +1344,7 @@ function CHE() {
                               <div className="detail-row">
                                 <div className="detail-item">
                                   <Tooltip
-                                    title="Hãng khai thác"
+                                    title={t("operator")}
                                     placement="top"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1354,7 +1354,7 @@ function CHE() {
                                   </Tooltip>
 
                                   <Tooltip
-                                    title="Kích cỡ ISO"
+                                    title={t("iso_size")}
                                     placement="top"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1373,7 +1373,7 @@ function CHE() {
                                     </span>
                                   </Tooltip>
                                   <Tooltip
-                                    title="Phương án"
+                                    title={t("solution")}
                                     placement="top"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1388,7 +1388,7 @@ function CHE() {
                               <div className="detail-row">
                                 <div className="detail-item">
                                   <Tooltip
-                                    title="Cảng"
+                                    title={t("port")}
                                     placement="top"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1397,7 +1397,7 @@ function CHE() {
                                     </span>
                                   </Tooltip>
                                   <Tooltip
-                                    title="Trọng lượng"
+                                    title={t("weight")}
                                     placement="top"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1407,7 +1407,7 @@ function CHE() {
                                   </Tooltip>
 
                                   <Tooltip
-                                    title="Mã kéo"
+                                    title={t("tractor")}
                                     placement="bottom"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1417,7 +1417,7 @@ function CHE() {
                                   </Tooltip>
 
                                   <Tooltip
-                                    title="Điều kiện Container"
+                                    title={t("container_condition")}
                                     placement="bottom"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1426,7 +1426,7 @@ function CHE() {
                                     </span>
                                   </Tooltip>
                                   <Tooltip
-                                    title="Vị trí bãi"
+                                    title={t("position")}
                                     placement="bottom"
                                     overlayClassName="container-tooltip"
                                   >
@@ -1487,9 +1487,9 @@ function CHE() {
                         gap: 8,
                       }}
                     >
-                      <p>Sức chứa: {containerAreaData?.capacity}</p>
-                      <p> Sử dụng: {containerAreaData?.capacityUsed}</p>
-                      <p>Còn lại: {containerAreaData?.capacityLeft}</p>
+                      <p>{t("capacity")}: {containerAreaData?.capacity}</p>
+                      <p> {t("used")}: {containerAreaData?.capacityUsed}</p>
+                      <p>{t("remaining")}: {containerAreaData?.capacityLeft}</p>
                     </div>
                     <div
                       style={{
@@ -1506,7 +1506,7 @@ function CHE() {
                           border: "none",
                         }}
                       >
-                        Đảo chuyển vào vùng
+                        {t("reposition_to_area")}
                       </Button>
                       <Button
                         style={{
@@ -1515,7 +1515,7 @@ function CHE() {
                           border: "none",
                         }}
                       >
-                        Hạ công việc vào vùng
+                        {t("drop_job_to_area")}
                       </Button>
                     </div>
                   </div>
@@ -1561,8 +1561,8 @@ function CHE() {
 
               await completeJobChe(job.id, payload);
               api.success({
-                message: "Thành công",
-                description: "Hoàn tất công việc thành công!",
+                message: t("success"),
+                description: t("job_complete_success"),
                 placement: "topRight",
                 duration: 3,
               });
@@ -1582,19 +1582,19 @@ function CHE() {
               }
             } catch (e: any) {
               api.error({
-                message: "Lỗi",
-                description: e?.message || "Lỗi hoàn tất công việc!",
+                message: t("error"),
+                description: e?.message || t("job_complete_error"),
                 placement: "topRight",
                 duration: 3,
               });
               setCompleteModal({ open: false, job: null });
             }
           }}
-          okText="Có"
-          cancelText="Không"
-          title="Xác nhận hoàn tất"
+          okText={t("confirm")}
+          cancelText={t("cancel")}
+          title={t("job_confirm_complete")}
         >
-          <div>Bạn có muốn hoàn tất công việc này không?</div>
+          <div>{t("job_confirm_complete_description")}</div>
         </Modal>
       </div>
     </>
