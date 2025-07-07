@@ -95,23 +95,19 @@ const ConfirmShipInformation: React.FC = () => {
     }
   }, []);
 
-  const checkShipArrivedStatus = useCallback(async (shipCD: string) => {
-    try {
-      const trimmedShipCD = shipCD.split("/")[0]; // Lấy phần trước dấu /
-      const trimmedShipYear = shipCD.split("/")[1];
-      const trimmedShipVoy = shipCD.split("/")[2];
-      console.log(trimmedShipYear, trimmedShipVoy);
+  const checkShipArrivedStatus = useCallback(
+    async (shipCD: string, status: string) => {
+      try {
+        const trimmedShipCD = shipCD.split("/")[0];
 
-      const res = await checkArrivedStatus(
-        trimmedShipCD,
-        trimmedShipYear,
-        trimmedShipVoy
-      );
-      return res.data;
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error checking arrived status");
-    }
-  }, []);
+        const res = await checkArrivedStatus(trimmedShipCD, status);
+        return res.data;
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error checking arrived status");
+      }
+    },
+    []
+  );
 
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef
@@ -124,13 +120,17 @@ const ConfirmShipInformation: React.FC = () => {
 
     const rowData = selectedData[0];
     const shipKey = rowData.shipKey;
+    const status = rowData.status;
 
     if (shipKey) {
       setSelectedShipKey(shipKey);
       let shipArrivedStatus = false;
       try {
         if (rowData.shipCD) {
-          const arrivedStatus = await checkShipArrivedStatus(rowData.shipCD);
+          const arrivedStatus = await checkShipArrivedStatus(
+            rowData.shipCD,
+            status
+          );
           shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
             toast.warning("Tàu chưa cập bến");
