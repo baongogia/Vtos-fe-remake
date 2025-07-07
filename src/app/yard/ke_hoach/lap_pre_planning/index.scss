@@ -362,6 +362,13 @@ html.dark {
   border-radius: 4px;
 }
 
+.profile-mode-active {
+  background-color: #5dc9ef !important;
+  color: white !important;
+  animation: pulse 1.5s infinite;
+  border-radius: 4px;
+}
+
 // Status indicator for current mode
 .mode-indicator {
   position: fixed;

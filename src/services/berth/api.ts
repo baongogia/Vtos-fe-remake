@@ -97,9 +97,13 @@ export const backStatusShipSchedule = (id: string, data: any) => {
   return api.put(`/v1/berth/xac-nhan-thong-tin-tau/back-status${id}`, data);
 };
 
-export const checkArrivedStatus = (shipCD: string) => {
+export const checkArrivedStatus = (
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string
+) => {
   return api.get(
-    `/v1/berth/xac-nhan-thong-tin-tau/check-arrived-status?shipCD=${shipCD}`
+    `/v1/berth/xac-nhan-thong-tin-tau/check-arrived-status?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
   );
 };
 
