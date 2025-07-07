@@ -4,12 +4,8 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import {
-  createSeqmodel,
-  getBlockData,
-  getBlockOtp,
-  updateBayRef,
-} from "@/services/yard/api";
+import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -18,7 +14,7 @@ import { RiLock2Line } from "react-icons/ri";
 import { toast } from "react-toastify";
 import BayView from "./Bay";
 import RowView from "./Row";
-import { CellValueChangedEvent } from "@ag-grid-community/core";
+import { findUniqueItems } from "@/utils/client/findUniqueItems";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
@@ -31,10 +27,10 @@ export default function LiftOnOffOrder() {
     { label: string; value: string }[]
   >([]);
   const [blockData, setBlockData] = useState<
-    { typeCd: string; block: string; detail: string }[]
+    { typeCd: string; block: string; detail: string; unitKey?: string }[]
   >([]);
-  const [editedRows, setEditedRows] = useState<
-    { typeCd: string; detail: string; rowIndex: number; unitKey: number }[]
+  const [defaultBlock, setDefaultBlock] = useState<
+    { typeCd: string; block: string; detail: string; unitKey?: string }[]
   >([]);
   const [selectedTypeCd, setSelectedTypeCd] = useState<string>("");
 
@@ -69,7 +65,13 @@ export default function LiftOnOffOrder() {
       setIsLoading(true);
       const res = await getBlockData(block);
       setBlockData(res.data);
-      setEditedRows([]);
+      // Tạo deep copy để defaultBlock không bị ảnh hưởng bởi thay đổi của blockData
+      // Sử dụng structuredClone nếu có, nếu không thì dùng JSON parse/stringify
+      const deepCopyData =
+        typeof structuredClone !== "undefined"
+          ? structuredClone(res.data)
+          : JSON.parse(JSON.stringify(res.data));
+      setDefaultBlock(deepCopyData);
       if (res.data.length > 0) toast.success(mes("success.successLoaded"));
       else toast.warning(mes("nofind"));
     } catch (e) {
@@ -81,7 +83,13 @@ export default function LiftOnOffOrder() {
   };
 
   const columnDefs = [
-    { headerName: t("typecd"), field: "typeCd", editable: true },
+    {
+      headerName: t("typecd"),
+      field: "typeCd",
+      editable: (param: any) => {
+        return param.data.unitKey; // Only editable if unitKey is defined
+      },
+    },
     { headerName: t("detail"), field: "detail", editable: true },
   ];
 
@@ -160,35 +168,32 @@ export default function LiftOnOffOrder() {
     };
   }, []);
 
-  const saveSequence = async () => {
-    const seqmodels = editedRows.length
-      ? editedRows.map((row) => ({ typeCd: row.typeCd, detail: row.detail }))
-      : blockData.map((row) => ({ typeCd: row.typeCd, detail: row.detail }));
+  console.log("Block Data:", blockData);
+  console.log("Default Block:", defaultBlock);
 
+  const saveSequence = async () => {
+    //fiter ra cá item nào tồn tại unitKey , tách ra làm 2 mảng , 1 mảng item có unikey, 1 mảng item không có unitKey
+    const filteredData = blockData.filter((row) => row.unitKey);
+    const unikeyData = filteredData.map((row) => ({
+      typeCd: row.typeCd,
+      detail: row.detail,
+      unitKey: row.unitKey,
+    }));
+    const nonUnikeyData = blockData.filter((row) => !row.unitKey);
+    const dataUpdate = findUniqueItems(nonUnikeyData, defaultBlock, [
+      "detail",
+      "typeCd",
+    ]);
+    console.log("Data Update:", dataUpdate);
+    //cộng mảng dataUpdate và unikeyData
+    const seqmodels = [...dataUpdate, ...unikeyData];
     const payload = { seqmodels, bays };
-    const newRows = editedRows.filter((row) => row.unitKey !== undefined);
 
     try {
       setIsSaving(true);
       setShowSaveEffect(true); // Start save effect
       await updateBayRef(payload);
       toast.success(mes("success.updateInfor"));
-
-      if (newRows.length > 0) {
-        const newEntries = await Promise.all(
-          newRows.map(async (row) => {
-            const filteredRow = Object.fromEntries(
-              Object.entries(row).filter(
-                ([, value]) => value !== null && value !== ""
-              )
-            ) as { typeCd: string; detail: string; unitKey: number };
-            await createSeqmodel(filteredRow);
-          })
-        );
-        toast.success(
-          mes("success.newCustomersAdded", { count: newEntries.length })
-        );
-      }
 
       setTimeout(() => {
         setShowSaveEffect(false);
@@ -255,38 +260,16 @@ export default function LiftOnOffOrder() {
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       if (event.rowIndex === null) return;
+      // Cập nhật blockData với các thay đổi
       const updatedData = [...blockData];
       updatedData[event.rowIndex] = {
-        ...updatedData[event.rowIndex],
+        ...blockData[event.rowIndex], // Lấy từ blockData gốc để giữ tất cả properties
         typeCd: event.data.typeCd,
         detail: event.data.detail,
       };
       setBlockData(updatedData);
-
-      setEditedRows((prev: any) => {
-        const exists = prev.find((r: any) => r.rowIndex === event.rowIndex);
-        if (exists) {
-          return prev.map((r: any) =>
-            r.rowIndex === event.rowIndex
-              ? {
-                  ...r,
-                  typeCd: event.data.typeCd,
-                  detail: event.data.detail,
-                }
-              : r
-          );
-        }
-        return [
-          ...prev,
-          {
-            rowIndex: event.rowIndex, // đã kiểm tra null nên an toàn
-            typeCd: event.data.typeCd,
-            detail: event.data.detail,
-          },
-        ];
-      });
     },
-    []
+    [blockData]
   );
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(
