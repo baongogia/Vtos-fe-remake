@@ -8,8 +8,15 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
-import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
+import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
+import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import {
+  getNotificationApi,
+  showError,
+  showSuccess,
+  showWarning,
+  showInfo,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -56,7 +63,6 @@ import React, {
 } from "react";
 import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
 
 interface BoardCastChannelNew {
@@ -69,6 +75,8 @@ const ProductManifest: React.FC = () => {
   const t = useTranslations("ProductManifest");
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
+  const api = getNotificationApi();
+
   // State
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
@@ -220,11 +228,7 @@ const ProductManifest: React.FC = () => {
   const fetchDataCus = useCallback(
     async (blNo?: string, fpod?: string) => {
       if (!selectedShipKey) {
-        if (!toast.isActive("selectShipFirst")) {
-          toast.warning(mes("warning.selectShipFirst"), {
-            toastId: "selectShipFirst",
-          });
-        }
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       setLoading(true);
@@ -279,16 +283,16 @@ const ProductManifest: React.FC = () => {
         setRowData(data);
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
       } catch (error: any) {
-        toast.error(error.response?.data || "Failed to fetch dataaa");
+        showError(error.response?.data || "Failed to fetch dataaa");
       } finally {
         setLoading(false);
       }
@@ -591,7 +595,7 @@ const ProductManifest: React.FC = () => {
               oprCD: newValue,
               localSztp,
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -604,10 +608,10 @@ const ProductManifest: React.FC = () => {
               [rowIndex]: options,
             }));
           }
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -629,7 +633,7 @@ const ProductManifest: React.FC = () => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -637,7 +641,7 @@ const ProductManifest: React.FC = () => {
           updateRowDataAndTrackChanges(itemId, id, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
 
@@ -1161,7 +1165,7 @@ const ProductManifest: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
@@ -1247,7 +1251,7 @@ const ProductManifest: React.FC = () => {
           //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
           // );
 
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
@@ -1266,7 +1270,7 @@ const ProductManifest: React.FC = () => {
           // setChangedValues((prev) =>
           //   prev.filter((row) => !changedValuesById.includes(row.id))
           // );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -1291,10 +1295,10 @@ const ProductManifest: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -1356,9 +1360,9 @@ const ProductManifest: React.FC = () => {
           });
         }
         setRowData((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes, selectedShipKey]
@@ -1390,12 +1394,12 @@ const ProductManifest: React.FC = () => {
         }
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(error.response?.data?.message);
+        showError(error.response?.data?.message);
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
   //tìm kiếm all col
@@ -1409,7 +1413,7 @@ const ProductManifest: React.FC = () => {
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
-        toast.warning("Please select a file to import.");
+        showWarning("Please select a file to import.");
         return;
       }
 
@@ -1435,16 +1439,16 @@ const ProductManifest: React.FC = () => {
                 shipKey: selectedShipKey,
               })),
             ]);
-            toast.success(`${newData.length} rows imported successfully.`);
+            showSuccess(`${newData.length} rows imported successfully.`);
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
-            toast.error("Failed to import data. Please check the file format.");
+            showError("Failed to import data. Please check the file format.");
           },
         });
       } catch (error) {
         console.error("Unexpected error:", error);
-        toast.error("An unexpected error occurred during import.");
+        showError("An unexpected error occurred during import.");
       }
     },
     [columnDefs, rowData, selectedShipKey]

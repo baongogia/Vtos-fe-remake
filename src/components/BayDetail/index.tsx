@@ -44,7 +44,7 @@ import { toast } from "react-toastify";
 import CInputLabel from "../basicUI/CInputLabel";
 import Cselect from "../basicUI/Cselect";
 import "./index.scss";
-import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
+import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 
 interface BlockData {
   portCD: string;

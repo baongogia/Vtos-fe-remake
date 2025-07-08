@@ -2236,6 +2236,11 @@
     "errorUpdate": "Data updated failed!"
   },
   "HandleNotion": {
+    "warningg": "Warning",
+    "errorr": "Error",
+    "infoo": "Info",
+    "succes": "Success",
+    "confirm": "Confirm",
     "nofind": "NO Data",
     "successs": "Load Data successfully!",
     "duplicateID": "Duplicate ID: {id}",
@@ -4796,7 +4801,7 @@
     "type": "Type",
     "wgtGrp": "Weight Group",
     "pod": "Port of Discharge",
-    "fpod":"Final Port of Discharge",
+    "fpod": "Final Port of Discharge",
     "dry": "Dry",
     "reefer": "Reefer",
     "openTop": "Open Top",

@@ -9,8 +9,8 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import LayoutContent from "@/components/layoutContent";
-import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
-import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
+import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
+import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,

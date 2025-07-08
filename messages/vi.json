@@ -2250,6 +2250,11 @@
     "errorUpdate": "Cập nhật thất bại!"
   },
   "HandleNotion": {
+    "warningg": "Cảnh báo",
+    "errorr": "Lỗi",
+    "infoo": "Thông tin",
+    "succes": "Thành công",
+    "confirm": "Xác nhận",
     "nofind": "Không tìm thấy dữ liệu",
     "successs": "Nạp dữ liệu thành công!",
     "duplicateID": "ID trùng lặp: {id}",

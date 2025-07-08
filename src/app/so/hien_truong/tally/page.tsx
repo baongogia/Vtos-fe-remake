@@ -10,7 +10,6 @@ import Cselect from "@/components/basicUI/Cselect";
 import BayDetail from "@/components/BayDetail";
 import ContainerCard from "@/components/ContainerCard";
 import LayoutContent from "@/components/layoutContent";
-import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { AppDispatch } from "@/lib/store";
 import {
   clearShipData,
@@ -41,6 +40,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }

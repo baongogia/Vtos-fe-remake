@@ -8,6 +8,7 @@ import { ReduxProvider } from "./StoreProvider";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Footer from "@/components/layout/footer";
+import NotificationHolder from "@/hooks/NotificationHolder";
 // import BubbleCursor from "@/components/BubbleCursor";
 
 export default async function RootLayout({
@@ -31,6 +32,7 @@ export default async function RootLayout({
               <AntdThemeProvider>
                 {/* <BubbleCursor /> */}
                 <AntdRegistry>
+                  <NotificationHolder />
                   {children}
                   <Footer />
                 </AntdRegistry>

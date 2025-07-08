@@ -30,7 +30,7 @@ import {
 } from "@/model/berth/ke_hoach/registerVoyage";
 import CLaneSelect from "@/components/basicUI/CapiSelect/LaneSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
-import useDebounce from "@/hook/useDebounce";
+import useDebounce from "@/hooks/useDebounce";
 import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 
 const DeclareShipAnotherPort: React.FC = () => {
@@ -181,9 +181,7 @@ const DeclareShipAnotherPort: React.FC = () => {
 
   useEffect(() => {
     fetchDataCus();
-  }, [
-    fetchDataCus,
-  ]);
+  }, [fetchDataCus]);
 
   useEffect(() => {
     form.setFieldsValue({ shipVoy: voy });
