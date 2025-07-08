@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Typography } from "antd";
+import { showInfo } from "@/hooks/useNotification";
 import { getBayRef, getBRT } from "@/services/yard/api";
-import { toast } from "react-toastify";
+import { Typography } from "antd";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./style.scss";
 
 type BayViewProps = {
@@ -337,7 +337,7 @@ const BayView: React.FC<BayViewProps> = ({
   useEffect(() => {
     if (!BLOCK) {
       if (!hasShownToast.current) {
-        toast.error("Please select a block", { toastId: "blockError" });
+        showInfo("Please select a block");
         hasShownToast.current = true;
       }
       return;
