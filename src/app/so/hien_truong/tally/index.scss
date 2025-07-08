@@ -934,10 +934,31 @@ html.dark {
 }
 
 /* Container Cards Styles */
+/* Container Cards Styles */
 .tally-container-list {
   // padding: 10px;
-  height: 100%;
-  // overflow-y: auto;
+  height: 60vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  // Custom scrollbar for container list
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $border-color;
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: $primary-color;
+  }
 }
 
 .ant-radio-checked .ant-radio-inner::after {

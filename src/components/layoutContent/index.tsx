@@ -709,6 +709,12 @@ function LayoutContent({
       </CloseOpenModal>
     );
   } else if (layoutType === 13) {
+    let defaultLeft = 2;
+    let defaultRight = 8;
+    if (option?.sizeAdjust) {
+      defaultLeft = option.sizeAdjust[0];
+      defaultRight = option.sizeAdjust[1];
+    }
     return (
       <CloseOpenModal layoutType={13} floatButton={option?.floatButton}>
         <section>
@@ -744,7 +750,7 @@ function LayoutContent({
               <section
                 className="content2"
                 style={{
-                  flex: 2,
+                  flex: defaultLeft,
                   width: "30%",
                   backgroundColor: "#fff",
                   padding: "12px",
@@ -759,7 +765,7 @@ function LayoutContent({
                 style={{
                   backgroundColor: "#fff",
                   padding: "12px",
-                  flex: 8,
+                  flex: defaultRight,
                   width: "70%",
                   height: "78.5vh",
                   overflow: "auto",

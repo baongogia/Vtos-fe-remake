@@ -4,17 +4,17 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
+import { findUniqueItems } from "@/utils/client/findUniqueItems";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
-import { toast } from "react-toastify";
 import BayView from "./Bay";
 import RowView from "./Row";
-import { findUniqueItems } from "@/utils/client/findUniqueItems";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
@@ -65,6 +65,7 @@ export default function LiftOnOffOrder() {
       setIsLoading(true);
       const res = await getBlockData(block);
       setBlockData(res.data);
+      setSelectedTypeCd(res.data[0].typeCd);
       // Tạo deep copy để defaultBlock không bị ảnh hưởng bởi thay đổi của blockData
       // Sử dụng structuredClone nếu có, nếu không thì dùng JSON parse/stringify
       const deepCopyData =
@@ -72,11 +73,11 @@ export default function LiftOnOffOrder() {
           ? structuredClone(res.data)
           : JSON.parse(JSON.stringify(res.data));
       setDefaultBlock(deepCopyData);
-      if (res.data.length > 0) toast.success(mes("success.successLoaded"));
-      else toast.warning(mes("nofind"));
+      if (res.data.length > 0) showSuccess(mes("success.successLoaded"));
+      else showWarning(mes("nofind"));
     } catch (e) {
       console.error(e);
-      toast.error(mes("error.saveFailed"));
+      showError(mes("error.saveFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -184,7 +185,6 @@ export default function LiftOnOffOrder() {
       "detail",
       "typeCd",
     ]);
-    console.log("Data Update:", dataUpdate);
     //cộng mảng dataUpdate và unikeyData
     const seqmodels = [...dataUpdate, ...unikeyData];
     const payload = { seqmodels, bays };
@@ -193,13 +193,13 @@ export default function LiftOnOffOrder() {
       setIsSaving(true);
       setShowSaveEffect(true); // Start save effect
       await updateBayRef(payload);
-      toast.success(mes("success.updateInfor"));
+      showSuccess(mes("success.updateInfor"));
 
       setTimeout(() => {
         setShowSaveEffect(false);
       }, 1000);
     } catch (error: any) {
-      toast.error(mes("error.updateInfor"), error);
+      showError(mes("error.updateInfor"), error);
       setShowSaveEffect(false); // Stop effect on error
     } finally {
       setIsSaving(false);
@@ -286,9 +286,9 @@ export default function LiftOnOffOrder() {
           });
         }
         setBlockData((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes, selectedBlock, blockData]
@@ -427,6 +427,7 @@ export default function LiftOnOffOrder() {
                   <RowView
                     BLOCK={selectedBlock}
                     blockData={blockData}
+                    selectedTypeCd={selectedTypeCd}
                     setBays={setBays}
                     isDeleteMode={isDeleteMode}
                   />
