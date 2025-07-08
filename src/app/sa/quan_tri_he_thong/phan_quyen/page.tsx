@@ -620,81 +620,75 @@ function Permission() {
     create: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
   };
 
-  const onSave = useCallback(
-    async (roleNameString: string = "{roleName}") => {
-      if (editedRows.length === 0) {
-        toast.warning(t("noChangesToSave"));
-        return;
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(t("noChangesToSave"));
+      return;
+    }
+    setLoading(true);
+    const resourcesToUpdateMap: Map<
+      string,
+      { resourceId: string; scopeIds: string[]; roleName: string }
+    > = new Map();
+
+    editedRows.forEach((row) => {
+      if (row.type === "child") {
+        const resourceData: {
+          resourceId: string;
+          scopeIds: string[];
+          roleName: string;
+        } = {
+          resourceId: row.resourceID,
+          scopeIds: [],
+          roleName: form.getFieldValue("roleName"),
+        };
+
+        if (row.view) resourceData.scopeIds.push(scopeMapping.view);
+        if (row.create) resourceData.scopeIds.push(scopeMapping.create);
+        if (row.update) resourceData.scopeIds.push(scopeMapping.update);
+        if (row.delete) resourceData.scopeIds.push(scopeMapping.delete);
+
+        resourcesToUpdateMap.set(resourceData.resourceId, resourceData);
       }
-      setLoading(true);
-      const resourcesToUpdateMap: Map<
-        string,
-        { resourceId: string; scopeIds: string[]; roleName: string }
-      > = new Map();
 
-      editedRows.forEach((row) => {
-        if (row.type === "child") {
-          const resourceData: {
-            resourceId: string;
-            scopeIds: string[];
-            roleName: string;
-          } = {
-            resourceId: row.resourceID,
-            scopeIds: [],
-            roleName: form.getFieldValue("roleName"),
-          };
+      row.children?.forEach((child) => {
+        const childResourceData: {
+          resourceId: string;
+          scopeIds: string[];
+          roleName: string;
+        } = {
+          resourceId: child.resourceID,
+          scopeIds: [],
+          roleName: form.getFieldValue("roleName"),
+        };
 
-          if (row.view) resourceData.scopeIds.push(scopeMapping.view);
-          if (row.create) resourceData.scopeIds.push(scopeMapping.create);
-          if (row.update) resourceData.scopeIds.push(scopeMapping.update);
-          if (row.delete) resourceData.scopeIds.push(scopeMapping.delete);
+        if (child.view) childResourceData.scopeIds.push(scopeMapping.view);
+        if (child.create) childResourceData.scopeIds.push(scopeMapping.create);
+        if (child.update) childResourceData.scopeIds.push(scopeMapping.update);
+        if (child.delete) childResourceData.scopeIds.push(scopeMapping.delete);
 
-          resourcesToUpdateMap.set(resourceData.resourceId, resourceData);
-        }
-
-        row.children?.forEach((child) => {
-          const childResourceData: {
-            resourceId: string;
-            scopeIds: string[];
-            roleName: string;
-          } = {
-            resourceId: child.resourceID,
-            scopeIds: [],
-            roleName: form.getFieldValue("roleName"),
-          };
-
-          if (child.view) childResourceData.scopeIds.push(scopeMapping.view);
-          if (child.create)
-            childResourceData.scopeIds.push(scopeMapping.create);
-          if (child.update)
-            childResourceData.scopeIds.push(scopeMapping.update);
-          if (child.delete)
-            childResourceData.scopeIds.push(scopeMapping.delete);
-
-          resourcesToUpdateMap.set(
-            childResourceData.resourceId,
-            childResourceData
-          );
-        });
-      });
-
-      const resourcesToUpdate = Array.from(resourcesToUpdateMap.values());
-
-      try {
-        await updatePermission(roleNameString, resourcesToUpdate);
-        toast.success(t("updateOk"));
-        fetchData(
-          form.getFieldValue("roleName"),
-          form.getFieldValue("moduleName")
+        resourcesToUpdateMap.set(
+          childResourceData.resourceId,
+          childResourceData
         );
-      } catch (error: any) {
-        toast.error(error.response?.data || t("updateFailed"));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [editedRows]
-  );
+      });
+    });
+
+    const resourcesToUpdate = Array.from(resourcesToUpdateMap.values());
+
+    try {
+      await updatePermission(form.getFieldValue("roleName"), resourcesToUpdate);
+      toast.success(t("updateOk"));
+      fetchData(
+        form.getFieldValue("roleName"),
+        form.getFieldValue("moduleName")
+      );
+    } catch (error: any) {
+      toast.error(error.response?.data || t("updateFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }, [editedRows]);
 
   useEffect(() => {
     if (gridRefPermission.current) {

@@ -65,8 +65,8 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
       api.info({
-        message: "Thông báo",
-        description: "Không tìm thấy dữ liệu",
+        message: t("notify"),
+        description: t("no_data"),
         placement: "topRight",
         duration: 3,
       });
@@ -152,8 +152,8 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     );
     setIsModalOpen(false);
     api.success({
-      message: "Thành công",
-      description: "Nạp dữ liệu thành công",
+      message: t("success"),
+      description: t("load_success"),
       placement: "topRight",
       duration: 3,
     });

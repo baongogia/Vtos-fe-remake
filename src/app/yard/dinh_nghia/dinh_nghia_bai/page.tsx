@@ -150,17 +150,17 @@ export default function YardDefine() {
 
       if (existingBlock) {
         await updateYardDefine(existingBlock.id, payload);
-        toast.success(`Cập nhật vùng phụ ${values.block} thành công!`);
+        toast.success(t`Cập nhật bãi ${values.block} thành công!`);
         form.resetFields();
       } else {
         await createYardDefine(payload);
-        toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
+        toast.success(`Tạo mới bãi ${values.block} thành công!`);
         fetchBlockOptions();
         form.resetFields();
       }
     } catch (error: any) {
       toast.error(
-        "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+        "Lỗi khi lưu bãi: " + (error.response?.data || error.message)
       );
     }
   };
@@ -179,7 +179,6 @@ export default function YardDefine() {
       toast.error(error.response?.data.message || error.message);
     }
   };
-
   useEffect(() => {
     if (bay && row && tier) {
       const computedCapacity = Number(bay) * Number(row) * Number(tier);
@@ -229,7 +228,7 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("rotate_angle")}
                     options={[
-                      { value: "0", label: "0" },
+                      { value: 90, label: "90" },
                       { value: 90, label: "90" },
                       { value: 180, label: "180" },
                       { value: 270, label: "270" },

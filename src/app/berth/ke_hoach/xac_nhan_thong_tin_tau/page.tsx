@@ -95,16 +95,19 @@ const ConfirmShipInformation: React.FC = () => {
     }
   }, []);
 
-  const checkShipArrivedStatus = useCallback(async (shipCD: string) => {
-    try {
-      const trimmedShipCD = shipCD.split("/")[0]; // Lấy phần trước dấu /
-      const res = await checkArrivedStatus(trimmedShipCD);
-      return res.data;
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error checking arrived status");
-    }
-  }, []);
-  
+  const checkShipArrivedStatus = useCallback(
+    async (shipCD: string, status: string) => {
+      try {
+        const trimmedShipCD = shipCD.split("/")[0];
+
+        const res = await checkArrivedStatus(trimmedShipCD, status);
+        return res.data;
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error checking arrived status");
+      }
+    },
+    []
+  );
 
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef
@@ -117,13 +120,17 @@ const ConfirmShipInformation: React.FC = () => {
 
     const rowData = selectedData[0];
     const shipKey = rowData.shipKey;
+    const status = rowData.status;
 
     if (shipKey) {
       setSelectedShipKey(shipKey);
       let shipArrivedStatus = false;
       try {
         if (rowData.shipCD) {
-          const arrivedStatus = await checkShipArrivedStatus(rowData.shipCD);
+          const arrivedStatus = await checkShipArrivedStatus(
+            rowData.shipCD,
+            status
+          );
           shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
             toast.warning("Tàu chưa cập bến");
@@ -356,7 +363,7 @@ const ConfirmShipInformation: React.FC = () => {
       delete formData.berthNo;
       delete formData.fromPos;
       delete formData.toPos;
-  
+
       const stepsData = Object.entries(values).reduce((acc, [key, value]) => {
         const fieldMapping = stepFieldMapping.find(
           (item) => `step${item.step + 1}` === key
@@ -366,7 +373,7 @@ const ConfirmShipInformation: React.FC = () => {
         }
         return acc;
       }, {} as Record<string, string | null>);
-  
+
       const updatedData = {
         ...formData,
         ...stepsData,
@@ -374,19 +381,17 @@ const ConfirmShipInformation: React.FC = () => {
 
       // Danh sách các trường được phép cập nhật
       const allowedFields = ["ata", "atb", "atw", "atcd", "atwl", "atc", "atd"];
-  
+
       // Lọc các trường thay đổi và chỉ giữ lại trường cho phép
       const changedFields = Object.entries(updatedData).reduce<
         Record<string, any>
       >((acc, [key, value]) => {
-        if (
-          allowedFields.includes(key) 
-        ) {
+        if (allowedFields.includes(key)) {
           acc[key] = value;
         }
         return acc;
       }, {});
-  
+
       // Convert ngày sang ISO nếu hợp lệ
       const payload = Object.entries(changedFields).reduce(
         (acc, [key, value]) => {
@@ -398,9 +403,9 @@ const ConfirmShipInformation: React.FC = () => {
         },
         {} as Record<string, any>
       );
-  
+
       const response = await updateShipSchedule(vesselScheduleID, payload);
-  
+
       if (response && response.status === 200) {
         toast.success(mes("success.updateInfor"));
       } else {
@@ -414,7 +419,6 @@ const ConfirmShipInformation: React.FC = () => {
       );
     }
   };
-  
 
   const renderDescription = (step: number) => {
     const stepKey = `step${step + 1}` as keyof StepValues;
