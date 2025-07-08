@@ -17,7 +17,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { toast } from "react-toastify";
 import CSelectSAreaEdit from "@/components/basicUI/CapiSelect/CSelectSAreaEdit";
 import { getAreaInfor } from "@/services/selectTableApi";
-import useDebounce from "@/hook/useDebounce";
+import useDebounce from "@/hooks/useDebounce";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 
@@ -107,7 +107,7 @@ export default function SubAreaDefine() {
     try {
       store.dispatch(clearAllItemErrors());
       await form.validateFields(); // Validate lại form
-      
+
       if (!area) {
         toast.error("Vui lòng chọn khu vực!");
         return;
@@ -147,7 +147,7 @@ export default function SubAreaDefine() {
   const handleDelete = async () => {
     try {
       if (area) {
-        await deleteAreaYard(areaID); 
+        await deleteAreaYard(areaID);
         toast.success(mes("success.dataDeleted"));
         form.resetFields();
         setArea(null);
@@ -183,9 +183,9 @@ export default function SubAreaDefine() {
       layoutType={1}
       content1={
         <>
-          <Form 
-            form={form} 
-            layout="vertical" 
+          <Form
+            form={form}
+            layout="vertical"
             onFinish={(values) => {
               store.dispatch(clearAllItemErrors());
               onSave(values);
@@ -202,7 +202,11 @@ export default function SubAreaDefine() {
               </Col>
 
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"area"} rules={[{ required: true, message: t("please_enter_area")}]}>
+                <Form.Item
+                  style={{ margin: 0 }}
+                  name={"area"}
+                  rules={[{ required: true, message: t("please_enter_area") }]}
+                >
                   <CSelectSAreaEdit
                     style={{ width: "100%", height: 36 }}
                     label={t("area")}
@@ -248,7 +252,16 @@ export default function SubAreaDefine() {
                 </div>
               </Col>
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"areaUse"} rules={[{ required: true, message: t("please_enter_purpose_of_use")}]}>
+                <Form.Item
+                  style={{ margin: 0 }}
+                  name={"areaUse"}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("please_enter_purpose_of_use"),
+                    },
+                  ]}
+                >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("purpose_of_use")}
@@ -287,7 +300,13 @@ export default function SubAreaDefine() {
                 </div>
               </Col>
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"equNo"} rules={[{ required: true, message: t("please_equipment_code")}]}>
+                <Form.Item
+                  style={{ margin: 0 }}
+                  name={"equNo"}
+                  rules={[
+                    { required: true, message: t("please_equipment_code") },
+                  ]}
+                >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("equipment_code")}

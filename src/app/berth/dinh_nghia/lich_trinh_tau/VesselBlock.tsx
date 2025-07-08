@@ -1,4 +1,4 @@
-import useDebounce from "@/hook/useDebounce";
+import useDebounce from "@/hooks/useDebounce";
 import { Col, ColorPicker, Dropdown, Input, Menu } from "antd";
 import React, { useCallback, useEffect, useState } from "react";
 

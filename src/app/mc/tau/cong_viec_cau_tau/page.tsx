@@ -21,7 +21,7 @@ import TextArea from "antd/es/input/TextArea";
 import { FaExchangeAlt } from "react-icons/fa";
 import { getCVCT } from "@/services/mc/api";
 import { toast } from "react-toastify";
-import useSocket from "@/hook/useSocket";
+import useSocket from "@/hooks/useSocket";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc

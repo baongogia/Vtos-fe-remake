@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { getBayRef, getBRT } from "@/services/yard/api";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./style.scss";
-import { getBayRef, getBRT } from "@/services/yard/api";
-import { toast } from "react-toastify";
+import { showError } from "@/hooks/useNotification";
 
 const globalRefNoTracker = new Map<string, number>();
 
@@ -24,6 +24,7 @@ type RowViewProps = {
       }[]
     >
   >;
+  selectedTypeCd: string;
 };
 
 interface DrawRow {
@@ -48,6 +49,7 @@ const RowView: React.FC<RowViewProps> = ({
   BLOCK,
   setBays,
   blockData,
+  selectedTypeCd,
   isDeleteMode,
 }) => {
   const hasShownToast = useRef(false);
@@ -57,6 +59,8 @@ const RowView: React.FC<RowViewProps> = ({
     row: string;
     bay: number;
     tier: number;
+    bayIdx: number;
+    rowIdx: number;
   } | null>(null);
   const [tempSelectedCells, setTempSelectedCells] = useState<
     { row: string; bay: number; tier: number }[]
@@ -78,7 +82,7 @@ const RowView: React.FC<RowViewProps> = ({
   useEffect(() => {
     if (!BLOCK) {
       if (!hasShownToast.current) {
-        toast.error("Please select a block", { toastId: "blockError" });
+        showError("Please select a block");
         hasShownToast.current = true;
       }
       return;
@@ -113,7 +117,10 @@ const RowView: React.FC<RowViewProps> = ({
         console.error(e);
       }
       try {
-        const br = await getBayRef(BLOCK, blockData[0]?.typeCd);
+        const typeCdToUse = selectedTypeCd || blockData[0]?.typeCd;
+        if (!typeCdToUse) return;
+
+        const br = await getBayRef(BLOCK, typeCdToUse);
         const formatted = br.data.map((it: any) => ({
           ...it,
           tier: +it.tier,
@@ -127,7 +134,7 @@ const RowView: React.FC<RowViewProps> = ({
         console.error(e);
       }
     })();
-  }, [BLOCK]);
+  }, [BLOCK, selectedTypeCd, blockData]);
 
   const updateBaysList = useCallback(
     (currentData: Data[]) => {
@@ -141,13 +148,16 @@ const RowView: React.FC<RowViewProps> = ({
             cell.bayIdx.toString() + "(" + (cell.bayIdx + 1).toString() + ")",
           row: rowNumber.toString(),
           tier: cell.tier.toString(),
+          bayIdx: cell.bayIdx.toString(),
+          rowIdx: cell.rowIdx.toString(),
+          typeCd: selectedTypeCd,
           refNo: cell.refNo,
         };
       });
 
       setBays(formatted);
     },
-    [BLOCK, setBays]
+    [BLOCK, setBays, selectedTypeCd]
   );
 
   // Update bays list whenever data changes
@@ -156,8 +166,14 @@ const RowView: React.FC<RowViewProps> = ({
   }, [data, updateBaysList]);
 
   // Bắt đầu quét
-  const handleMouseDown = (row: string, bay: number, tier: number) => {
-    setStartPoint({ row, bay, tier });
+  const handleMouseDown = (
+    row: string,
+    bay: number,
+    tier: number,
+    bayIdx: number,
+    rowIdx: number
+  ) => {
+    setStartPoint({ row, bay, tier, bayIdx, rowIdx });
     setIsDragging(true);
     setTempSelectedCells([{ row, bay, tier }]);
   };
@@ -252,7 +268,7 @@ const RowView: React.FC<RowViewProps> = ({
     );
 
     cellsByRow.forEach((cells, rowKey) => {
-      const rowIdx = drawRow.row.findIndex((r) => r.rno === rowKey);
+      const rowIdx = drawRow.row.findIndex((r) => r.rno === rowKey) + 1;
       cells.forEach(({ bay, tier }) => {
         const existing = data.find(
           (d) => d.row === rowKey && d.bayIdx === bay && d.tier === tier
@@ -513,7 +529,7 @@ const RowView: React.FC<RowViewProps> = ({
     const nextRef = maxRef + 1;
 
     // Get rowIdx
-    const rowIdx = drawRow.row.findIndex((r) => r.rno === row);
+    const rowIdx = drawRow.row.findIndex((r) => r.rno === row) + 1;
 
     // Add new cell to data
     setData((prev) => [
@@ -578,7 +594,15 @@ const RowView: React.FC<RowViewProps> = ({
                         <div
                           key={`${row}-${tier}-${bayIdx}`}
                           className={cellClass}
-                          onMouseDown={() => handleMouseDown(row, bayIdx, tier)}
+                          onMouseDown={() =>
+                            handleMouseDown(
+                              row,
+                              bayIdx,
+                              tier,
+                              bayIdx,
+                              bayIndex + 1
+                            )
+                          }
                           onMouseEnter={() =>
                             handleMouseEnter(row, bayIdx, tier)
                           }

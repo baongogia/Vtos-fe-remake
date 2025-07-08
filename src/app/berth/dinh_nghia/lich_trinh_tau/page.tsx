@@ -5,7 +5,7 @@ import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import useDebounce from "@/hook/useDebounce";
+import useDebounce from "@/hooks/useDebounce";
 import {
   addLaneShipSchedule,
   addNewShipSchedule,
