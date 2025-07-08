@@ -302,7 +302,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
         }
       };
     });
-  }, []);
+  }, [activeGroup]); // Thêm activeGroup vào dependency để animation khởi động lại khi tab thay đổi
 
   // Effect để xử lý selector
   const [forceUpdate, setForceUpdate] = useState(0);
