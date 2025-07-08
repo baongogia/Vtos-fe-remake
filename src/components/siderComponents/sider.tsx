@@ -496,26 +496,28 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                     >
                       {moduleData[groupKey].title}
                     </span>
-                    <canvas
-                      style={{
-                        position: "absolute",
-                        top: "2px",
-                        left: "2px",
-                        right: "2px",
-                        bottom: "2px",
-                        width: "calc(100% - 4px)",
-                        height: "calc(100% - 4px)",
-                        zIndex: -1,
-                        borderRadius: "48px",
-                        overflow: "hidden",
-                        pointerEvents: "none",
-                      }}
-                      className="tabs-bubbles"
-                      ref={(el) => {
-                        canvasRefs.current[index] = el;
-                      }}
-                      id="bubbles"
-                    ></canvas>
+                    {activeGroup !== groupKey && (
+                      <canvas
+                        style={{
+                          position: "absolute",
+                          top: "2px",
+                          left: "2px",
+                          right: "2px",
+                          bottom: "2px",
+                          width: "calc(100% - 4px)",
+                          height: "calc(100% - 4px)",
+                          zIndex: -1,
+                          borderRadius: "48px",
+                          overflow: "hidden",
+                          pointerEvents: "none",
+                        }}
+                        className="tabs-bubbles"
+                        ref={(el) => {
+                          canvasRefs.current[index] = el;
+                        }}
+                        id="bubbles"
+                      ></canvas>
+                    )}
                   </a>
                 </>
               ))}
