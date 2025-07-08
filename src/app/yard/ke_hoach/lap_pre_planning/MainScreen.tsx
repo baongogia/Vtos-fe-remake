@@ -985,7 +985,7 @@ const MainScreen: React.FC = () => {
                     style={{ height: "36px" }}
                     showSearch
                     options={[
-                      { value: "all", label: "*" },
+                      { value: "*", label: "*" },
                       { value: "dry", label: t("dry") },
                       { value: "reefer", label: t("reefer") },
                       { value: "openTop", label: t("openTop") },
@@ -1002,7 +1002,7 @@ const MainScreen: React.FC = () => {
                     label={t("cargo")}
                     style={{ height: "36px" }}
                     showSearch
-                    options={[{ value: "all", label: "*" }]}
+                    options={[{ value: "*", label: "*" }]}
                     disabled={Boolean(lockField.isLockCargo)}
                   />
                 </Form.Item>
@@ -1029,7 +1029,7 @@ const MainScreen: React.FC = () => {
                     label={t("weightGroup")}
                     style={{ height: "36px" }}
                     showSearch
-                    options={[{ value: "all", label: "*" }]}
+                    options={[{ value: "*", label: "*" }]}
                     disabled={Boolean(lockField.isLockWgtGrp)}
                   />
                 </Form.Item>

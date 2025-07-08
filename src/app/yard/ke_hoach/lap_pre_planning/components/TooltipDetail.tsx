@@ -8,6 +8,13 @@ interface TooltipProps {
   onClick?: (e: React.MouseEvent) => void;
 }
 
+const mappingCntrClass: Record<number, string> = {
+  1: "Import",
+  2: "Storage",
+  3: "Export",
+  4: "Import Storage",
+};
+
 const TooltipDetail: React.FC<TooltipProps> = ({
   visible,
   tooltipData,
@@ -48,10 +55,12 @@ const TooltipDetail: React.FC<TooltipProps> = ({
         <strong>CARGO:</strong> {tooltipData.cargoType}
       </div>
       <div>
-        <strong>CLASS:</strong> {tooltipData.cntrClass}
+        <strong>CLASS:</strong>{" "}
+        {mappingCntrClass[Number(tooltipData.cntrClass)] ||
+          tooltipData.cntrClass}
       </div>
       <div>
-        <strong>FE:</strong> {tooltipData.fe}
+        <strong>F/E:</strong> {tooltipData.fe === "F" ? "Full" : "Empty"}
       </div>
       <div>
         <strong>POD:</strong> {tooltipData.pod}
@@ -71,9 +80,14 @@ const TooltipDetail: React.FC<TooltipProps> = ({
       <div>
         <strong>SIZE:</strong> {tooltipData.sz}
       </div>
-      <div>
+      <div style={{ display: "flex" }}>
         <strong>HC:</strong>{" "}
-        <input type="checkbox" checked={tooltipData.hcCheck === "Y"} readOnly />
+        <input
+          type="checkbox"
+          checked={tooltipData.hcCheck === "Y"}
+          readOnly
+          style={{ marginLeft: "5px" }}
+        />
       </div>
     </div>
   );
