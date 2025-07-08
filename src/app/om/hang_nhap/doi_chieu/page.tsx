@@ -5,6 +5,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -34,7 +35,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 // Định nghĩa interface Reconcile
 interface FormValues {
   shipKeyFromForm?: string;
@@ -148,13 +148,13 @@ const Reconcile: React.FC = () => {
 
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
       } catch (error: any) {
-        toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
+        showError(error.response.data || "Lỗi khi tải dữ liệu.");
       } finally {
         setLoading(false);
       }
@@ -269,12 +269,12 @@ const Reconcile: React.FC = () => {
 
             // Thêm "localSztp" vào danh sách lỗi
             if (!mLocalSztp) {
-              toast.warning(
+              showWarning(
                 "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
               );
               return;
             }
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -286,10 +286,10 @@ const Reconcile: React.FC = () => {
               [rowIndex]: options,
             }));
           }
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -320,7 +320,7 @@ const Reconcile: React.FC = () => {
               updateRowChanges({ cIsoSztp: null });
             }
 
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
           const mIsoSztp = res.data.data[0]?.isoSztp || "";
@@ -332,7 +332,7 @@ const Reconcile: React.FC = () => {
           }
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -399,7 +399,7 @@ const Reconcile: React.FC = () => {
     const matchOption = form.getFieldValue("matchOption");
     const option = form.getFieldValue("option");
     if (!shipKeyFromForm) {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     fetchDataCus(
@@ -418,7 +418,7 @@ const Reconcile: React.FC = () => {
     if (selectedShip && selectedShip.shipKey) {
       form.setFieldsValue({ shipKey: selectedShip.shipKey });
     } else {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
     }
   };
 
@@ -1309,7 +1309,7 @@ const Reconcile: React.FC = () => {
           await updateImportReconcile(updateData);
         })
       );
-      toast.success(
+      showSuccess(
         mes("success.customersUpdated", { count: changedValues.length })
       );
 
@@ -1319,7 +1319,7 @@ const Reconcile: React.FC = () => {
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
-      toast.error(mes("error.processingRows", { error: errorMessage }));
+      showError(mes("error.processingRows", { error: errorMessage }));
     }
   }, [mes, fetchDataCus, changedValues, form]);
 

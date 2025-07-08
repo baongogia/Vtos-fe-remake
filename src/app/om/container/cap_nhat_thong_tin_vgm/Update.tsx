@@ -12,8 +12,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import { getVGMInforUpdate, updateVGMInforUpdate } from "@/services/om/api";
 import TextArea from "antd/es/input/TextArea";
-import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 const UpdateVGMInfor = () => {
   const mes = useTranslations("HandleNotion");
@@ -82,10 +82,10 @@ const UpdateVGMInfor = () => {
           setCntrClassCD(data?.cntrClassCD || null);
           setVGM(data?.vgm || false);
         } else {
-          toast.error(mes("error.undefineCtn"));
+          showError(mes("error.undefineCtn"));
         }
       } else {
-        toast.error(mes("error.serverInfor"));
+        showError(mes("error.serverInfor"));
       }
       console.log(vermassID);
     } catch (error: any) {
@@ -104,9 +104,9 @@ const UpdateVGMInfor = () => {
           ? t("VgmNotFound")
           : rawMessage;
 
-        toast.error(translated);
+        showError(translated);
       } else {
-        toast.error(t("SomethingWrong")); // fallback message
+        showError(t("SomethingWrong")); // fallback message
       }
 
     }
@@ -145,12 +145,12 @@ const UpdateVGMInfor = () => {
           remark: formData.remark,
         });
 
-        await toast.success(mes("success.updateInfor"));
+        await showSuccess(mes("success.updateInfor"));
       } else {
-        toast.error(mes("error.undefineUpdateID"));
+        showError(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
     }
@@ -162,7 +162,7 @@ const UpdateVGMInfor = () => {
     if (cntrNo) {
       fetchDataCus(cntrNo);
     } else {
-      toast.error("Please enter container number");
+      showError("Please enter container number");
     }
   };
 

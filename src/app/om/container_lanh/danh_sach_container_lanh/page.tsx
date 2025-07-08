@@ -17,7 +17,6 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import {
   clearAllItemErrors,
@@ -32,6 +31,7 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+import { showError, showSuccess } from "@/hooks/useNotification";
 interface FormValues {
   isStore?: boolean;
   shipKey?: string;
@@ -83,7 +83,7 @@ function ReeferList() {
         );
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -348,7 +348,7 @@ function ReeferList() {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateChzGroup.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -418,7 +418,7 @@ function ReeferList() {
             })),
           };
           await updateReeferList(payload);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -441,7 +441,7 @@ function ReeferList() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
       // } else {
       //   toast.info(mes("info.noChanges"));

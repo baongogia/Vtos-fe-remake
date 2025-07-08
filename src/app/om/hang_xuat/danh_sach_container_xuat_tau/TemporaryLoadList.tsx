@@ -8,6 +8,7 @@ import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -51,7 +52,6 @@ import {
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 
 interface TemporaryLoadListProps {
   shipKey: string;
@@ -280,7 +280,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       status?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -360,9 +360,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         setRowData(data);
         if (isActionRef.current !== "action") {
           if (data.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
         setEditedRows([]);
@@ -370,7 +370,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         setChangedValues([]);
         setContCount(res.data.sumCont);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -628,7 +628,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             updateRowChanges({ oprCD: newValue, localSztp });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
-              toast.warning(
+              showWarning(
                 "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
               );
               return;
@@ -639,7 +639,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               }
               return prev;
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -655,10 +655,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -682,7 +682,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           if (res.data.data.length <= 0) {
             updateRowChanges({ isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -693,7 +693,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -1330,7 +1330,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
         );
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
 
@@ -1374,7 +1374,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               });
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -1393,7 +1393,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             })
           );
           setChangedValues([]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -1417,10 +1417,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -1486,9 +1486,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
 
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -1529,14 +1529,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, fetchData, mes]);
   const handleExport = () => {
@@ -1550,7 +1550,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
-        toast.warning("Please select a file to import.");
+        showWarning("Please select a file to import.");
         return;
       }
 
@@ -1562,16 +1562,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           onSuccess: (newData: any[]) => {
             setRowData((prevData) => [...prevData, ...newData]); // enable to add data
             // setRowData(newData); // enable to replace all data
-            toast.success(`${newData.length} rows imported successfully.`);
+            showSuccess(`${newData.length} rows imported successfully.`);
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
-            toast.error("Failed to import data. Please check the file format.");
+            showError("Failed to import data. Please check the file format.");
           },
         });
       } catch (error) {
         console.error("Unexpected error:", error);
-        toast.error("An unexpected error occurred during import.");
+        showError("An unexpected error occurred during import.");
       }
     },
     [columnDefs, rowData]

@@ -23,8 +23,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function WeightMax() {
   const mes = useTranslations("HandleNotion");
@@ -111,7 +111,7 @@ function WeightMax() {
       setRowData(filteredData);
       setShipCD(shipData.shipData?.shipCD ?? "");
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, [shipData.shipData?.shipCD]);
 
@@ -251,7 +251,7 @@ function WeightMax() {
         });
 
         if (duplicateKeys.size > 0) {
-          toast.error(t("error"));
+          showError(t("error"));
           return;
         }
 
@@ -268,7 +268,7 @@ function WeightMax() {
               await addWeightMax(filteredRow);
             })
           );
-          toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật
@@ -279,7 +279,7 @@ function WeightMax() {
               await updateWeightMax(row.id, updateData);
             })
           );
-          toast.success(mes("success.customersUpdated", { count: changedValues.length }));
+          showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
         }
 
         // Reset states và refresh data
@@ -290,10 +290,10 @@ function WeightMax() {
 
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [editedRows, mes, changedValues, fetchDataCus, rowData]);
 
@@ -313,9 +313,9 @@ function WeightMax() {
         }
         setRowData((prev) => [...newRows, ...prev]);
         setEditedRows((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.enterValidRowsCount"));
+        showError(mes("error.enterValidRowsCount"));
       }
     },
     [mes, shipCD]
@@ -344,14 +344,14 @@ function WeightMax() {
           );
         }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 
@@ -444,10 +444,12 @@ function WeightMax() {
                 placeholder: t("search"),
                 onInput: onFilterTextBoxChanged,
               }}
-              showActionButtons={false}
+              showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
                 onDelete: deleteRow,
+                hideAdd: true,
+                hideDelete: true,
                 onModalOk: handleModalOk,
                 rowSelected,
                 showAddRowsModal: true,

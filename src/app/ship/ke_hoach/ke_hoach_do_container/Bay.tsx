@@ -40,11 +40,11 @@ import React, {
 import { BsSnow2 } from "react-icons/bs";
 import { PiDiamondThin } from "react-icons/pi";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { updateCntrSeq } from "./updateCntrSeq";
 import { MdOutlineWorkHistory } from "react-icons/md";
+import { showSuccess, showWarning } from "@/hooks/useNotification";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -784,7 +784,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isTwoCnt &&
             !updatedContainer20?.isoSztp?.startsWith("2")
           ) {
-            // toast.error(
+            // showError(
             //   "Kích thước không đúng! Vui lòng chọn Container 40!!!."
             // );
             return;
@@ -792,7 +792,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isFourCnt &&
             updatedContainer20?.isoSztp?.startsWith("2")
           ) {
-            // toast.error("Kích thước không đúng! Vui lòng chọn Container 20!!!");
+            // showError("Kích thước không đúng! Vui lòng chọn Container 20!!!");
             return;
           }
           console.log("updatedContainer20", updatedContainer20);
@@ -856,7 +856,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isTwoCnt &&
             !updatedContainer40?.isoSztp?.startsWith("2")
           ) {
-            // toast.error(
+            // showError(
             //   "Kích thước không đúng! Vui lòng chọn Container 40!!!."
             // );
             return;
@@ -864,7 +864,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntStatus[bay]?.isFourCnt &&
             updatedContainer40?.isoSztp?.startsWith("2")
           ) {
-            // toast.error("Kích thước không đúng! Vui lòng chọn Container 20!!!");
+            // showError("Kích thước không đúng! Vui lòng chọn Container 20!!!");
             return;
           }
           if (updatedContainer40 !== null) {
@@ -1615,7 +1615,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       if (data.length > 0) {
         await updateSeq(data);
       } else {
-        toast.warning("Không có dữ liệu để lưu!!");
+        showWarning("Không có dữ liệu để lưu!!");
       }
     } catch (error: any) {
       console.log(error);
@@ -1644,7 +1644,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
           await saveSeq(filteredArray); // Wait for saveSeq to complete
           setTmp([]);
-          toast.success("Lưu profile thành công!!");
+          showSuccess("Lưu profile thành công!!");
           getBayDesign(); // Run after saveSeq completes
         } catch (error) {
           console.log(error);

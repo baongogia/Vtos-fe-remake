@@ -2,6 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoTerminalInformation } from "@/model/ca/danh_muc_chung/terminalInformation";
 import {
   getFile,
@@ -25,7 +26,6 @@ import { UploadProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { FaRegSave } from "react-icons/fa";
-import { toast } from "react-toastify";
 
 function TerminalInformation() {
   const [form] = Form.useForm();
@@ -136,12 +136,12 @@ function TerminalInformation() {
       };
       await updateTerminalInformation(updatedPayload.id, updatedPayload);
       setTerminalData(updatedPayload);
-      toast.success(mes("success.saveData"));
+      showSuccess(mes("success.saveData"));
       await getImageLogo(updatedPayload.logo || "");
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
-      toast.error(mes("error.processingRows", { error: errorMessage }));
+      showError(mes("error.processingRows", { error: errorMessage }));
     }
   };
 
@@ -160,7 +160,7 @@ function TerminalInformation() {
       ]);
     } catch (error: any) {
       console.error("Error loading logo:", error);
-      toast.error(mes("error.serverInfor"));
+      showError(mes("error.serverInfor"));
     }
   }, []);
 
@@ -178,12 +178,12 @@ function TerminalInformation() {
             getImageLogo(snsData.logo);
           }
         } else {
-          toast.warn(mes("nofind") + "terminalCode");
+          showWarning(mes("nofind") + "terminalCode");
         }
       } catch (error) {
         console.log(error);
 
-        toast.error(mes("error.fetchingData"));
+        showError(mes("error.fetchingData"));
       } finally {
         // setLoading(false);
       }

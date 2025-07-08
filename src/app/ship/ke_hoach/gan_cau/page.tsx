@@ -18,10 +18,10 @@ import {
   updateListOrder,
 } from "@/services/ship-planning/api";
 import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
-import { toast } from "react-toastify";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { CrossLines } from "./components/CrossLine";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 interface NumberBoxProps {
   number1: string;
@@ -647,7 +647,7 @@ function CraneAllocation() {
       const finalDataChange = [...changeDataIm, ...changeDataEx];
 
       if (finalDataChange.length === 0) {
-        toast.info("Không có thay đổi nào cần lưu!");
+        showInfo("Không có thay đổi nào cần lưu!");
         setIsSaving(false);
         return;
       }
@@ -663,10 +663,10 @@ function CraneAllocation() {
       }
 
       fetchImExSeq();
-      toast.success("Lưu thay đổi thành công!");
+      showSuccess("Lưu thay đổi thành công!");
     } catch (error) {
       console.error("Error saving changes:", error);
-      toast.error("Lưu thất bại, vui lòng thử lại!");
+      showError("Lưu thất bại, vui lòng thử lại!");
     } finally {
       setIsSaving(false);
     }

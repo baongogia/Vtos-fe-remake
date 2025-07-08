@@ -11,9 +11,9 @@ import "./gancau.scss";
 import { dtoUnAllocation, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { toast } from "react-toastify";
 import { getAllocation, updateUnallocation } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface UnallocationProps {
   setIsUnallocation: (value: boolean) => void;
@@ -60,7 +60,7 @@ interface UnallocationProps {
 
   const handleUnallocation = async () => {
     if (!shipData?.shipKey) {
-      toast.error("Missing shipKey!");
+      showError("Missing shipKey!");
       return;
     }
 
@@ -68,7 +68,7 @@ interface UnallocationProps {
     const selectedRows = selectedNodes?.map((node) => node.data) || [];
 
     if (selectedRows.length === 0) {
-      toast.warning(t("noRowsSelected"));
+      showWarning(t("noRowsSelected"));
       return;
     }
 
@@ -83,11 +83,11 @@ interface UnallocationProps {
 
     try {
       await updateUnallocation(updateData);
-      toast.success(t("successUnallocation"));
+      showSuccess(t("successUnallocation"));
       fetchData(inBound, outBound, true);
       setIsUnallocation(true);
     } catch (error) {
-      toast.error(t("failedUnallocation"));
+      showError(t("failedUnallocation"));
       console.error(error);
     }
   };

@@ -27,8 +27,8 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { CiSaveDown2 } from "react-icons/ci";
 import { FaBackward } from "react-icons/fa";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface ConfirmShipInformation
 interface FormValues {
@@ -91,7 +91,7 @@ const ConfirmShipInformation: React.FC = () => {
       const res = await getConfirmInfo(...queryParams);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
 
@@ -103,7 +103,7 @@ const ConfirmShipInformation: React.FC = () => {
         const res = await checkArrivedStatus(trimmedShipCD, status);
         return res.data;
       } catch (error: any) {
-        toast.error(error.response?.data || "Error checking arrived status");
+        showError(error.response?.data || "Error checking arrived status");
       }
     },
     []
@@ -133,12 +133,12 @@ const ConfirmShipInformation: React.FC = () => {
           );
           shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
-            toast.warning("Tàu chưa cập bến");
+            showWarning("Tàu chưa cập bến");
           }
         }
       } catch (error) {
         console.error("Error checking ship arrived status:", error);
-        toast.error("Không thể kiểm tra trạng thái cập bến!");
+        showError("Không thể kiểm tra trạng thái cập bến!");
         shipArrivedStatus = false;
       }
 
@@ -183,7 +183,7 @@ const ConfirmShipInformation: React.FC = () => {
         setVesselScheduleID(vesselScheduleID);
       } catch (error: any) {
         console.error("Lỗi khi gọi API getShipSchedule:", error);
-        toast.error("Không thể lấy dữ liệu lịch tàu.");
+        showError("Không thể lấy dữ liệu lịch tàu.");
       }
     }
   };
@@ -252,7 +252,7 @@ const ConfirmShipInformation: React.FC = () => {
         steps[i + 1] &&
         dayjs(steps[i]).isAfter(dayjs(steps[i + 1]))
       ) {
-        toast.error(t("stepConstraint"));
+        showError(t("stepConstraint"));
         return;
       }
     }
@@ -294,7 +294,7 @@ const ConfirmShipInformation: React.FC = () => {
   const handleBackInput = () => {
     // Kiểm tra nếu bước hiện tại là etb hoặc etd thì không cho quay lại
     if (currentStep === 1 || currentStep === 2) {
-      toast.warning("Không thể quay lại bước ETB hoặc ETD.");
+      showWarning("Không thể quay lại bước ETB hoặc ETD.");
       return;
     }
     if (currentStep > 0) {
@@ -407,13 +407,13 @@ const ConfirmShipInformation: React.FC = () => {
       const response = await updateShipSchedule(vesselScheduleID, payload);
 
       if (response && response.status === 200) {
-        toast.success(mes("success.updateInfor"));
+        showSuccess(mes("success.updateInfor"));
       } else {
         throw new Error(response?.data?.message || t("unknownError"));
       }
     } catch (error: any) {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
-      toast.error(
+      showError(
         mes("error.updateInfor") +
           (error.response?.data?.message || error.message || t("unknownError"))
       );

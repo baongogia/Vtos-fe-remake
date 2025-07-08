@@ -14,10 +14,10 @@ import ShipPlan from "./ShipPlan";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
 import { useCallback, useEffect, useState } from "react";
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
-import { toast } from "react-toastify";
 import { getShipKey } from "@/services/selectTableApi";
 import DockPlan from "./DockPlan";
 import { getVesselPlan } from "@/services/berth/api";
+import { showError } from "@/hooks/useNotification";
 
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
@@ -39,7 +39,7 @@ function ShipArrivalInformation() {
       setShipKey(res.data.shipKey);
       setShipCD(selectedShipCD);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [selectedShipCD, selectShipYear, selectedShipVoy]);
 

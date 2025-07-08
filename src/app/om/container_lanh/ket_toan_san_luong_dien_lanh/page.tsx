@@ -16,9 +16,9 @@ import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import utc from "dayjs/plugin/utc";
+import { showError } from "@/hooks/useNotification";
 dayjs.extend(utc);
 interface FormValues {
   datePlugIn?: string;
@@ -92,7 +92,7 @@ function ReportElectricalOutput() {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -125,7 +125,7 @@ function ReportElectricalOutput() {
         calculatedFromDate = dayjs.utc(`${formattedYear}-${formattedMonth}-01`);
         calculatedToDate = calculatedFromDate.endOf("month"); // Ngày cuối tháng
       } else {
-        toast.error("Vui lòng chọn đúng năm và tháng.");
+        showError("Vui lòng chọn đúng năm và tháng.");
         return;
       }
     } else {
@@ -140,7 +140,7 @@ function ReportElectricalOutput() {
       calculatedToDate &&
       calculatedFromDate.isAfter(calculatedToDate)
     ) {
-      toast.error("Từ ngày không thể lớn hơn đến ngày.");
+      showError("Từ ngày không thể lớn hơn đến ngày.");
       return;
     }
 

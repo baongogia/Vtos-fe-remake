@@ -9,6 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import {
   getArr,
@@ -31,7 +32,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -85,7 +85,7 @@ const CancelVesselTransfer: React.FC = () => {
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -152,7 +152,7 @@ const CancelVesselTransfer: React.FC = () => {
         );
 
         if (res.data.length === 0) {
-          toast.info("No data found");
+          showInfo("No data found");
         }
         const modifiedData = res.data.data.map((row: any) => ({
           ...row,
@@ -162,12 +162,12 @@ const CancelVesselTransfer: React.FC = () => {
         }));
         setRowData(modifiedData);
         if (modifiedData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Errorfetching data");
+        showError(error.response?.data || "Errorfetching data");
       }
     },
     [mes]
@@ -223,7 +223,7 @@ const CancelVesselTransfer: React.FC = () => {
   // const handleRowSelection = async () => {
   //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
   //   if (!selectedNodes || selectedNodes.length === 0) {
-  //     toast.warning("No row selected");
+  //     showWarning("No row selected");
   //     return;
   //   }
 
@@ -231,7 +231,7 @@ const CancelVesselTransfer: React.FC = () => {
   //   const selectedRow = selectedNodes[0]?.data;
 
   //   if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
-  //     toast.error("Missing shipCD or shipYear in selected row");
+  //     showError("Missing shipCD or shipYear in selected row");
   //     return;
   //   }
 
@@ -243,7 +243,7 @@ const CancelVesselTransfer: React.FC = () => {
   //     // Cập nhật state với kết quả trả về
   //     setNewArr(updatedNewArr);
   //   } catch (error: any) {
-  //     toast.error("Failed to fetch sequence", error);
+  //     showError("Failed to fetch sequence", error);
   //   }
   // };
 
@@ -251,14 +251,14 @@ const CancelVesselTransfer: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("No row selected");
+      showWarning("No row selected");
       return;
     }
 
     const selectedRow = selectedNodes[0]?.data;
 
     if (!selectedRow) {
-      toast.error("No data found in selected row");
+      showError("No data found in selected row");
       return;
     }
 
@@ -277,12 +277,12 @@ const CancelVesselTransfer: React.FC = () => {
     try {
       const response = await updateExpcancel(selectedRow.id, payload); // Thay `/api/v1/endpoint` bằng endpoint thực tế
       if (response.status === 200) {
-        toast.success(t("saveSuccess"));
+        showSuccess(t("saveSuccess"));
       } else {
-        toast.error(t("saveFailed"));
+        showError(t("saveFailed"));
       }
     } catch (error: any) {
-      toast.error(error.response?.data || "Error while saving data");
+      showError(error.response?.data || "Error while saving data");
     }
   };
 

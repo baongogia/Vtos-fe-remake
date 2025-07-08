@@ -40,9 +40,9 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./PreBooked.scss";
 import { getItemId } from "@/utils/client/validationHelpers";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface PreBookedProps {
   shipKey: string;
@@ -158,7 +158,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       status?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -213,9 +213,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         );
         const data = res.data.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         const oprCd = await getOPRShipKey(shipKey);
         setOprOptions(oprCd.data.data);
@@ -229,7 +229,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         setrowDataTemp(data);
         setContCount(res.data.sumCont);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -333,7 +333,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
             if (!validationErrors.includes("localSztp")) {
               setValidationErrors((prev) => [...prev, "localSztp"]);
             }
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           } else {
             // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
@@ -632,7 +632,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
         );
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -655,7 +655,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          showError(mes("error.invalidData"));
 
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
@@ -682,7 +682,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
               await addListContExportTab2(filteredRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -698,7 +698,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
             })
           );
           setChangedValues([]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
@@ -717,10 +717,10 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -785,9 +785,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         }
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -818,12 +818,12 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         }
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(error.response?.data?.message);
+        showError(error.response?.data?.message);
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 

@@ -16,7 +16,6 @@ import {
   updateCraneAssignment,
   updateShipPlan,
 } from "@/services/berth/api";
-import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
@@ -26,6 +25,7 @@ import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { getItemId } from "@/utils/client/validationHelpers";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export function getItemIdGanCau(row: any): string | undefined {
   return row.id != null ? row.id : row._id;
@@ -68,9 +68,9 @@ export default function CraneAssignment({
       setVesselPlanData(data);
       form.setFieldsValue(data);
       // if (data <= 0) {
-      //   toast.warning(mes("nofind"));
+      //   showWarning(mes("nofind"));
       // } else {
-      //   toast.success(mes("successs"));
+      //   showSuccess(mes("successs"));
       // }
     } catch (error) {
       console.log(error);
@@ -87,7 +87,7 @@ export default function CraneAssignment({
         setRowData([]);
       }
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
       setRowData([]);
     }
   }, [shipKey]);
@@ -95,10 +95,10 @@ export default function CraneAssignment({
   const fetchCraneAssignmentStatus = useCallback(
     async (fromDate: string, toDate: string, equNo: string) => {
       if (!fromDate || !toDate) {
-        toast.warning("Vui lòng nhập từ ngày đến ngày");
+        showWarning("Vui lòng nhập từ ngày đến ngày");
         return;
       } else if (!equNo) {
-        toast.warning("Vui lòng chọn thiết bị");
+        showWarning("Vui lòng chọn thiết bị");
         return;
       }
       try {
@@ -117,7 +117,7 @@ export default function CraneAssignment({
           );
         }
       } catch (error: any) {
-        toast.error(
+        showError(
           error.response?.data || "Error fetching Crane Assignment Status data"
         );
         setRowData1([]);
@@ -246,7 +246,7 @@ export default function CraneAssignment({
     const toDate = form.getFieldValue("toDate");
 
     if (dayjs(fromDate).isAfter(dayjs(toDate))) {
-      toast.error("Ngày bắt đầu không được lớn hơn ngày kết thúc");
+      showError("Ngày bắt đầu không được lớn hơn ngày kết thúc");
       return;
     }
 
@@ -285,13 +285,13 @@ export default function CraneAssignment({
       for (const row of updatedRows) {
         // ✅ Kiểm tra thiếu thời gian
         if (!row.dStartTime || !row.dEndTime) {
-          toast.error("Vui lòng nhập từ ngày đến ngày");
+          showError("Vui lòng nhập từ ngày đến ngày");
           return;
         }
       
         // ✅ Kiểm tra thứ tự thời gian
         if (dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))) {
-          toast.error(t("notValid"));
+          showError(t("notValid"));
           return;
         }
       }
@@ -321,7 +321,7 @@ export default function CraneAssignment({
               await updateCraneAssignment(id!, updateData);
             })
           );
-          toast.success(t("updatedSuccess"));
+          showSuccess(t("updatedSuccess"));
         }
 
         if (vesselScheduleID) {
@@ -350,10 +350,10 @@ export default function CraneAssignment({
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,

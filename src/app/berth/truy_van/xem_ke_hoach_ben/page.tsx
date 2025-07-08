@@ -12,7 +12,6 @@ import { Form, Button, Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
@@ -21,6 +20,7 @@ import CselectVesselType from "@/components/basicUI/CapiSelect/VesselTypeSelect"
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import "./index.scss";
+import { showError, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -88,7 +88,7 @@ function ViewDockPlan() {
   //   const selectedRows = gridRef.current?.api.getSelectedRows(); // Lấy các dòng được chọn
   //   console.log("Selected Rows:", selectedRows);
   //   if (!selectedRows || selectedRows.length === 0) {
-  //         toast.warning("No row selected.");
+  //         showWarning("No row selected.");
   //         return;
   //       }
   //   // const rowData = selectedData[0]; // Chỉ lấy dòng đầu tiên (vì chỉ chọn 1 dòng)
@@ -133,7 +133,7 @@ function ViewDockPlan() {
 
   //     } catch (error: any) {
   //       console.error("Lỗi khi gọi API getShipSchedule:", error);
-  //       toast.error("Không thể lấy dữ liệu lịch tàu.");
+  //       showError("Không thể lấy dữ liệu lịch tàu.");
   //     }
   //   }
   // };
@@ -143,7 +143,7 @@ function ViewDockPlan() {
     console.log("Selected Rows:", selectedRows);
 
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
+      showWarning("No row selected.");
       return;
     }
 
@@ -190,11 +190,11 @@ function ViewDockPlan() {
             remark: matchedData.remark,
           });
         } else {
-          toast.warning("No matching data found for the selected row.");
+          showWarning("No matching data found for the selected row.");
         }
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        toast.error("Unable to fetch ship schedule data.");
+        showError("Unable to fetch ship schedule data.");
       }
     }
   };

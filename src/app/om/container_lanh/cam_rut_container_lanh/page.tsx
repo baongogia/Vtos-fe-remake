@@ -44,6 +44,7 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKey: string;
   tinhTrang: string;
@@ -115,7 +116,7 @@ function PlugUnPlugReeferContainer() {
       cntrClass?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -138,13 +139,13 @@ function PlugUnPlugReeferContainer() {
 
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
       } catch (error: any) {
-        toast.error(error.response.data);
+        showError(error.response.data);
       }
     },
     [mes]
@@ -275,7 +276,7 @@ function PlugUnPlugReeferContainer() {
           updated.datePlugOut &&
           new Date(updated.datePlugIn) >= new Date(updated.datePlugOut)
         ) {
-          toast.error("Ngày cắm phải nhỏ hơn ngày rút.");
+          showError("Ngày cắm phải nhỏ hơn ngày rút.");
           updated.datePlugOut = null;
           updated.cRut = false;
         }
@@ -286,7 +287,7 @@ function PlugUnPlugReeferContainer() {
           updated.expPluginDate &&
           new Date(updated.datePlugOut) >= new Date(updated.expPluginDate)
         ) {
-          toast.error("Ngày rút phải nhỏ hơn hạn điện.");
+          showError("Ngày rút phải nhỏ hơn hạn điện.");
           updated.datePlugOut = null;
           updated.cRut = false;
         }
@@ -363,10 +364,10 @@ function PlugUnPlugReeferContainer() {
             setShipYearSave(detailData.shipYear);
             setShipVoySave(detailData.shipVoy);
           } else {
-            toast.warning("Không tìm thấy dữ liệu container!");
+            showWarning("Không tìm thấy dữ liệu container!");
           }
         } catch (error: any) {
-          toast.error("Lỗi khi lấy chi tiết container!", error);
+          showError("Lỗi khi lấy chi tiết container!", error);
         }
       }
     },
@@ -828,7 +829,7 @@ function PlugUnPlugReeferContainer() {
           })),
         };
         await addRFOO(payload);
-        toast.success(
+        showSuccess(
           mes("success.newCustomersAdded", { count: newRows.length })
         );
       }
@@ -844,7 +845,7 @@ function PlugUnPlugReeferContainer() {
           })),
         };
         await updateRFOO(formattedPayload); // Giờ truyền payload dạng object có "data"
-        toast.success(
+        showSuccess(
           mes("success.customersUpdated", { count: changedValues.length })
         );
       }
@@ -865,7 +866,7 @@ function PlugUnPlugReeferContainer() {
       fetchData(shipKeySave, isChecked, value === "all" ? undefined : value);
       store.dispatch(clearAllItemErrors());
     } catch (error: any) {
-      toast.error(error);
+      showError(error);
     }
   };
 
@@ -921,9 +922,9 @@ function PlugUnPlugReeferContainer() {
           console.log("Updated Row Data:", updatedData);
           return updatedData;
         });
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes, cntrDetail]

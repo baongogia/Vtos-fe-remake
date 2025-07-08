@@ -56,8 +56,8 @@ import React, {
 } from "react";
 import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./FinalLoadList.scss";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FinalLoadListProps {
   shipKey: string;
@@ -253,7 +253,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       status?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -315,9 +315,9 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         const allData = res.data.data.data;
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
         const oprCd = await getOPRShipKey(shipKey);
@@ -335,7 +335,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         setChangedValues([]);
         setContCount(res.data.sumCont);
       } catch (error: any) {
-        toast.error("Error fetching data" + error);
+        showError("Error fetching data" + error);
       }
     },
     [mes]
@@ -516,7 +516,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
               oprCD: newValue,
               localSztp,
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -529,10 +529,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
               [rowIndex]: options,
             }));
           }
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -554,7 +554,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, { isoSztp: null });
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -562,7 +562,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           updateRowDataAndTrackChanges(itemId, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
 
@@ -953,7 +953,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
@@ -1030,7 +1030,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           // setChangedValues((prev) =>
           //   prev.filter((row) => !changedValuesById.includes(row.id))
           // );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -1055,10 +1055,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -1117,9 +1117,9 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
 
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -1140,15 +1140,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         );
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
         fetchData(shipKey);
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, shipKey, fetchData]);
 

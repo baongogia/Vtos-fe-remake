@@ -18,11 +18,11 @@ import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { HiOutlinePencilAlt } from "react-icons/hi";
-import { toast } from "react-toastify";
 import "./index.scss";
 import DraggableComponent from "./yardDesgin";
 import { useWatch } from "antd/es/form/Form";
 import { getTerminalInformation } from "@/services/ca/api";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 type YardDefine = {
   id: number;
@@ -112,7 +112,7 @@ export default function YardDefine() {
         setTerminalCode(terminalData.terminalCode);
       }
     } catch (error) {
-      console.error("Lỗi khi lấy thông tin cảng:", error);
+      console.error(t("terminal_info_error"), error);
     }
   }, []);
 
@@ -134,7 +134,7 @@ export default function YardDefine() {
   const onSave = async (values: any) => {
     try {
       if (!selectedBlock) {
-        toast.error("Vui lòng chọn block!");
+        showError(t("please_select_block"));
         return;
       }
 
@@ -143,24 +143,24 @@ export default function YardDefine() {
         const res = await getYardDefine(selectedBlock);
         existingBlock = res.data;
       } catch (error) {
-        console.log("Block chưa tồn tại, tiến hành tạo mới...", error);
+        console.log(error);
       }
       values.rotation = Number(values.rotation);
       const payload = { ...values };
 
       if (existingBlock) {
         await updateYardDefine(existingBlock.id, payload);
-        toast.success(t`Cập nhật bãi ${values.block} thành công!`);
+        showSuccess(t("update_yard_success").replace("{block}", values.block));
         form.resetFields();
       } else {
         await createYardDefine(payload);
-        toast.success(`Tạo mới bãi ${values.block} thành công!`);
+        showSuccess(t("create_yard_success").replace("{block}", values.block));
         fetchBlockOptions();
         form.resetFields();
       }
     } catch (error: any) {
-      toast.error(
-        "Lỗi khi lưu bãi: " + (error.response?.data || error.message)
+      showError(
+        t("save_yard_error") + (error.response?.data || error.message)
       );
     }
   };
@@ -169,14 +169,14 @@ export default function YardDefine() {
     try {
       if (selectedBlock) {
         await deleteYardDefine(blockID);
-        toast.success(mes("success.dataDeleted"));
+        showSuccess(mes("success.dataDeleted"));
         form.resetFields();
         fetchBlockOptions();
       } else {
-        toast.error(mes("error.undefineData"));
+        showError(mes("error.undefineData"));
       }
     } catch (error: any) {
-      toast.error(error.response?.data.message || error.message);
+      showError(error.response?.data.message || error.message);
     }
   };
   useEffect(() => {
@@ -228,7 +228,7 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("rotate_angle")}
                     options={[
-                      { value: 90, label: "90" },
+                      { value: 0, label: "0" },
                       { value: 90, label: "90" },
                       { value: 180, label: "180" },
                       { value: 270, label: "270" },
@@ -357,9 +357,9 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("device_direction")}
                     options={[
-                      { value: "Left", label: "Từ Trái Sang" },
-                      { value: "Right", label: "Từ Phải Sang" },
-                      { value: "Both", label: "Cả Hai" },
+                      { value: "Left", label: t("direction_left_to_right") },
+                      { value: "Right", label: t("direction_right_to_left") },
+                      { value: "Both", label: t("direction_both") },
                     ]}
                   />
                 </Form.Item>
@@ -370,9 +370,9 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("bay_direction")}
                     options={[
-                      { value: "1", label: "Begin" },
-                      { value: "2", label: "End" },
-                      { value: "3", label: "Both" },
+                      { value: "1", label: t("begin") },
+                      { value: "2", label: t("end") },
+                      { value: "3", label: t("both") },
                     ]}
                   />
                 </Form.Item>
@@ -383,9 +383,9 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("row_direction")}
                     options={[
-                      { value: "1", label: "Left" },
-                      { value: "2", label: "Right" },
-                      { value: "3", label: "Both" },
+                      { value: "1", label: t("left") },
+                      { value: "2", label: t("right") },
+                      { value: "3", label: t("both") },
                     ]}
                   />
                 </Form.Item>

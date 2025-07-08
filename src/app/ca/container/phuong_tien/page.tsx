@@ -3,6 +3,7 @@
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -28,7 +29,6 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 
 const Transportation = () => {
   const t = useTranslations("Transportation");
@@ -52,7 +52,7 @@ const Transportation = () => {
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error(mes("error.serverInfor"));
+      showError(mes("error.serverInfor"));
     } finally {
       setLoading(false); // Tắt trạng thái loading
     }
@@ -394,7 +394,7 @@ const Transportation = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -463,7 +463,7 @@ const Transportation = () => {
               await addWeightCategory(row);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -478,7 +478,7 @@ const Transportation = () => {
               await updateWeightCategory(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -500,10 +500,10 @@ const Transportation = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -538,9 +538,9 @@ const Transportation = () => {
         // Đồng thời thêm vào editedRows để xử lý lưu
         setEditedRows((prev) => [...prev, ...newRows]);
 
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -574,14 +574,14 @@ const Transportation = () => {
           )
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
   //tìm kiếm all col

@@ -29,10 +29,10 @@ import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TbLockFilled } from "react-icons/tb";
 import { TiDelete } from "react-icons/ti";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { debounce } from "lodash";
 import { useTranslations } from "next-intl";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 interface SavedData {
   cBay: string;
@@ -59,12 +59,12 @@ function ShipDesign() {
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState<BayData[]>([]);
   const { DECK, COVER, HOLD } = BayDesign;
-  const options: Option[] = [
-    { label: "Boong", value: DECK },
-    { label: "Hầm", value: HOLD },
-    { label: "Nắp Hầm", value: COVER },
-  ];
   const t = useTranslations("ShipDesign");
+  const options: Option[] = [
+    { label: t("deck"), value: DECK },
+    { label: t("hold"), value: HOLD },
+    { label: t("cover"), value: COVER },
+  ];
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false); // Thêm state loading
   const [selectedBay, setSelectedBay] = useState<string>(
@@ -410,26 +410,22 @@ function ShipDesign() {
     );
 
     if (!allRowsFilled) {
-      message.warning(
-        "Vui lòng điền đầy đủ dữ liệu cho các hàng boong đã chọn."
-      );
+      message.warning(t("validateDeckRowsError"));
       return false;
     }
 
     if (!allTiersFilled) {
-      message.warning(
-        "Vui lòng điền đầy đủ dữ liệu cho các tầng boong đã chọn."
-      );
+      message.warning(t("validateDeckTiersError"));
       return false;
     }
 
     if (!allRowsHamFilled) {
-      message.warning("Vui lòng điền đầy đủ dữ liệu cho các hàng hầm đã chọn.");
+      message.warning(t("validateHoldRowsError"));
       return false;
     }
 
     if (!allTiersHamFilled) {
-      message.warning("Vui lòng điền đầy đủ dữ liệu cho các tầng hầm đã chọn.");
+      message.warning(t("validateHoldTiersError"));
       return false;
     }
 
@@ -631,26 +627,26 @@ function ShipDesign() {
       if (dataBayAmount.bays.length > 0) {
         await addShipDesign(shipCD, dataBayAmount);
         setAddedBays([]);
-        toast.success(t("toastAddBaySuccess"));
+        showSuccess(t("toastAddBaySuccess"));
       }
       if (dataBayAmountUpdate.bays.length > 0) {
         await updateShipDesign(shipCD, dataBayAmountUpdate);
         setEditedBays([]);
-        toast.success(`${t("toastUpdateBaySuccess")}`);
+        showSuccess(`${t("toastUpdateBaySuccess")}`);
       }
       if (dataBayAmountDelete.bayHatchIds.length > 0) {
         await deleteShipDesign(dataBayAmountDelete);
         setDeletedBays([]);
-        toast.success(`${t("toastDeleteBaySuccess")}`);
+        showSuccess(`${t("toastDeleteBaySuccess")}`);
       }
       if (baysToAdd.length > 0) {
         await addBayDesign(shipCD, dataAddBayDesgin);
-        toast.success(`${t("toastAddBayDesignSuccess")}`);
+        showSuccess(`${t("toastAddBayDesignSuccess")}`);
       }
 
       if (baysToUpdate.length >= 0) {
         await updateBayDesign(shipCD, dataUpdateBayDesgin);
-        toast.success(`${t("toastUpdateBayDesignSuccess")}`);
+        showSuccess(`${t("toastUpdateBayDesignSuccess")}`);
       }
       setShipDesignData([]);
       setInitialBayData([]);
@@ -658,7 +654,7 @@ function ShipDesign() {
       fetchBayDetail(dataBay[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
-      toast.error(`${t("toastErrorSaveBay")}`);
+      showError(`${t("toastErrorSaveBay")}`);
     } finally {
       setLoading(false);
     }
@@ -1247,7 +1243,7 @@ function ShipDesign() {
 
     if (isEditing) {
       if (!editableValue.trim()) {
-        message.warning("Vui lòng nhập số bay hợp lệ.");
+        message.warning(t("validateBayNumber"));
         return;
       }
 
@@ -1502,7 +1498,7 @@ function ShipDesign() {
                   color: "#5DC9EF",
                 }}
               >
-                Số bay
+                {t("bayNumber")}
               </h4>
               <Row style={{ textAlign: "center" }}>
                 {dataBay.map((bayItem, index) => (
@@ -1539,10 +1535,10 @@ function ShipDesign() {
                           }
                         />
                         <Popconfirm
-                          title="Bạn có chắc chắn muốn xóa không?"
+                          title={t("confirmDelete")}
                           onConfirm={() => handleDeleteBay(bayItem.bayAmount)}
-                          okText="Có"
-                          cancelText="Không"
+                          okText={t("yes")}
+                          cancelText={t("no")}
                         >
                           <TiDelete className="delete-icon" />
                         </Popconfirm>
@@ -1587,7 +1583,7 @@ function ShipDesign() {
             </div>
             <div className="info-bay">
               <CInputLabel
-                label="Số hầm tier"
+                label={t("holdTierNumber")}
                 key={`hamTier-${hamTier}`}
                 value={hamTier !== null ? hamTier.toString() : ""}
                 style={{ width: "105px" }}
@@ -1595,7 +1591,7 @@ function ShipDesign() {
                 onKeyDown={(e) => handleInputKeyDown(e, "maxHoldTier")}
               />
               <CInputLabel
-                label="Số khoang"
+                label={t("hatchNumber")}
                 key={`soKhoang-${soKhoang}`}
                 value={soKhoang !== null ? soKhoang.toString() : ""}
                 style={{ width: "105px" }}
@@ -1607,7 +1603,7 @@ function ShipDesign() {
             <hr />
             <div className="#2" style={{ marginBottom: "12px" }}>
               <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>
-                Tùy chọn copy
+                {t("copyOptions")}
               </h4>
               <div className="option-coppy">
                 <CcheckBoxGroup
@@ -1654,13 +1650,13 @@ function ShipDesign() {
                   marginBottom: "10px",
                 }}
               >
-                Xem lại
+                {t("review")}
               </h4>
               <Row>
                 <Col span={24} style={{ marginLeft: "30px" }}>
                   <Radio.Group onChange={onChangeRadio} value={value}>
-                    <CRadio value={1}>Sơ đồ bay</CRadio>
-                    <CRadio value={2}>Sơ đồ Tổng thể</CRadio>
+                    <CRadio value={1}>{t("bayDiagram")}</CRadio>
+                    <CRadio value={2}>{t("overallDiagram")}</CRadio>
                   </Radio.Group>
                 </Col>
               </Row>
@@ -1684,7 +1680,7 @@ function ShipDesign() {
                   hoverColor: "#fff",
                 }}
               >
-                Import
+                {t("import")}
                 {/* <LuImport color="green" size={20} /> Import */}
               </Cbutton>
               <Cbutton
@@ -1697,7 +1693,7 @@ function ShipDesign() {
                 }}
                 onClick={handleClear}
               >
-                CLEAR
+                {t("clear")}
               </Cbutton>
               <Cbutton
                 origin={{
@@ -1709,7 +1705,7 @@ function ShipDesign() {
                 }}
                 onClick={handleSave}
               >
-                SAVE
+                {t("save")}
               </Cbutton>
             </div>
           </>
@@ -1717,7 +1713,7 @@ function ShipDesign() {
         content2={
           <div className="scroll-container">
             {loading && (
-              <Loading fullscreen={true} message="Saving ship design..." />
+              <Loading fullscreen={true} message={t("savingMessage")} />
             )}
             <div className="position_top_or_bottom">
               <div>

@@ -15,9 +15,9 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import utc from "dayjs/plugin/utc";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import { showError } from "@/hooks/useNotification";
 dayjs.extend(utc);
 interface FormValues {
   fromDate: string;
@@ -83,7 +83,7 @@ function ReportReeferContOutput() {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -94,7 +94,7 @@ function ReportReeferContOutput() {
       const res = await getPayerType(payerType);
       setOperators(res.data.data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
 

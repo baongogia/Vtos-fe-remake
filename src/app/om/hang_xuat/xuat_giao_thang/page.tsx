@@ -7,6 +7,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoContShipside } from "@/model/om/hang_xuat/contShipside";
 import { getContShipside } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -21,7 +22,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   shipKeyFromForm: string;
@@ -48,7 +48,7 @@ const DirectDelivery: React.FC = () => {
       contSize?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -81,12 +81,12 @@ const DirectDelivery: React.FC = () => {
         }
         setRowData(res.data.data);
         if (res.data.data.length === 0) {
-          toast.warning(t("noData"));
+          showWarning(t("noData"));
         } else {
-          toast.success(t("successLoaded"));
+          showSuccess(t("successLoaded"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []

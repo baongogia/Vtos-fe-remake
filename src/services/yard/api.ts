@@ -233,7 +233,7 @@ export const getAreaList = (areas: string[] = []) => {
   const queryParams =
     areas.length > 0
       ? `?${areas.map((area) => `area=${encodeURIComponent(area)}`).join("&")}`
-      : "?area=";
+      : "?area=*";
   return api.get(`${url}${queryParams}`);
 };
 

@@ -10,8 +10,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 const ContainerInforQuery = () => {
   const t = useTranslations("ContainerInforQuery");
@@ -35,7 +35,7 @@ const ContainerInforQuery = () => {
     async (cntrNo: string, currentIndexx: number) => {
       // Tạo bộ lọc tìm kiếm dựa trên số container
       if (!cntrNo) {
-        toast.error(t("errorEnterShipName"));
+        showError(t("errorEnterShipName"));
         return;
       }
       setCntrNo(cntrNo);
@@ -60,10 +60,10 @@ const ContainerInforQuery = () => {
         }
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
-        toast.success(`Load dữ liệu thành công cho container: ${cntrNo}`);
+        showSuccess(`Load dữ liệu thành công cho container: ${cntrNo}`);
       } catch (error: any) {
         console.log(error?.response?.message);
-        toast.error(`Không tìm thấy dữ liệu cho container: ${cntrNo}`);
+        showError(`Không tìm thấy dữ liệu cho container: ${cntrNo}`);
       }
     },
     [count, form, t]

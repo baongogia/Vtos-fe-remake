@@ -44,13 +44,15 @@ const Cselect: React.FC<MySelectProps> = ({
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
+    // setIsLabelFloating(!!value || value === null);
+    setIsLabelFloating(value !== undefined && value !== "" && value !== null);
   }, [value]);
 
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        // isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        isLabelFloating || (defaultValue !== undefined && defaultValue !== "" && defaultValue !== null) || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && (
@@ -73,7 +75,8 @@ const Cselect: React.FC<MySelectProps> = ({
         value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsLabelFloating(!!val || val === null);
+          // setIsLabelFloating(!!val || val === null);
+          setIsLabelFloating(val !== undefined && val !== "" && val !== null);
         }}
         placeholder={placeholder}
         disabled={disabled}

@@ -14,6 +14,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoTkhq } from "@/model/om/hang_xuat/tkhq";
 import { getTKHQ, updateTKHQ } from "@/services/om/api";
@@ -30,7 +31,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -105,7 +105,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
       cargoTypeCD?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -195,13 +195,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
         const res = await getTKHQ(searchFilter, cntrSizes, cntrPropertys);
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -284,15 +284,15 @@ const CustomsDeclarationUpdate: React.FC = () => {
           };
           await updateTKHQ(row.id, updateData); // Đảm bảo await trong hàm async
         });
-        toast.success(t("successUpdate", { count: updatedRows.length }));
+        showSuccess(t("successUpdate", { count: updatedRows.length }));
 
         // Xóa danh sách dòng đã thay đổi sau khi lưu
         setUpdatedRows([]);
       } catch (error: any) {
-        toast.error(error);
+        showError(error);
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   };
   const onFilterTextBoxChanged = useCallback(() => {

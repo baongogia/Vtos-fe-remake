@@ -25,9 +25,9 @@ import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { GrNext } from "react-icons/gr";
 // import { IoMdSave } from "react-icons/io";
-import { toast } from "react-toastify";
 import "./vessel.scss";
 import VesselBlock from "./VesselBlock";
+import { showError } from "@/hooks/useNotification";
 interface Opr {
   unitKey?: string;
   select: boolean;
@@ -404,12 +404,12 @@ function TrainSchedule() {
     // Prepare oprs data from addedOpr and updatedOpr
     // Validate required fields
     if (!laneCD) {
-      toast.error("Vui lòng chọn Service Code!");
+      showError("Vui lòng chọn Service Code!");
       return;
     }
 
     if (!serviceNameTmp) {
-      toast.error("Vui lòng nhập Service Name!");
+      showError("Vui lòng nhập Service Name!");
       return;
     }
     const oprs = addedOpr.map((opr) => opr.cusCD);
@@ -438,7 +438,7 @@ function TrainSchedule() {
     try {
       if (newAdd === null || newAdd === undefined) {
         await addNewShipSchedule(dataAdd);
-        toast.success(mes("success.saveData"));
+        showError(mes("success.saveData"));
         setRefetchLaneTrigger((prev) => prev + 1);
       } else if (
         addedBlocks.length > 0 ||
@@ -446,7 +446,7 @@ function TrainSchedule() {
         oprs.length > 0
       ) {
         await addLaneShipSchedule(dataAddByLane);
-        toast.success(mes("success.saveData"));
+        showError(mes("success.saveData"));
       }
       if (
         updatedBlocks.length > 0 ||
@@ -455,7 +455,7 @@ function TrainSchedule() {
         (serviceNameTmp !== serviceName && newAdd !== null)
       ) {
         await updateLaneSchedule(laneId, dataUpdate);
-        toast.success(mes("success.saveData"));
+        showError(mes("success.saveData"));
       }
       setAddedBlocks([]);
       setUpdatedBlocks([]);
@@ -465,7 +465,7 @@ function TrainSchedule() {
       setUpdatedFpod([]);
       fetchLaneDetails(laneCD);
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      showError(error.response.data.message);
     }
   };
 
@@ -565,9 +565,9 @@ function TrainSchedule() {
       }
       setOprData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showError(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
 
@@ -577,7 +577,7 @@ function TrainSchedule() {
 
   const deleteRow = useCallback(async () => {
     if (!laneId) {
-      toast.error("Vui lòng chọn Service Code!");
+      showError("Vui lòng chọn Service Code!");
       return;
     }
     try {
@@ -588,10 +588,10 @@ function TrainSchedule() {
       setServiceName(""); // Đặt Service Name về rỗng
       setServiceNameTmp(""); // Đặt Service Name tạm về rỗng
       fetchLaneDetails(""); // Reset các dữ liệu liên quan
-      toast.success(mes("success.dataDeleted"));
+      showError(mes("success.dataDeleted"));
     } catch (error: any) {
       console.log(error);
-      toast.error(mes("error.deletingDatas", { error: error }));
+      showError(mes("error.deletingDatas", { error: error }));
     }
   }, [laneId, mes]);
 

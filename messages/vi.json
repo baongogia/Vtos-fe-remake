@@ -66,7 +66,31 @@
     "toastAddBayDesignSuccess": "Thêm bay mới thành công.",
     "toastUpdateBayDesignSuccess": "Cập nhật bay thành công.",
     "toastErrorSaveBay": "Lưu thất bại !!!",
-    "toastWarningClear": "Không có bay nào được chọn để xóa."
+    "toastWarningClear": "Không có bay nào được chọn để xóa.",
+    "existedShip": "Tàu này đã có trong hệ thống",
+    "bayNumber": "Số bay",
+    "holdTierNumber": "Số hầm tier",
+    "hatchNumber": "Số khoang",
+    "copyOptions": "Tùy chọn copy",
+    "review": "Xem lại",
+    "bayDiagram": "Sơ đồ bay",
+    "overallDiagram": "Sơ đồ Tổng thể",
+    "import": "Import",
+    "clear": "CLEAR",
+    "save": "SAVE",
+    "validateDeckRowsError": "Vui lòng điền đầy đủ dữ liệu cho các hàng boong đã chọn.",
+    "validateDeckTiersError": "Vui lòng điền đầy đủ dữ liệu cho các tầng boong đã chọn.",
+    "validateHoldRowsError": "Vui lòng điền đầy đủ dữ liệu cho các hàng hầm đã chọn.",
+    "validateHoldTiersError": "Vui lòng điền đầy đủ dữ liệu cho các tầng hầm đã chọn.",
+    "confirmDelete": "Bạn có chắc chắn muốn xóa không?",
+    "yes": "Có",
+    "no": "Không",
+    "validateBayNumber": "Vui lòng nhập số bay hợp lệ.",
+    "bayExists": "Bay đã tồn tại. Vui lòng nhập bay khác.",
+    "savingMessage": "Đang lưu thiết kế tàu...",
+    "deck": "Boong",
+    "hold": "Hầm",
+    "cover": "Nắp Hầm"
   },
   "SiderCategory": {
     "title_group_1": "Danh mục chung",
@@ -930,7 +954,7 @@
     "all": "Tất cả",
     "fit": "Khớp",
     "nofit": "Không khớp",
-    "full/empty": "Tình trạng",
+    "full/empty": "Full/Empty",
     "datasave": "Dữ liệu đã được lưu thành công!",
     "addrow": "Dòng đã thêm thành công",
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
@@ -3522,7 +3546,8 @@
     "addRows": "Thêm dòng",
     "enterRowsCount": "Số dòng bạn muốn thêm",
     "search": "Tìm kiếm...",
-    "error": "CvBay trùng lặp"
+    "error": "CvBay trùng lặp",
+    "update": "Cập nhật thành công"
   },
   "PrePlanList": {
     "status": "Trạng thái",
@@ -3715,7 +3740,8 @@
     "notes": "Ghi chú",
     "search": "Tìm kiếm",
     "truyvan": "Truy Vấn",
-    "pod": "Vui lòng chọn cảng đích"
+    "pod": "Vui lòng chọn cảng đích",
+    "containerAssigned": "Container đã được xếp !!"
   },
   "TerminalInformation": {
     "plsinput": "Vui lòng nhập thông tin",
@@ -4124,7 +4150,7 @@
     "shipCode": "Mã tàu",
     "shipYear": "Năm",
     "shipVoy": "Chuyến",
-    "serviceIn": "Dịch vụ vào",
+    "serviceIn": "Hành trình nhập",
     "shippingLine": "Hãng tàu",
     "chooseShip": "Chọn"
   },
@@ -4143,10 +4169,23 @@
     "row_direction": "Hướng Row",
     "please_enter_block": "Vui lòng nhập mã Block",
     "please_enter_podCD": "Vui lòng nhập mã cảng",
-    "please_enter_bay": "Vui lòng nhập số Bay",
+    "please_enter_bay": "Vui lòng nhập số Bay",
     "please_enter_row": "Vui lòng nhập mã Row",
     "please_enter_tier": "Vui lòng nhập mã Tier",
-    "please_enter_handling_equipment": "Vui lòng chọn thiết bị bốc xếp"
+    "please_enter_handling_equipment": "Vui lòng chọn thiết bị bốc xếp",
+    "terminal_info_error": "Lỗi khi lấy thông tin cảng:",
+    "please_select_block": "Vui lòng chọn block!",
+    "update_yard_success": "Cập nhật bãi {block} thành công!",
+    "create_yard_success": "Tạo mới bãi {block} thành công!",
+    "save_yard_error": "Lỗi khi lưu bãi: ",
+    "direction_left_to_right": "Từ Trái Sang",
+    "direction_right_to_left": "Từ Phải Sang",
+    "direction_both": "Cả Hai",
+    "begin": "Begin",
+    "end": "End",
+    "both": "Both",
+    "left": "Left",
+    "right": "Right"
   },
   "SubAreaDefine": {
     "port_code": "Mã cảng",

@@ -21,7 +21,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
@@ -36,6 +35,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -61,7 +61,7 @@ const Chassis: React.FC = () => {
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error(mes("error.serverInfor"));
+      showError(mes("error.serverInfor"));
     }
   };
   // Handle selected rows
@@ -338,7 +338,7 @@ const Chassis: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateChzGroup.length > 0) {
-        toast.error(mes("error.duplicateGroup"));
+        showError(mes("error.duplicateGroup"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -406,7 +406,7 @@ const Chassis: React.FC = () => {
               await addChassis(row);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -421,7 +421,7 @@ const Chassis: React.FC = () => {
               await updateChassis(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -444,10 +444,10 @@ const Chassis: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -474,9 +474,9 @@ const Chassis: React.FC = () => {
 
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -509,14 +509,14 @@ const Chassis: React.FC = () => {
           );
         }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
   //tìm kiếm all col
