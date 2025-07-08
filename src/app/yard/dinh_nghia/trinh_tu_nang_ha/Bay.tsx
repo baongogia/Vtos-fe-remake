@@ -358,8 +358,6 @@ const BayView: React.FC<BayViewProps> = ({
 
     // Load new data
     (async () => {
-      console.log("selectedTypeCd", selectedTypeCd);
-
       if (!blockData || blockData.length === 0) {
         return;
       }
@@ -421,7 +419,7 @@ const BayView: React.FC<BayViewProps> = ({
           return {
             block: BLOCK,
             bay: cell.bay,
-            typeCd: cell.typeCd,
+            typeCd: selectedTypeCd,
             bayIdx: cell.bayIdx.toString(),
             rowIdx: cell.rowIdx.toString(),
             row: rowNumber.toString(),
@@ -437,7 +435,7 @@ const BayView: React.FC<BayViewProps> = ({
           const rowNumber = parseInt(cell.row, 10);
           return {
             block: BLOCK,
-            typeCd: cell.typeCd,
+            typeCd: selectedTypeCd,
             bay: cell.bay,
             bayIdx: cell.bayIdx.toString(),
             rowIdx: cell.rowIdx.toString(),
@@ -450,7 +448,7 @@ const BayView: React.FC<BayViewProps> = ({
         setBays(formatted);
       }
     },
-    [BLOCK, setBays]
+    [BLOCK, setBays, selectedTypeCd]
   );
 
   // Update bays whenever data changes

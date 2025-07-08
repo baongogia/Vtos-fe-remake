@@ -184,7 +184,6 @@ export default function LiftOnOffOrder() {
       "detail",
       "typeCd",
     ]);
-    console.log("Data Update:", dataUpdate);
     //cộng mảng dataUpdate và unikeyData
     const seqmodels = [...dataUpdate, ...unikeyData];
     const payload = { seqmodels, bays };
