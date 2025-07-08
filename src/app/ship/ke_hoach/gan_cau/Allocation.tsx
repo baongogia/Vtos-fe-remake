@@ -12,8 +12,8 @@ import { dtoAllocation, dtoAllocationRequest } from "@/model/ship/ke-hoach/Alloc
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { getAllocation, createAllocation } from "@/services/ship-planning/api";
-import { toast } from "react-toastify";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface AllocationProps {
   setIsAllocation: (value: boolean) => void;
@@ -58,7 +58,7 @@ const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
 
   const handleAllocation = async () => {
     if (!shipData?.shipKey) {
-      toast.error("Missing shipKey!");
+      showError("Missing shipKey!");
       return;
     }
 
@@ -66,7 +66,7 @@ const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
     const selectedRows = selectedNodes?.map((node) => node.data) || [];
 
     if (selectedRows.length === 0) {
-      toast.warning(t("noRowsSelected"));
+      showWarning(t("noRowsSelected"));
       return;
     }
 
@@ -81,11 +81,11 @@ const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
 
     try {
       await createAllocation(updateData);
-      toast.success(t("successAllocation"));
+      showSuccess(t("successAllocation"));
       fetchData(inBound, outBound);
       setIsAllocation(true);
     } catch (error) {
-      toast.error(t("failedAllocation"));
+      showError(t("failedAllocation"));
       console.error(error);
     }
   };

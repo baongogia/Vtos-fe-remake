@@ -16,6 +16,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getContainerListQueryParams } from "@/services/om/api";
@@ -86,11 +87,7 @@ const ContainerListQuery: React.FC = () => {
       isoSztp?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        if (!toast.isActive("selectShipFirst")) {
-          toast.warning(mes("warning.selectShipFirst"), {
-            toastId: "selectShipFirst",
-          });
-        }
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -199,9 +196,9 @@ const ContainerListQuery: React.FC = () => {
         );
         setRowData(responseContainers.data.data);
         if (rowData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");

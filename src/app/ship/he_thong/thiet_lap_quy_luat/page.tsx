@@ -2,6 +2,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoSetting } from "@/model/ship/setting";
 import {
@@ -16,7 +17,6 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 const Setting: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -229,7 +229,7 @@ const Setting: React.FC = () => {
               await addShipRule(row);
             })
           );
-          toast.success(t("newShipRuleAdded", { count: newRows.length }));
+          showSuccess(t("newShipRuleAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -242,7 +242,7 @@ const Setting: React.FC = () => {
               await updateShipRule(row.id, updateData);
             })
           );
-          toast.success(t("shipRuleUpdated", { count: changedValues.length }));
+          showSuccess(t("shipRuleUpdated", { count: changedValues.length }));
         }
 
         setRowData((prevRowData) =>
@@ -260,10 +260,10 @@ const Setting: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(t("processingRows", { error: errorMessage }));
+        showError(t("processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(t("noChanges"));
+      showInfo(t("noChanges"));
     }
   }, [fetchData, changedValues, editedRows, rowData, t, validateRowData]);
 
@@ -306,9 +306,9 @@ const Setting: React.FC = () => {
       // Use unshift to add new rows to the top
       setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
       setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
 

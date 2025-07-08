@@ -2,6 +2,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError } from "@/hooks/useNotification";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetailsMain } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -15,7 +16,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 
 const QueryContainerByList: React.FC = () => {
   const t = useTranslations("QueryContainerByList");
@@ -30,7 +30,7 @@ const QueryContainerByList: React.FC = () => {
       const res = await getCntrDetailsMain(searchFilter);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching customer data");
+      showError(error.response?.data || "Error fetching customer data");
     }
   };
 

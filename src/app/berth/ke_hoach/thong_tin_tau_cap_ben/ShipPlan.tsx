@@ -12,9 +12,9 @@ import { getVesselPlan, updateShipPlan } from "@/services/berth/api";
 import { Button, Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { SaveOutlined } from "@ant-design/icons";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface ShipPlanProps {
   shipKey: string;
@@ -37,9 +37,9 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
       // setOprCD(data.oprCD);
       form.setFieldsValue(data);
       if (data <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error) {
       console.log(error);
@@ -93,12 +93,12 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
           terminalCD: formData.terminalCD,
         });
 
-        await toast.success(mes("success.updateInfor"));
+        await showSuccess(mes("success.updateInfor"));
       } else {
-        toast.error(mes("error.undefineUpdateID"));
+        showError(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
     }

@@ -19,7 +19,6 @@ import {
   getVoys,
   updateDeclareShipAnotherPort,
 } from "@/services/berth/api";
-import { toast } from "react-toastify";
 import CSelectShipName from "@/components/basicUI/CapiSelect/ShipNameSelect";
 import { dtoVessel } from "@/model/om/chon_tau/vessel";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -32,6 +31,7 @@ import CLaneSelect from "@/components/basicUI/CapiSelect/LaneSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import useDebounce from "@/hooks/useDebounce";
 import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const DeclareShipAnotherPort: React.FC = () => {
   const t = useTranslations("DeclareShipAnotherPort"); // Use translations for ContainerStatus
@@ -87,7 +87,7 @@ const DeclareShipAnotherPort: React.FC = () => {
 
         if (filteredVessel.length > 0) {
           setVessel(filteredVessel[0]); // Lưu thông tin tàu đầu tiên khớp với shipName
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
           console.log("vessel" + vessel);
           setShipCDCurrent(filteredVessel[0].shipCD);
           console.log("shipCD" + filteredVessel[0]?.shipCD);
@@ -129,7 +129,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                 });
               }
             } else {
-              toast.error(mes("error.serverInfor"));
+              showError(mes("error.serverInfor"));
             }
           }
 
@@ -139,11 +139,11 @@ const DeclareShipAnotherPort: React.FC = () => {
           });
           console.log("oprID", filteredVessel[0]?.oprID);
         } else {
-          toast.warning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
+          showWarning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
         }
       }
     } catch (error: any) {
-      toast.error(error.response?.data || mes("error.uploadData"));
+      showError(error.response?.data || mes("error.uploadData"));
     }
   }, [mes, form]);
 
@@ -203,12 +203,12 @@ const DeclareShipAnotherPort: React.FC = () => {
           exVoy: formData.exVoy,
         });
 
-        await toast.success(mes("success.updateInfor"));
+        await showSuccess(mes("success.updateInfor"));
       } else {
-        toast.error(mes("error.undefineUpdateID"));
+        showError(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
     }
@@ -220,7 +220,7 @@ const DeclareShipAnotherPort: React.FC = () => {
       const shipName = formData.shipName;
 
       if (!shipName) {
-        toast.error(mes("error.shipNameRequired"));
+        showError(mes("error.shipNameRequired"));
         return;
       }
 
@@ -234,9 +234,9 @@ const DeclareShipAnotherPort: React.FC = () => {
         const response = await addRegisterVessel(vesselData);
         if (response && response.data) {
           setShipCDCurrent(response.data.shipCD);
-          toast.success(mes("success.registerVessel"));
+          showSuccess(mes("success.registerVessel"));
         } else {
-          toast.error(mes("error.registerVessel"));
+          showError(mes("error.registerVessel"));
           return;
         }
       }
@@ -254,9 +254,9 @@ const DeclareShipAnotherPort: React.FC = () => {
       };
 
       await addRegisterVoyage(voyageData);
-      toast.success(mes("success.registerVoyage"));
+      showSuccess(mes("success.registerVoyage"));
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
     }
@@ -266,12 +266,12 @@ const DeclareShipAnotherPort: React.FC = () => {
     try {
       if (shipVoyCurrent) {
         await deleteVoyage(vesselScheduleID); // Gửi dữ liệu theo đúng interface
-        toast.success(mes("success.dataDeleted"));
+        showSuccess(mes("success.dataDeleted"));
       } else {
-        toast.error(mes("error.undefineData"));
+        showError(mes("error.undefineData"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingDatas") + (error.response?.data || error.message)
       );
     }

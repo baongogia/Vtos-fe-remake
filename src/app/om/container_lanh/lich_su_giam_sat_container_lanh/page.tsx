@@ -8,6 +8,7 @@ import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showWarning } from "@/hooks/useNotification";
 import { dtoReeferMonitorDetail } from "@/model/om/container_lanh/reeferMonitorDetail";
 import { getReeferMonitorDetail } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -19,7 +20,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 interface FormValues {
   shipKeyFromForm?: string;
   cntrNo?: string;
@@ -52,7 +52,7 @@ function ReeferMonitorHistory() {
       printDate?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -207,7 +207,7 @@ function ReeferMonitorHistory() {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []

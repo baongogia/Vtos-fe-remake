@@ -66,7 +66,31 @@
     "toastAddBayDesignSuccess": " New flight added successfully.",
     "toastUpdateBayDesignSuccess": "Flight update successful.",
     "toastErrorSaveBay": "Save failed!!!",
-    "toastWarningClear": "No bays are selected for deletion."
+    "toastWarningClear": "No bays are selected for deletion.",
+    "existedShip": "Ship already exists in the system",
+    "bayNumber": "Bay Number",
+    "holdTierNumber": "Hold Tier Number",
+    "hatchNumber": "Hatch Number",
+    "copyOptions": "Copy Options",
+    "review": "Review",
+    "bayDiagram": "Bay Diagram",
+    "overallDiagram": "Overall Diagram",
+    "import": "Import",
+    "clear": "CLEAR",
+    "save": "SAVE",
+    "validateDeckRowsError": "Please fill in the data for the selected deck rows.",
+    "validateDeckTiersError": "Please fill in the data for the selected deck tiers.",
+    "validateHoldRowsError": "Please fill in the data for the selected hold rows.",
+    "validateHoldTiersError": "Please fill in the data for the selected hold tiers.",
+    "confirmDelete": "Are you sure you want to delete?",
+    "yes": "Yes",
+    "no": "No",
+    "validateBayNumber": "Please enter a valid bay number.",
+    "bayExists": "Bay already exists. Please enter a different bay.",
+    "savingMessage": "Saving ship design...",
+    "deck": "Deck",
+    "hold": "Hold",
+    "cover": "Cover"
   },
   "SiderCategory": {
     "title_group_1": "General category",
@@ -83,7 +107,9 @@
     "commodity_type": "Commodity type ",
     "commodity": "Commodity",
     "worker_team": "Worker's team",
-    "terminalInformation": "Terminal Information"
+    "terminalInformation": "Terminal Information",
+    "loading_guidelines": "Loading guidelines",
+    "direction": "Direction"
   },
   "InfoMethod": {
     "title": "Add new Method",
@@ -685,7 +711,8 @@
     "error.invalidData": "Invalid data detected.",
     "success.customersUpdated": "Successfully updated {count} customers.",
     "warning.selectShipFirst": "Please select a ship first.",
-    "success.rowsDeleted": "Successfully deleted selected rows."
+    "success.rowsDeleted": "Successfully deleted selected rows.",
+    "success.rowsUpdated": "Successfully updated {count} rows."
   },
   "StowageBayPlan": {
     "CusID": "Customer ID",
@@ -2277,7 +2304,7 @@
       "searchCont": "Search containers",
       "successLoaded": "Data loaded successfully.",
       "newCustomersAdded": "{count} new customers added successfully!",
-      "customersUpdated": "{count} customers updated successfully!",
+      "customersUpdated": "{count}  updated successfully!",
       "rowsAdded": "{count} rows added successfully!",
       "rowsDeleted": "Selected rows deleted successfully!",
       "saveData": "Data has been saved successfully!",
@@ -3700,7 +3727,8 @@
     "notes": "Notes",
     "search": "Search",
     "truyvan": "Query",
-    "pod": "Please choose POD"
+    "pod": "Please choose POD",
+    "containerAssigned": "Container assigned !!"
   },
   "TerminalInformation": {
     "plsinput": "Please input the",
@@ -4128,12 +4156,25 @@
     "device_direction": "Device Direction",
     "bay_direction": "Bay Direction",
     "row_direction": "Row Direction",
-    "please_enter_block": "Please enter block",
+    "please_enter_block": "Please enter Block code",
     "please_enter_podCD": "Please enter port code",
-    "please_enter_bay": "Please enter bay",
-    "please_enter_row": "Please enter row",
-    "please_enter_tier": "Please enter tier",
-    "please_enter_handling_equipment": "Please select handling equipment"
+    "please_enter_bay": "Please enter Bay number",
+    "please_enter_row": "Please enter Row code",
+    "please_enter_tier": "Please enter Tier code",
+    "please_enter_handling_equipment": "Please select handling equipment",
+    "terminal_info_error": "Error getting terminal information:",
+    "please_select_block": "Please select a block!",
+    "update_yard_success": "Updated yard {block} successfully!",
+    "create_yard_success": "Created new yard {block} successfully!",
+    "save_yard_error": "Error saving yard: ",
+    "direction_left_to_right": "Left to Right",
+    "direction_right_to_left": "Right to Left",
+    "direction_both": "Both",
+    "begin": "Begin",
+    "end": "End",
+    "both": "Both",
+    "left": "Left",
+    "right": "Right"
   },
   "SubAreaDefine": {
     "port_code": "Port Code",

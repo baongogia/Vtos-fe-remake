@@ -19,7 +19,7 @@ import "./index.scss";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKeyFromForm?: string;
   isoSztp?: string;
@@ -48,7 +48,7 @@ function ReeferElectricityUsageHours() {
       year?: number
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -91,12 +91,12 @@ function ReeferElectricityUsageHours() {
 
         setRowData(res.data.data);
         if (rowData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes, rowData]
@@ -359,7 +359,7 @@ function ReeferElectricityUsageHours() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
-              columnFlex={0}
+              columnFlex={2}
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",

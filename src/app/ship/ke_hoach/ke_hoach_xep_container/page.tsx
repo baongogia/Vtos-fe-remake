@@ -40,9 +40,9 @@ import {
 import { IoMdClose } from "react-icons/io";
 import { PiBookOpenTextLight } from "react-icons/pi";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import BayContainer, { SavedDataGC } from "./Bay";
 import "./block.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface BlockData {
   portCD: string;
   backColor: string;
@@ -178,7 +178,7 @@ export default function ContainerLoadingPlan() {
     ) => {
       if (!shipKey) return;
       if (!pod) {
-        toast.warning(t("pod")); // Vui lòng chọn POD
+        showWarning(t("pod")); // Vui lòng chọn POD
         return;
       }
 
@@ -213,13 +213,13 @@ export default function ContainerLoadingPlan() {
         setRowData(allData);
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Failed to fetch dataaa");
+        showError(error.response?.data || "Failed to fetch dataaa");
       }
     },
     [mes]
@@ -857,11 +857,7 @@ export default function ContainerLoadingPlan() {
     selectedNodes.forEach((node: any) => {
       if (node.data.vPos) {
         // Hiển thị thông báo toast nếu dòng có giá trị trong 'position'
-        toast.warning("Container đã được xếp !!", {
-          position: "top-right",
-          autoClose: 3000, // Thời gian hiển thị toast (3 giây)
-          // hideProgressBar: true,
-        });
+        showWarning(t("containerAssigned"));
 
         // Bỏ chọn dòng này
         node.setSelected(false);

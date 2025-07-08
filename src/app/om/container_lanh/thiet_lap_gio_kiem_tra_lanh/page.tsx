@@ -4,6 +4,7 @@
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import { getRFConfig, updateRFConfig } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -11,7 +12,6 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 function SettingContInspectionTime() {
   const t = useTranslations("SettingContInspectionTime");
@@ -38,7 +38,7 @@ function SettingContInspectionTime() {
 
       setRowData(sortedData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
   // Capture cell value changes for "usage" field
@@ -72,11 +72,11 @@ function SettingContInspectionTime() {
         })
       );
 
-      toast.success(mes("success.update", { count: updatedRows.length }));
+      showSuccess(mes("success.update", { count: updatedRows.length }));
       setUpdatedRows([]); // Clear updated rows after saving
       fetchRFConfig(); // Refresh data if needed
     } catch (error: any) {
-      toast.error("Error saving data");
+      showError("Error saving data");
     }
   };
 

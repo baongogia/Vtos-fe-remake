@@ -8,6 +8,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { reconcileExport } from "@/services/om/api";
 import { getMethodTable, getModeTable } from "@/services/selectTableApi";
@@ -26,7 +27,6 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoIosSave } from "react-icons/io";
-import { toast } from "react-toastify";
 
 interface FormValues {
   shipKey?: string;
@@ -90,11 +90,11 @@ const OMReconcile: React.FC = () => {
       listOption?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       if (!opr) {
-        toast.warning(mes("warning.selectOpr"));
+        showWarning(mes("warning.selectOpr"));
         return;
       }
       try {
@@ -131,12 +131,12 @@ const OMReconcile: React.FC = () => {
         setRowData(allData);
         console.log("All Data:", allData);
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Failed to fetch data");
+        showError(error.response?.data || "Failed to fetch data");
       }
     },
     [mes]

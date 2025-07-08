@@ -15,13 +15,13 @@ import {
   updateShipInfor,
 } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
-import { toast } from "react-toastify";
 import { getCountry, getOPRMain } from "@/services/selectTableApi";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearShipData,
   selectShipData,
 } from "@/lib/store/slices/shipDataSlice";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface ShipData {
   shipCD: string;
@@ -132,14 +132,14 @@ export default function InformationShip() {
 
   const onSave = async () => {
     if (shipData === undefined) {
-      toast.warning(t("please_select_ship_code"));
+      showWarning(t("please_select_ship_code"));
       return;
     }
     try {
       if (data?.id) {
         const response = await updateShipInfor(data.id, data);
         if (response.status === 200) {
-          toast.success(t("upate_success"));
+          showSuccess(t("upate_success"));
           if (keyShipDataa?.shipData?.shipCD === response.data.shipCD) {
             dispatch(clearShipData());
           }
@@ -147,20 +147,20 @@ export default function InformationShip() {
       } else {
         const response = await addShipInfor(data);
         if (response) {
-          toast.success(t("save_success"));
+          showSuccess(t("save_success"));
           handleShipCodeChange(response.data.shipCD);
         }
       }
     } catch (error: any) {
       if (error.response?.status === 500) {
-        toast.error(t("Tàu này đã có trong hệ thống"));
+        showError(t("existedShip"));
         return;
       }
 
       if (data?.id) {
-        toast.error(t("update_error"));
+        showError(t("update_error"));
       } else {
-        toast.error(t("save_error"));
+        showError(t("save_error"));
       }
       throw error;
     }

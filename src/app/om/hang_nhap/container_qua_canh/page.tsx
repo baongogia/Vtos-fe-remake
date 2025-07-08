@@ -46,7 +46,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -57,8 +57,8 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import CustomInvalidCntrNoISORenderer from "../../../../components/checkContainerISO/CustomInvalidCntrISO";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -208,11 +208,7 @@ const TransitContainer: React.FC = () => {
   // Fetch data with search term
   const fetchDataCus = useCallback(async () => {
     if (!selectedShipKey?.shipKey) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -259,13 +255,13 @@ const TransitContainer: React.FC = () => {
       setChangedValues([]);
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind")); // Không tìm thấy
+          showWarning(mes("nofind")); // Không tìm thấy
         } else {
-          toast.success(mes("successs")); // Tải dữ liệu thành công
+          showSuccess(mes("successs")); // Tải dữ liệu thành công
         }
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [selectedShipKey?.shipKey, mes]);
 
@@ -443,7 +439,7 @@ const TransitContainer: React.FC = () => {
   const validateVPosLength = useCallback(
     (newValue: string, itemId: string, node: any) => {
       if (newValue && newValue.length !== 6) {
-        toast.warning("Vị trí (vPos) phải có đúng 6 ký tự");
+        showWarning("Vị trí (vPos) phải có đúng 6 ký tự");
         store.dispatch(
           addItemError({
             itemId,
@@ -494,7 +490,7 @@ const TransitContainer: React.FC = () => {
       }
 
       if (!isValid) {
-        toast.warning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
+        showWarning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
 
         store.dispatch(
           addItemError({
@@ -549,7 +545,7 @@ const TransitContainer: React.FC = () => {
       const fieldName: any = event.colDef.field;
       if (fieldName === "cBlock" && newValue) {
         if (!event.data.localSztp) {
-          toast.warning("Vui lòng chọn kích cỡ trước khi chọn Block");
+          showWarning("Vui lòng chọn kích cỡ trước khi chọn Block");
           return;
         }
 
@@ -565,7 +561,7 @@ const TransitContainer: React.FC = () => {
           setCTierOptions(cTier.data);
         } catch (error) {
           console.error("Lỗi khi lấy dữ liệu liên quan đến Block:", error);
-          toast.error("Có lỗi xảy ra khi tải các tùy chọn cho Block");
+          showError("Có lỗi xảy ra khi tải các tùy chọn cho Block");
         }
       }
 
@@ -592,7 +588,7 @@ const TransitContainer: React.FC = () => {
               oprCD: newValue,
               localSztp,
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -605,10 +601,10 @@ const TransitContainer: React.FC = () => {
               [rowIndex]: options,
             }));
           }
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -633,7 +629,7 @@ const TransitContainer: React.FC = () => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, { isoSztp: null });
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -641,7 +637,7 @@ const TransitContainer: React.FC = () => {
           updateRowDataAndTrackChanges(itemId, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
 
@@ -1121,11 +1117,11 @@ const TransitContainer: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       if (duplicateVPos.length > 0) {
-        toast.error("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
+        showError("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
         return;
       }
       const invalidVPosLength = rowData.some(
@@ -1133,7 +1129,7 @@ const TransitContainer: React.FC = () => {
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
       if (invalidVPosLength) {
-        toast.error(
+        showError(
           "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
         );
         return;
@@ -1144,7 +1140,7 @@ const TransitContainer: React.FC = () => {
       );
 
       if (hasVPosErrors) {
-        toast.error("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
+        showError("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
         return;
       }
 
@@ -1260,7 +1256,7 @@ const TransitContainer: React.FC = () => {
               })
             );
           } else {
-            toast.success(
+            showSuccess(
               mes("success.newCustomersAdded", { count: dataNew.length })
             );
           }
@@ -1312,7 +1308,7 @@ const TransitContainer: React.FC = () => {
               })
             );
           } else {
-            toast.success(
+            showSuccess(
               mes("success.customersUpdated", {
                 count: changedValues.length,
               })
@@ -1334,7 +1330,7 @@ const TransitContainer: React.FC = () => {
               )
             );
           }
-          toast.error(
+          showError(
             `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
           );
           return;
@@ -1358,10 +1354,10 @@ const TransitContainer: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -1422,9 +1418,9 @@ const TransitContainer: React.FC = () => {
           newRows.push(payload);
         }
         setRowData((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes, selectedShipKey?.shipKey]
@@ -1454,14 +1450,14 @@ const TransitContainer: React.FC = () => {
         }
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 
@@ -1588,39 +1584,37 @@ const TransitContainer: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "16px",
-              }}
-              layout="inline"
+            <Row
+              style={{ display: "flex", justifyContent: "space-between" }}
+              gutter={12}
             >
-              <Form.Item style={{ flex: 1, marginRight: "16px" }}>
-                <InputShip onSelectShip={handleSelectShip} />
-              </Form.Item>
+              <Col className="gutter-row" span={7}>
+                <Form.Item >
+                  <InputShip onSelectShip={handleSelectShip} />
+                </Form.Item>
+              </Col>
 
-              <Button
-                className="btn-query"
-                htmlType="submit"
-                type="default"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-                onClick={() => {
-                  fetchDataCus();
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-            </Form>
+              <div style={{ display: "flex", gap: "12px" }} >
+                <Button
+                  htmlType="submit"
+                  className="button-query"
+                  icon={<AiOutlineLoading3Quarters />}
+                  style={{
+                    padding: "18px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                  }}
+                  onClick={() => {
+                    fetchDataCus();
+                  }}
+                >
+                  {t("truyvan")}
+                </Button>
+              </div>
+            </Row>
           </>
         }
         content2={

@@ -8,6 +8,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
@@ -61,7 +62,7 @@ function ReeferContainerMonitor() {
 
       setHour(sortedData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
   useEffect(() => {
@@ -87,9 +88,9 @@ function ReeferContainerMonitor() {
           area
         );
         setRowData(res.data);
-        toast.success("Data fetched successfully");
+        showSuccess("Data fetched successfully");
       } catch (error: any) {
-        toast.error(error.message);
+        showError(error.message);
       }
     },
     []
@@ -322,7 +323,7 @@ function ReeferContainerMonitor() {
               note: String(allRowsToValidate[0].note || ""),
             },
           ]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: allRowsToValidate.length })
           );
         }
@@ -340,7 +341,7 @@ function ReeferContainerMonitor() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
       toast.info(mes("info.noChanges"));

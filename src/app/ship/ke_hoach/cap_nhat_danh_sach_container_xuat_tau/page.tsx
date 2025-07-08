@@ -22,8 +22,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   bay: string;
@@ -117,14 +117,14 @@ function UpdateListContainerExport() {
 
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind")); // Không tìm thấy
+          showWarning(mes("nofind")); // Không tìm thấy
         } else {
-          toast.success(mes("successs")); // Tải dữ liệu thành công
+          showSuccess(mes("successs")); // Tải dữ liệu thành công
         }
       }
     } catch (error) {
       console.error("Error fetching list container export:", error);
-      toast.error(mes("error")); // Đã xảy ra lỗi
+      showError(mes("error")); // Đã xảy ra lỗi
     }
   };
   const onFinish = (value: FormValues) => {
@@ -232,7 +232,7 @@ function UpdateListContainerExport() {
               await updateListCntrExport(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -250,10 +250,10 @@ function UpdateListContainerExport() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [editedRows, mes, changedValues]);
 

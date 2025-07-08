@@ -28,7 +28,6 @@ import {
   getVesselName,
 } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
-import { toast } from "react-toastify";
 import { addBerthRegister } from "@/services/berth/api";
 import "@/app/globals.css";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
@@ -49,6 +48,7 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -815,7 +815,7 @@ if (fieldName === "shipCD") {
             })
           );
 
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
@@ -839,10 +839,10 @@ if (fieldName === "shipCD") {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,

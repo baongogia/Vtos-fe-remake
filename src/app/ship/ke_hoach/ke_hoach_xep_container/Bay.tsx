@@ -44,9 +44,9 @@ import React, {
 import { BsSnow2 } from "react-icons/bs";
 import { PiDiamondThin } from "react-icons/pi";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -781,12 +781,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
         if (hasMatchingItem) {
           if (!isoSztpValue?.startsWith("2")) {
-            toast.error("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            showError("Kích thước không đúng!"); // Hiển thị thông báo lỗi
             return null;
           }
         } else {
           if (isoSztpValue?.startsWith("2")) {
-            toast.error("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            showError("Kích thước không đúng!"); // Hiển thị thông báo lỗi
             return null;
           }
         }
@@ -825,12 +825,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
           };
         }
         if (counterCnter === 0) {
-          toast.warning(
+          showWarning(
             "Bạn chưa chọn container hoặc ô đã được gán container!!!"
           );
         }
         if (foundItem?.poDischarge !== rowSelected[counterCnter]?.pod) {
-          toast.warning(
+          showWarning(
             `Container ${rowSelected[counterCnter]?.cntrNo} Không đúng với kết hoạch POD`
           );
         }
@@ -845,7 +845,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           return;
         }
         if (!rowSelected) {
-          toast.warning("Bạn chưa chọn container");
+          showWarning("Bạn chưa chọn container");
           return;
         }
         // Kiểm tra trong container20
@@ -1224,11 +1224,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
           dataSequence
         );
         if (res.data.success) {
-          toast.success("Lưu dữ liệu thành công");
+          showSuccess("Lưu dữ liệu thành công");
           setTmp([]);
         }
       } catch (error: any) {
-        toast.error("Lưu dữ liệu không thành công", error);
+        showError("Lưu dữ liệu không thành công", error);
       }
     }
     // console.log("dataSequence", dataSequence);
@@ -1962,7 +1962,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
         getBayDesign();
         setOpen(false);
-        toast.success("Lưu profile thành công!!");
+        showSuccess("Lưu profile thành công!!");
         getBayDesign();
       } catch (error) {
         console.log(error);

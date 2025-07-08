@@ -14,11 +14,11 @@ import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { getVesselSchedule } from "@/services/om/api";
-import { toast } from "react-toastify";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { showError } from "@/hooks/useNotification";
 
 function ShipPlan() {
   const [value, setValue] = useState(1);
@@ -47,7 +47,7 @@ function ShipPlan() {
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [selectedShipKey?.shipCD]);
 

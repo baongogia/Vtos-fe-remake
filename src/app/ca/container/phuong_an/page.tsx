@@ -14,7 +14,6 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
@@ -29,6 +28,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Define the interface for your dtoMethodDelivery data
 
@@ -61,7 +61,7 @@ function InfoMethod() {
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error(mes("error.serverInfor"));
+      showError(mes("error.serverInfor"));
     }
   };
   useEffect(() => {
@@ -384,7 +384,7 @@ function InfoMethod() {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -453,7 +453,7 @@ function InfoMethod() {
               await addMethodDelivery(row);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -468,7 +468,7 @@ function InfoMethod() {
               await updateMethodDelivery(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -490,10 +490,10 @@ function InfoMethod() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -530,9 +530,9 @@ function InfoMethod() {
         }
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -566,14 +566,14 @@ function InfoMethod() {
           )
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
   //tìm kiếm all col

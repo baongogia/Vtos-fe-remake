@@ -5,6 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 import { getEmptyToExport, updateEmptyToExport } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -20,7 +21,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 const EmptyContTransVesselExport: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -49,7 +49,7 @@ const EmptyContTransVesselExport: React.FC = () => {
   const fetchData = useCallback(
     async (shipKeyFromForm?: string, cntrNo?: string[]) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -71,13 +71,13 @@ const EmptyContTransVesselExport: React.FC = () => {
         const res = await getEmptyToExport(searchFilter);
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]

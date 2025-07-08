@@ -26,13 +26,13 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { useReactToPrint } from "react-to-print";
 import { IoMdSave } from "react-icons/io";
 import { PrintAllTemplates } from "./PrintAllTemplates";
+import { showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   isImport?: boolean;
@@ -140,9 +140,9 @@ const CMC: React.FC = () => {
         );
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
       } catch (error) {

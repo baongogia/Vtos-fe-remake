@@ -24,7 +24,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "@/app/globals.css";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { useSelector } from "react-redux";
@@ -38,6 +37,7 @@ import {
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const BittList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -70,7 +70,7 @@ const BittList: React.FC = () => {
       const res = await getListBitt();
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, []);
 
@@ -248,7 +248,7 @@ const BittList: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
@@ -334,7 +334,7 @@ const BittList: React.FC = () => {
           //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
           // );
 
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
@@ -353,7 +353,7 @@ const BittList: React.FC = () => {
           // setChangedValues((prev) =>
           //   prev.filter((row) => !changedValuesById.includes(row.id))
           // );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -377,10 +377,10 @@ const BittList: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -410,9 +410,9 @@ const BittList: React.FC = () => {
           });
         }
         setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.enterValidRowsCount"));
+        showError(mes("error.enterValidRowsCount"));
       }
     },
     [mes]
@@ -444,12 +444,12 @@ const BittList: React.FC = () => {
           );
         }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(error.response?.data?.message);
+        showError(error.response?.data?.message);
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 

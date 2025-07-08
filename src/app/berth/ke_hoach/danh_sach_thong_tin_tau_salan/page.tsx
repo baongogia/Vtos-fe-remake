@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { toast } from "react-toastify";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   vesselType?: string;
@@ -68,7 +68,7 @@ function ShipBargeInformationList() {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []

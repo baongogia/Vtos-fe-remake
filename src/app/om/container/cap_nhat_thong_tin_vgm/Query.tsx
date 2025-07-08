@@ -20,8 +20,8 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate: string | Dayjs;
@@ -65,7 +65,7 @@ const QueryVGMInfor: React.FC = () => {
         );
         setRowData(res.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []

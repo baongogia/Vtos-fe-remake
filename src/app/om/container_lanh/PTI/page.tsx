@@ -21,7 +21,6 @@ import Cselect from "@/components/basicUI/Cselect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { RadioChangeEvent } from "antd/lib";
 import { dtoPTI, dtoPTIRF } from "@/model/om/container_lanh/PTI";
-import { toast } from "react-toastify";
 import { getPRI, getPRIRF } from "@/services/om/api";
 import dayjs from "dayjs";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
@@ -29,6 +28,7 @@ import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSelect";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   searchTermRF?: string;
@@ -97,7 +97,7 @@ const PTI: React.FC = () => {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -138,7 +138,7 @@ const PTI: React.FC = () => {
 
         setRowDataRF(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []

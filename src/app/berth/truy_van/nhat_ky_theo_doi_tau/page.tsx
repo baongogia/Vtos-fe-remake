@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { toast } from "react-toastify";
+import { showError, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -63,7 +63,7 @@ function LogFollowUp() {
         const res = await getHisVessel(searchFilter, fromDate, toDate);
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response.data);
+        showError(error.response.data);
       } finally {
         setLoading(false);
       }
@@ -87,7 +87,7 @@ function LogFollowUp() {
 
       // Nếu ATA không nằm trong khoảng thời gian
       if (ataDate < fromDateTimestamp || ataDate > toDateTimestamp) {
-        toast.warning("ATA không nằm trong khoảng thời gian đã chọn!");
+        showWarning("ATA không nằm trong khoảng thời gian đã chọn!");
         return;
       }
     }

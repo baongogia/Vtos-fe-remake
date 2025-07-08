@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import { showError } from "@/hooks/useNotification";
 import { dtoShipInformation } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/shipInformation";
 import { getShipInformation } from "@/services/berth/api";
 import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 
 interface CraneAssignmentProps {
   shipCD: string;
@@ -36,13 +36,13 @@ export default function ShipInformation({ shipCD }: CraneAssignmentProps) {
           setShip(formattedShip);
           form.setFieldsValue(formattedShip);
         } else {
-          toast.error(mes("error.undefineCtn"));
+          showError(mes("error.undefineCtn"));
         }
       } else {
-        toast.error(mes("error.serverInfor"));
+        showError(mes("error.serverInfor"));
       }
     } catch (error: any) {
-      toast.error("Failed to fetch sequence", error);
+      showError("Failed to fetch sequence", error);
     }
   };
 

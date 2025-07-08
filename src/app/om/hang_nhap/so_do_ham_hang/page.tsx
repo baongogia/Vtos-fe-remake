@@ -68,8 +68,8 @@ import {
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -245,11 +245,7 @@ const StowageBayPlan: React.FC = () => {
       dMethodCD?: string
     ) => {
       if (!selectedShipKey?.shipKey) {
-        if (!toast.isActive("selectShipFirst")) {
-          toast.warning(mes("warning.selectShipFirst"), {
-            toastId: "selectShipFirst",
-          });
-        }
+        showWarning(mes("warning.selectShipFirst"));
         setLoading(false); // Reset loading state if no shipKey
         return;
       }
@@ -323,9 +319,9 @@ const StowageBayPlan: React.FC = () => {
         }));
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind")); // Không tìm thấy
+            showWarning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs")); // Tải dữ liệu thành công
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
           }
         }
         setEditedRows([]);
@@ -335,7 +331,7 @@ const StowageBayPlan: React.FC = () => {
         store.dispatch(clearAllItemErrors());
         setRowData(dataWithQuantity);
       } catch (error: any) {
-        toast.error(error.response.data);
+        showError(error.response.data);
       } finally {
         setLoading(false); // Always set loading to false when operation completes
       }
@@ -595,7 +591,7 @@ const StowageBayPlan: React.FC = () => {
   const validateVPosLength = useCallback(
     (newValue: string, itemId: string, idChange: string, node: any) => {
       if (newValue && newValue.length !== 6) {
-        toast.warning("Vị trí (vPos) phải có đúng 6 ký tự");
+        showWarning("Vị trí (vPos) phải có đúng 6 ký tự");
         store.dispatch(
           addItemError({
             itemId,
@@ -669,7 +665,7 @@ const StowageBayPlan: React.FC = () => {
       }
 
       if (!isValid) {
-        toast.warning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
+        showWarning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
 
         store.dispatch(
           addItemError({
@@ -741,11 +737,7 @@ const StowageBayPlan: React.FC = () => {
       if (fieldName === "cntrNo") {
         try {
           if (!selectedShipKey?.shipKey) {
-            if (!toast.isActive("selectShipFirst")) {
-              toast.warning(mes("warning.selectShipFirst"), {
-                toastId: "selectShipFirst",
-              });
-            }
+            showWarning(mes("warning.selectShipFirst"));
             return;
           }
           const searchFilter: any = [];
@@ -776,7 +768,7 @@ const StowageBayPlan: React.FC = () => {
             });
 
             if (isDuplicate) {
-              toast.warning(`Container ${newValue} already exists.`);
+              showWarning(`Container ${newValue} already exists.`);
 
               // Khôi phục giá trị cũ nếu bị trùng lặp
               setRowData((prev) =>
@@ -828,7 +820,7 @@ const StowageBayPlan: React.FC = () => {
             // Thực hiện kiểm tra tính hợp lệ cho dòng này
             checkPase = validateRowData(updatedRow);
 
-            toast.success(`Cập nhật dữ liệu thành công ${newValue}.`);
+            showSuccess(`Cập nhật dữ liệu thành công ${newValue}.`);
           } else {
             // Không có dữ liệu container từ API, ghi log hoặc có thể hiển thị cảnh báo
             console.log(`No information found for Container ${newValue}.`);
@@ -837,7 +829,7 @@ const StowageBayPlan: React.FC = () => {
           }
         } catch (error) {
           console.error("Error fetching data for cntrNo:", error);
-          toast.error(
+          showError(
             "Error occurred while searching for container in the API."
           );
 
@@ -867,7 +859,7 @@ const StowageBayPlan: React.FC = () => {
             });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
-              toast.warning(
+              showWarning(
                 "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
               );
               return;
@@ -878,7 +870,7 @@ const StowageBayPlan: React.FC = () => {
               }
               return prev;
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -894,10 +886,10 @@ const StowageBayPlan: React.FC = () => {
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -923,7 +915,7 @@ const StowageBayPlan: React.FC = () => {
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -934,7 +926,7 @@ const StowageBayPlan: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -1446,11 +1438,11 @@ const StowageBayPlan: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       if (duplicateVPos.length > 0) {
-        toast.error("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
+        showError("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
         return;
       }
       const invalidVPosLength = rowData.some(
@@ -1458,7 +1450,7 @@ const StowageBayPlan: React.FC = () => {
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
       if (invalidVPosLength) {
-        toast.error(
+        showError(
           "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
         );
         return;
@@ -1469,7 +1461,7 @@ const StowageBayPlan: React.FC = () => {
       );
 
       if (hasVPosErrors) {
-        toast.error("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
+        showError("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -1588,7 +1580,7 @@ const StowageBayPlan: React.FC = () => {
               })
             );
           } else {
-            toast.success(
+            showSuccess(
               mes("success.newCustomersAdded", { count: newEntries.length })
             );
           }
@@ -1644,7 +1636,7 @@ const StowageBayPlan: React.FC = () => {
               })
             );
           } else {
-            toast.success(
+            showSuccess(
               mes("success.customersUpdated", { count: changedValues.length })
             );
           }
@@ -1665,7 +1657,7 @@ const StowageBayPlan: React.FC = () => {
               )
             );
           }
-          toast.error(
+          showError(
             `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
           );
           return;
@@ -1691,12 +1683,12 @@ const StowageBayPlan: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(errorMessage);
+        showError(errorMessage);
         setLoading(false); // Make sure to reset loading on error
       }
       // No finally block needed here since fetchDataCus will reset loading
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -1713,7 +1705,7 @@ const StowageBayPlan: React.FC = () => {
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
-        toast.warning("Please select a file to import.");
+        showWarning("Please select a file to import.");
         return;
       }
 
@@ -1725,16 +1717,16 @@ const StowageBayPlan: React.FC = () => {
           onSuccess: (newData: any[]) => {
             setRowData((prevData) => [...prevData, ...newData]); // enable to add data
             // setRowData(newData); // enable to replace all data
-            toast.success(`${newData.length} rows imported successfully.`);
+            showSuccess(`${newData.length} rows imported successfully.`);
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
-            toast.error("Failed to import data. Please check the file format.");
+            showError("Failed to import data. Please check the file format.");
           },
         });
       } catch (error) {
         console.error("Unexpected error:", error);
-        toast.error("An unexpected error occurred during import.");
+        showError("An unexpected error occurred during import.");
       }
     },
     [columnDefs, rowData]
@@ -1786,9 +1778,9 @@ const StowageBayPlan: React.FC = () => {
           });
         }
         setRowData((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [
@@ -1833,16 +1825,16 @@ const StowageBayPlan: React.FC = () => {
         isActionRef.current = "action";
         fetchDataCus();
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
         setLoading(false); // Make sure to reset loading on error
       }
       // No finally block needed here since fetchDataCus will reset loading
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, fetchDataCus]);
 

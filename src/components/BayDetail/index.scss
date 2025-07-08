@@ -72,7 +72,7 @@
   justify-content: flex-start;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
+  // overflow: hidden;
   position: relative;
   box-sizing: border-box;
   padding: 10px 0 0 10px;
@@ -98,8 +98,8 @@
     width: 100%;
     height: 100%;
     max-height: calc(100vh - 40px);
-    overflow-x: auto; /* Only allow horizontal scrolling */
-    overflow-y: hidden; /* Disable vertical scrolling */
+    // overflow-x: auto; /* Only allow horizontal scrolling */
+    // overflow-y: hidden; /* Disable vertical scrolling */
     position: relative;
     box-sizing: border-box;
     white-space: nowrap; /* Prevent content from wrapping */
@@ -109,7 +109,7 @@
     /* Default styling for very large screens */
     width: 100%;
     height: 100%;
-    overflow: visible;
+    // overflow: visible;
     white-space: normal;
   }
 }
@@ -126,13 +126,18 @@
   display: flex;
 
   /* Scale to fit container width if needed */
-  @media (max-width: 1200px) {
-    transform: scale(0.5);
+  @media (max-width: 1800px) {
+    transform: scale(0.9);
+    margin: 0; /* Explicitly override any margin */
+  }
+  /* Scale to fit container width if needed */
+  @media (max-width: 1300px) {
+    transform: scale(0.7);
     margin: 0; /* Explicitly override any margin */
   }
 
   @media (max-width: 992px) {
-    transform: scale(0.3);
+    transform: scale(0.4);
     margin: 0; /* Explicitly override any margin */
   }
 

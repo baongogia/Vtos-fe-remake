@@ -3,6 +3,7 @@
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -35,7 +36,6 @@ import React, {
   useState,
 } from "react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -73,7 +73,7 @@ const Operator: React.FC = () => {
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      toast.error(mes("error.serverInfor"));
+      showError(mes("error.serverInfor"));
     } finally {
       setLoading(false);
     }
@@ -376,7 +376,7 @@ const Operator: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -443,7 +443,7 @@ const Operator: React.FC = () => {
               await addCustomer(row);
             })
           );
-          toast.success(
+          showSuccess(
             t("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -457,7 +457,7 @@ const Operator: React.FC = () => {
               await updateCustomer(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             t("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -480,10 +480,10 @@ const Operator: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,
@@ -522,9 +522,9 @@ const Operator: React.FC = () => {
 
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [t]
@@ -557,14 +557,14 @@ const Operator: React.FC = () => {
           );
         }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 
