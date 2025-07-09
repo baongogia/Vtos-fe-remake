@@ -11,6 +11,7 @@ import {
   getConfirmInfo,
   getShipSchedule,
   updateShipSchedule,
+  backStatusShipSchedule,
 } from "@/services/berth/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -64,6 +65,10 @@ const ConfirmShipInformation: React.FC = () => {
   const [statusHistory, setStatusHistory] = useState<(string | undefined)[]>(
     []
   );
+  const [backedFieldsMap, setBackedFieldsMap] = useState<Record<string, any>>(
+    {}
+  );
+  const [isBacking, setIsBacking] = useState(false);
   const [enabledReturn, setEnabledReturn] = useState(false);
   const [shipArrivedStatus, setShipArrivedStatus] = useState<boolean>(false);
   const [values, setValues] = useState({
@@ -300,12 +305,22 @@ const ConfirmShipInformation: React.FC = () => {
     if (currentStep > 0) {
       const newCurrentStep = currentStep - 1;
       setCurrentStep(newCurrentStep);
+      setIsBacking(true);
 
       const currentFieldStep = stepFieldMapping.find(
         (item) => item.step === currentStep
       );
       if (currentFieldStep) {
+        const fieldName = currentFieldStep.field;
         const stepKey = `step${currentFieldStep.step}` as keyof StepValues;
+
+        const oldValue = values[stepKey];
+        if (oldValue) {
+          setBackedFieldsMap((prev) => ({
+            ...prev,
+            [fieldName]: oldValue,
+          }));
+        }
 
         setValues((prev) => ({
           ...prev,
@@ -382,30 +397,61 @@ const ConfirmShipInformation: React.FC = () => {
       // Danh sách các trường được phép cập nhật
       const allowedFields = ["ata", "atb", "atw", "atcd", "atwl", "atc", "atd"];
 
+      let payload: Record<string, any> = {};
       // Lọc các trường thay đổi và chỉ giữ lại trường cho phép
-      const changedFields = Object.entries(updatedData).reduce<
-        Record<string, any>
-      >((acc, [key, value]) => {
-        if (allowedFields.includes(key)) {
-          acc[key] = value;
-        }
-        return acc;
-      }, {});
+      // const changedFields = Object.entries(updatedData).reduce<
+      //   Record<string, any>
+      // >((acc, [key, value]) => {
+      //   if (allowedFields.includes(key)) {
+      //     acc[key] = value;
+      //   }
+      //   return acc;
+      // }, {});
 
       // Convert ngày sang ISO nếu hợp lệ
-      const payload = Object.entries(changedFields).reduce(
-        (acc, [key, value]) => {
+      // payload = Object.entries(changedFields).reduce((acc, [key, value]) => {
+      //   acc[key] =
+      //     value && dayjs(value).isValid() ? dayjs(value).toISOString() : value;
+      //   return acc;
+      // }, {} as Record<string, any>);
+
+      if (isBacking) {
+        payload = Object.entries(backedFieldsMap).reduce(
+          (acc, [key, value]) => {
+            if (allowedFields.includes(key)) {
+              acc[key] =
+                value && dayjs(value).isValid()
+                  ? dayjs(value).toISOString()
+                  : value;
+            }
+            return acc;
+          },
+          {} as Record<string, any>
+        );
+      } else {
+        const changedFields = Object.entries(updatedData).reduce<
+          Record<string, any>
+        >((acc, [key, value]) => {
+          if (allowedFields.includes(key)) {
+            acc[key] = value;
+          }
+          return acc;
+        }, {});
+
+        payload = Object.entries(changedFields).reduce((acc, [key, value]) => {
           acc[key] =
             value && dayjs(value).isValid()
               ? dayjs(value).toISOString()
               : value;
           return acc;
-        },
-        {} as Record<string, any>
-      );
+        }, {} as Record<string, any>);
+      }
 
-      const response = await updateShipSchedule(vesselScheduleID, payload);
+      const response = isBacking
+        ? await backStatusShipSchedule(vesselScheduleID, payload)
+        : await updateShipSchedule(vesselScheduleID, payload);
 
+      setIsBacking(false);
       if (response && response.status === 200) {
         showSuccess(mes("success.updateInfor"));
       } else {
