@@ -150,11 +150,11 @@ export default function YardDefine() {
 
       if (existingBlock) {
         await updateYardDefine(existingBlock.id, payload);
-        showSuccess(t("update_yard_success").replace("{block}", values.block));
+        showSuccess(`${t("update_yard_prefix")} ${values.block} ${t("update_yard_suffix")}`);
         form.resetFields();
       } else {
         await createYardDefine(payload);
-        showSuccess(t("create_yard_success").replace("{block}", values.block));
+        showSuccess(`${t("create_yard_prefix")} ${values.block} ${t("create_yard_suffix")}`);
         fetchBlockOptions();
         form.resetFields();
       }
@@ -359,7 +359,7 @@ export default function YardDefine() {
                     options={[
                       { value: "Left", label: t("direction_left_to_right") },
                       { value: "Right", label: t("direction_right_to_left") },
-                      { value: "Both", label: t("direction_both") },
+                      { value: "Both", label: t("both") },
                     ]}
                   />
                 </Form.Item>
