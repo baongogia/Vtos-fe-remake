@@ -4175,17 +4175,21 @@
     "please_enter_handling_equipment": "Vui lòng chọn thiết bị bốc xếp",
     "terminal_info_error": "Lỗi khi lấy thông tin cảng:",
     "please_select_block": "Vui lòng chọn block!",
-    "update_yard_success": "Cập nhật bãi {block} thành công!",
-    "create_yard_success": "Tạo mới bãi {block} thành công!",
+    "update_yard_success": "Cập nhật bãi thành công!",
+    "create_yard_success": "Tạo mới bãi thành công!",
+    "update_yard_prefix": "Cập nhật bãi",
+    "update_yard_suffix": "thành công!",
+    "create_yard_prefix": "Tạo mới bãi", 
+    "create_yard_suffix": "thành công!",
+    "delete_yard_success": "Xóa bãi thành công!",
     "save_yard_error": "Lỗi khi lưu bãi: ",
     "direction_left_to_right": "Từ Trái Sang",
     "direction_right_to_left": "Từ Phải Sang",
-    "direction_both": "Cả Hai",
-    "begin": "Begin",
-    "end": "End",
-    "both": "Both",
-    "left": "Left",
-    "right": "Right"
+    "begin": "Bắt đầu",
+    "end": "Kết thúc",
+    "both": "Cả hai",
+    "left": "Trái",
+    "right": "Phải"
   },
   "SubAreaDefine": {
     "port_code": "Mã cảng",
@@ -6646,8 +6650,8 @@
     "job_complete_error": "Lỗi hoàn tất công việc!",
     "job_confirm_complete": "Xác nhận hoàn tất",
     "success": "Thành công",
-    "confirm": "Có",
-    "cancel": "Không",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
     "job_confirm_complete_description": "Bạn có chắc chắn hạ container vào vị trí này không?"
   }
 }

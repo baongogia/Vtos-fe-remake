@@ -380,21 +380,22 @@ function CHE() {
     selectedContainer: ContainerData | null
   ): boolean => {
     if (!selectedContainer) return false;
-
+  
     const currentTier = parseInt(selectedContainer.cTier);
     const currentRow = parseInt(selectedContainer.cRow);
-
-    // Check if there is a container above the selected container
-    const hasContainerAbove = containers.some(
+    const currentBay = selectedContainer.cBay;
+  
+    const containerAbove = containers.find(
       (c: ContainerData) =>
         parseInt(c.cTier) === currentTier + 1 &&
         parseInt(c.cRow) === currentRow &&
-        (c.cntrNo !== selectedContainer.cntrNo ||
-          c.cntrDetailCD !== selectedContainer.cntrDetailCD)
+        c.cBay === currentBay &&
+        c.cntrNo !== selectedContainer.cntrNo
     );
-
-    return hasContainerAbove;
+  
+    return !!containerAbove;
   };
+  
 
   // Xử lý click cell trong lưới bay map, kiểm tra nghiệp vụ trước khi thực hiện drop
   const handleBayCellClick = async (
