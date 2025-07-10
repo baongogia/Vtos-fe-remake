@@ -19,7 +19,7 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const ContainerInternalNote: React.FC = () => {
   const t = useTranslations("ContainerInternalNote");
@@ -45,11 +45,11 @@ const ContainerInternalNote: React.FC = () => {
   const fetchCntInEir = useCallback(
     async (cntrNo: string, eirNo: string) => {
       if (!cntrNo) {
-        toast.warning(t("missingCntrNo"));
+        showWarning(t("missingCntrNo"));
         return;
       }
       if (!eirNo) {
-        toast.warning(t("missingEirNo"));
+        showWarning(t("missingEirNo"));
         return;
       }
       try {
@@ -76,7 +76,7 @@ const ContainerInternalNote: React.FC = () => {
         }
       } catch (error: any) {
         if (error.response?.data.message === "Eir not found") {
-          toast.error(t("notFound"));
+          showError(t("notFound"));
         }
       }
     },
@@ -85,11 +85,11 @@ const ContainerInternalNote: React.FC = () => {
   const fetchLenhDongHang = useCallback(
     async (cntrNo: string, ssOrderNo: string) => {
       if (!cntrNo) {
-        toast.warning(t("missingCntrNo"));
+        showWarning(t("missingCntrNo"));
         return;
       }
       if (!ssOrderNo) {
-        toast.warning(t("missingEirNo"));
+        showWarning(t("missingEirNo"));
         return;
       }
       try {
@@ -116,7 +116,7 @@ const ContainerInternalNote: React.FC = () => {
           });
         }
       } catch (error) {
-        toast.error(t("error" + error));
+        showError(t("error" + error));
       }
     },
     [form]
@@ -126,7 +126,7 @@ const ContainerInternalNote: React.FC = () => {
   const fetchValidCont = useCallback(
     async (cntrNo: string, localSztp: string, oprCD: string) => {
       if (!cntrNo) {
-        toast.warning(t("missingCntrNo"));
+        showWarning(t("missingCntrNo"));
         return;
       }
       try {
@@ -134,7 +134,7 @@ const ContainerInternalNote: React.FC = () => {
         setRowValidCont(res.data);
         setEditForm(true);
         setTmpCont(cntrNo);
-        toast.success(t("validCont"));
+        showSuccess(t("validCont"));
         if (res.data) {
           setRowValidCont(res.data);
           formValid.setFieldsValue({
@@ -152,7 +152,7 @@ const ContainerInternalNote: React.FC = () => {
           });
         }
       } catch (error: any) {
-        toast.error(error.response.data.message);
+        showError(error.response.data.message);
       }
     },
     [formValid]
@@ -232,7 +232,7 @@ const ContainerInternalNote: React.FC = () => {
     const { id, ...data } = dataUpdateContInEir;
     try {
       await updateChangeContInEir(id, data);
-      toast.success(t("updateSuccess"));
+      showSuccess(t("updateSuccess"));
     } catch (error) {
       console.log("error:" + error);
     }
@@ -254,7 +254,7 @@ const ContainerInternalNote: React.FC = () => {
     const { id, ...data } = dataUpdateLenhDongHang;
     try {
       await updateLenhDongHang(id, data);
-      toast.success(t("updateSuccess"));
+      showSuccess(t("updateSuccess"));
     } catch (error) {
       console.log("error:" + error);
     }

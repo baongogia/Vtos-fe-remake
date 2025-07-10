@@ -25,8 +25,8 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   terHoldCHK: string;
@@ -71,7 +71,7 @@ const ContainerHoldAtPort: React.FC = () => {
       oprCD?: string
     ) => {
       if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -109,9 +109,9 @@ const ContainerHoldAtPort: React.FC = () => {
         );
         const allData = res.data.data;
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(res.data.data);
       } catch (error) {
@@ -219,7 +219,7 @@ const ContainerHoldAtPort: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     try {
@@ -230,10 +230,10 @@ const ContainerHoldAtPort: React.FC = () => {
         };
         await updateTerminalHoldCont(row.id, updateData);
       });
-      toast.success(mes("successUpdate"));
+      showSuccess(mes("successUpdate"));
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(mes("errorUpdate"));
+      showError(mes("errorUpdate"));
     }
   }, [editedRows, changedValues, mes]);
 

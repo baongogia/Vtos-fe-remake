@@ -22,7 +22,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   oprCD?: string;
@@ -102,7 +102,7 @@ function OperatorChange() {
         const res = await getOperatorOperation(searchFilter);
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -222,7 +222,7 @@ function OperatorChange() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      showWarning(t("noChangesToSave"));
       return;
     }
     try {
@@ -234,12 +234,12 @@ function OperatorChange() {
         }
         await updateOperatorOperation(id, data);
       }
-      toast.success(t("datasave"));
+      showSuccess(t("datasave"));
       fetchOperatorOperation();
       setEditedRows([]);
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+      showError(t("errorUpdate"));
     }
   }, [editedRows, t]);
 

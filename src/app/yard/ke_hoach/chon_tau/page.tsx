@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Button, Col, Form, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
@@ -10,9 +10,9 @@ import { useTranslations } from "next-intl";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import "./index.scss";
 import { getSelectVessel } from "@/services/yard/api";
-import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { updateShipData } from "@/lib/store/slices/shipDataSlice";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface SelectVessel
 export interface SelectVessel {
@@ -31,7 +31,9 @@ const SelectVessel: React.FC = () => {
   const [form] = Form.useForm();
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+  const isInitialized = useRef(false); 
   const [rowData, setRowData] = useState<SelectVessel[]>([]);
+  
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -41,26 +43,34 @@ const SelectVessel: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  
+  
   const fetchDataCus = useCallback(async () => {
+    // ✅ Tránh gọi API nhiều lần
+    if (isInitialized.current) {
+      return;
+    }
+    isInitialized.current = true;
+    
     try {
       const res = await getSelectVessel();
       const allData = res.data.data;
       setRowData(allData);
+      
       if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
-  }, [mes]);
+  }, []);
 
   useEffect(() => {
     fetchDataCus();
-  }, [fetchDataCus]);
-
-  const [columnDefs] = useState<ColDef[]>([
+  }, []); 
+  const columnDefs = useMemo<ColDef[]>(() => [
     { field: "shipCD", headerName: t("shipCode") },
     { field: "shipYear", headerName: t("shipYear") },
     { field: "shipVoy", headerName: t("shipVoy") },
@@ -68,7 +78,7 @@ const SelectVessel: React.FC = () => {
     { field: "oprCD", headerName: t("shippingLine") },
     { field: "berthDate", headerName: "ATB" },
     { field: "atd", headerName: "ATD" },
-  ]);
+  ], [t]);
 
   const dispatch = useDispatch();
 
@@ -139,7 +149,7 @@ const SelectVessel: React.FC = () => {
               columnDefs={columnDefs}
               gridRef={gridRef}
               rowSelection="single"
-              maxRowsVisible={14}
+              maxRowsVisible={6}
               columnFlex={1}
             />
           </>

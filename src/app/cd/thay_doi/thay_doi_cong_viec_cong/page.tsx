@@ -25,11 +25,11 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import SearchContainer from "@/components/SearchContainer";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -72,7 +72,7 @@ const VesselOperationChange: React.FC = () => {
       cntrNoList?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -99,9 +99,9 @@ const VesselOperationChange: React.FC = () => {
         );
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
         const transitMode = await getTransitMode();
@@ -112,7 +112,7 @@ const VesselOperationChange: React.FC = () => {
           }))
         );
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -275,7 +275,7 @@ const VesselOperationChange: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -285,12 +285,12 @@ const VesselOperationChange: React.FC = () => {
             await updateGateOperation(row.id, row.data);
           })
         );
-        toast.success(t("datasave"));
+        showSuccess(t("datasave"));
         fetchGateOperation();
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message || t("errorUpdate");
-        toast.error(errorMessage);
+        showError(errorMessage);
         console.log(error);
       }
     } else {
@@ -432,7 +432,6 @@ const VesselOperationChange: React.FC = () => {
                     borderRadius: "4px",
                     fontWeight: "bold",
                     float: "left",
-                    backgroundColor: "white",
                     display: "flex",
                   }}
                 >
@@ -463,8 +462,6 @@ const VesselOperationChange: React.FC = () => {
                       paddingRight: "12px",
                       borderRadius: "4px",
                       fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "black",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                     }}

@@ -2,6 +2,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoRole } from "@/model/sa/role";
 import { addRole, deleteRole, getRole, updateRole } from "@/services/sa/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -9,7 +10,6 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 function UserGroup() {
   const t = useTranslations("UserGroup");
@@ -33,7 +33,7 @@ function UserGroup() {
       setrowDataTemp(res.data);
       setRowData(res.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, []);
 
@@ -143,7 +143,7 @@ function UserGroup() {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       if (!event.data.isNew && event.colDef.field === "roleName") {
-        toast.error(mes("error.cannotEditRoleName"));
+        showError(mes("error.cannotEditRoleName"));
         fetchData(); // Khôi phục dữ liệu gốc
         return;
       }
@@ -190,7 +190,7 @@ function UserGroup() {
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.roleName }))
         );
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -214,7 +214,7 @@ function UserGroup() {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          showError(mes("error.invalidData"));
 
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
@@ -243,7 +243,7 @@ function UserGroup() {
               await addRole(filteredRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newGroupsAdded", { count: newRows.length })
           );
         }
@@ -263,7 +263,7 @@ function UserGroup() {
               await updateRole(row.roleName, finalUpdatedRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.groupsUpdated", { count: updatedRows.length })
           );
         }
@@ -282,10 +282,10 @@ function UserGroup() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, validateRowData, mes]);
 
@@ -303,9 +303,9 @@ function UserGroup() {
         }
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -327,15 +327,15 @@ function UserGroup() {
           (row) => !selectedData.some((data) => data.roleName === row.roleName)
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
         fetchData();
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 

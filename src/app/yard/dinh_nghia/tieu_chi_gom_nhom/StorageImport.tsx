@@ -11,7 +11,7 @@ import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import "./style.scss";
-import { toast } from "react-toastify";
+import { showSuccess } from "@/hooks/useNotification";
 
 type GroupingCriteriaItem = {
   gfName: string;
@@ -316,7 +316,7 @@ export default function StorageImport() {
       const prtyItems = { prtyItems: combinedData };
       await SaveGroupingCriteriaByType(prtyItems);
       fetchData(); // Refresh data after saving
-      toast.success(t("save_success"));
+      showSuccess(t("save_success"));
     } catch (error) {
       console.error("Error saving data:", error);
     } finally {

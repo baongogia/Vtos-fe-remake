@@ -14,8 +14,8 @@ import {
   updateEquipment,
 } from "@/services/yard/api";
 import { getTerminalInformation } from "@/services/ca/api";
-import { toast } from "react-toastify";
 import CSelectEquipmentNo from "@/components/basicUI/CapiSelect/cSelectEquipmentNo";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 type Equipment = {
   id: number;
@@ -26,7 +26,7 @@ type Equipment = {
   rowDirection: string;
   passTier: number;
   mkrName: string;
-  maxJob: number;
+  maxJob: string;
 };
 
 export default function EquipmetDefine() {
@@ -46,7 +46,7 @@ export default function EquipmetDefine() {
       const allData: Equipment[] = res.data;
       setEquipmentList(allData);
     } catch (error: any) {
-      toast.error(error.response?.data);
+      showError(error.response?.data);
     }
   }, []);
 
@@ -138,12 +138,12 @@ export default function EquipmetDefine() {
   const onSave = async (data: any) => {
     try {
       if (!selectedGroup) {
-        toast.error("Vui lòng chọn nhóm thiết bị!");
+        showError("Vui lòng chọn nhóm thiết bị!");
         return;
       }
 
       if (!data.equNo) {
-        toast.error("Vui lòng nhập mã thiết bị!");
+        showError("Vui lòng nhập mã thiết bị!");
         return;
       }
       const res = await getEquipment(selectedGroup);
@@ -155,7 +155,7 @@ export default function EquipmetDefine() {
       );
 
       if (isDuplicate) {
-        toast.error(`Mã thiết bị ${data.equNo} đã tồn tại!`);
+        showError(`Mã thiết bị ${data.equNo} đã tồn tại!`);
         return;
       }
 
@@ -164,7 +164,7 @@ export default function EquipmetDefine() {
         maxWgt: Number(data.maxWgt),
         wph: Number(data.wph),
         mkrName: data.mkrName,
-        maxJob: Number(data.maxJob),
+        maxJob: data.maxJob,
         bayDirection: data.bayDirection,
         rowDirection: data.rowDirection,
         passTier: Number(data.passTier),
@@ -172,14 +172,14 @@ export default function EquipmetDefine() {
 
       if (selectedEquipId) {
         await updateEquipment(Number(selectedEquipId), payload);
-        toast.success(`Cập nhật thiết bị ${data.equNo} thành công!`);
+        showSuccess(`${t("update_equipment_prefix")} ${data.equNo} ${t("equipment_suffix")}`);
       } else {
         await createEquipment(payload);
-        toast.success(`Tạo mới thiết bị ${data.equNo} thành công!`);
+        showSuccess(`${t("create_equipment_prefix")} ${data.equNo} ${t("equipment_suffix")}`);
       }
       setRefetchEquipTrigger(prev => prev + 1);
     } catch (error: any) {
-      toast.error(error.response?.data || "Có lỗi xảy ra khi lưu thiết bị!");
+      showError(error.response?.data || "Có lỗi xảy ra khi lưu thiết bị!");
     }
   };
 
@@ -353,6 +353,7 @@ export default function EquipmetDefine() {
                   justifyContent: "flex-end",
                   width: "100%",
                   marginRight: 6,
+                  gap:10,
                 }}
                 className=""
               >

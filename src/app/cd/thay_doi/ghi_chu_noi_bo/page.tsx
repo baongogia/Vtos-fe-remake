@@ -4,6 +4,7 @@ import SearchContainer from "@/components/SearchContainer";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoInternalNote } from "@/model/cd/thay_doi/internalNote";
 import { getGhiChuNoiBo, updateGhiChuNoiBo } from "@/services/cd/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -17,7 +18,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 
 interface ChangedValue {
   id: string; // id là kiểu number
@@ -68,13 +68,13 @@ const InternalNote: React.FC = () => {
       const res = await getGhiChuNoiBo(searchFilter);
       const data = res.data.data;
       if (data.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
       setRowData(data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
+      showError(error.response?.data || "Error fetching worker data");
     }
   };
   const columnDefs: ColDef[] = useMemo(
@@ -194,7 +194,7 @@ const InternalNote: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -204,10 +204,10 @@ const InternalNote: React.FC = () => {
             await updateGhiChuNoiBo(row.id, row.data);
           })
         );
-        toast.success(t("saveSuccess"));
+        showSuccess(t("saveSuccess"));
         fetchData(cntrNo);
       } catch (error) {
-        toast.error(t("saveError"));
+        showError(t("saveError"));
         console.log(error);
       }
     } else {

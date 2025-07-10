@@ -4,6 +4,7 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoManageEmpty } from "@/model/cd/thay_doi/manageEmpty";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { getEmptyManagement, updateEmptyManagement } from "@/services/cd/api";
@@ -18,7 +19,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 
 const EmptyManagement: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -62,15 +62,15 @@ const EmptyManagement: React.FC = () => {
       const res = await getEmptyManagement(searchFilter);
       const data = res.data.data;
       if (data.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
       setRowData(data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
+      showError(error.response?.data || "Error fetching worker data");
     }
-  };
+  } ;
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -197,7 +197,7 @@ const EmptyManagement: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -207,10 +207,10 @@ const EmptyManagement: React.FC = () => {
             await updateEmptyManagement(row.id, row.data);
           })
         );
-        toast.success(t("datasave"));
+        showSuccess(t("datasave"));
         fetchData(cntrNo);
       } catch (error) {
-        toast.error(t("errorUpdate"));
+        showError(t("errorUpdate"));
         console.log(error);
       }
     } else {
