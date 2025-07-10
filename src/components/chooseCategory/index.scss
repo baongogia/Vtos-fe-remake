@@ -1,43 +1,254 @@
 .category {
+  padding: clamp(12px, 2vw, 15px);
+  width: 100%;
+  height: 100%;
+
   &__name {
-    padding: 12px;
-    margin: 12px 0px;
-    border: 2.5px solid #99a4b4;
-    height: 77.5px;
+    padding: clamp(16px, 2.5vw, 20px);
+    margin: clamp(3px, 0.5vw, 4px) 0px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    height: clamp(120px, 15vh, 180px);
+    width: 100%;
     font-weight: 600;
-    border-radius: 8px;
-    text-wrap: nowrap;
-    text-align: center;
-    background-color: #fff;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  }
-
-  &__name:hover {
+    border-radius: clamp(12px, 2vw, 16px);
+    text-align: left;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
     cursor: pointer;
-    border-color: #128dba;
-    color: #128dba;
-    background-color: #e8f7fd;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transform: translateY(0) scale(1);
+    will-change: transform, box-shadow, background;
+
+    @media (max-width: 1200px) {
+      height: clamp(110px, 14vh, 160px);
+    }
+
+    @media (max-width: 768px) {
+      height: clamp(100px, 12vh, 140px);
+    }
+
+    @media (max-width: 480px) {
+      height: clamp(90px, 10vh, 120px);
+    }
+
+    // Very faint background icon
+    .category__name-bg-icon {
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      opacity: 0.04;
+      z-index: 1;
+      pointer-events: none;
+      transition: all 0.2s ease-out;
+      user-select: none;
+
+      svg {
+        color: #1e90ff;
+        transition: transform 0.2s ease-out;
+      }
+    }
+
+    // Loading state
+    .category__name-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+      color: #1e90ff;
+      position: relative;
+      z-index: 3;
+    }
+
+    // Content container (icon + text)
+    .category__name-content {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.5vw, 16px);
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    // Left-aligned icon with solid appearance
+    .category__name-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(36px, 4vw, 44px);
+      height: clamp(36px, 4vw, 44px);
+      border-radius: clamp(8px, 1vw, 10px);
+      background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
+      box-shadow: 0 3px 12px rgba(30, 144, 255, 0.3),
+        0 1px 4px rgba(30, 144, 255, 0.2);
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      flex-shrink: 0;
+      transform: scale(1) rotate(0deg);
+
+      svg {
+        color: white;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+        transition: transform 0.2s ease-out;
+      }
+    }
+
+    // Text styling
+    .category__name-text {
+      font-size: clamp(14px, 1.6vw, 18px);
+      font-weight: 700;
+      color: #2c3e50;
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+      text-wrap: wrap;
+      flex: 1;
+      transition: all 0.2s ease-out;
+      transform: translateX(0);
+
+      @media (max-width: 768px) {
+        font-size: clamp(12px, 1.8vw, 16px);
+      }
+
+      @media (max-width: 480px) {
+        font-size: clamp(11px, 2vw, 14px);
+      }
+    }
+
+    // Animation classes for slide-in effect
+    &.slide-from-left {
+      animation: slideInFromLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
+
+    &.slide-from-right {
+      animation: slideInFromRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
+
+    &.slide-from-top {
+      animation: slideInFromTop 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
+
+    &.slide-from-bottom {
+      animation: slideInFromBottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
+  }
+
+  // Hover state with lively effects
+  &__name:hover {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(30, 144, 255, 0.4);
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(30, 144, 255, 0.25),
+      0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 3px rgba(30, 144, 255, 0.15);
+
+    .category__name-bg-icon {
+      opacity: 0.08;
+      transform: translateY(-50%) scale(1.15) rotate(5deg);
+
+      svg {
+        transform: rotate(-5deg) scale(1.1);
+      }
+    }
+
+    .category__name-icon {
+      background: linear-gradient(135deg, #4169e1 0%, #1e90ff 100%);
+      box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4),
+        0 4px 12px rgba(30, 144, 255, 0.3);
+      transform: scale(1.1) rotate(-3deg);
+
+      svg {
+        transform: rotate(3deg) scale(1.1);
+      }
+    }
+
+    .category__name-text {
+      color: #1e40af;
+      transform: translateX(2px);
+    }
   }
 }
 
+// Active state
 .category__name--active {
-  border-color: #128dba;
-  background: linear-gradient(-135deg, #e8f7fd, #c0e5f4, #e8f7fd);
-  background-size: 400% 400%;
-  animation: gradientMove 5s ease infinite;
-  color: #128dba;
-  font-weight: 700;
-  box-shadow: 0 0 10px rgba(18, 141, 186, 0.4);
-  transition: all 0.3s ease;
+  background: rgba(30, 144, 255, 0.12) !important;
+  border: 2px solid rgba(30, 144, 255, 0.6) !important;
+  box-shadow: 0 10px 35px rgba(30, 144, 255, 0.35),
+    0 5px 18px rgba(30, 144, 255, 0.25), 0 0 0 4px rgba(30, 144, 255, 0.1) !important;
+  transform: translateY(-3px) scale(1.01) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: activeCardPulse 2s ease-in-out infinite;
 
-  svg {
-    color: #128dba;
+  .category__name-bg-icon {
+    opacity: 0.12;
+
+    svg {
+      color: #1e90ff;
+      transform: scale(1.05);
+    }
+  }
+
+  .category__name-icon {
+    background: linear-gradient(135deg, #128dba 0%, #1e90ff 100%) !important;
+    box-shadow: 0 6px 20px rgba(18, 141, 186, 0.5),
+      0 3px 10px rgba(18, 141, 186, 0.4) !important;
+    transform: scale(1.05);
+
+    svg {
+      color: white !important;
+      transform: scale(1.1);
+    }
+  }
+
+  .category__name-text {
+    color: #128dba !important;
+    font-weight: 800 !important;
+    transform: translateX(1px);
+  }
+
+  &:hover {
+    background: rgba(30, 144, 255, 0.18) !important;
+    border-color: rgba(30, 144, 255, 0.8) !important;
+    box-shadow: 0 15px 45px rgba(30, 144, 255, 0.45),
+      0 8px 25px rgba(30, 144, 255, 0.35), 0 0 0 5px rgba(30, 144, 255, 0.2) !important;
+    transform: translateY(-8px) scale(1.04) !important;
+
+    .category__name-bg-icon {
+      opacity: 0.15;
+
+      svg {
+        transform: scale(1.1) rotate(3deg);
+      }
+    }
+
+    .category__name-icon {
+      background: linear-gradient(135deg, #0f7aa0 0%, #1976d2 100%) !important;
+      box-shadow: 0 12px 30px rgba(18, 141, 186, 0.6),
+        0 6px 16px rgba(18, 141, 186, 0.5) !important;
+      transform: scale(1.15) rotate(-2deg) !important;
+
+      svg {
+        transform: scale(1.2) rotate(2deg);
+      }
+    }
+
+    .category__name-text {
+      color: #0f4c75 !important;
+      transform: translateX(3px);
+    }
   }
 }
 
+// Rest of the animations and styles remain the same...
 @keyframes gradientMove {
   0% {
     background-position: 0% 50%;
@@ -50,30 +261,289 @@
   }
 }
 
-html.dark .category {
-  &__name {
-    background-color: #2b2b2b;
-    border: 2.5px solid #4f545c;
-    color: #fff;
+@keyframes activeCardPulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 35px rgba(30, 144, 255, 0.35),
+      0 5px 18px rgba(30, 144, 255, 0.25), 0 0 0 4px rgba(30, 144, 255, 0.1);
   }
-
-  &__name:hover {
-    border-color: #128dba;
-    color: #128dba;
-    background-color: #1a1a1a;
+  50% {
+    box-shadow: 0 12px 40px rgba(30, 144, 255, 0.4),
+      0 6px 22px rgba(30, 144, 255, 0.3), 0 0 0 5px rgba(30, 144, 255, 0.15);
   }
 }
 
-html.dark .category__name--active {
-  background: linear-gradient(135deg, #1a1a1a, #2b2b2b, #1a1a1a);
-  background-size: 400% 400%;
-  animation: gradientMove 5s ease infinite;
-  border-color: #128dba;
-  color: #128dba;
-  font-weight: 700;
-  box-shadow: 0 0 10px rgba(18, 141, 186, 0.4);
-
-  svg {
-    color: #128dba;
+// Slide in animations
+@keyframes slideInFromLeft {
+  0% {
+    transform: translateX(-50px) scale(0.9);
+    opacity: 0;
+    filter: blur(4px);
   }
+  50% {
+    opacity: 0.7;
+    filter: blur(2px);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes slideInFromRight {
+  0% {
+    transform: translateX(50px) scale(0.9);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  50% {
+    opacity: 0.7;
+    filter: blur(2px);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes slideInFromTop {
+  0% {
+    transform: translateY(-30px) scale(0.95) rotateX(15deg);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(1px);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateX(0deg);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes slideInFromBottom {
+  0% {
+    transform: translateY(30px) scale(0.95) rotateX(-15deg);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(1px);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateX(0deg);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+// Modal-specific styles
+.ant-modal {
+  .ant-modal-content {
+    .ant-modal-body {
+      padding: clamp(16px, 2vw, 24px);
+      max-height: 80vh;
+      overflow-y: auto;
+
+      .category {
+        padding: clamp(8px, 1vw, 12px);
+
+        &__name {
+          height: clamp(80px, 10vh, 120px);
+          padding: clamp(12px, 2vw, 16px);
+          margin: clamp(4px, 0.8vw, 6px) 0px;
+
+          @media (max-width: 768px) {
+            height: clamp(70px, 8vh, 100px);
+          }
+
+          @media (max-width: 480px) {
+            height: clamp(60px, 7vh, 80px);
+          }
+
+          .category__name-icon {
+            width: clamp(28px, 3vw, 36px);
+            height: clamp(28px, 3vw, 36px);
+
+            svg {
+              font-size: 16px !important;
+            }
+          }
+
+          .category__name-text {
+            font-size: clamp(11px, 1.3vw, 14px) !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Large modal for choose category
+.ant-modal.category-modal {
+  .ant-modal-content {
+    width: 90vw !important;
+    max-width: 1200px !important;
+
+    .ant-modal-header {
+      border-bottom: 1px solid rgba(30, 144, 255, 0.2);
+      padding: clamp(16px, 2vw, 24px);
+
+      .ant-modal-title {
+        font-size: clamp(18px, 2.5vw, 24px);
+        font-weight: 700;
+        color: #1e90ff;
+        text-align: center;
+      }
+    }
+
+    .ant-modal-body {
+      padding: clamp(16px, 2vw, 24px);
+      max-height: 75vh;
+      overflow-y: auto;
+
+      .category {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(clamp(200px, 20vw, 280px), 1fr)
+        );
+        gap: clamp(12px, 2vw, 16px);
+        padding: 0;
+
+        @media (max-width: 768px) {
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(clamp(180px, 25vw, 240px), 1fr)
+          );
+          gap: clamp(8px, 1.5vw, 12px);
+        }
+
+        @media (max-width: 480px) {
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(clamp(150px, 40vw, 200px), 1fr)
+          );
+          gap: clamp(6px, 1vw, 8px);
+        }
+
+        &__name {
+          height: clamp(120px, 15vh, 160px);
+          padding: clamp(16px, 2.5vw, 20px);
+          margin: 0;
+
+          @media (max-width: 768px) {
+            height: clamp(100px, 12vh, 140px);
+            padding: clamp(12px, 2vw, 16px);
+          }
+
+          @media (max-width: 480px) {
+            height: clamp(80px, 10vh, 120px);
+            padding: clamp(10px, 1.5vw, 14px);
+          }
+
+          .category__name-bg-icon svg {
+            width: clamp(30px, 4vw, 40px);
+            height: clamp(30px, 4vw, 40px);
+          }
+
+          .category__name-icon {
+            width: clamp(32px, 4vw, 40px);
+            height: clamp(32px, 4vw, 40px);
+
+            svg {
+              font-size: clamp(16px, 2vw, 20px) !important;
+            }
+          }
+
+          .category__name-text {
+            font-size: clamp(12px, 1.6vw, 16px) !important;
+            font-weight: 700;
+            line-height: 1.3;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Custom scrollbar for modal
+.ant-modal.category-modal .ant-modal-body {
+  /* Webkit browsers */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(30, 144, 255, 0.5);
+    border-radius: 4px;
+
+    &:hover {
+      background: rgba(30, 144, 255, 0.7);
+    }
+  }
+}
+
+// Performance optimization
+.category__name {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+// Smooth scroll behavior
+.category {
+  scroll-behavior: smooth;
+}
+
+// Close button styling for modal
+.ant-modal.category-modal {
+  .ant-modal-close {
+    top: clamp(12px, 2vw, 16px);
+    right: clamp(12px, 2vw, 16px);
+    width: clamp(40px, 5vw, 48px);
+    height: clamp(40px, 5vw, 48px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .ant-modal-close-x {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+
+      .anticon {
+        font-size: clamp(16px, 2vw, 20px);
+        color: #1e90ff;
+      }
+    }
+  }
+}
+
+// Modal mask styling
+.ant-modal-mask {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }

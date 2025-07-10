@@ -1559,6 +1559,10 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         open={isModalOpen}
         onCancel={handleClose}
         footer={null}
+        className="category-modal"
+        width="90vw"
+        style={{ maxWidth: "1200px" }}
+        centered
       >
         <ChooseCategory />
       </Modal>
