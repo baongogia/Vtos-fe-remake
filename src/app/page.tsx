@@ -2,7 +2,7 @@
 "use client";
 import ChooseCategory from "@/components/chooseCategory";
 import { login, logout } from "@/services/sa/api";
-import { Button, Divider, Form, Input } from "antd";
+import { Button, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -119,222 +119,222 @@ const Login = () => {
   };
 
   return (
-    <div className="page-container">
-      {/* Ship background */}
-      <div
-        className={`page-container__background-image ${
-          backgroundActive ? "active" : ""
-        }`}
-      ></div>
-      {/* Wave animation */}
-      <div className="wave-container">
-        <div className="inner-header wave-flex"></div>
-        <div>
-          <svg
-            className="waves"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            viewBox="0 24 150 28"
-            preserveAspectRatio="none"
-            shape-rendering="auto"
+    <div className="wave-container">
+      <div className="page-container">
+        {/* Berth background */}
+        <div className="page-container__overlay"></div>
+        {/* Ship background */}
+        <div
+          className={`page-container__background-image ${
+            backgroundActive && !openCategory ? "active" : ""
+          }`}
+        ></div>
+        {/* Login form */}
+        <div className={`page-container__form-container`}>
+          {/* Logo */}
+          <div className="page-container__logo"></div>
+          {/* Login Form */}
+          <div
+            className={`page-container__form-login ${
+              openCategory ? "hidden" : "visible"
+            }`}
           >
-            <defs>
-              <path
-                id="gentle-wave"
-                d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
-              />
-            </defs>
-            <g className="parallax">
-              <use
-                xlinkHref="#gentle-wave"
-                x="48"
-                y="0"
-                fill="rgba(140, 216, 255, 0.7)"
-              />
-              <use
-                xlinkHref="#gentle-wave"
-                x="48"
-                y="3"
-                fill="rgba(120, 216, 255, 0.5)"
-              />
-              <use
-                xlinkHref="#gentle-wave"
-                x="48"
-                y="5"
-                fill="rgba(160, 216, 255, 0.3)"
-              />
-              <use
-                xlinkHref="#gentle-wave"
-                x="48"
-                y="7"
-                fill="rgba(255, 255, 255, 0.7)"
-              />
-            </g>
-          </svg>
+            <div className="modern-login-card">
+              <div className="modern-login-card__header">
+                <h1
+                  style={{
+                    textTransform: "uppercase",
+                  }}
+                  className="modern-login-card__title"
+                >
+                  vietnam terminal operation system
+                </h1>
+              </div>
+
+              <Form
+                form={signInForm}
+                onFinish={handleLogin}
+                className="modern-login-form"
+                layout="vertical"
+              >
+                <Form.Item
+                  name="username"
+                  label="Tên đăng nhập"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập tên đăng nhập" },
+                  ]}
+                >
+                  <Input
+                    prefix={<IoPersonSharp className="form-icon" />}
+                    placeholder="Nhập tên đăng nhập"
+                    size="large"
+                    className="modern-input"
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  name="password"
+                  label="Mật khẩu"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập mật khẩu" },
+                  ]}
+                >
+                  <Input.Password
+                    prefix={<RiLockPasswordFill className="form-icon" />}
+                    placeholder="Nhập mật khẩu"
+                    size="large"
+                    className="modern-input"
+                  />
+                </Form.Item>
+
+                {loginError && <div className="login-error">{loginError}</div>}
+
+                <Form.Item>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    size="large"
+                    loading={isLogin}
+                    className="modern-login-btn"
+                    block
+                  >
+                    {isLogin ? "Đang đăng nhập..." : "Đăng nhập"}
+                  </Button>
+                </Form.Item>
+
+                <div className="login-footer">
+                  <Link
+                    href="/forgot-password"
+                    className="forgot-password-link"
+                  >
+                    Quên mật khẩu?
+                  </Link>
+                </div>
+              </Form>
+            </div>
+          </div>
         </div>
-      </div>
-      {/* Bubble animation */}
-      <div id="background-wrap">
-        <div className="bubble x1"></div>
-        <div className="bubble x2"></div>
-        <div className="bubble x3"></div>
-        <div className="bubble x4"></div>
-        <div className="bubble x5"></div>
-        <div className="bubble x6"></div>
-        <div className="bubble x7"></div>
-        <div className="bubble x8"></div>
-        <div className="bubble x9"></div>
-        <div className="bubble x10"></div>
-      </div>
-      {/* Login form */}
-      <div className={`page-container__form-container`}>
-        {/* Logo */}
-        <div className="page-container__logo"></div>
         {/* Category */}
         <div
           className={`page-container__form-category ${
-            openCategory ? "open" : ""
+            openCategory ? "open" : "closed"
           }`}
         >
           <div className="antd-box">
             <div className="antd-box__header">
               <div className="antd-box__header-icon">
-                <RiLogoutCircleLine
-                  onClick={handleLogOut}
-                  size={25}
-                  color="#128DBA"
-                />
+                <div className="logout-button" onClick={handleLogOut}>
+                  <RiLogoutCircleLine size={24} />
+                  <span className="logout-text">Đăng xuất</span>
+                </div>
               </div>
-              <Divider type="vertical" className="antd-box__divider" />
               <div className="antd-box__title">
-                <p className="antd-box__text">Chọn phân hệ</p>
-                <p className="antd-box__text-sub"></p>
+                <div className="title-container">
+                  <div className="title-icon">
+                    <div className="icon-circle">
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M12 2L2 7L12 12L22 7L12 2Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M2 17L12 22L22 17"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M2 12L12 17L22 12"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="title-content">
+                    <h2 className="antd-box__text">Chọn phân hệ</h2>
+                    <p className="antd-box__text-sub">
+                      Vui lòng chọn phân hệ để tiếp tục
+                    </p>
+                  </div>
+                </div>
               </div>
-              <ChooseCategory />
             </div>
+            <ChooseCategory />
           </div>
         </div>
-        {/* Form */}
-        <div className={`login_form ${openCategory ? "slide" : ""}`}>
-          {/* VTOS */}
-          <svg
-            height="100%"
-            width="100%"
-            viewBox="0 0 700 200"
-            preserveAspectRatio="xMidYMid meet"
-            stroke="#3697c7"
-            stroke-width="2"
-            className="text-line"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <text
-              className="login_form__title"
-              x="50%"
-              y="80%"
-              dy=".3em"
-              dominant-baseline="middle"
-              textLength="100%"
-              lengthAdjust="spacingAndGlyphs"
-              text-anchor="middle"
+        {/* Wave animation */}
+        <div className="wave-container">
+          <div className="inner-header wave-flex"></div>
+          <div>
+            <svg
+              className="waves"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              viewBox="0 24 150 28"
+              preserveAspectRatio="none"
+              shape-rendering="auto"
             >
-              vietnam terminal operation system
-            </text>
-          </svg>
-
-          {/* Login form */}
-          <Form
-            form={signInForm}
-            className="antd-form"
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
-            onFinish={(values) => handleLogin(values)}
-            onFinishFailed={(errorInfo) => {
-              console.log("Failed:", errorInfo);
-            }}
-          >
-            {/* Login Input */}
-            <Form.Item
-              name="username"
-              rules={[
-                { required: true, message: "Vui lòng nhập tên đăng nhập !" },
-              ]}
-              validateStatus={loginError ? "error" : ""}
-              normalize={(value) => value.trim()}
-              className="antd-form__item"
-            >
-              {/* <div className="antd-form__label-container">
-                <div className="antd-form__label">{"Tên đăng nhập"}</div>
-                <div className="antd-form__required">*</div>
-              </div> */}
-              <div className="antd-form__input">
-                <div className="antd-form__input--icon">
-                  <IoPersonSharp
-                    size={20}
-                    className="antd-form__input--icon-svg"
-                  />
-                </div>
-                <Form.Item
-                  noStyle
-                  name="username"
-                  validateStatus={loginError ? "error" : ""}
-                  normalize={(value) => value.trim()}
-                >
-                  <Input
-                    className="antd-form__input--text"
-                    placeholder={"Tên đăng nhập"}
-                  />
-                </Form.Item>
-              </div>
-            </Form.Item>
-
-            <Form.Item
-              validateStatus={loginError ? "error" : ""}
-              name="password"
-              rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
-              className="antd-form__item"
-            >
-              {/* <div className="antd-form__label-container">
-                <div className="antd-form__label">{"Mật khẩu"}</div>
-                <div className="antd-form__required">*</div>
-              </div> */}
-              <div className="antd-form__input">
-                <div className="antd-form__input--icon">
-                  <RiLockPasswordFill
-                    size={20}
-                    className="antd-form__input--icon-svg"
-                  />
-                </div>
-                <Form.Item
-                  noStyle
-                  name="password"
-                  validateStatus={loginError ? "error" : ""}
-                >
-                  <Input.Password
-                    className="antd-form__input--text-password"
-                    placeholder={"Nhập mật khẩu..."}
-                  />
-                </Form.Item>
-              </div>
-            </Form.Item>
-            {/* Forget password */}
-            <Link
-              className="antd-form__forgot-password"
-              style={{ margin: "0 0 8px 0" }}
-              href="#"
-            >
-              Quên mật khẩu?
-            </Link>
-            {/* Login button */}
-            <Button
-              type="primary"
-              className="antd-form__submit"
-              htmlType="submit"
-            >
-              Đăng nhập
-            </Button>
-          </Form>
+              <defs>
+                <path
+                  id="gentle-wave"
+                  d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
+                />
+              </defs>
+              <g className="parallax">
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="0"
+                  fill="rgba(30, 144, 255, 0.85)"
+                />
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="3"
+                  fill="rgba(52, 183, 241, 0.65)"
+                />
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="5"
+                  fill="rgba(126, 218, 251, 0.40)"
+                />
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="7"
+                  fill="rgba(255, 255, 255, 0.54)"
+                />
+              </g>
+            </svg>
+          </div>
+        </div>
+        {/* Bubble animation */}
+        <div id="background-wrap">
+          <div className="bubble x1"></div>
+          <div className="bubble x2"></div>
+          <div className="bubble x3"></div>
+          <div className="bubble x4"></div>
+          <div className="bubble x5"></div>
+          <div className="bubble x6"></div>
+          <div className="bubble x7"></div>
+          <div className="bubble x8"></div>
+          <div className="bubble x9"></div>
+          <div className="bubble x10"></div>
         </div>
       </div>
-      <div className="moon"></div>
     </div>
   );
 };
