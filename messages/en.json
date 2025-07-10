@@ -2333,6 +2333,7 @@
     "searchCont": "Search containers"
   },
   "VesselOperationChange": {
+    "searchCont": "Search containers",
     "localSztp": "Local Size",
     "containerNumber": "Container Number",
     "timeIn": "Vehicle In",
@@ -4145,6 +4146,14 @@
     "title_group_3": "EDI Setup",
     "title_group_4": "Tools"
   },
+  "SelectVessel": {
+    "shipCode": "Ship Code",
+    "shipYear": "Year",
+    "shipVoy": "Voyage",
+    "serviceIn": "Inbound Service",
+    "shippingLine": "Shipping Line",
+    "chooseShip": "Select"
+  },
   "YardDefine": {
     "save": "Save",
     "blockDesign": "Block Design",
@@ -4195,8 +4204,22 @@
     "capacity": "Capacity",
     "rotate_angle": "Rotate Angle",
     "reset": "Reset",
-    "please_enter_area": "Please enter area",
-    "please_enter_equipment_code": "Please enter equipment code"
+    "please_enter_area": "Please select area",
+    "please_enter_equipment_code": "Please enter equipment code",
+    "close_pull": "Close Pull",
+    "transshipment": "Transshipment",
+    "clean": "Clean",
+    "device_door": "Device Door",
+    "dangerous_cont": "Dangerous Container",
+    "damaged_cont": "Damaged Container",
+    "empty_cont": "Empty Container",
+    "storage_cont": "Storage Container",
+    "over_cont": "Over Container",
+    "no_changes_to_update": "No changes to update!",
+    "update_sub_area_prefix": "Update sub-area",
+    "sub_area_suffix": "successfully!",
+    "create_sub_area_prefix": "Create new sub-area",
+    "save_sub_area_error": "Error saving sub-area: "
   },
   "EquipmetDefine": {
     "save": "Save",
@@ -4215,7 +4238,10 @@
     "please_enter_equipment_group": "Please enter the equipment group!",
     "please_enter_equipment_code": "Please enter the equipment code!",
     "please_enter_max_lifting_capacity": "Please enter the maximum lifting capacity!",
-    "please_enter_productivity": "Please enter the productivity!"
+    "please_enter_productivity": "Please enter the productivity!",
+    "update_equipment_prefix": "Update equipment",
+    "create_equipment_prefix": "Create new equipment",
+    "equipment_suffix": "successfully!"
   },
   "ColorDefine": {
     "vessel": "Vessel",
@@ -4246,7 +4272,14 @@
     "heavy": "Heavy",
     "super_heavy": "Super Heavy",
     "reset": "Reset",
-    "save": "Save"
+    "save": "Save",
+    "from_value_must_be_less_than_or_equal_to_to_value": "The 'From' value must be less than or equal to the 'To' value in the same group",
+    "to_value_must_be_greater_than_or_equal_to_from_value": "The 'To' value must be greater than or equal to the 'From' value in the same group",
+    "please_select_trip": "Please select trip",
+    "save_success": "Save successfully",
+    "confirm_save_change": "Are you sure you want to save the changes before changing the container size?",
+    "cancel": "Cancel",
+    "save_change": "Save"
   },
   "ContainerListByRegion": {
     "area": "Area",
@@ -4278,7 +4311,11 @@
     "vslVoy": "Vsl/Voy",
     "mode": "Mode",
     "search": "Search...",
-    "deletePlan": "Delete Plan"
+    "deletePlan": "Delete Plan",
+    "pleaseSelectAtLeastOneRow": "Please select at least one row to delete.",
+    "successDeletePlan": "Delete plan successfully.",
+    "failedToDeletePlan": "Delete plan failed.",
+    "errorCallingAPI": "Error calling API."
   },
   "GroupingCriteria": {
     "LocalExport": "Local Export",

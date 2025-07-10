@@ -56,8 +56,8 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKeyFromForm?: string;
   contSize?: string[];
@@ -309,7 +309,7 @@ const ContainerListChange: React.FC = () => {
       cBlock?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -427,13 +427,13 @@ const ContainerListChange: React.FC = () => {
         const res = await getContainerList(...queryParams);
         const allData = res.data.data;
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(res.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -1174,7 +1174,7 @@ const ContainerListChange: React.FC = () => {
             updateRowChanges({ oprCD: newValue, localSztp });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
-              toast.warning(
+              showWarning(
                 "Không có kích cỡ nội bộ nào phù hợp hãng khai thác ."
               );
               return;
@@ -1185,7 +1185,7 @@ const ContainerListChange: React.FC = () => {
               }
               return prev;
             });
-            toast.warning(
+            showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
@@ -1201,10 +1201,10 @@ const ContainerListChange: React.FC = () => {
           setValidationErrors((prev) =>
             prev.filter((error) => error !== "localSztp")
           );
-          // toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+          // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
@@ -1228,7 +1228,7 @@ const ContainerListChange: React.FC = () => {
           if (res.data.data.length <= 0) {
             updateRowChanges({ isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
@@ -1239,7 +1239,7 @@ const ContainerListChange: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -1294,7 +1294,7 @@ const ContainerListChange: React.FC = () => {
     //Kiểm tra tính hợp lệ của từng dòng trước khi lưu
     const invalidRows = editedRows.filter((row) => !validateRowData(row));
     if (invalidRows.length > 0) {
-      // toast.error(mes("error.invalidData"));
+      // showError(mes("error.invalidData"));
       // Đánh dấu lỗi cho các dòng không hợp lệ
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -1306,7 +1306,7 @@ const ContainerListChange: React.FC = () => {
       return; // Dừng lại nếu có lỗi
     }
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
 
@@ -1333,12 +1333,12 @@ const ContainerListChange: React.FC = () => {
       setChangedValues([]);
       fetchData(shipKey);
       // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-      toast.success(t("datasave"));
+      showSuccess(t("datasave"));
       // console.log("id", row.id);
       // console.log("updateData", updateData);
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(mes("errorUpdate"));
+      showError(mes("errorUpdate"));
     }
   }, [
     shipYear,
@@ -1585,7 +1585,7 @@ const ContainerListChange: React.FC = () => {
                 borderRadius: "4px",
                 fontWeight: "bold",
                 float: "left",
-                backgroundColor: "white",
+                // backgroundColor: "white",
               }}
             >
               <Cbutton
@@ -1615,8 +1615,8 @@ const ContainerListChange: React.FC = () => {
                   paddingRight: "12px",
                   borderRadius: "4px",
                   fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "black",
+                  // backgroundColor: "white",
+                  // color: "black",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
                 }}

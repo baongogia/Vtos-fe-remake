@@ -162,9 +162,9 @@ const ConfirmShipInformation: React.FC = () => {
           ata: scheduleData.ata,
           atb: scheduleData.atb,
           atw: scheduleData.atw,
+          atcd: scheduleData.atcd,
           atwl: scheduleData.atwl,
           atc: scheduleData.atc,
-          atcd: scheduleData.atcd,
           atd: scheduleData.atd,
           berthNo: scheduleData.berthNo,
           alongside: scheduleData.alongside,
@@ -178,10 +178,10 @@ const ConfirmShipInformation: React.FC = () => {
           step2: scheduleData.etd || null,
           step3: scheduleData.ata || null,
           step4: scheduleData.atb || null,
-          step5: scheduleData.atw || null,
-          step6: scheduleData.atwl || null,
-          step7: scheduleData.atc || null,
-          step8: scheduleData.atcd || null,
+          step5: scheduleData.atw || null, //atsd
+          step6: scheduleData.atcd || null, //atfd
+          step7: scheduleData.atwl || null, //atsl
+          step8: scheduleData.atc || null, //atfl
           step9: scheduleData.atd || null,
         });
 
@@ -243,10 +243,10 @@ const ConfirmShipInformation: React.FC = () => {
     const steps = [
       updatedValues.step3, // ATA
       updatedValues.step4, // ATB
-      updatedValues.step5, // ATW
-      updatedValues.step6, // ATWL
-      updatedValues.step7, // ATC
-      updatedValues.step8, // ATCD
+      updatedValues.step5, // ATSD
+      updatedValues.step6, // ATFD
+      updatedValues.step7, // ATSL
+      updatedValues.step8, // ATFL
       updatedValues.step9, // ATD
     ];
 
@@ -512,9 +512,9 @@ const ConfirmShipInformation: React.FC = () => {
     { step: 2, field: "ata", title: "ATA (Arrive)", value: "A" },
     { step: 3, field: "atb", title: "ATB (Berth)", value: "B" },
     { step: 4, field: "atw", title: "ATSD (Start Discharging)", value: "W" },
-    { step: 5, field: "atwl", title: "ATFD (Finish Discharging)" },
-    { step: 6, field: "atc", title: "ATSL (Start Loading)" },
-    { step: 7, field: "atcd", title: "ATFL (Finish Loading)", value: "C" },
+    { step: 5, field: "atcd", title: "ATFD (Finish Discharging)" },
+    { step: 6, field: "atwl", title: "ATSL (Start Loading)" },
+    { step: 7, field: "atc", title: "ATFL (Finish Loading)", value: "C" },
     { step: 8, field: "atd", title: "ATD (Depart)", value: "D" },
   ];
 

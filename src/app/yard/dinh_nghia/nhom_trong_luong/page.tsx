@@ -13,9 +13,9 @@ import { Col, Input, Row, Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
 import "./index.scss";
-import { toast } from "react-toastify";
 import { debounce } from "lodash";
 import { WeightGroupData } from "@/model/yard/dinh-dang/weightGroupData";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 export default function WeightGrouping() {
   const t = useTranslations("WeightGrouping");
@@ -71,8 +71,8 @@ export default function WeightGrouping() {
       value > prevWeights[category].to &&
       category !== "superHeavy"
     ) {
-      toast.error(
-        `Giá trị 'Từ' phải nhỏ hơn hoặc bằng giá trị 'Đến' trong cùng nhóm`
+      showError(
+        t("from_value_must_be_less_than_or_equal_to_to_value")
       );
       setInvalidFields((prev) => ({
         ...prev,
@@ -90,8 +90,8 @@ export default function WeightGrouping() {
       value < prevWeights[category].from &&
       category !== "superLight"
     ) {
-      toast.error(
-        `Giá trị 'Đến' phải lớn hơn hoặc bằng giá trị 'Từ' trong cùng nhóm`
+      showError(
+        t("to_value_must_be_greater_than_or_equal_to_from_value")
       );
       setInvalidFields((prev) => ({
         ...prev,
@@ -450,11 +450,11 @@ export default function WeightGrouping() {
   const handleSaveChange = async () => {
     try {
       if (tripCD === "*") {
-        toast.error("Vui lòng chọn chuyến");
+        showError(t("please_select_trip"));
         return;
       }
       await updateWeightGroup(tripCD, vesselCD, changedValues);
-      toast.success("Lưu thành công");
+      showSuccess(t("save_success"));
       setChangedValues({});
       // Call API to save changes
     } catch (error) {
@@ -466,9 +466,9 @@ export default function WeightGrouping() {
       Modal.confirm({
         title: "Xác nhận",
         content:
-          "Bạn có muốn lưu thay đổi trước khi chuyển đổi kích thước container không?",
-        okText: "Lưu",
-        cancelText: "Không lưu",
+          t("confirm_save_change"),
+        okText: t("save"),
+        cancelText: t("cancel"),
         onOk: async () => {
           try {
             await handleSaveChange();

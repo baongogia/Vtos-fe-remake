@@ -10,10 +10,10 @@ import { Col, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
-import { toast } from "react-toastify";
 import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
 import Loading from "@/components/LoadingPage";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export interface dtoMenuConfiguration {
   id?: string;
@@ -78,7 +78,7 @@ function MenuConfiguration() {
       const transformedData = transformPermissions(data);
       setGridData(transformedData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
 
@@ -596,7 +596,7 @@ function MenuConfiguration() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      showWarning(t("noChangesToSave"));
       return;
     }
     setLoading(true);
@@ -630,7 +630,7 @@ function MenuConfiguration() {
               : { ...row, isError: false }
           )
         );
-        toast.error(mes("errorUpdate"));
+        showError(mes("errorUpdate"));
         setLoading(false);
         return;
       }
@@ -651,7 +651,7 @@ function MenuConfiguration() {
           ],
         }));
         await addMenu(newPayload);
-        toast.success(mes("success.rowsAdded", { count: newRows.length }));
+        showSuccess(mes("success.rowsAdded", { count: newRows.length }));
       }
 
       // Updated child rows
@@ -675,7 +675,7 @@ function MenuConfiguration() {
           };
         });
         await updateMenu(updatePayload);
-        toast.success(t("successUpdate"));
+        showSuccess(t("successUpdate"));
       }
 
       // Updated parent rows
@@ -697,14 +697,14 @@ function MenuConfiguration() {
         }));
 
         await updateMenu(parentPayload);
-        // toast.success(t("parentsUpdated", { count: updatedParents.length }));
+        // showSuccess(t("parentsUpdated", { count: updatedParents.length }));
       }
 
       setEditedRows([]);
       setChangedValues([]);
       await fetchData();
     } catch (error: any) {
-      toast.error(t("updateFailed"));
+      showError(t("updateFailed"));
       console.error(error);
     } finally {
       setLoading(false);
@@ -725,15 +725,15 @@ function MenuConfiguration() {
           (row) => !selectedData.some((data) => data.id === row.id)
         );
         setGridData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
         fetchData();
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [gridData, mes]);
 
@@ -809,9 +809,9 @@ function MenuConfiguration() {
       });
 
       setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("errorUpdate"));
+      showError(mes("errorUpdate"));
       setLoading(false);
     }
   }, [newRowsCount]);

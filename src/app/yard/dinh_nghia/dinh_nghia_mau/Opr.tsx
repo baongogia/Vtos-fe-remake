@@ -4,7 +4,6 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { toast } from "react-toastify";
 import { ColorPicker } from "antd";
 import {
   createColorSetting,
@@ -28,6 +27,7 @@ import type { CellValueChangedEvent } from "@ag-grid-community/core";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface ExtendedColorSetting extends ColorSetting {
   isNew?: boolean;
@@ -62,7 +62,7 @@ export default function Opr() {
       }));
       setRowData(sanitizedData);
     } catch {
-      toast.error("Failed to fetch initial data");
+      showError("Failed to fetch initial data");
     }
   }, []);
   // Fetch initial data
@@ -233,9 +233,9 @@ export default function Opr() {
 
         setRowData((prev) => [...newRows, ...prev]);
         setEditedRows((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -271,14 +271,14 @@ export default function Opr() {
           )
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, fetchColorData]);
 
@@ -414,7 +414,7 @@ export default function Opr() {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -483,7 +483,7 @@ export default function Opr() {
               await createColorSetting(row);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -498,7 +498,7 @@ export default function Opr() {
               await updateColorSetting(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -520,10 +520,10 @@ export default function Opr() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,

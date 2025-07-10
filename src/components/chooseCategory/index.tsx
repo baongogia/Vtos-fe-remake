@@ -31,6 +31,7 @@ const deleteCookie = (cookieName: string) => {
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
+  const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
   const dispatch = useDispatch();
   const { listModule } = useSelector(selectAuthLogin);
 
@@ -55,7 +56,29 @@ const ChooseCategory = () => {
     setLoadingModule(null);
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
-  }, [detectCurrentModule]);
+
+    // Trigger staggered animation for items
+    if (listModule && listModule.length > 0) {
+      setAnimatedItems(new Set());
+      listModule.forEach((_, index) => {
+        setTimeout(() => {
+          setAnimatedItems((prev) => new Set(Array.from(prev).concat(index)));
+        }, index * 80); // Faster stagger - 80ms instead of 150ms
+      });
+    }
+  }, [detectCurrentModule, listModule]);
+
+  const getAnimationClass = (index: number) => {
+    if (!animatedItems.has(index)) return "";
+
+    const animations = [
+      "slide-from-left",
+      "slide-from-right",
+      "slide-from-top",
+      "slide-from-bottom",
+    ];
+    return animations[index % animations.length];
+  };
 
   const handleClick = async (module: string) => {
     setLoadingModule(module);
@@ -126,41 +149,77 @@ const ChooseCategory = () => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={20} />;
+        return <FaShip size={18} />;
       case "CA":
-        return <BiSolidCategory size={20} />;
+        return <BiSolidCategory size={18} />;
       case "OM":
-        return <FaChartLine size={20} />;
+        return <FaChartLine size={18} />;
       case "MC":
-        return <FaTools size={20} />;
+        return <FaTools size={18} />;
       case "YARD":
-        return <GiFactory size={20} />;
+        return <GiFactory size={18} />;
       case "CD":
-        return <FaExchangeAlt size={20} />;
+        return <FaExchangeAlt size={18} />;
       case "BERTH":
-        return <FaAnchor size={20} />;
+        return <FaAnchor size={18} />;
       case "HIS":
-        return <FaScroll size={20} />;
+        return <FaScroll size={18} />;
       case "RP":
-        return <FaChartLine size={20} />;
+        return <FaChartLine size={18} />;
       case "EDI":
-        return <FaSatelliteDish size={20} />;
+        return <FaSatelliteDish size={18} />;
       case "SO":
-        return <FaClipboard size={20} />;
+        return <FaClipboard size={18} />;
       case "SA":
-        return <MdManageAccounts size={20} />;
+        return <MdManageAccounts size={18} />;
       default:
         return "";
     }
   };
 
+  const getBackgroundIcon = (module: string) => {
+    switch (module) {
+      case "SHIP":
+        return <FaShip size={40} />;
+      case "CA":
+        return <BiSolidCategory size={40} />;
+      case "OM":
+        return <FaChartLine size={40} />;
+      case "MC":
+        return <FaTools size={40} />;
+      case "YARD":
+        return <GiFactory size={40} />;
+      case "CD":
+        return <FaExchangeAlt size={40} />;
+      case "BERTH":
+        return <FaAnchor size={40} />;
+      case "HIS":
+        return <FaScroll size={40} />;
+      case "RP":
+        return <FaChartLine size={40} />;
+      case "EDI":
+        return <FaSatelliteDish size={40} />;
+      case "SO":
+        return <FaClipboard size={40} />;
+      case "SA":
+        return <MdManageAccounts size={40} />;
+      default:
+        return <BiSolidCategory size={40} />;
+    }
+  };
+
   return (
     <div className="category">
-      <Row gutter={20}>
+      <Row gutter={[12, 8]} style={{ height: "100%" }}>
         {listModule?.map((module: Module, index: number) => (
           <Col
             key={index}
-            span={12}
+            xs={24}
+            sm={12}
+            md={12}
+            lg={8}
+            xl={6}
+            xxl={6}
             onClick={() => handleClick(module?.moduleCode)}
           >
             <div
@@ -168,26 +227,24 @@ const ChooseCategory = () => {
                 activeModule === module?.moduleCode
                   ? "category__name--active"
                   : ""
-              }`}
+              } ${getAnimationClass(index)}`}
             >
+              <div className="category__name-bg-icon">
+                {getBackgroundIcon(module?.moduleCode)}
+              </div>
               {loadingModule === module?.moduleCode ? (
-                <div
-                  className=""
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: "100%",
-                    color: "#128dba",
-                  }}
-                >
+                <div className="category__name-loading">
                   <Spin size="large" />
                 </div>
               ) : (
-                <>
-                  <div>{icon(module?.moduleCode)}</div>
-                  <div>{module?.moduleName}</div>
-                </>
+                <div className="category__name-content">
+                  <div className="category__name-icon">
+                    {icon(module?.moduleCode)}
+                  </div>
+                  <div className="category__name-text">
+                    {module?.moduleName}
+                  </div>
+                </div>
               )}
             </div>
           </Col>

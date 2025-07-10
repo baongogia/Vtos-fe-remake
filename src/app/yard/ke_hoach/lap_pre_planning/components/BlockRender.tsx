@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { LayoutData } from "../MainScreen";
-import { toast } from "react-toastify";
+import { showWarning } from "@/hooks/useNotification";
 
 interface BlockRendererProps {
   blockName: string;
@@ -96,7 +96,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
     }
 
     if (bgColor === "#ffffff") {
-      toast.warning("Vui lòng chọn màu để quét vùng chọn!");
+      showWarning("Vui lòng chọn màu để quét vùng chọn!");
       return;
     }
 
@@ -135,7 +135,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
       ((size === "20" && cellData.sz !== "20") ||
         (size !== "20" && cellData.sz !== "40"))
     ) {
-      toast.warning(
+      showWarning(
         `Không thể quét lên container size ${cellData.sz} khi đang chọn size ${size}`
       );
       return;

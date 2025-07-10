@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Row, Form, Col, Radio, Button } from "antd";
@@ -8,14 +8,14 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
-import InputSearch from "@/components/basicUI/InputSearch";
+// import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import CRadio from "@/components/basicUI/Cradio";
 import { RadioChangeEvent } from "antd/lib";
 import { TiCancel } from "react-icons/ti";
 import { deletePlan, getDeletePlan } from "@/services/yard/api";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface DeletePlan
 export interface DeletePlan {
@@ -68,7 +68,7 @@ const DeletePlan: React.FC = () => {
       const selectedData = selectedNodes.map((node) => node.data);
 
       if (selectedData.length === 0) {
-        toast.warn("Vui lòng chọn ít nhất một dòng để xóa.");
+        showWarning(t("pleaseSelectAtLeastOneRow"));
         return;
       }
 
@@ -77,16 +77,16 @@ const DeletePlan: React.FC = () => {
         const idsToDelete = selectedData.map((row) => row.id);
         const res = await deletePlan(idsToDelete.join(","));
         if (res.status === 200) {
-          toast.success("Xóa kế hoạch thành công.");
+          showSuccess(t("successDeletePlan"));
 
           // Refresh lại dữ liệu sau khi xóa
           fetchData(beforeDeparture);
         } else {
-          toast.error("Xóa kế hoạch thất bại.");
+          showError(t("failedToDeletePlan"));
         }
       } catch (error) {
         console.error(error);
-        toast.error("Xảy ra lỗi khi gọi API.");
+        showError(t("errorCallingAPI"));
       }
     }
   };
@@ -103,6 +103,13 @@ const DeletePlan: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true);
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -249,7 +256,7 @@ const DeletePlan: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              {/* <InputSearch placeholder={t("search")} /> */}
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -258,6 +265,12 @@ const DeletePlan: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={13}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

@@ -30,13 +30,13 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
-import { toast } from "react-toastify";
 import "./index.scss";
 import TLHQSelect from "@/components/basicUI/CapiSelect/TLHQSELECT";
 import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSelect";
 import TeminalCodeSelect from "@/components/basicUI/CapiSelect/TeminalCode";
 import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
 import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const mes = useTranslations("HandleNotion");
@@ -114,7 +114,7 @@ const ContainerDataChange = () => {
   const fetchCntr = useCallback(
     async (cntrNo: string, currentIndexx: number) => {
       if (!cntrNo) {
-        toast.warning(t("missingCntrNo"));
+        showWarning(t("missingCntrNo"));
         return;
       }
       setCntrNo(cntrNo);
@@ -142,7 +142,7 @@ const ContainerDataChange = () => {
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
       } catch (error) {
-        toast.error(t("error" + error));
+        showError(t("error" + error));
       }
     },
     [form, t, count]
@@ -157,16 +157,16 @@ const ContainerDataChange = () => {
   };
   const handleSubmit = (value: ChangeListDataContainer) => {
     if (value.cBlock === null) {
-      toast.warning(t("notEmptyBlock"));
+      showWarning(t("notEmptyBlock"));
       return;
     }
     if (value.cmStatus === "B" || value.cmStatus === "R") {
       if (value.dateIn !== null) {
-        toast.warning(t("deleteBerthInDate"));
+        showWarning(t("deleteBerthInDate"));
         return;
       }
       if (value.dateOut !== null) {
-        toast.warning(t("deleteBerthOutDate"));
+        showWarning(t("deleteBerthOutDate"));
         return;
       }
     }
@@ -177,26 +177,26 @@ const ContainerDataChange = () => {
       value.cmStatus === "O"
     ) {
       if (value.dateIn === null) {
-        toast.warning(t("chooseBerthInDate"));
+        showWarning(t("chooseBerthInDate"));
         return;
       }
       if (value.dateOut !== null) {
-        toast.warning(t("deleteBerthOutDate"));
+        showWarning(t("deleteBerthOutDate"));
         return;
       }
       if (value.cmStatus === "S" && currentIndex !== maxIndex) {
-        toast.warning(t("notStackingOldLife"));
+        showWarning(t("notStackingOldLife"));
         return;
       }
     }
 
     if (value.cmStatus === "D") {
       if (value.dateIn === null) {
-        toast.warning(t("chooseBerthInDate"));
+        showWarning(t("chooseBerthInDate"));
         return;
       }
       if (value.dateOut === null) {
-        toast.warning(t("chooseBerthOutDate"));
+        showWarning(t("chooseBerthOutDate"));
         return;
       }
     }
@@ -217,10 +217,10 @@ const ContainerDataChange = () => {
     try {
       const { id, ...rest } = value;
       await updateChangeDataCntr(id, rest);
-      toast.success(mes("successUpdate"));
+      showSuccess(mes("successUpdate"));
     } catch (error: any) {
       if (error.response.data.message === "GateMonitor not found") {
-        toast.error(t("error"));
+        showError(t("error"));
       }
     }
   };

@@ -8,11 +8,11 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
-import InputSearch from "@/components/basicUI/InputSearch";
+// import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
-import { toast } from "react-toastify";
 import { getArea } from "@/services/om/api";
 import { getContainerListByArea } from "@/services/yard/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface ContainerListByRegion
 export interface ContainerListByRegion {
@@ -61,13 +61,13 @@ const ContainerListByRegion: React.FC = () => {
       setRowData(allData);
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [mes, selectedArea]);
 
@@ -102,6 +102,13 @@ const ContainerListByRegion: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -147,7 +154,7 @@ const ContainerListByRegion: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              {/* <InputSearch placeholder={t("search")} /> */}
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -156,6 +163,12 @@ const ContainerListByRegion: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={13}
               // columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

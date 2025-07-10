@@ -35,7 +35,7 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 dayjs.extend(utc);
 
 interface FormValues {
@@ -134,7 +134,7 @@ const YardOperationChange: React.FC = () => {
       yardJob?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -160,14 +160,14 @@ const YardOperationChange: React.FC = () => {
         );
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
         fetchAllOptions();
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -405,7 +405,7 @@ const YardOperationChange: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      showWarning(t("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -416,12 +416,12 @@ const YardOperationChange: React.FC = () => {
           })
         );
         const shipKey = form.getFieldValue("shipKey");
-        toast.success(t("datasave"));
+        showSuccess(t("datasave"));
         fetchYardOperation(shipKey);
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message || t("errorUpdate");
-        toast.error(errorMessage);
+        showError(errorMessage);
         console.log(error);
       }
     } else {
@@ -564,7 +564,7 @@ const YardOperationChange: React.FC = () => {
                 >
                   <Cbutton
                     origin={{
-                      bgcolor: "#FFF",
+                      bgcolor: "#FFF", 
                       color: "#5DC9EF",
                       hoverBgColor: "#5DC9EF",
                       hoverColor: "#fff",
@@ -590,8 +590,6 @@ const YardOperationChange: React.FC = () => {
                       paddingRight: "12px",
                       borderRadius: "4px",
                       fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "black",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                     }}

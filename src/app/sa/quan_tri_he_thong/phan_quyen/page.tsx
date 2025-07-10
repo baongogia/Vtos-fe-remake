@@ -16,12 +16,12 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
-import { toast } from "react-toastify";
 // import AgGridComponent from "../cau_hinh_menu/AgGrid";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import Loading from "@/components/LoadingPage";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   searchTerm2: string;
@@ -76,7 +76,7 @@ function Permission() {
       }));
       setRowDataUserList(modifiedData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, []);
 
@@ -119,7 +119,7 @@ function Permission() {
   const fetchData = useCallback(
     async (roleName: string, moduleName: string) => {
       if (!roleName) {
-        toast.warning(t("selectRole"));
+        showWarning(t("selectRole"));
         return;
       }
       try {
@@ -127,15 +127,15 @@ function Permission() {
         const res = await getPermission(roleName, searchFilter, moduleName);
         const data = res.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         const transformedData = transformPermissions(data);
         setGridData(transformedData);
         setIsAllPermissions(true);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -622,7 +622,7 @@ function Permission() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      showWarning(t("noChangesToSave"));
       return;
     }
     setLoading(true);
@@ -678,13 +678,13 @@ function Permission() {
 
     try {
       await updatePermission(form.getFieldValue("roleName"), resourcesToUpdate);
-      toast.success(t("updateOk"));
+      showSuccess(t("updateOk"));
       fetchData(
         form.getFieldValue("roleName"),
         form.getFieldValue("moduleName")
       );
     } catch (error: any) {
-      toast.error(error.response?.data || t("updateFailed"));
+      showError(error.response?.data || t("updateFailed"));
     } finally {
       setLoading(false);
     }
@@ -711,7 +711,7 @@ function Permission() {
             hoverColor: "#fff",
             border: "1px solid #5DC9EF",
           }}
-          style={{ marginRight: "12px" }}
+          style={{ marginRight: "12px", width: "100%" }}
           onClick={toggleAllPermissions}
         >
           {isAllPermissions ? t("permitAll") : t("notPermitAll")}

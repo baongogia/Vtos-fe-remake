@@ -539,7 +539,7 @@ export default function Tally() {
                           label="Loại công việc"
                           style={{ width: "100%" }}
                           options={[
-                            { value: null, label: "Tất cả" },
+                            { value: null, label: "" },
                             { value: "L", label: "Nhập" },
                             { value: "F", label: "Xuất" },
                           ]}
@@ -556,7 +556,7 @@ export default function Tally() {
                           label="Kích cỡ"
                           style={{ width: "100%" }}
                           options={[
-                            { value: null, label: "Tất cả" },
+                            { value: null, label: "" },
                             { value: "20", label: "20" },
                             { value: "40", label: "40" },
                           ]}
@@ -573,7 +573,7 @@ export default function Tally() {
                           label="Hàng/Vỏ"
                           style={{ width: "100%" }}
                           options={[
-                            { value: null, label: "Tất cả" },
+                            { value: null, label: "" },
                             { value: "L", label: "Hàng " },
                             { value: "F", label: "Rỗng" },
                           ]}

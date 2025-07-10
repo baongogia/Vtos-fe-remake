@@ -4204,8 +4204,22 @@
     "capacity": "Sức chứa",
     "rotate_angle": "Xoay góc",
     "reset": "Đặt lại",
-    "please_enter_area": "Vui lòng nhập khu vực",
-    "please_enter_equipment_code": "Vui lòng nhập mã thiết bị"
+    "please_enter_area": "Vui lòng chọn khu vực",
+    "please_enter_equipment_code": "Vui lòng nhập mã thiết bị",
+    "close_pull": "Đóng Rút",
+    "transshipment": "Đảo Chuyển",
+    "clean": "Vệ Sinh",
+    "device_door": "Cửa Thiết Bị",
+    "dangerous_cont": "Container Nguy Hiểm",
+    "damaged_cont": "Container Hư Hỏng",
+    "empty_cont": "Cấp Rỗng Cont",
+    "storage_cont": "Container Tồn",
+    "over_cont": "Khu Hàng Quá Khổ",
+    "no_changes_to_update": "Không có thay đổi nào để cập nhật!",
+    "update_sub_area_prefix": "Cập nhật vùng phụ",
+    "sub_area_suffix": "thành công!",
+    "create_sub_area_prefix": "Tạo mới vùng phụ",
+    "save_sub_area_error": "Lỗi khi lưu vùng phụ: "
   },
   "EquipmetDefine": {
     "save": "Lưu",
@@ -4224,7 +4238,10 @@
     "please_enter_equipment_group": "Vui lòng nhập nhóm thiết bị!",
     "please_enter_equipment_code": "Vui lòng nhập mã thiết bị!",
     "please_enter_max_lifting_capacity": "Vui lòng nhập sức nâng tối đa!",
-    "please_enter_productivity": "Vui lòng nhập năng suất!"
+    "please_enter_productivity": "Vui lòng nhập năng suất!",
+    "update_equipment_prefix": "Cập nhật thiết bị",
+    "create_equipment_prefix": "Tạo mới thiết bị",
+    "equipment_suffix": "thành công!"
   },
   "ColorDefine": {
     "vessel": "Tàu",
@@ -4254,7 +4271,14 @@
     "heavy": "Nặng",
     "super_heavy": "Siêu nặng",
     "reset": "Đặt lại",
-    "save": "Lưu"
+    "save": "Lưu",
+    "from_value_must_be_less_than_or_equal_to_to_value": "Giá trị 'Từ' phải nhỏ hơn hoặc bằng giá trị 'Đến' trong cùng nhóm",
+    "to_value_must_be_greater_than_or_equal_to_from_value": "Giá trị 'Đến' phải lớn hơn hoặc bằng giá trị 'Từ' trong cùng nhóm",
+    "please_select_trip": "Vui lòng chọn chuyến",
+    "save_success": "Lưu thành công",
+    "confirm_save_change": "Bạn có muốn lưu thay đổi trước khi chuyển đổi kích thước container không?",
+    "cancel": "Không lưu",
+    "save_change": "Lưu"
   },
   "ContainerListByRegion": {
     "area": "Khu vực",
@@ -4286,7 +4310,11 @@
     "vslVoy": "Vsl/Voy",
     "mode": "Cách thức",
     "search": "Tìm kiếm...",
-    "deletePlan": "Hủy Plan"
+    "deletePlan": "Hủy Plan",
+    "pleaseSelectAtLeastOneRow": "Vui lòng chọn ít nhất một dòng để xóa.",
+    "successDeletePlan": "Xóa kế hoạch thành công.",
+    "failedToDeletePlan": "Xóa kế hoạch thất bại.",
+    "errorCallingAPI": "Xảy ra lỗi khi gọi API."
   },
   "GroupingCriteria": {
     "LocalExport": "Xuất nội",

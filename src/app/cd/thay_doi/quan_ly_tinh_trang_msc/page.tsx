@@ -29,7 +29,7 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   date?: any;
@@ -84,11 +84,11 @@ const MscStatusManagement: React.FC = () => {
       isoSztp?: string[]
     ) => {
       if (!fromDate) {
-        toast.warning(t("pleaseSelectFromDate"));
+        showWarning(t("pleaseSelectFromDate"));
         return;
       }
       if (!toDate) {
-        toast.warning(t("pleaseSelectToDate"));
+        showWarning(t("pleaseSelectToDate"));
         return;
       }
       try {
@@ -117,13 +117,13 @@ const MscStatusManagement: React.FC = () => {
         );
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching worker data");
+        showError(error.response?.data || "Error fetching worker data");
       }
     },
     [mes, t]
@@ -280,7 +280,7 @@ const MscStatusManagement: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -290,7 +290,7 @@ const MscStatusManagement: React.FC = () => {
             await updateMscStatus(row.id, row.data);
           })
         );
-        toast.success(t("datasave"));
+        showSuccess(t("datasave"));
         fetchData(
           form.getFieldValue("fromDate"),
           form.getFieldValue("toDate"),
@@ -299,7 +299,7 @@ const MscStatusManagement: React.FC = () => {
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message || t("errorUpdate");
-        toast.error(errorMessage);
+        showError(errorMessage);
         console.log(error);
       }
     } else {
@@ -476,8 +476,6 @@ const MscStatusManagement: React.FC = () => {
                       paddingRight: "12px",
                       borderRadius: "4px",
                       fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "black",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                     }}

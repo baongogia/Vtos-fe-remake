@@ -20,6 +20,7 @@ import { getAreaInfor } from "@/services/selectTableApi";
 import useDebounce from "@/hooks/useDebounce";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { showInfo, showSuccess } from "@/hooks/useNotification";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
@@ -109,7 +110,7 @@ export default function SubAreaDefine() {
       await form.validateFields(); // Validate lại form
 
       if (!area) {
-        toast.error("Vui lòng chọn khu vực!");
+        toast.error(t("please_enter_area"));
         return;
       }
       const payload = {
@@ -126,20 +127,20 @@ export default function SubAreaDefine() {
           Object.keys(payload) as (keyof typeof payload)[]
         ).some((key) => payload[key] !== initialValues?.[key]);
         if (!hasChanges) {
-          toast.info("Không có thay đổi nào để cập nhật!");
+          showInfo(t("no_changes_to_update"));
           return;
         }
         await updateAreaYard(values.id, payload);
-        toast.success(`Cập nhật vùng phụ ${values.area} thành công!`);
+        showSuccess(`${t("update_sub_area_prefix")} ${values.area} ${t("sub_area_suffix")}`);
         setInitialValues(payload); // Update initial values after successful update
       } else {
         await createAreaYard(payload);
-        toast.success(`Tạo mới vùng phụ ${values.area} thành công!`);
+        showSuccess(`${t("create_sub_area_prefix")} ${values.area} ${t("sub_area_suffix")}`);
         setInitialValues(payload); // Set initial values after creation
       }
     } catch (error: any) {
       toast.error(
-        "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+        t("save_sub_area_error") + (error.response?.data || error.message)
       );
     }
   };
@@ -148,7 +149,7 @@ export default function SubAreaDefine() {
     try {
       if (area) {
         await deleteAreaYard(areaID);
-        toast.success(mes("success.dataDeleted"));
+        showSuccess(mes("success.dataDeleted"));
         form.resetFields();
         setArea(null);
         setAreaID("");
@@ -266,16 +267,16 @@ export default function SubAreaDefine() {
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
                     label={t("purpose_of_use")}
                     options={[
-                      { label: "Đóng Rút", value: "S" },
-                      { label: "Đảo Chuyển", value: "M" },
-                      { label: "Cửa Thiết Bị", value: "E" },
-                      { label: "Vệ Sinh", value: "W" },
-                      { label: "Cấp Rỗng Cont", value: "P" },
-                      { label: "Hạ Rỗng Cont", value: "A" },
-                      { label: "Container Nguy Hiểm", value: "I" },
-                      { label: "Container Hư Hỏng", value: "R" },
-                      { label: "Container Tồn", value: "V" },
-                      { label: "Khu Hàng Quá Khổ", value: "O" },
+                      { label: t("close_pull"), value: "S" },
+                      { label: t("transshipment"), value: "M" },
+                      { label: t("device_door"), value: "E" },
+                      { label: t("clean"), value: "W" },
+                      { label: t("empty_cont"), value: "P" },
+                      { label: t("empty_cont"), value: "A" },
+                      { label: t("dangerous_cont"), value: "I" },
+                      { label: t("damaged_cont"), value: "R" },
+                      { label: t("storage_cont"), value: "V" },
+                      { label: t("over_cont"), value: "O" },
                     ]}
                   />
                 </Form.Item>
@@ -355,6 +356,7 @@ export default function SubAreaDefine() {
                   style={{
                     display: "flex",
                     marginRight: 6,
+                    gap: 10,
                   }}
                 >
                   <Cbutton

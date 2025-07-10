@@ -275,7 +275,6 @@ function CHE() {
     }
   }, [filteredJobs, containerData, bay]);
 
-
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
     setEquip(selectedEquip);
@@ -380,11 +379,11 @@ function CHE() {
     selectedContainer: ContainerData | null
   ): boolean => {
     if (!selectedContainer) return false;
-  
+
     const currentTier = parseInt(selectedContainer.cTier);
     const currentRow = parseInt(selectedContainer.cRow);
     const currentBay = selectedContainer.cBay;
-  
+
     const containerAbove = containers.find(
       (c: ContainerData) =>
         parseInt(c.cTier) === currentTier + 1 &&
@@ -392,10 +391,9 @@ function CHE() {
         c.cBay === currentBay &&
         c.cntrNo !== selectedContainer.cntrNo
     );
-  
+
     return !!containerAbove;
   };
-  
 
   // Xử lý click cell trong lưới bay map, kiểm tra nghiệp vụ trước khi thực hiện drop
   const handleBayCellClick = async (
@@ -744,7 +742,9 @@ function CHE() {
                             // Hiệu ứng thông báo khi chọn container để đảo chuyển
                             api.info({
                               message: t("notification"),
-                              description: t("container_selected_for_reposition"),
+                              description: t(
+                                "container_selected_for_reposition"
+                              ),
                               placement: "topRight",
                               duration: 3,
                             });
@@ -793,6 +793,13 @@ function CHE() {
                           zIndex: isSelectedForRepositioning ? 10 : 1,
                           backgroundColor: isSelectedForRepositioning
                             ? "rgba(255, 248, 225, 0.9)"
+                            : renderData &&
+                              selectedContainer?.cntrNo ===
+                                renderData?.cntrNo &&
+                              selectedContainer?.cntrDetailCD ===
+                                renderData?.cntrDetailCD &&
+                              actionType === "DROP"
+                            ? "rgba(0, 128, 0, 0.2)"
                             : "transparent",
                         }}
                       >
@@ -943,16 +950,16 @@ function CHE() {
                                 >
                                   {renderData.contCode ?? ""}
                                 </strong>
-                                </div>
                               </div>
-                            </>
-                          ) : (
-                            <div className=""></div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                            </div>
+                          </>
+                        ) : (
+                          <div className=""></div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               ))
               .reverse()}
           </div>
@@ -1488,9 +1495,16 @@ function CHE() {
                         gap: 8,
                       }}
                     >
-                      <p>{t("capacity")}: {containerAreaData?.capacity}</p>
-                      <p> {t("used")}: {containerAreaData?.capacityUsed}</p>
-                      <p>{t("remaining")}: {containerAreaData?.capacityLeft}</p>
+                      <p>
+                        {t("capacity")}: {containerAreaData?.capacity}
+                      </p>
+                      <p>
+                        {" "}
+                        {t("used")}: {containerAreaData?.capacityUsed}
+                      </p>
+                      <p>
+                        {t("remaining")}: {containerAreaData?.capacityLeft}
+                      </p>
                     </div>
                     <div
                       style={{

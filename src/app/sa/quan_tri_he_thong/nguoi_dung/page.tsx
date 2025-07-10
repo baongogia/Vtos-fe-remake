@@ -23,8 +23,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function User() {
   const t = useTranslations("User");
@@ -98,10 +98,10 @@ function User() {
       try {
         await updateUserPassword(id, data);
         setIsModalOpen(false);
-        toast.success(t("changePassSuccess"));
+        showSuccess(t("changePassSuccess"));
       } catch (error) {
         console.log("Error when updating password: " + error);
-        toast.error(t("changePassFail"));
+        showError(t("changePassFail"));
       }
     } else {
       console.log("No row selected or password is empty");
@@ -411,7 +411,7 @@ function User() {
           setValidationErrors(
             duplicateRows.map((row) => t("duplicateID", { id: row.username }))
           );
-          toast.error(t("duplicateIDs"));
+          showError(t("duplicateIDs"));
           return;
         }
 
@@ -434,7 +434,7 @@ function User() {
         try {
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
           if (invalidRows.length > 0) {
-            toast.error(t("error.invalidData"));
+            showError(t("error.invalidData"));
 
             // Đánh dấu lỗi cho các dòng không hợp lệ
             setRowData((prevRowData) =>
@@ -472,14 +472,14 @@ function User() {
                 } catch (err) {
                   const error: any = err;
                   console.error("postUser error:", error);
-                  toast.error(
+                  showError(
                     "Lỗi khi thêm user: " +
                       (error?.response?.data?.message || error.message)
                   );
                 }
               })
             );
-            toast.success(
+            showSuccess(
               t("success.newUsersAdded", { count: newRows.length })
             );
           }
@@ -497,7 +497,7 @@ function User() {
                   await updateUserProfile(row.id, updateData);
                 })
               );
-              toast.success(
+              showSuccess(
                 t("success.usersUpdated", { count: changedValues.length })
               );
             }
@@ -518,11 +518,11 @@ function User() {
           fetchData();
           store.dispatch(clearAllItemErrors());
         } catch (error: any) {
-          toast.error(t("processingRows"));
+          showError(t("processingRows"));
           console.log(error);
         }
       } else {
-        toast.info(t("info.noChanges"));
+        showInfo(t("info.noChanges"));
       }
     }
   }, [editedRows, rowDataTemp, validateRowData, t]);
@@ -559,9 +559,9 @@ function User() {
           });
         }
         setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
-        toast.success(`${newRowsCount} ${t("success.rowadded")}`);
+        showSuccess(`${newRowsCount} ${t("success.rowadded")}`);
       } else {
-        toast.error(t("plsvalid"));
+        showError(t("plsvalid"));
       }
     },
     [roleOption, selectedRole, t]
@@ -582,15 +582,15 @@ function User() {
           (row) => !selectedData.some((data) => data.username === row.username)
         );
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        showSuccess(t("success.rowsDeleted"));
         fetchData();
       } catch (error: any) {
-        toast.error(
+        showError(
           t("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      showWarning(t("warning.noRowsSelected"));
     }
   }, [rowData, t]);
 

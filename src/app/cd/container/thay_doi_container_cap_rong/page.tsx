@@ -9,9 +9,9 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
-import { toast } from "react-toastify";
 import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function EmptyContainerReleaseChange() {
   const mes = useTranslations("HandleNotion");
@@ -38,11 +38,11 @@ function EmptyContainerReleaseChange() {
   const fetchCntr = useCallback(
     async (cntrNo: string, soLenh: string, currentIndexx: number) => {
       if (!cntrNo) {
-        toast.warning(t("missingCntrNo"));
+        showWarning(t("missingCntrNo"));
         return;
       }
       if (!soLenh) {
-        toast.warning(t("missingCommandNo"));
+        showWarning(t("missingCommandNo"));
         return;
       }
       setCntrNo(cntrNo);
@@ -67,15 +67,15 @@ function EmptyContainerReleaseChange() {
           data = res.data.data[currentIndexx];
         }
         if (res.data.data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
           form.resetFields();
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
       } catch (error) {
-        toast.error(t("error"));
+        showError(t("error"));
         console.log(error);
       }
     },
@@ -90,11 +90,11 @@ function EmptyContainerReleaseChange() {
         const data = res.data.data[0]; // Lấy bản ghi đầu tiên (hoặc logic phù hợp)
         if (res.data.data.length <= 0) {
           const currentCntrNo = formValid.getFieldValue("cntrNo");
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
           formValid.resetFields();
           formValid.setFieldsValue({ cntrNo: currentCntrNo });
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         formValid.setFieldsValue(data); // Điền thông tin vào form
       } catch (error) {
@@ -113,14 +113,14 @@ function EmptyContainerReleaseChange() {
     const oprCD = form.getFieldValue("oprCD");
     const localSztp = form.getFieldValue("localSztp");
     if (!cntrNo) {
-      toast.warning(t("missingCntrNo"));
+      showWarning(t("missingCntrNo"));
       return;
     }
     try {
       await getCheckValidContEmpty(cntrNo, oprCD, localSztp);
     } catch (error: any) {
       const errorMessage = error.response?.data.message || t("error");
-      toast.error(errorMessage);
+      showError(errorMessage);
       setIsValid(false);
     }
   }, [formValid, t]);
