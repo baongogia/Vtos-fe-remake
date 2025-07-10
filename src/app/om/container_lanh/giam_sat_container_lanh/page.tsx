@@ -8,7 +8,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
@@ -25,7 +25,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   oprCD?: string;
@@ -344,7 +343,7 @@ function ReeferContainerMonitor() {
         showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [editedRows, mes, rowData, validateRowData]);
 

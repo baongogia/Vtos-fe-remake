@@ -183,12 +183,12 @@ export const getAreaTable = (searchFilter: SearchFilter[] = []) => {
 //Bay theo Block
 export const getBay = (
   block: string,
-  localSztp: string,
+  sztp: string,
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/category/bay-by-block${queryString}&block=${block}&localSztp=${localSztp}`
+    `/v1/category/bay-by-block${queryString}&block=${block}&sztp=${sztp}`
   );
 };
 //Row theo Block
@@ -346,12 +346,12 @@ export const getBlockAll = (searchFilter: SearchFilter[] = []) => {
 //Trạng thái Bay by Block neww
 export const getBayByBlock = (
   block: string,
-  localSztp: string,
+  sztp: string,
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/category/bay-by-block${queryString}&block=${block}&localSztp=${localSztp}`
+    `/v1/category/bay-by-block${queryString}&block=${block}&sztp=${sztp}`
   );
 };
 //Trạng thái Row by Block neww
