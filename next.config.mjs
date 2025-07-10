@@ -22,6 +22,8 @@ const nextConfig = {
     additionalData: `$var: red;`,
   },
   reactStrictMode: true,
+  productionBrowserSourceMaps: false, // ⛔ Tắt source maps cho browser
+  swcMinify: true, // ✅ Dùng SWC để minify
 
   // i18n: {
   //   locales: ["en", "vi"], // Khai báo các ngôn ngữ
