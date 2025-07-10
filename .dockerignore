@@ -5,3 +5,4 @@ Dockerfile
 README.md
 .vscode
 *.log
+*.md
