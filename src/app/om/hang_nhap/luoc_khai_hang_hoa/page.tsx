@@ -39,7 +39,7 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/excelUtils";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
@@ -64,6 +64,8 @@ import React, {
 import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -96,8 +98,8 @@ const ProductManifest: React.FC = () => {
   >([]); // Lưu toàn bộ danh sách localSztp
 
   const [fe] = useState([
-    { value: "F", label: "Full" },
-    { value: "E", label: "Empty" },
+    { label: "Full", value: "F" },
+    { label: "Empty", value: "E" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
@@ -1609,6 +1611,178 @@ const ProductManifest: React.FC = () => {
       </>
     ),
   };
+  const handleGenerateTemplate = () => {
+    const foreignKeyMappings = [
+      {
+        field: "oprCD",
+        options: oprOptions.map((value) => ({
+          label: value,
+          value: value,
+        })),
+      },
+      {
+        field: "status",
+        options: [
+          { label: "Full", value: "F" },
+          { label: "Empty", value: "E" },
+        ],
+      },
+      {
+        field: "cCangXD",
+        options: portCDOptions.map((value) => ({
+          label: value,
+          value: value,
+        })),
+      },
+      {
+        field: "pod",
+        options: podOptions.map((value) => ({
+          label: value,
+          value: value,
+        })),
+      },
+      {
+        field: "fpod",
+        options: fPodOptions.map((value) => ({
+          label: value,
+          value: value,
+        })),
+      },
+      {
+        field: "cjModeCD",
+        options: modeOptions,
+      },
+      {
+        field: "dMethodCD",
+        options: methodOptions,
+      },
+      {
+        field: "cargoTypeCD",
+        options: cargoOptions,
+      },
+      {
+        field: "cmdCD",
+        options: commodity,
+      },
+      {
+        field: "cntrClass",
+        options: cntrClassOptions,
+      },
+      {
+        field: "isLocal",
+        options: hangNoiNgoaiOptions,
+      },
+      {
+        field: "transistCD",
+        options: transitMode,
+      },
+      {
+        field: "terminalCD",
+        options: dmgOptions,
+      },
+    ];
+    generateExcelTemplate(
+      columnDefs,
+      "luoc-khai-hang-hoa-template.xlsx",
+      foreignKeyMappings
+    );
+  };
+  const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
+    setLoading(true);
+    try {
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+  };
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<dtoMnfLd>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        foreignKeyMappings={[
+          {
+            field: "oprCD",
+            options: oprOptions.map((value) => ({
+              label: value,
+              value: value,
+            })),
+          },
+          {
+            field: "status",
+            options: [
+              { label: "Full", value: "F" },
+              { label: "Empty", value: "E" },
+            ],
+          },
+          {
+            field: "cCangXD",
+            options: portCDOptions.map((value) => ({
+              label: value,
+              value: value,
+            })),
+          },
+          {
+            field: "pod",
+            options: podOptions.map((value) => ({
+              label: value,
+              value: value,
+            })),
+          },
+          {
+            field: "fpod",
+            options: fPodOptions.map((value) => ({
+              label: value,
+              value: value,
+            })),
+          },
+          {
+            field: "cjModeCD",
+            options: modeOptions,
+          },
+          {
+            field: "dMethodCD",
+            options: methodOptions,
+          },
+          {
+            field: "cargoTypeCD",
+            options: cargoOptions,
+          },
+          {
+            field: "cmdCD",
+            options: commodity,
+          },
+          {
+            field: "cntrClass",
+            options: cntrClassOptions,
+          },
+          {
+            field: "isLocal",
+            options: hangNoiNgoaiOptions,
+          },
+          {
+            field: "transistCD",
+            options: transitMode,
+          },
+          {
+            field: "terminalCD",
+            options: dmgOptions,
+          },
+        ]}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
 
   if (!isClient) {
     return null;
@@ -1704,6 +1878,7 @@ const ProductManifest: React.FC = () => {
               maxRowsVisible={10}
               showExportExcel={true}
               exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
+              importComponent={importExcelComponent}
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",

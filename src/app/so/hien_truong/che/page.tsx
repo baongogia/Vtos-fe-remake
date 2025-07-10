@@ -1025,7 +1025,11 @@ function CHE() {
       setSelectedContainer(null);
       setPendingDrop(null);
     } else {
-      setSelectedContainer(job);
+      setSelectedContainer({
+        ...job,
+        isFromJobList: true,
+      });
+      setActionType("DROP");
       if (job.cTier && job.cRow) {
         setPendingDrop({
           cTier: job.cTier,

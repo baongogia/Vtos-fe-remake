@@ -40,7 +40,7 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/excelUtils";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
@@ -69,7 +69,12 @@ import {
 } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -829,9 +834,7 @@ const StowageBayPlan: React.FC = () => {
           }
         } catch (error) {
           console.error("Error fetching data for cntrNo:", error);
-          showError(
-            "Error occurred while searching for container in the API."
-          );
+          showError("Error occurred while searching for container in the API.");
 
           // Add validation error for cntrNo if an error occurs
           store.dispatch(

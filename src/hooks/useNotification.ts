@@ -18,7 +18,8 @@ export const useNotificationApi = () => {
 
   return { api, contextHolder };
 };
-
+const safeString = (value: unknown): string =>
+  typeof value === "string" ? value : "";
 export const getNotificationApi = (): NotificationInstance => {
   if (!notificationApi) {
     throw new Error(
@@ -30,14 +31,14 @@ export const getNotificationApi = (): NotificationInstance => {
 
 // Convenience methods for common notification types
 export const showSuccess = (
-  description: string,
+  description: unknown,
   message: string = translations?.("succes") || "Thành công",
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" = "topRight",
   duration: number = 3
 ) => {
   getNotificationApi().success({
     message,
-    description,
+    description: safeString(description),
     placement,
     duration,
     className: "custom-notification",
@@ -45,14 +46,14 @@ export const showSuccess = (
 };
 
 export const showError = (
-  description: string,
+  description: unknown,
   message: string = translations?.("errorr") || "Lỗi",
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" = "topRight",
   duration: number = 3
 ) => {
   getNotificationApi().error({
     message,
-    description,
+    description: safeString(description),
     placement,
     duration,
     className: "custom-notification",
@@ -60,14 +61,14 @@ export const showError = (
 };
 
 export const showWarning = (
-  description: string,
+  description: unknown,
   message: string = translations?.("warningg") || "Cảnh báo",
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" = "topRight",
   duration: number = 3
 ) => {
   getNotificationApi().warning({
     message,
-    description,
+    description: safeString(description),
     placement,
     duration,
     className: "custom-notification",
@@ -75,14 +76,14 @@ export const showWarning = (
 };
 
 export const showInfo = (
-  description: string,
+  description: unknown,
   message: string = translations?.("infoo") || "Thông tin",
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" = "topRight",
   duration: number = 3
 ) => {
   getNotificationApi().info({
     message,
-    description,
+    description: safeString(description),
     placement,
     duration,
     className: "custom-notification",
