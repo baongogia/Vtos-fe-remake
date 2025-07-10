@@ -129,7 +129,6 @@ const StowageBayPlan: React.FC = () => {
   const [stateMode, setContainerStatusOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  console.log("stateMode", stateMode);
 
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -421,11 +420,13 @@ const StowageBayPlan: React.FC = () => {
         { field: "cntrNo", label: t("containerNumber") },
         { field: "vPos", label: t("isShipside") },
         { field: "localSztp", label: t("size") },
+        { field: "oprCD", label: t("operator") },
         { field: "cCangXD", label: t("portCD") },
         { field: "pod", label: t("pod") },
         { field: "fpod", label: t("fpod") },
         { field: "cargoTypeCD", label: t("cargoTypeCD") },
         { field: "cmdWeight", label: t("cmdWeight") },
+        { field: "isLocal", label: t("isLocal") },
       ];
 
       // Kiểm tra các trường bắt buộc
@@ -811,7 +812,7 @@ const StowageBayPlan: React.FC = () => {
               shipYear: selectedShipKey?.shipYear || "",
               shipVoy: selectedShipKey?.shipVoy || "",
               etb: selectedShipKey?.etb || null,
-              cmStatus: "B",
+              cmStatus: "BAPLIE RESERVED",
             };
 
             // Xóa lỗi validation nếu có
@@ -1373,6 +1374,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "isLocal",
+        headerClass: "header-with-asterisk",
         headerName: t("isLocal"),
         editable: true,
         filter: true,
@@ -1754,7 +1756,7 @@ const StowageBayPlan: React.FC = () => {
             oprCD: null,
             localSztp: null,
             isoSztp: null,
-            cmStatus: "B",
+            cmStatus: "BAPLIE RESERVED",
             status: null,
             cmdWeight: null,
             vgm: false,
