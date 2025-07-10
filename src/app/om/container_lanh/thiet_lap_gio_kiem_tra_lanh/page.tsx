@@ -72,11 +72,11 @@ function SettingContInspectionTime() {
         })
       );
 
-      showSuccess(mes("success.update", { count: updatedRows.length }));
+      showSuccess(mes("success.updateInfor", { count: updatedRows.length }));
       setUpdatedRows([]); // Clear updated rows after saving
       fetchRFConfig(); // Refresh data if needed
     } catch (error: any) {
-      showError("Error saving data");
+      showError(mes("error.processingRows", { error: error.response.data }));
     }
   };
 

@@ -42,6 +42,11 @@ const BayWithBlockSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
   const fetchBay = async () => {
+    if (!block) {
+      setBay([]);
+      return;
+    }
+    
     try {
       const res = await getBay(block, localSztp || ""); // Use props dynamically
       const allData = res.data || [];
