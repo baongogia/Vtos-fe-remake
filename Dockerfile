@@ -1,29 +1,27 @@
-# ---------- Build stage ----------
+# 1️⃣ Base image nhẹ hơn
 FROM node:18-slim AS builder
 
 WORKDIR /app
 
+# 2️⃣ Copy chỉ package trước để tận dụng cache
 COPY package*.json ./
+
+# Cài production deps + build
 RUN npm ci
 
+# 3️⃣ Copy source sau để tránh rebuild lại nếu package không đổi
 COPY . .
 
-# Clean cache nếu có
-RUN rm -rf .next/cache
+# Tăng bộ nhớ giới hạn cho build
+RUN NODE_OPTIONS=--max_old_space_size=4096 npm run build
 
-# Build
-ENV NODE_OPTIONS="--max_old_space_size=4096"
-RUN npm run build
-
-# ---------- Production stage ----------
+# 4️⃣ Production image
 FROM node:18-slim
 
 WORKDIR /app
 
-COPY --from=builder /app/.next .next
-COPY --from=builder /app/public public
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules node_modules
+# Copy only needed files from builder
+COPY --from=builder /app ./
 
 EXPOSE 3000
 CMD ["npm", "start"]
