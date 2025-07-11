@@ -205,8 +205,8 @@ const ChooseCategory = () => {
           <Col
             key={index}
             xs={24}
-            sm={12}
-            md={12}
+            sm={8}
+            md={8}
             lg={8}
             xl={6}
             xxl={6}
