@@ -203,7 +203,7 @@
     padding: clamp(16px, 2vw, 24px);
     border-radius: 10px;
     transition: all 0.7s ease;
-    z-index: 100;
+    z-index: 1000;
 
     @media (max-width: 1024px) {
       height: 70vh;
