@@ -56,6 +56,7 @@ export interface ImportExcelProps<T> {
     file: File,
     rowData: Partial<T>
   ) => Promise<{ size: string; type: string; uid: string; fileName: string }>;
+  mes?: { field: string; mes: string }[]; // <-- Add this line
 }
 
 /**
@@ -80,6 +81,7 @@ export function ImportExcel<T extends object>({
   dateColumns = [],
   fileUploadColumn,
   uploadApi,
+  mes = [], // <-- Add this line
 }: ImportExcelProps<T>) {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
@@ -657,12 +659,10 @@ export function ImportExcel<T extends object>({
               }
             });
 
-            // Validate foreign keys - only for fields actually listed in foreignKeyMappings
             // and only if they have values
             foreignKeyMappings.forEach((mapping) => {
               const fieldName = mapping.field;
               const fieldValue = row[fieldName];
-
               // Only validate if field has a value
               if (
                 fieldValue !== undefined &&
@@ -903,39 +903,47 @@ export function ImportExcel<T extends object>({
   };
 
   // Custom cell renderer for error display
-  const ErrorCellRenderer = useCallback((params: any) => {
-    const { value, data } = params;
-    const fieldName = params.colDef.field;
+  const ErrorCellRenderer = useCallback(
+    (params: any) => {
+      const { value, data } = params;
+      const fieldName = params.colDef.field;
 
-    if (!data || !data.errors) {
-      return value;
-    }
+      if (!data || !data.errors) {
+        return value;
+      }
 
-    const fieldErrors = data.errors.filter(
-      (err: ImportError) => err.field === fieldName
-    );
+      const fieldErrors = data.errors.filter(
+        (err: ImportError) => err.field === fieldName
+      );
 
-    if (fieldErrors.length === 0) {
-      return value;
-    }
+      if (fieldErrors.length === 0) {
+        return value;
+      }
 
-    return (
-      <Tooltip
-        title={
-          <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
-            {fieldErrors.map((err: ImportError, idx: number) => (
-              <li key={idx}>{err.message}</li>
-            ))}
-          </ul>
-        }
-      >
-        <div style={{ display: "flex", alignItems: "center", color: "red" }}>
-          <ExclamationCircleOutlined style={{ marginRight: 5 }} />
-          <span>{value}</span>
-        </div>
-      </Tooltip>
-    );
-  }, []);
+      // Find custom message for this field
+      const customMesObj = mes.find((m) => m.field === fieldName);
+
+      return (
+        <Tooltip
+          title={
+            <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
+              {fieldErrors.map((err: ImportError, idx: number) => (
+                <li key={idx}>
+                  {customMesObj ? customMesObj.mes : err.message}
+                </li>
+              ))}
+            </ul>
+          }
+        >
+          <div style={{ display: "flex", alignItems: "center", color: "red" }}>
+            <ExclamationCircleOutlined style={{ marginRight: 5 }} />
+            <span>{value}</span>
+          </div>
+        </Tooltip>
+      );
+    },
+    [mes]
+  );
 
   // Custom cell renderer for file upload
   const FileUploadCellRenderer = useCallback(
@@ -1058,28 +1066,9 @@ export function ImportExcel<T extends object>({
           };
         }
 
-        // Check if this column is a foreign key field
-        const foreignKeyMapping = foreignKeyMappings.find(
-          (mapping) => mapping.field === col.field
-        );
-
         return {
           ...col,
-          headerName: isRequired ? `${columnTitle} *` : columnTitle,
           cellRenderer: ErrorCellRenderer,
-          valueFormatter: (params: any) => {
-            const { value } = params;
-
-            // Handle foreign key display - show label instead of value
-            if (foreignKeyMapping && value !== null && value !== undefined) {
-              const option = foreignKeyMapping.options.find(
-                (opt) => opt.value === value
-              );
-              return option ? option.label : value;
-            }
-
-            return value;
-          },
         };
       });
 
@@ -1140,13 +1129,7 @@ export function ImportExcel<T extends object>({
     };
 
     return [...baseColumns, errorColumn];
-  }, [
-    columns,
-    fileUploadColumn,
-    foreignKeyMappings,
-    ErrorCellRenderer,
-    FileUploadCellRenderer,
-  ]);
+  }, [columns, fileUploadColumn, ErrorCellRenderer, FileUploadCellRenderer]);
 
   console.log("gridColumns", gridColumns);
   console.log("previewData", previewData);

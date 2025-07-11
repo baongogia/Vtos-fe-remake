@@ -878,6 +878,7 @@ const ProductManifest: React.FC = () => {
         cellEditorParams: {
           values: podOptions,
         },
+        type: "custom",
         editable: true,
       },
       {
@@ -1015,6 +1016,7 @@ const ProductManifest: React.FC = () => {
         headerName: t("cntrClass"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
+        type: "string",
         cellEditorParams: {
           values: cntrClassOptions,
         },
@@ -1614,13 +1616,6 @@ const ProductManifest: React.FC = () => {
   const handleGenerateTemplate = () => {
     const foreignKeyMappings = [
       {
-        field: "oprCD",
-        options: oprOptions.map((value) => ({
-          label: value,
-          value: value,
-        })),
-      },
-      {
         field: "status",
         options: [
           { label: "Full", value: "F" },
@@ -1628,25 +1623,8 @@ const ProductManifest: React.FC = () => {
         ],
       },
       {
-        field: "cCangXD",
-        options: portCDOptions.map((value) => ({
-          label: value,
-          value: value,
-        })),
-      },
-      {
         field: "pod",
-        options: podOptions.map((value) => ({
-          label: value,
-          value: value,
-        })),
-      },
-      {
-        field: "fpod",
-        options: fPodOptions.map((value) => ({
-          label: value,
-          value: value,
-        })),
+        options: [{ label: "VNCMY", value: "VNCMY" }],
       },
       {
         field: "cjModeCD",
@@ -1708,14 +1686,13 @@ const ProductManifest: React.FC = () => {
         columns={columnDefs}
         onImport={handleImportData}
         buttonText="Nhập Excel"
-        foreignKeyMappings={[
+        mes={[
           {
             field: "oprCD",
-            options: oprOptions.map((value) => ({
-              label: value,
-              value: value,
-            })),
+            mes: "Vui lòng chọn nhà khai thác",
           },
+        ]}
+        foreignKeyMappings={[
           {
             field: "status",
             options: [
@@ -1724,25 +1701,8 @@ const ProductManifest: React.FC = () => {
             ],
           },
           {
-            field: "cCangXD",
-            options: portCDOptions.map((value) => ({
-              label: value,
-              value: value,
-            })),
-          },
-          {
             field: "pod",
-            options: podOptions.map((value) => ({
-              label: value,
-              value: value,
-            })),
-          },
-          {
-            field: "fpod",
-            options: fPodOptions.map((value) => ({
-              label: value,
-              value: value,
-            })),
+            options: [{ label: "VNCMY", value: "VNCMY" }],
           },
           {
             field: "cjModeCD",

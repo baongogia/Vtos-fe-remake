@@ -126,9 +126,9 @@ const StowageBayPlan: React.FC = () => {
     { value: "NTAU", label: "Nhập tàu" },
     { value: "NGTH", label: "Nhập giao thẳng" },
   ]);
-  const [stateMode, setContainerStatusOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [stateMode] = useState<{ label: string; value: string }[]>([
+    { label: "BAPLIE RESERVED", value: "B" },
+  ]);
 
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -812,7 +812,7 @@ const StowageBayPlan: React.FC = () => {
               shipYear: selectedShipKey?.shipYear || "",
               shipVoy: selectedShipKey?.shipVoy || "",
               etb: selectedShipKey?.etb || null,
-              cmStatus: "BAPLIE RESERVED",
+              cmStatus: "B",
             };
 
             // Xóa lỗi validation nếu có
@@ -1756,7 +1756,7 @@ const StowageBayPlan: React.FC = () => {
             oprCD: null,
             localSztp: null,
             isoSztp: null,
-            cmStatus: "BAPLIE RESERVED",
+            cmStatus: "B",
             status: null,
             cmdWeight: null,
             vgm: false,

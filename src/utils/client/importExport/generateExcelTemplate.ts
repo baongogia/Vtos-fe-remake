@@ -41,7 +41,6 @@ export const generateExcelTemplate = async (
 
     // Check if columns are AG-Grid format (has field property) or legacy format (has dataIndex)
     if (columns.length > 0 && "field" in columns[0]) {
-      console.log("Converting AG-Grid columns to template format");
       templateColumns = convertAgGridColumnsToTemplateFormat(
         columns as ColDef[]
       );
@@ -49,9 +48,6 @@ export const generateExcelTemplate = async (
       console.log("Using legacy column format");
       templateColumns = columns as any[];
     }
-
-    console.log("Generating Excel template with columns:", templateColumns);
-
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Data Template");
     const referenceSheet = workbook.addWorksheet("ReferenceData");
@@ -147,14 +143,16 @@ export const generateExcelTemplate = async (
 
       // Apply dropdown validation to the entire column (rows 2-1000)
       for (let i = 2; i <= 1000; i++) {
-        worksheet.getCell(`${columnLetter}${i}`).dataValidation = {
+        const row = worksheet.getRow(i);
+        const cell = row.getCell(colIdx + 1);
+        cell.dataValidation = {
           type: "list",
           allowBlank: true,
           formulae: [`ReferenceData!$A$${startDataRow}:$A$${endDataRow}`],
         };
 
         // Add center alignment to the cells with dropdown
-        worksheet.getCell(`${columnLetter}${i}`).alignment = {
+        cell.alignment = {
           vertical: "middle",
           horizontal: "center",
         };
@@ -221,12 +219,13 @@ export const generateExcelTemplate = async (
 
       // Apply date formatting to the visible date column
       for (let i = 2; i <= 1000; i++) {
-        // Set number format for date display
         const dateRow = worksheet.getRow(i);
-        dateRow.getCell(colIdx + 1).numFmt = displayFormat;
+        const dateCell = dateRow.getCell(colIdx + 1);
+        // Set number format for date display
+        dateCell.numFmt = displayFormat;
 
         // Add date validation
-        dateRow.getCell(colIdx + 1).dataValidation = {
+        dateCell.dataValidation = {
           type: "date",
           operator: "between",
           showErrorMessage: true,
