@@ -126,29 +126,29 @@ const ChooseCategory = () => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={18} />;
+        return <FaShip size={24} />;
       case "CA":
-        return <BiSolidCategory size={18} />;
+        return <BiSolidCategory size={24} />;
       case "OM":
-        return <FaChartLine size={18} />;
+        return <FaChartLine size={24} />;
       case "MC":
-        return <FaTools size={18} />;
+        return <FaTools size={24} />;
       case "YARD":
-        return <GiFactory size={18} />;
+        return <GiFactory size={24} />;
       case "CD":
-        return <FaExchangeAlt size={18} />;
+        return <FaExchangeAlt size={24} />;
       case "BERTH":
-        return <FaAnchor size={18} />;
+        return <FaAnchor size={24} />;
       case "HIS":
-        return <FaScroll size={18} />;
+        return <FaScroll size={24} />;
       case "RP":
-        return <FaChartLine size={18} />;
+        return <FaChartLine size={24} />;
       case "EDI":
-        return <FaSatelliteDish size={18} />;
+        return <FaSatelliteDish size={24} />;
       case "SO":
-        return <FaClipboard size={18} />;
+        return <FaClipboard size={24} />;
       case "SA":
-        return <MdManageAccounts size={18} />;
+        return <MdManageAccounts size={24} />;
       default:
         return "";
     }
@@ -206,18 +206,23 @@ const ChooseCategory = () => {
                   : ""
               }`}
             >
+              {/* Quarter-circle in top-left corner with icon */}
+              <div className="category__name-quarter-circle">
+                <div className="category__name-icon">
+                  {icon(module?.moduleCode)}
+                </div>
+              </div>
+
               <div className="category__name-bg-icon">
                 {getBackgroundIcon(module?.moduleCode)}
               </div>
+
               {loadingModule === module?.moduleCode ? (
                 <div className="category__name-loading">
                   <Spin size="large" />
                 </div>
               ) : (
                 <div className="category__name-content">
-                  <div className="category__name-icon">
-                    {icon(module?.moduleCode)}
-                  </div>
                   <div className="category__name-text">
                     {module?.moduleName}
                   </div>
