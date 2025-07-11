@@ -4,7 +4,6 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { toast } from "react-toastify";
 import { ColorPicker } from "antd";
 import {
   createColorSetting,
@@ -28,7 +27,7 @@ import type { CellValueChangedEvent } from "@ag-grid-community/core";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface ExtendedColorSetting extends ColorSetting {
   isNew?: boolean;
@@ -279,7 +278,7 @@ export default function POD() {
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, fetchColorData]);
 

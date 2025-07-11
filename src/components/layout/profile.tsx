@@ -4,7 +4,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { getUser, logout, updateUserPassword } from "@/services/sa/api";
-import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import { RootState } from "@/lib/RootReducer";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,6 +18,7 @@ import { Col, Row } from "antd";
 import CInputLabel from "../basicUI/CInputLabel";
 import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 interface User {
   id: number;
@@ -92,17 +92,17 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
       document.cookie = "refreshToken=; Max-Age=0; path=/;";
       window.location.href = "/";
     } catch (error: any) {
-      toast.error(error.response?.data?.message);
+      showError(error.response?.data?.message);
     }
   }, [select, dispatch]);
 
   const changePassword = useCallback(async () => {
     if (userId === null) {
-      toast.error("User ID not found");
+      showError("User ID not found");
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("Mật khẩu mới và xác nhận mật khẩu không khớp");
+      showError("Mật khẩu mới và xác nhận mật khẩu không khớp");
       return;
     }
     try {
@@ -114,11 +114,11 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
         ],
       });
       if (res.status === 200) {
-        toast.success("Mật khẩu đã được cập nhật!");
+        showSuccess("Mật khẩu đã được cập nhật!");
         handleLogOut();
       }
     } catch (error: any) {
-      toast.error(error.response?.data || "Failed to change password");
+      showError(error.response?.data || "Failed to change password");
     }
   }, [userId, newPassword, confirmPassword, handleLogOut]);
 
@@ -129,12 +129,12 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
       setUserData(allData);
     } catch (error) {
       if (error instanceof Error) {
-        toast.error(
+        showError(
           (error as { response?: { data?: string } }).response?.data ||
             "Failed to fetch data"
         );
       } else {
-        toast.error("Failed to fetch data");
+        showError("Failed to fetch data");
       }
     }
   }, []);

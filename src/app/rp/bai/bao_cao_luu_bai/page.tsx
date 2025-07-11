@@ -27,8 +27,8 @@ import {
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate: string,
@@ -102,7 +102,7 @@ function YardStorageReport() {
       setFullData(res.data.sumCont);
       console.log("fullData", res.data.sumCont);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 

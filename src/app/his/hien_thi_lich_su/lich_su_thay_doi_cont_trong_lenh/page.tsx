@@ -1,13 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Button, Radio } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -15,7 +14,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
 import { RadioChangeEvent } from "antd/lib";
 import { getContainerChangeHistoryInOrder } from "@/services/his/api";
-import { toast } from "react-toastify";
+import { showError } from "@/hooks/useNotification";
 
 // Định nghĩa interface ContainerChangeHistoryInOrder
 export interface ContainerChangeHistoryInOrder {
@@ -91,7 +90,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
       //   toast.success("Lấy dữ liệu thành công");
       // }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
@@ -184,6 +183,12 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -274,7 +279,6 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -282,6 +286,12 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={13}
             // columnFlex={1}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
             />
           </>
         }

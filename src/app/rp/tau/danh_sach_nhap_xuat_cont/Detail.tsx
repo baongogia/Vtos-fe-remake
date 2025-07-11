@@ -6,8 +6,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss";
-import { toast } from "react-toastify";
 import { getContainerInOutDetail } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export interface Detail {
   cntrNo: string; // Số ctn
@@ -72,6 +72,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("ContainerImportExportList_Detail");
+  const mes = useTranslations("HandleNotion")
   const [rowData, setRowData] = useState<Detail[]>(
     Array.from({ length: 10 }, (_, index) => ({
       cntrNo: `CNTR${String(index + 1).padStart(3, "0")}`, // Số container
@@ -144,7 +145,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
 
   const fetchData = React.useCallback(async () => {
     if (!filter?.direction) {
-      toast.warning("Vui lòng chọn hướng");
+      showWarning(t("pleaseSelectDirection"));
       return;
     }
     try {
@@ -165,12 +166,12 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       const allData = response.data.data;
       setRowData(allData);
       if (allData.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning(mes("nofind"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      showError(error?.message);
     }
   }, [filter]);
 

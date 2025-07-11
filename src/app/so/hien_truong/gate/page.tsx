@@ -24,9 +24,9 @@ import { GoContainer } from "react-icons/go";
 import { IoPrintSharp } from "react-icons/io5";
 import { SiCcleaner } from "react-icons/si";
 import { TbTruckOff } from "react-icons/tb";
-import { toast } from "react-toastify";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import "./style.scss";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -587,18 +587,18 @@ export default function Page() {
 
   const handlePrintLocation = () => {
     if (selectedRows.length === 0) {
-      toast.error("Vui lòng chọn dòng cần in phiếu vị trí!");
+      showError(t("pleaseSelectRow"));
       return;
     }
-    toast.success("In phiếu vị trí thành scông!");
+    showSuccess(t("printLocationSuccess"));
   };
 
   const handlePrintCommand = () => {
     if (selectedRows.length === 0) {
-      toast.error("Vui lòng chọn dòng cần in phiếu lệnh!");
+      showError(t("pleaseSelectRow"));
       return;
     }
-    toast.success("In phiếu EIR thành công!");
+    showSuccess(t("printCommandSuccess"));
   };
 
   const handleSelectGate = (gate: string) => {

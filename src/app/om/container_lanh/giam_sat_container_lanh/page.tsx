@@ -8,7 +8,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
@@ -20,7 +20,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, message, Row, Switch } from "antd";
+import { Button, Col, Form, Row, Switch } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -87,7 +87,7 @@ function ReeferContainerMonitor() {
           area
         );
         setRowData(res.data);
-        showSuccess("Data fetched successfully");
+        showSuccess(t("fetchSuccess"));
       } catch (error: any) {
         showError(error.message);
       }
@@ -378,9 +378,9 @@ function ReeferContainerMonitor() {
 
         // Update the rowData state with the new rows added
         setRowData((prev) => [...prev, ...newRows]);
-        message.success(t("rowsAdded", { count: count }));
+        showSuccess(t("rowsAdded", { count: count }));
       } else {
-        message.error(t("invalidRowCount"));
+        showError(t("invalidRowCount"));
       }
     },
     [t]
@@ -394,9 +394,9 @@ function ReeferContainerMonitor() {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      showSuccess(t("rowsDeleted"));
     } else {
-      message.warning(t("noRowsSelected"));
+      showWarning(t("noRowsSelected"));
     }
   }, [rowData, t]);
 

@@ -9,6 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getArr, getCntrDetails, getSeq, updateEmpty } from "@/services/om/api";
 import { getYearOnShipCD } from "@/services/selectTableApi";
@@ -21,7 +22,6 @@ import {
   Col,
   Form,
   InputNumber,
-  message,
   Modal,
   Radio,
   Row,
@@ -35,7 +35,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   searchTerm: string;
@@ -89,7 +88,7 @@ const ChargeEmptyContainer: React.FC = () => {
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -152,12 +151,12 @@ const ChargeEmptyContainer: React.FC = () => {
         }));
         setRowData(modifiedData);
         if (modifiedData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -166,7 +165,7 @@ const ChargeEmptyContainer: React.FC = () => {
   const handleRowSelection = async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("No row selected");
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
     const selectedRow = selectedNodes[0]?.data;
@@ -194,7 +193,7 @@ const ChargeEmptyContainer: React.FC = () => {
         }
         setShipYear(updatedShipYear);
       } catch (error: any) {
-        toast.error("Failed to fetch ship year or sequence", error);
+        showError("Failed to fetch ship year or sequence", error);
       }
     }
     if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
@@ -205,7 +204,7 @@ const ChargeEmptyContainer: React.FC = () => {
           : [];
         setNewArr(updatedNewArr);
       } catch (error: any) {
-        toast.error("Failed to fetch sequence", error);
+        showError("Failed to fetch sequence", error);
       }
     }
   };
@@ -213,7 +212,7 @@ const ChargeEmptyContainer: React.FC = () => {
   const onSaveSelectedRows = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelect"));
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
     const selectedRows = selectedNodes.map((node) => node.data);
@@ -237,23 +236,23 @@ const ChargeEmptyContainer: React.FC = () => {
         if (res?.data?.statusCode === 200) {
           successCount++;
         } else if (res?.data?.statusCode === 404) {
-          toast.warning(`Row ${item.cntrNo} not found`);
+          showWarning(`Row ${item.cntrNo} not found`);
           errorCount++;
         } else {
-          toast.error(res?.data?.message || `Error saving row ${item.cntrNo}`);
+          showError(res?.data?.message || `Error saving row ${item.cntrNo}`);
           errorCount++;
         }
       } catch (error: any) {
         errorCount++;
         console.error("Error for item:", item, error);
-        toast.error(error.response?.data || `Error saving row ${item.cntrNo}`);
+        showError(error.response?.data || `Error saving row ${item.cntrNo}`);
       }
     }
     if (successCount > 0) {
-      toast.success(`${successCount} rows saved successfully`);
+      showSuccess(`${successCount} rows saved successfully`);
     }
     if (errorCount > 0) {
-      toast.error(`${errorCount} rows failed to save`);
+      showError(`${errorCount} rows failed to save`);
     }
   }, [mes]);
 
@@ -385,9 +384,9 @@ const ChargeEmptyContainer: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
   const onFilterTextBoxChanged = useCallback(() => {

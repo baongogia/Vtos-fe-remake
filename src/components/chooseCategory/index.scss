@@ -1,16 +1,21 @@
 .category {
-  padding: clamp(12px, 2vw, 15px);
+  padding: clamp(8px, 1.5vw, 12px);
   width: 100%;
   height: 100%;
+  scroll-behavior: smooth;
+  position: relative;
+  z-index: 1000;
 
   &__name {
     padding: 0;
-    margin: clamp(3px, 0.5vw, 4px) 0px;
+    margin: clamp(2px, 0.3vw, 3px) 0px;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    height: clamp(120px, 15vh, 180px);
+    height: clamp(80px, 12vh, 140px);
+    min-height: 80px;
+    max-height: 140px;
     width: 100%;
     font-weight: 600;
-    border-radius: clamp(12px, 2vw, 16px);
+    border-radius: clamp(8px, 1.5vw, 12px);
     text-align: left;
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(15px);
@@ -25,37 +30,34 @@
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    transform: translateY(0) scale(1);
     will-change: transform, box-shadow, background;
     opacity: 0;
-    transform: translateY(20px) scale(0.95);
+    z-index: 100;
+
+    // Responsive cho zoom level cao
+    @media (max-width: 1400px) {
+      height: clamp(75px, 11vh, 130px);
+    }
 
     @media (max-width: 1200px) {
-      height: clamp(110px, 14vh, 160px);
+      height: clamp(70px, 10vh, 120px);
     }
 
     @media (max-width: 768px) {
-      height: clamp(100px, 12vh, 140px);
+      height: clamp(65px, 9vh, 110px);
     }
 
     @media (max-width: 480px) {
-      height: clamp(90px, 10vh, 120px);
+      height: clamp(60px, 8vh, 100px);
     }
 
-    // Quarter-circle in top-left corner
+    // Quarter-circle in top-left corner - giảm kích thước
     .category__name-quarter-circle {
       position: absolute;
       top: 0;
       left: 0;
-      width: 70px;
-      height: 70px;
-      background: linear-gradient(
-        135deg,
-        rgba(30, 144, 255, 0.25) 0%,
-        rgba(64, 169, 255, 0.18) 40%,
-        rgba(135, 206, 250, 0.12) 80%,
-        rgba(173, 216, 230, 0.08) 100%
-      );
+      width: clamp(45px, 6vw, 60px);
+      height: clamp(45px, 6vw, 60px);
       border-radius: 0 0 100% 0;
       display: flex;
       align-items: center;
@@ -80,11 +82,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: linear-gradient(
-          135deg,
-          #0f3460 0%,
-          #1e90ff 100%
-        ); // Nền xanh đậm gradient
+        background: linear-gradient(135deg, #128dba, #1e90ff);
         border-radius: 0 0 100% 0;
         pointer-events: none;
         will-change: background, opacity;
@@ -93,18 +91,28 @@
           opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
+      @media (max-width: 1400px) {
+        width: clamp(40px, 5vw, 50px);
+        height: clamp(40px, 5vw, 50px);
+      }
+
+      @media (max-width: 1200px) {
+        width: clamp(38px, 4.5vw, 48px);
+        height: clamp(38px, 4.5vw, 48px);
+      }
+
       @media (max-width: 768px) {
-        width: 60px;
-        height: 60px;
+        width: clamp(35px, 4vw, 45px);
+        height: clamp(35px, 4vw, 45px);
       }
 
       @media (max-width: 480px) {
-        width: 50px;
-        height: 50px;
+        width: clamp(30px, 3.5vw, 40px);
+        height: clamp(30px, 3.5vw, 40px);
       }
     }
 
-    // Icon inside the quarter-circle
+    // Icon inside the quarter-circle - tối ưu size
     .category__name-icon {
       position: absolute;
       top: 40%;
@@ -113,33 +121,51 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: clamp(28px, 5vw, 38px);
-      height: clamp(28px, 5vw, 38px);
+      width: clamp(20px, 3.5vw, 28px);
+      height: clamp(20px, 3.5vw, 28px);
       border-radius: 50%;
       transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
+      @media (max-width: 1400px) {
+        width: clamp(18px, 3vw, 24px);
+        height: clamp(18px, 3vw, 24px);
+      }
+
+      @media (max-width: 1200px) {
+        width: clamp(16px, 2.5vw, 22px);
+        height: clamp(16px, 2.5vw, 22px);
+      }
+
       @media (max-width: 768px) {
-        width: 28px;
-        height: 28px;
+        width: clamp(14px, 2vw, 20px);
+        height: clamp(14px, 2vw, 20px);
       }
 
       @media (max-width: 480px) {
-        width: 24px;
-        height: 24px;
+        width: clamp(12px, 1.8vw, 18px);
+        height: clamp(12px, 1.8vw, 18px);
       }
 
       svg {
         color: #ffffff;
-        font-size: 16px !important;
+        font-size: clamp(10px, 1.5vw, 14px) !important;
         filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
         transition: all 0.3s ease-out;
 
+        @media (max-width: 1400px) {
+          font-size: clamp(9px, 1.3vw, 12px) !important;
+        }
+
+        @media (max-width: 1200px) {
+          font-size: clamp(8px, 1.2vw, 11px) !important;
+        }
+
         @media (max-width: 768px) {
-          font-size: 14px !important;
+          font-size: clamp(7px, 1vw, 10px) !important;
         }
 
         @media (max-width: 480px) {
-          font-size: 12px !important;
+          font-size: clamp(6px, 0.9vw, 9px) !important;
         }
       }
     }
@@ -174,7 +200,7 @@
       z-index: 4;
     }
 
-    // Content container (just text now)
+    // Content container - tối ưu padding
     .category__name-content {
       display: flex;
       align-items: center;
@@ -183,102 +209,101 @@
       z-index: 2;
       width: 100%;
       height: 100%;
-      padding: clamp(16px, 2.5vw, 20px);
-      padding-top: clamp(30px, 4vw, 40px); // Extra padding from quarter-circle
+      padding: clamp(8px, 1.5vw, 12px);
+      padding-top: clamp(20px, 3vw, 28px); // Extra padding from quarter-circle
     }
 
-    // Text styling - centered with improved typography
     .category__name-text {
-      font-size: clamp(16px, 2vw, 22px);
+      font-size: clamp(14px, 2vw, 22px);
       font-weight: 900;
       font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
         "Helvetica Neue", sans-serif;
       color: #0f3460;
-      letter-spacing: 0.8px;
-      line-height: 1.3;
+      letter-spacing: clamp(0.3px, 0.5vw, 0.6px);
+      line-height: 1.2;
       text-wrap: wrap;
       text-align: center;
       transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      transform: translateY(0);
+
+      @media (max-width: 1400px) {
+        font-size: clamp(13px, 1.8vw, 20px);
+        letter-spacing: clamp(0.25px, 0.45vw, 0.55px);
+      }
+
+      @media (max-width: 1200px) {
+        font-size: clamp(12px, 1.6vw, 18px);
+        letter-spacing: clamp(0.2px, 0.4vw, 0.5px);
+      }
 
       @media (max-width: 768px) {
-        font-size: clamp(14px, 2.2vw, 18px);
+        font-size: clamp(11px, 1.4vw, 16px);
         font-weight: 900;
-        letter-spacing: 0.6px;
+        letter-spacing: clamp(0.15px, 0.35vw, 0.45px);
       }
 
       @media (max-width: 480px) {
-        font-size: clamp(13px, 2.5vw, 16px); // Tăng font size cho mobile
+        font-size: clamp(10px, 1.3vw, 14px);
         font-weight: 800;
-        letter-spacing: 0.4px;
+        letter-spacing: clamp(0.1px, 0.3vw, 0.4px);
       }
     }
 
-    // Animation classes for slide-in effect
-    &.slide-from-left {
-      animation: slideInFromLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        forwards;
-    }
-
-    &.slide-from-right {
-      animation: slideInFromRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        forwards;
-    }
-
-    &.slide-from-top {
-      animation: slideInFromTop 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        forwards;
-    }
-
+    // Animation classes for slide-in effect - hiện tất cả cùng lúc
+    &.slide-from-left,
+    &.slide-from-right,
+    &.slide-from-top,
     &.slide-from-bottom {
-      animation: slideInFromBottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        forwards;
+      animation: slideUp 0.3s ease-out forwards;
     }
-  }
 
-  &__name:hover {
-    background: rgba(30, 144, 255, 0.15) !important;
-    border-color: #1e90ff !important;
-    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
-      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
-      0 3px 18px rgba(30, 144, 255, 0.3) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-
-    // Hiệu ứng shimmer
+    // Shimmer effect on card hover
     &::after {
       content: "";
       position: absolute;
       top: 0;
-      left: -100%;
-      width: 100%;
+      left: -75%;
+      width: 60%;
       height: 100%;
       background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.4),
-        transparent
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 40%,
+        rgba(255, 255, 255, 0.42) 55%,
+        rgba(255, 255, 255, 0.11) 70%,
+        rgba(255, 255, 255, 0) 100%
       );
-      border-radius: inherit;
-      animation: shimmer 0.8s ease-out;
+      opacity: 0;
       pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.35s cubic-bezier(0.4, 0.6, 0.7, 1);
+    }
+  }
+  // Card hover effect
+  &__name:hover {
+    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
+      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
+      0 3px 18px rgba(30, 144, 255, 0.3);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    // Shimmer
+    &::after {
+      animation: cardShine 0.8s cubic-bezier(0.3, 0.7, 0.6, 1) 1;
+      opacity: 1;
     }
 
     .category__name-quarter-circle {
       background: linear-gradient(
         135deg,
-        rgba(30, 144, 255, 0.25) 0%,
-        rgba(64, 169, 255, 0.18) 40%,
-        rgba(135, 206, 250, 0.12) 80%,
-        rgba(173, 216, 230, 0.08) 100%
+        rgba(30, 144, 255, 0.35) 0%,
+        rgba(64, 169, 255, 0.25) 40%,
+        rgba(135, 206, 250, 0.18) 80%,
+        rgba(173, 216, 230, 0.12) 100%
       );
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       box-shadow: 0 10px 28px rgba(30, 144, 255, 0.22),
         0 4px 14px rgba(30, 144, 255, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.3),
         0 0 20px rgba(30, 144, 255, 0.35);
-      border: 1px solid #1e90ff;
-      transform: scale(1.1) rotate(3deg);
 
       &::before {
         background: linear-gradient(
@@ -294,9 +319,8 @@
     .category__name-icon {
       transform: translate(-40%, -40%) scale(1.12) rotate(-3deg) !important;
       transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
       svg {
-        color: #ffffff !important;
+        color: #0a2e5c !important;
         filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)) !important;
         transform: scale(1.12);
       }
@@ -313,32 +337,345 @@
     }
 
     .category__name-text {
-      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-        "Helvetica Neue", sans-serif;
-      font-size: clamp(16px, 2vw, 22px) !important;
-      font-weight: 900 !important;
       color: #0a2e5c !important;
       text-shadow: 0 2px 10px rgba(30, 144, 255, 0.3),
         0 1px 5px rgba(0, 0, 0, 0.15) !important;
-      transform: translateY(-3px) scale(1.03);
       letter-spacing: 0.95px !important;
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   }
-}
 
-// Active state
+  .ant-modal.category-modal {
+    // Đảm bảo modal luôn cao hơn waves animation
+    z-index: 9999 !important;
+
+    .ant-modal-content {
+      width: 90vw !important;
+      max-width: 1200px !important;
+      // Tăng z-index cho modal content
+      z-index: 10000 !important;
+
+      .ant-modal-header {
+        border-bottom: 1px solid rgba(30, 144, 255, 0.2);
+        padding: clamp(16px, 2vw, 24px);
+
+        .ant-modal-title {
+          font-size: clamp(18px, 2.5vw, 24px);
+          font-weight: 700;
+          color: #1e90ff;
+          text-align: center;
+        }
+      }
+
+      .ant-modal-body {
+        padding: clamp(16px, 2vw, 24px);
+        max-height: 75vh;
+        overflow-y: auto;
+
+        .category {
+          display: grid;
+          // Tối ưu grid cho zoom 200% và responsive
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(clamp(140px, 15vw, 200px), 1fr)
+          );
+          gap: clamp(8px, 1.5vw, 12px);
+          padding: 0;
+
+          @media (max-width: 1400px) {
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(clamp(130px, 18vw, 180px), 1fr)
+            );
+            gap: clamp(7px, 1.3vw, 10px);
+          }
+
+          @media (max-width: 1200px) {
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(clamp(120px, 20vw, 160px), 1fr)
+            );
+            gap: clamp(6px, 1.2vw, 9px);
+          }
+
+          @media (max-width: 768px) {
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(clamp(110px, 25vw, 140px), 1fr)
+            );
+            gap: clamp(5px, 1vw, 8px);
+          }
+
+          @media (max-width: 480px) {
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(clamp(100px, 30vw, 120px), 1fr)
+            );
+            gap: clamp(4px, 0.8vw, 6px);
+          }
+
+          &__name {
+            height: clamp(80px, 12vh, 120px);
+            margin: 0;
+
+            @media (max-width: 1400px) {
+              height: clamp(75px, 11vh, 110px);
+            }
+
+            @media (max-width: 1200px) {
+              height: clamp(70px, 10vh, 100px);
+            }
+
+            @media (max-width: 768px) {
+              height: clamp(65px, 9vh, 90px);
+            }
+
+            @media (max-width: 480px) {
+              height: clamp(60px, 8vh, 80px);
+            }
+
+            // Hover effect in modal - cải thiện với hiệu ứng mượt mà
+            &:hover {
+              background: rgba(255, 255, 255, 0.35);
+              box-shadow: 0 10px 28px rgba(30, 144, 255, 0.25),
+                0 5px 15px rgba(30, 144, 255, 0.18),
+                0 0 0 2px rgba(30, 144, 255, 0.2),
+                0 2px 10px rgba(30, 144, 255, 0.15);
+              backdrop-filter: blur(15px);
+              -webkit-backdrop-filter: blur(15px);
+
+              .category__name-quarter-circle {
+                box-shadow: 0 8px 24px rgba(30, 144, 255, 0.35),
+                  0 4px 12px rgba(30, 144, 255, 0.25),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                  0 0 15px rgba(30, 144, 255, 0.3);
+              }
+
+              .category__name-icon {
+                svg {
+                  color: #ffffff;
+                  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+                }
+              }
+
+              .category__name-text {
+                text-shadow: 0 2px 6px rgba(30, 144, 255, 0.2);
+              }
+            }
+
+            .category__name-quarter-circle {
+              width: clamp(35px, 5vw, 50px);
+              height: clamp(35px, 5vw, 50px);
+              background: linear-gradient(
+                135deg,
+                rgba(30, 144, 255, 0.25) 0%,
+                rgba(64, 169, 255, 0.18) 40%,
+                rgba(135, 206, 250, 0.12) 80%,
+                rgba(173, 216, 230, 0.08) 100%
+              );
+              transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+              box-shadow: 0 5px 18px rgba(30, 144, 255, 0.3),
+                0 2px 7px rgba(30, 144, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+              border: 1px solid rgba(30, 144, 255, 0.2);
+
+              &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
+                border-radius: 0 0 100% 0;
+                pointer-events: none;
+              }
+
+              @media (max-width: 1400px) {
+                width: clamp(32px, 4.5vw, 45px);
+                height: clamp(32px, 4.5vw, 45px);
+              }
+
+              @media (max-width: 1200px) {
+                width: clamp(30px, 4vw, 40px);
+                height: clamp(30px, 4vw, 40px);
+              }
+
+              @media (max-width: 768px) {
+                width: clamp(28px, 3.5vw, 35px);
+                height: clamp(28px, 3.5vw, 35px);
+              }
+
+              @media (max-width: 480px) {
+                width: clamp(25px, 3vw, 30px);
+                height: clamp(25px, 3vw, 30px);
+              }
+            }
+
+            .category__name-bg-icon svg {
+              width: clamp(20px, 3vw, 30px);
+              height: clamp(20px, 3vw, 30px);
+            }
+
+            .category__name-icon {
+              position: absolute;
+              top: 40%;
+              left: 40%;
+              transform: translate(-40%, -40%);
+              width: clamp(16px, 2.5vw, 24px);
+              height: clamp(16px, 2.5vw, 24px);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 50%;
+              transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+              @media (max-width: 1400px) {
+                width: clamp(14px, 2.2vw, 20px);
+                height: clamp(14px, 2.2vw, 20px);
+              }
+
+              @media (max-width: 1200px) {
+                width: clamp(12px, 2vw, 18px);
+                height: clamp(12px, 2vw, 18px);
+              }
+
+              @media (max-width: 768px) {
+                width: 24px;
+                height: 24px;
+              }
+
+              @media (max-width: 480px) {
+                width: 20px;
+                height: 20px;
+              }
+
+              svg {
+                color: #ffffff;
+                font-size: clamp(8px, 1.2vw, 12px) !important;
+
+                @media (max-width: 1400px) {
+                  font-size: clamp(7px, 1.1vw, 10px) !important;
+                }
+
+                @media (max-width: 1200px) {
+                  font-size: clamp(6px, 1vw, 9px) !important;
+                }
+
+                @media (max-width: 768px) {
+                  font-size: clamp(5px, 0.9vw, 8px) !important;
+                }
+
+                @media (max-width: 480px) {
+                  font-size: clamp(4px, 0.8vw, 7px) !important;
+                }
+              }
+            }
+
+            .category__name-content {
+              padding: clamp(8px, 1.5vw, 12px);
+              padding-top: clamp(18px, 2.5vw, 25px);
+            }
+
+            .category__name-text {
+              font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
+                "Helvetica Neue", sans-serif;
+              font-size: clamp(10px, 1.3vw, 14px) !important;
+              font-weight: 900 !important;
+              color: #0f3460 !important;
+              line-height: 1.2;
+              letter-spacing: clamp(0.2px, 0.4vw, 0.5px) !important;
+              text-shadow: 0 2px 6px rgba(15, 52, 96, 0.25),
+                0 1px 3px rgba(15, 52, 96, 0.15) !important;
+
+              @media (max-width: 1400px) {
+                font-size: clamp(9px, 1.2vw, 12px) !important;
+              }
+
+              @media (max-width: 1200px) {
+                font-size: clamp(8px, 1.1vw, 11px) !important;
+              }
+
+              @media (max-width: 768px) {
+                font-size: clamp(7px, 1vw, 10px) !important;
+              }
+
+              @media (max-width: 480px) {
+                font-size: clamp(6px, 0.9vw, 9px) !important;
+              }
+            }
+          }
+        }
+      }
+    }
+    .ant-modal-close {
+      top: clamp(12px, 2vw, 16px);
+      right: clamp(12px, 2vw, 16px);
+      width: clamp(40px, 5vw, 48px);
+      height: clamp(40px, 5vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .ant-modal-close-x {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+
+        .anticon {
+          font-size: clamp(16px, 2vw, 20px);
+          color: #1e90ff;
+        }
+      }
+    }
+  }
+
+  .ant-modal.category-modal .ant-modal-body {
+    /* Webkit browsers */
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(30, 144, 255, 0.5);
+      border-radius: 4px;
+
+      &:hover {
+        background: rgba(30, 144, 255, 0.7);
+      }
+    }
+  }
+
+  .ant-modal-mask {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    // Đảm bảo mask cũng cao hơn waves
+    z-index: 9998 !important;
+  }
+}
 .category__name--active {
   background: rgba(30, 144, 255, 0.1) !important;
   border: 1px solid #0f3460 !important;
   box-shadow: 0 12px 35px rgba(30, 144, 255, 0.18),
     0 6px 18px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(30, 144, 255, 0.12),
     0 2px 15px rgba(30, 144, 255, 0.25) !important;
-  transform: translateY(-3px) scale(1.02) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  animation: activeCardPulse 3s ease-in-out infinite,
-    activeGlow 2s ease-in-out infinite alternate;
 
   .category__name-quarter-circle {
     background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
@@ -346,9 +683,6 @@
       0 4px 12px rgba(30, 144, 255, 0.15),
       inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 15px rgba(30, 144, 255, 0.3);
     border: 1px solid #0f3460;
-    transform: scale(1.05);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    animation: quarterCirclePulse 2s ease-in-out infinite alternate;
 
     &::before {
       background: linear-gradient(
@@ -364,14 +698,10 @@
     background: rgba(30, 144, 255, 0.15) !important;
     box-shadow: 0 4px 12px rgba(30, 144, 255, 0.2),
       0 0 8px rgba(30, 144, 255, 0.4) !important;
-    transform: translate(-40%, -40%) scale(1.08);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    animation: iconFloat 3s ease-in-out infinite;
 
     svg {
       color: #ffffff !important;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)) !important;
-      transform: scale(1.08);
     }
   }
 
@@ -379,22 +709,15 @@
     opacity: 0.1;
     svg {
       color: #1e90ff;
-      transform: scale(1.06);
       filter: drop-shadow(0 2px 4px rgba(30, 144, 255, 0.3));
     }
   }
 
   .category__name-text {
-    font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-      "Helvetica Neue", sans-serif;
-    font-size: clamp(16px, 2vw, 22px) !important;
-    font-weight: 900 !important;
     color: #0f3460 !important;
     text-shadow: 0 2px 8px rgba(30, 144, 255, 0.25),
       0 1px 4px rgba(0, 0, 0, 0.1) !important;
-    transform: translateY(-2px) scale(1.02);
     letter-spacing: 0.9px !important;
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   &:hover {
@@ -404,20 +727,11 @@
       0 3px 18px rgba(30, 144, 255, 0.3) !important;
 
     .category__name-quarter-circle {
-      background: linear-gradient(
-        135deg,
-        rgba(30, 144, 255, 0.25) 0%,
-        rgba(64, 169, 255, 0.18) 40%,
-        rgba(135, 206, 250, 0.12) 80%,
-        rgba(173, 216, 230, 0.08) 100%
-      );
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       box-shadow: 0 10px 28px rgba(30, 144, 255, 0.22),
         0 4px 14px rgba(30, 144, 255, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.3),
         0 0 20px rgba(30, 144, 255, 0.35);
       border: 1px solid #1e90ff;
-      transform: scale(1.1) rotate(3deg);
 
       &::before {
         background: linear-gradient(
@@ -430,175 +744,31 @@
     }
 
     .category__name-icon {
-      transform: translate(-40%, -40%) scale(1.12) rotate(-3deg) !important;
-
       svg {
         color: #ffffff !important;
         filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)) !important;
-        transform: scale(1.12);
       }
     }
 
     .category__name-bg-icon {
       opacity: 0.15;
-      transform: translateY(-50%) scale(1.12) rotate(2deg);
       svg {
-        transform: scale(1.08);
         filter: drop-shadow(0 2px 6px rgba(30, 144, 255, 0.3));
       }
     }
 
     .category__name-text {
-      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-        "Helvetica Neue", sans-serif;
-      font-size: clamp(16px, 2vw, 22px) !important;
-      font-weight: 900 !important;
       color: #0a2e5c !important;
       text-shadow: 0 2px 10px rgba(30, 144, 255, 0.3),
         0 1px 5px rgba(0, 0, 0, 0.15) !important;
-      transform: translateY(-3px) scale(1.03);
       letter-spacing: 0.95px !important;
     }
   }
 }
 
-// Animation keyframes mới cho hiệu ứng cải thiện
-@keyframes shimmer {
+@keyframes slideUp {
   0% {
-    left: -100%;
-  }
-  100% {
-    left: 100%;
-  }
-}
-
-@keyframes activeGlow {
-  0% {
-    box-shadow: 0 12px 35px rgba(30, 144, 255, 0.18),
-      0 6px 18px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(30, 144, 255, 0.12),
-      0 2px 15px rgba(30, 144, 255, 0.25);
-  }
-  100% {
-    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.25),
-      0 8px 22px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.18),
-      0 3px 20px rgba(30, 144, 255, 0.35);
-  }
-}
-
-@keyframes rotateBorder {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes quarterCirclePulse {
-  0% {
-    transform: scale(1.05);
-    box-shadow: 0 8px 24px rgba(30, 144, 255, 0.2),
-      0 4px 12px rgba(30, 144, 255, 0.15),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 15px rgba(30, 144, 255, 0.3);
-  }
-  100% {
-    transform: scale(1.08);
-    box-shadow: 0 10px 28px rgba(30, 144, 255, 0.28),
-      0 5px 15px rgba(30, 144, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      0 0 20px rgba(30, 144, 255, 0.4);
-  }
-}
-
-@keyframes iconFloat {
-  0%,
-  100% {
-    transform: translate(-40%, -40%) scale(1.08) translateY(0);
-  }
-  50% {
-    transform: translate(-40%, -40%) scale(1.1) translateY(-2px);
-  }
-}
-
-// Rest of the animations and styles remain the same...
-@keyframes gradientMove {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes activeCardPulse {
-  0%,
-  100% {
-    box-shadow: 0 10px 35px rgba(30, 144, 255, 0.35),
-      0 5px 18px rgba(30, 144, 255, 0.25), 0 0 0 4px rgba(30, 144, 255, 0.1);
-  }
-  50% {
-    box-shadow: 0 12px 40px rgba(30, 144, 255, 0.4),
-      0 6px 22px rgba(30, 144, 255, 0.3), 0 0 0 5px rgba(30, 144, 255, 0.15);
-  }
-}
-
-// Slide in animations
-@keyframes slideInFromLeft {
-  0% {
-    transform: translateX(-50px) scale(0.9);
-    opacity: 0;
-    filter: blur(4px);
-  }
-  50% {
-    opacity: 0.7;
-    filter: blur(2px);
-  }
-  100% {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-@keyframes slideInFromRight {
-  0% {
-    transform: translateX(50px) scale(0.9);
-    opacity: 0;
-    filter: blur(4px);
-  }
-  50% {
-    opacity: 0.7;
-    filter: blur(2px);
-  }
-  100% {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-@keyframes slideInFromTop {
-  0% {
-    transform: translateY(-30px) scale(0.95) rotateX(15deg);
-    opacity: 0;
-    filter: blur(3px);
-  }
-  50% {
-    opacity: 0.8;
-    filter: blur(1px);
-  }
-  100% {
-    transform: translateY(0) scale(1) rotateX(0deg);
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-@keyframes slideInFromBottom {
-  0% {
-    transform: translateY(24px);
+    transform: translateY(30px);
     opacity: 0;
   }
   100% {
@@ -606,7 +776,6 @@
     opacity: 1;
   }
 }
-
 @keyframes quarterCircleBreath {
   0%,
   100% {
@@ -620,290 +789,11 @@
       0 3px 10px rgba(30, 144, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 }
-
-.ant-modal-footer {
-  display: flex;
-  gap: 12px;
-  justify-content: end;
-}
-
-// Modal-specific styles - Hợp nhất và tối ưu hóa
-.ant-modal.category-modal {
-  .ant-modal-content {
-    width: 90vw !important;
-    max-width: 1200px !important;
-
-    .ant-modal-header {
-      border-bottom: 1px solid rgba(30, 144, 255, 0.2);
-      padding: clamp(16px, 2vw, 24px);
-
-      .ant-modal-title {
-        font-size: clamp(18px, 2.5vw, 24px);
-        font-weight: 700;
-        color: #1e90ff;
-        text-align: center;
-      }
-    }
-
-    .ant-modal-body {
-      padding: clamp(16px, 2vw, 24px);
-      max-height: 75vh;
-      overflow-y: auto;
-
-      .category {
-        display: grid;
-        grid-template-columns: repeat(
-          auto-fit,
-          minmax(clamp(200px, 20vw, 280px), 1fr)
-        );
-        gap: clamp(12px, 2vw, 16px);
-        padding: 0;
-
-        @media (max-width: 768px) {
-          grid-template-columns: repeat(
-            auto-fit,
-            minmax(clamp(180px, 25vw, 240px), 1fr)
-          );
-          gap: clamp(8px, 1.5vw, 12px);
-        }
-
-        @media (max-width: 480px) {
-          grid-template-columns: repeat(
-            auto-fit,
-            minmax(clamp(150px, 40vw, 200px), 1fr)
-          );
-          gap: clamp(6px, 1vw, 8px);
-        }
-
-        &__name {
-          height: clamp(120px, 15vh, 160px);
-          margin: 0;
-
-          @media (max-width: 768px) {
-            height: clamp(100px, 12vh, 140px);
-          }
-
-          @media (max-width: 480px) {
-            height: clamp(80px, 10vh, 120px);
-          }
-
-          // Hover effect in modal - cải thiện với hiệu ứng mượt mà
-          &:hover {
-            background: rgba(255, 255, 255, 0.35);
-            box-shadow: 0 10px 28px rgba(30, 144, 255, 0.25),
-              0 5px 15px rgba(30, 144, 255, 0.18),
-              0 0 0 2px rgba(30, 144, 255, 0.2),
-              0 2px 10px rgba(30, 144, 255, 0.15);
-            transform: translateY(-3px) scale(1.02);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-
-            .category__name-quarter-circle {
-              transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-              box-shadow: 0 8px 24px rgba(30, 144, 255, 0.35),
-                0 4px 12px rgba(30, 144, 255, 0.25),
-                inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                0 0 15px rgba(30, 144, 255, 0.3);
-              transform: scale(1.05);
-            }
-
-            .category__name-icon {
-              transform: translate(-40%, -40%) scale(1.08);
-              transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-              svg {
-                color: #ffffff;
-                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-              }
-            }
-
-            .category__name-text {
-              transform: translateY(-1px) scale(1.02);
-              text-shadow: 0 2px 6px rgba(30, 144, 255, 0.2);
-            }
-          }
-
-          .category__name-quarter-circle {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(
-              135deg,
-              rgba(30, 144, 255, 0.25) 0%,
-              rgba(64, 169, 255, 0.18) 40%,
-              rgba(135, 206, 250, 0.12) 80%,
-              rgba(173, 216, 230, 0.08) 100%
-            );
-            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            box-shadow: 0 5px 18px rgba(30, 144, 255, 0.3),
-              0 2px 7px rgba(30, 144, 255, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            border: 1px solid rgba(30, 144, 255, 0.2);
-
-            &::before {
-              content: "";
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              bottom: 0;
-              background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
-              border-radius: 0 0 100% 0;
-              pointer-events: none;
-            }
-
-            @media (max-width: 768px) {
-              width: 50px;
-              height: 50px;
-            }
-
-            @media (max-width: 480px) {
-              width: 40px;
-              height: 40px;
-            }
-          }
-
-          .category__name-bg-icon svg {
-            width: clamp(30px, 4vw, 40px);
-            height: clamp(30px, 4vw, 40px);
-          }
-
-          .category__name-icon {
-            position: absolute;
-            top: 40%;
-            left: 40%;
-            transform: translate(-40%, -40%);
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-
-            @media (max-width: 768px) {
-              width: 24px;
-              height: 24px;
-            }
-
-            @media (max-width: 480px) {
-              width: 20px;
-              height: 20px;
-            }
-
-            svg {
-              color: #ffffff;
-              font-size: 14px !important;
-
-              @media (max-width: 768px) {
-                font-size: 12px !important;
-              }
-
-              @media (max-width: 480px) {
-                font-size: 10px !important;
-              }
-            }
-          }
-
-          .category__name-content {
-            padding: clamp(16px, 2.5vw, 20px);
-            padding-top: clamp(30px, 4vw, 40px);
-          }
-
-          .category__name-text {
-            font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-              "Helvetica Neue", sans-serif;
-            font-size: clamp(14px, 1.8vw, 18px) !important;
-            font-weight: 900 !important;
-            color: #0f3460 !important;
-            line-height: 1.3;
-            letter-spacing: 0.7px !important;
-            text-shadow: 0 2px 6px rgba(15, 52, 96, 0.25),
-              0 1px 3px rgba(15, 52, 96, 0.15) !important;
-          }
-        }
-      }
-    }
+@keyframes cardShine {
+  0% {
+    left: -75%;
   }
-}
-
-// Custom scrollbar for modal
-.ant-modal.category-modal .ant-modal-body {
-  /* Webkit browsers */
-  &::-webkit-scrollbar {
-    width: 8px;
+  100% {
+    left: 110%;
   }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(30, 144, 255, 0.5);
-    border-radius: 4px;
-
-    &:hover {
-      background: rgba(30, 144, 255, 0.7);
-    }
-  }
-}
-
-// Performance optimization
-.category__name {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-// Smooth scroll behavior
-.category {
-  scroll-behavior: smooth;
-}
-
-// Close button styling for modal
-.ant-modal.category-modal {
-  .ant-modal-close {
-    top: clamp(12px, 2vw, 16px);
-    right: clamp(12px, 2vw, 16px);
-    width: clamp(40px, 5vw, 48px);
-    height: clamp(40px, 5vw, 48px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    transition: all 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.2);
-      transform: scale(1.1);
-    }
-
-    .ant-modal-close-x {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-
-      .anticon {
-        font-size: clamp(16px, 2vw, 20px);
-        color: #1e90ff;
-      }
-    }
-  }
-}
-
-// Modal mask styling
-.ant-modal-mask.category-modal {
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-// Modal mask styling
-.ant-modal-mask {
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }

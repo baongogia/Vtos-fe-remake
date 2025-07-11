@@ -10,12 +10,12 @@ import React, { useCallback, useRef, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getBaoCaoSaiMatChi } from "@/services/rp/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function SealMissingDamageReport() {
   const t = useTranslations("SealMissingDamageReport");
@@ -66,18 +66,18 @@ function SealMissingDamageReport() {
       setFullData(res.data.sumCont);
 
       if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
+      showError(error.response?.data || "Error fetching worker data");
     }
   };
   const onFinish = (values: any) => {
     if (!values.shipKey) {
-      toast.warning(t("Please select ship"));
+      showWarning(t("Please select ship"));
       return;
     }
     const shipKey = form.getFieldValue("shipKey");

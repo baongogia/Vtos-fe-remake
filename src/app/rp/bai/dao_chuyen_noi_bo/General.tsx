@@ -19,8 +19,8 @@ import {
   Legend,
   Brush,
 } from "recharts";
-import { toast } from "react-toastify";
 import { getDaoChuyenNoiBoTotal } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 export interface General {
   id?: string;
   equipment: string;
@@ -163,7 +163,7 @@ function General({
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
-      toast.warning("Please select date");
+      showWarning(t("pleaseSelectDate"));
       return;
     } else {
       try {
@@ -180,12 +180,12 @@ function General({
         setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response.data.message);
+        showError(error.response.data.message);
       }
     }
   }, [filter, mes]);

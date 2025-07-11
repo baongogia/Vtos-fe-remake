@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { toast } from "react-toastify";
 import { store } from "@/lib/store";
 import {
   addError,
@@ -7,6 +6,7 @@ import {
   addItemError,
   removeItemError,
 } from "@/lib/store/slices/validationErrorsSlice";
+import { showError } from "@/hooks/useNotification";
 
 export const validateField = (
   field: string,
@@ -81,7 +81,7 @@ export const validateField = (
     }
 
     // Show toast for container number errors
-    toast.error(formatErrorMsg);
+    showError(formatErrorMsg);
   }
 
   // Validate data types

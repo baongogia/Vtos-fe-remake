@@ -3,6 +3,7 @@
 import { message } from "antd";
 import ExcelJS from "exceljs";
 import { ForeignKeyMapping, ImportRow } from "./importUtils";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 /**
  * Type definition for date column configuration
@@ -511,10 +512,10 @@ export const exportErrorsToExcel = async <T extends object>(
     link.download = `${filename}.xlsx`;
     link.click();
 
-    message.success("File lỗi đã được tải xuống thành công");
+    showSuccess("File lỗi đã được tải xuống thành công");
   } catch (error) {
     console.error("Error exporting errors to Excel:", error);
-    message.error("Có lỗi khi xuất file lỗi");
+    showError("Có lỗi khi xuất file lỗi");
     return Promise.reject(error);
   }
 };

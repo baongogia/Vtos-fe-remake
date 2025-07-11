@@ -460,8 +460,7 @@ const ConfirmShipInformation: React.FC = () => {
     } catch (error: any) {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       showError(
-        mes("error.updateInfor") +
-          (error.response?.data?.message || error.message || t("unknownError"))
+        mes("error.updateInfor")
       );
     }
   };

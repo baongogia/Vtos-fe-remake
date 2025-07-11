@@ -9,13 +9,14 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useRef, useState } from "react";
 import "./style.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getXepDoTauTheoChuyen } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function VesselLoadingUnloadingReportByVoyage() {
   const [form] = Form.useForm();
   const t = useTranslations("VesselLoadingUnloadingReportByVoyage");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     { headerName: t("Item"), field: "item" },
@@ -610,13 +611,13 @@ function VesselLoadingUnloadingReportByVoyage() {
       const data = res.data.data;
       setRowData(data);
       if (data) {
-        toast.warning("Không có dữ liệu");
+        showWarning(mes("nofind"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
       console.log("error", error);
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 

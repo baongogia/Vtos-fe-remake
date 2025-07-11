@@ -57,27 +57,17 @@ const ChooseCategory = () => {
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
 
-    // Trigger animations with staggered delays
+    // Trigger animations - tất cả hiện lên cùng lúc
     if (listModule && listModule.length > 0) {
       setAnimatedItems(new Set());
-      listModule.forEach((_, index) => {
-        setTimeout(() => {
-          setAnimatedItems((prev) => new Set(Array.from(prev).concat(index)));
-        }, index * 100); // Stagger animation by 100ms
-      });
+      const allIndexes = listModule.map((_, index) => index);
+      setAnimatedItems(new Set(allIndexes));
     }
   }, [detectCurrentModule, listModule]);
 
   const getAnimationClass = (index: number) => {
     if (!animatedItems.has(index)) return "";
-
-    const animations = [
-      "slide-from-left",
-      "slide-from-right",
-      "slide-from-top",
-      "slide-from-bottom",
-    ];
-    return animations[index % animations.length];
+    return "slide-from-bottom"; // Tất cả đều dùng cùng animation
   };
 
   const handleClick = async (module: string) => {
@@ -215,8 +205,8 @@ const ChooseCategory = () => {
           <Col
             key={index}
             xs={24}
-            sm={12}
-            md={12}
+            sm={8}
+            md={8}
             lg={8}
             xl={6}
             xxl={6}

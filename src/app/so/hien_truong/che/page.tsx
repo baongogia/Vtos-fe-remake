@@ -383,12 +383,14 @@ function CHE() {
     const currentTier = parseInt(selectedContainer.cTier);
     const currentRow = parseInt(selectedContainer.cRow);
     const currentBay = selectedContainer.cBay;
+    const currentBlock = selectedContainer.cBlock;
 
     const containerAbove = containers.find(
       (c: ContainerData) =>
         parseInt(c.cTier) === currentTier + 1 &&
         parseInt(c.cRow) === currentRow &&
         c.cBay === currentBay &&
+        c.cBlock === currentBlock &&
         c.cntrNo !== selectedContainer.cntrNo
     );
 
@@ -491,43 +493,6 @@ function CHE() {
           cTractor: selectedContainer.ctractor || "",
         };
         if (selectedArea) payload.cArea = selectedArea;
-
-        // Kiểm tra xem container đó đến từ containerData hay từ jobList
-        // const isContainerData = containerData.some(
-        //   (cont) =>
-        //     cont.cntrNo === selectedContainer.cntrNo &&
-        //     cont.cntrDetailCD === selectedContainer.cntrDetailCD
-        // );
-        // const isContainerData = !selectedContainer.isFromCard;
-        // console.log("Is Container Data:", isContainerData);
-        // console.log("Selected Container:", selectedContainer);
-        // console.log("containerData", containerData);
-
-        // if (isContainerData) {
-        //   // Nếu là container từ containerData, chỉ log và thông báo đảo chuyển
-        //   await changeJobPositionDaoChuyen(
-        //     selectedContainer.id,
-        //     payloadDaoChuyen
-        //   );
-        //   api.success({
-        //     message: "Thao tác thành công",
-        //     description: "Đã đảo chuyển vị trí thành công!",
-        //     placement: "topRight",
-        //     duration: 2,
-        //     className: "custom-notification",
-        //   });
-        //   setSelectedContainer(null);
-        //   fetch();
-        // } else {
-        //   // Nếu là container từ jobList, gọi API changeJobPosition như cũ
-        //   await changeJobPosition(payload);
-        //   api.success({
-        //     message: "Thành công",
-        //     description: "Đã cập nhật vị trí thành công!",
-        //     placement: "topRight",
-        //     duration: 3,
-        //   });
-        // }
         if (actionType === "REPOSITION") {
           await changeJobPositionDaoChuyen(
             selectedContainer.id,

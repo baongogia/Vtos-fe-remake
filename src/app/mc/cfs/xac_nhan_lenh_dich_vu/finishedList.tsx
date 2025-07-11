@@ -2,6 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getConfirmService, getDetailConfirmService } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -9,7 +10,6 @@ import { Button, Col, DatePicker, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface serviceList {
   commandNo: string;
@@ -81,12 +81,12 @@ function FinishedCommandList() {
       const allData = res.data.data;
       setRowData1(allData);
       if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.response.message);
+      showError(error.response.message);
     }
   };
 
@@ -125,14 +125,14 @@ function FinishedCommandList() {
       const endDate = values.dateRange[1].toISOString();
       fetchData(startDate, endDate);
     } else {
-      toast.warning("Please select date range");
+      showWarning("Please select date range");
     }
   };
 
     const onRowSelect = async () => {
       const selectedRows = emptyContainerGridRef.current?.api.getSelectedRows();
       if (!selectedRows || selectedRows.length === 0) {
-        toast.warning("No row selected.");
+        showWarning("No row selected.");
         return;
       }
     
@@ -146,7 +146,7 @@ function FinishedCommandList() {
           setRowData2(detailData);
         } catch (error: any) {
           console.error("Error fetching ship schedule:", error);
-          toast.error("Unable to fetch ship schedule data.");
+          showError("Unable to fetch ship schedule data.");
         }
       }
     };

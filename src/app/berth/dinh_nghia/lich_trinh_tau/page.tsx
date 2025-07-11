@@ -27,7 +27,7 @@ import { GrNext } from "react-icons/gr";
 // import { IoMdSave } from "react-icons/io";
 import "./vessel.scss";
 import VesselBlock from "./VesselBlock";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface Opr {
   unitKey?: string;
   select: boolean;
@@ -404,12 +404,12 @@ function TrainSchedule() {
     // Prepare oprs data from addedOpr and updatedOpr
     // Validate required fields
     if (!laneCD) {
-      showError("Vui lòng chọn Service Code!");
+      showWarning(t("selectServiceCode"));
       return;
     }
 
     if (!serviceNameTmp) {
-      showError("Vui lòng nhập Service Name!");
+      showWarning(t("enterServiceName"));
       return;
     }
     const oprs = addedOpr.map((opr) => opr.cusCD);
@@ -438,7 +438,7 @@ function TrainSchedule() {
     try {
       if (newAdd === null || newAdd === undefined) {
         await addNewShipSchedule(dataAdd);
-        showError(mes("success.saveData"));
+        showSuccess(mes("success.saveData"));
         setRefetchLaneTrigger((prev) => prev + 1);
       } else if (
         addedBlocks.length > 0 ||
@@ -446,7 +446,7 @@ function TrainSchedule() {
         oprs.length > 0
       ) {
         await addLaneShipSchedule(dataAddByLane);
-        showError(mes("success.saveData"));
+        showSuccess(mes("success.saveData"));
       }
       if (
         updatedBlocks.length > 0 ||
@@ -455,7 +455,7 @@ function TrainSchedule() {
         (serviceNameTmp !== serviceName && newAdd !== null)
       ) {
         await updateLaneSchedule(laneId, dataUpdate);
-        showError(mes("success.saveData"));
+        showSuccess(mes("success.saveData"));
       }
       setAddedBlocks([]);
       setUpdatedBlocks([]);
@@ -565,7 +565,7 @@ function TrainSchedule() {
       }
       setOprData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
-      showError(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       showError(mes("error.invalidRowCount"));
     }
@@ -577,7 +577,7 @@ function TrainSchedule() {
 
   const deleteRow = useCallback(async () => {
     if (!laneId) {
-      showError("Vui lòng chọn Service Code!");
+      showWarning(t("selectServiceCode"));
       return;
     }
     try {
@@ -588,7 +588,7 @@ function TrainSchedule() {
       setServiceName(""); // Đặt Service Name về rỗng
       setServiceNameTmp(""); // Đặt Service Name tạm về rỗng
       fetchLaneDetails(""); // Reset các dữ liệu liên quan
-      showError(mes("success.dataDeleted"));
+      showSuccess(mes("success.dataDeleted"));
     } catch (error: any) {
       console.log(error);
       showError(mes("error.deletingDatas", { error: error }));

@@ -10,9 +10,9 @@ import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getContainerThroughputReportOwnerVessel } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function ContainerThroughputReportOwnerVessel() {
   const t = useTranslations("ContainerThroughputReportOwnerVessel");
@@ -136,7 +136,7 @@ function ContainerThroughputReportOwnerVessel() {
     oprCD?: string
   ) => {
     if (!shipKey) {
-      toast.warning("Please select a ship !");
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -148,18 +148,18 @@ function ContainerThroughputReportOwnerVessel() {
       );
       const allData = res.data.data;
       if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
+      showError(error.response?.data || "Error fetching worker data");
     }
   };
   const onFinish = (values: any) => {
     if (!values?.dateRange || values.dateRange.length < 2) {
-      toast.warning("Please select a date range!");
+      showWarning(mes("warning.selectDate"));
       return;
     }
     const fromDay = values.dateRange[0]?.toISOString();

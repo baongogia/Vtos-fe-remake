@@ -11,7 +11,7 @@ import { getEmptyToExport, updateEmptyToExport } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, InputNumber, message, Modal } from "antd";
+import { Button, Form, InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -156,15 +156,15 @@ const EmptyContTransVesselExport: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
 
   const updateSelectedRows = useCallback(async () => {
     if (selectedRows.length === 0) {
-      message.warning(t("noRowSelected"));
+      showWarning(t("noRowSelected"));
       return;
     }
 
@@ -175,9 +175,9 @@ const EmptyContTransVesselExport: React.FC = () => {
       });
 
       await Promise.all(updatePromises);
-      message.success(t("rowsUpdated"));
+      showSuccess(t("rowsUpdated"));
     } catch (error: any) {
-      message.error(error.response?.data || "Error updating rows");
+      showError(error.response?.data || "Error updating rows");
     }
   }, [selectedRows, t]);
 

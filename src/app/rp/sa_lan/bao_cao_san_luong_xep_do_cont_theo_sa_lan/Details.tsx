@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showInfo } from "@/hooks/useNotification";
 import { getBaoCaoSanLuongXepDoContTheoSaLan } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 interface SumCont {
   sum20f: number;
@@ -29,6 +29,7 @@ interface DetailsProps {
 }
 export default function Details({ filter, onSubmit, setFullData }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     { headerName: t("containerNumber"), field: "containerNo" },
@@ -99,9 +100,9 @@ export default function Details({ filter, onSubmit, setFullData }: DetailsProps)
         const allData = res.data.data;
         setRowData(allData);
       setFullData(res.data.sumCont);
-        toast.success("Load data success !");
+        showInfo(mes("successs"));
       } catch (error: any) {
-        toast.error(error.message);
+        showError(error.message);
       }
     },
     []

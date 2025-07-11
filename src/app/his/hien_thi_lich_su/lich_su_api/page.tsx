@@ -10,8 +10,9 @@ import { useTranslations } from "next-intl";
 import { IoMenu } from "react-icons/io5";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import LayoutContent from "@/components/layoutContent";
-import { toast } from "react-toastify";
 import { getApiLog } from "@/services/his/api";
+import { showError, showSuccess } from "@/hooks/useNotification";
+import { showWarning } from "@/hooks/useNotification";
 
 interface ApiHistoryRecord {
   method: string;
@@ -159,14 +160,14 @@ const ApiHistory: React.FC = () => {
 
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       }
     } catch (error: any) {
       console.error("API Error:", error);
-      toast.error(error.response?.data);
+      showError(error.response?.data);
     } finally {
       setLoading(false);
     }

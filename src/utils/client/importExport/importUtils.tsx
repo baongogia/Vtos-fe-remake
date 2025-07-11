@@ -5,7 +5,7 @@ import {
   FileExcelOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { Button, message, Modal, Tooltip, Upload } from "antd";
+import { Button, Modal, Tooltip, Upload } from "antd";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { UploadFile } from "antd/es/upload/interface";
@@ -13,6 +13,7 @@ import React, { useState, useMemo, useCallback, useRef } from "react";
 import * as XLSX from "xlsx";
 import { exportErrorsToExcel, DateColumnConfig } from "./exportErrorsToExcel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 export type ForeignKeyMapping = {
   field: string; // Field (dataIndex) cần tạo dropdown
@@ -95,7 +96,7 @@ export function ImportExcel<T extends object>({
   const handleExportErrors = async () => {
     try {
       if (!previewData || previewData.length === 0) {
-        message.error("Không có dữ liệu để xuất lỗi");
+        showError("Không có dữ liệu để xuất lỗi");
         return;
       }
 
@@ -121,10 +122,10 @@ export function ImportExcel<T extends object>({
         dateColumns
       );
 
-      message.success("Xuất file lỗi thành công");
+      showSuccess("Xuất file lỗi thành công");
     } catch (error) {
       console.error("Error exporting errors:", error);
-      message.error("Lỗi khi xuất file lỗi");
+      showError("Lỗi khi xuất file lỗi");
     }
   };
 
@@ -772,7 +773,7 @@ export function ImportExcel<T extends object>({
   // Handle import action
   const handleImport = async () => {
     if (previewData.length === 0) {
-      message.error("Không có dữ liệu để nhập");
+      showError("Không có dữ liệu để nhập");
       return;
     }
 
@@ -794,21 +795,19 @@ export function ImportExcel<T extends object>({
         });
 
       if (validData.length === 0) {
-        message.error(
-          "Không có dữ liệu hợp lệ để nhập. Vui lòng sửa lỗi trước."
-        );
+        showError("Không có dữ liệu hợp lệ để nhập. Vui lòng sửa lỗi trước.");
         setLoading(false);
         return;
       }
 
       await onImport(validData);
-      message.success(
+      showSuccess(
         `Nhập thành công ${validData.length}/${previewData.length} dòng dữ liệu`
       );
       handleClose();
     } catch (error) {
       console.error("Import error:", error);
-      message.error("Lỗi khi nhập dữ liệu");
+      showError("Lỗi khi nhập dữ liệu");
     } finally {
       setLoading(false);
     }

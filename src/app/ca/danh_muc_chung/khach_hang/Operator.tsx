@@ -591,7 +591,7 @@ const Operator: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
-              maxRowsVisible={16}
+              maxRowsVisible={20}
               columnFlex={columnFlex}
               loading={loading}
               showSearch={true}

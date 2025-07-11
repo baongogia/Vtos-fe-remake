@@ -4,11 +4,12 @@ import AgGridComponent from "../basicUI/cTableAG";
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import Draggable from "react-draggable";
 import "./index.scss";
-import { Col, message, Row } from "antd";
+import { Col, Row } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import CInputLabel from "../basicUI/CInputLabel";
 import Cbutton from "../basicUI/Cbutton";
 import { useTranslations } from "next-intl";
+import { showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface SearchContainerProps {
   isOpen: boolean;
@@ -59,9 +60,9 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows); // Cập nhật lại rowData
-      message.success(t("success"));
+      showSuccess(t("success"));
     } else {
-      message.warning(t("delete"));
+      showWarning(t("delete"));
     }
   }, [rowData]);
 

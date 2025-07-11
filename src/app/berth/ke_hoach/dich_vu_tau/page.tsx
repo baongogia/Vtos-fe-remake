@@ -337,7 +337,7 @@ function TrainService() {
       fetchDataCus(shipKey, noticeVesselServiceCD);
       console.log(shipInforForm);
     } else {
-      showError("Please enter container number");
+      showWarning(mes("warning.selectShipFirst"));
     }
   };
 
@@ -591,7 +591,7 @@ function TrainService() {
             />
           </Form.Item>
         </div>
-        <div style={{ minWidth: 80, flex: 1 }} />
+        <div style={{ minWidth: 70, flex: 1 }} />
       </div>
     ),
   };

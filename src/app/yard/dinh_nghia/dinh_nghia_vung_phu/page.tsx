@@ -14,13 +14,12 @@ import {
 } from "@/services/yard/api";
 import { getEquipment, getTerminalInformation } from "@/services/ca/api";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { toast } from "react-toastify";
 import CSelectSAreaEdit from "@/components/basicUI/CapiSelect/CSelectSAreaEdit";
 import { getAreaInfor } from "@/services/selectTableApi";
 import useDebounce from "@/hooks/useDebounce";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { showInfo, showSuccess } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
@@ -110,7 +109,7 @@ export default function SubAreaDefine() {
       await form.validateFields(); // Validate lại form
 
       if (!area) {
-        toast.error(t("please_enter_area"));
+        showError(t("please_enter_area"));
         return;
       }
       const payload = {
@@ -139,7 +138,7 @@ export default function SubAreaDefine() {
         setInitialValues(payload); // Set initial values after creation
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         t("save_sub_area_error") + (error.response?.data || error.message)
       );
     }
@@ -157,10 +156,10 @@ export default function SubAreaDefine() {
         setInitialValues(null);
         store.dispatch(clearAllItemErrors());
       } else {
-        toast.error(mes("error.undefineData"));
+        showError(mes("error.undefineData"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingDatas") + (error.response?.data || error.message)
       );
     }

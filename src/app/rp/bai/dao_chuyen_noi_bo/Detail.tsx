@@ -2,12 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getDaoChuyenNoiBo } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 export interface Detail {
   id?: string;
@@ -72,7 +72,7 @@ function Detail({
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
-      toast.warning("Please select date");
+      showWarning("Please select date");
       return;
     } else {
       try {
@@ -89,12 +89,12 @@ function Detail({
         setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response.data.message);
+        showError(error.response.data.message);
       }
     }
   }, [filter, mes]);

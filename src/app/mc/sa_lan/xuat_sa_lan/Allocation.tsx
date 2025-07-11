@@ -11,9 +11,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import { toast } from "react-toastify";
 import { GetExportSaLan } from "@/services/mc/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface AllocationProps {
   formData: {
     dateRange: [string | null, string | null];
@@ -32,12 +31,8 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
   const prevFormDataRef = useRef<AllocationProps["formData"] | null>(null);
   
   const fetchDataCus = useCallback(async () => {
-    if (!selectedShipKey) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
+    if (!selectedShipKey) {     
+        showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -59,13 +54,13 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
 
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [selectedShipKey, mes, formData]);
 
@@ -180,7 +175,7 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
           justifyContent: "space-between",
         }}
       >
-        <InputSearch placeholder={t("search")} />
+        {/* <InputSearch placeholder={t("search")} /> */}
         {/* <ActionButtons
           hideAdd
           onDelete={handleDelete}

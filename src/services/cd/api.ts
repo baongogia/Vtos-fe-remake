@@ -30,7 +30,7 @@ export const getGateOperation = (
   gateJob?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/gate-operation?${queryString}`;
+  let url = `/v1/change-data/gate-operation?${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -47,7 +47,7 @@ export const getGateOperation = (
 };
 
 export const updateGateOperation = (id: string, data: dtoGateOperation) => {
-  return api.put(`/v1/changeData/gate-operation/${id}`, data);
+  return api.put(`/v1/change-data/gate-operation/${id}`, data);
 };
 
 //Thay đổi công việc bãi
@@ -58,7 +58,7 @@ export const getYardOperation = (
   yardJob?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/yard-operation?${queryString}`;
+  let url = `/v1/change-data/yard-operation?${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -72,7 +72,7 @@ export const getYardOperation = (
 };
 
 export const updateYardOperation = (id: string, data: dtoYardOperation) => {
-  return api.put(`/v1/changeData/yard-operation/${id}`, data);
+  return api.put(`/v1/change-data/yard-operation/${id}`, data);
 };
 
 // Thay đổi công việc tàu
@@ -83,7 +83,7 @@ export const getVesselOperation = (
   yardJob?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/vessel-operation?${queryString}`;
+  let url = `/v1/change-data/vessel-operation?${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -97,7 +97,7 @@ export const getVesselOperation = (
 };
 
 export const updateVesselOperation = (id: string, data: dtoVesselOperation) => {
-  return api.put(`/v1/changeData/vessel-operation/${id}`, data);
+  return api.put(`/v1/change-data/vessel-operation/${id}`, data);
 };
 
 // Thay đổi hãng khai thác
@@ -110,7 +110,7 @@ export const getOperatorOperation = (
   status?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/change-opr?${queryString}`;
+  let url = `/v1/change-data/change-opr?${queryString}`;
   if (oprCD !== undefined) {
     url += `&oprCD=${oprCD}`;
   }
@@ -133,7 +133,7 @@ export const updateOperatorOperation = (
   id: string,
   data: dtoOperatorOperation
 ) => {
-  return api.put(`/v1/changeData/change-opr/${id}`, data);
+  return api.put(`/v1/change-data/change-opr/${id}`, data);
 };
 
 // Quản lý tình trạng msc
@@ -146,7 +146,7 @@ export const getMscStatus = (
   isoSztp?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`;
+  let url = `/v1/change-data/quan-ly-tinh-trang-msc?${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -166,26 +166,26 @@ export const getMscStatus = (
 };
 
 export const updateMscStatus = (id: string, data: dtoMscStatus) => {
-  return api.put(`/v1/changeData/quan-ly-tinh-trang-msc/${id}`, data);
+  return api.put(`/v1/change-data/quan-ly-tinh-trang-msc/${id}`, data);
 };
 
 // Quản lý rỗng
 export const getEmptyManagement = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/changeData/manage-empty?${queryString}`);
+  return api.get(`/v1/change-data/manage-empty?${queryString}`);
 };
 
 export const updateEmptyManagement = (id: string, data: dtoManageEmpty) => {
-  return api.put(`/v1/changeData/manage-empty/${id}`, data);
+  return api.put(`/v1/change-data/manage-empty/${id}`, data);
 };
 // Ghi chú nội nộ
 export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/changeData/ghi-chu-noi-bo?${queryString}`);
+  return api.get(`/v1/change-data/ghi-chu-noi-bo?${queryString}`);
 };
 
 export const updateGhiChuNoiBo = (id: string, data: any) => {
-  return api.put(`/v1/changeData/ghi-chu-noi-bo/${id}`, data);
+  return api.put(`/v1/change-data/ghi-chu-noi-bo/${id}`, data);
 };
 
 // Giữ cont tại cảng
@@ -194,7 +194,7 @@ export const getTerminalHoldCont = (
   terHoldCHK: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/terminal-hold-cont?${queryString}`;
+  let url = `/v1/change-data/terminal-hold-cont?${queryString}`;
   if (terHoldCHK !== undefined) {
     url += `&terHoldCHK=${terHoldCHK}`;
   }
@@ -202,7 +202,7 @@ export const getTerminalHoldCont = (
 };
 
 export const updateTerminalHoldCont = (id: string, data: dtoHoldCont) => {
-  return api.put(`/v1/changeData/terminal-hold-cont/${id}`, data);
+  return api.put(`/v1/change-data/terminal-hold-cont/${id}`, data);
 };
 
 // thay đôi danh sách container
@@ -212,7 +212,7 @@ export const getContainerList = (
   contProperty?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/data-container-list-change?${queryString}`;
+  let url = `/v1/change-data/data-container-list-change?${queryString}`;
   if (contSize !== undefined || contSize !== null) {
     url += `&contSize=${JSON.stringify(contSize)}`;
   }
@@ -226,17 +226,17 @@ export const updateContainerLisstChage = (
   id: string,
   data: dtoUpdateContainerListChange
 ) => {
-  return api.put(`/v1/changeData/data-container-list-change/${id}`, data);
+  return api.put(`/v1/change-data/data-container-list-change/${id}`, data);
 };
 
 // Thay đổi cont trong lệnh
 export const getChangeContInEir = (cntrNo: string, eirNo: string) => {
-  const url = `/v1/changeData/change-cont-in-eir?cntrNo=${cntrNo}&eirNo=${eirNo}`;
+  const url = `/v1/change-data/change-cont-in-eir?cntrNo=${cntrNo}&eirNo=${eirNo}`;
   return api.get(url);
 };
 
 export const getLenhDongHang = (cntrNo: string, ssOrderNo: string) => {
-  const url = `/v1/changeData/lenh-dong-hang?cntrNo=${cntrNo}&ssOrderNo=${ssOrderNo}`;
+  const url = `/v1/change-data/lenh-dong-hang?cntrNo=${cntrNo}&ssOrderNo=${ssOrderNo}`;
   return api.get(url);
 };
 
@@ -247,7 +247,7 @@ export const getCheckValidCont = (
   oprCD: string
 ) => {
   return api.get(
-    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&localSztp=${localSztp}&oprCD=${oprCD}`
+    `/v1/change-data/valid-cont?cntrNo=${cntrNo}&localSztp=${localSztp}&oprCD=${oprCD}`
   );
 };
 
@@ -256,12 +256,12 @@ export const updateChangeContInEir = (
   id: string,
   data: dtoUpdateChangeContInEir
 ) => {
-  return api.put(`/v1/changeData/change-cont-in-eir/${id}`, data);
+  return api.put(`/v1/change-data/change-cont-in-eir/${id}`, data);
 };
 
 // update thay đổi cont trong lệnh (lệnh đóng hàng)
 export const updateLenhDongHang = (id: string, data: dtoUpdateLenhDongHang) => {
-  return api.put(`/v1/changeData/lenh-dong-hang/${id}`, data);
+  return api.put(`/v1/change-data/lenh-dong-hang/${id}`, data);
 };
 
 // Cảnh báo container
@@ -272,7 +272,7 @@ export const getWarningContainer = (
   // createdAt: boolean,
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/changeData/warning-container?${queryString}`;
+  let url = `/v1/change-data/warning-container?${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -286,7 +286,7 @@ export const getWarningContainer = (
 };
 
 export const updateWarningContainer = (data: any) => {
-  return api.put(`/v1/changeData/warning-container`, data);
+  return api.put(`/v1/change-data/warning-container`, data);
 };
 
 export const deleteWarningContainer = (id: string) => {
@@ -295,13 +295,13 @@ export const deleteWarningContainer = (id: string) => {
 
 // Thay đổi dữ liệu danh sách container
 export const getChangeDataCntr = (cntrNo: string) => {
-  const url = `/v1/changeData/data-container-change?cntrNo=${cntrNo}`;
+  const url = `/v1/change-data/data-container-change?cntrNo=${cntrNo}`;
   return api.get(url);
 };
 
 //Thay đổi container cấp rỗng
 export const getEmptyContainer = (soCont: string, soLenh?: string) => {
-  let url = `/v1/changeData/empty-container?soCont=${soCont}`;
+  let url = `/v1/change-data/empty-container?soCont=${soCont}`;
   if (soLenh !== undefined) {
     url += `&soLenh=${soLenh}`;
   }
@@ -315,12 +315,12 @@ export const getCheckValidContEmpty = (
   localSztp: string
 ) => {
   return api.get(
-    `/v1/changeData/new-cntr-no?cntrNo=${cntrNo}&oprCD=${oprCD}&localSztp=${localSztp}`
+    `/v1/change-data/new-cntr-no?cntrNo=${cntrNo}&oprCD=${oprCD}&localSztp=${localSztp}`
   );
 };
 export const updateChangeDataCntr = (
   id?: string,
   data?: ChangeListDataContainer
 ) => {
-  return api.put(`/v1/changeData/data-container-change/${id}`, data);
+  return api.put(`/v1/change-data/data-container-change/${id}`, data);
 };

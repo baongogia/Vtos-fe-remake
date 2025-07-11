@@ -11,12 +11,12 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
-import { toast } from "react-toastify";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
 import dayjs from "dayjs";
+import { showError, showInfo } from "@/hooks/useNotification";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
@@ -31,6 +31,8 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
   const [loading, setLoading] = useState(false); // Thêm state loading
+  const [activeTabKey, setActiveTabKey] = useState("1"); // Track tab hiện tại
+
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -39,9 +41,14 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     );
   }, []);
 
+  // Hàm xử lý khi chuyển tab
+  const handleTabChange = useCallback((key: string) => {
+    setActiveTabKey(key);
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
-      toast.info(t("cannotEmpty"));
+      showInfo(t("cannotEmpty"));
     } else {
       setInputValue(e.target.value);
     }
@@ -58,7 +65,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       setRowData(allData);
       setRowDataTab2(allData2);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     } finally {
       setLoading(false); // Tắt trạng thái loading
     }
@@ -182,6 +189,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       label: t("tabArriving"),
       children: (
         <>
+        {activeTabKey === "1" && (
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
@@ -191,6 +199,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
             onRowDoubleClicked={handleDoubleClick}
             loading={loading} // Truyền trạng thái loading
           />
+        )}
         </>
       ),
     },
@@ -199,6 +208,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       label: t("tabDeparting"),
       children: (
         <>
+         {activeTabKey === "2" && (
           <AgGridComponent
             rowData={rowDataTab2}
             columnDefs={columnDefs}
@@ -209,6 +219,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
             loading={loading} // Truyền trạng thái loading
             showSearch={false}
           />
+        )}
         </>
       ),
     },
@@ -257,7 +268,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
         ]}
       >
         <>
-          <Tabs defaultActiveKey="1" items={items} />
+          <Tabs defaultActiveKey="1" items={items} onChange={handleTabChange} />
           <div className="modal-container__search">
             <InputSearch
               placeholder={t("search")}

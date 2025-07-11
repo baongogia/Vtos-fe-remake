@@ -11,9 +11,9 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "@/app/globals.css";
 import { addCodeConversion, deteleCodeConversion, getCodeConversion, updateCodeConversion } from "@/services/edi/api";
-import { toast } from "react-toastify";
 import { dtoCodeConversion } from "@/model/edi/category/codeConversion";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function CodeConversion() {
   const t = useTranslations("CodeConversion");
@@ -53,7 +53,7 @@ function CodeConversion() {
       }
 
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 
@@ -237,7 +237,7 @@ function CodeConversion() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
       return;
     }
 
@@ -265,7 +265,7 @@ function CodeConversion() {
           })
         )
       );
-      toast.error(mes("error.duplicateEntries"));
+      showError(mes("error.duplicateEntries"));
       return;
     }
 
@@ -276,7 +276,7 @@ function CodeConversion() {
 
     const invalidRows = editedRows.filter((row) => !validateRowData(row));
     if (invalidRows.length > 0) {
-      toast.error(mes("error.invalidData"));
+      showError(mes("error.invalidData"));
       setRowData((prev) =>
         prev.map((row) =>
           invalidRows.some((r) => r.id === row.id)
@@ -290,7 +290,7 @@ function CodeConversion() {
     try {
       if (newRows.length > 0) {
         await Promise.all(newRows.map((row) => addCodeConversion(row)));
-        toast.success(mes("success.newEntriesAdded", { count: newRows.length }));
+        showSuccess(mes("success.newEntriesAdded", { count: newRows.length }));
       }
 
       if (updatedRows.length > 0) {
@@ -302,7 +302,7 @@ function CodeConversion() {
             await updateCodeConversion(row.id, updateData);
           })
         );
-        toast.success(mes("success.entriesUpdated", { count: changedValues.length }));
+        showSuccess(mes("success.entriesUpdated", { count: changedValues.length }));
       }
 
       setRowData((prev) =>
@@ -319,7 +319,7 @@ function CodeConversion() {
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
-      toast.error(mes("error.processingRows", { error: errorMessage }));
+      showError(mes("error.processingRows", { error: errorMessage }));
     }
   }, [editedRows, rowDataTemp, changedValues, validateRowData, mes, codeTypeValue]);
 
@@ -358,9 +358,9 @@ function CodeConversion() {
 
       setRowData((prev) => [...newRows, ...prev]); // Thêm lên đầu danh sách
       setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
 
@@ -374,7 +374,7 @@ function CodeConversion() {
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
 
@@ -390,10 +390,10 @@ function CodeConversion() {
         if (index !== -1) remainingRows.splice(index, 1);
       }
       setRowData(remainingRows);
-      toast.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
       await fetchData(codeTypeValue);
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }

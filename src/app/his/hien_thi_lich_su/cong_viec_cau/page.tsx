@@ -1,21 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Button, Row, Col } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getQuayJobHis } from "@/services/his/api";
-import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export interface CraneWork {
   cntrNo: string;
@@ -151,12 +150,12 @@ const CraneWork: React.FC = () => {
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning("Không có dữ liệu");
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess("Lấy dữ liệu thành công");
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
@@ -179,6 +178,12 @@ const CraneWork: React.FC = () => {
       document.body.style.overflowX = "auto";
       document.documentElement.style.overflowX = "auto";
     };
+  }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   useEffect(() => {
@@ -246,7 +251,6 @@ const CraneWork: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -254,6 +258,12 @@ const CraneWork: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={13}
               // columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

@@ -11,9 +11,9 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { DatePickerProps } from "antd/lib";
 import { RangePickerProps } from "antd/es/date-picker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getContainerService } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 function ContainerServices() {
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
@@ -419,14 +419,14 @@ function ContainerServices() {
       );
       const data = res.data.data;
       console.log("Data: ", data);
-      toast.success("Data fetched successfully");
+      showSuccess(t("fetchSuccess"));
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
   const onFinish = (values: any) => {
     if (!values.dateRange) {
-      toast.warning("Please select a date range");
+      showWarning(t("pleaseSelectDate"));
       return;
     } else {
       // Date

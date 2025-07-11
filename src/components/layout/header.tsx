@@ -14,7 +14,6 @@ import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import LocaleSwitcher from "../changeLanguage";
 import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
@@ -24,6 +23,7 @@ import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
 import Profile from "./profile";
+import { showError } from "@/hooks/useNotification";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -1276,7 +1276,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       document.cookie = "refreshToken=; Max-Age=0; path=/;";
       window.location.href = "/";
     } catch (error: any) {
-      toast.error(error.response?.data?.message);
+      showError(error.response?.data?.message);
     }
   };
   // Toggle Button

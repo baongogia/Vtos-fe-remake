@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { showError } from "@/hooks/useNotification";
 import axios from "axios";
 import dotenv from "dotenv";
-import { toast } from "react-toastify";
 
 dotenv.config();
 const api = axios.create({
@@ -107,7 +107,7 @@ api.interceptors.response.use(
       !isPublicEndpoint(error.config?.url || "")
     ) {
       if (!isLoggingOut) {
-        toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
+        showError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
         logoutUser();
       }
     }

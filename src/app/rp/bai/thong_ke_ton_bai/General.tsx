@@ -30,9 +30,9 @@ import {
 } from "recharts";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-import { toast } from "react-toastify";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getYardInventoryStatisticsTotal } from "@/services/rp/api";
+import { showError, showWarning } from "@/hooks/useNotification";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -218,11 +218,7 @@ function General({ filter, activeTabKey }: DetailProps) {
     sidebarOpts?: typeof sidebarOptions
   ) => {
     if (!searchFilter.some((f: any) => f.key === "shipKey")) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
+        showWarning(mes("warning.selectShipFirst"));
       return;
     }
     console.log("sidebarOpts", sidebarOpts);
@@ -263,7 +259,7 @@ function General({ filter, activeTabKey }: DetailProps) {
         console.error("🚨 API response is missing data:", res);
       }
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
+      showError(error.response?.data || "Error fetching data");
     }
   }, [mes]);
 

@@ -4,6 +4,7 @@ import ActionButtons from "@/components/action-button";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
@@ -21,7 +22,6 @@ import { Col, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 
 function EDIFileFormat() {
   const t = useTranslations("EDIFileFormat");
@@ -51,7 +51,7 @@ function EDIFileFormat() {
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, []);
 
@@ -64,7 +64,7 @@ function EDIFileFormat() {
   const onRowSelect = async () => {
     const selectedRows = fileFormatGridRef.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
+      showWarning("No row selected.");
       return;
     }
 
@@ -82,7 +82,7 @@ function EDIFileFormat() {
         setRowData2(detailData);
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        toast.error("Unable to fetch ship schedule data.");
+        showError("Unable to fetch ship schedule data.");
       }
     }
   };
@@ -304,7 +304,7 @@ function EDIFileFormat() {
             })
           )
         );
-        toast.error(t("duplicateEntries"));
+        showError(t("duplicateEntries"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -330,7 +330,7 @@ function EDIFileFormat() {
         const invalidRows = editedRows.filter((row) => !validateRowData2(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          showError(mes("error.invalidData"));
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData2((prevRowData) =>
             prevRowData.map((row) =>
@@ -353,7 +353,7 @@ function EDIFileFormat() {
               await addEDIFileName(filteredRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -369,7 +369,7 @@ function EDIFileFormat() {
             })
           );
           setChangedValues([]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
@@ -387,10 +387,10 @@ function EDIFileFormat() {
         setDuplicateMessageId([]);
         fetchData(customerValue);
       } catch (error: any) {
-        toast.error(mes("error.saveChanges", { error: error.message }));
+        showError(mes("error.saveChanges", { error: error.message }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     t,
@@ -425,9 +425,9 @@ function EDIFileFormat() {
 
       setRowData2((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
       setIsModalVisible(false); // Đóng modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes, partnerCode]);
 
@@ -440,7 +440,7 @@ function EDIFileFormat() {
   const deleteRow = useCallback(async () => {
     const selectedNodes = fileNameGridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
 
@@ -456,10 +456,10 @@ function EDIFileFormat() {
         if (index !== -1) remainingRows.splice(index, 1); // Xóa dòng khỏi danh sách
       }
       setRowData2(remainingRows);
-      toast.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
       // fetchData(customerValue);
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }

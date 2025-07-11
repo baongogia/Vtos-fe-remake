@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { message } from "antd";
 import ExcelJS from "exceljs";
 import { ColDef } from "@ag-grid-community/core";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 export type ForeignKeyMapping = {
   field: string; // Field (dataIndex) cần tạo dropdown
@@ -389,9 +389,9 @@ export const generateExcelTemplate = async (
     link.download = `${filename}.xlsx`;
     link.click();
 
-    message.success("Template đã được tải xuống thành công");
+    showSuccess("Template đã được tải xuống thành công");
   } catch (error) {
     console.error("Error generating template:", error);
-    message.error("Tạo template thất bại");
+    showError("Tạo template thất bại");
   }
 };
