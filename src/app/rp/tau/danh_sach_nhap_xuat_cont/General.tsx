@@ -18,8 +18,8 @@ import CustomPinnedRowRenderer from "../../thiet_bi/san_luong_co_gioi/CustomPinn
 import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-import { toast } from "react-toastify";
 import { getContainerInOut } from "@/services/rp/api";
+import { showError, showSuccess } from "@/hooks/useNotification";
 // import { SetFilterModule } from "@ag-grid-enterprise/set-filter";
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -77,6 +77,7 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("YardInventoryStatistics_General");
+  const mes = useTranslations("HandleNotion");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const [rowData, setRowData] = useState<General[]>(
     Array.from({ length: 4 }, (_, index) => ({
@@ -161,7 +162,7 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
 
   const fetchData = React.useCallback(async () => {
     if (!filter?.direction) {
-      toast.warning("Vui lòng chọn hướng");
+      showError(t("pleaseSelectDirection"));
       return;
     }
     try {
@@ -182,12 +183,12 @@ const General: React.FC<DetailProps> = ({ filter, count }) => {
       const allData = response.data.data;
       setRowData(allData);
       if (allData.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showError(mes("nofind"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      showError(error?.message);
     }
   }, [filter]);
 

@@ -65,7 +65,7 @@
     background-image: url("/assets/image/ship-nobg.png");
     background-repeat: no-repeat;
     background-position: -25.5vw;
-    margin-top: 12vh;
+    margin-top: 18vh;
     background-size: 94vw;
     transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     transform: translateX(-100%);
@@ -1137,15 +1137,15 @@
   .waves {
     position: relative;
     width: 100vw;
-    height: 15vh;
-    margin-bottom: -7px;
-    min-height: 100px;
-    max-height: 150px;
+    height: 7.5vh;
+    margin-bottom: -3px;
+    min-height: 50px;
+    max-height: 75px;
   }
 
   .content {
     position: relative;
-    height: 20vh;
+    height: 10vh;
     text-align: center;
     background-color: rgba(102, 182, 208, 0.8);
   }
@@ -1181,11 +1181,11 @@
   /*Shrinking for mobile*/
   @media (max-width: 768px) {
     .waves {
-      height: 40px;
-      min-height: 40px;
+      height: 20px;
+      min-height: 20px;
     }
     .content {
-      height: 30vh;
+      height: 15vh;
     }
   }
 
@@ -1309,7 +1309,6 @@
         box-shadow: 0 8px 32px rgba(18, 141, 186, 0.1);
         position: relative;
         transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        cursor: pointer;
 
         .title-icon {
           .icon-circle {

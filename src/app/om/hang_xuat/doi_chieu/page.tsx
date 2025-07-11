@@ -15,7 +15,7 @@ import { getMethodTable, getModeTable } from "@/services/selectTableApi";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Divider, Form, message, Radio, Row } from "antd";
+import { Button, Col, Divider, Form, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, {
@@ -191,7 +191,7 @@ const OMReconcile: React.FC = () => {
         node.setSelected(true);
       });
       // setRowSelected(gridRef.current.api.getSelectedNodes().length);
-      message.success(t("allChecked"));
+      showSuccess(t("allChecked"));
     }
   }, [t]);
 
@@ -200,7 +200,7 @@ const OMReconcile: React.FC = () => {
       gridRef.current.api.forEachNode((node) => {
         node.setDataValue("mVGM", true);
       });
-      message.success(t("allVGMsChecked"));
+      showSuccess(t("allVGMsChecked"));
     }
   }, [t]);
 

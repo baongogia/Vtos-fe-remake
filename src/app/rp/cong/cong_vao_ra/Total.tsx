@@ -8,8 +8,8 @@ import { GrDocumentText } from "react-icons/gr";
 import { useTranslations } from "next-intl";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { toast } from "react-toastify";
 import { getGateInOut_Total } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function Total({
   filter,
@@ -77,7 +77,7 @@ function Total({
 
   const fetchData = useCallback(async () => {
     if (!filter.timeIn || !filter.timeOut) {
-      toast.warning("Please select date");
+      showWarning(t("pleaseSelectDate"));
       return;
     }
   
@@ -114,12 +114,12 @@ function Total({
       setRowData(allData);
   
       if (allData.length === 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Lỗi không xác định");
+      showError(error.response?.data?.message || "Lỗi không xác định");
     }
   }, [filter, mes]);
 

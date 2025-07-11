@@ -5,7 +5,7 @@ import {
   FileExcelOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { Button, message, Modal, Tooltip, Upload } from "antd";
+import { Button, Modal, Tooltip, Upload } from "antd";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { UploadFile } from "antd/es/upload/interface";
@@ -13,6 +13,7 @@ import React, { useState, useMemo, useCallback, useRef } from "react";
 import * as XLSX from "xlsx";
 import { exportErrorsToExcel, DateColumnConfig } from "./exportErrorsToExcel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 export type ForeignKeyMapping = {
   field: string; // Field (dataIndex) cần tạo dropdown
@@ -56,7 +57,7 @@ export interface ImportExcelProps<T> {
     file: File,
     rowData: Partial<T>
   ) => Promise<{ size: string; type: string; uid: string; fileName: string }>;
-  mes?: { field: string; mes: string }[]; // <-- Add this line
+  mes?: { field: string; mes: string; unitKey: string }[]; // <-- Add this line
 }
 
 /**
@@ -79,8 +80,6 @@ export function ImportExcel<T extends object>({
   uniqueFields = [],
   validationRules = [],
   dateColumns = [],
-  fileUploadColumn,
-  uploadApi,
   mes = [], // <-- Add this line
 }: ImportExcelProps<T>) {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -88,9 +87,6 @@ export function ImportExcel<T extends object>({
   const [loading, setLoading] = useState<boolean>(false);
   const [previewData, setPreviewData] = useState<ImportRow<T>[]>([]);
   const [importError, setImportError] = useState<string | null>(null);
-  const [uploadLoading, setUploadLoading] = useState<Record<string, boolean>>(
-    {}
-  );
   const gridRef = useRef<AgGridReact>(null);
 
   // Track if there are any errors in the data
@@ -100,7 +96,7 @@ export function ImportExcel<T extends object>({
   const handleExportErrors = async () => {
     try {
       if (!previewData || previewData.length === 0) {
-        message.error("Không có dữ liệu để xuất lỗi");
+        showError("Không có dữ liệu để xuất lỗi");
         return;
       }
 
@@ -126,10 +122,10 @@ export function ImportExcel<T extends object>({
         dateColumns
       );
 
-      message.success("Xuất file lỗi thành công");
+      showSuccess("Xuất file lỗi thành công");
     } catch (error) {
       console.error("Error exporting errors:", error);
-      message.error("Lỗi khi xuất file lỗi");
+      showError("Lỗi khi xuất file lỗi");
     }
   };
 
@@ -702,17 +698,23 @@ export function ImportExcel<T extends object>({
           });
 
           // Filter out empty rows
-          const filteredData = processedData.filter((row) => {
-            // Check if row has any values
-            const hasValue = Object.values(row.data).some(
-              (value) =>
-                value !== null &&
-                value !== undefined &&
-                (typeof value !== "string" || value.trim() !== "")
-            );
-
-            return hasValue;
-          });
+          const filteredData = processedData
+            .filter((row) => {
+              const hasValue = Object.values(row.data).some(
+                (value) =>
+                  value !== null &&
+                  value !== undefined &&
+                  (typeof value !== "string" || value.trim() !== "")
+              );
+              return hasValue;
+            })
+            .map((row, index) => {
+              // Thêm unitKey vào bên trong row.data
+              (
+                row.data as Record<string, any>
+              ).unitKey = `uk-${Date.now()}-${index}`;
+              return row;
+            });
 
           if (filteredData.length === 0) {
             setImportError(
@@ -768,49 +770,10 @@ export function ImportExcel<T extends object>({
     }
   };
 
-  // Handle file upload for individual rows
-  const handleRowFileUpload = async (file: File, rowIndex: number) => {
-    if (!uploadApi || !fileUploadColumn) {
-      message.error("File upload API or column not configured");
-      return;
-    }
-
-    try {
-      setUploadLoading((prev) => ({ ...prev, [rowIndex]: true }));
-
-      const rowData = previewData[rowIndex]?.data || {};
-      const uploadResult = await uploadApi(file, rowData);
-
-      setPreviewData((prevData) => {
-        return prevData.map((row, idx) => {
-          if (idx === rowIndex) {
-            const updatedData = {
-              ...row.data,
-              [fileUploadColumn]: uploadResult.fileName,
-              [`uid`]: uploadResult.uid,
-            };
-            return {
-              ...row,
-              data: updatedData,
-            };
-          }
-          return row;
-        });
-      });
-
-      message.success(`File ${file.name} uploaded successfully`);
-    } catch (error) {
-      console.error("Error uploading file:", error);
-      message.error("Failed to upload file");
-    } finally {
-      setUploadLoading((prev) => ({ ...prev, [rowIndex]: false }));
-    }
-  };
-
   // Handle import action
   const handleImport = async () => {
     if (previewData.length === 0) {
-      message.error("Không có dữ liệu để nhập");
+      showError("Không có dữ liệu để nhập");
       return;
     }
 
@@ -832,21 +795,19 @@ export function ImportExcel<T extends object>({
         });
 
       if (validData.length === 0) {
-        message.error(
-          "Không có dữ liệu hợp lệ để nhập. Vui lòng sửa lỗi trước."
-        );
+        showError("Không có dữ liệu hợp lệ để nhập. Vui lòng sửa lỗi trước.");
         setLoading(false);
         return;
       }
 
       await onImport(validData);
-      message.success(
+      showSuccess(
         `Nhập thành công ${validData.length}/${previewData.length} dòng dữ liệu`
       );
       handleClose();
     } catch (error) {
       console.error("Import error:", error);
-      message.error("Lỗi khi nhập dữ liệu");
+      showError("Lỗi khi nhập dữ liệu");
     } finally {
       setLoading(false);
     }
@@ -908,6 +869,31 @@ export function ImportExcel<T extends object>({
       const { value, data } = params;
       const fieldName = params.colDef.field;
 
+      // Nếu có mes khớp cả field và unitKey thì ưu tiên hiện
+      const customMesObj = mes.find(
+        (m) => m.field === fieldName && data?.unitKey === m.unitKey
+      );
+
+      if (customMesObj) {
+        return (
+          <Tooltip
+            title={
+              <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
+                <li key="custom">{customMesObj.mes}</li>
+              </ul>
+            }
+          >
+            <div
+              style={{ display: "flex", alignItems: "center", color: "red" }}
+            >
+              <ExclamationCircleOutlined style={{ marginRight: 5 }} />
+              <span>{value}</span>
+            </div>
+          </Tooltip>
+        );
+      }
+
+      // Nếu không có mes thì check lỗi bình thường từ data.errors
       if (!data || !data.errors) {
         return value;
       }
@@ -920,17 +906,12 @@ export function ImportExcel<T extends object>({
         return value;
       }
 
-      // Find custom message for this field
-      const customMesObj = mes.find((m) => m.field === fieldName);
-
       return (
         <Tooltip
           title={
             <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
               {fieldErrors.map((err: ImportError, idx: number) => (
-                <li key={idx}>
-                  {customMesObj ? customMesObj.mes : err.message}
-                </li>
+                <li key={idx}>{err.message}</li>
               ))}
             </ul>
           }
@@ -945,127 +926,12 @@ export function ImportExcel<T extends object>({
     [mes]
   );
 
-  // Custom cell renderer for file upload
-  const FileUploadCellRenderer = useCallback(
-    (params: any) => {
-      const { value, data } = params;
-      const rowIndex = params.node.rowIndex;
-      const fieldName = params.colDef.field;
-
-      if (!data || !data.errors) {
-        return value;
-      }
-
-      const fieldErrors = data.errors.filter(
-        (err: ImportError) => err.field === fieldName
-      );
-
-      const truncateText = (text: string, maxLength: number = 10) => {
-        return text.length > maxLength
-          ? text.substring(0, maxLength) + "..."
-          : text;
-      };
-
-      if (value) {
-        const displayFileName = truncateText(value);
-
-        return (
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <Tooltip title={value}>
-              <span style={{ marginRight: "8px" }}>{displayFileName}</span>
-            </Tooltip>
-            <Upload
-              showUploadList={false}
-              beforeUpload={(file) => {
-                handleRowFileUpload(file, rowIndex);
-                return false;
-              }}
-            >
-              <Button
-                size="small"
-                loading={uploadLoading[rowIndex]}
-                icon={<UploadOutlined />}
-                type="link"
-              >
-                Thay đổi
-              </Button>
-            </Upload>
-            {fieldErrors && fieldErrors.length > 0 && (
-              <Tooltip
-                title={
-                  <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
-                    {fieldErrors.map((err: ImportError, idx: number) => (
-                      <li key={idx}>{err.message}</li>
-                    ))}
-                  </ul>
-                }
-              >
-                <ExclamationCircleOutlined
-                  style={{ color: "red", marginLeft: 5 }}
-                />
-              </Tooltip>
-            )}
-          </div>
-        );
-      }
-
-      return (
-        <div>
-          <Upload
-            showUploadList={false}
-            beforeUpload={(file) => {
-              handleRowFileUpload(file, rowIndex);
-              return false;
-            }}
-          >
-            <Button
-              size="small"
-              loading={uploadLoading[rowIndex]}
-              icon={<UploadOutlined />}
-            >
-              Tải lên
-            </Button>
-          </Upload>
-          {fieldErrors && fieldErrors.length > 0 && (
-            <Tooltip
-              title={
-                <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
-                  {fieldErrors.map((err: ImportError, idx: number) => (
-                    <li key={idx}>{err.message}</li>
-                  ))}
-                </ul>
-              }
-            >
-              <ExclamationCircleOutlined
-                style={{ color: "red", marginLeft: 5 }}
-              />
-            </Tooltip>
-          )}
-        </div>
-      );
-    },
-    [uploadLoading, handleRowFileUpload]
-  );
-
   // Generate AG-Grid column definitions
   const gridColumns: ColDef[] = useMemo(() => {
     const baseColumns = columns
       .filter((col) => col.field && col.field !== "__stt")
       .map((col) => {
-        const isRequired = col.headerClass;
-        const columnTitle = col.headerName || col.field || "";
-
-        // Special handling for file upload column
-        if (fileUploadColumn && col.field === fileUploadColumn) {
-          return {
-            ...col,
-            headerName: isRequired ? `${columnTitle} *` : columnTitle,
-            cellRenderer: FileUploadCellRenderer,
-            width: 200,
-            suppressSizeToFit: true,
-          };
-        }
-
+        // Luôn dùng ErrorCellRenderer để hiện mes nếu có
         return {
           ...col,
           cellRenderer: ErrorCellRenderer,
@@ -1129,10 +995,11 @@ export function ImportExcel<T extends object>({
     };
 
     return [...baseColumns, errorColumn];
-  }, [columns, fileUploadColumn, ErrorCellRenderer, FileUploadCellRenderer]);
-
-  console.log("gridColumns", gridColumns);
-  console.log("previewData", previewData);
+  }, [
+    columns,
+    ErrorCellRenderer,
+    // mes,
+  ]);
 
   // Row class rules for styling error rows
   const getRowClass = useCallback((params: any) => {
@@ -1229,6 +1096,7 @@ export function ImportExcel<T extends object>({
               style={{ height: 400, width: "100%" }}
             >
               <AgGridComponent
+                //thêm unitKey vào rowData để giữ nguyên cấu trúc gốc
                 rowData={previewData.map((row) => ({
                   ...row,
                   ...row.data, // Flatten data properties to top level for AG-Grid

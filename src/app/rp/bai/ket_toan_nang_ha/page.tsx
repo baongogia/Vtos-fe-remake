@@ -6,15 +6,15 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, DatePicker, Form, message, Row } from "antd";
+import { Button, Col, DatePicker, Form, Row } from "antd";
 import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { GetProps } from "react-redux";
 import "@/app/globals.css";
-import { toast } from "react-toastify";
 import { getKetToanNangHaContainer } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface Finalization {
   id?: string;
@@ -405,7 +405,7 @@ function HandlingReconciliation() {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
+    showSuccess(t("datasave"));
   }, [editedRows, t]);
 
   // Xóa các dòng được chọn
@@ -418,9 +418,9 @@ function HandlingReconciliation() {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
   // #endregion
@@ -460,16 +460,16 @@ function HandlingReconciliation() {
       );
       const data = res.data.data;
       console.log("Data fetched: ", data);
-      toast.success("Data fetched successfully");
+      showSuccess(t("fetchSuccess"));
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
   const onFinish = (values: any) => {
     const dateRange = values.dateRange;
     if (!dateRange || dateRange.length !== 2) {
-      toast.warning("Please select a valid date range");
+      showWarning(t("pleaseSelectDateRange"));
       return;
     } else {
       const fromDate = dateRange[0].format("YYYY-MM-DD HH:mm");

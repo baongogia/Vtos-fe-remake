@@ -13,6 +13,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showWarning } from "@/hooks/useNotification";
 import { gerReportContExImBarge } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
@@ -20,10 +21,10 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoPrint } from "react-icons/io5";
-import { toast } from "react-toastify";
 
 function BargeImportExportContainerReport() {
   const t = useTranslations("BargeImportExportContainerReport");
+  const mes = useTranslations("HandleNotion");
   const [selectedMethod, setSelectedMethod] = useState<"IN" | "OUT">("IN");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
@@ -111,12 +112,12 @@ function BargeImportExportContainerReport() {
         setFullData(res.data.sumCont);
 
         if (allData.length === 0) {
-          toast.warning("Không có dữ liệu");
+          showWarning(mes("nofind"));
         } else {
-          toast.success("Lấy dữ liệu thành công");
+          showInfo(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching worker data");
+        showError(error.response?.data || "Error fetching worker data");
       }
     },
     []

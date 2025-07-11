@@ -10,9 +10,9 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getBienDongBai } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -145,13 +145,13 @@ function YardFluctuationReport() {
       );
       const allData = res.data.data;
       if (allData.length === 0) {
-        toast.warning("No data found");
+        showWarning(t("noDataFound"));
         return;
       } else {
-        toast.success("Data fetched successfully");
+        showSuccess(t("fetchSuccess"));
       }
     } catch (error: any) {
-      toast.error(error.response.message);
+      showError(error.response.message);
     }
   };
   // Handle filter form submission
@@ -167,7 +167,7 @@ function YardFluctuationReport() {
       toDate,
     };
     if (!fromDate || !toDate) {
-      toast.warning("Please select date range");
+      showWarning(t("pleaseSelectDateRange"));
       return;
     } else {
       fetchData(requestData);

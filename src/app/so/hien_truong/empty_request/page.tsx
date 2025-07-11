@@ -12,8 +12,8 @@ import { FaCheck } from "react-icons/fa";
 import LayoutContent from "./../../../../components/layoutContent/index";
 
 import { ColDef } from "@ag-grid-community/core";
-import { toast } from "react-toastify";
 import "./style.scss";
+import { showError } from "@/hooks/useNotification";
 
 export default function page() {
   // const t = useTranslations();
@@ -321,7 +321,7 @@ export default function page() {
                 <Button
                   type="primary"
                   onClick={() =>
-                    toast.error("Load fail/ Không có dữ liệu Cont stacking")
+                    showError("Load fail/ Không có dữ liệu Cont stacking")
                   }
                 >
                   Nạp dữ liệu
@@ -362,7 +362,7 @@ export default function page() {
               </Col>
               <Col span="4">
                 <Button
-                  onClick={() => toast.error("Vui lòng xác định số container")}
+                  onClick={() => showError("Vui lòng xác định số container")}
                   style={{ width: "100%", height: "100%" }}
                   type="primary"
                 >

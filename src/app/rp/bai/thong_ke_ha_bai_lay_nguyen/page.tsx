@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import "./style.scss";
 import { ColDef } from "@ag-grid-community/core";
-import { toast } from "react-toastify";
 import { getYardDropOffOrPickupStatistics } from "@/services/rp/api";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -16,6 +15,7 @@ import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate: string,
@@ -68,7 +68,7 @@ function YardDropOffOrPickupStatistics() {
       setFullData(res.data.sumCont);
       console.log("fullData", res.data.sumCont);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 

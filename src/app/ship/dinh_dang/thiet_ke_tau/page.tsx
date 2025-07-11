@@ -19,7 +19,7 @@ import {
   updateBayDesign,
   updateShipDesign,
 } from "@/services/ship-planning/api";
-import { Col, message, Popconfirm, Radio, Row } from "antd";
+import { Col, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -32,7 +32,7 @@ import { useSelector } from "react-redux";
 import "./index.scss";
 import { debounce } from "lodash";
 import { useTranslations } from "next-intl";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface SavedData {
   cBay: string;
@@ -215,9 +215,9 @@ function ShipDesign() {
     setCopiedData(dataToCopy);
 
     if (dataToCopy.length > 0) {
-      message.success(t("dataCopy"));
+      showSuccess(t("dataCopy"));
     } else {
-      message.warning(t("noMatchingData"));
+      showWarning(t("noMatchingData"));
     }
 
     console.log("Copied data:", dataToCopy);
@@ -227,7 +227,7 @@ function ShipDesign() {
     setIsPasteActive((prev) => !prev); // Toggle paste state
     setIsCopyActive(false);
     if (copiedData.length === 0) {
-      message.warning(t("noDataPaste"));
+      showWarning(t("noDataPaste"));
       return;
     }
 
@@ -244,7 +244,7 @@ function ShipDesign() {
     setShipDesignData(updatedData);
 
     // console.log("Data pasted into bay:", selectedBay, newData);
-    message.success(t("dataPasteSuccess"));
+    showSuccess(t("dataPasteSuccess"));
     updateBayState(selectedBay, updatedData);
     updateBayConfigurations(shipDesignData);
   };
@@ -410,22 +410,22 @@ function ShipDesign() {
     );
 
     if (!allRowsFilled) {
-      message.warning(t("validateDeckRowsError"));
+      showWarning(t("validateDeckRowsError"));
       return false;
     }
 
     if (!allTiersFilled) {
-      message.warning(t("validateDeckTiersError"));
+      showWarning(t("validateDeckTiersError"));
       return false;
     }
 
     if (!allRowsHamFilled) {
-      message.warning(t("validateHoldRowsError"));
+      showWarning(t("validateHoldRowsError"));
       return false;
     }
 
     if (!allTiersHamFilled) {
-      message.warning(t("validateHoldTiersError"));
+      showWarning(t("validateHoldTiersError"));
       return false;
     }
 
@@ -665,7 +665,7 @@ function ShipDesign() {
   };
   const handleClear = () => {
     if (!selectedBay) {
-      message.warning(`${t("toastWarningClear")}`);
+      showWarning(`${t("toastWarningClear")}`);
       return;
     }
     // Lọc ra các dữ liệu không thuộc bay đang chọn
@@ -683,7 +683,7 @@ function ShipDesign() {
     setHighedDivs(new Set());
     setSnowedDivs(new Set());
 
-    message.success(`${t("toast")} ${selectedBay}.`);
+    showSuccess(`${t("toast")} ${selectedBay}.`);
 
     // console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
   };
@@ -1243,7 +1243,7 @@ function ShipDesign() {
 
     if (isEditing) {
       if (!editableValue.trim()) {
-        message.warning(t("validateBayNumber"));
+        showWarning(t("validateBayNumber"));
         return;
       }
 
@@ -1253,7 +1253,7 @@ function ShipDesign() {
       // );
 
       // if (isDuplicate) {
-      //   message.warning("Bay đã tồn tại. Vui lòng nhập bay khác.");
+      //   showWarning("Bay đã tồn tại. Vui lòng nhập bay khác.");
       //   return;
       // }
 

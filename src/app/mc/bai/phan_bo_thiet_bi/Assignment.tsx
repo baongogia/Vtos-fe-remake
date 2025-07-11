@@ -9,7 +9,6 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import "./index.scss";
-import { toast } from "react-toastify";
 import {
   addAssignedEquipmentAreas,
   getAssignedEquipmentAreas,
@@ -25,6 +24,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import CRadio from "@/components/basicUI/Cradio";
 import ActionButtons from "@/components/action-button";
 import Draggable from "react-draggable";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 type Column = { field: string; headerName: string };
 
@@ -125,7 +125,7 @@ const Assignment: React.FC = () => {
 
       setRowData(rows);
     } catch (err: any) {
-      toast.error(err?.response?.data || "Error fetching data");
+      showError(err?.response?.data || "Error fetching data");
     }
   }, [blockSelect, equipSelect]);
 
@@ -349,7 +349,7 @@ const Assignment: React.FC = () => {
     // );
   
     if ( !isAssign && !isUnAssign && !isUnAssignAll) {
-      toast.warning("Không có dữ liệu bị thay đổi");
+      showInfo(t("noChangesToSave"));
       return;
     }
   
@@ -380,7 +380,7 @@ const Assignment: React.FC = () => {
     };
   
     await addAssignedEquipmentAreas(payload);
-    toast.success("Phân bổ thiết bị thành công");
+    showSuccess(t("success"));
     setIsAssign(false);
 setIsUnAssign(false);
 setIsUnAssignAll(false);

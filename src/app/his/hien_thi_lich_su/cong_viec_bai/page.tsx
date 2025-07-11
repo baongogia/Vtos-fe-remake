@@ -1,21 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { getYardWork } from "@/services/his/api";
 import dayjs from "dayjs";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface YardWork
 export interface YardWork {
@@ -76,12 +75,12 @@ const YardWork: React.FC = () => {
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning(t("noData"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(t("success"));
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
@@ -163,6 +162,13 @@ const YardWork: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -232,13 +238,20 @@ const YardWork: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              {/* <InputSearch placeholder={t("search")} /> */}
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={13}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
               // columnFlex={1}
             />
           </>

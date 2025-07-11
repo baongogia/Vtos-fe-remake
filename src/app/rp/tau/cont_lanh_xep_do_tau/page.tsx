@@ -12,8 +12,8 @@ import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKey: string,
   cntrClass?: string,
@@ -36,7 +36,7 @@ function ColdContainerLoadingUnloadingReport() {
     status?: string,
   ) => {
     if (!shipKey) {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -51,12 +51,12 @@ function ColdContainerLoadingUnloadingReport() {
       setFullData(response.data.sumCont);
 
       if (allData.length === 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      showError(error.response.data.message);
     }
   }, [mes]);
 

@@ -4,6 +4,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getColdContainerHandover } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -12,7 +13,6 @@ import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface ColdContainer {
   cntrNo: string;
@@ -34,6 +34,7 @@ interface ColdContainer {
 function ColdContainerHandoverRecord() {
   const [form] = Form.useForm();
   const t = useTranslations("ColdContainerHandoverRecord");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<ColdContainer[]>([]);
@@ -72,18 +73,18 @@ function ColdContainerHandoverRecord() {
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("No data found!");
+        showWarning(mes("nofind"));
       } else {
-        toast.success("Data fetched successfully !");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
   const onFinish = (values: any) => {
     if (!values.shipKey) {
-      toast.warning("Please select a ship!");
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     fetchData(values.shipKey, values.oprCd, values.cntrClass);

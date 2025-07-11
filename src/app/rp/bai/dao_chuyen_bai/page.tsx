@@ -10,12 +10,12 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import { toast } from "react-toastify";
 import { getYardTransferOperations } from "@/services/rp/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate: string,
@@ -62,7 +62,7 @@ function YardTransferOperations() {
       setFullData(res.data.sumCont);
       console.log("fullData", res.data.sumCont);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 

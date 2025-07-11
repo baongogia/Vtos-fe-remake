@@ -10,7 +10,6 @@ import Cselect from "@/components/basicUI/Cselect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Total from "./Total";
 import Details from "./Details";
-import { toast } from "react-toastify";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -21,9 +20,11 @@ import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CradioGroup from "@/components/basicUI/CradioGroup";
+import { showWarning } from "@/hooks/useNotification";
 dayjs.extend(utc);
 function ContainerLoadingUnloadingProductivityReportBarge() {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
+  const mes = useTranslations("HandleNotion");
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
   const [fullData, setFullData] = useState<any>({});
   const [filter, setFilter] = useState<any>({});
@@ -36,7 +37,7 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
 
     if (!fromDate || !toDate) {
       // Kiểm tra giá trị sau khi lấy
-      toast.warning("Please select date range");
+      showWarning(mes("warning.selectDate"));
       return;
     }
 

@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { showInfo } from "@/hooks/useNotification";
+import { showWarning } from "@/hooks/useNotification";
 import { getBayRef, getBRT } from "@/services/yard/api";
 import { Typography } from "antd";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./style.scss";
+import { useTranslations } from "next-intl";
 
 type BayViewProps = {
   BLOCK: string;
@@ -81,6 +82,7 @@ const BayView: React.FC<BayViewProps> = ({
 
   // Store original data for comparison
   const originalDataRef = useRef<Data[]>([]);
+  const t = useTranslations("BayView")
 
   // Function to handle mouse down on a cell
   const handleMouseDown = (
@@ -337,7 +339,7 @@ const BayView: React.FC<BayViewProps> = ({
   useEffect(() => {
     if (!BLOCK) {
       if (!hasShownToast.current) {
-        showInfo("Please select a block");
+        showWarning(t("selectBlock"));
         hasShownToast.current = true;
       }
       return;

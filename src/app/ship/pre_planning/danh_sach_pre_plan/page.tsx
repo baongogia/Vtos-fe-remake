@@ -4,9 +4,10 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col, InputNumber, message, Modal, Row } from "antd";
+import { Col, InputNumber, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -170,7 +171,7 @@ function PrePlanList() {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
+    showSuccess(t("dataSaved"));
   }, [editedRows, t]);
 
   const addRow = useCallback(() => {
@@ -213,9 +214,9 @@ function PrePlanList() {
       }
       setRowData((prev) => [...prev, ...newRows]);
       setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
+      showSuccess(t("rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("invalidRowCount"));
+      showError(t("invalidRowCount"));
     }
   }, [newRowsCount, rowData, t]);
 
@@ -231,9 +232,9 @@ function PrePlanList() {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      showSuccess(t("rowsDeleted"));
     } else {
-      message.warning(t("noRowsSelected"));
+      showWarning(t("noRowsSelected"));
     }
   }, [rowData, t]);
 

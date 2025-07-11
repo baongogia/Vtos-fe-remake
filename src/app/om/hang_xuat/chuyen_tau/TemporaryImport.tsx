@@ -9,6 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import {
   getArr,
@@ -31,7 +32,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   searchTerm: string;
@@ -82,7 +82,7 @@ const TemporaryImportForReExport: React.FC = () => {
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -145,12 +145,12 @@ const TemporaryImportForReExport: React.FC = () => {
         setRowData(modifiedData);
         console.log({ modifiedData });
         if (modifiedData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -159,13 +159,13 @@ const TemporaryImportForReExport: React.FC = () => {
   const handleRowSelection = async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("No row selected");
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
     // Lấy dòng đầu tiên được chọn
     const selectedRow = selectedNodes[0]?.data;
     if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
-      toast.error("Missing shipCD or shipYear in selected row");
+      showError(t("missingShipCDShipYear"));
       return;
     }
   };
@@ -191,7 +191,7 @@ const TemporaryImportForReExport: React.FC = () => {
         }
         setShipYear(updatedShipYear);
       } catch (error: any) {
-        toast.error("Failed to fetch ship year or sequence", error);
+        showError("Failed to fetch ship year or sequence", error);
       }
     }
     if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
@@ -202,7 +202,7 @@ const TemporaryImportForReExport: React.FC = () => {
           : [];
         setNewArr(updatedNewArr);
       } catch (error: any) {
-        toast.error("Failed to fetch sequence", error);
+        showError("Failed to fetch sequence", error);
       }
     }
   };
@@ -210,7 +210,7 @@ const TemporaryImportForReExport: React.FC = () => {
   const onSaveSelectedRows = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelect"));
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
     const selectedRows = selectedNodes.map((node) => node.data);
@@ -237,12 +237,12 @@ const TemporaryImportForReExport: React.FC = () => {
         res = await updateImpToExp(item);
       }
       if (res?.data?.success) {
-        toast.success(mes("savesuccess"));
+        showSuccess(mes("savesuccess"));
       } else {
-        toast.error(mes("savefail"));
+        showError(mes("savefail"));
       }
     } catch (error: any) {
-      toast.error(error.response?.data);
+      showError(error.response?.data);
     }
   }, [mes]);
 

@@ -907,7 +907,12 @@
     "createdBy": "Tạo bởi",
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
-    "fpod": "Cảng đích"
+    "fpod": "Cảng đích",
+    "Errorsztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "error_validate_internal_size": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+    "error_duplicate_vpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
+    "error_invalid_vpos_length": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
+    "error_vpos_errors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại."
   },
   "Reconcile": {
     "dMethodCD": "Phương thức giao nhận",
@@ -1456,7 +1461,8 @@
     "query": "Truy vấn",
     "selectDate": "Chọn ngày",
     "selectTime": "Chọn giờ",
-    "administrator": "Chọn người điều hành"
+    "administrator": "Chọn người điều hành",
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!"
   },
   "ReportReeferContOutput": {
     "containerNo": "Số container",
@@ -2004,7 +2010,8 @@
     "cancelexport": "Hủy xuất tàu",
     "handle": "Xử lý container rỗng/xếp hàng",
     "temporary": "Tạm nhập/tái xuất",
-    "shipcode": "Mã tàu"
+    "shipcode": "Mã tàu",
+    "missingShipCDShipYear": "Không tìm thấy mã tàu hoặc năm tàu trong dòng đã chọn"
   },
   "PreBooked": {
     "commandNo": "Số Lệnh",
@@ -2336,7 +2343,8 @@
       "noRowsSelected": "Không có dòng nào được chọn để xóa.",
       "selectShipFirst": "Vui lòng chọn tàu !!",
       "noRowsSelect": "Không có dòng nào được chọn !",
-      "selectOpr": "Vui lòng chọn hãng khai thác !"
+      "selectOpr": "Vui lòng chọn hãng khai thác !",
+      "selectDate": "Vui lòng chọn ngày!"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
@@ -2997,7 +3005,8 @@
     "sealNumber2": "Số niêm chì 2",
     "emptyContainerList": "Danh sách các container rỗng",
     "loadedContainer": "Danh sách các container đã đóng hàng",
-    "query": "Truy Vấn"
+    "query": "Truy Vấn",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
   },
   "StuffingUnstuffingEmptyContainer": {
     "stuffingCommodity": "Đóng hàng",
@@ -3055,7 +3064,8 @@
     "loadedContainer": "Danh sách các container đã đóng hàng",
     "query": "Truy Vấn",
     "containerCondition": "Tình trạng vỏ",
-    "expiryDate": "Ngày hạn lệnh"
+    "expiryDate": "Ngày hạn lệnh",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
   },
   "ConfirmServiceOrder": {
     "commandListNotFinish": "Danh sách lệnh chưa hoàn tất",
@@ -3127,7 +3137,8 @@
     "entranceGate": "Cổng vào",
     "query": "Truy vấn",
     "cancelJob": "Hủy công việc",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "APIError": "Không thể lấy dữ liệu từ API!"
   },
   "BargeExport": {
     "allocation": "Phân phối",
@@ -3375,7 +3386,8 @@
     "today": "Đến Ngày",
     "Orderno": "Số lệnh",
     "onlyshow": "Chỉ hiển thị số lệnh còn lại",
-    "contNo": "Số container"
+    "contNo": "Số container",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
   },
   "YardConfigure": {
     "selected": "Chọn",
@@ -3440,7 +3452,9 @@
     "rightToLeftTopDown": "Phải sang trái - Trên xuống dưới",
     "leftToRightBottomUp": "Trái sang phải - Dưới lên trên",
     "rightToLeftBottomUp": "Phải sang trái - Dưới lên trên",
-    "rowNo": "Số hàng"
+    "rowNo": "Số hàng",
+    "success": "Phân bổ thiết bị thành công",
+    "noChangesToSave": "Không có dữ liệu bị thay đổi"
   },
   "ShipJob": {
     "job": "Công Việc",
@@ -3965,7 +3979,7 @@
   },
   "ConfirmShipInformation": {
     "vesselSchedule": "Lịch trình tàu",
-    "voy": "Chuyến",
+    "voy": "Chuyến Nhập/Xuất",
     "status": "Trạng thái",
     "shipID": "ID Tàu",
     "shipVoy": "Chuyến tàu",
@@ -4179,7 +4193,7 @@
     "create_yard_success": "Tạo mới bãi thành công!",
     "update_yard_prefix": "Cập nhật bãi",
     "update_yard_suffix": "thành công!",
-    "create_yard_prefix": "Tạo mới bãi", 
+    "create_yard_prefix": "Tạo mới bãi",
     "create_yard_suffix": "thành công!",
     "delete_yard_success": "Xóa bãi thành công!",
     "save_yard_error": "Lỗi khi lưu bãi: ",
@@ -4396,7 +4410,9 @@
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "query": "Truy vấn",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "noData": "Không có dữ liệu",
+    "success": "Lấy dữ liệu thành công"
   },
   "CraneWork": {
     "ctnNo": "Số container",
@@ -4475,7 +4491,9 @@
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "query": "Truy vấn",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "noData": "Không có dữ liệu",
+    "success": "Lấy dữ liệu thành công"
   },
   "CodeConversion": {
     "operation": "Hãng khai thác",
@@ -4721,7 +4739,9 @@
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "query": "Truy vấn",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "noData": "Không có dữ liệu",
+    "success": "Lấy dữ liệu thành công"
   },
   "ContainerWarning": {
     "ctnNo": "Số container",
@@ -4849,7 +4869,9 @@
     "query": "Truy vấn",
     "search": "Tìm kiếm...",
     "yardDropContainerWeighing": "Cân container hạ bãi",
-    "serviceWeighing": "Cân dịch vụ"
+    "serviceWeighing": "Cân dịch vụ",
+    "noData": "Không có dữ liệu",
+    "success": "Lấy dữ liệu thành công"
   },
   "Login": {
     "success": "Đăng nhập thành công!",
@@ -5022,7 +5044,9 @@
     "yardPosition": "Vị trí bãi",
     "sealNumber": "Số niêm chì",
     "sealNumber1": "Số niêm chì 1",
-    "sealNumber2": "Số niêm chì 2"
+    "sealNumber2": "Số niêm chì 2",
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!",
+    "pleaseSelectDate": "Vui lòng chọn ngày"
   },
   "YardTransferOperations": {
     "fromDate": "Từ ngày",
@@ -5091,7 +5115,10 @@
     "note": "Ghi chú",
     "totalTEU": "Tổng TEU",
     "totalWeight": "Tổng khối lượng",
-    "totalContainers": "Tổng Container"
+    "totalContainers": "Tổng Container",
+    "noDataFound": "Không có dữ liệu",
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
   },
   "YardDropOffOrPickupStatistics": {
     "fromDate": "Từ ngày",
@@ -5174,7 +5201,8 @@
     "totalweight": "Tổng trọng lượng",
     "search": "Tìm kiếm",
     "truyvan": "Truy vấn",
-    "switchOperation": "Đảo chuyển"
+    "switchOperation": "Đảo chuyển",
+    "pleaseSelectDate": "Vui lòng chọn ngày"
   },
   "RegionalPlan": {
     "priority": "Ưu tiên",
@@ -5294,7 +5322,8 @@
     "oprCD": "Hãng khai thác",
     "fullQTY": "Số lượng đầy",
     "emptyQTY": "Số lượng rỗng",
-    "total": "Tổng"
+    "total": "Tổng",
+    "pleaseSelectDirection": "Vui lòng chọn hướng!"
   },
   "ContainerImportExportList": {
     "detail": "Chi tiết",
@@ -5359,7 +5388,8 @@
     "domesticOrForeign": "Hàng nội/ngoại",
     "note": "Ghi chú",
     "transferPort": "Cảng chuyển",
-    "deliveryPort": "Cảng giao nhận"
+    "deliveryPort": "Cảng giao nhận",
+    "pleaseSelectDirection": "Vui lòng chọn hướng!"
   },
   "HandlingReconciliation": {
     "confirm": "Xác nhận",
@@ -5402,7 +5432,9 @@
     "dttt": "DTTT",
     "class": "Hướng",
     "job": "Công việc",
-    "vehicle": "Phương tiện"
+    "vehicle": "Phương tiện",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!"
   },
   "YardStorageReport": {
     "cntrNo": "Số container",
@@ -5518,7 +5550,9 @@
     "totalWeight": "Tổng trọng lượng",
     "loadCargo": "Đóng hàng",
     "unloadCargo": "Rút hàng",
-    "method": "Phương thức"
+    "method": "Phương thức",
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!",
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
   },
   "OrderIssuance": {
     "truyvan": "Truy Vấn",
@@ -5658,7 +5692,8 @@
     "exclude": "Loại trừ",
     "timeIn": "Từ ngày",
     "timeOut": "Đến ngày",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "pleaseSelectDate": "Vui lòng chọn ngày"
   },
   "Output": {
     "device": "Thiết bị",
@@ -5927,7 +5962,8 @@
     "typeWork": "Loại Công Việc",
     "note": "Ghi chú",
     "Staff": "Nhân viên",
-    "yardPosition": "Vị trí"
+    "yardPosition": "Vị trí",
+    "pleaseSelectDate": "Vui lòng chọn ngày!"
   },
   "ContainerThroughputReportPort": {
     "Total": "Tổng",
@@ -6379,7 +6415,9 @@
   "TrainSchedule": {
     "title": "Thêm Lịch Trình Tàu",
     "placeholder": "Số dòng bạn muốn thêm",
-    "thisLane": "cảng này"
+    "thisLane": "cảng này",
+    "selectServiceCode": "Vui lòng chọn Service Code!",
+    "enterServiceName": "Vui lòng nhập Service Name!"
   },
   "Direction": {
     "code": "Mã",
@@ -6495,7 +6533,10 @@
       "cargoType": "Loại hàng",
       "podFpod": "POD/FPOD",
       "transitMode": "Transit Mode",
-      "containerReturnLocation": "Nơi trả vỏ"
+      "containerReturnLocation": "Nơi trả vỏ",
+      "pleaseSelectRow": "Vui lòng chọn dòng",
+      "printLocationSuccess": "In phiếu vị trí thành công",
+      "printCommandSuccess": "In phiếu EIR thành công"
     },
     "queryInfo": {
       "queryInfo": "Truy Vấn Thông Tin",
@@ -6681,5 +6722,18 @@
     "confirm": "Xác nhận",
     "cancel": "Hủy",
     "job_confirm_complete_description": "Bạn có chắc chắn hạ container vào vị trí này không?"
+  },
+  "BayDetail": {
+    "pleaseSelectTractor": "Vui lòng chọn xe đầu kéo",
+    "startSuccess": "Bắt đầu thành công !",
+    "jobNotInA": "Công việc không ở trạng thái A!",
+    "jobNotInB": "Công việc không ở trạng thái B!",
+    "success": "Hoàn thành công việc!"
+  },
+  "BayView": {
+    "selectBlock": "Vui lòng chọn block!"
+  },
+  "RowView": {
+    "selectBlock": "Vui lòng chọn Block!"
   }
 }

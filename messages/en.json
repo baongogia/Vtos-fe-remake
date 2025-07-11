@@ -894,7 +894,12 @@
     "createdBy": "Created By",
     "isShipside": "Ship Side",
     "cCangXD": "Port Of Loading",
-    "fpod": "Destination Port"
+    "fpod": "Destination Port",
+    "Errorsztp": "An error occurred while retrieving the internal size",
+    "error_validate_internal_size": "An error occurred while validating internal size",
+    "error_duplicate_vpos": "Duplicate position (vPos) detected. Please check again",
+    "error_invalid_vpos_length": "The position (vPos) must be exactly 6 characters. Please check again.",
+    "error_vpos_errors": "There is an error in the position data. Please check again"
   },
   "Reconcile": {
     "reconcile": "Reconcile",
@@ -1449,7 +1454,8 @@
     "query": "Query",
     "selectDate": "Select date",
     "selectTime": "Select time",
-    "administrator": "Administrator"
+    "administrator": "Administrator",
+    "fetchSuccess": "Data fetched successfully!"
   },
   "ReportReeferContOutput": {
     "containerNo": "Container No.",
@@ -1999,7 +2005,8 @@
     "cancelexport": "Cancel ship export",
     "handle": "Empty handling/loading",
     "temporary": "Temporary import/export",
-    "shipcode": "Ship Code"
+    "shipcode": "Ship Code",
+    "missingShipCDShipYear": "Missing ship CD or ship year in selected row"
   },
   "PreBooked": {
     "commandNo": "Command Number",
@@ -2319,7 +2326,8 @@
       "noRowsSelected": "No rows selected to delete.",
       "selectShipFirst": "Please select a ship first !",
       "noRowsSelect": "No rows selected !",
-      "selectOpr": "Please select operation !"
+      "selectOpr": "Please select operation !",
+      "selectDate": "Please select date !"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -2961,7 +2969,8 @@
     "sealNumber2": "Seal Number 2",
     "emptyContainerList": "Empty container list",
     "loadedContainer": "Loaded container list",
-    "query": "Query"
+    "query": "Query",
+    "pleaseSelectDateRange": "Please select date range"
   },
   "StuffingUnstuffingEmptyContainer": {
     "stuffingCommodity": "Stuffing Commodity",
@@ -3019,7 +3028,8 @@
     "loadedContainer": "Loaded container list",
     "query": "Query",
     "containerCondition": "Container Condition",
-    "expiryDate": "Expiry Date"
+    "expiryDate": "Expiry Date",
+    "pleaseSelectDateRange": "Please select date range"
   },
   "ConfirmServiceOrder": {
     "commandListNotFinish": "Unfinished command list",
@@ -3091,7 +3101,8 @@
     "entranceGate": "Entrance Gate",
     "query": "Query",
     "cancelJob": "Cancel Job",
-    "search": "Search..."
+    "search": "Search...",
+    "APIError": "Unable to fetch data from API!"
   },
   "BargeImport": {
     "allocation": "Allocation",
@@ -3340,7 +3351,8 @@
     "Orderno": "Order No",
     "commandIssuedBy": "Command Issued",
     "onlyshow": "Show only remaining orders",
-    "contNo": "Container No"
+    "contNo": "Container No",
+    "pleaseSelectDateRange": "Please select date range"
   },
   "YardConfigure": {
     "selected": "Selected",
@@ -3405,7 +3417,9 @@
     "leftToRightTopDown": "Left to Right - Top to Bottom",
     "rightToLeftTopDown": "Right to Left - Top to Bottom",
     "leftToRightBottomUp": "Left to Right - Bottom to Top",
-    "rightToLeftBottomUp": "Right to Left - Bottom to Top"
+    "rightToLeftBottomUp": "Right to Left - Bottom to Top",
+    "success": "Equipment allocation success",
+    "noChangesToSave": "No changes to save"
   },
   "ShipJob": {
     "job": "Job",
@@ -4397,7 +4411,9 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search..."
+    "search": "Search...",
+    "noData": "No data",
+    "success": "Success"
   },
   "CraneWork": {
     "ctnNo": "Container Number",
@@ -4476,7 +4492,9 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search..."
+    "search": "Search...",
+    "noData": "No data",
+    "success": "Success"
   },
   "CodeConversion": {
     "operation": "Operation",
@@ -4720,7 +4738,9 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search..."
+    "search": "Search...",
+    "noData": "No data",
+    "success": "Success"
   },
   "ContainerWarning": {
     "ctnNo": "Container Number",
@@ -4848,7 +4868,9 @@
     "query": "Query",
     "search": "Search...",
     "yardDropContainerWeighing": "Yard drop container weighing",
-    "serviceWeighing": "Service weighing"
+    "serviceWeighing": "Service weighing",
+    "noData": "No data",
+    "success": "Success"
   },
   "Login": {
     "success": "Login successfully!",
@@ -5020,7 +5042,9 @@
     "yardPosition": "Yard Position",
     "sealNumber": "Seal Number",
     "sealNumber1": "Seal Number 1",
-    "sealNumber2": "Seal Number 2"
+    "sealNumber2": "Seal Number 2",
+    "fetchSuccess": "Data fetched successfully!",
+    "pleaseSelectDate": "Please select date!"
   },
   "YardTransferOperations": {
     "fromDate": "From date",
@@ -5089,7 +5113,10 @@
     "note": "Note",
     "totalContainers": "Total Containers",
     "totalTEU": "Total TEU",
-    "totalWeight": "Total Weight"
+    "totalWeight": "Total Weight",
+    "noDataFound": "No data found",
+    "fetchSuccess": "Data fetched successfully!",
+    "pleaseSelectDateRange": "Please select date range"
   },
   "YardDropOffOrPickupStatistics": {
     "fromDate": "From Day",
@@ -5172,7 +5199,8 @@
     "totalweight": "Total Weight",
     "search": "Search...",
     "truyvan": "Query",
-    "switchOperation": "Switch Operation"
+    "switchOperation": "Switch Operation",
+    "pleaseSelectDate": "Please select date"
   },
   "RegionalPlan": {
     "priority": "Priority",
@@ -5307,7 +5335,9 @@
     "totalWeight": "Total Weight",
     "loadCargo": "Load Cargo",
     "unloadCargo": "Unload Cargo",
-    "method": "Method"
+    "method": "Method",
+    "fetchSuccess": "Data fetched successfully!",
+    "pleaseSelectDateRange": "Please select date range"
   },
   "OrderIssuance": {
     "truyvan": "Query",
@@ -5447,7 +5477,8 @@
     "exclude": "Exclude",
     "timeIn": "From date",
     "timeOut": "To date",
-    "query": "Query"
+    "query": "Query",
+    "pleaseSelectDate": "Please select date!"
   },
   "Output": {
     "device": "Device",
@@ -5518,7 +5549,8 @@
     "oprCD": "Operator",
     "fullQTY": "Full Quantity",
     "emptyQTY": "Empty Quantity",
-    "total": "Total"
+    "total": "Total",
+    "pleaseSelectDirection": "Please select direction!"
   },
   "ContainerImportExportList": {
     "detail": "Detail",
@@ -5583,7 +5615,8 @@
     "domesticOrForeign": "Domestic/Foreign",
     "note": "Note",
     "transferPort": "Transfer Port",
-    "deliveryPort": "Delivery Port"
+    "deliveryPort": "Delivery Port",
+    "pleaseSelectDirection": "Please select direction!"
   },
   "HandlingReconciliation": {
     "confirm": "Confirmation",
@@ -5626,7 +5659,9 @@
     "dttt": "DTTT",
     "class": "Direction",
     "job": "Job",
-    "vehicle": "Vehicle"
+    "vehicle": "Vehicle",
+    "pleaseSelectDateRange": "Please select date range",
+    "fetchSuccess": "Data fetched successfully!"
   },
   "YardStorageReport": {
     "cntrNo": "Container Number",
@@ -5911,7 +5946,8 @@
     "typeWork": "Type of Work",
     "note": "Note",
     "Staff": "Staff",
-    "yardPosition": "Yard Position"
+    "yardPosition": "Yard Position",
+    "pleaseSelectDate": "Please select date!"
   },
   "ContainerThroughputReportPort": {
     "Total": "Total",
@@ -6362,7 +6398,9 @@
   "TrainSchedule": {
     "title": "Add New Train Schedule",
     "placeholder": "Number of rows want to add",
-    "thisLane": "this"
+    "thisLane": "this",
+    "selectServiceCode": "Please select Service Code!",
+    "enterServiceName": "Please enter Service Name!"
   },
   "Direction": {
     "code": "Code",
@@ -6478,7 +6516,10 @@
       "cargoType": "Cargo Type",
       "podFpod": "POD/FPOD",
       "transitMode": "Transit Mode",
-      "containerReturnLocation": "Container Return Location"
+      "containerReturnLocation": "Container Return Location",
+      "pleaseSelectRow": "Please select row",
+      "printLocationSuccess": "Print location success",
+      "printCommandSuccess": "Print EIR success"
     },
     "queryInfo": {
       "queryInfo": "Query Information",
@@ -6658,5 +6699,18 @@
     "confirm": "Yes",
     "cancel": "No",
     "job_confirm_complete_description": "Are you sure you want to drop the container at this position?"
+  },
+  "BayDetail": {
+    "pleaseSelectTractor": "Please select tractor",
+    "startSuccess": "Start success",
+    "jobNotInA": "Job not in A state!",
+    "jobNotInB": "Job not in B state!",
+    "success": "Job complete"
+  },
+  "BayView": {
+    "selectBlock": "Please select Block!"
+  },
+  "RowView": {
+    "selectBlock": "Please select Block!"
   }
 }

@@ -16,9 +16,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { toast } from "react-toastify";
 import { getBaoCaoSanLuongXepDoContTheoSaLanAll } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showInfo } from "@/hooks/useNotification";
 
 interface DetailsProps {
   filter: any;
@@ -26,6 +26,7 @@ interface DetailsProps {
 }
 export default function Total({ filter, onSubmit }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
+  const mes = useTranslations("HandleNotion");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
@@ -463,9 +464,9 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
         );
         const allData = res.data.data;
         console.log(" Total ~ allData:", allData);
-        toast.success("Load data success !");
+        showInfo(mes("successs"));
       } catch (error: any) {
-        toast.error(error.message);
+        showError(error.message);
       }
     },
     []

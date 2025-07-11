@@ -9,10 +9,10 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import "./style.scss";
 import Cselect from "@/components/basicUI/Cselect";
-import { toast } from "react-toastify";
 import { getHandoverRecordDamagedContainer } from "@/services/rp/api";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -27,6 +27,7 @@ interface SizeCheckboxes {
 function DamagedContainerHandoverRecord() {
   const [form] = Form.useForm();
   const t = useTranslations("DamagedContainerHandoverRecord");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [sizeCheckboxes, setSizeCheckboxes] = useState<SizeCheckboxes>({
     all: false,
@@ -97,18 +98,20 @@ function DamagedContainerHandoverRecord() {
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("No data found!");
+        showWarning(mes("nofind"));
       } else {
-        toast.success("Data fetched successfully !");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(mes("error.serverInfor"));
+      console.log(error);
+      
     }
   };
 
   const onFinish = (values: any) => {
     if (!values.shipKey) {
-      toast.warning("Please select a ship");
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     const { shipKey, fe, cntrClass } = values;

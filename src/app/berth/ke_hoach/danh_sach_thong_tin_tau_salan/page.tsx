@@ -24,6 +24,7 @@ interface FormValues {
 }
 function ShipBargeInformationList() {
   const t = useTranslations("ShipBargeInformationList");
+  const mes = useTranslations("HandleNotion")
   const [rowData, setRowData] = useState<dtoVessel[]>([]);
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
@@ -68,7 +69,9 @@ function ShipBargeInformationList() {
 
         setRowData(res.data.data);
       } catch (error: any) {
-        showError(error.response?.data || "Error fetching data");
+        console.log(error);
+        showError(mes("error.serverInfor"));
+        console.log(error);
       }
     },
     []

@@ -14,9 +14,9 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { getDisplaynDownloadHistory } from "@/services/his/api";
-import { toast } from "react-toastify";
 import InputShip from "@/components/chooseShip";
 import dayjs from "dayjs";
+import { showError } from "@/hooks/useNotification";
 
 // Định nghĩa interface DisplaynDownloadHistory
 export interface DisplaynDownloadHistory {
@@ -96,7 +96,7 @@ const DisplaynDownloadHistory: React.FC = () => {
       //   toast.success("Lấy dữ liệu thành công");
       // }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 

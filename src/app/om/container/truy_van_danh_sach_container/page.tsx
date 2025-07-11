@@ -16,7 +16,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getContainerListQueryParams } from "@/services/om/api";
@@ -34,8 +34,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
-
 interface FormValues {
   // shipKeyFromForm?: string;
   pod?: string;
@@ -201,7 +199,7 @@ const ContainerListQuery: React.FC = () => {
           showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching customer data");
+        showError(error.response?.data || "Error fetching customer data");
       }
     },
     [mes, rowData]

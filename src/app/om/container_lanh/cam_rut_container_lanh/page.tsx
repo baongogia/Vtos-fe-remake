@@ -26,7 +26,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import {
@@ -44,7 +43,7 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKey: string;
   tinhTrang: string;
@@ -765,7 +764,7 @@ function PlugUnPlugReeferContainer() {
   // Trạng thái lưu trữ các dòng đã thay đổi
   const onSave = async () => {
     if (editedRows.length === 0) {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
       return;
     }
 

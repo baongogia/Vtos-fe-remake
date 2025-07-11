@@ -11,8 +11,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import { toast } from "react-toastify";
 import { deteleExportJobRotation, GetExportJob } from "@/services/mc/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface JobRotation {
   ship: string;
@@ -51,11 +51,7 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
   }, []);
   const fetchDataCus = useCallback(async () => {
     if (!selectedShipKey) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
+        showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -76,13 +72,13 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
 
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [selectedShipKey, mes, formData]);
 
@@ -133,14 +129,14 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
         }
         isActionRef.current = "action";
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 

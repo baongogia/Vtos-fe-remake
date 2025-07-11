@@ -6,6 +6,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getHandoverRecordDangerousContainer } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -13,7 +14,6 @@ import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface DangerousContainer {
   oprCD: string;
@@ -38,6 +38,7 @@ interface DangerousContainer {
 
 function DangerousGoodsContainerHandoverRecord() {
   const t = useTranslations("DangerousGoodsContainerHandoverRecord");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -92,12 +93,12 @@ function DangerousGoodsContainerHandoverRecord() {
         setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
-          toast.warning("Không có dữ liệu");
+          showWarning(mes("nofind"));
         } else {
-          toast.success("Lấy dữ liệu thành công");
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        toast.error(error?.message);
+        showError(error?.message);
       }
     },
     []

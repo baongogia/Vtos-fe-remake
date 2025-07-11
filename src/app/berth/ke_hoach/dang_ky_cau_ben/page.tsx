@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { message, Col, Row, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Col, Row, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -48,7 +48,7 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -732,9 +732,9 @@ if (fieldName === "shipCD") {
         });
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      message.success(`${count} ` + mes("success.enterValidRowsCount"));
+      showSuccess(`${count} ` + mes("success.enterValidRowsCount"));
     } else {
-      message.error(mes("error.enterValidRowsCount"));
+      showError(mes("error.enterValidRowsCount"));
     }
   }, [chooseYear, mes]);
 
@@ -871,9 +871,9 @@ if (fieldName === "shipCD") {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
     } else {
-      message.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
   usePasteHandler(
