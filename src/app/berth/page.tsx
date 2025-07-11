@@ -4,35 +4,78 @@ import React from "react";
 
 export default function Page() {
   React.useEffect(() => {
-    // Hàm để chặn cuộn
+    // Lưu trữ giá trị overflow ban đầu
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+
+    // Áp dụng CSS để chặn scroll hoàn toàn
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    // Chặn scroll bằng cách đặt position fixed cho body
+    document.body.style.position = "fixed";
+    document.body.style.top = "0";
+    document.body.style.left = "0";
+    document.body.style.width = "100%";
+    document.body.style.height = "100%";
+
+    // Hàm để chặn cuộn với xử lý tốt hơn
     const preventScroll = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
+      return false;
     };
 
     // Thêm các sự kiện để chặn cuộn
-    document.body.style.overflow = "hidden";
-    window.addEventListener("scroll", preventScroll, { passive: false });
-    window.addEventListener("wheel", preventScroll, { passive: false });
-    window.addEventListener("touchmove", preventScroll, { passive: false });
+    document.addEventListener("scroll", preventScroll, {
+      passive: false,
+      capture: true,
+    });
+    document.addEventListener("wheel", preventScroll, {
+      passive: false,
+      capture: true,
+    });
+    document.addEventListener("touchmove", preventScroll, {
+      passive: false,
+      capture: true,
+    });
+    document.addEventListener("keydown", (e) => {
+      // Chặn các phím điều hướng
+      if ([32, 33, 34, 35, 36, 37, 38, 39, 40].includes(e.keyCode)) {
+        e.preventDefault();
+        return false;
+      }
+    });
 
     // Dọn dẹp khi component bị unmount
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("scroll", preventScroll);
-      window.removeEventListener("wheel", preventScroll);
-      window.removeEventListener("touchmove", preventScroll);
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.width = "";
+      document.body.style.height = "";
+
+      document.removeEventListener("scroll", preventScroll, { capture: true });
+      document.removeEventListener("wheel", preventScroll, { capture: true });
+      document.removeEventListener("touchmove", preventScroll, {
+        capture: true,
+      });
     };
   }, []);
   return (
     <>
       <div
         style={{
-          position: "relative",
-          height: "94vh",
+          position: "fixed",
+          top: 0,
+          left: 0,
+          height: "100vh",
           width: "100vw",
           background:
             "linear-gradient( 135deg,  rgba(255, 255, 255, 0.2), rgba(0, 212, 254, 0.1)",
+          overflow: "hidden",
         }}
       >
         {/* Wave */}
