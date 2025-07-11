@@ -3,12 +3,12 @@
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { yardConfig } from "@/model/mc/cau-hinh-bai/yardConfig";
 import { getYardConfig, updateYardConfig } from "@/services/mc/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { message } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -17,7 +17,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 
 const YardConfigure: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -120,7 +119,7 @@ const YardConfigure: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
@@ -130,11 +129,11 @@ const YardConfigure: React.FC = () => {
             await updateYardConfig(row.id, row.data);
           })
         );
-        toast.success(t("datasave"));
+        showSuccess(t("datasave"));
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message;
-        toast.error(errorMessage);
+        showError(errorMessage);
         console.log(error);
       }
     } else {
@@ -162,9 +161,9 @@ const YardConfigure: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
 

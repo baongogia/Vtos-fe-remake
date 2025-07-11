@@ -2,6 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getUnloadingCargo, getUnloadingCargoDetail } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -10,7 +11,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface fullContainer {
   strip: boolean;
@@ -144,7 +144,7 @@ function UnloadingCargo() {
   );
   const fetchData = useCallback(async () => {
     if (!dateRange) {
-      toast.error("Vui lòng chọn khoảng thời gian");
+      showError(t("pleaseSelectDateRange"));
       return;
     }
     const [fromDate, toDate] = dateRange;
@@ -159,12 +159,12 @@ function UnloadingCargo() {
       setRowData2(allDataEmptyCont);
 
       if (allDataFullCont.length <= 0 || allDataEmptyCont.length <= 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(`${error.response?.data || "Error fetching data"}`);
+      showError(`${error.response?.data || "Error fetching data"}`);
     }
   }, [dateRange, mes]);
 

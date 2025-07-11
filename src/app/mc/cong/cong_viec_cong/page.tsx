@@ -3,6 +3,7 @@
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getGateJob } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -10,7 +11,6 @@ import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineDelete, AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface Gate {
   commandNo: string;
@@ -92,7 +92,7 @@ function GateJob() {
       setRowData(data);
     } catch (error) {
       console.error("Lỗi khi tải dữ liệu:", error);
-      toast.error("Không thể lấy dữ liệu từ API!");
+      showError(t("APIError"));
     }
   };
 
@@ -117,13 +117,13 @@ function GateJob() {
 
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind"));
+            showWarning(mes("nofind"));
           } else {
-            toast.success(mes("successs"));
+            showSuccess(mes("successs"));
           }
         }
       } catch (error: any) {
-        toast.error(error.response.data);
+        showError(error.response.data);
       }
     },
     [mes]

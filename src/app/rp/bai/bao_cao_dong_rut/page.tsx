@@ -5,6 +5,7 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getBaoCaoDongRut } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, DatePicker, Divider, Row } from "antd";
@@ -14,7 +15,6 @@ import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface Checkboxes {
   allcheck: boolean;
@@ -513,19 +513,19 @@ function StuffingUnstuffingReport() {
       );
       const allData = res.data.data;
       console.log("allData: ", allData);
-      toast.success("Data fetched successfully!");
+      showSuccess(t("fetchSuccess"));
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
   const [form] = Form.useForm();
   const onFinish = (values: any) => {
     if (!values.dateRange) {
-      toast.warning("Please select a date range");
+      showWarning(t("pleaseSelectDateRange"));
       return;
-    } else {
-      // Date
+      } else {
+        // Date
       const startDate = values.dateRange[0].toISOString();
       const endDate = values.dateRange[1].toISOString();
       // Option

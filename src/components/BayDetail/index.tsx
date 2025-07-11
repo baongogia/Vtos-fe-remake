@@ -40,11 +40,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { IoReloadCircle } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import CInputLabel from "../basicUI/CInputLabel";
 import Cselect from "../basicUI/Cselect";
 import "./index.scss";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
+import { useTranslations } from "next-intl";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 interface BlockData {
   portCD: string;
@@ -155,6 +156,7 @@ function BayDetail({
   }>({});
   const [api, contextHolder] = notification.useNotification();
   // console.log("selectedBayToDisplay", selectedBayToDisplay);
+  const t = useTranslations("BayDetail");
 
   const handleAPRON = async () => {
     if (!jobData) return;
@@ -216,7 +218,7 @@ function BayDetail({
         });
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+      showError(error?.response?.data?.message || "Có lỗi xảy ra!");
     }
   };
 
@@ -228,7 +230,7 @@ function BayDetail({
 
       // Đảm bảo chọn xe đầu kéo
       if (!values.cMaLoaiPT2 || values.cMaLoaiPT2.length === 0) {
-        toast.info("Vui lòng chọn xe đầu kéo!");
+        showInfo(t("pleaseSelectTractor"));
         return;
       }
 
@@ -271,10 +273,10 @@ function BayDetail({
                 setSelectedJob(res.data);
               }
 
-              toast.success("Bắt đầu thành công!");
+              showSuccess(t("startSuccess"));
             }
           } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+            showError(error?.response?.data?.message || "Có lỗi xảy ra!");
           }
           break;
         }
@@ -314,10 +316,10 @@ function BayDetail({
                 setSelectedJob(res.data);
               }
 
-              toast.success("Bắt đầu thành công!");
+              showSuccess("startSuccess!");
             }
           } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Có lỗi xảy ra!");
+            showError(error?.response?.data?.message || "Có lỗi xảy ra!");
           }
           break;
         }
@@ -325,7 +327,7 @@ function BayDetail({
           break;
       }
     } else {
-      toast.info("Job không ở trạng thái A!");
+      showInfo(t("jobNotInA"));
       return;
     }
   };
@@ -368,7 +370,7 @@ function BayDetail({
         typeof cMaLoaiPT2 !== "undefined" &&
         (!cMaLoaiPT2 || cMaLoaiPT2.length === 0)
       ) {
-        toast.info("Vui lòng chọn xe đầu kéo!");
+        showInfo(t("pleaseSelectTractor"));
         return;
       }
 
@@ -388,11 +390,11 @@ function BayDetail({
           if (cMaLoaiPT2 && cMaLoaiPT2.length > 0) {
             const res = await completeJob(jobData.id || "", payload);
             if (res.status === 200) {
-              toast.success("Hoàn thành công việc!");
+              showSuccess("Hoàn thành công việc!");
               setIsContainerModalVisible(false);
             }
           } else {
-            toast.info("Vui lòng chọn xe đầu kéo!");
+            showInfo(t("pleaseSelectTractor"));
             return;
           }
           break;
@@ -400,24 +402,24 @@ function BayDetail({
           if (cMaLoaiPT2 && cMaLoaiPT2.length > 0) {
             const res = await completeJob(jobData.id || "", payload);
             if (res.status === 200) {
-              toast.success("Hoàn thành công việc!");
+              showSuccess(t("success"));
               setIsContainerModalVisible(false);
             }
           } else {
-            toast.info("Vui lòng chọn xe đầu kéo!");
+            showInfo(t("pleaseSelectTractor"));
             return;
           }
           break;
         case "SS":
           const res = await completeJob(jobData.id || "", payload);
           if (res.status === 200) {
-            toast.success("Hoàn thành công việc!");
+            showSuccess(t("success"));
             setIsContainerModalVisible(false);
           }
           break;
         case "DS":
         case "LD":
-          toast.info("Job không ở trạng thái B!");
+          showInfo(t("jobNotInB"));
           return;
         default:
           break;

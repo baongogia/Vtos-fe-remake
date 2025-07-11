@@ -1,20 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import { toast } from "react-toastify";
 import { getHoldContainer } from "@/services/his/api";
 import dayjs from "dayjs";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface ContainerWarning
 export interface ContainerWarning {
@@ -72,12 +71,12 @@ const ContainerWarning: React.FC = () => {
       const data = res.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning("Không có dữ liệu");
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess("Lấy dữ liệu thành công");
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
@@ -99,6 +98,12 @@ const ContainerWarning: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
+  }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -160,7 +165,6 @@ const ContainerWarning: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -168,6 +172,12 @@ const ContainerWarning: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
               // columnFlex={1}
             />
           </>

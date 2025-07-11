@@ -11,9 +11,9 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { toast } from "react-toastify";
 import { getBaoCaoBienBanKetToanGiaoNhanHang } from "@/services/rp/api";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import { showError, showInfo, showWarning } from "@/hooks/useNotification";
 
 export interface Import {
   portcd: string; // Cảng xếp
@@ -162,12 +162,12 @@ function CargoHandoverReconciliationRecord() {
       setFullData(res.data.sumCont);
 
       if (allData.length === 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showInfo(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error);
+      showError(error);
     }
   };
 
@@ -180,7 +180,7 @@ function CargoHandoverReconciliationRecord() {
     const atc = form.getFieldValue("atc");
 
     if (!values.shipSelected) {
-      toast.warning("Please select ship");
+      showWarning(mes("warning.selectShipFirst"));
       return;
     } else {
       fetchData(

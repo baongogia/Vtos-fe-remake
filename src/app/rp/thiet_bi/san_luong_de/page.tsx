@@ -5,6 +5,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getSanLuongDe } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -14,7 +15,6 @@ import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 dayjs.extend(utc);
 
 interface dtoVesselSchedule {
@@ -92,12 +92,12 @@ function ChassisProductivity() {
       );
       setRowData(res.data);
       if (res.data[0].shipName === null) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (e: any) {
-      toast.error(e.response?.data?.message);
+      showError(e.response?.data?.message);
     }
   };
 

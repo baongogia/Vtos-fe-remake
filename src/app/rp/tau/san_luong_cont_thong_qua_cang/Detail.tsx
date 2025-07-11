@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import { getContainerThroughputReportPortDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 interface DetailProps {
   filter?: {
     fromDate: string;
@@ -25,6 +25,7 @@ interface DetailProps {
 
 const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportPortDeatail");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
 
@@ -156,9 +157,9 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       );
       const allData = response.data.data;
       setRowData(allData);
-      toast.success("Lấy dữ liệu thành công");
+      showSuccess(mes("successs"));
     } catch (error: any) {
-      toast.error(error?.message);
+      showError(error?.message);
     }
   }, [filter]);
 

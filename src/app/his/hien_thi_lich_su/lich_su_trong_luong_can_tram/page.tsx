@@ -1,21 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Button, Radio, Row, Col } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
-import { toast } from "react-toastify";
 import { getContWeigh } from "@/services/his/api";
 import dayjs from "dayjs";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface WeightStationHistory
 export interface WeightStationHistory {
@@ -91,12 +90,12 @@ const WeightStationHistory: React.FC = () => {
       const data = res.data;
       setRowData(data);
       if (data.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning(t("noData"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(t("success"));
       }
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   };
 
@@ -104,7 +103,7 @@ const WeightStationHistory: React.FC = () => {
     const { DateRange, cntrNo } = values;
 
     if (!DateRange) {
-      toast.warning("Vui lòng chọn khoảng thời gian");
+      showWarning("Vui lòng chọn khoảng thời gian");
       return;
     }
 
@@ -130,6 +129,13 @@ const WeightStationHistory: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -206,13 +212,18 @@ const WeightStationHistory: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={13}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

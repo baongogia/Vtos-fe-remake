@@ -4,8 +4,8 @@ import {
   addItemError,
   removeItemError,
 } from "@/lib/store/slices/validationErrorsSlice";
-import { toast } from "react-toastify";
 import { AgGridReact } from "@ag-grid-community/react";
+import { showWarning } from "@/hooks/useNotification";
 
 /**
  * Kiểm tra trùng lặp dữ liệu
@@ -43,7 +43,7 @@ export const checkFieldDuplicates = (
   // Kiểm tra trùng lặp với hàng hiện tại
   if (allValues.includes(newValue)) {
     // Có trùng lặp, hiển thị thông báo lỗi
-    toast.warning(errorMessage);
+    showWarning(errorMessage);
 
     // Thêm lỗi vào Redux store
     store.dispatch(

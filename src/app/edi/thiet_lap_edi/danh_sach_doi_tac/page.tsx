@@ -4,6 +4,7 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -28,7 +29,6 @@ import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
 
 function PartnersList() {
   const t = useTranslations("PartnersList");
@@ -68,7 +68,7 @@ function PartnersList() {
       setRowDataTempPartner(allData);
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, []);
 
@@ -96,7 +96,7 @@ function PartnersList() {
         setRowData2(detailData);
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        toast.error("Unable to fetch ship schedule data.");
+        showError("Unable to fetch ship schedule data.");
       }
     }
   };
@@ -468,7 +468,7 @@ function PartnersList() {
               await addPartnersList(filteredRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -484,7 +484,7 @@ function PartnersList() {
             })
           );
           setChangedPartnerValues([]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
@@ -500,10 +500,10 @@ function PartnersList() {
         setEditedPartnerRows([]);
         fetchData(); // Làm mới dữ liệu từ API
       } catch (error: any) {
-        toast.error(mes("error.saveChanges", { error: error.message }));
+        showError(mes("error.saveChanges", { error: error.message }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedPartnerRows,
@@ -539,7 +539,7 @@ function PartnersList() {
             })
           )
         );
-        toast.error(t("duplicateEntries"));
+        showError(t("duplicateEntries"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -569,7 +569,7 @@ function PartnersList() {
         );
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          showError(mes("error.invalidData"));
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData2((prevRowData) =>
             prevRowData.map((row) =>
@@ -592,7 +592,7 @@ function PartnersList() {
               await addPartnerSchedulesList(filteredRow);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -608,7 +608,7 @@ function PartnersList() {
             })
           );
           setChangedScheduleValues([]);
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
@@ -626,10 +626,10 @@ function PartnersList() {
         setDuplicateMessageId([]);
         fetchData();
       } catch (error: any) {
-        toast.error(mes("error.saveChanges", { error: error.message }));
+        showError(mes("error.saveChanges", { error: error.message }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     t,
@@ -674,9 +674,9 @@ function PartnersList() {
 
       setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
       setIsModalVisible(false); // Đóng modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
 
@@ -700,9 +700,9 @@ function PartnersList() {
 
       setRowData2((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
       setIsModalVisibleSchedule(false); // Đóng modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes, partnerCode, partnerType]);
 
@@ -716,7 +716,7 @@ function PartnersList() {
   const deletePartnerRow = useCallback(async () => {
     const selectedNodes = partnerGridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
 
@@ -732,10 +732,10 @@ function PartnersList() {
         if (index !== -1) remainingRows.splice(index, 1); // Xóa dòng khỏi danh sách
       }
       setRowData(remainingRows);
-      toast.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
       fetchData(); // Làm mới dữ liệu từ API
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }
@@ -745,7 +745,7 @@ function PartnersList() {
     const selectedNodes =
       partnerScheduleGridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
 
@@ -761,10 +761,10 @@ function PartnersList() {
         if (index !== -1) remainingRows.splice(index, 1); // Xóa dòng khỏi danh sách
       }
       setRowData2(remainingRows);
-      toast.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
       fetchData(); // Làm mới dữ liệu từ API
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }

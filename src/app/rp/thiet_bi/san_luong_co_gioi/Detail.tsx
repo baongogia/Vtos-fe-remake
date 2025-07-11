@@ -5,8 +5,8 @@ import { ColDef } from "@ag-grid-community/core";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 import { getMechanicalEquipment_Detail } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function Detail({
   filter,
@@ -26,7 +26,7 @@ function Detail({
 
   const fetchData = useCallback(async () => {
       if (!filter.fromDate || !filter.toDate) {
-        toast.warning("Please select date");
+        showWarning(t("pleaseSelectDate"));
         return;
       } else {
         try {
@@ -42,12 +42,12 @@ function Detail({
           const allData = response.data.data;
           setRowData(allData);  
           if (allData.length === 0) {
-            toast.warning(mes("nofind"));
+            showWarning(mes("nofind"));
           } else {
-            toast.success(mes("successs"));
+            showSuccess(mes("successs"));
           }
         } catch (error: any) {
-          toast.error(error.response.data.message);
+          showError(error.response.data.message);
         }
       }
     }, [filter, mes]);

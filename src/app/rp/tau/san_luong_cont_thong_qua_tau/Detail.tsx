@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getContainerThroughputReportDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
 
 interface SumCont {
   sum20f: number;
@@ -36,6 +36,7 @@ interface DetailProps {
 }
 const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
   const t = useTranslations("ContainerThroughputReportVesselDeatail");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
 
@@ -174,12 +175,12 @@ const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
       setFullData(response.data.sumCont);
 
       if (allData.length === 0) {
-        toast.warning("Không có dữ liệu");
+        showWarning(mes("nofind"));
       } else {
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      showError(error?.message);
     }
   }, [filter]);
 

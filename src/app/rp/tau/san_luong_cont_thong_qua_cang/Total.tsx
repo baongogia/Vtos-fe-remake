@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getContainerThroughputReportPort } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
@@ -7,7 +8,6 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-import { toast } from "react-toastify";
 import {
   Bar,
   BarChart,
@@ -52,6 +52,7 @@ type PieChartData = {
 
 const Total: React.FC<TotalProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportPortTotal");
+  const mes = useTranslations("HandleNotion");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const [rowData, setRowData] = useState<any[]>([]);
   const [dischargePieData, setDischargePieData] = useState<PieChartData[]>([]);
@@ -284,7 +285,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
 
   const fetchData = React.useCallback(async () => {
     if (!filter) {
-      toast.warning("Không có dữ liệu");
+      showWarning(mes("nofind"));
       return;
     }
 
@@ -366,14 +367,14 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
         const totalRow = { vessel: "TỔNG", ...total };
         setRowData([...allData, totalRow]);
 
-        toast.success("Lấy dữ liệu thành công");
+        showSuccess(mes("successs"));
       } catch (innerError) {
         console.error("Lỗi khi convert dữ liệu:", innerError);
-        toast.error("Lỗi khi xử lý dữ liệu biểu đồ");
+        showError(mes("error.serverInfor"));
       }
     } catch (error: any) {
       console.error("Lỗi khi fetch dữ liệu:", error);
-      toast.error("Lỗi khi lấy dữ liệu");
+      showError(mes("error.serverInfor"));
     }
   }, [filter]);
 

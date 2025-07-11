@@ -5,6 +5,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import {
   containerOrder,
   containerOrderDetails,
@@ -28,12 +29,12 @@ import {
 import { useTranslations } from "next-intl";
 import React, { useCallback, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 function OrderIssuance() {
   const [form1] = Form.useForm();
   const [form2] = Form.useForm();
   const t = useTranslations("OrderIssuance");
+  const mes = useTranslations("HandleNotion");
   const [enableDay, setEnableDay] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   // Handle select order
@@ -319,9 +320,9 @@ function OrderIssuance() {
         setRowdata(totalData);
 
         if (!detailsData.length || !totalData.length) {
-          toast.warning("No data found!");
+          showInfo(mes("info.noChanges"));
         } else {
-          toast.success("Data fetched successfully!");
+          showSuccess(t("fetchSuccess"));
         }
       } else {
         responseDetails = await containerServiceDetails(
@@ -363,10 +364,10 @@ function OrderIssuance() {
       setRowdataDetails(detailsData);
       setRowdata(totalData);
       if (!detailsData.length || !totalData.length) {
-        toast.warning("No data found!");
+        showWarning(mes("nofind"));
       }
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      showError(error.response.data.message);
     }
   };
   // On submit
@@ -379,7 +380,7 @@ function OrderIssuance() {
 
     // Kiểm tra orderDate trước khi truy xuất phần tử
     if (!orderDate || !Array.isArray(orderDate) || orderDate.length < 2) {
-      toast.warning("Please select order date!");
+      showWarning("Please select order date!");
       return;
     }
 

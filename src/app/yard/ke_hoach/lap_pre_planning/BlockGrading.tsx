@@ -3,12 +3,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import "@/app/globals.css";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface BlockGrading
 export interface BlockGrading {
@@ -64,7 +65,7 @@ const BlockGrading: React.FC = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+    showSuccess("Data saved successfully!");
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
@@ -86,9 +87,9 @@ const BlockGrading: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      showSuccess(`${newRowsCount} rows added successfully!`);
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      showError("Please enter a valid number of rows to add.");
     }
   }, [newRowsCount, rowData]);
 
@@ -107,9 +108,9 @@ const BlockGrading: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      showSuccess("Selected rows deleted successfully!");
     } else {
-      message.warning("No rows selected to delete.");
+      showWarning("No rows selected to delete.");
     }
   }, [rowData]);
 

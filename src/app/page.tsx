@@ -19,9 +19,9 @@ import { getCookie, setCookieOBJ } from "@/utils/client/getCookie";
 
 import { useTranslations } from "next-intl";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
+import { showError, showSuccess } from "@/hooks/useNotification";
 interface LoginFormValues {
   username: string;
   password: string;
@@ -82,7 +82,7 @@ const Login = () => {
       const res = await login(value.username, value.password);
       document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-      toast.success(t("success"));
+      showSuccess(t("success"));
       const { userProfile } = res.data;
       dispatch(
         setAuthData({
@@ -96,7 +96,7 @@ const Login = () => {
       dispatch(setPermissions(res.data.permissions));
     } catch (error: any) {
       setLoginError(error.response?.data?.message);
-      toast.error(t("failed"));
+      showError(t("failed"));
     } finally {
       setIsLogin(false);
     }
@@ -114,7 +114,7 @@ const Login = () => {
       document.cookie = "refreshToken=; Max-Age=0; path=/;";
       window.location.href = "/";
     } catch (error: any) {
-      toast.error(error.response?.data?.message);
+      showError(error.response?.data?.message);
     }
   };
 

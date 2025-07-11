@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import ActionButtons from "@/components/action-button";
+// import ActionButtons from "@/components/action-button";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -12,7 +12,7 @@ import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row } from "antd";
 import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -23,9 +23,9 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate?: string | Dayjs;
@@ -84,7 +84,7 @@ const Waiting: React.FC = () => {
   const fetchDataCus = useCallback(
     async (fromDate: string, toDate: string, refNo?: string) => {
       if (!fromDate || !toDate) {
-        toast.warning("Vui lòng chọn khoảng thời gian");
+        showWarning(t("pleaseSelectDateRange"));
         return;
       }
       try {
@@ -107,13 +107,13 @@ const Waiting: React.FC = () => {
           };
         });
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(transformedData);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -125,13 +125,13 @@ const Waiting: React.FC = () => {
         const res = await getOrderNoDetail(orderNo);
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowDataDetail(data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -143,13 +143,13 @@ const Waiting: React.FC = () => {
         const res = await getCntrNoList(cntrNo);
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setOrderNoDetailData(data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -323,7 +323,7 @@ const Waiting: React.FC = () => {
   // const onSave = useCallback(() => {
   //   gridRef.current?.api.stopEditing();
   //   console.log("All Edited Rows: ", editedRows);
-  //   message.success(t("datasave"));
+  //   showSuccess(t("datasave"));
   // }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
@@ -361,7 +361,7 @@ const Waiting: React.FC = () => {
   //     }
   //     setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
   //     setIsModalVisible(false); // Đóng modal
-  //     message.success(`${newRowsCount} ${t("addrow")}`);
+  //     showSuccess(`${newRowsCount} ${t("addrow")}`);
   //   } else {
   //     message.error(t("plsvalid"));
   //   }
@@ -382,9 +382,9 @@ const Waiting: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
 
@@ -552,7 +552,7 @@ const Waiting: React.FC = () => {
             </Col>
           </Row>
         </Form>
-        <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+        {/* <ActionButtons onAdd={addRow} onDelete={deleteRow} /> */}
       </div>
 
       <AgGridComponent

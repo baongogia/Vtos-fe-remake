@@ -126,9 +126,9 @@ const StowageBayPlan: React.FC = () => {
     { value: "NTAU", label: "Nhập tàu" },
     { value: "NGTH", label: "Nhập giao thẳng" },
   ]);
-  const [stateMode] = useState<{ label: string; value: string }[]>([
-    { label: "BAPLIE RESERVED", value: "B" },
-  ]);
+  const [stateMode, setContainerStatusOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
 
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -812,7 +812,7 @@ const StowageBayPlan: React.FC = () => {
               shipYear: selectedShipKey?.shipYear || "",
               shipVoy: selectedShipKey?.shipVoy || "",
               etb: selectedShipKey?.etb || null,
-              cmStatus: "B",
+              cmStatus: "BAPLIE RESERVED",
             };
 
             // Xóa lỗi validation nếu có
@@ -893,7 +893,7 @@ const StowageBayPlan: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(t("Errorsztp"));
         }
       }
 
@@ -930,7 +930,7 @@ const StowageBayPlan: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(t("error_validate_internal_size"));
         }
       }
       // Cập nhật mảng changedValues
@@ -1447,7 +1447,7 @@ const StowageBayPlan: React.FC = () => {
         return;
       }
       if (duplicateVPos.length > 0) {
-        showError("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
+        showError(t("error_duplicate_vpos"));
         return;
       }
       const invalidVPosLength = rowData.some(
@@ -1455,9 +1455,7 @@ const StowageBayPlan: React.FC = () => {
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
       if (invalidVPosLength) {
-        showError(
-          "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
-        );
+        showError(t("error_invalid_vpos_length"));
         return;
       }
 
@@ -1466,7 +1464,7 @@ const StowageBayPlan: React.FC = () => {
       );
 
       if (hasVPosErrors) {
-        showError("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
+        showError(t("error_vpos_errors"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -1756,7 +1754,7 @@ const StowageBayPlan: React.FC = () => {
             oprCD: null,
             localSztp: null,
             isoSztp: null,
-            cmStatus: "B",
+            cmStatus: "BAPLIE RESERVED",
             status: null,
             cmdWeight: null,
             vgm: false,

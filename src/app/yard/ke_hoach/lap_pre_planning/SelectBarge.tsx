@@ -3,12 +3,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import "@/app/globals.css";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface SelectBarge
 export interface SelectBarge {
@@ -64,7 +63,7 @@ const SelectBarge: React.FC = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+    showSuccess("Data saved successfully!");
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
@@ -107,9 +106,9 @@ const SelectBarge: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      showSuccess("Selected rows deleted successfully!");
     } else {
-      message.warning("No rows selected to delete.");
+      showWarning("No rows selected to delete.");
     }
   }, [rowData]);
 

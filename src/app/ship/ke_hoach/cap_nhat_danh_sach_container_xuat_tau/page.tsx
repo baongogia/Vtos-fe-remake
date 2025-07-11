@@ -17,7 +17,7 @@ import {
 } from "@/services/ship-planning/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -282,9 +282,9 @@ function UpdateListContainerExport() {
       }
       setRowData((prev) => [...prev, ...newRows]);
       setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
+      showSuccess(t("rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("invalidRowCount"));
+      showError(t("invalidRowCount"));
     }
   }, [newRowsCount, t]);
 
@@ -301,9 +301,9 @@ function UpdateListContainerExport() {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      showSuccess(t("rowsDeleted"));
     } else {
-      message.warning(t("noRowsSelected"));
+      showWarning(t("noRowsSelected"));
     }
   }, [rowData, t]);
 

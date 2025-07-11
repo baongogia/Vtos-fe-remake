@@ -13,7 +13,7 @@ import { getReportReeferConfirm } from "@/services/om/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
 import { useTranslations } from "next-intl";
@@ -189,7 +189,7 @@ function ReeferElectricityUsageHours() {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
+    showSuccess(t("dataSaved"));
   }, [editedRows, t]);
 
   useEffect(() => {

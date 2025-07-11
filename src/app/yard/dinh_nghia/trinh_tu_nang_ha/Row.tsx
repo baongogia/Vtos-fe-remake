@@ -3,7 +3,8 @@
 import { getBayRef, getBRT } from "@/services/yard/api";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./style.scss";
-import { showError } from "@/hooks/useNotification";
+import { showWarning } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 
 const globalRefNoTracker = new Map<string, number>();
 
@@ -45,6 +46,7 @@ interface Data {
   rowIdx: number;
 }
 
+
 const RowView: React.FC<RowViewProps> = ({
   BLOCK,
   setBays,
@@ -77,12 +79,12 @@ const RowView: React.FC<RowViewProps> = ({
 
   // Original data reference to track changes
   const originalDataRef = useRef<Data[]>([]);
-
+  const t = useTranslations("RowView")
   // Show data
   useEffect(() => {
     if (!BLOCK) {
       if (!hasShownToast.current) {
-        showError("Please select a block");
+        showWarning(t("selectBlock"));
         hasShownToast.current = true;
       }
       return;

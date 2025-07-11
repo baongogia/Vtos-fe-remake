@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Row, Col, Button, Radio } from "antd";
+import { Modal, Row, Col, Button, Radio } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
@@ -17,6 +17,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import { IoPrintOutline } from "react-icons/io5";
 import "@/app/globals.css";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface Print
 export interface Print {
@@ -154,7 +155,7 @@ const Print: React.FC = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
+    showSuccess(t("datasave"));
   }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
@@ -178,9 +179,9 @@ const Print: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
+      showSuccess(`${newRowsCount} ${t("addrow")}`);
     } else {
-      message.error(t("plsvalid"));
+      showError(t("plsvalid"));
     }
   }, [newRowsCount, rowData, t]);
 
@@ -199,9 +200,9 @@ const Print: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
 

@@ -15,9 +15,9 @@ import {
   getCallsignByOPR,
   updateCallsignByOPR,
 } from '@/services/edi/api';
-import { toast } from 'react-toastify';
 import { dtoCallsignByOPR } from '@/model/edi/category/callSignByOPR';
 import { ChangedValue } from '@/model/dtoUpdate';
+import { showError, showInfo, showSuccess, showWarning } from '@/hooks/useNotification';
 
 function CallsignByOPR() {
   const t = useTranslations("CallsignByOPR");
@@ -44,7 +44,7 @@ function CallsignByOPR() {
         console.error("🚨 API response is missing data:", res);
       }
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, []);
 
@@ -164,7 +164,7 @@ function CallsignByOPR() {
               await addCallsignByOPR(filteredRow);
             })
           );
-          toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
+          showSuccess(mes("success.newCustomersAdded", { count: newRows.length }));
         }
 
         if (updatedRows.length > 0) {
@@ -177,7 +177,7 @@ function CallsignByOPR() {
             })
           );
           setChangedValues([]);
-          toast.success(mes("success.customersUpdated", { count: changedValues.length }));
+          showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
         }
 
         // Làm mới dữ liệu sau khi lưu
@@ -191,10 +191,10 @@ function CallsignByOPR() {
         setEditedRows([]);
         fetchData(partnerValue);
       } catch (error: any) {
-        toast.error(mes("save.error", { error: error.message }));
+        showError(mes("save.error", { error: error.message }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, changedValues, mes, partnerValue, fetchData]);
 
@@ -216,9 +216,9 @@ function CallsignByOPR() {
       }
       setRowData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+      showError(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes, partnerValue]);
 
@@ -230,7 +230,7 @@ function CallsignByOPR() {
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
     const selectedData = selectedNodes.map((node) => node.data);
@@ -245,10 +245,10 @@ function CallsignByOPR() {
         if (index !== -1) remainingRows.splice(index, 1);
       }
       setRowData(remainingRows);
-      toast.success(mes("success.rowsDeleted"));
+      showSuccess(mes("success.rowsDeleted"));
       await fetchData(partnerValue);
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }

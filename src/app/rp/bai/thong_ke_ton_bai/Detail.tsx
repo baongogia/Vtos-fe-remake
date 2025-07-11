@@ -28,8 +28,8 @@ import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect"
 import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
 import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
-import { toast } from "react-toastify";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { showError, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   // blockArea: string,
@@ -99,7 +99,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
 
   ) => {
     if (!shipKey) {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -248,7 +248,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
       console.log("fullData", fullData);
 
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 

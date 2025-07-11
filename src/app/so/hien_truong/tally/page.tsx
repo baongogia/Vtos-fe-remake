@@ -38,9 +38,9 @@ import {
 } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
+import { showError } from "@/hooks/useNotification";
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }
@@ -97,7 +97,7 @@ export default function Tally() {
       setWorkerTeams(ToDoiCongNhan.data.data);
       setEquipments(ThietBi.data.data);
     } catch (error: any) {
-      toast.error(error.message);
+      showError(error.message);
     }
   }, []);
 
@@ -232,10 +232,10 @@ export default function Tally() {
           if (res.status === 200) {
             setContByBay(allData);
           } else {
-            toast.error("Không có dữ liệu container");
+            showError("Không có dữ liệu container");
           }
         } catch (error: any) {
-          toast.error(error.message);
+          showError(error.message);
         }
       }
     },
@@ -300,7 +300,7 @@ export default function Tally() {
           selectedEquipment?.equNo || ""
         );
       } catch (error: any) {
-        toast.error(error.message);
+        showError(error.message);
       }
     }
 

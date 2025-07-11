@@ -2,7 +2,6 @@
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -20,8 +19,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import TextArea from "antd/es/input/TextArea";
 import { FaExchangeAlt } from "react-icons/fa";
 import { getCVCT } from "@/services/mc/api";
-import { toast } from "react-toastify";
 import useSocket from "@/hooks/useSocket";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc
@@ -104,11 +103,7 @@ function ShipJob() {
   const fetchDataCus = useCallback(
     async (selectedShipKey: string) => {
       if (!selectedShipKey) {
-        if (!toast.isActive("selectShipFirst")) {
-          toast.warning(mes("warning.selectShipFirst"), {
-            toastId: "selectShipFirst",
-          });
-        }
+          showWarning(mes("warning.selectShipFirst")); 
         return;
       }
       try {
@@ -128,13 +123,13 @@ function ShipJob() {
 
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind"));
+            showWarning(mes("nofind"));
           } else {
-            toast.success(mes("successs"));
+            showSuccess(mes("successs"));
           }
         }
       } catch (error: any) {
-        toast.error(error.response.data);
+        showError(error.response.data);
       }
     },
     [selectedShipKey, mes]
@@ -213,6 +208,28 @@ function ShipJob() {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  const buttonProps = {
+    return: (
+      <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        marginBottom: "12px",
+      }}
+    >
+      {/* <InputSearch
+        placeholder={t("search")}
+        id="filter-text-box"
+        onInput={onFilterTextBoxChanged}
+      /> */}
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <h3>Tổng số Cont:</h3>
+        <h2 style={{ color: "red" }}>12</h2>
+      </div>
+    </div>
+    ),
+  };
+
   return (
     <div className="shipJob">
       <LayoutContent
@@ -297,28 +314,27 @@ function ShipJob() {
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "12px",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <h3>Tổng số Cont:</h3>
-                <h2 style={{ color: "red" }}>12</h2>
-              </div>
-            </div>
+            
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={12}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                showAddRowsModal: true,
+                hideAdd: true,
+                hideDelete:true,
+                hideDivider:true,
+                hideSave:true,
+                buttonProps: buttonProps,
+              }}
               // columnFlex={1}
             />
           </>

@@ -9,7 +9,7 @@ import { getOrderNoCom, getOrderNoComDetail } from "@/services/mc/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row } from "antd";
 import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -20,8 +20,8 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate?: string | Dayjs;
@@ -155,7 +155,7 @@ const Complete: React.FC = () => {
   const fetchDataCus = useCallback(
     async (fromDate: string, toDate: string, refNo?: string) => {
       if (!fromDate || !toDate) {
-        toast.warning("Vui lòng chọn khoảng thời gian");
+        showWarning(t("pleaseSelectDateRange"));
         return;
       }
       try {
@@ -180,14 +180,14 @@ const Complete: React.FC = () => {
         });
 
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
 
         setRowData(transformedData);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -199,13 +199,13 @@ const Complete: React.FC = () => {
         const res = await getOrderNoComDetail(orderNo);
         const allData = res.data.data;
         if (allData.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowDataDetail(allData);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -257,7 +257,7 @@ const Complete: React.FC = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
+    showSuccess(t("datasave"));
   }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
@@ -295,9 +295,9 @@ const Complete: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
+      showSuccess(`${newRowsCount} ${t("addrow")}`);
     } else {
-      message.error(t("plsvalid"));
+      showError(t("plsvalid"));
     }
   }, [newRowsCount, rowData, t]);
 
@@ -316,9 +316,9 @@ const Complete: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      showSuccess(t("selectrowdel"));
     } else {
-      message.warning(t("norowdel"));
+      showWarning(t("norowdel"));
     }
   }, [rowData, t]);
 

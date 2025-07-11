@@ -6,6 +6,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getOOGHandoverRecord } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -13,7 +14,6 @@ import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   shipKey: string,
@@ -60,7 +60,7 @@ function OOGContainerHandoverRecord() {
     status?: string,
   ) => {
     if (!shipKey) {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
@@ -75,12 +75,12 @@ function OOGContainerHandoverRecord() {
       setFullData(response.data.sumCont);
 
       if (allData.length === 0) {
-        toast.warning(mes("nofind"));
+        showWarning(mes("nofind"));
       } else {
-        toast.success(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      showError(error.response.data.message);
     }
   }, [mes]);
 
