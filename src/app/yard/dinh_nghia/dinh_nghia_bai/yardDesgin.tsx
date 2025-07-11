@@ -9,8 +9,8 @@ import Draggable from "react-draggable";
 import { IoMdClose } from "react-icons/io";
 import "./index.scss";
 import { saveDefineYard } from "@/services/yard/api";
-import { toast } from "react-toastify";
 import { MdOutlineSaveAs } from "react-icons/md";
+import { showSuccess } from "@/hooks/useNotification";
 
 // Hàm tạo mảng string từ số đầu vào
 const generateNumberArray = (count: number): string[] => {
@@ -238,7 +238,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         row: rowData,
       };
       await saveDefineYard(dataToSave);
-      toast.success(`${t("saveSuccess")}`);
+      showSuccess(`${t("saveSuccess")}`);
     } catch (e) {
       console.error("Error converting grid values:", e);
     }

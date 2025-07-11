@@ -28,6 +28,7 @@ import type { CellValueChangedEvent } from "@ag-grid-community/core";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 interface ExtendedColorSetting extends ColorSetting {
   isNew?: boolean;
@@ -62,7 +63,7 @@ export default function POD() {
       }));
       setRowData(sanitizedData);
     } catch {
-      toast.error("Failed to fetch initial data");
+      showError("Failed to fetch initial data");
     }
   }, []);
   // Fetch initial data
@@ -233,9 +234,9 @@ export default function POD() {
 
         setRowData((prev) => [...newRows, ...prev]);
         setEditedRows((prev) => [...newRows, ...prev]);
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
       }
     },
     [mes]
@@ -271,9 +272,9 @@ export default function POD() {
           )
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
@@ -414,7 +415,7 @@ export default function POD() {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
-        toast.error(mes("error.duplicateIDs"));
+        showError(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -483,7 +484,7 @@ export default function POD() {
               await createColorSetting(row);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
@@ -498,7 +499,7 @@ export default function POD() {
               await updateColorSetting(row.id, updateData);
             })
           );
-          toast.success(
+          showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
@@ -520,10 +521,10 @@ export default function POD() {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {
-      toast.info(mes("info.noChanges"));
+      showInfo(mes("info.noChanges"));
     }
   }, [
     editedRows,

@@ -42,11 +42,11 @@ import { AiOutlineLineChart } from "react-icons/ai";
 import { FaSortAmountDown } from "react-icons/fa";
 import { GrView } from "react-icons/gr";
 import { RiArrowGoBackFill } from "react-icons/ri";
-import { toast } from "react-toastify";
 import ChooseBarge, { SelectBarge } from "./chooseBarge";
 import "./index.scss";
 import TooltipDetail from "./components/TooltipDetail";
 import BlockRenderer from "./components/BlockRender";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export interface BlockPreplanView {
   seq: number;
@@ -157,14 +157,14 @@ const MainScreen: React.FC = () => {
 
   const toggleDeleteMode = () => {
     setIsDeleteMode((prev) => !prev);
-    toast.info(
+    showInfo(
       isDeleteMode ? mes("switchToAddMode") : mes("switchToDeleteMode")
     );
   };
 
   const toggleProfileMode = () => {
     setIsProfileMode((prev) => !prev);
-    toast.info(
+    showInfo(
       isProfileMode ? mes("switchToAddMode") : mes("switchToProfileMode")
     );
   };
@@ -286,7 +286,7 @@ const MainScreen: React.FC = () => {
         }
       }
     } catch (error: any) {
-      toast.error(error.response?.message || "Lỗi khi tải dữ liệu layout");
+      showError(error.response?.message || "Lỗi khi tải dữ liệu layout");
       console.error("Lỗi trong fetchLayout:", error);
     }
   };
@@ -318,7 +318,7 @@ const MainScreen: React.FC = () => {
         const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
         setBlNo(resBlNo.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -330,7 +330,7 @@ const MainScreen: React.FC = () => {
         const resBlockPreplan = await getBlockPreplan(shipCd, cntrClass);
         setRowDataBlockPreplan(resBlockPreplan.data.data.data);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [feStatus]
@@ -343,7 +343,7 @@ const MainScreen: React.FC = () => {
         setRowDataBlockPreplan(resBlockPreplan.data);
         return resBlockPreplan.data;
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -369,7 +369,7 @@ const MainScreen: React.FC = () => {
   const onRowSelect = async () => {
     const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
+      showWarning("No row selected.");
       return;
     }
 
@@ -383,7 +383,7 @@ const MainScreen: React.FC = () => {
       setRowDataSequence(responseShipSchedule.data);
     } catch (error: any) {
       console.error("Error fetching ship schedule:", error);
-      toast.error("Unable to fetch ship schedule data.");
+      showError("Unable to fetch ship schedule data.");
     }
   };
 
@@ -464,7 +464,7 @@ const MainScreen: React.FC = () => {
       setBargeYear(selectedShip.shipYear);
       setBargeVoy(selectedShip.shipVoy);
     } else {
-      toast.warning(mes("warning.selectShipFirst"));
+      showWarning(mes("warning.selectShipFirst"));
     }
   };
 
@@ -500,7 +500,7 @@ const MainScreen: React.FC = () => {
 
   const handleSave = async () => {
     if (!initialYP_PREPLAN || !YP_PREPLAN) {
-      toast.error("No data to save");
+      showError("No data to save");
       return;
     }
 
@@ -613,10 +613,10 @@ const MainScreen: React.FC = () => {
         try {
           const res = await createPrePlanning(payloadAdd);
           if (res.data) {
-            toast.success(`Thêm ${payloadAdd.length} container thành công!`);
+            showSuccess(`Thêm ${payloadAdd.length} container thành công!`);
           }
         } catch (error: any) {
-          toast.error(
+          showError(
             error?.response?.data?.message || "Lỗi khi thêm container"
           );
         }
@@ -626,12 +626,12 @@ const MainScreen: React.FC = () => {
         try {
           const res = await updatePrePlanning(updatePayload);
           if (res.data) {
-            toast.success(
+            showSuccess(
               `Cập nhật ${updatePayload.length} container thành công!`
             );
           }
         } catch (error: any) {
-          toast.error(
+          showError(
             error?.response?.data?.message || "Lỗi khi cập nhật container"
           );
         }
@@ -641,10 +641,10 @@ const MainScreen: React.FC = () => {
         try {
           const res = await deletePrePlanning(deletePayload);
           if (res.status === 204) {
-            toast.success(`Xóa ${deletePayload.length} container thành công!`);
+            showSuccess(`Xóa ${deletePayload.length} container thành công!`);
           }
         } catch (error: any) {
-          toast.error(
+          showError(
             error?.response?.data?.message || "Lỗi khi xóa container"
           );
         }
@@ -654,7 +654,7 @@ const MainScreen: React.FC = () => {
       fetchColorBlock();
     } catch (error) {
       console.error("Error while saving:", error);
-      toast.error("Failed to save changes");
+      showError("Failed to save changes");
     } finally {
       setIsSaving(false);
     }

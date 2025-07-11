@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+Dockerfile
+README.md
+.vscode
+*.log
+*.md

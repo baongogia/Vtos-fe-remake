@@ -119,7 +119,10 @@ const Login = () => {
   };
 
   return (
-    <div className="wave-container">
+    <div
+      className="wave-container"
+      style={{ width: "100%", height: "100vh", overflow: "hidden" }}
+    >
       <div className="page-container">
         {/* Berth background */}
         <div className="page-container__overlay"></div>

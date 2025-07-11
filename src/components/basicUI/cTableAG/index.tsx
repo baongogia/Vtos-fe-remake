@@ -32,10 +32,12 @@ import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
 import InputSearch, {
   InputSearchProps,
 } from "@/components/basicUI/InputSearch";
-import { excelUtils } from "@/utils/client/excelUtils";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { BsFiletypeXlsx } from "react-icons/bs";
 import FilterArrayModal from "./FilterArrayModal";
 import { Tooltip } from "antd/lib";
+import Dropdown from "antd/es/dropdown/dropdown";
+import { FiUpload } from "react-icons/fi";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -85,6 +87,7 @@ interface AgGridComponentProps {
   showExportExcel?: boolean;
   exportFileName?: string;
   exportDecorated?: boolean;
+  importComponent?: React.ReactNode;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -124,6 +127,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   showExportExcel = true,
   exportFileName = "Dữ-liệu-bảng",
   exportDecorated = true,
+  importComponent,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0);
@@ -139,7 +143,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [originalRowData, setOriginalRowData] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [isFiltered, setIsFiltered] = useState(false);
-
+  // Add new state for import dropdown
+  const [importDropdownOpen, setImportDropdownOpen] = useState(false);
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
     // Always update the total rows with whatever data we have
@@ -495,6 +500,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       }
     }
   };
+  const handleImportClick = () => {
+    // Close the dropdown after a short delay to allow the click event to complete
+    setTimeout(() => {
+      setImportDropdownOpen(false);
+    }, 300);
+  };
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
@@ -749,7 +760,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     <div>
       {/* Add header with search and action buttons */}
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: "10px",
+          }}
+        >
           <div
             style={{
               display: "flex",
@@ -883,7 +900,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           alignItems: "center",
         }}
       >
-        <div>
+        <div style={{ display: "flex", gap: "10px" }}>
           {showExportExcel && (
             <Tooltip title="Xuất Excel" placement="top">
               <BsFiletypeXlsx
@@ -892,6 +909,37 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
                 style={{ cursor: "pointer" }}
               />
             </Tooltip>
+          )}
+          {importComponent && (
+            <Dropdown
+              menu={{ items: [] }}
+              dropdownRender={() => (
+                <div
+                  className="dark-dropdown-content"
+                  style={{
+                    padding: "8px",
+                    background: "#fff",
+                    borderRadius: "2px",
+                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                  }}
+                  onClick={handleImportClick}
+                >
+                  {importComponent}
+                </div>
+              )}
+              trigger={["click"]}
+              open={importDropdownOpen}
+              onOpenChange={setImportDropdownOpen}
+            >
+              <Tooltip title="Nhập dữ liệu">
+                <FiUpload
+                  size={24}
+                  style={{
+                    cursor: "pointer",
+                  }}
+                />
+              </Tooltip>
+            </Dropdown>
           )}
         </div>
 

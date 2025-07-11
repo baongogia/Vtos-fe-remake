@@ -29,9 +29,9 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import "./index.scss";
 import { getOPR } from "@/services/selectTableApi";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   fromDate: string | Dayjs;
@@ -95,7 +95,7 @@ const ContainerAlert: React.FC = () => {
         const enhancedOptions = ["", ...options];
         setOprOptions(enhancedOptions);
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     []
@@ -244,7 +244,7 @@ const ContainerAlert: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(mes("noChangesToSave"));
+      showWarning(mes("noChangesToSave"));
       return;
     }
     try {
@@ -253,11 +253,11 @@ const ContainerAlert: React.FC = () => {
           ...row.data,
         };
         await updateWarningContainer(updateData);
-        toast.success(mes("successUpdate"));
+        showSuccess(mes("successUpdate"));
       });
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(mes("errorUpdate"));
+      showError(mes("errorUpdate"));
     }
   }, [editedRows, changedValues, mes]);
 
@@ -283,14 +283,14 @@ const ContainerAlert: React.FC = () => {
           (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 

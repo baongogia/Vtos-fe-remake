@@ -113,7 +113,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           height: gridHeight,
           overflow: "auto",
         }}
-        className={theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"}
+        className={
+          theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"
+        }
       >
         <AgGridReact
           debug={true}

@@ -28,8 +28,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast } from "react-toastify";
 import "./index.scss";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -44,6 +44,7 @@ const YardJob: React.FC = () => {
   const [filterModalForm] = Form.useForm();
   const [blockSelect, setBlockSelect] = useState("");
   const [yardJobID, setYardJobID] = useState("");
+  const [selectedSztp, setSelectedSztp] = useState(""); 
 
   const fetchData = useCallback(async () => {
     try {
@@ -73,7 +74,7 @@ const YardJob: React.FC = () => {
       );
       setRowData(filteredData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   }, [filterTableForm]);
 
@@ -95,8 +96,13 @@ const YardJob: React.FC = () => {
 
   const handleBlockChange = useCallback((value: string) => {
     setBlockSelect(value);
+    filterModalForm.setFieldsValue({
+      cBay: undefined,
+      cRow: undefined,
+      cTier: undefined
+    });
     handleLocationFieldChange();
-  }, [handleLocationFieldChange]);
+  }, [handleLocationFieldChange, filterModalForm]);
 
   const handleAreaChange = useCallback(() => {
     filterModalForm.setFieldsValue({
@@ -117,48 +123,38 @@ const YardJob: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
+  useEffect(() => {
+    if (isYardEditModalVisible) {
+      const selectedRows = gridRef.current?.api.getSelectedRows();
+      if (selectedRows && selectedRows.length > 0) {
+        const rowData = selectedRows[0];
+        const sztp = rowData.isoSztp || rowData.cntrDetail?.localSztp || rowData.cntrDetail?.isoSztp || "";
+        setSelectedSztp(sztp);
+        setBlockSelect(rowData.cBlock || "");
+        setYardJobID(rowData.id);
+        filterModalForm.setFieldsValue({
+          cBlock: rowData.cBlock,
+          cBay: rowData.cBay,
+          cRow: rowData.cRow,
+          cTier: rowData.cTier,
+          cArea: rowData.cArea,
+          ctractor: rowData.ctractor,
+          equPre: rowData.equPre,
+        });
+      }
+    }
+  }, [isYardEditModalVisible, filterModalForm]);
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
+      showWarning("No row selected.");
       return;
     }
 
     const rowData = selectedRows[0];
-    const code = rowData.cd;
-    const ID = rowData.id;
-    setYardJobID(ID);
-
-    if (code) {
-      try {
-        const responseShipSchedule = await getYardJob();
-        const scheduleData = responseShipSchedule.data.data;
-
-        const filteredData = scheduleData.filter(
-          (item: any) => item.cd === code
-        );
-
-        if (filteredData.length > 0) {
-          const matchedData = filteredData[0];
-
-          filterModalForm.setFieldsValue({
-            cBlock: matchedData.cBlock,
-            cBay: matchedData.cBay,
-            cRow: matchedData.cRow,
-            cTier: matchedData.cTier,
-            cArea: matchedData.cArea,
-            ctractor: matchedData.ctractor,
-            equPre: matchedData.equPre,
-            applyToAll: matchedData.applyToAll,
-          });
-        } else {
-          toast.warning("No matching data found for the selected row.");
-        }
-      } catch (error: any) {
-        toast.error("Unable to fetch ship schedule data.", error);
-      }
-    }
+    setYardJobID(rowData.id);
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -224,7 +220,7 @@ const YardJob: React.FC = () => {
     try {
       const formData = filterModalForm.getFieldsValue();
       if ((!formData.cBlock || !formData.cBay || !formData.cRow || !formData.cTier) && !formData.cArea) {
-        toast.error(t("pleaseEnterLocation"));
+        showError(t("pleaseEnterLocation"));
         return;
       }
       if (yardJobID) {
@@ -239,12 +235,12 @@ const YardJob: React.FC = () => {
           equPre: formData.equPre,
         });
 
-        await toast.success(mes("success.updateInfor"));
+        await showSuccess(mes("success.updateInfor"));
       } else {
-        toast.error(mes("error.undefineUpdateID"));
+        showError(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
-      toast.error(
+      showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
     }
@@ -279,14 +275,14 @@ const YardJob: React.FC = () => {
         // }
         // }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, yardJobID]);
 
@@ -364,6 +360,7 @@ const YardJob: React.FC = () => {
                 <Form.Item name="cBay">
                   <BayWithBlockSelect
                     block={blockSelect}
+                    localSztp={selectedSztp}
                     label="Bay"
                     style={{
                       width: "100%",

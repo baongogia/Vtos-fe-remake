@@ -35,9 +35,9 @@ interface AreaData {
   y: number;
   deg: number;
 }
-import { toast } from "react-toastify";
 import JobTable from "./JobTable";
 import { TiDeleteOutline } from "react-icons/ti";
+import { showError } from "@/hooks/useNotification";
 
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -628,7 +628,7 @@ export default function DisplayEntireBlock() {
       return response.data.data;
     } catch (error) {
       console.error("Error fetching container data:", error);
-      toast.error("Failed to load container data");
+      showError("Failed to load container data");
       return [];
     } finally {
       setIsLoadingContainers(false);
@@ -697,7 +697,7 @@ export default function DisplayEntireBlock() {
     } catch (error) {
       console.log(error);
       setIsLoading(false);
-      toast.error("Failed to load data");
+      showError("Failed to load data");
     }
   };
 

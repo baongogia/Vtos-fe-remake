@@ -15,11 +15,11 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 import { deleteSetting, getSettingList } from "@/services/yard/api";
 import CVesselSelect from "@/components/basicUI/CapiSelect/VesselSelect";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
   shipCD?: string;
@@ -64,7 +64,7 @@ const RegionalPlan: React.FC = () => {
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     }
   };
 
@@ -128,7 +128,7 @@ const RegionalPlan: React.FC = () => {
     const selectedRows = gridRef.current.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      toast.warning("No row selected.");
+      showWarning("No row selected.");
       setShip(undefined); // Xóa dữ liệu nếu không có hàng nào được chọn
       return;
     }
@@ -159,14 +159,14 @@ const RegionalPlan: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
-        toast.error(
+        showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
 
@@ -223,7 +223,7 @@ const RegionalPlan: React.FC = () => {
                 <Col span={8}>
                   <Form.Item name="shipVoy">
                     <CVesselVoySelect
-                      label="Chuyến"
+                      label={t("shipVoy")}
                       style={{
                         width: "100%",
                         height: "36px",

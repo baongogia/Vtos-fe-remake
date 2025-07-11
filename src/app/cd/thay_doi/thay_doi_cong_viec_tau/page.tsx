@@ -9,6 +9,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -43,7 +44,6 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 interface FormValues {
   shipKeyFromForm?: string;
   date?: any;
@@ -194,7 +194,7 @@ const GateOperationChange: React.FC = () => {
       cntrNo?: string
     ) => {
       if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
       try {
@@ -249,14 +249,14 @@ const GateOperationChange: React.FC = () => {
         );
         const data = res.data.data;
         if (data.length <= 0) {
-          toast.warning(mes("nofind"));
+          showWarning(mes("nofind"));
         } else {
-          toast.success(mes("successs"));
+          showSuccess(mes("successs"));
         }
         setRowData(data);
         fetchAllOptions();
       } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+        showError(error.response?.data || "Error fetching data");
       }
     },
     [mes]
@@ -815,7 +815,7 @@ const GateOperationChange: React.FC = () => {
             if (!validationErrors.includes("localSztp")) {
               setValidationErrors((prev) => [...prev, "localSztp"]);
             }
-            toast.warning("Kích cỡ nội bộ không tồn tại");
+            showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           } else {
             // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
@@ -931,7 +931,7 @@ const GateOperationChange: React.FC = () => {
 
   // const onSave = useCallback(async () => {
   //   if (editedRows.length === 0) {
-  //     toast.warning(t("noChangesToSave"));
+  //     showWarning(t("noChangesToSave"));
   //     return;
   //   }
 
@@ -1009,17 +1009,17 @@ const GateOperationChange: React.FC = () => {
   //     }
 
   //     // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-  //     toast.success(t("datasave"));
+  //     showSuccess(t("datasave"));
   //     setEditedRows([]);
   //   } catch (error) {
   //     console.error("Error updating rows: ", error);
-  //     toast.error(t("errorUpdate"));
+  //     showError(t("errorUpdate"));
   //   }
   // }, [editedRows, methodOptions, cargoOptions, modeOptions, groupOptions, t]);
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      showWarning(t("noChangesToSave"));
       return;
     }
     // Định nghĩa các tùy chọn tương ứng với các trường có thể thay đổi
@@ -1080,12 +1080,12 @@ const GateOperationChange: React.FC = () => {
           setEditedRows([]);
           setChangedValues([]);
           // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-          toast.success(t("datasave"));
+          showSuccess(t("datasave"));
         })
       );
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+      showError(t("errorUpdate"));
     }
   }, [
     cargoOptions,

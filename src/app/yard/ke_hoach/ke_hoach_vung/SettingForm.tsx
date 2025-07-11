@@ -7,13 +7,13 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import { getVesselNameBerth } from "@/services/selectTableApi";
 import { createSetting } from "@/services/yard/api";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
 import { FaRegSave } from "react-icons/fa";
-import { toast } from "react-toastify";
 
 interface ShipData {
   shipCD: string;
@@ -60,7 +60,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   const onSave = async (values: any) => {
     try {
       if (!valueSelect) {
-        toast.error("Vui lòng chọn tàu!");
+        showError("Vui lòng chọn tàu!");
         return;
       }
 
@@ -85,7 +85,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       console.log(payload);
 
       await createSetting(payload);
-      toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
+      showSuccess(`Tạo mới vùng phụ ${values.block} thành công!`);
 
       form.resetFields();
       await fetchVesselOptions(); // Cập nhật danh sách tàu
@@ -107,7 +107,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         errorMessage = error.message;
       }
 
-      toast.error("Lỗi khi lưu vùng phụ: " + errorMessage);
+      showError("Lỗi khi lưu vùng phụ: " + errorMessage);
     }
   };
 

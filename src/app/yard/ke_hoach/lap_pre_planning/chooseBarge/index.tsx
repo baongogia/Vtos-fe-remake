@@ -6,13 +6,13 @@ import type { InputProps } from "antd";
 import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "react-toastify";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { getBarge } from "@/services/yard/api";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import { showError, showInfo } from "@/hooks/useNotification";
 
 export interface SelectBarge {
   shipCD: string;
@@ -46,7 +46,7 @@ const ChooseBarge: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
-      toast.info(t("cannotEmpty"));
+      showInfo(t("cannotEmpty"));
     } else {
       setInputValue(e.target.value);
     }
@@ -59,7 +59,7 @@ const ChooseBarge: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       const allData = res.data; // Retrieve all data
       setRowData(allData);
     } catch (error: any) {
-      toast.error(error.response.data);
+      showError(error.response.data);
     } finally {
       setLoading(false); // Tắt trạng thái loading
     }

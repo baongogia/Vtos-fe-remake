@@ -8,7 +8,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import "@/app/globals.css";
-import { toast } from "react-toastify";
+import { showError, showSuccess } from "@/hooks/useNotification";
 
 // Định nghĩa interface SelectBarge
 export interface SelectBarge {
@@ -86,9 +86,9 @@ const SelectBarge: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       // setIsModalVisible(false); // Đóng modal
-        toast.success(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count: count }));
     } else {
-        toast.error(mes("error.invalidRowCount"));
+        showError(mes("error.invalidRowCount"));
     }
   }, [mes, rowData]);
 
