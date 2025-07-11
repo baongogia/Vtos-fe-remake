@@ -77,7 +77,6 @@ const ProductManifest: React.FC = () => {
   const t = useTranslations("ProductManifest");
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
-  const api = getNotificationApi();
 
   // State
   const [isClient, setIsClient] = useState(false);
@@ -726,7 +725,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "quantity",
         headerName: t("quantity"),
-        editable: true,
+        editable: false,
       },
       {
         field: "blNo",
@@ -772,6 +771,7 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "oprCD",
+        type: "string",
         headerClass: "header-with-asterisk",
         headerName: t("operator"),
         editable: true,
@@ -870,6 +870,7 @@ const ProductManifest: React.FC = () => {
         cellEditorParams: {
           values: portCDOptions,
         },
+        type: "string",
       },
       {
         field: "pod",
@@ -878,7 +879,7 @@ const ProductManifest: React.FC = () => {
         cellEditorParams: {
           values: podOptions,
         },
-        type: "custom",
+        type: "string",
         editable: true,
       },
       {
@@ -887,6 +888,7 @@ const ProductManifest: React.FC = () => {
         cellEditorParams: {
           values: fPodOptions,
         },
+        type: "string",
         headerName: t("fpod"),
         editable: true,
       },
@@ -1613,52 +1615,70 @@ const ProductManifest: React.FC = () => {
       </>
     ),
   };
+  const foreignKeyMappings = [
+    {
+      field: "oprCD",
+      options: oprOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "status",
+      options: [
+        { label: "Full", value: "F" },
+        { label: "Empty", value: "E" },
+      ],
+    },
+    {
+      field: "cCangXD",
+      options: portCDOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "pod",
+      options: [{ label: "VNCMY", value: "VNCMY" }],
+    },
+    {
+      field: "fpod",
+      options: fPodOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "cjModeCD",
+      options: modeOptions,
+    },
+    {
+      field: "dMethodCD",
+      options: methodOptions,
+    },
+    {
+      field: "cargoTypeCD",
+      options: cargoOptions,
+    },
+    {
+      field: "cmdCD",
+      options: commodity,
+    },
+    {
+      field: "cntrClass",
+      options: cntrClassOptions,
+    },
+    {
+      field: "isLocal",
+      options: hangNoiNgoaiOptions,
+    },
+    {
+      field: "transistCD",
+      options: transitMode,
+    },
+    {
+      field: "terminalCD",
+      options: dmgOptions,
+    },
+  ];
   const handleGenerateTemplate = () => {
-    const foreignKeyMappings = [
-      {
-        field: "status",
-        options: [
-          { label: "Full", value: "F" },
-          { label: "Empty", value: "E" },
-        ],
-      },
-      {
-        field: "pod",
-        options: [{ label: "VNCMY", value: "VNCMY" }],
-      },
-      {
-        field: "cjModeCD",
-        options: modeOptions,
-      },
-      {
-        field: "dMethodCD",
-        options: methodOptions,
-      },
-      {
-        field: "cargoTypeCD",
-        options: cargoOptions,
-      },
-      {
-        field: "cmdCD",
-        options: commodity,
-      },
-      {
-        field: "cntrClass",
-        options: cntrClassOptions,
-      },
-      {
-        field: "isLocal",
-        options: hangNoiNgoaiOptions,
-      },
-      {
-        field: "transistCD",
-        options: transitMode,
-      },
-      {
-        field: "terminalCD",
-        options: dmgOptions,
-      },
-    ];
     generateExcelTemplate(
       columnDefs,
       "luoc-khai-hang-hoa-template.xlsx",
@@ -1668,6 +1688,7 @@ const ProductManifest: React.FC = () => {
   const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
     setLoading(true);
     try {
+      console.log("Importing data:", data);
     } catch (error) {
     } finally {
       setLoading(false);
@@ -1686,57 +1707,13 @@ const ProductManifest: React.FC = () => {
         columns={columnDefs}
         onImport={handleImportData}
         buttonText="Nhập Excel"
-        mes={[
-          {
-            field: "oprCD",
-            mes: "Vui lòng chọn nhà khai thác",
-          },
-        ]}
-        foreignKeyMappings={[
-          {
-            field: "status",
-            options: [
-              { label: "Full", value: "F" },
-              { label: "Empty", value: "E" },
-            ],
-          },
-          {
-            field: "pod",
-            options: [{ label: "VNCMY", value: "VNCMY" }],
-          },
-          {
-            field: "cjModeCD",
-            options: modeOptions,
-          },
-          {
-            field: "dMethodCD",
-            options: methodOptions,
-          },
-          {
-            field: "cargoTypeCD",
-            options: cargoOptions,
-          },
-          {
-            field: "cmdCD",
-            options: commodity,
-          },
-          {
-            field: "cntrClass",
-            options: cntrClassOptions,
-          },
-          {
-            field: "isLocal",
-            options: hangNoiNgoaiOptions,
-          },
-          {
-            field: "transistCD",
-            options: transitMode,
-          },
-          {
-            field: "terminalCD",
-            options: dmgOptions,
-          },
-        ]}
+        // mes={[
+        //   {
+        //     field: "oprCD",
+        //     mes: "aloooo",
+        //   },
+        // ]}
+        foreignKeyMappings={foreignKeyMappings}
       />
       <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
         Tải mẫu Excel

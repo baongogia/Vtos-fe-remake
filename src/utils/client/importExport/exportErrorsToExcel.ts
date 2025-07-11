@@ -125,62 +125,85 @@ export const exportErrorsToExcel = async <T extends object>(
       };
     });
 
-    // Fill ReferenceData with both label and value - match generateExcelTemplate
-    foreignKeyMappings.forEach((mapping, idx) => {
-      const startRow = idx * 100 + 1;
-
-      // Add header for reference data for clarity
-      const headerRow = referenceSheet.getRow(startRow);
-      headerRow.getCell(1).value = "Label";
-      headerRow.getCell(2).value = "Value";
-
-      mapping.options.forEach((opt, optIdx) => {
-        const dataRow = referenceSheet.getRow(startRow + optIdx + 1);
-        dataRow.getCell(1).value = opt.label;
-        dataRow.getCell(2).value = opt.value;
+    // Fill ReferenceData with Field, Label, Value columns
+    referenceSheet.getRow(1).getCell(1).value = "Field";
+    referenceSheet.getRow(1).getCell(2).value = "Label";
+    referenceSheet.getRow(1).getCell(3).value = "Value";
+    let refRowIdx = 2;
+    // Lưu lại vị trí bắt đầu/kết thúc cho từng field
+    const refFieldRange: Record<string, { start: number; end: number }> = {};
+    foreignKeyMappings.forEach((mapping) => {
+      const start = refRowIdx;
+      mapping.options.forEach((opt) => {
+        referenceSheet.getRow(refRowIdx).getCell(1).value = mapping.field;
+        referenceSheet.getRow(refRowIdx).getCell(2).value = opt.label;
+        referenceSheet.getRow(refRowIdx).getCell(3).value = opt.value;
+        refRowIdx++;
       });
+      const end = refRowIdx - 1;
+      refFieldRange[mapping.field] = { start, end };
     });
 
-    // Add data rows
-    previewData.forEach((row) => {
-      const rowValues = templateColumns.map((col) => {
-        const value = row.data[col.dataIndex as keyof T];
+    // Add data rows robustly
+    previewData.forEach((row, rowIdx) => {
+      const excelRow = worksheet.getRow(rowIdx + 2);
+      templateColumns.forEach((col, colIdx) => {
+        let value = row.data[col.dataIndex as keyof T];
 
-        // Check if this is a foreign key field and convert value to label for display
+        // Foreign key: show label
         const mapping = foreignKeyMappings.find(
           (m) => m.field === col.dataIndex
         );
         if (mapping && value !== undefined && value !== null) {
           const option = mapping.options.find((opt) => opt.value === value);
-          return option ? option.label : value;
+          value = option
+            ? (option.label as T[keyof T])
+            : value === null
+            ? ("" as T[keyof T])
+            : (value as T[keyof T]);
         }
 
-        // Handle date display
+        // Date: show as formatted string
         const isDateField = dateColumns.some(
           (dc) => dc.field === col.dataIndex
         );
         if (isDateField && isISODateString(value)) {
           const dateObj =
-            typeof value === "string" ? parseISODate(value) : null;
+            typeof value === "string" ? parseISODate(value) : undefined;
           if (dateObj) {
-            return dateObj;
+            // Format date as dd/mm/yyyy for Excel cell
+            const day = String(dateObj.getDate()).padStart(2, "0");
+            const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const year = dateObj.getFullYear();
+            value = `${day}/${month}/${year}` as T[keyof T];
           }
         }
 
-        return value !== undefined && value !== null ? value : "";
+        // Fix: always assign a primitive or empty string, never null or object
+        if (
+          value === undefined ||
+          value === null ||
+          (typeof value === "object" &&
+            !(value instanceof Date) &&
+            !isDateField)
+        ) {
+          excelRow.getCell(colIdx + 1).value = "";
+        } else {
+          excelRow.getCell(colIdx + 1).value = value as
+            | string
+            | number
+            | boolean
+            | Date;
+        }
       });
 
-      const excelRow = worksheet.addRow(rowValues);
-
-      // Add error highlighting and notes
+      // Error highlighting and notes
       if (row.errors && row.errors.length > 0) {
         const errorsByField: Record<string, string[]> = {};
 
         row.errors.forEach((err) => {
           if (err.field) {
-            if (!errorsByField[err.field]) {
-              errorsByField[err.field] = [];
-            }
+            if (!errorsByField[err.field]) errorsByField[err.field] = [];
             errorsByField[err.field].push(err.message);
           }
         });
@@ -190,7 +213,6 @@ export const exportErrorsToExcel = async <T extends object>(
           const colIdx = templateColumns.findIndex(
             (col) => col.dataIndex === field
           );
-
           if (colIdx !== -1) {
             const cell = excelRow.getCell(colIdx + 1);
 
@@ -232,73 +254,89 @@ export const exportErrorsToExcel = async <T extends object>(
       }
     });
 
-    // Add dropdowns + value lookup - match generateExcelTemplate logic
-    foreignKeyMappings.forEach((mapping, idx) => {
-      const colIdx = templateColumns.findIndex(
-        (col) => col.dataIndex === mapping.field
-      );
-      if (colIdx === -1) return;
-
+    // Tạo dropdown cho tất cả các field, nếu không có mapping hoặc options rỗng thì dropdown rỗng
+    templateColumns.forEach((col, colIdx) => {
+      const mapping = foreignKeyMappings.find((m) => m.field === col.dataIndex);
       const columnLetter = String.fromCharCode(65 + colIdx); // A, B, C,...
+      if (mapping) {
+        const { start, end } = refFieldRange[mapping.field];
+        if (!mapping.options || mapping.options.length === 0) {
+          // Dropdown rỗng nếu options rỗng
+          for (let i = 2; i <= 1000; i++) {
+            const row = worksheet.getRow(i);
+            const cell = row.getCell(colIdx + 1);
+            cell.dataValidation = {
+              type: "list",
+              allowBlank: true,
+              formulae: ['""'],
+            };
+          }
+          return;
+        }
+        // Dropdown: lấy vùng label (ReferenceData!$B$start:$B$end)
+        for (let i = 2; i <= 1000; i++) {
+          const row = worksheet.getRow(i);
+          const cell = row.getCell(colIdx + 1);
+          cell.dataValidation = {
+            type: "list",
+            allowBlank: true,
+            formulae: [`ReferenceData!$B$${start}:$B$${end}`],
+          };
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: "center",
+          };
+        }
 
-      // Calculate correct range for dropdown
-      const startDataRow = idx * 100 + 2; // +2 to skip header
-      const endDataRow = idx * 100 + 1 + mapping.options.length;
+        // Tạo cột ẩn cho value, dùng VLOOKUP tra value theo label
+        const valueColIdx = worksheet.columns.length + 1;
+        const valueHeaderRow = worksheet.getRow(1);
+        valueHeaderRow.getCell(valueColIdx).value = `${mapping.field}_Value`;
 
-      // Apply dropdown validation to the entire column (rows 2-1000)
-      for (let i = 2; i <= 1000; i++) {
-        worksheet.getCell(`${columnLetter}${i}`).dataValidation = {
-          type: "list",
-          allowBlank: true,
-          formulae: [`ReferenceData!$A$${startDataRow}:$A$${endDataRow}`],
+        for (let i = 2; i <= 1000; i++) {
+          const row = worksheet.getRow(i);
+          row.getCell(valueColIdx).value = {
+            formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$B$${start}:$C$${end},2,FALSE),"")`,
+          };
+        }
+
+        // Style hidden column header (cho đẹp dù ẩn)
+        const valueHeaderCell = valueHeaderRow.getCell(valueColIdx);
+        valueHeaderCell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "02479c" },
         };
-
-        // Add center alignment to the cells with dropdown
-        worksheet.getCell(`${columnLetter}${i}`).alignment = {
+        valueHeaderCell.font = {
+          color: { argb: "FFFFFF" },
+          bold: true,
+          size: 14,
+        };
+        valueHeaderCell.alignment = {
           vertical: "middle",
           horizontal: "center",
+          wrapText: true,
         };
-      }
-
-      // Create hidden column for Value
-      const valueColIdx = worksheet.columns.length + 1;
-
-      const valueHeaderRow = worksheet.getRow(1);
-      valueHeaderRow.getCell(valueColIdx).value = `${mapping.field}_Value`;
-
-      for (let i = 2; i <= 1000; i++) {
-        const row = worksheet.getRow(i);
-        row.getCell(valueColIdx).value = {
-          formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$A$${startDataRow}:$B$${endDataRow},2,FALSE),"")`,
+        valueHeaderCell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
         };
+
+        worksheet.getColumn(valueColIdx).hidden = true;
+      } else {
+        // Không có mapping, tạo dropdown với mảng rỗng (select rỗng)
+        for (let i = 2; i <= 1000; i++) {
+          const row = worksheet.getRow(i);
+          const cell = row.getCell(colIdx + 1);
+          cell.dataValidation = {
+            type: "list",
+            allowBlank: true,
+            formulae: ['""'],
+          };
+        }
       }
-
-      // Style hidden column header
-      const valueHeaderCell = valueHeaderRow.getCell(valueColIdx);
-      valueHeaderCell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "02479c" },
-      };
-      valueHeaderCell.font = {
-        color: { argb: "FFFFFF" },
-        bold: true,
-        size: 14,
-      };
-      valueHeaderCell.alignment = {
-        vertical: "middle",
-        horizontal: "center",
-        wrapText: true,
-      };
-      valueHeaderCell.border = {
-        top: { style: "thin" },
-        left: { style: "thin" },
-        bottom: { style: "thin" },
-        right: { style: "thin" },
-      };
-
-      // Hide value column
-      worksheet.getColumn(valueColIdx).hidden = true;
     });
 
     // Handle date columns - match generateExcelTemplate logic
@@ -320,10 +358,11 @@ export const exportErrorsToExcel = async <T extends object>(
       // Apply date formatting to the visible date column
       for (let i = 2; i <= 1000; i++) {
         const dateRow = worksheet.getRow(i);
-        dateRow.getCell(colIdx + 1).numFmt = displayFormat;
+        const dateCell = dateRow.getCell(colIdx + 1);
+        dateCell.numFmt = displayFormat;
 
         // Add date validation
-        dateRow.getCell(colIdx + 1).dataValidation = {
+        dateCell.dataValidation = {
           type: "date",
           operator: "between",
           showErrorMessage: true,

@@ -38,7 +38,6 @@ export const generateExcelTemplate = async (
   try {
     // Convert AG-Grid columns to template format if needed
     let templateColumns: any[];
-
     // Check if columns are AG-Grid format (has field property) or legacy format (has dataIndex)
     if (columns.length > 0 && "field" in columns[0]) {
       templateColumns = convertAgGridColumnsToTemplateFormat(
@@ -112,62 +111,71 @@ export const generateExcelTemplate = async (
       };
     });
 
-    // Fill ReferenceData with both label and value
-    foreignKeyMappings.forEach((mapping, idx) => {
-      const startRow = idx * 100 + 1;
-
-      // Add header for reference data for clarity
-      const headerRow = referenceSheet.getRow(startRow);
-      headerRow.getCell(1).value = "Label";
-      headerRow.getCell(2).value = "Value";
-
-      mapping.options.forEach((opt, optIdx) => {
-        const dataRow = referenceSheet.getRow(startRow + optIdx + 1);
-        dataRow.getCell(1).value = opt.label;
-        dataRow.getCell(2).value = opt.value;
+    // Fill ReferenceData with Field, Label, Value columns
+    referenceSheet.getRow(1).getCell(1).value = "Field";
+    referenceSheet.getRow(1).getCell(2).value = "Label";
+    referenceSheet.getRow(1).getCell(3).value = "Value";
+    let refRowIdx = 2;
+    // Lưu lại vị trí bắt đầu/kết thúc cho từng field
+    const refFieldRange: Record<string, { start: number; end: number }> = {};
+    foreignKeyMappings.forEach((mapping) => {
+      const start = refRowIdx;
+      mapping.options.forEach((opt) => {
+        referenceSheet.getRow(refRowIdx).getCell(1).value = mapping.field;
+        referenceSheet.getRow(refRowIdx).getCell(2).value = opt.label;
+        referenceSheet.getRow(refRowIdx).getCell(3).value = opt.value;
+        refRowIdx++;
       });
+      const end = refRowIdx - 1;
+      refFieldRange[mapping.field] = { start, end };
     });
 
-    // Add dropdowns + value lookup
-    foreignKeyMappings.forEach((mapping, idx) => {
-      const colIdx = templateColumns.findIndex(
-        (col: any) => col.dataIndex === mapping.field
-      );
-      if (colIdx === -1) return;
+    // Chỉ tạo dropdown cho các field có trong foreignKeyMappings, nếu options rỗng thì dropdown rỗng
+    templateColumns.forEach((col: any, colIdx: number) => {
+      const mapping = foreignKeyMappings.find((m) => m.field === col.dataIndex);
+      if (!mapping) return; // Field không có trong foreignKeyMappings thì không tạo dropdown
 
       const columnLetter = String.fromCharCode(65 + colIdx); // A, B, C,...
+      const { start, end } = refFieldRange[mapping.field];
 
-      // Calculate correct range for dropdown (skip header row)
-      const startDataRow = idx * 100 + 2; // +2 to skip header
-      const endDataRow = idx * 100 + 1 + mapping.options.length; // +1 for header, then data
+      if (!mapping.options || mapping.options.length === 0) {
+        // Nếu options rỗng thì dropdown rỗng
+        for (let i = 2; i <= 1000; i++) {
+          const row = worksheet.getRow(i);
+          const cell = row.getCell(colIdx + 1);
+          cell.dataValidation = {
+            type: "list",
+            allowBlank: true,
+            formulae: ['""'],
+          };
+        }
+        return;
+      }
 
-      // Apply dropdown validation to the entire column (rows 2-1000)
+      // Dropdown: lấy vùng label (ReferenceData!$B$start:$B$end)
       for (let i = 2; i <= 1000; i++) {
         const row = worksheet.getRow(i);
         const cell = row.getCell(colIdx + 1);
         cell.dataValidation = {
           type: "list",
           allowBlank: true,
-          formulae: [`ReferenceData!$A$${startDataRow}:$A$${endDataRow}`],
+          formulae: [`ReferenceData!$B$${start}:$B$${end}`],
         };
-
-        // Add center alignment to the cells with dropdown
         cell.alignment = {
           vertical: "middle",
           horizontal: "center",
         };
       }
 
-      // Create hidden column for Value
+      // Tạo cột ẩn cho value, dùng VLOOKUP tra value theo label
       const valueColIdx = worksheet.columns.length + 1;
-
       const valueHeaderRow = worksheet.getRow(1);
       valueHeaderRow.getCell(valueColIdx).value = `${mapping.field}_Value`;
 
       for (let i = 2; i <= 1000; i++) {
         const row = worksheet.getRow(i);
         row.getCell(valueColIdx).value = {
-          formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$A$${startDataRow}:$B$${endDataRow},2,FALSE),"")`,
+          formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$B$${start}:$C$${end},2,FALSE),"")`,
         };
       }
 
@@ -176,17 +184,17 @@ export const generateExcelTemplate = async (
       valueHeaderCell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "02479c" }, // Match the blue color
+        fgColor: { argb: "02479c" },
       };
       valueHeaderCell.font = {
-        color: { argb: "FFFFFF" }, // White text
+        color: { argb: "FFFFFF" },
         bold: true,
-        size: 14, // Match the font size
+        size: 14,
       };
       valueHeaderCell.alignment = {
         vertical: "middle",
         horizontal: "center",
-        wrapText: true, // Enable text wrapping
+        wrapText: true,
       };
       valueHeaderCell.border = {
         top: { style: "thin" },
@@ -195,7 +203,6 @@ export const generateExcelTemplate = async (
         right: { style: "thin" },
       };
 
-      // Ẩn cột Value
       worksheet.getColumn(valueColIdx).hidden = true;
     });
 
