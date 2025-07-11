@@ -30,7 +30,7 @@ const ContainerCard = ({
         placement="top"
         overlayClassName="container-tooltip"
       >
-        <div className="status-badge badge">{job.status}</div>
+        <div className="status-badge badge">{job.jobStatus}</div>
       </Tooltip>
 
       <Tooltip
