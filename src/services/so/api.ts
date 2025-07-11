@@ -17,7 +17,7 @@ export const getThietBi = () => {
 };
 
 export const getTallyBay = (shipCD?: string) => {
-  let url = `v1/shipPlanning/find-bay?`;
+  let url = `v1/ship-planning/find-bay?`;
   if (shipCD) {
     url += `shipCD=${shipCD}`;
   }

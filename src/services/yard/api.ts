@@ -15,39 +15,39 @@ export interface ColorSetting {
 }
 
 export const getColorByType = (type: string) => {
-  return api.get(`/v1/yardPlanning/color-setting-based-on-type`, {
+  return api.get(`/v1/yard-planning/color-setting-based-on-type`, {
     params: { type },
   });
 };
 
 export const getColor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/yardPlanning/color-setting?${queryString}`);
+  return api.get(`/v1/yard-planning/color-setting?${queryString}`);
 };
 
 export const createColorSetting = (data: ColorSetting) => {
-  return api.post("/v1/yardPlanning/color-setting", data);
+  return api.post("/v1/yard-planning/color-setting", data);
 };
 
 export const updateColorSetting = (id: string, data: ColorSetting) => {
-  return api.put(`/v1/yardPlanning/color-setting/${id}`, data);
+  return api.put(`/v1/yard-planning/color-setting/${id}`, data);
 };
 
 export const addColorSetting = (data: ColorSetting) => {
-  return api.post(`/v1/yardPlanning/color-setting`, data);
+  return api.post(`/v1/yard-planning/color-setting`, data);
 };
 
 export const deleteColorSetting = (id: string) => {
-  return api.delete(`/v1/yardPlanning/color-setting/${id}`);
+  return api.delete(`/v1/yard-planning/color-setting/${id}`);
 };
 
 export const getSelectVessel = () => {
-  return api.get(`/v1/yardPlanning/select-vessel`);
+  return api.get(`/v1/yard-planning/select-vessel`);
 };
 
 // Dinh nghia thiet bi
 export const getEquipment = (equType1: string) => {
-  let url = `/v1/yardPlanning/equipment-define`;
+  let url = `/v1/yard-planning/equipment-define`;
   if (equType1) {
     url += `?equType1=${equType1}`;
   }
@@ -55,36 +55,36 @@ export const getEquipment = (equType1: string) => {
 };
 
 export const createEquipment = (data: any) => {
-  return api.post(`/v1/yardPlanning/equipment-define`, data);
+  return api.post(`/v1/yard-planning/equipment-define`, data);
 };
 
 export const updateEquipment = (id: number, data: any) => {
-  return api.put(`/v1/yardPlanning/equipment-define/${id}`, data);
+  return api.put(`/v1/yard-planning/equipment-define/${id}`, data);
 };
 // Dinh nghia vung phu
 export const getAreaYard = (area: string) => {
-  return api.get(`/v1/yardPlanning/area-group?area=${area}`);
+  return api.get(`/v1/yard-planning/area-group?area=${area}`);
 };
 
 export const createAreaYard = (data: any) => {
-  return api.post(`/v1/yardPlanning/area-group`, data);
+  return api.post(`/v1/yard-planning/area-group`, data);
 };
 
 export const updateAreaYard = (id: number, data: any) => {
-  return api.put(`/v1/yardPlanning/area-group/${id}`, data);
+  return api.put(`/v1/yard-planning/area-group/${id}`, data);
 };
 
 export const deleteAreaYard = (id: string) => {
-  return api.delete(`/v1/yardPlanning/area-group/${id}`);
+  return api.delete(`/v1/yard-planning/area-group/${id}`);
 };
 
 // Nhom trong luong
 export const getWeightGrouping = () => {
-  return api.get(`/v1/yardPlanning/vessel-voy`);
+  return api.get(`/v1/yard-planning/vessel-voy`);
 };
 // Ke hoach containe theo vung
 export const getContainerListByArea = (cArea: string) => {
-  return api.get(`/v1/yardPlanning/area-cont-list?cArea=${cArea}`);
+  return api.get(`/v1/yard-planning/area-cont-list?cArea=${cArea}`);
 };
 
 //Nhóm trọng lượng
@@ -93,7 +93,7 @@ export const getWeightGroup = (
   is20: boolean,
   shipCD?: string
 ) => {
-  let url = `/v1/yardPlanning/weight-group?laneCD=${laneCD}&is20=${is20}`;
+  let url = `/v1/yard-planning/weight-group?laneCD=${laneCD}&is20=${is20}`;
   if (shipCD !== "*") {
     url += `&shipCD=${shipCD}`;
   }
@@ -107,31 +107,31 @@ export const updateWeightGroup = (
   data: Partial<WeightGroupData>
 ) => {
   return api.put(
-    `/v1/yardPlanning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,
+    `/v1/yard-planning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,
     data
   );
 };
 
 // Dinh nghia bai
 export const getYardDefine = (block: string) => {
-  return api.get(`/v1/yardPlanning/yard-define?block=${block}`);
+  return api.get(`/v1/yard-planning/yard-define?block=${block}`);
 };
 
 //Lấy bay theo block
 export const getBayByBlockYard = (block: string) => {
-  return api.get(`/v1/yardPlanning/yard-define/block-design?block=${block}`);
+  return api.get(`/v1/yard-planning/yard-define/block-design?block=${block}`);
 };
 
 export const createYardDefine = (data: any) => {
-  return api.post(`/v1/yardPlanning/yard-define`, data);
+  return api.post(`/v1/yard-planning/yard-define`, data);
 };
 
 export const updateYardDefine = (id: number, data: any) => {
-  return api.put(`/v1/yardPlanning/yard-define/${id}`, data);
+  return api.put(`/v1/yard-planning/yard-define/${id}`, data);
 };
 
 export const deleteYardDefine = (id: string) => {
-  return api.delete(`/v1/yardPlanning/yard-define/${id}`);
+  return api.delete(`/v1/yard-planning/yard-define/${id}`);
 };
 
 // Xoa plan
@@ -140,7 +140,7 @@ export const getDeletePlan = (
   isExport?: boolean,
   block?: string
 ) => {
-  let url = `/v1/yardPlanning/delete-plan?`;
+  let url = `/v1/yard-planning/delete-plan?`;
   if (beforeDeparture) {
     url += `beforeDeparture=${beforeDeparture}`;
   }
@@ -154,39 +154,39 @@ export const getDeletePlan = (
 };
 
 export const deletePlan = (id: string) => {
-  return api.delete(`/v1/yardPlanning/delete-plan/${id}`);
+  return api.delete(`/v1/yard-planning/delete-plan/${id}`);
 };
 
 // Trinh tu nang ha
 
 export const getBlockOtp = () => {
-  return api.get(`/v1/yardPlanning/distinct-block`);
+  return api.get(`/v1/yard-planning/distinct-block`);
 };
 
 export const getBlockData = (block: string) => {
   return api.get(
-    `/v1/yardPlanning/sequence-setup/seqmodel-by-block?block=${block}`
+    `/v1/yard-planning/sequence-setup/seqmodel-by-block?block=${block}`
   );
 };
 export const getBRT = (block: string) => {
-  return api.get(`/v1/yardPlanning/sequence-setup/bay-row-view?block=${block}`);
+  return api.get(`/v1/yard-planning/sequence-setup/bay-row-view?block=${block}`);
 };
 export const getBayRef = (block: string, typeCd: string) => {
   return api.get(
-    `/v1/yardPlanning/sequence-setup/bayref?block=${block}&typeCd=${typeCd}`
+    `/v1/yard-planning/sequence-setup/bayref?block=${block}&typeCd=${typeCd}`
   );
 };
 
 export const createSeqmodel = (data: any) => {
-  return api.post(`/v1/yardPlanning/sequence-setup`, data);
+  return api.post(`/v1/yard-planning/sequence-setup`, data);
 };
 
 export const updateBayRef = (data: any) => {
-  return api.put(`v1/yardPlanning/sequence-setup`, data);
+  return api.put(`v1/yard-planning/sequence-setup`, data);
 };
 
 export const deleteBayRef = (id: string) => {
-  return api.delete(`/v1/yardPlanning/sequence-setup/${id}`);
+  return api.delete(`/v1/yard-planning/sequence-setup/${id}`);
 };
 
 // Kế hoạch vùng
@@ -201,7 +201,7 @@ export const getSettingList = (
   status?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/yardPlanning/list-setting?${queryString}`;
+  let url = `/v1/yard-planning/list-setting?${queryString}`;
   if (shipCD !== undefined) {
     url += `&shipCD=${shipCD}`;
   }
@@ -224,12 +224,12 @@ export const getSettingList = (
 };
 
 // export const getAreaList = (areas: string[]) => {
-//   const url = "/v1/yardPlanning/list-area?";
+//   const url = "/v1/yard-planning/list-area?";
 //   return api.get(url);
 // };
 
 export const getAreaList = (areas: string[] = []) => {
-  const url = "/v1/yardPlanning/list-area";
+  const url = "/v1/yard-planning/list-area";
   const queryParams =
     areas.length > 0
       ? `?${areas.map((area) => `area=${encodeURIComponent(area)}`).join("&")}`
@@ -238,11 +238,11 @@ export const getAreaList = (areas: string[] = []) => {
 };
 
 export const getAreaListDtl = (code: string) => {
-  return api.get(`/v1/yardPlanning/list-area-dtl?code=${code}`);
+  return api.get(`/v1/yard-planning/list-area-dtl?code=${code}`);
 };
 
 export const createSetting = (data: any) => {
-  return api.post(`v1/yardPlanning/create-list-area`, data);
+  return api.post(`v1/yard-planning/create-list-area`, data);
 };
 
 // export const updatePriority = (
@@ -261,7 +261,7 @@ export const createSetting = (data: any) => {
 //   cntrClass: string,
 //   data: any
 // ) => {
-//   let url = `/v1/yardPlanning/update-priority?`;
+//   let url = `/v1/yard-planning/update-priority?`;
 //   if (shipCD !== undefined) {
 //     url += `&shipCD=${shipCD}`;
 //   }
@@ -305,16 +305,16 @@ export const createSetting = (data: any) => {
 // };
 
 export const updatePriority = (data: any) => {
-  return api.post("/v1/yardPlanning/update-priority", data);
+  return api.post("/v1/yard-planning/update-priority", data);
 };
 
 export const deleteSetting = (id: string) => {
-  return api.delete(`/v1/yardPlanning/list-setting/${id}`);
+  return api.delete(`/v1/yard-planning/list-setting/${id}`);
 };
 
 // Tieu chi gom nhom
 export const getGroupingCriteria = (factor: string) => {
-  let url = `/v1/yardPlanning/group-factor?`;
+  let url = `/v1/yard-planning/group-factor?`;
 
   if (factor) {
     url += `&factor=${factor}`;
@@ -324,17 +324,17 @@ export const getGroupingCriteria = (factor: string) => {
 };
 
 export const updateGroupFactor = (prtyItems: any[]) => {
-  return api.put(`/v1/yardPlanning/group-factor`, { prtyItems });
+  return api.put(`/v1/yard-planning/group-factor`, { prtyItems });
 };
 
 // Hien thi toan block
 export const geBlockAllData = () => {
-  return api.get("/v1/yardPlanning/hien-thi-toan-block");
+  return api.get("/v1/yard-planning/hien-thi-toan-block");
 };
 
 export const geBlockDetail = (params = { offset: 1, limit: 15 }) => {
   return api.get(
-    `/v1/yardPlanning/hien-thi-toan-block/container-info?offset=${params.offset}`
+    `/v1/yard-planning/hien-thi-toan-block/container-info?offset=${params.offset}`
   );
 };
 
@@ -346,7 +346,7 @@ export const blockCoordinate = (
   }
 ) => {
   return api.put(
-    `/v1/yardPlanning/hien-thi-toan-block/block-coordinate/${id}`,
+    `/v1/yard-planning/hien-thi-toan-block/block-coordinate/${id}`,
     {
       x: coordinates.x,
       y: coordinates.y,
@@ -361,7 +361,7 @@ export const areaCoordinate = (
     y: string;
   }
 ) => {
-  return api.put(`/v1/yardPlanning/hien-thi-toan-block/area-coordinate/${id}`, {
+  return api.put(`/v1/yard-planning/hien-thi-toan-block/area-coordinate/${id}`, {
     x: coordinates.x,
     y: coordinates.y,
   });
@@ -370,15 +370,15 @@ export const areaCoordinate = (
 // Lập pre Planning
 
 export const getLockField = () => {
-  return api.get(`/v1/yardPlanning/lock-field`);
+  return api.get(`/v1/yard-planning/lock-field`);
 };
 
 export const getVesselCode = () => {
-  return api.get(`/v1/yardPlanning/distinct-vessel-code`);
+  return api.get(`/v1/yard-planning/distinct-vessel-code`);
 };
 
 export const getDistinctPod = (vesselCode?: string) => {
-  let url = `/v1/yardPlanning/distinct-pod?`;
+  let url = `/v1/yard-planning/distinct-pod?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
   }
@@ -386,7 +386,7 @@ export const getDistinctPod = (vesselCode?: string) => {
 };
 
 export const getDistinctFpod = (vesselCode?: string) => {
-  let url = `/v1/yardPlanning/distinct-fpod?`;
+  let url = `/v1/yard-planning/distinct-fpod?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
   }
@@ -394,7 +394,7 @@ export const getDistinctFpod = (vesselCode?: string) => {
 };
 
 export const getDistinctOpr = (vesselCode?: string) => {
-  let url = `/v1/yardPlanning/distinct-opr?`;
+  let url = `/v1/yard-planning/distinct-opr?`;
   if (vesselCode) {
     url += `vesselCode=${vesselCode}`;
   }
@@ -402,29 +402,29 @@ export const getDistinctOpr = (vesselCode?: string) => {
 };
 
 export const getDistinctLaneCode = () => {
-  return api.get(`/v1/yardPlanning/distinct-lane-code`);
+  return api.get(`/v1/yard-planning/distinct-lane-code`);
 };
 
 export const getSoundGrade = () => {
-  return api.get(`/v1/yardPlanning/sound-grade`);
+  return api.get(`/v1/yard-planning/sound-grade`);
 };
 
 export const getLayoutPrePlanning = (block: string) => {
   return api.get(
-    `/v1/yardPlanning/pre-planning/pre-planning-layout?block=${block}`
+    `/v1/yard-planning/pre-planning/pre-planning-layout?block=${block}`
   );
 };
 
 export const getColorBlock = () => {
-  return api.get(`/v1/yardPlanning/pre-planning/pre-planning-color-by-block`);
+  return api.get(`/v1/yard-planning/pre-planning/pre-planning-color-by-block`);
 };
 
 export const getBlockName = () => {
-  return api.get(`/v1/yardPlanning/list-block`);
+  return api.get(`/v1/yard-planning/list-block`);
 };
 
 export const getBlockPreplan = (shipCd?: string, cntrClass?: string) => {
-  let url = `/v1/yardPlanning/pre-planning/pre-block-rank?`;
+  let url = `/v1/yard-planning/pre-planning/pre-block-rank?`;
   if (shipCd) {
     url += `shipCd=${shipCd}`;
   }
@@ -435,7 +435,7 @@ export const getBlockPreplan = (shipCd?: string, cntrClass?: string) => {
 };
 
 export const getPreBlockVessel = () => {
-  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/vessel`);
+  return api.get(`/v1/yard-planning/pre-planning/pre-block-rank/vessel`);
 };
 
 export const getPreBlockSetupSeq = (
@@ -444,18 +444,18 @@ export const getPreBlockSetupSeq = (
   seq: number
 ) => {
   return api.get(
-    `/v1/yardPlanning/pre-planning/pre-block-rank/setup-seq?block=${block}&bayList=${bayList}&seq=${seq}`
+    `/v1/yard-planning/pre-planning/pre-block-rank/setup-seq?block=${block}&bayList=${bayList}&seq=${seq}`
   );
 };
 
 export const getStatistic = (shipCD: string, status: string, size: string) => {
   return api.get(
-    `/v1/yardPlanning/statistic-qty?shipCD=${shipCD}&status=${status}&size=${size}`
+    `/v1/yard-planning/statistic-qty?shipCD=${shipCD}&status=${status}&size=${size}`
   );
 };
 
 export const getBarge = () => {
-  return api.get(`/v1/yardPlanning/pre-planning/pre-block-rank/select-barge`);
+  return api.get(`/v1/yard-planning/pre-planning/pre-block-rank/select-barge`);
 };
 
 export const getBlNo = (
@@ -464,30 +464,30 @@ export const getBlNo = (
   bargeCallSeq: string
 ) => {
   return api.get(
-    `/v1/yardPlanning/distinct-bl-no?bargeCD=${bargeCD}&bargeYear=${bargeYear}&bargeCallSeq=${bargeCallSeq}`
+    `/v1/yard-planning/distinct-bl-no?bargeCD=${bargeCD}&bargeYear=${bargeYear}&bargeCallSeq=${bargeCallSeq}`
   );
 };
 
 export const createPrePlanning = (data: any) => {
-  return api.post(`v1/yardPlanning/pre-planning/pre-planning-color`, data);
+  return api.post(`v1/yard-planning/pre-planning/pre-planning-color`, data);
 };
 
 export const updatePrePlanning = (data: any) => {
-  return api.put(`/v1/yardPlanning/pre-planning/pre-planning-color`, data);
+  return api.put(`/v1/yard-planning/pre-planning/pre-planning-color`, data);
 };
 
 export const deletePrePlanning = (data: any) => {
-  return api.delete(`/v1/yardPlanning/pre-planning/pre-planning-color`, {
+  return api.delete(`/v1/yard-planning/pre-planning/pre-planning-color`, {
     data,
   });
 };
 
 //Tiêu chí gom nhóm
 export const SaveGroupingCriteriaByType = (data: any) => {
-  return api.put(`/v1/yardPlanning/group-factor`, data);
+  return api.put(`/v1/yard-planning/group-factor`, data);
 };
 
 //ĐỊNH NGHĨA BÃI
 export const saveDefineYard = (data: any) => {
-  return api.post(`/v1/yardPlanning/yard-define/thiet-ke-block`, data);
+  return api.post(`/v1/yard-planning/yard-define/thiet-ke-block`, data);
 };
