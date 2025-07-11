@@ -31,6 +31,7 @@ const deleteCookie = (cookieName: string) => {
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
+  const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
   const dispatch = useDispatch();
   const { listModule } = useSelector(selectAuthLogin);
 
@@ -55,7 +56,29 @@ const ChooseCategory = () => {
     setLoadingModule(null);
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
+
+    // Trigger animations with staggered delays
+    if (listModule && listModule.length > 0) {
+      setAnimatedItems(new Set());
+      listModule.forEach((_, index) => {
+        setTimeout(() => {
+          setAnimatedItems((prev) => new Set(Array.from(prev).concat(index)));
+        }, index * 100); // Stagger animation by 100ms
+      });
+    }
   }, [detectCurrentModule, listModule]);
+
+  const getAnimationClass = (index: number) => {
+    if (!animatedItems.has(index)) return "";
+
+    const animations = [
+      "slide-from-left",
+      "slide-from-right",
+      "slide-from-top",
+      "slide-from-bottom",
+    ];
+    return animations[index % animations.length];
+  };
 
   const handleClick = async (module: string) => {
     setLoadingModule(module);
@@ -200,7 +223,7 @@ const ChooseCategory = () => {
             onClick={() => handleClick(module?.moduleCode)}
           >
             <div
-              className={`category__name ${
+              className={`category__name ${getAnimationClass(index)} ${
                 activeModule === module?.moduleCode
                   ? "category__name--active"
                   : ""

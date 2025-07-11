@@ -15,7 +15,11 @@
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08),
       0 2px 8px rgba(30, 144, 255, 0.1);
     position: relative;
@@ -23,6 +27,8 @@
     cursor: pointer;
     transform: translateY(0) scale(1);
     will-change: transform, box-shadow, background;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
 
     @media (max-width: 1200px) {
       height: clamp(110px, 14vh, 160px);
@@ -55,14 +61,16 @@
       align-items: center;
       justify-content: center;
       z-index: 3;
-      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      box-shadow: 0 6px 20px rgba(30, 144, 255, 0.3),
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transition-delay: 0s, 0.05s, 0s, 0s, 0s;
+      box-shadow: 0 6px 20px rgba(7, 8, 9, 0.3),
         0 2px 8px rgba(30, 144, 255, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(30, 144, 255, 0.2);
       animation: quarterCircleBreath 4s ease-in-out infinite;
+      will-change: background, box-shadow, border-color, transform;
 
       // Add a subtle inner glow
       &::before {
@@ -79,6 +87,10 @@
         ); // Nền xanh đậm gradient
         border-radius: 0 0 100% 0;
         pointer-events: none;
+        will-change: background, opacity;
+        transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          background 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
       @media (max-width: 768px) {
@@ -138,7 +150,7 @@
       top: 50%;
       right: 15px;
       transform: translateY(-50%);
-      opacity: 0.04;
+      opacity: 0.05;
       z-index: 1;
       pointer-events: none;
       transition: all 0.2s ease-out;
@@ -203,207 +215,100 @@
     }
 
     // Animation classes for slide-in effect
-    // &.slide-from-left {
-    //   animation: slideInFromLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-    //     forwards;
-    // }
+    &.slide-from-left {
+      animation: slideInFromLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
 
-    // &.slide-from-right {
-    //   animation: slideInFromRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-    //     forwards;
-    // }
+    &.slide-from-right {
+      animation: slideInFromRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
 
-    // &.slide-from-top {
-    //   animation: slideInFromTop 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-    //     forwards;
-    // }
+    &.slide-from-top {
+      animation: slideInFromTop 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
 
-    // &.slide-from-bottom {
-    //   animation: slideInFromBottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-    //     forwards;
-    // }
+    &.slide-from-bottom {
+      animation: slideInFromBottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
   }
 
-  // Hover state: nhẹ nhàng, đồng bộ với card gốc
   &__name:hover {
-    background: rgba(255, 255, 255, 0.4);
-    border-color: #1e90ff;
-    border-width: 1.5px;
-    box-shadow: 0 10px 26px rgba(30, 144, 255, 0.12),
-      0 4px 14px rgba(0, 0, 0, 0.09), 0 0 0 2px rgba(30, 144, 255, 0.1);
-    transform: translateY(-4px) scale(1.01);
+    background: rgba(30, 144, 255, 0.15) !important;
+    border-color: #1e90ff !important;
+    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
+      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
+      0 3px 18px rgba(30, 144, 255, 0.3) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    // Hiệu ứng shimmer
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+      );
+      border-radius: inherit;
+      animation: shimmer 0.8s ease-out;
+      pointer-events: none;
+    }
 
     .category__name-quarter-circle {
       background: linear-gradient(
         135deg,
-        rgba(30, 144, 255, 0.18) 0%,
-        rgba(64, 169, 255, 0.13) 40%,
-        rgba(135, 206, 250, 0.09) 80%,
-        rgba(173, 216, 230, 0.06) 100%
+        rgba(30, 144, 255, 0.25) 0%,
+        rgba(64, 169, 255, 0.18) 40%,
+        rgba(135, 206, 250, 0.12) 80%,
+        rgba(173, 216, 230, 0.08) 100%
       );
-      box-shadow: 0 6px 20px rgba(30, 144, 255, 0.18),
-        0 2px 8px rgba(30, 144, 255, 0.11),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 28px rgba(30, 144, 255, 0.22),
+        0 4px 14px rgba(30, 144, 255, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 20px rgba(30, 144, 255, 0.35);
       border: 1px solid #1e90ff;
-      transform: scale(1.01);
+      transform: scale(1.1) rotate(3deg);
 
       &::before {
         background: linear-gradient(
           135deg,
           rgba(255, 255, 255, 0.35) 0%,
-          transparent 70%
-        );
-      }
-    }
-
-    .category__name-icon {
-      background: rgba(30, 144, 255, 0.08);
-      box-shadow: 0 2px 7px rgba(30, 144, 255, 0.12);
-      /* Only scale, do not move position - stay centered */
-      transform: translate(-50%, -50%) scale(1.04);
-
-      svg {
-        color: #0f3460;
-        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
-        transform: scale(1.04);
-      }
-    }
-
-    .category__name-bg-icon {
-      opacity: 0.06;
-      transform: translateY(-50%) scale(1.07);
-      svg {
-        transform: scale(1.03);
-      }
-    }
-
-    .category__name-text {
-      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-        "Helvetica Neue", sans-serif;
-      font-size: clamp(16px, 2vw, 22px);
-      font-weight: 900;
-      color: #0a2e5c;
-      text-shadow: none;
-      transform: translateY(-1px);
-      letter-spacing: 0.8px;
-    }
-  }
-}
-
-// Active state
-// Active state: nhẹ nhàng, đồng bộ với card gốc
-.category__name--active {
-  background: rgba(30, 144, 255, 0.08) !important;
-  border: 1.5px solid #1e90ff !important;
-  box-shadow: 0 10px 28px rgba(30, 144, 255, 0.13),
-    0 4px 14px rgba(0, 0, 0, 0.08), 0 0 0 2.5px rgba(30, 144, 255, 0.09) !important;
-  transform: translateY(-2px) scale(1.01) !important;
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  animation: activeCardPulse 2s ease-in-out infinite;
-
-  .category__name-quarter-circle {
-    background: linear-gradient(
-      135deg,
-      rgba(30, 144, 255, 0.15) 0%,
-      rgba(64, 169, 255, 0.1) 40%,
-      rgba(135, 206, 250, 0.07) 80%,
-      rgba(173, 216, 230, 0.04) 100%
-    ) !important;
-    box-shadow: 0 6px 18px rgba(30, 144, 255, 0.14),
-      0 2px 8px rgba(30, 144, 255, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-    border: 1px solid #1e90ff !important;
-    transform: scale(1.01);
-
-    &::before {
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.25) 0%,
-        transparent 70%
-      ) !important;
-    }
-  }
-
-  .category__name-icon {
-    background: rgba(30, 144, 255, 0.11) !important;
-    box-shadow: 0 2px 8px rgba(30, 144, 255, 0.14) !important;
-    /* Only scale, do not move position - stay centered */
-    transform: translate(-50%, -50%) scale(1.03);
-
-    svg {
-      color: #ffffff !important;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.21)) !important;
-      transform: scale(1.03);
-    }
-  }
-
-  .category__name-bg-icon {
-    opacity: 0.07;
-    svg {
-      color: #1e90ff;
-      transform: scale(1.04);
-    }
-  }
-
-  .category__name-text {
-    font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-      "Helvetica Neue", sans-serif;
-    font-size: clamp(16px, 2vw, 22px) !important;
-    font-weight: 900 !important;
-    color: #0f3460 !important;
-    text-shadow: none !important;
-    transform: translateY(-1px);
-    letter-spacing: 0.8px !important;
-  }
-
-  &:hover {
-    background: rgba(30, 144, 255, 0.13) !important;
-    border-color: #1e90ff !important;
-    box-shadow: 0 12px 32px rgba(30, 144, 255, 0.15),
-      0 5px 16px rgba(0, 0, 0, 0.1), 0 0 0 3px rgba(30, 144, 255, 0.12) !important;
-    transform: translateY(-4px) scale(1.015) !important;
-
-    .category__name-quarter-circle {
-      background: linear-gradient(
-        135deg,
-        rgba(30, 144, 255, 0.18) 0%,
-        rgba(64, 169, 255, 0.13) 40%,
-        rgba(135, 206, 250, 0.09) 80%,
-        rgba(173, 216, 230, 0.06) 100%
-      ) !important;
-      box-shadow: 0 7px 22px rgba(30, 144, 255, 0.16),
-        0 2px 8px rgba(30, 144, 255, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-      border: 1px solid #1e90ff !important;
-      transform: scale(1.02) !important;
-
-      &::before {
-        background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.28) 0%,
+          rgba(255, 255, 255, 0.15) 50%,
           transparent 75%
-        ) !important;
+        );
+        opacity: 1;
       }
     }
 
     .category__name-icon {
-      background: rgba(30, 144, 255, 0.14) !important;
-      box-shadow: 0 3px 10px rgba(30, 144, 255, 0.16) !important;
-      /* Only scale, do not move position - stay centered */
-      transform: translate(-50%, -50%) scale(1.06) !important;
+      transform: translate(-40%, -40%) scale(1.12) rotate(-3deg) !important;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
       svg {
-        color: #0f3460 !important;
-        filter: drop-shadow(0 1.5px 2.5px rgba(0, 0, 0, 0.23)) !important;
-        transform: scale(1.06);
+        color: #ffffff !important;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)) !important;
+        transform: scale(1.12);
       }
     }
 
     .category__name-bg-icon {
-      opacity: 0.09;
+      opacity: 0.15;
+      transform: translateY(-50%) scale(1.12) rotate(2deg);
+      transition: all 0.4s ease-out;
       svg {
-        transform: scale(1.06);
+        transform: scale(1.08);
+        filter: drop-shadow(0 2px 6px rgba(30, 144, 255, 0.3));
       }
     }
 
@@ -413,10 +318,204 @@
       font-size: clamp(16px, 2vw, 22px) !important;
       font-weight: 900 !important;
       color: #0a2e5c !important;
-      text-shadow: none !important;
-      transform: translateY(-1.5px);
-      letter-spacing: 0.85px !important;
+      text-shadow: 0 2px 10px rgba(30, 144, 255, 0.3),
+        0 1px 5px rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(-3px) scale(1.03);
+      letter-spacing: 0.95px !important;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+  }
+}
+
+// Active state
+.category__name--active {
+  background: rgba(30, 144, 255, 0.1) !important;
+  border: 1px solid #0f3460 !important;
+  box-shadow: 0 12px 35px rgba(30, 144, 255, 0.18),
+    0 6px 18px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(30, 144, 255, 0.12),
+    0 2px 15px rgba(30, 144, 255, 0.25) !important;
+  transform: translateY(-3px) scale(1.02) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: activeCardPulse 3s ease-in-out infinite,
+    activeGlow 2s ease-in-out infinite alternate;
+
+  .category__name-quarter-circle {
+    background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
+    box-shadow: 0 8px 24px rgba(30, 144, 255, 0.2),
+      0 4px 12px rgba(30, 144, 255, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 15px rgba(30, 144, 255, 0.3);
+    border: 1px solid #0f3460;
+    transform: scale(1.05);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: quarterCirclePulse 2s ease-in-out infinite alternate;
+
+    &::before {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.3) 0%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+    }
+  }
+
+  .category__name-icon {
+    background: rgba(30, 144, 255, 0.15) !important;
+    box-shadow: 0 4px 12px rgba(30, 144, 255, 0.2),
+      0 0 8px rgba(30, 144, 255, 0.4) !important;
+    transform: translate(-40%, -40%) scale(1.08);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: iconFloat 3s ease-in-out infinite;
+
+    svg {
+      color: #ffffff !important;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)) !important;
+      transform: scale(1.08);
+    }
+  }
+
+  .category__name-bg-icon {
+    opacity: 0.1;
+    svg {
+      color: #1e90ff;
+      transform: scale(1.06);
+      filter: drop-shadow(0 2px 4px rgba(30, 144, 255, 0.3));
+    }
+  }
+
+  .category__name-text {
+    font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
+      "Helvetica Neue", sans-serif;
+    font-size: clamp(16px, 2vw, 22px) !important;
+    font-weight: 900 !important;
+    color: #0f3460 !important;
+    text-shadow: 0 2px 8px rgba(30, 144, 255, 0.25),
+      0 1px 4px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-2px) scale(1.02);
+    letter-spacing: 0.9px !important;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:hover {
+    background: rgba(30, 144, 255, 0.15) !important;
+    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
+      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
+      0 3px 18px rgba(30, 144, 255, 0.3) !important;
+
+    .category__name-quarter-circle {
+      background: linear-gradient(
+        135deg,
+        rgba(30, 144, 255, 0.25) 0%,
+        rgba(64, 169, 255, 0.18) 40%,
+        rgba(135, 206, 250, 0.12) 80%,
+        rgba(173, 216, 230, 0.08) 100%
+      );
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 28px rgba(30, 144, 255, 0.22),
+        0 4px 14px rgba(30, 144, 255, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 20px rgba(30, 144, 255, 0.35);
+      border: 1px solid #1e90ff;
+      transform: scale(1.1) rotate(3deg);
+
+      &::before {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.35) 0%,
+          rgba(255, 255, 255, 0.15) 50%,
+          transparent 75%
+        );
+      }
+    }
+
+    .category__name-icon {
+      transform: translate(-40%, -40%) scale(1.12) rotate(-3deg) !important;
+
+      svg {
+        color: #ffffff !important;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)) !important;
+        transform: scale(1.12);
+      }
+    }
+
+    .category__name-bg-icon {
+      opacity: 0.15;
+      transform: translateY(-50%) scale(1.12) rotate(2deg);
+      svg {
+        transform: scale(1.08);
+        filter: drop-shadow(0 2px 6px rgba(30, 144, 255, 0.3));
+      }
+    }
+
+    .category__name-text {
+      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
+        "Helvetica Neue", sans-serif;
+      font-size: clamp(16px, 2vw, 22px) !important;
+      font-weight: 900 !important;
+      color: #0a2e5c !important;
+      text-shadow: 0 2px 10px rgba(30, 144, 255, 0.3),
+        0 1px 5px rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(-3px) scale(1.03);
+      letter-spacing: 0.95px !important;
+    }
+  }
+}
+
+// Animation keyframes mới cho hiệu ứng cải thiện
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes activeGlow {
+  0% {
+    box-shadow: 0 12px 35px rgba(30, 144, 255, 0.18),
+      0 6px 18px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(30, 144, 255, 0.12),
+      0 2px 15px rgba(30, 144, 255, 0.25);
+  }
+  100% {
+    box-shadow: 0 15px 40px rgba(30, 144, 255, 0.25),
+      0 8px 22px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.18),
+      0 3px 20px rgba(30, 144, 255, 0.35);
+  }
+}
+
+@keyframes rotateBorder {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes quarterCirclePulse {
+  0% {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(30, 144, 255, 0.2),
+      0 4px 12px rgba(30, 144, 255, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 15px rgba(30, 144, 255, 0.3);
+  }
+  100% {
+    transform: scale(1.08);
+    box-shadow: 0 10px 28px rgba(30, 144, 255, 0.28),
+      0 5px 15px rgba(30, 144, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 0 20px rgba(30, 144, 255, 0.4);
+  }
+}
+
+@keyframes iconFloat {
+  0%,
+  100% {
+    transform: translate(-40%, -40%) scale(1.08) translateY(0);
+  }
+  50% {
+    transform: translate(-40%, -40%) scale(1.1) translateY(-2px);
   }
 }
 
@@ -528,103 +627,7 @@
   justify-content: end;
 }
 
-// Modal-specific styles
-.ant-modal.category-modal {
-  .ant-modal-content {
-    .ant-modal-body {
-      padding: clamp(16px, 2vw, 24px);
-      max-height: 80vh;
-      overflow-y: auto;
-
-      .category {
-        padding: clamp(8px, 1vw, 12px);
-
-        &__name {
-          height: clamp(80px, 10vh, 120px);
-          margin: clamp(4px, 0.8vw, 6px) 0px;
-
-          @media (max-width: 768px) {
-            height: clamp(70px, 8vh, 100px);
-          }
-
-          @media (max-width: 480px) {
-            height: clamp(60px, 7vh, 80px);
-          }
-
-          .category__name-quarter-circle {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(
-              135deg,
-              rgba(30, 144, 255, 0.25) 0%,
-              rgba(64, 169, 255, 0.18) 40%,
-              rgba(135, 206, 250, 0.12) 80%,
-              rgba(173, 216, 230, 0.08) 100%
-            );
-            box-shadow: 0 4px 16px rgba(30, 144, 255, 0.3),
-              0 2px 6px rgba(30, 144, 255, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            border: 1px solid rgba(30, 144, 255, 0.2);
-
-            &::before {
-              content: "";
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              bottom: 0;
-              background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.4) 0%,
-                transparent 50%
-              );
-              border-radius: 0 0 100% 0;
-              pointer-events: none;
-            }
-          }
-
-          .category__name-icon {
-            width: 24px; // Tăng kích thước trong modal nhỏ
-            height: 24px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-
-            svg {
-              font-size: 12px !important; // Tăng font size
-            }
-          }
-
-          .category__name-content {
-            padding: clamp(12px, 2vw, 16px);
-            padding-top: clamp(20px, 3vw, 30px);
-          }
-
-          .category__name-text {
-            font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-              "Helvetica Neue", sans-serif;
-            font-size: clamp(
-              13px,
-              1.6vw,
-              16px
-            ) !important; // Tăng font size trong modal nhỏ
-            font-weight: 900 !important;
-            color: #0f3460 !important; // Màu đậm hơn
-            letter-spacing: 0.6px !important; // Tăng letter spacing
-            text-shadow: 0 2px 4px rgba(15, 52, 96, 0.2) !important; // Shadow đậm hơn
-          }
-        }
-      }
-    }
-  }
-}
-
-// Large modal for choose category
+// Modal-specific styles - Hợp nhất và tối ưu hóa
 .ant-modal.category-modal {
   .ant-modal-content {
     width: 90vw !important;
@@ -684,6 +687,42 @@
             height: clamp(80px, 10vh, 120px);
           }
 
+          // Hover effect in modal - cải thiện với hiệu ứng mượt mà
+          &:hover {
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 10px 28px rgba(30, 144, 255, 0.25),
+              0 5px 15px rgba(30, 144, 255, 0.18),
+              0 0 0 2px rgba(30, 144, 255, 0.2),
+              0 2px 10px rgba(30, 144, 255, 0.15);
+            transform: translateY(-3px) scale(1.02);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            .category__name-quarter-circle {
+              transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+              box-shadow: 0 8px 24px rgba(30, 144, 255, 0.35),
+                0 4px 12px rgba(30, 144, 255, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 0 15px rgba(30, 144, 255, 0.3);
+              transform: scale(1.05);
+            }
+
+            .category__name-icon {
+              transform: translate(-40%, -40%) scale(1.08);
+              transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+              svg {
+                color: #ffffff;
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+              }
+            }
+
+            .category__name-text {
+              transform: translateY(-1px) scale(1.02);
+              text-shadow: 0 2px 6px rgba(30, 144, 255, 0.2);
+            }
+          }
+
           .category__name-quarter-circle {
             width: 60px;
             height: 60px;
@@ -694,6 +733,7 @@
               rgba(135, 206, 250, 0.12) 80%,
               rgba(173, 216, 230, 0.08) 100%
             );
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             box-shadow: 0 5px 18px rgba(30, 144, 255, 0.3),
               0 2px 7px rgba(30, 144, 255, 0.2),
               inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -706,13 +746,19 @@
               left: 0;
               right: 0;
               bottom: 0;
-              background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.4) 0%,
-                transparent 50%
-              );
+              background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
               border-radius: 0 0 100% 0;
               pointer-events: none;
+            }
+
+            @media (max-width: 768px) {
+              width: 50px;
+              height: 50px;
+            }
+
+            @media (max-width: 480px) {
+              width: 40px;
+              height: 40px;
             }
           }
 
@@ -723,9 +769,9 @@
 
           .category__name-icon {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            top: 40%;
+            left: 40%;
+            transform: translate(-40%, -40%);
             width: 28px;
             height: 28px;
             display: flex;
@@ -734,8 +780,27 @@
             border-radius: 50%;
             transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
+            @media (max-width: 768px) {
+              width: 24px;
+              height: 24px;
+            }
+
+            @media (max-width: 480px) {
+              width: 20px;
+              height: 20px;
+            }
+
             svg {
+              color: #ffffff;
               font-size: 14px !important;
+
+              @media (max-width: 768px) {
+                font-size: 12px !important;
+              }
+
+              @media (max-width: 480px) {
+                font-size: 10px !important;
+              }
             }
           }
 
@@ -747,17 +812,13 @@
           .category__name-text {
             font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
               "Helvetica Neue", sans-serif;
-            font-size: clamp(
-              14px,
-              1.8vw,
-              18px
-            ) !important; // Tăng font size trong modal lớn
+            font-size: clamp(14px, 1.8vw, 18px) !important;
             font-weight: 900 !important;
-            color: #0f3460 !important; // Màu đậm hơn
+            color: #0f3460 !important;
             line-height: 1.3;
-            letter-spacing: 0.7px !important; // Tăng letter spacing
+            letter-spacing: 0.7px !important;
             text-shadow: 0 2px 6px rgba(15, 52, 96, 0.25),
-              0 1px 3px rgba(15, 52, 96, 0.15) !important; // Shadow đậm hơn
+              0 1px 3px rgba(15, 52, 96, 0.15) !important;
           }
         }
       }
