@@ -138,7 +138,6 @@
     }
   }
 
-  // Wave animation sync with ship movement - faster
   &__background-image.active + * .wave-container {
     .parallax > use {
       animation-duration: 12s;
@@ -350,6 +349,208 @@
     }
   }
 
+  &__form-login {
+    position: absolute;
+    min-width: 30vw;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.7s ease;
+    z-index: 150;
+
+    &.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    &.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+  }
+
+  .modern-login-card {
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    animation: slideInUp 0.8s ease-out;
+
+    &__header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    &__title {
+      font-size: 32px;
+      font-weight: 700;
+      color: transparent;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    &__subtitle {
+      font-size: 16px;
+      color: #4682b4;
+      margin-bottom: 0;
+      font-weight: 400;
+    }
+
+    position: relative;
+    overflow: hidden;
+  }
+
+  // Floating label effect
+  .modern-input {
+    position: relative;
+
+    &:focus {
+      transform: translateY(-1px);
+    }
+
+    &.ant-input-affix-wrapper {
+      .ant-input-prefix {
+        transition: all 0.3s ease;
+      }
+
+      &:hover .ant-input-prefix,
+      &:focus .ant-input-prefix,
+      &.ant-input-affix-wrapper-focused .ant-input-prefix {
+        transform: scale(1.1);
+      }
+    }
+  }
+
+  // Success animation
+  .modern-login-btn {
+    &.login-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      animation: successPulse 0.6s ease;
+    }
+  }
+
+  @keyframes successPulse {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  // Error shake animation
+  .login-error {
+    animation: errorShake 0.5s ease;
+  }
+
+  @keyframes errorShake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-5px);
+    }
+    75% {
+      transform: translateX(5px);
+    }
+  }
+
+  // Improved responsive design
+  @media (max-width: 1024px) {
+    @media (max-width: 768px) {
+      .modern-login-card {
+        padding: 32px 24px;
+        margin: 0 16px;
+
+        &__title {
+          font-size: 24px;
+        }
+
+        &__subtitle {
+          font-size: 14px;
+        }
+      }
+
+      .modern-login-form {
+        .ant-form-item {
+          margin-bottom: 20px;
+        }
+      }
+
+      .modern-login-btn {
+        height: 44px;
+        font-size: 15px;
+      }
+    }
+    @media (max-width: 480px) {
+      .modern-login-card {
+        padding: 24px 16px;
+
+        &__title {
+          font-size: 20px;
+        }
+      }
+    }
+  }
+
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  // Enhanced background effects
+  &__background-image {
+    filter: brightness(0.9) contrast(1.1);
+
+    &.active {
+      filter: brightness(1) contrast(1.2);
+    }
+  }
+
+  // Improved overlay for better form visibility
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(
+      circle at 25% 50%,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(102, 126, 234, 0.05) 30%,
+      transparent 70%
+    );
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  // Smoother wave animation
+  .wave-container {
+    .waves {
+      filter: drop-shadow(0 -2px 10px rgba(102, 126, 234, 0.3));
+    }
+  }
+
   .modern-login-form {
     .ant-form-item {
       margin-bottom: clamp(16px, 2.5vw, 24px);
@@ -535,7 +736,6 @@
     }
   }
 
-  // Additional blue theme enhancements
   &__form-category {
     &.open {
       .antd-box {
@@ -555,25 +755,11 @@
     }
   }
 
-  // Blue theme hover effects
   .antd-box {
     &__title {
       .title-container {
         transition: all 0.3s ease;
       }
-    }
-  }
-
-  // Enhanced divider styling
-  .antd-box__divider {
-    &::before {
-      background: linear-gradient(
-        to bottom,
-        transparent,
-        rgba(18, 141, 186, 0.3),
-        rgba(30, 144, 255, 0.3),
-        transparent
-      ) !important;
     }
   }
 
@@ -933,306 +1119,6 @@
   }
 }
 
-@media (max-width: 768px) {
-  .page-container {
-    &__header {
-      top: 50%;
-      transform: translateY(-50%);
-
-      .logout-button {
-        padding: 16px 20px;
-
-        svg {
-          height: 28px !important;
-          width: 28px !important;
-        }
-
-        .logout-text {
-          font-size: 16px;
-        }
-      }
-    }
-
-    &__form-category {
-      width: 100%;
-      height: 100vh;
-      top: 0;
-      transform: translateX(0);
-      opacity: 1;
-    }
-
-    .ant-input-suffix {
-      width: 35px;
-      padding-left: 5px;
-      margin-right: 4px;
-
-      svg {
-        width: 32px !important;
-        height: 32px !important;
-      }
-    }
-    &__logo {
-      width: 20vw;
-      height: 8vh;
-    }
-    &__background-image {
-      display: none;
-    }
-    .login_form {
-      width: 80%;
-      transform: none;
-      &.slide {
-        button {
-          display: none;
-        }
-      }
-      &__title {
-        font-size: 32px;
-      }
-      .ant-form {
-        flex: 7;
-        font-size: 20px;
-      }
-      .antd-form {
-        &__submit {
-          height: 68px !important;
-          font-size: 22px;
-        }
-        &__forgot-password {
-          width: 200px;
-          font-size: 22px;
-          font-weight: 500;
-        }
-      }
-    }
-    &__form-container {
-      flex: 4;
-    }
-    &__background-image {
-      flex: 6;
-    }
-    .antd-form__item input {
-      padding-left: 5vw;
-      height: 70px;
-      font-size: 22px;
-    }
-  }
-}
-
-.page-container {
-  &__form-login {
-    position: absolute;
-    min-width: 30vw;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.7s ease;
-    z-index: 150;
-
-    &.visible {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    &.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.9);
-    }
-  }
-
-  .modern-login-card {
-    backdrop-filter: blur(20px);
-    border-radius: 24px;
-    padding: 40px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    animation: slideInUp 0.8s ease-out;
-
-    &__header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    &__title {
-      font-size: 32px;
-      font-weight: 700;
-      color: #1a1a1a;
-      margin-bottom: 8px;
-      background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    &__subtitle {
-      font-size: 16px;
-      color: #4682b4;
-      margin-bottom: 0;
-      font-weight: 400;
-    }
-
-    position: relative;
-    overflow: hidden;
-  }
-
-  // Floating label effect
-  .modern-input {
-    position: relative;
-
-    &:focus {
-      transform: translateY(-1px);
-    }
-
-    &.ant-input-affix-wrapper {
-      .ant-input-prefix {
-        transition: all 0.3s ease;
-      }
-
-      &:hover .ant-input-prefix,
-      &:focus .ant-input-prefix,
-      &.ant-input-affix-wrapper-focused .ant-input-prefix {
-        transform: scale(1.1);
-      }
-    }
-  }
-
-  // Success animation
-  .modern-login-btn {
-    &.login-success {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      animation: successPulse 0.6s ease;
-    }
-  }
-
-  @keyframes successPulse {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.05);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  // Error shake animation
-  .login-error {
-    animation: errorShake 0.5s ease;
-  }
-
-  @keyframes errorShake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-    25% {
-      transform: translateX(-5px);
-    }
-    75% {
-      transform: translateX(5px);
-    }
-  }
-
-  // Improved responsive design
-  @media (max-width: 1024px) {
-    @media (max-width: 768px) {
-      .modern-login-card {
-        padding: 32px 24px;
-        margin: 0 16px;
-
-        &__title {
-          font-size: 24px;
-        }
-
-        &__subtitle {
-          font-size: 14px;
-        }
-      }
-
-      .modern-login-form {
-        .ant-form-item {
-          margin-bottom: 20px;
-        }
-      }
-
-      .modern-login-btn {
-        height: 44px;
-        font-size: 15px;
-      }
-    }
-    @media (max-width: 480px) {
-      .modern-login-card {
-        padding: 24px 16px;
-
-        &__title {
-          font-size: 20px;
-        }
-      }
-    }
-  }
-
-  @keyframes slideInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  // Enhanced background effects
-  &__background-image {
-    filter: brightness(0.9) contrast(1.1);
-
-    &.active {
-      filter: brightness(1) contrast(1.2);
-    }
-  }
-
-  // Improved overlay for better form visibility
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(
-      circle at 25% 50%,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(102, 126, 234, 0.05) 30%,
-      transparent 70%
-    );
-    z-index: 50;
-    pointer-events: none;
-  }
-
-  // Interactive background elements
-  .bubble {
-    transition: all 0.3s ease;
-
-    &:hover {
-      transform: scale(1.1);
-      opacity: 0.8;
-    }
-  }
-
-  // Smoother wave animation
-  .wave-container {
-    .waves {
-      filter: drop-shadow(0 -2px 10px rgba(102, 126, 234, 0.3));
-    }
-  }
-}
-
 // Waves Animation
 .wave-container {
   position: absolute;
@@ -1326,18 +1212,6 @@
     @media (max-width: 768px) {
       transform: translateY(-4vh);
       gap: clamp(12px, 2vw, 16px);
-    }
-
-    &__divider {
-      position: absolute !important;
-      height: clamp(60px, 8vh, 80px) !important;
-      top: 0px;
-      left: clamp(-24px, -3vw, -18px);
-      border-color: rgba(18, 141, 186, 0.3) !important;
-
-      @media (max-width: 768px) {
-        left: clamp(-30px, -4vw, -24px);
-      }
     }
 
     &__header {
@@ -1437,27 +1311,6 @@
         transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         cursor: pointer;
 
-        // Hiệu ứng hover cho tiêu đề
-        &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 12px 40px rgba(18, 141, 186, 0.15);
-          background: linear-gradient(
-            135deg,
-            rgba(18, 141, 186, 0.15) 0%,
-            rgba(30, 144, 255, 0.15) 100%
-          );
-
-          .icon-circle {
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(18, 141, 186, 0.4);
-          }
-
-          .antd-box__text {
-            color: #0f7ba3;
-            text-shadow: 0 2px 8px rgba(18, 141, 186, 0.2);
-          }
-        }
-
         .title-icon {
           .icon-circle {
             width: clamp(40px, 5vw, 48px);
@@ -1514,635 +1367,6 @@
             transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
           }
         }
-      }
-    }
-  }
-
-  @keyframes pulse-ring {
-    0% {
-      transform: scale(1);
-      opacity: 0.3;
-    }
-    50% {
-      transform: scale(1.1);
-      opacity: 0.1;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 0.3;
-    }
-  }
-  // Text animation
-  .text-line {
-    stroke-dasharray: 500;
-    stroke-dashoffset: 500;
-    animation: dash 2s linear forwards, filling 1s ease-in forwards;
-    font-size: 80px;
-  }
-
-  .text-line text {
-    font-family: Helvetica, Arial, sans-serif;
-    font-weight: normal;
-    font-style: normal;
-  }
-
-  @keyframes dash {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes filling {
-    0%,
-    90% {
-      fill: #1e90ff;
-      fill-opacity: 0;
-    }
-    100% {
-      fill: #1e90ff;
-      fill-opacity: 1;
-    }
-  }
-
-  /* KEYFRAMES */
-  @-webkit-keyframes animateBubble {
-    0% {
-      margin-top: 1000px;
-    }
-    100% {
-      margin-top: -100%;
-    }
-  }
-
-  @-moz-keyframes animateBubble {
-    0% {
-      margin-top: 1000px;
-    }
-    100% {
-      margin-top: -100%;
-    }
-  }
-
-  @keyframes animateBubble {
-    0% {
-      margin-top: 1000px;
-    }
-    100% {
-      margin-top: -100%;
-    }
-  }
-
-  @-webkit-keyframes sideWays {
-    0% {
-      margin-left: 0px;
-    }
-    100% {
-      margin-left: 50px;
-    }
-  }
-
-  @-moz-keyframes sideWays {
-    0% {
-      margin-left: 0px;
-    }
-    100% {
-      margin-left: 50px;
-    }
-  }
-
-  @keyframes sideWays {
-    0% {
-      margin-left: 0px;
-    }
-    100% {
-      margin-left: 50px;
-    }
-  }
-
-  /* BUBBLE ANIMATIONS */
-  .x1 {
-    -webkit-animation: animateBubble 25s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 25s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    animation: animateBubble 25s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-
-    left: -5%;
-    top: 5%;
-
-    -webkit-transform: scale(0.6);
-    -moz-transform: scale(0.6);
-    transform: scale(0.6);
-  }
-
-  .x2 {
-    -webkit-animation: animateBubble 20s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 20s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    animation: animateBubble 20s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-
-    left: 5%;
-    top: 80%;
-
-    -webkit-transform: scale(0.4);
-    -moz-transform: scale(0.4);
-    transform: scale(0.4);
-  }
-
-  .x3 {
-    -webkit-animation: animateBubble 28s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 28s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    animation: animateBubble 28s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-
-    left: 10%;
-    top: 40%;
-
-    -webkit-transform: scale(0.7);
-    -moz-transform: scale(0.7);
-    transform: scale(0.7);
-  }
-
-  .x4 {
-    -webkit-animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-    animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-
-    left: 20%;
-    top: 0;
-
-    -webkit-transform: scale(0.3);
-    -moz-transform: scale(0.3);
-    transform: scale(0.3);
-  }
-
-  .x5 {
-    -webkit-animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-
-    left: 30%;
-    top: 50%;
-
-    -webkit-transform: scale(0.5);
-    -moz-transform: scale(0.5);
-    transform: scale(0.5);
-  }
-
-  .x6 {
-    -webkit-animation: animateBubble 21s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 21s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    animation: animateBubble 21s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-
-    left: 50%;
-    top: 0;
-
-    -webkit-transform: scale(0.8);
-    -moz-transform: scale(0.8);
-    transform: scale(0.8);
-  }
-
-  .x7 {
-    -webkit-animation: animateBubble 20s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 20s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    animation: animateBubble 20s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-
-    left: 65%;
-    top: 70%;
-
-    -webkit-transform: scale(0.4);
-    -moz-transform: scale(0.4);
-    transform: scale(0.4);
-  }
-
-  .x8 {
-    -webkit-animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-    animation: animateBubble 22s linear infinite,
-      sideWays 3s ease-in-out infinite alternate;
-
-    left: 80%;
-    top: 10%;
-
-    -webkit-transform: scale(0.3);
-    -moz-transform: scale(0.3);
-    transform: scale(0.3);
-  }
-
-  .x9 {
-    -webkit-animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-    animation: animateBubble 29s linear infinite,
-      sideWays 4s ease-in-out infinite alternate;
-
-    left: 90%;
-    top: 50%;
-
-    -webkit-transform: scale(0.6);
-    -moz-transform: scale(0.6);
-    transform: scale(0.6);
-  }
-
-  .x10 {
-    -webkit-animation: animateBubble 26s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    -moz-animation: animateBubble 26s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-    animation: animateBubble 26s linear infinite,
-      sideWays 2s ease-in-out infinite alternate;
-
-    left: 80%;
-    top: 80%;
-
-    -webkit-transform: scale(0.3);
-    -moz-transform: scale(0.3);
-    transform: scale(0.3);
-  }
-
-  /* OBJECTS */
-
-  .bubble {
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    border-radius: 50%;
-
-    -webkit-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
-      inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
-    -moz-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
-      inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
-    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
-      inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
-
-    height: 200px;
-    position: absolute;
-    z-index: 10;
-    width: 200px;
-  }
-
-  .bubble:after {
-    background: -webkit-radial-gradient(
-      center,
-      ellipse cover,
-      rgba(255, 255, 255, 0.5) 0%,
-      rgba(255, 255, 255, 0) 70%
-    );
-
-    filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#80ffffff', endColorstr='#00ffffff',GradientType=1 );
-
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    border-radius: 50%;
-
-    -webkit-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
-    -moz-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
-    box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
-
-    content: "";
-    height: 180px;
-    left: 10px;
-    position: absolute;
-    width: 180px;
-  }
-
-  @media (max-width: 1024px) {
-    .page-container {
-      overflow: hidden;
-      box-sizing: border-box;
-      flex-direction: column;
-
-      &__form-container {
-        width: 100vw;
-        height: 100vh;
-        padding: clamp(16px, 3vw, 24px);
-      }
-
-      &__background-image {
-        display: none;
-      }
-
-      &__logo {
-        width: clamp(120px, 18vw, 160px);
-        height: clamp(40px, 6vh, 70px);
-        top: clamp(20px, 3vh, 30px);
-        right: clamp(20px, 3vw, 30px);
-      }
-
-      .modern-login-card {
-        padding: clamp(20px, 3vw, 32px);
-
-        &__title {
-          font-size: clamp(18px, 4vw, 24px);
-        }
-
-        &__subtitle {
-          font-size: clamp(12px, 2vw, 14px);
-        }
-      }
-
-      .ant-form-item .ant-form-item-explain-error {
-        font-size: clamp(12px, 1.5vw, 14px);
-        text-align: start !important;
-        margin-top: 2px;
-      }
-
-      .antd-box__header-icon {
-        left: clamp(-100px, -10vw, -80px);
-
-        .logout-button {
-          padding: clamp(12px, 2vw, 16px) clamp(16px, 2.5vw, 20px);
-
-          svg {
-            width: clamp(20px, 2.5vw, 24px);
-            height: clamp(20px, 2.5vw, 24px);
-          }
-
-          .logout-text {
-            font-size: clamp(12px, 1.5vw, 14px);
-          }
-        }
-      }
-
-      .antd-box__text {
-        font-size: clamp(18px, 3vw, 24px) !important;
-      }
-
-      .antd-box__text-sub {
-        font-size: clamp(11px, 1.2vw, 13px) !important;
-      }
-    }
-  }
-
-  @media (max-width: 768px) {
-    .page-container {
-      &__form-category {
-        padding: clamp(10px, 2vw, 16px);
-        height: 90vh;
-        top: 5%;
-      }
-
-      &__logo {
-        width: clamp(100px, 15vw, 120px);
-        height: clamp(30px, 4vh, 50px);
-      }
-
-      .modern-login-card {
-        border-radius: clamp(16px, 2vw, 20px);
-
-        &__title {
-          font-size: clamp(16px, 3.5vw, 20px);
-          line-height: 1.2;
-        }
-      }
-
-      .antd-box {
-        gap: clamp(10px, 2vw, 16px);
-
-        &__header {
-          padding: clamp(12px, 2vw, 16px) 0;
-
-          &-icon {
-            left: clamp(-120px, -15vw, -100px);
-
-            .logout-button {
-              padding: clamp(10px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
-              border-radius: clamp(8px, 1.5vw, 10px);
-
-              .logout-text {
-                display: none;
-              }
-            }
-          }
-        }
-
-        &__title {
-          .title-container {
-            padding: clamp(12px, 2vw, 16px) clamp(16px, 2.5vw, 24px);
-            border-radius: clamp(10px, 1.5vw, 12px);
-            gap: clamp(8px, 1.5vw, 12px);
-
-            .title-icon .icon-circle {
-              width: clamp(32px, 4vw, 40px);
-              height: clamp(32px, 4vw, 40px);
-
-              svg {
-                width: clamp(16px, 2vw, 20px);
-                height: clamp(16px, 2vw, 20px);
-              }
-            }
-
-            .title-content {
-              .antd-box__text {
-                font-size: clamp(16px, 2.5vw, 20px);
-              }
-
-              .antd-box__text-sub {
-                font-size: clamp(10px, 1.2vw, 12px);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  @media (max-width: 480px) {
-    .page-container {
-      &__form-category {
-        padding: clamp(8px, 1.5vw, 12px);
-        height: 95vh;
-        top: 2.5%;
-      }
-
-      &__logo {
-        width: clamp(80px, 12vw, 100px);
-        height: clamp(25px, 3vh, 40px);
-      }
-
-      .modern-login-card {
-        padding: clamp(16px, 2.5vw, 20px);
-        border-radius: clamp(12px, 1.5vw, 16px);
-
-        &__title {
-          font-size: clamp(14px, 3vw, 18px);
-        }
-
-        &__subtitle {
-          font-size: clamp(10px, 1.5vw, 12px);
-        }
-      }
-
-      .modern-login-form {
-        .ant-form-item {
-          margin-bottom: clamp(12px, 2vw, 16px);
-        }
-
-        .ant-form-item-label > label {
-          font-size: clamp(11px, 1.2vw, 12px);
-        }
-
-        .modern-input {
-          min-height: clamp(36px, 4vh, 42px);
-          padding: clamp(8px, 1.2vw, 10px) clamp(10px, 1.5vw, 12px);
-          font-size: clamp(12px, 1.5vw, 14px);
-          border-radius: clamp(8px, 1.2vw, 10px);
-
-          .form-icon {
-            font-size: clamp(14px, 1.8vw, 16px);
-          }
-        }
-      }
-
-      .modern-login-btn {
-        height: clamp(36px, 4vh, 42px);
-        font-size: clamp(12px, 1.5vw, 14px);
-        border-radius: clamp(8px, 1.2vw, 10px);
-      }
-
-      .antd-box {
-        transform: translateY(-2vh);
-
-        &__header-icon {
-          left: clamp(-140px, -20vw, -120px);
-
-          .logout-button {
-            padding: clamp(8px, 1.2vw, 10px);
-            border-radius: clamp(6px, 1vw, 8px);
-          }
-        }
-
-        &__title {
-          .title-container {
-            padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
-            border-radius: clamp(8px, 1.2vw, 10px);
-
-            .title-icon .icon-circle {
-              width: clamp(28px, 3.5vw, 32px);
-              height: clamp(28px, 3.5vw, 32px);
-
-              svg {
-                width: clamp(14px, 1.8vw, 16px);
-                height: clamp(14px, 1.8vw, 16px);
-              }
-            }
-
-            .title-content {
-              .antd-box__text {
-                font-size: clamp(14px, 2vw, 16px);
-              }
-
-              .antd-box__text-sub {
-                font-size: clamp(9px, 1vw, 10px);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  @media (max-width: 768px) {
-    .page-container {
-      &__header {
-        top: 50%;
-        transform: translateY(-50%);
-
-        .logout-button {
-          padding: 16px 20px;
-
-          svg {
-            height: 28px !important;
-            width: 28px !important;
-          }
-
-          .logout-text {
-            font-size: 16px;
-          }
-        }
-      }
-
-      &__form-category {
-        width: 100%;
-        height: 100vh;
-        top: 0;
-        transform: translateX(0);
-        opacity: 1;
-      }
-
-      .ant-input-suffix {
-        width: 35px;
-        padding-left: 5px;
-        margin-right: 4px;
-
-        svg {
-          width: 32px !important;
-          height: 32px !important;
-        }
-      }
-      &__logo {
-        width: 20vw;
-        height: 8vh;
-      }
-      &__background-image {
-        display: none;
-      }
-      .login_form {
-        width: 80%;
-        transform: none;
-        &.slide {
-          button {
-            display: none;
-          }
-        }
-        &__title {
-          font-size: 32px;
-        }
-        .ant-form {
-          flex: 7;
-          font-size: 20px;
-        }
-        .antd-form {
-          &__submit {
-            height: 68px !important;
-            font-size: 22px;
-          }
-          &__forgot-password {
-            width: 200px;
-            font-size: 22px;
-            font-weight: 500;
-          }
-        }
-      }
-      &__form-container {
-        flex: 4;
-      }
-      &__background-image {
-        flex: 6;
-      }
-      .antd-form__item input {
-        padding-left: 5vw;
-        height: 70px;
-        font-size: 22px;
       }
     }
   }
