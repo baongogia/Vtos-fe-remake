@@ -12,7 +12,7 @@ COPY . .
 RUN rm -rf .next/cache
 
 # Giảm giới hạn RAM Node để tránh OOM
-ENV NODE_OPTIONS="--max_old_space_size=1024"
+ENV NODE_OPTIONS="--max_old_space_size=4096"
 
 # Build
 RUN npm run build
