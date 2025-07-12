@@ -9,7 +9,7 @@ RUN npm install
 COPY . .
 
 # Clean trước khi build
-RUN rm -rf .next node_modules
+RUN rm -rf .next
 
 # Giảm giới hạn RAM Node để tránh OOM
 ENV NODE_OPTIONS="--max_old_space_size=2048"
