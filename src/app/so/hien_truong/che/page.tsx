@@ -120,6 +120,13 @@ function CHE() {
     job: any | null;
   }>({ open: false, job: null });
 
+  const getContainerSizeGroup = (isoSztp: string): "20" | "40" | "UNKNOWN" => {
+    const sizeCode = isoSztp?.substring(0, 1); // Lấy ký tự đầu tiên, ví dụ: 2 = 20ft, 4 = 40ft
+    if (sizeCode === "2") return "20";
+    if (sizeCode === "4") return "40"; // Bao gồm cả 40ft, 45ft, 48ft
+    return "UNKNOWN";
+  };
+
   const fetch = async () => {
     try {
       if (selectedArea) {
@@ -140,7 +147,7 @@ function CHE() {
         const bayRes = await getBayMap(searchFilter);
         setBayMapData(bayRes.data);
 
-        const contRes = await getContInBay(block.location, bay.slice(0, 2));
+        const contRes = await getContInBay(block.location, bay);
         if (contRes.data.data) {
           setContainerData(contRes.data.data);
         }
@@ -258,11 +265,17 @@ function CHE() {
 
   useEffect(() => {
     try {
-      const normalizedCurrentBay = bay?.split("(")[0].trim();
+      if (!bay) return;
+
+      const bayMatchRegex = /\(([^)]+)\)/;
+      const normalizedCurrentBay = bay.split("(")[0].trim();
+      const matched = bay.match(bayMatchRegex);
+      const pairedBay = matched?.[1]?.trim();
+
       const jobsWithFromCard = filteredJobs.jobList
         .filter((job) => {
           const jobBay = job.cBay?.split("(")[0].trim();
-          return jobBay === normalizedCurrentBay;
+          return jobBay === normalizedCurrentBay || jobBay === pairedBay;
         })
         .map((job) => ({
           ...job,
@@ -332,22 +345,18 @@ function CHE() {
     // Xác định vị trí đặt
     const targetTier = tierIndex + 1;
     const targetRow = rowIndex + 1;
-    const newSize = getContainerSize(newIsoSztp);
+    const newGroup = getContainerSizeGroup(newIsoSztp);
 
     if (targetTier > 1) {
       const below = containers.find(
         (c: ContainerData) =>
           parseInt(c.cTier) === targetTier - 1 && parseInt(c.cRow) === targetRow
       );
-      if (!below) {
-        return false;
-      } else {
-        const belowSize = getContainerSize(below.isoSztp);
-        if (belowSize === 40 && newSize === 20) {
-          return false;
-        }
-      }
+      if (!below) return false;
+      const belowGroup = getContainerSizeGroup(below.isoSztp);
+      if (belowGroup !== newGroup) return false;
     }
+
     return true;
   };
 
