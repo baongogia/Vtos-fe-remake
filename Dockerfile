@@ -8,11 +8,13 @@ RUN npm ci
 
 COPY . .
 
-# Clean cache nếu có
-RUN rm -rf .next/cache
+# Clean trước khi build
+RUN rm -rf .next node_modules
+
+# Giảm giới hạn RAM Node để tránh OOM
+ENV NODE_OPTIONS="--max_old_space_size=2048"
 
 # Build
-ENV NODE_OPTIONS="--max_old_space_size=2048"
 RUN npm run build
 
 # ---------- Production stage ----------
