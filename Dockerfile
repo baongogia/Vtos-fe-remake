@@ -12,7 +12,7 @@ COPY . .
 RUN rm -rf .next/cache
 
 # Build
-ENV NODE_OPTIONS="--max_old_space_size=4096"
+ENV NODE_OPTIONS="--max_old_space_size=6096"
 RUN npm run build
 
 # ---------- Production stage ----------
