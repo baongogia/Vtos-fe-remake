@@ -1,4 +1,9 @@
-import { ICellRendererComp, ICellRendererParams } from "ag-grid-community";
+// import { ICellRendererComp, ICellRendererParams } from "ag-grid-community";
+
+import {
+  ICellRendererComp,
+  ICellRendererParams,
+} from "@ag-grid-community/core";
 
 export class CheckboxCellRenderer implements ICellRendererComp {
   private eCheckbox!: HTMLInputElement;

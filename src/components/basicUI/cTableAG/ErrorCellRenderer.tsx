@@ -1,5 +1,6 @@
+import { ICellRendererParams } from "@ag-grid-community/core";
 import React from "react";
-import { ICellRendererParams } from "ag-grid-community";
+// import { ICellRendererParams } from "ag-grid-community";
 import { IoWarningOutline } from "react-icons/io5";
 
 export const ErrorCellRenderer = (props: ICellRendererParams) => {

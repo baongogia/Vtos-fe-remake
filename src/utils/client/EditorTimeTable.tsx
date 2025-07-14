@@ -1,5 +1,6 @@
 // TimePickerCellEditor.ts
-import { ICellEditorComp } from "ag-grid-community";
+// import { ICellEditorComp } from "ag-grid-community";
+import { ICellEditorComp } from "@ag-grid-community/core";
 import "./style.scss";
 
 export class TimePickerCellEditor implements ICellEditorComp {
