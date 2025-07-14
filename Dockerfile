@@ -17,7 +17,7 @@ COPY . .
 
 # Cài biến môi trường để tránh OOM
 ENV NODE_ENV=production
-ENV NODE_OPTIONS="--max_old_space_size=2048"
+ENV NODE_OPTIONS="--max_old_space_size=4096"
 
 # Build Next.js
 RUN npm run build
