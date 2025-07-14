@@ -71,5 +71,5 @@ export interface ContainerExportPayload {
   shipCD: string;
   shipYear: string;
   shipVoy: string;
-  data: dtoMnfLd[]; 
+  data: dtoMnfLd[];
 }

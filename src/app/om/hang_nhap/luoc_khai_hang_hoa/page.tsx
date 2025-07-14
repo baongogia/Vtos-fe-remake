@@ -69,6 +69,11 @@ import "./index.scss";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
+interface MesError {
+  unitKey: string;
+  mes: string;
+  field: string;
+}
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -90,7 +95,7 @@ const ProductManifest: React.FC = () => {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-
+  const [mesError, setMesError] = useState<MesError[]>();
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -787,6 +792,7 @@ const ProductManifest: React.FC = () => {
         field: "localSztp",
         headerClass: "header-with-asterisk",
         headerName: t("size"),
+        type: "string",
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
@@ -847,6 +853,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "sealNo",
         headerName: t("sealNumber"),
+        type: "string",
         headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
@@ -898,6 +905,7 @@ const ProductManifest: React.FC = () => {
         cellEditorParams: {
           values: modeOptions,
         },
+        type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cjModeCD", params);
@@ -922,6 +930,7 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "dMethodCD", params);
@@ -944,6 +953,7 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        type: "string",
       },
       {
         field: "cargoTypeCD",
@@ -951,6 +961,7 @@ const ProductManifest: React.FC = () => {
         headerName: t("cargoTypeCD"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
+        type: "string",
         cellEditorParams: {
           values: cargoOptions,
         },
@@ -1001,6 +1012,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "temperature",
         headerName: t("temperature"),
+        type: "string",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1751,6 +1763,25 @@ const ProductManifest: React.FC = () => {
     setLoading(true);
     try {
       console.log("Importing data:", data);
+      const dataWithShipKey = data.map((item) => ({
+        ...item,
+        shipKey: selectedShipKey, // Thêm shipKey vào từng mục
+      }));
+      const res = await createListContainerExport(dataWithShipKey);
+      if (res.data.length > 0) {
+        // showInfo(mes("info.noDataImported"));
+        const dataMes = res.data.map((erro: any) => {
+          const mesError = {
+            unitKey: erro.unitKey,
+            field: "cntrNo",
+            mes: erro.message,
+          };
+          return mesError;
+        });
+        setMesError(dataMes);
+      } else {
+        showSuccess(mes("success.importedData"));
+      }
     } catch (error) {
     } finally {
       setLoading(false);
@@ -1766,16 +1797,12 @@ const ProductManifest: React.FC = () => {
       }}
     >
       <ImportExcel<dtoMnfLd>
+        key={JSON.stringify(mesError)} // Thêm key để re-mount khi mesError thay đổi
         columns={columnDefs}
         onImport={handleImportData}
         buttonText="Nhập Excel"
-        // mes={[
-        //   {
-        //     unitKey: "uk-1752461398386-0",
-        //     field: "oprCD",
-        //     mes: "aloooo",
-        //   },
-        // ]}
+        uniqueFields={["cntrNo"]}
+        mes={mesError}
         foreignKeyMappings={foreignKeyMappings}
       />
       <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
@@ -1783,6 +1810,7 @@ const ProductManifest: React.FC = () => {
       </Button>
     </div>
   );
+  console.log("mesError", mesError);
 
   if (!isClient) {
     return null;

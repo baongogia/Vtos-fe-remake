@@ -368,7 +368,7 @@ export const updateListContainerExportLkhh = (data: dtoMnfLd[]) => {
 export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/lkhh/${id}`, data);
 };
-export const createListContainerExport = (data: dtoMnfLd[]) => {
+export const createListContainerExport = (data: Partial<dtoMnfLd>[]) => {
   return api.post(`/v1/om/lkhh`, data);
 };
 
