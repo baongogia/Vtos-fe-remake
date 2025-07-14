@@ -1,37 +1,17 @@
-# ---------- Base Build Stage ----------
-FROM node:18-slim AS base
+FROM node:18
 
 WORKDIR /app
-
-# Copy package files first for layer cache optimization
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci --prefer-offline --no-audit
-
-# ---------- Build Stage ----------
-FROM base AS builder
-
+ 
 COPY . .
 
-# Cài biến môi trường để tránh OOM
-ENV NODE_OPTIONS="--max_old_space_size=4096"
+RUN npm install
 
-# Build Next.js
 RUN npm run build
-
-# ---------- Production Stage ----------
-FROM node:18-slim AS runner
-
-WORKDIR /app
-
-# Copy only necessary files
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules ./node_modules
-
-ENV NODE_ENV=production
+ 
 EXPOSE 3000
+
+RUN chmod +x /app/docker-entrypoint.sh
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 CMD ["npm", "start"]
