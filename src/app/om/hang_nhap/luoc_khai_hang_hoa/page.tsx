@@ -11,11 +11,10 @@ import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import {
-  getNotificationApi,
   showError,
+  showInfo,
   showSuccess,
   showWarning,
-  showInfo,
 } from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
@@ -29,7 +28,7 @@ import {
   createListContainerExport,
   deleteLkhh,
   getLkhh,
-  updateListContainerExport,
+  updateListContainerExportLkhh,
 } from "@/services/om/api";
 import {
   getDropdownShipper,
@@ -39,8 +38,10 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -64,8 +65,6 @@ import React, {
 import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
-import { ImportExcel } from "@/utils/client/importExport/importUtils";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -1302,7 +1301,7 @@ const ProductManifest: React.FC = () => {
               ...row.data,
             };
           });
-          const erro = await updateListContainerExport(updatedEntries);
+          const erro = await updateListContainerExportLkhh(updatedEntries);
           if (erro.data.length > 0) {
             hasUpdateErrors = true;
             updateErrorCount = erro.data.length;
