@@ -12,11 +12,9 @@ RUN npm ci --prefer-offline --no-audit
 # ---------- Build Stage ----------
 FROM base AS builder
 
-# Copy all source code
 COPY . .
 
 # Cài biến môi trường để tránh OOM
-ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max_old_space_size=4096"
 
 # Build Next.js
