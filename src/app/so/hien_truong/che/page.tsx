@@ -51,6 +51,7 @@ interface ContainerData {
   cYardJob?: string;
   ctractor?: string;
   isFromCard?: boolean;
+  isTail?: boolean;
 }
 
 interface AreaData {
@@ -743,7 +744,9 @@ function CHE() {
                             ? "container-repositioning-selected"
                             : ""
                         }`}
-                        onClick={handleCellClick}
+                        onClick={
+                          renderData?.isTail ? undefined : handleCellClick
+                        }
                         style={{
                           width: "180px",
                           height: "80px",
@@ -778,136 +781,70 @@ function CHE() {
                         }}
                       >
                         {renderData ? (
-                          <>
-                            {/* Container Number */}
+                          renderData.isTail ? (
                             <div
                               style={{
-                                backgroundColor: isSelectedForRepositioning
-                                  ? "#ffb74d"
-                                  : "lightblue",
-                                width: "90%",
+                                backgroundColor: 'rgb(220, 220, 220)',
                                 position: "relative",
-                                left: "-1vw",
-                                top: "0",
-                                borderRight: isSelectedForRepositioning
-                                  ? "1px solid #e65100"
-                                  : "1px solid #0056b3",
-                                borderBottom: isSelectedForRepositioning
-                                  ? "1px solid #e65100"
-                                  : "1px solid #0056b3",
-                                padding: "0.2em 0.1em",
-                                display: "inline-block",
-                                transform: "skew(-30deg)",
-                                fontSize: "20px",
-                                fontWeight: "bold",
-                                paddingLeft: "1vw",
-                                zIndex: 1,
+                                width: "100%",
+                                height: "100%",
+                                overflow: "hidden",
                               }}
                             >
-                              <strong
+                              {/* Đường chéo 1 */}
+                              <div
+                                className="diagonal-line diagonal-line-1"
                                 style={{
-                                  fontSize: "20px",
-                                  fontWeight: "bold",
-                                  alignSelf: "flex-start",
-                                  transform: "skew(30deg)",
-                                  display: "inline-block",
-                                  color: isSelectedForRepositioning
-                                    ? "#7f0000"
-                                    : "inherit",
+                                  position: "absolute",
+                                  width: "215px",
+                                  height: "2px",
+                                  backgroundColor: "gray",
+                                  transform: "rotate(23deg)",
+                                  top: "0",
+                                  left: "0",
+                                  transformOrigin: "left center",
                                 }}
-                              >
-                                {renderData.cntrNo}
-                              </strong>
+                              ></div>
+                              {/* Đường chéo 2 */}
+                              <div
+                                className="diagonal-line diagonal-line-2"
+                                style={{
+                                  position: "absolute",
+                                  width: "215px",
+                                  height: "2px",
+                                  backgroundColor: "gray",
+                                  transform: "rotate(-23deg)",
+                                  bottom: "0",
+                                  left: "0",
+                                  transformOrigin: "left center",
+                                }}
+                              ></div>
                             </div>
-
-                            {renderData?.isFromCard ? (
+                          ) : (
+                            <>
+                              {/* Container Number */}
                               <div
                                 style={{
-                                  backgroundColor: containerOnByBay.some(
-                                    (c) =>
-                                      parseInt(c.cTier) === tierIndex + 2 &&
-                                      parseInt(c.cRow) === rowIndex + 1 &&
-                                      c.isoSztp !== renderData?.isoSztp
-                                  )
-                                    ? "rgba(255, 0, 0, 0.5)"
-                                    : "rgba(0, 128, 0, 0.5)",
-                                }}
-                                className="che-icon"
-                              >
-                                {["LO", "GO", "YO"].includes(
-                                  renderData.cYardJob as string
-                                ) ? (
-                                  <FaChevronUp color="white" size={50} />
-                                ) : (
-                                  <FaChevronDown color="white" size={50} />
-                                )}
-                              </div>
-                            ) : null}
-
-                            {/* Operator & ISO Code */}
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                width: "100%",
-                              }}
-                            >
-                              <span style={{ fontWeight: "bold" }}>
-                                {renderData.oprCD}
-                              </span>
-                              <span>{renderData.isoSztp}</span>
-                              <span>
-                                {renderData.status}
-                                <span style={{ fontWeight: "bold" }}>
-                                  ({renderData.contCondition ?? "-"})
-                                </span>
-                              </span>
-                            </div>
-
-                            {/* Status & Condition */}
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                width: "100%",
-                                alignContent: "center",
-                              }}
-                            >
-                              <span
-                                style={{ fontWeight: "bold", width: "40%" }}
-                              >
-                                {renderData.pod ?? ""}
-                              </span>
-                              <span style={{ width: "25%" }}>
-                                {renderData.cmdWeight}
-                              </span>
-                              <span style={{ width: "20%" }}>
-                                {renderData.cntrClassCD === "1"
-                                  ? "IM"
-                                  : renderData.cntrClassCD === "2"
-                                  ? "EX"
-                                  : ""}
-                              </span>
-                              <div
-                                style={{
-                                  fontWeight: "bold",
                                   backgroundColor: isSelectedForRepositioning
                                     ? "#ffb74d"
                                     : "lightblue",
-                                  width: "33px",
-                                  textAlign: "end",
+                                  width: "90%",
                                   position: "relative",
-                                  right: "-0.5em",
-                                  bottom: "0px",
-                                  borderTop: isSelectedForRepositioning
+                                  left: "-1vw",
+                                  top: "0",
+                                  borderRight: isSelectedForRepositioning
                                     ? "1px solid #e65100"
                                     : "1px solid #0056b3",
-                                  borderLeft: isSelectedForRepositioning
+                                  borderBottom: isSelectedForRepositioning
                                     ? "1px solid #e65100"
                                     : "1px solid #0056b3",
-                                  padding: "0.2em 0.5em",
-                                  transform: "skew(-30deg)",
+                                  padding: "0.2em 0.1em",
                                   display: "inline-block",
+                                  transform: "skew(-30deg)",
+                                  fontSize: "20px",
+                                  fontWeight: "bold",
+                                  paddingLeft: "1vw",
+                                  zIndex: 1,
                                 }}
                               >
                                 <strong
@@ -922,11 +859,118 @@ function CHE() {
                                       : "inherit",
                                   }}
                                 >
-                                  {renderData.contCode ?? ""}
+                                  {renderData.cntrNo}
                                 </strong>
                               </div>
-                            </div>
-                          </>
+
+                              {renderData?.isFromCard ? (
+                                <div
+                                  style={{
+                                    backgroundColor: containerOnByBay.some(
+                                      (c) =>
+                                        parseInt(c.cTier) === tierIndex + 2 &&
+                                        parseInt(c.cRow) === rowIndex + 1 &&
+                                        c.isoSztp !== renderData?.isoSztp
+                                    )
+                                      ? "rgba(255, 0, 0, 0.5)"
+                                      : "rgba(0, 128, 0, 0.5)",
+                                  }}
+                                  className="che-icon"
+                                >
+                                  {["LO", "GO", "YO"].includes(
+                                    renderData.cYardJob as string
+                                  ) ? (
+                                    <FaChevronUp color="white" size={50} />
+                                  ) : (
+                                    <FaChevronDown color="white" size={50} />
+                                  )}
+                                </div>
+                              ) : null}
+
+                              {/* Operator & ISO Code */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  width: "100%",
+                                }}
+                              >
+                                <span style={{ fontWeight: "bold" }}>
+                                  {renderData.oprCD}
+                                </span>
+                                <span>{renderData.isoSztp}</span>
+                                <span>
+                                  {renderData.status}
+                                  <span style={{ fontWeight: "bold" }}>
+                                    ({renderData.contCondition ?? "-"})
+                                  </span>
+                                </span>
+                              </div>
+
+                              {/* Status & Condition */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  width: "100%",
+                                  alignContent: "center",
+                                }}
+                              >
+                                <span
+                                  style={{ fontWeight: "bold", width: "40%" }}
+                                >
+                                  {renderData.pod ?? ""}
+                                </span>
+                                <span style={{ width: "25%" }}>
+                                  {renderData.cmdWeight}
+                                </span>
+                                <span style={{ width: "20%" }}>
+                                  {renderData.cntrClassCD === "1"
+                                    ? "IM"
+                                    : renderData.cntrClassCD === "2"
+                                    ? "EX"
+                                    : ""}
+                                </span>
+                                <div
+                                  style={{
+                                    fontWeight: "bold",
+                                    backgroundColor: isSelectedForRepositioning
+                                      ? "#ffb74d"
+                                      : "lightblue",
+                                    width: "33px",
+                                    textAlign: "end",
+                                    position: "relative",
+                                    right: "-0.5em",
+                                    bottom: "0px",
+                                    borderTop: isSelectedForRepositioning
+                                      ? "1px solid #e65100"
+                                      : "1px solid #0056b3",
+                                    borderLeft: isSelectedForRepositioning
+                                      ? "1px solid #e65100"
+                                      : "1px solid #0056b3",
+                                    padding: "0.2em 0.5em",
+                                    transform: "skew(-30deg)",
+                                    display: "inline-block",
+                                  }}
+                                >
+                                  <strong
+                                    style={{
+                                      fontSize: "20px",
+                                      fontWeight: "bold",
+                                      alignSelf: "flex-start",
+                                      transform: "skew(30deg)",
+                                      display: "inline-block",
+                                      color: isSelectedForRepositioning
+                                        ? "#7f0000"
+                                        : "inherit",
+                                    }}
+                                  >
+                                    {renderData.contCode ?? ""}
+                                  </strong>
+                                </div>
+                              </div>
+                            </>
+                          )
                         ) : (
                           <div className=""></div>
                         )}
