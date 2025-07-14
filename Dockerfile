@@ -1,5 +1,5 @@
 # ---------- Base Build Stage ----------
-FROM node:18-slim AS base
+FROM node:18-bullseye AS base
 
 WORKDIR /app
 
@@ -23,7 +23,7 @@ ENV NODE_OPTIONS="--max_old_space_size=2048"
 RUN npm run build
 
 # ---------- Production Stage ----------
-FROM node:18-slim AS runner
+FROM node:18-bullseye AS runner
 
 WORKDIR /app
 
