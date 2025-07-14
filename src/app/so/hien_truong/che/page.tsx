@@ -354,6 +354,7 @@ function CHE() {
           parseInt(c.cTier) === targetTier - 1 && parseInt(c.cRow) === targetRow
       );
       if (!below) return false;
+      if (below.isTail) return false;
       const belowGroup = getContainerSizeGroup(below.isoSztp);
       if (belowGroup !== newGroup) return false;
     }
@@ -784,7 +785,7 @@ function CHE() {
                           renderData.isTail ? (
                             <div
                               style={{
-                                backgroundColor: 'rgb(220, 220, 220)',
+                                backgroundColor: "rgb(220, 220, 220)",
                                 position: "relative",
                                 width: "100%",
                                 height: "100%",

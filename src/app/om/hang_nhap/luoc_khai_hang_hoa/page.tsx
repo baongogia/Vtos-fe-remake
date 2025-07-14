@@ -836,8 +836,6 @@ const ProductManifest: React.FC = () => {
         valueGetter: (params) => {
           // Tự động thêm 2 chữ số sau dấu phẩy
           const value = params.data.cmdWeight;
-          console.log("cmdWeight value:", value);
-
           return value ? parseFloat(value).toFixed(2) : "";
         },
         cellStyle: (params) => {
@@ -1235,50 +1233,115 @@ const ProductManifest: React.FC = () => {
 
           return; // Dừng lại nếu có lỗi
         }
+        // Xử lý thêm các hàng mới và cập nhật các hàng đã có
+        let hasAddErrors = false;
+        let hasUpdateErrors = false;
+        let addErrorCount = 0;
+        let updateErrorCount = 0;
 
         if (newRows.length > 0) {
           // Bước 5: Thực hiện thêm các hàng mới
           // Store unitKeys of the rows that will be added
           // const addedUnitKeys = newRows.map((row) => row.unitKey);
 
-          const newEntries = await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== null && value !== ""
-                )
-              ) as dtoMnfLd;
-              await createListContainerExport(filteredRow);
-            })
-          );
+          const newEntries = newRows.map((row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(([, value]) => value !== null)
+            ) as dtoMnfLd;
+            return filteredRow;
+          });
+          const erro = await createListContainerExport(newEntries);
 
-          // Remove successfully added rows from editedRows by unitKey
-          // setEditedRows((prev) =>
-          //   prev.filter((row) => !addedUnitKeys.includes(row.unitKey))
-          // );
+          if (erro.data.length > 0) {
+            hasAddErrors = true;
+            addErrorCount = erro.data.length;
+            console.log("Errors from addListCntrDetailsExport:", erro.data);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
 
-          showSuccess(
-            mes("success.newCustomersAdded", { count: newEntries.length })
-          );
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.id) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.unitKey === row.unitKey
+                );
+                return isInErrorData;
+              })
+            );
+          } else {
+            showSuccess(
+              mes("success.newCustomersAdded", { count: newEntries.length })
+            );
+          }
         }
 
         // Bước 6: Thực hiện cập nhật các hàng đã có
         if (changedValues.length > 0) {
-          // const changedValuesById = changedValues.map((row) => row.id);
-          await Promise.all(
-            changedValues.map(async (row: any) => {
-              const updateData: any = {
-                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
-              };
-              await updateListContainerExport(row.id, updateData);
-            })
-          );
-          // setChangedValues((prev) =>
-          //   prev.filter((row) => !changedValuesById.includes(row.id))
-          // );
-          showSuccess(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
+          const updatedEntries = changedValues.map((row: any) => {
+            // Create update object with ID included
+            return {
+              mnfLdId: row.id,
+              ...row.data,
+            };
+          });
+          const erro = await updateListContainerExport(updatedEntries);
+          if (erro.data.length > 0) {
+            hasUpdateErrors = true;
+            updateErrorCount = erro.data.length;
+            console.log("Errors from updateCntrDetailsExport:", erro.data);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.mnfLdId === row.id
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.unitKey) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.mnfLdId === row.id
+                );
+                return isInErrorData;
+              })
+            );
+          } else {
+            showSuccess(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          }
         }
 
         // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
@@ -1681,7 +1744,7 @@ const ProductManifest: React.FC = () => {
   const handleGenerateTemplate = () => {
     generateExcelTemplate(
       columnDefs,
-      "luoc-khai-hang-hoa-template.xlsx",
+      "luoc-khai-hang-hoa-template",
       foreignKeyMappings
     );
   };
@@ -1709,6 +1772,7 @@ const ProductManifest: React.FC = () => {
         buttonText="Nhập Excel"
         // mes={[
         //   {
+        //     unitKey: "uk-1752461398386-0",
         //     field: "oprCD",
         //     mes: "aloooo",
         //   },

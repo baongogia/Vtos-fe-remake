@@ -868,10 +868,16 @@ export function ImportExcel<T extends object>({
     (params: any) => {
       const { value, data } = params;
       const fieldName = params.colDef.field;
+      console.log("ErrorCellRenderer params", params.data);
+      // Lấy errors từ data hoặc từ _original nếu bị flatten
+      const errors: ImportError[] =
+        data?.errors ?? data?._original?.errors ?? [];
 
       // Nếu có mes khớp cả field và unitKey thì ưu tiên hiện
       const customMesObj = mes.find(
-        (m) => m.field === fieldName && data?.unitKey === m.unitKey
+        (m) =>
+          m.field === fieldName &&
+          (data?.unitKey ?? data?._original?.data?.unitKey) === m.unitKey
       );
 
       if (customMesObj) {
@@ -893,19 +899,22 @@ export function ImportExcel<T extends object>({
         );
       }
 
-      // Nếu không có mes thì check lỗi bình thường từ data.errors
-      if (!data || !data.errors) {
+      // Nếu không có lỗi, trả về giá trị gốc
+      if (!errors || errors.length === 0) {
         return value;
       }
 
-      const fieldErrors = data.errors.filter(
+      // Lọc lỗi theo field hiện tại
+      const fieldErrors = errors.filter(
         (err: ImportError) => err.field === fieldName
       );
 
+      // Nếu không có lỗi cho field này, trả về giá trị gốc
       if (fieldErrors.length === 0) {
         return value;
       }
 
+      // Nếu có lỗi, hiển thị tooltip lỗi
       return (
         <Tooltip
           title={
@@ -928,15 +937,16 @@ export function ImportExcel<T extends object>({
 
   // Generate AG-Grid column definitions
   const gridColumns: ColDef[] = useMemo(() => {
+    // Ép tất cả các column đều dùng ErrorCellRenderer, kể cả khi có cellRendererSelector
     const baseColumns = columns
       .filter((col) => col.field && col.field !== "__stt")
-      .map((col) => {
-        // Luôn dùng ErrorCellRenderer để hiện mes nếu có
-        return {
-          ...col,
-          cellRenderer: ErrorCellRenderer,
-        };
-      });
+      .map((col) => ({
+        ...col,
+        cellRenderer: ErrorCellRenderer, // Ghi đè cellRenderer lên luôn
+        editable: false, // Không cho phép chỉnh sửa trực tiếp trong preview
+        //tắt cellRendererSelector để dùng ErrorCellRenderer cho tất cả
+        cellRendererSelector: undefined,
+      }));
 
     // Add error summary column
     const errorColumn: ColDef = {
@@ -1000,6 +1010,8 @@ export function ImportExcel<T extends object>({
     ErrorCellRenderer,
     // mes,
   ]);
+  console.log("gridColumns", gridColumns);
+  console.log("previewData", previewData);
 
   // Row class rules for styling error rows
   const getRowClass = useCallback((params: any) => {
