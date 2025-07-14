@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef, useMemo, useState } from "react";
 import Draggable from "react-draggable";
-import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-alpine.css";
+// import "ag-grid-community/styles/ag-grid.css";
+// import "ag-grid-community/styles/ag-theme-alpine.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import "./index.scss";
 import SearchContainer from "@/components/SearchContainer";

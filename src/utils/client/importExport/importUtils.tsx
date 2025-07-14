@@ -88,7 +88,6 @@ export function ImportExcel<T extends object>({
   const [previewData, setPreviewData] = useState<ImportRow<T>[]>([]);
   const [importError, setImportError] = useState<string | null>(null);
   const gridRef = useRef<AgGridReact>(null);
-
   // Track if there are any errors in the data
   const hasErrors = previewData.some((row) => row.hasErrors);
 
@@ -315,6 +314,7 @@ export function ImportExcel<T extends object>({
 
   // Process Excel file with enhanced validation
   const processFile = async (file: File | Blob | null) => {
+    mes = []; // Ensure mes is defined
     // Check if file is valid
     if (!file) {
       setImportError("File không hợp lệ hoặc không được chọn");
@@ -800,7 +800,9 @@ export function ImportExcel<T extends object>({
         return;
       }
 
-      await onImport(validData);
+      const a = await onImport(validData);
+      console.log("a", a);
+
       showSuccess(
         `Nhập thành công ${validData.length}/${previewData.length} dòng dữ liệu`
       );
@@ -868,10 +870,10 @@ export function ImportExcel<T extends object>({
     (params: any) => {
       const { value, data } = params;
       const fieldName = params.colDef.field;
-      console.log("ErrorCellRenderer params", params.data);
       // Lấy errors từ data hoặc từ _original nếu bị flatten
       const errors: ImportError[] =
         data?.errors ?? data?._original?.errors ?? [];
+      console.log("mesE", mes);
 
       // Nếu có mes khớp cả field và unitKey thì ưu tiên hiện
       const customMesObj = mes.find(
@@ -1010,8 +1012,6 @@ export function ImportExcel<T extends object>({
     ErrorCellRenderer,
     // mes,
   ]);
-  console.log("gridColumns", gridColumns);
-  console.log("previewData", previewData);
 
   // Row class rules for styling error rows
   const getRowClass = useCallback((params: any) => {
@@ -1103,10 +1103,7 @@ export function ImportExcel<T extends object>({
         {previewData.length > 0 && (
           <div style={{ marginTop: 16 }}>
             <h3>Xem trước dữ liệu ({previewData.length} dòng)</h3>
-            <div
-              className="ag-theme-alpine"
-              style={{ height: 400, width: "100%" }}
-            >
+            <div className="ag-theme-alpine" style={{ width: "100%" }}>
               <AgGridComponent
                 //thêm unitKey vào rowData để giữ nguyên cấu trúc gốc
                 rowData={previewData.map((row) => ({

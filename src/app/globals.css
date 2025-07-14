@@ -3,24 +3,24 @@
 @import "~@ag-grid-community/styles/ag-grid.css";
 @import "~@ag-grid-community/styles/ag-theme-alpine.css";
 
-::-webkit-scrollbar {
+/* ::-webkit-scrollbar {
   width: 0;
   height: 0;
   background: transparent;
-}
+} */
 
-::-webkit-scrollbar-track {
+/* ::-webkit-scrollbar-track {
   background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: transparent;
-}
+} */
 
 /* Firefox */
 * {
-  scrollbar-width: none;
-  scrollbar-color: transparent transparent;
+  /* scrollbar-width: none; */
+  /* scrollbar-color: transparent transparent; */
   -ms-overflow-style: none; /* IE and Edge Legacy */
   margin: 0;
   padding: 0;

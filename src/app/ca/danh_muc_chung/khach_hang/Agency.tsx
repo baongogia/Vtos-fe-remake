@@ -10,7 +10,12 @@ import {
   updateCustomer,
 } from "@/services/ca/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import {
+  CellValueChangedEvent,
+  CheckboxCellEditor,
+  CheckboxCellRenderer,
+  ColDef,
+} from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, {
@@ -23,7 +28,6 @@ import React, {
 import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { CheckboxCellEditor, CheckboxCellRenderer } from "ag-grid-community";
 import { useSelector } from "react-redux";
 import {
   clearAllItemErrors,
@@ -35,7 +39,12 @@ import {
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);

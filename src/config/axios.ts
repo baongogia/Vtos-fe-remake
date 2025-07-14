@@ -57,10 +57,10 @@ api.interceptors.request.use(async function (config) {
   try {
     const base64Url = token.split(".")[1];
     const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const payload = JSON.parse(window.atob(base64));
-    const currentDate = Math.floor(Date.now() / 1000);
+    const payload = JSON.parse(atob(base64));
+    const currentTime = Math.floor(Date.now() / 1000);
     const expDate = payload.exp;
-    const timeLeft = expDate - currentDate;
+    const timeLeft = expDate - currentTime;
     const timeLeftInMinutes = Math.floor(timeLeft / 60);
 
     // CHỈ refresh token, không logout

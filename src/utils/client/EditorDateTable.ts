@@ -1,5 +1,6 @@
 // DatepickerCellEditor.ts
-import { ICellEditorComp } from "ag-grid-community";
+// import { ICellEditorComp } from "ag-grid-community";
+import { ICellEditorComp } from "@ag-grid-community/core";
 import "./style.scss";
 export class DatepickerCellEditor implements ICellEditorComp {
   private eInput: HTMLInputElement;
@@ -43,14 +44,14 @@ export class DatepickerCellEditor implements ICellEditorComp {
   // }
   init(params: { value: string }): void {
     const value = params.value || "";
-  
+
     let date: Date;
     if (value && !this.isValidISO(value)) {
       date = new Date(value);
     } else {
       date = new Date(value);
     }
-  
+
     if (!isNaN(date.getTime())) {
       const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
       // ✅ datetime-local chỉ nhận định dạng: "YYYY-MM-DDTHH:mm:ss"
@@ -59,7 +60,6 @@ export class DatepickerCellEditor implements ICellEditorComp {
       this.eInput.value = "";
     }
   }
-  
 
   // Kiểm tra xem giá trị có phải là ISO 8601 hay không
   private isValidISO(value: string): boolean {
@@ -92,12 +92,11 @@ export class DatepickerCellEditor implements ICellEditorComp {
   getValue(): string {
     const value = this.eInput.value;
     if (!value) return "";
-  
+
     // ✅ Phải thêm lại timezone vì input type datetime-local không chứa timezone
     const date = new Date(value); // value là local time
     return date.toISOString(); // chuẩn ISO 8601
   }
-  
 
   // Hàm xác nhận khi người dùng rời khỏi cell editor
   // afterGuiAttached?(): void {
