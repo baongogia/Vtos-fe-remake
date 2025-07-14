@@ -1,35 +1,24 @@
-import createNextIntlPlugin from "next-intl/plugin";
-import withBundleAnalyzerImport from "@next/bundle-analyzer";
-
-const withBundleAnalyzer = withBundleAnalyzerImport({
-  enabled: process.env.ANALYZE === "true",
-});
-
-const withNextIntl = createNextIntlPlugin();
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cehsoft.com",
-        port: "",
-        pathname: "/**",
-      },
-    ],
-  },
+const path = require('path');
+module.exports = {
   sassOptions: {
-    additionalData: `$var: red;`,
+    includePaths: [path.join(__dirname, 'styles')],
   },
-  reactStrictMode: true,
-  productionBrowserSourceMaps: false, // ⛔ Tắt source maps cho browser
-  swcMinify: true, // ✅ Dùng SWC để minify
+  images: {
+    remotePatterns: [],
+  },
+  reactStrictMode: false,
 
-  // i18n: {
-  //   locales: ["en", "vi"], // Khai báo các ngôn ngữ
-  //   defaultLocale: "vi",
-  // },
+  async headers() {
+    return [
+      {
+        source: '/(.*)?', // Matches all pages
+        headers: [
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+        ],
+      },
+    ];
+  },
 };
-
-// Apply both plugins
-export default withBundleAnalyzer(withNextIntl(nextConfig));
