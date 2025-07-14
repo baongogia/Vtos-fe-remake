@@ -1,31 +1,40 @@
-# ---------- Build stage ----------
-FROM node:18-slim AS builder
+# ---------- Base Build Stage ----------
+FROM node:18-slim AS base
 
 WORKDIR /app
 
+# Copy package files first for layer cache optimization
 COPY package*.json ./
-RUN npm ci
 
+# Install dependencies
+RUN npm ci --prefer-offline --no-audit
+
+# ---------- Build Stage ----------
+FROM base AS builder
+
+# Copy all source code
 COPY . .
 
-# Clean trước khi build
-RUN rm -rf .next/cache
+# Cài biến môi trường để tránh OOM
+ENV NODE_ENV=production
+ENV NODE_OPTIONS="--max_old_space_size=2048"
 
-# Giảm giới hạn RAM Node để tránh OOM
-ENV NODE_OPTIONS="--max_old_space_size=4096"
-
-# Build
+# Build Next.js
 RUN npm run build
 
-# ---------- Production stage ----------
-FROM node:18-slim
+# ---------- Production Stage ----------
+FROM node:18-slim AS runner
 
 WORKDIR /app
 
-COPY --from=builder /app/.next .next
-COPY --from=builder /app/public public
+# Copy only necessary files
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules node_modules
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/next.config.js ./
 
+ENV NODE_ENV=production
 EXPOSE 3000
+
 CMD ["npm", "start"]
