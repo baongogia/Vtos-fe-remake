@@ -1,7 +1,11 @@
 FROM node:18
 
 WORKDIR /app
- 
+
+COPY package*.json ./
+
+RUN npm ci --prefer-offline --no-audit
+
 COPY . .
 
 RUN npm install
