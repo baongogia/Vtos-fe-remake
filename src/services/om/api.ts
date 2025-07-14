@@ -362,8 +362,11 @@ export const addListContExportTab2 = (data: dtoMnfLd) => {
   return api.post("/v1/om/reserved", data);
 };
 
-export const updateListContainerExport = (data: dtoMnfLd[]) => {
+export const updateListContainerExportLkhh = (data: dtoMnfLd[]) => {
   return api.put(`/v1/om/lkhh`, data);
+};
+export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
+  return api.put(`/v1/om/lkhh/${id}`, data);
 };
 export const createListContainerExport = (data: dtoMnfLd[]) => {
   return api.post(`/v1/om/lkhh`, data);
