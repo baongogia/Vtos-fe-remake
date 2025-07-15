@@ -792,21 +792,12 @@ function CraneAllocation() {
         </Row>
       </Modal>
 
-<div style={{height: "calc(100vh - 82px)"}}>
+<div style={{height: "calc(100vh - 130px)"}}>
       <LayoutContent
         layoutType={6}
         content1={
           <>
             <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                height: "auto",
-                borderRadius: "8px",
-                padding: "24px 24px",
-                gap: "24px",
-                overflow: "auto",
-              }}
             >
               <div
                 style={{
@@ -1372,10 +1363,7 @@ function CraneAllocation() {
         }
         content2={
           <div
-            style={{
-              height: "auto",
-              overflow: "auto",
-            }}
+            
           >
             <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
           </div>
