@@ -65,6 +65,7 @@ const Login = () => {
       if (!payload.exp || payload.exp < currentTime) {
         console.log("Token expired. Redirecting to login.");
         setOpenCategory(false);
+        handleLogOut();
       } else {
         setOpenCategory(true);
       }

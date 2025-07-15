@@ -65,14 +65,10 @@ import React, {
 import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { MesError } from "@/model/error";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
-}
-interface MesError {
-  unitKey: string;
-  mes: string;
-  field: string;
 }
 
 const ProductManifest: React.FC = () => {
@@ -95,7 +91,7 @@ const ProductManifest: React.FC = () => {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const [mesError, setMesError] = useState<MesError[]>();
+
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -1450,6 +1446,7 @@ const ProductManifest: React.FC = () => {
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
+    // setLoading(true);
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
@@ -1481,6 +1478,7 @@ const ProductManifest: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
+    // setLoading(false);
   }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
@@ -1761,6 +1759,7 @@ const ProductManifest: React.FC = () => {
   };
   const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
     setLoading(true);
+    let dataMes: MesError[] = [];
     try {
       console.log("Importing data:", data);
       const dataWithShipKey = data.map((item) => ({
@@ -1770,7 +1769,7 @@ const ProductManifest: React.FC = () => {
       const res = await createListContainerExport(dataWithShipKey);
       if (res.data.length > 0) {
         // showInfo(mes("info.noDataImported"));
-        const dataMes = res.data.map((erro: any) => {
+        dataMes = res.data.map((erro: any) => {
           const mesError = {
             unitKey: erro.unitKey,
             field: "cntrNo",
@@ -1778,14 +1777,24 @@ const ProductManifest: React.FC = () => {
           };
           return mesError;
         });
-        setMesError(dataMes);
-      } else {
-        showSuccess(mes("success.importedData"));
+      }
+      const count = data.length - dataMes.length;
+      console.log("Count of successfully imported records:", count);
+
+      if (count > 0) {
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        fetchDataCus();
+        store.dispatch(clearAllItemErrors());
       }
     } catch (error) {
     } finally {
       setLoading(false);
     }
+    return dataMes; // Trả về true để thông báo đã hoàn thành
   };
   const importExcelComponent = (
     <div
@@ -1797,12 +1806,10 @@ const ProductManifest: React.FC = () => {
       }}
     >
       <ImportExcel<dtoMnfLd>
-        key={JSON.stringify(mesError)} // Thêm key để re-mount khi mesError thay đổi
         columns={columnDefs}
         onImport={handleImportData}
         buttonText="Nhập Excel"
         uniqueFields={["cntrNo"]}
-        mes={mesError}
         foreignKeyMappings={foreignKeyMappings}
       />
       <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
@@ -1810,7 +1817,6 @@ const ProductManifest: React.FC = () => {
       </Button>
     </div>
   );
-  console.log("mesError", mesError);
 
   if (!isClient) {
     return null;

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { showError } from "@/hooks/useNotification";
+// import { showError } from "@/hooks/useNotification";
+import { getCookie } from "@/utils/client/getCookie";
 import axios from "axios";
 import dotenv from "dotenv";
 
@@ -9,24 +10,24 @@ const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_HOST_API,
 });
 
-let isLoggingOut = false;
-function getCookie(name: string) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop()?.split(";").shift();
-  return undefined;
-}
+// let isLoggingOut = false;
+// function getCookie(name: string) {
+//   const value = `; ${document.cookie}`;
+//   const parts = value.split(`; ${name}=`);
+//   if (parts.length === 2) return parts.pop()?.split(";").shift();
+//   return undefined;
+// }
 
-function logoutUser() {
-  if (isLoggingOut) return;
-  isLoggingOut = true;
-  document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
-  document.cookie =
-    "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
-  setTimeout(() => {
-    window.location.href = "/";
-  }, 1500);
-}
+// function logoutUser() {
+//   if (isLoggingOut) return;
+//   isLoggingOut = true;
+//   document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
+//   document.cookie =
+//     "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;";
+//   setTimeout(() => {
+//     window.location.href = "/";
+//   }, 1500);
+// }
 
 const publicEndpoints = [
   "/v1/auth/login",
@@ -98,21 +99,21 @@ api.interceptors.request.use(async function (config) {
   return config;
 });
 
-// CHỈ handle logout trong response interceptor
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (
-      error.response?.status === 401 &&
-      !isPublicEndpoint(error.config?.url || "")
-    ) {
-      if (!isLoggingOut) {
-        showError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
-        logoutUser();
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+// // CHỈ handle logout trong response interceptor
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (
+//       error.response?.status === 401 &&
+//       !isPublicEndpoint(error.config?.url || "")
+//     ) {
+//       if (!isLoggingOut) {
+//         showError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
+//         logoutUser();
+//       }
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 
 export default api;

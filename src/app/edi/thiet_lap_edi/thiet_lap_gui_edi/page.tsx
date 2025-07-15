@@ -1,5 +1,4 @@
 "use client";
-import ActionButtons from "@/components/action-button";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -146,7 +145,7 @@ function EDISubmissionSetup() {
       key: "1",
       label: "Email",
       children: (
-        <Row gutter={[12, 20]}>
+        <Row gutter={[12, 20]} wrap>
           <Col span={24}>
             <h3>{t("emailInfo")}</h3>
           </Col>
@@ -234,7 +233,7 @@ function EDISubmissionSetup() {
       key: "2",
       label: "FTP",
       children: (
-        <Row gutter={[12, 20]}>
+        <Row gutter={[12, 20]} wrap>
           <Col span={24}>
             <h3>{t("ftpInfo")}</h3>
           </Col>
@@ -266,7 +265,11 @@ function EDISubmissionSetup() {
           </Col>
 
           <Col span={24}>
-            <Row style={{ display: "flex", alignItems: "center" }}>
+            <Row
+              style={{ display: "flex", alignItems: "center" }}
+              gutter={[12, 12]}
+              wrap
+            >
               <Checkbox className="custom-checkbox">{t("secretKey")}</Checkbox>
               <Input
                 placeholder=""
@@ -335,10 +338,10 @@ function EDISubmissionSetup() {
     <LayoutContent
       layoutType={7}
       content1={
-        <Row gutter={[12, 12]}>
+        <Row gutter={[12, 12]} wrap>
           {/* Select */}
-          <Col span={8}>
-            <Row gutter={[12, 12]}>
+          <Col xs={24} sm={24} md={8}>
+            <Row gutter={[12, 12]} wrap>
               <Col span={24}>
                 <CInputLabel
                   style={{ width: "100%", height: 36 }}
@@ -351,13 +354,13 @@ function EDISubmissionSetup() {
                   label={t("startTime")}
                 />
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <CInputLabel
                   style={{ width: "100%", height: 36 }}
                   label={t("delayMinutes")}
                 />
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <CInputLabel
                   style={{ width: "100%", height: 36 }}
                   label={t("extraFile")}
@@ -376,8 +379,8 @@ function EDISubmissionSetup() {
             />
           </Col>
           {/* Radio and select */}
-          <Col span={10}>
-            <Row style={{ marginBottom: "8px" }}>
+          <Col xs={24} sm={24} md={10}>
+            <Row style={{ marginBottom: "8px" }} gutter={[12, 12]} wrap>
               <Col span={24}>
                 <Radio.Group>
                   <Radio
@@ -405,20 +408,21 @@ function EDISubmissionSetup() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              gutter={[12, 12]}
+              wrap
             >
-              <Col span={14}>
+              <Col xs={16} sm={16} md={16}>
                 <div style={{ textWrap: "nowrap" }}>{t("tallyTime")}</div>
               </Col>
 
-              <Col span={10}>
+              <Col xs={8} sm={8} md={8}>
                 <Input
                   placeholder="*"
                   addonAfter={t("minutes")}
                   style={{
-                    width: "80%",
+                    width: "100%",
                     backgroundColor: "#e6f7ff",
                     borderRadius: 4,
-                    marginLeft: 8,
                   }}
                 />
               </Col>
@@ -441,7 +445,9 @@ function EDISubmissionSetup() {
               flexDirection: "column",
               justifyContent: "center",
             }}
-            span={5}
+            xs={24}
+            sm={24}
+            md={5}
           >
             <Checkbox className="custom-checkbox" value="timePoint">
               {t("sendEDIByCycle")}
@@ -458,9 +464,9 @@ function EDISubmissionSetup() {
       }
       content2={
         <>
-          <Row style={{ padding: 8 }} gutter={[12, 12]}>
-            <Col span={6}>
-              <Row gutter={[12, 12]}>
+          <Row style={{ padding: 8 }} gutter={[12, 12]} wrap>
+            <Col xs={24} sm={12} md={6}>
+              <Row gutter={[12, 12]} wrap>
                 <div
                   style={{ marginBottom: "8px", textTransform: "uppercase" }}
                 >
@@ -482,12 +488,12 @@ function EDISubmissionSetup() {
               </Row>
             </Col>
             {/* Divider */}
-            <Col span={2}>
+            <Col xs={0} sm={0} md={1} style={{ minWidth: 8 }}>
               <Divider type="vertical" style={{ margin: 0, height: "100%" }} />
             </Col>
             {/* CODECO Options */}
-            <Col span={6}>
-              <Row gutter={[12, 12]}>
+            <Col xs={24} sm={12} md={6}>
+              <Row gutter={[12, 12]} wrap>
                 <Checkbox className="custom-checkbox">
                   {t("allCODECOCY")}
                 </Checkbox>
@@ -509,8 +515,8 @@ function EDISubmissionSetup() {
             </Col>
 
             {/* Additional operations */}
-            <Col span={5}>
-              <Row gutter={[12, 12]}>
+            <Col xs={24} sm={12} md={5}>
+              <Row gutter={[12, 12]} wrap>
                 <Checkbox className="custom-checkbox">{t("stuffing")}</Checkbox>
                 <Col style={{ padding: 0 }} span={24}>
                   <Checkbox className="custom-checkbox">
@@ -529,8 +535,8 @@ function EDISubmissionSetup() {
               </Row>
             </Col>
 
-            <Col span={5}>
-              <Row gutter={[12, 12]}>
+            <Col xs={24} sm={12} md={5}>
+              <Row gutter={[12, 12]} wrap>
                 <Col style={{ padding: 0 }} span={24}>
                   <Checkbox className="custom-checkbox">
                     {t("emptyGate")}
@@ -552,19 +558,19 @@ function EDISubmissionSetup() {
       }
       content3={
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <Row gutter={12}>
-            <Col span={6}>
-              <Cinput style={{ height: 38 }} placeholder="*" />
+          <Row gutter={12} wrap align="middle">
+            <Col xs={24} sm={12} md={6}>
+              <Cinput style={{ width: "100%", height: 38 }} placeholder="*" />
             </Col>
-            <Col span={6}>
-              <Cinput style={{ height: 38 }} placeholder="*" />
+            <Col xs={24} sm={12} md={6}>
+              <Cinput style={{ width: "100%", height: 38 }} placeholder="*" />
             </Col>
-            <Col span={3}>
+            <Col xs={24} sm={4} md={2} style={{ minWidth: 48 }}>
               <div
                 style={{
                   backgroundColor: "#5DC9EF",
                   height: 38,
-                  width: "50%",
+                  width: "100%",
                   borderRadius: 8,
                   display: "flex",
                   justifyContent: "center",
@@ -575,16 +581,8 @@ function EDISubmissionSetup() {
                 <FaPlay />
               </div>
             </Col>
-
-            <Col span={9}>
-              <div
-                style={{
-                  display: "flex",
-                  gap: 12,
-                  justifyContent: "flex-end",
-                  marginBottom: -12,
-                }}
-              >
+            <Col xs={24} sm={24} md={10}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Button
                   className="btn-query"
                   type="default"
@@ -595,16 +593,10 @@ function EDISubmissionSetup() {
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",
-                    whiteSpace: "nowrap",
                   }}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
-                <ActionButtons
-                  onAdd={() => console.log("add")}
-                  onDelete={() => console.log("delete")}
-                  onSave={() => console.log("save")}
-                />
               </div>
             </Col>
           </Row>
@@ -615,6 +607,9 @@ function EDISubmissionSetup() {
             maxRowsVisible={10}
             columnFlex={1}
             gridRef={React.createRef()}
+            showSearch={false}
+            showActionButtons={true}
+            actionButtonsProps={{}}
           />
         </div>
       }

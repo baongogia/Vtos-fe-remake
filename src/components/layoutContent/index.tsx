@@ -237,9 +237,10 @@ function LayoutContent({
                 flex: 6.5,
                 padding: "12px",
                 width: "65%",
-                height: "auto",
+                height: "75vh",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
+                overflowY:"auto",
               }}
             >
               {content1} {/* Left content */}
@@ -249,10 +250,11 @@ function LayoutContent({
               style={{
                 flex: 3.5,
                 width: "35%",
-                height: "fit-content",
+                height: "75vh",
                 padding: "12px",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
+                overflowY:"auto",
               }}
             >
               {content2} {/* Right content */}

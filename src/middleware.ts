@@ -39,7 +39,12 @@ export function middleware(req: NextRequest) {
 
     if (!payload.exp || payload.exp < currentTime) {
       console.log("Token expired. Redirecting to login.");
-      return NextResponse.redirect(new URL("/", req.url));
+      //clear cookie
+      const res = NextResponse.redirect(new URL("/", req.url));
+      res.cookies.delete("token");
+      res.cookies.delete("refreshToken");
+      res.cookies.delete("submodule");
+      return res;
     }
   } catch (error) {
     console.log("Middleware Token Error:" + error);

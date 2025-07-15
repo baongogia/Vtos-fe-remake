@@ -551,6 +551,15 @@ export const getGateMonitor2 = (searchFilter: SearchFilter[] = []) => {
 export const updateGateMonitor = (id: string, data: any) => {
   return api.put(`/v1/om/quick-vessel/${id}`, data);
 };
+
+//Check vị trí container
+export const checkVpos = (
+  shipCd: string,
+  data: [{ unitKey: string; vpos: string }]
+) => {
+  return api.post(`/v1/om/sbp/check-container-vessel-pos/${shipCd}`, data);
+};
+
 //xuất giao thẳng
 export const getContShipside = (
   searchFilter: SearchFilter[] = [],
