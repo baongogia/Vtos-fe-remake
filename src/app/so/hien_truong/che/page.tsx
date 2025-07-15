@@ -121,13 +121,6 @@ function CHE() {
     job: any | null;
   }>({ open: false, job: null });
 
-  const getContainerSizeGroup = (isoSztp: string): "20" | "40" | "UNKNOWN" => {
-    const sizeCode = isoSztp?.substring(0, 1); // Lấy ký tự đầu tiên, ví dụ: 2 = 20ft, 4 = 40ft
-    if (sizeCode === "2") return "20";
-    if (sizeCode === "4") return "40"; // Bao gồm cả 40ft, 45ft, 48ft
-    return "UNKNOWN";
-  };
-
   const fetch = async () => {
     try {
       if (selectedArea) {
@@ -336,6 +329,13 @@ function CHE() {
     return null;
   };
 
+  const getContainerSizeReal = (isoSztp: string): number | null => {
+    if (!isoSztp) return null;
+    if (isoSztp.startsWith("4") || ['L', 'M', 'N'].includes(isoSztp)) return 40;
+    if (isoSztp.startsWith("2")) return 20;
+    return null;
+  };
+
   // Hàm kiểm tra vị trí đặt container hợp lệ
   const isValidPlacement = (
     tierIndex: number,
@@ -346,7 +346,7 @@ function CHE() {
     // Xác định vị trí đặt
     const targetTier = tierIndex + 1;
     const targetRow = rowIndex + 1;
-    const newGroup = getContainerSizeGroup(newIsoSztp);
+    const newSize = getContainerSizeReal(newIsoSztp);
 
     if (targetTier > 1) {
       const below = containers.find(
@@ -354,9 +354,16 @@ function CHE() {
           parseInt(c.cTier) === targetTier - 1 && parseInt(c.cRow) === targetRow
       );
       if (!below) return false;
-      if (below.isTail) return false;
-      const belowGroup = getContainerSizeGroup(below.isoSztp);
-      if (belowGroup !== newGroup) return false;
+      const belowSize = getContainerSizeReal(below.isoSztp);
+
+      // Không đặt cont 40 lên cont 20
+      if (belowSize === 20 && newSize === 40) return false;
+
+      // Nếu đặt cont 20 lên cont 40, chỉ được khi là đuôi cont 40
+      if (belowSize === 40 && newSize === 20 && !below.isTail) return false;
+
+      // Nếu đặt cont 40 lên cont 40, chỉ được nếu isTail === false
+      if (belowSize === 40 && newSize === 40 && below.isTail) return false;
     }
 
     return true;
@@ -534,7 +541,8 @@ function CHE() {
       } catch (e: any) {
         api.error({
           message: t("error"),
-          description: e?.message || t("container_position_update_error"),
+          description:
+            e?.response.data?.message || t("container_position_update_error"),
           placement: "topRight",
           duration: 3,
         });
@@ -1621,7 +1629,8 @@ function CHE() {
             } catch (e: any) {
               api.error({
                 message: t("error"),
-                description: e?.message || t("job_complete_error"),
+                description:
+                  e?.response.data?.message || t("job_complete_error"),
                 placement: "topRight",
                 duration: 3,
               });
