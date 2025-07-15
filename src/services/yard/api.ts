@@ -332,9 +332,9 @@ export const geBlockAllData = () => {
   return api.get("/v1/yard-planning/hien-thi-toan-block");
 };
 
-export const geBlockDetail = (params = { offset: 1, limit: 15 }) => {
+export const geBlockDetail = (searchFilter: SearchFilter) => {
   return api.get(
-    `/v1/yard-planning/hien-thi-toan-block/container-info?offset=${params.offset}`
+    `/v1/yard-planning/hien-thi-toan-block/container-info?${searchFilter}`
   );
 };
 

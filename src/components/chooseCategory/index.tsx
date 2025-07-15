@@ -57,7 +57,7 @@ const ChooseCategory = () => {
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
 
-    // Trigger animations - tất cả hiện lên cùng lúc
+    // Trigger animations
     if (listModule && listModule.length > 0) {
       setAnimatedItems(new Set());
       const allIndexes = listModule.map((_, index) => index);
@@ -67,7 +67,7 @@ const ChooseCategory = () => {
 
   const getAnimationClass = (index: number) => {
     if (!animatedItems.has(index)) return "";
-    return "slide-from-bottom"; // Tất cả đều dùng cùng animation
+    return "slide-from-bottom";
   };
 
   const handleClick = async (module: string) => {
