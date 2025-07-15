@@ -124,7 +124,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         }
         cells.push(
           <Input
-            key={`${row}-${col}`}
+            key={`cell-${row}-${col}`}
             className={`grid-cell-input ${
               !isFirstCell && (isFirstRow || isFirstColumn)
                 ? "highlight-cell"
@@ -192,7 +192,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         }
         cells.push(
           <Input
-            key={`${row}-${col}`}
+            key={`cell-${row}-${col}`}
             className={`grid-cell-input ${
               !isFirstCell && (isFirstRow || isFirstColumn)
                 ? "highlight-cell"

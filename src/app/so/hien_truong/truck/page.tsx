@@ -276,9 +276,9 @@ export default function Trucker() {
             footer={null}
           >
             <ul className="equipment-list">
-              {equipmentList.map((equipment) => (
+              {equipmentList.map((equipment, idx) => (
                 <li
-                  key={equipment.EQU_NO}
+                  key={`${equipment.EQU_NO}-${idx}`}
                   className="equipment-box"
                   onClick={() => handleCheck(equipment)}
                 >

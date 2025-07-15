@@ -14,6 +14,8 @@ import * as XLSX from "xlsx";
 import { exportErrorsToExcel, DateColumnConfig } from "./exportErrorsToExcel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess } from "@/hooks/useNotification";
+import { MesError } from "@/model/error";
+import { useTranslations } from "next-intl";
 
 export type ForeignKeyMapping = {
   field: string; // Field (dataIndex) cần tạo dropdown
@@ -45,7 +47,7 @@ export interface ValidationRule {
 
 export interface ImportExcelProps<T> {
   columns: ColDef[]; // Use AG-Grid columns directly
-  onImport: (data: Partial<T>[]) => Promise<void>;
+  onImport: (data: Partial<T>[]) => Promise<MesError[]>;
   buttonText?: string;
   foreignKeyMappings?: ForeignKeyMapping[];
   existingData?: Partial<T>[];
@@ -58,6 +60,7 @@ export interface ImportExcelProps<T> {
     rowData: Partial<T>
   ) => Promise<{ size: string; type: string; uid: string; fileName: string }>;
   mes?: { field: string; mes: string; unitKey: string }[]; // <-- Add this line
+  onImportResult?: (result: any) => void; // <-- Thêm dòng này
 }
 
 /**
@@ -80,8 +83,8 @@ export function ImportExcel<T extends object>({
   uniqueFields = [],
   validationRules = [],
   dateColumns = [],
-  mes = [], // <-- Add this line
-}: ImportExcelProps<T>) {
+}: // onImportResult, // <-- Thêm dòng này
+ImportExcelProps<T>) {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -90,7 +93,7 @@ export function ImportExcel<T extends object>({
   const gridRef = useRef<AgGridReact>(null);
   // Track if there are any errors in the data
   const hasErrors = previewData.some((row) => row.hasErrors);
-
+  const mes = useTranslations("HandleNotion");
   // Handle exporting errors to Excel
   const handleExportErrors = async () => {
     try {
@@ -314,7 +317,6 @@ export function ImportExcel<T extends object>({
 
   // Process Excel file with enhanced validation
   const processFile = async (file: File | Blob | null) => {
-    mes = []; // Ensure mes is defined
     // Check if file is valid
     if (!file) {
       setImportError("File không hợp lệ hoặc không được chọn");
@@ -800,13 +802,43 @@ export function ImportExcel<T extends object>({
         return;
       }
 
-      const a = await onImport(validData);
-      console.log("a", a);
-
-      showSuccess(
-        `Nhập thành công ${validData.length}/${previewData.length} dòng dữ liệu`
+      const result = await onImport(validData);
+      // setMesError(result); // <-- Lưu kết quả mesError từ onImport
+      setPreviewData((prev) =>
+        prev
+          .filter((row) =>
+            result.some((m) => m.unitKey === (row.data as any)?.unitKey)
+          )
+          .map((row) => {
+            const unitKey = (row.data as any)?.unitKey;
+            const mesForRow = result.filter(
+              (m) => m.unitKey === unitKey && m.field in row.data
+            );
+            if (mesForRow.length > 0) {
+              return {
+                ...row,
+                errors: [
+                  ...(row.errors || []),
+                  ...mesForRow.map((m) => ({
+                    row: row.rowIndex! + 2,
+                    field: m.field,
+                    message: m.mes,
+                    type: "custom" as ImportError["type"],
+                  })),
+                ] as ImportError[],
+                hasErrors: true,
+              };
+            }
+            return row;
+          })
       );
-      handleClose();
+      const count = validData.length - result.length;
+      if (count > 0) {
+        showSuccess(mes("success.rowsAdded", { count: count }));
+      }
+      if (result.length <= 0) {
+        handleClose();
+      }
     } catch (error) {
       console.error("Import error:", error);
       showError("Lỗi khi nhập dữ liệu");
@@ -870,53 +902,31 @@ export function ImportExcel<T extends object>({
     (params: any) => {
       const { value, data } = params;
       const fieldName = params.colDef.field;
-      // Lấy errors từ data hoặc từ _original nếu bị flatten
       const errors: ImportError[] =
         data?.errors ?? data?._original?.errors ?? [];
-      console.log("mesE", mes);
 
-      // Nếu có mes khớp cả field và unitKey thì ưu tiên hiện
-      const customMesObj = mes.find(
-        (m) =>
-          m.field === fieldName &&
-          (data?.unitKey ?? data?._original?.data?.unitKey) === m.unitKey
-      );
-
-      if (customMesObj) {
-        return (
-          <Tooltip
-            title={
-              <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
-                <li key="custom">{customMesObj.mes}</li>
-              </ul>
-            }
-          >
-            <div
-              style={{ display: "flex", alignItems: "center", color: "red" }}
-            >
-              <ExclamationCircleOutlined style={{ marginRight: 5 }} />
-              <span>{value}</span>
-            </div>
-          </Tooltip>
-        );
+      // Nếu là foreign key, lấy label từ foreignKeyMappings
+      let displayValue = value;
+      const fkMapping = foreignKeyMappings.find((fk) => fk.field === fieldName);
+      if (fkMapping) {
+        const option = fkMapping.options.find((opt) => opt.value === value);
+        if (option && option.label !== undefined && option.label !== null) {
+          displayValue = option.label;
+        }
       }
 
-      // Nếu không có lỗi, trả về giá trị gốc
       if (!errors || errors.length === 0) {
-        return value;
+        return displayValue;
       }
 
-      // Lọc lỗi theo field hiện tại
       const fieldErrors = errors.filter(
         (err: ImportError) => err.field === fieldName
       );
 
-      // Nếu không có lỗi cho field này, trả về giá trị gốc
       if (fieldErrors.length === 0) {
-        return value;
+        return displayValue;
       }
 
-      // Nếu có lỗi, hiển thị tooltip lỗi
       return (
         <Tooltip
           title={
@@ -929,12 +939,12 @@ export function ImportExcel<T extends object>({
         >
           <div style={{ display: "flex", alignItems: "center", color: "red" }}>
             <ExclamationCircleOutlined style={{ marginRight: 5 }} />
-            <span>{value}</span>
+            <span>{displayValue}</span>
           </div>
         </Tooltip>
       );
     },
-    [mes]
+    [foreignKeyMappings]
   );
 
   // Generate AG-Grid column definitions
@@ -1012,6 +1022,8 @@ export function ImportExcel<T extends object>({
     ErrorCellRenderer,
     // mes,
   ]);
+  // console.log("gridColumns", gridColumns);
+  // console.log("previewData", previewData);
 
   // Row class rules for styling error rows
   const getRowClass = useCallback((params: any) => {
@@ -1105,6 +1117,7 @@ export function ImportExcel<T extends object>({
             <h3>Xem trước dữ liệu ({previewData.length} dòng)</h3>
             <div className="ag-theme-alpine" style={{ width: "100%" }}>
               <AgGridComponent
+                loading={loading}
                 //thêm unitKey vào rowData để giữ nguyên cấu trúc gốc
                 rowData={previewData.map((row) => ({
                   ...row,

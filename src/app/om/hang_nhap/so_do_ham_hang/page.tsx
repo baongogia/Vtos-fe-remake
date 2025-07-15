@@ -27,6 +27,7 @@ import {
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
+  checkVpos,
   deleteListCntrDetailsExport,
   getCntrDetails,
   getLkhh,
@@ -129,7 +130,6 @@ const StowageBayPlan: React.FC = () => {
   const [stateMode] = useState<{ label: string; value: string }[]>([
     { label: "BAPLIE RESERVED", value: "B" },
   ]);
-
 
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -737,6 +737,42 @@ const StowageBayPlan: React.FC = () => {
         if (!validateBayNumberAndSize(newValue, localSztp, itemId, id, node)) {
           return;
         }
+        if (selectedShipKey?.shipCD) {
+          const data: [{ unitKey: string; vpos: string }] = [
+            {
+              unitKey: String(unitKey),
+              vpos: String(newValue),
+            },
+          ];
+          const resError = await checkVpos(selectedShipKey?.shipCD, data);
+
+          if (resError.data.length > 0) {
+            store.dispatch(
+              addItemError({
+                itemId,
+                error: {
+                  field: "vPos",
+                  message: "Vị trí trùng không tồn tại!!!",
+                },
+              })
+            );
+            updateRowDataAndTrackChanges(
+              itemId,
+              id,
+              { isError: true, isSaved: false },
+              undefined
+            );
+
+            if (gridRef.current && gridRef.current.api) {
+              gridRef.current.api.refreshCells({
+                rowNodes: [node],
+                columns: ["vPos"],
+              });
+            }
+            showError("Vị trí không tồn tại, vui lòng thử lại sau.");
+            return false;
+          }
+        }
 
         store.dispatch(removeItemError({ itemId, field: "vPos" }));
       }
@@ -1006,6 +1042,7 @@ const StowageBayPlan: React.FC = () => {
       validateBayNumberAndSize,
       validateVPosLength,
       mes,
+      t,
     ]
   );
   useEffect(() => {

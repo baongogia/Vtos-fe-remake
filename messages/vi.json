@@ -4007,7 +4007,7 @@
     "imVoy": "Chuyến nhập",
     "exVoy": "Chuyến xuất",
     "operator": "Hãng khai thác",
-    "lane": "Đường",
+    "lane": "LaneCD",
     "otherPort": "Tàu cập cảng khác",
     "update": "Cập nhập",
     "cancelVoy": "Hủy chuyến",
