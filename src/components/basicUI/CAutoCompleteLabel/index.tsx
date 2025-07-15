@@ -54,7 +54,6 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!inputValue);
   }, [inputValue]);
-  
 
   const hasOptions = options && options.length > 0;
 
@@ -65,8 +64,11 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
-      <div className={`auto-complete-wrapper ${hasOptions ? "has-options" : ""}`}>
+      <div
+        className={`auto-complete-wrapper ${hasOptions ? "has-options" : ""}`}
+      >
         <AutoComplete
+          allowClear
           className={`custom-auto-complete ${className || ""}`}
           value={inputValue}
           defaultValue={defaultValue}

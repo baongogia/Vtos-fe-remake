@@ -47,7 +47,11 @@ const CSelectShipName: React.FC<AutoCompleteShipProps> = ({
         shipCD: ship.shipCD || "",
         shipName: ship.shipName || "",
       }));
-      setShipData(formattedData);
+      const uniqueData = formattedData.filter(
+        (ship, index, self) =>
+          index === self.findIndex((s) => s.shipName === ship.shipName)
+      );
+      setShipData(uniqueData);
     } catch (error) {
       console.error("Error fetching ship data:", error);
     }
@@ -65,6 +69,8 @@ const CSelectShipName: React.FC<AutoCompleteShipProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <AutoComplete
+        allowClear
+        showSearch
         className={`custom-auto-complete ${className || ""}`}
         value={value}
         onFocus={() => setIsFocused(true)}

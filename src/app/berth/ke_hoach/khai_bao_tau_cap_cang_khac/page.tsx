@@ -50,13 +50,12 @@ const DeclareShipAnotherPort: React.FC = () => {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [valueSelect, setValueSelect] = useState("");
 
-  const handleSelectShip = (selectedShip: any) => {
+  const handleSelectShip = async (selectedShip: any) => {
     form.setFieldsValue({
       shipCD: selectedShip.shipCD,
-      shipVoy: selectedShip.shipVoy,
     });
     setVessel(selectedShip);
-    // await fetchDataCus(); // Gọi hàm fetch để cập nhật dữ liệu
+    await fetchDataCus();
   };
 
   const fetchDataCus = useCallback(async () => {
@@ -87,18 +86,26 @@ const DeclareShipAnotherPort: React.FC = () => {
 
         if (filteredVessel.length > 0) {
           setVessel(filteredVessel[0]); // Lưu thông tin tàu đầu tiên khớp với shipName
+          console.log("filteredVessel", filteredVessel[0]);
+          form.setFieldsValue({
+            shipCD: filteredVessel[0].shipCD,
+            oprID: filteredVessel[0].oprID,
+            shipYear: filteredVessel[0].shipYear,
+            laneCD: "",
+            exVoy: "",
+            imVoy: "",
+            otherPort: "",
+          });
           showSuccess(mes("successs"));
-          console.log("vessel" + vessel);
+          console.log("vessel", vessel);
           setShipCDCurrent(filteredVessel[0].shipCD);
           console.log("shipCD" + filteredVessel[0]?.shipCD);
 
           if (shipYear) {
             const responseVoys = await getVoys(shipCD, shipYear);
-
             if (responseVoys && responseVoys.data) {
               const dataVoys = responseVoys.data;
               setVesselScheduleID(responseVoys.data[0]?.id); // vesselScheduleID
-              console.log("vesselScheduleID", vesselScheduleID);
               setShipVoyCurrent(responseVoys.data[0]?.shipVoy); // vesselScheduleID
 
               if (Array.isArray(dataVoys) && dataVoys.length > 0) {
@@ -107,7 +114,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                 ); // Lấy giá trị lớn nhất của shipVoy
 
                 const nextShipVoy = maxShipVoy + 1; // shipVoy mới
-                const nextVoy = nextShipVoy.toString();
+                const nextVoy = nextShipVoy.toString().padStart(4, "0");
 
                 // Cập nhật danh sách voyOptions cho dropdown
                 const voyDropdownOptions = dataVoys.map((item: any) => ({
@@ -116,17 +123,16 @@ const DeclareShipAnotherPort: React.FC = () => {
                 }));
                 setVoyOptions(voyDropdownOptions);
 
-                setVoy(nextVoy); // Cập nhật state
-                form.setFieldsValue({
-                  shipVoy: nextVoy, // Đồng bộ với form
-                });
-                console.log("nextVoy" + nextVoy);
+                // Chỉ cập nhật voy nếu khác giá trị hiện tại
+                if (voy !== nextVoy) {
+                  setVoy(nextVoy); // Cập nhật state
+                  form.setFieldsValue({
+                    shipVoy: nextVoy, // Đồng bộ với form
+                  });
+                }
               } else {
-                const defaultVoy = "1"; // Giá trị mặc định
-                setVoy(defaultVoy);
-                form.setFieldsValue({
-                  shipVoy: defaultVoy,
-                });
+                setVoyOptions([]); // Không có dữ liệu voy
+                // Không reset voy về "" ở đây
               }
             } else {
               showError(mes("error.serverInfor"));
@@ -137,55 +143,47 @@ const DeclareShipAnotherPort: React.FC = () => {
           form.setFieldsValue({
             oprID: filteredVessel[0]?.oprID,
           });
-          console.log("oprID", filteredVessel[0]?.oprID);
         } else {
+          setVoyOptions([]); // Không có dữ liệu voy
           showWarning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
         }
       }
     } catch (error: any) {
       showError(error.response?.data || mes("error.uploadData"));
     }
-  }, [mes, form]);
+  }, [mes, vessel]);
 
   const debouncedValue = useDebounce(valueSelect, 500);
-  console.log("debouncedValue" + debouncedValue);
 
+  // useEffect xử lý valueSelect
   useEffect(() => {
     // Xử lý khi người dùng thay đổi shipVoy
     const handleShipVoyChange = (valueSelect: string) => {
-      setVoy(valueSelect); // Cập nhật giá trị `voy`
+      // Chỉ cập nhật voy nếu khác giá trị hiện tại
+      if (voy !== valueSelect) {
+        setVoy(valueSelect); // Cập nhật giá trị `voy`
+      }
       const shipName = form.getFieldValue("shipName");
 
       const exist = voyOptions.some((voy) => voy.value === valueSelect);
 
       if (shipName && exist) {
-        // Cả `shipName` và `valueSelect` đều có => Update/Delete chế độ
         setIsUpdateMode(true);
         setIsRegisterMode(false);
       } else if (shipName && !exist) {
-        // Chỉ có `shipName`, không có `shipVoy` => Đăng ký chế độ
         setIsUpdateMode(false);
         setIsRegisterMode(true);
       } else {
-        // Không có dữ liệu hoặc không khớp => Disable tất cả nút
         setIsUpdateMode(false);
         setIsRegisterMode(false);
       }
-
-      form.setFieldsValue({
-        shipVoy: valueSelect, // Đồng bộ với form
-      });
     };
     handleShipVoyChange(valueSelect);
   }, [debouncedValue, form, voyOptions, valueSelect]);
 
   useEffect(() => {
     fetchDataCus();
-  }, [fetchDataCus]);
-
-  useEffect(() => {
-    form.setFieldsValue({ shipVoy: voy });
-  }, [voy, form]);
+  }, []);
 
   const onChange: CheckboxProps["onChange"] = (e) => {
     console.log(`checked = ${e.target.checked}`);
@@ -217,6 +215,8 @@ const DeclareShipAnotherPort: React.FC = () => {
   const handleCreate = async () => {
     try {
       const formData = form.getFieldsValue();
+      console.log("formData", formData);
+
       const shipName = formData.shipName;
 
       if (!shipName) {
@@ -291,189 +291,185 @@ const DeclareShipAnotherPort: React.FC = () => {
                   layout="vertical"
                   className="antd-form"
                 >
-                  {(vessel ? [vessel] : [{}]).slice(0, 1).map((item, index) => (
+                  <>
+                    <Row gutter={[12, 12]}>
+                      <Col className="gutter-row" span={12}>
+                        <Form.Item name="shipName">
+                          <CSelectShipName
+                            onSelectShip={handleSelectShip}
+                            label={t("shipName")}
+                            style={{ width: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col className="gutter-row" span={12}>
+                        <Form.Item name="shipCD">
+                          <CInputLabel label={t("shipCode")} />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+
                     <>
-                      <Row gutter={[12, 12]} key={index}>
+                      <Row gutter={[12, 12]}>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="shipName">
-                            <CSelectShipName
-                              onSelectShip={handleSelectShip}
-                              label={t("shipName")}
-                              style={{ width: "100%" }}
+                          <Form.Item
+                            name="shipYear"
+                            initialValue={dayjs().year()} // Set giá trị mặc định là năm hiện tại
+                          >
+                            <CInputNumberLabel label={t("shipYear")} />
+                          </Form.Item>
+                        </Col>
+                        <Col className="gutter-row" span={12}>
+                          <Form.Item name="shipVoy">
+                            <AutoCompleteWithLabel
+                              label={t("shipVoy")}
+                              value={voy} // Giá trị hiện tại của shipVoy"
+                              options={voyOptions} // Dữ liệu dropdown
+                              onChange={(value) => {
+                                setValueSelect(value);
+                                form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
+                              }}
+                              onSelect={(value) => console.log(value)} // In ra giá trị được chọn
+                              // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                             />
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="shipCD">
-                            <CInputLabel label={t("shipCode")} />
+                          <Form.Item
+                            name="imVoy"
+                            // rules={[
+                            //   {
+                            //     required: true,
+                            //     message: t("fillIn") + t("imVoy"),
+                            //   },
+                            // ]}
+                          >
+                            <CInputLabel label={t("imVoy")} />
                           </Form.Item>
                         </Col>
-                      </Row>
-
-                      {(voy ? [voy] : [{}]).slice(0, 1).map((item, index) => (
-                        <>
-                          <Row gutter={[12, 12]} key={index}>
-                            <Col className="gutter-row" span={12}>
-                              <Form.Item
-                                name="shipYear"
-                                initialValue={dayjs().year()} // Set giá trị mặc định là năm hiện tại
-                              >
-                                <CInputNumberLabel label={t("shipYear")} />
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                              <Form.Item name="shipVoy">
-                                <AutoCompleteWithLabel
-                                  label={t("shipVoy")}
-                                  value={form.getFieldValue("shipVoy")} // Đồng bộ giá trị trực tiếp từ form
-                                  options={voyOptions} // Dữ liệu dropdown
-                                  onChange={(value) => {
-                                    setValueSelect(value);
-                                    form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
-                                  }}
-                                  onSelect={(value) => console.log(value)} // In ra giá trị được chọn
-                                  // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
-                                />
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                              <Form.Item
-                                name="imVoy"
-                                // rules={[
-                                //   {
-                                //     required: true,
-                                //     message: t("fillIn") + t("imVoy"),
-                                //   },
-                                // ]}
-                              >
-                                <CInputLabel label={t("imVoy")} />
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={9}>
-                              <Form.Item
-                                name="exVoy"
-                                // rules={[
-                                //   {
-                                //     required: true,
-                                //     message: t("fillIn") + t("exVoy"),
-                                //   },
-                                // ]}
-                              >
-                                <CInputLabel label={t("exVoy")} />
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={3}>
-                              <Form.Item name="otherPort">
-                                <CcheckBox
-                                  onChange={onChange}
-                                  checked={tauCapCangKhac}
-                                >
-                                  {t("otherPort")}
-                                </CcheckBox>
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                              <Form.Item name="oprID">
-                                <CInputLabel label={t("operator")} />
-                              </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                              <Form.Item name="laneCD">
-                                <CLaneSelect
-                                  label={t("lane")}
-                                  style={{ width: "100%", height: "36px" }}
-                                />
-                              </Form.Item>
-                            </Col>
-                            <div
-                              style={{
-                                width: "100%",
-                                display: "flex",
-                                justifyContent: "space-between",
-                                padding: "0px 6px",
-                              }}
+                        <Col className="gutter-row" span={9}>
+                          <Form.Item
+                            name="exVoy"
+                            // rules={[
+                            //   {
+                            //     required: true,
+                            //     message: t("fillIn") + t("exVoy"),
+                            //   },
+                            // ]}
+                          >
+                            <CInputLabel label={t("exVoy")} />
+                          </Form.Item>
+                        </Col>
+                        <Col className="gutter-row" span={3}>
+                          <Form.Item name="otherPort">
+                            <CcheckBox
+                              onChange={onChange}
+                              checked={tauCapCangKhac}
                             >
-                              <div>
-                                <Form.Item name="update">
-                                  <Button
-                                    className="btn-query"
-                                    htmlType="submit"
-                                    style={{
-                                      width: "100%",
-                                      padding: "17px",
-                                      border: "1px solid #5DC9EF",
-                                      borderRadius: "4px",
-                                      fontWeight: "bold",
-                                      backgroundColor: "white",
-                                      color: "#5DC9EF",
-                                      whiteSpace: "nowrap",
-                                      flexShrink: 0,
-                                    }}
-                                    // disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
-                                    onClick={handleSave} // Gọi hàm update
-                                  >
-                                    <GrUpdate size={20} />
-                                    {t("update")}
-                                  </Button>
-                                </Form.Item>
-                              </div>
+                              {t("otherPort")}
+                            </CcheckBox>
+                          </Form.Item>
+                        </Col>
+                        <Col className="gutter-row" span={12}>
+                          <Form.Item name="oprID">
+                            <CInputLabel label={t("operator")} />
+                          </Form.Item>
+                        </Col>
+                        <Col className="gutter-row" span={12}>
+                          <Form.Item name="laneCD">
+                            <CLaneSelect
+                              label={t("lane")}
+                              style={{ width: "100%", height: "36px" }}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <div
+                          style={{
+                            width: "100%",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            padding: "0px 6px",
+                          }}
+                        >
+                          <div>
+                            <Form.Item name="update">
+                              <Button
+                                className="btn-query"
+                                htmlType="submit"
+                                style={{
+                                  width: "100%",
+                                  padding: "17px",
+                                  border: "1px solid #5DC9EF",
+                                  borderRadius: "4px",
+                                  fontWeight: "bold",
+                                  backgroundColor: "white",
+                                  color: "#5DC9EF",
+                                  whiteSpace: "nowrap",
+                                  flexShrink: 0,
+                                }}
+                                // disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
+                                onClick={handleSave} // Gọi hàm update
+                              >
+                                <GrUpdate size={20} />
+                                {t("update")}
+                              </Button>
+                            </Form.Item>
+                          </div>
 
-                              <div style={{ display: "flex", gap: "12px" }}>
-                                <div>
-                                  <Form.Item name="">
-                                    <Button
-                                      className="btn-query"
-                                      htmlType="submit"
-                                      style={{
-                                        width: "100%",
-                                        padding: "17px",
-                                        border: "1px solid #D83232",
-                                        borderRadius: "4px",
-                                        fontWeight: "bold",
-                                        backgroundColor: "white",
-                                        color: "#D83232",
-                                        whiteSpace: "nowrap",
-                                        flexShrink: 0,
-                                      }}
-                                      disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
-                                      onClick={handleDelete} // Gọi hàm update
-                                    >
-                                      <TiCancel size={20} />
-                                      {t("cancelVoy")}
-                                    </Button>
-                                  </Form.Item>
-                                </div>
-                                <div>
-                                  <Form.Item name="save">
-                                    <Button
-                                      className="btn-register"
-                                      htmlType="submit"
-                                      style={{
-                                        width: "100%",
-                                        padding: "17px",
-                                        border: "1px solid #5DC9EF",
-                                        borderRadius: "4px",
-                                        fontWeight: "bold",
-                                        backgroundColor: "#5DC9EF",
-                                        color: "white",
-                                        whiteSpace: "nowrap",
-                                        flexShrink: 0,
-                                      }}
-                                      disabled={!isRegisterMode} // Chỉ active nếu isRegisterMode = true
-                                      onClick={handleCreate} // Gọi hàm đăng ký
-                                    >
-                                      <FaRegPenToSquare size={20} />
-                                      {t("RegisterVoy")}
-                                    </Button>
-                                  </Form.Item>
-                                </div>
-                              </div>
+                          <div style={{ display: "flex", gap: "12px" }}>
+                            <div>
+                              <Form.Item name="">
+                                <Button
+                                  className="btn-query"
+                                  htmlType="submit"
+                                  style={{
+                                    width: "100%",
+                                    padding: "17px",
+                                    border: "1px solid #D83232",
+                                    borderRadius: "4px",
+                                    fontWeight: "bold",
+                                    backgroundColor: "white",
+                                    color: "#D83232",
+                                    whiteSpace: "nowrap",
+                                    flexShrink: 0,
+                                  }}
+                                  disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
+                                  onClick={handleDelete} // Gọi hàm update
+                                >
+                                  <TiCancel size={20} />
+                                  {t("cancelVoy")}
+                                </Button>
+                              </Form.Item>
                             </div>
-                          </Row>
-                        </>
-                      ))}
+                            <div>
+                              <Form.Item name="save">
+                                <Button
+                                  className="btn-register"
+                                  htmlType="submit"
+                                  style={{
+                                    width: "100%",
+                                    padding: "17px",
+                                    border: "1px solid #5DC9EF",
+                                    borderRadius: "4px",
+                                    fontWeight: "bold",
+                                    backgroundColor: "#5DC9EF",
+                                    color: "white",
+                                    whiteSpace: "nowrap",
+                                    flexShrink: 0,
+                                  }}
+                                  disabled={!isRegisterMode} // Chỉ active nếu isRegisterMode = true
+                                  onClick={handleCreate} // Gọi hàm đăng ký
+                                >
+                                  <FaRegPenToSquare size={20} />
+                                  {t("RegisterVoy")}
+                                </Button>
+                              </Form.Item>
+                            </div>
+                          </div>
+                        </div>
+                      </Row>
                     </>
-                  ))}
+                  </>
                 </Form>
               </>
             }
