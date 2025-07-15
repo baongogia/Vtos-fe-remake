@@ -48,7 +48,12 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -169,21 +174,30 @@ const BerthRegister: React.FC = () => {
         field: keyof dtoBerthRegister;
         label: string;
       }> = [
-          { field: "shipCD", label: t("shipCode") },
-          { field: "shipVoy", label: t("voyage") },
-          { field: "berthNo", label: t("dockCode") },
-          { field: "bittCD", label: t("bittCode") },
-          { field: "laneCD", label: t("serviceIn") },
-          { field: "imVoy", label: t("ImVou") },
-          { field: "exVoy", label: t("ExVoy") },
-          { field: "eta", label: "ETA" },
-          { field: "etb", label: "ETB" },
-          { field: "etw", label: "ETW" },
-          { field: "etd", label: "ETD" },
-        ];
+        { field: "shipCD", label: t("shipCode") },
+        { field: "shipVoy", label: t("voyage") },
+        { field: "berthNo", label: t("dockCode") },
+        { field: "bittCD", label: t("bittCode") },
+        { field: "laneCD", label: t("serviceIn") },
+        { field: "imVoy", label: t("ImVou") },
+        { field: "exVoy", label: t("ExVoy") },
+        { field: "eta", label: "ETA" },
+        { field: "etb", label: "ETB" },
+        { field: "etw", label: "ETW" },
+        { field: "etd", label: "ETD" },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field as keyof dtoBerthRegister], true, field, "string", itemId)) {
+        if (
+          !validateField(
+            label,
+            data[field as keyof dtoBerthRegister],
+            true,
+            field,
+            "string",
+            itemId
+          )
+        ) {
           isValid = false;
           const errorMsg = `${label} không được để trống`;
           if (!errorMessages.includes(errorMsg)) {
@@ -193,17 +207,24 @@ const BerthRegister: React.FC = () => {
       });
 
       // 2. Validate date fields
-      const dateFields: Array<keyof dtoBerthRegister> = ["eta", "etb", "etw", "etd"];
+      const dateFields: Array<keyof dtoBerthRegister> = [
+        "eta",
+        "etb",
+        "etw",
+        "etd",
+      ];
       const now = new Date();
 
       // Check each date field against current time
-      dateFields.forEach(field => {
+      dateFields.forEach((field) => {
         const value = data[field as keyof dtoBerthRegister];
         if (value) {
           const date = new Date(value);
           if (date < now) {
             isValid = false;
-            errorMessages.push(`${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`);
+            errorMessages.push(
+              `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`
+            );
             store.dispatch(
               addItemError({
                 itemId,
@@ -248,11 +269,11 @@ const BerthRegister: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -326,7 +347,12 @@ const BerthRegister: React.FC = () => {
         },
       },
       { field: "shipYear", headerName: t("year"), editable: true },
-      { field: "shipVoy", headerName: t("voyage"), editable: true },
+      {
+        field: "shipVoy",
+        headerName: t("voyage"),
+        editable: true,
+        valueFormatter: (params) => params.value.toString().padStart(4, "0"),
+      },
       {
         field: "oprCD",
         headerName: t("operator"),
@@ -580,20 +606,22 @@ const BerthRegister: React.FC = () => {
         gridRef.current?.api.stopEditing();
       }
       try {
-
         if (fieldName === "shipCD") {
           const res = await getVesseDetail(newValue, event.data.shipYear);
 
           setRowData((prev) => {
             // Tìm các row cùng shipCD
-            const sameShipRows = prev.filter(row =>
-              row.shipCD === newValue && row !== event.data
+            const sameShipRows = prev.filter(
+              (row) => row.shipCD === newValue && row !== event.data
             );
 
             // Tính shipVoy mới = max + 1
-            const maxVoy = sameShipRows.length > 0
-              ? Math.max(...sameShipRows.map(row => parseInt(row.shipVoy) || 0))
-              : parseInt(res.data.shipVoy) || 0;
+            const maxVoy =
+              sameShipRows.length > 0
+                ? Math.max(
+                    ...sameShipRows.map((row) => parseInt(row.shipVoy) || 0)
+                  )
+                : parseInt(res.data.shipVoy) || 0;
 
             const newShipVoy = (maxVoy + 1).toString();
 
@@ -604,7 +632,7 @@ const BerthRegister: React.FC = () => {
                   shipCD: newValue,
                   shipName: res.data.shipName,
                   shipVoy: newShipVoy,
-                  oprCD: res.data.oprCD
+                  oprCD: res.data.oprCD,
                 };
               }
               return row;
@@ -622,13 +650,13 @@ const BerthRegister: React.FC = () => {
               prev.map((row) =>
                 row.shipCD === event.data.shipCD
                   ? {
-                    ...row,
-                    shipCD: res.data.shipCD,
-                    shipName: newValue,
-                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                    oprCD: res.data.oprCD,
-                    id: res.data.id,
-                  }
+                      ...row,
+                      shipCD: res.data.shipCD,
+                      shipName: newValue,
+                      shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                      oprCD: res.data.oprCD,
+                      id: res.data.id,
+                    }
                   : row
               )
             );
@@ -645,9 +673,9 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                  ...row,
-                  fromPos: target ? target.fromPos : "",
-                }
+                    ...row,
+                    fromPos: target ? target.fromPos : "",
+                  }
                 : row
             )
           );
@@ -702,41 +730,44 @@ const BerthRegister: React.FC = () => {
   // Thêm Modal để nhập số dòng mới
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback((count: number) => {
-    if (count > 0) {
-      const newRows: any[] = [];
-      for (let i = 0; i < count; i++) {
-        newRows.push({
-          unitKey: `${Date.now()}_${i}`,
-          shipCD: "",
-          shipName: "",
-          shipYear: chooseYear,
-          shipVoy: "",
-          oprCD: "",
-          callNo: "",
-          berthNo: "",
-          bittCD: "",
-          alongside: "",
-          fromPos: "",
-          laneCD: "",
-          outLane: "",
-          imVoy: "",
-          exVoy: "",
-          eta: "",
-          etb: "", // ISO 8601 date o""
-          etw: "",
-          etd: "",
-          terminalCD: "",
-          remark: "",
-          isNew: true, // Đánh dấu là dòng mới
-        });
+  const handleModalOk = useCallback(
+    (count: number) => {
+      if (count > 0) {
+        const newRows: any[] = [];
+        for (let i = 0; i < count; i++) {
+          newRows.push({
+            unitKey: `${Date.now()}_${i}`,
+            shipCD: "",
+            shipName: "",
+            shipYear: chooseYear,
+            shipVoy: "",
+            oprCD: "",
+            callNo: "",
+            berthNo: "",
+            bittCD: "",
+            alongside: "",
+            fromPos: "",
+            laneCD: "",
+            outLane: "",
+            imVoy: "",
+            exVoy: "",
+            eta: "",
+            etb: "",
+            etw: "",
+            etd: "",
+            terminalCD: "",
+            remark: "",
+            isNew: true,
+          });
+        }
+        setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+        showSuccess(`${count} ` + mes("success.enterValidRowsCount"));
+      } else {
+        showError(mes("error.enterValidRowsCount"));
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      showSuccess(`${count} ` + mes("success.enterValidRowsCount"));
-    } else {
-      showError(mes("error.enterValidRowsCount"));
-    }
-  }, [chooseYear, mes]);
+    },
+    [chooseYear, mes]
+  );
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
@@ -811,6 +842,12 @@ const BerthRegister: React.FC = () => {
                   ([, value]) => value !== null && value !== ""
                 )
               ) as dtoBerthRegister;
+              // ShipVoy padding for new rows
+              if (filteredRow.shipVoy) {
+                filteredRow.shipVoy = filteredRow.shipVoy
+                  .toString()
+                  .padStart(4, "0");
+              }
               await addBerthRegister(filteredRow);
             })
           );
@@ -852,7 +889,6 @@ const BerthRegister: React.FC = () => {
     fetchAllOptions,
     changedValues,
   ]);
-
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -991,7 +1027,6 @@ const BerthRegister: React.FC = () => {
 
   return (
     <div className="berthRegister-area">
-
       <LayoutContent
         layoutType={3}
         content1={
@@ -1041,7 +1076,6 @@ const BerthRegister: React.FC = () => {
         }
         content2={
           <>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

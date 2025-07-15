@@ -1,10 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -25,7 +28,6 @@ import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -40,9 +42,6 @@ function PartnersList() {
   const [rowDataTempSchedule, setRowDataTempSchedule] = useState<any[]>([]);
   const [rowData2, setRowData2] = useState<any[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [isModalVisibleSchedule, setIsModalVisibleSchedule] = useState(false);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [editedPartnerRows, setEditedPartnerRows] = useState<dtoPartnersList[]>(
     []
   );
@@ -641,76 +640,64 @@ function PartnersList() {
     fetchData,
   ]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  const addRowSchedule = useCallback(() => {
-    setIsModalVisibleSchedule(true); // Hiển thị modal
-  }, []);
-
   // Xử lý khi nhấn OK trên Modal
-  const handleModalPartnersOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoPartnersList[] = [];
+  const handleModalPartnersOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoPartnersList[] = [];
 
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          partnerCode: "",
-          partnerType: "*",
-          description: null,
-          email: null,
-          isSender: null,
-          senderId: null,
-          locationId: null,
-          relatedString: null,
-          relatedDateFormat: null,
-          chkStuffUnStuff: false,
-          ccEmail: null,
-          prepartionDate: null,
-        });
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            partnerCode: "",
+            partnerType: "*",
+            description: null,
+            email: null,
+            isSender: null,
+            senderId: null,
+            locationId: null,
+            relatedString: null,
+            relatedDateFormat: null,
+            chkStuffUnStuff: false,
+            ccEmail: null,
+            prepartionDate: null,
+          });
+        }
+
+        setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        showError(mes("error.invalidRowCount"));
       }
+    },
+    [mes]
+  );
 
-      setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
-      setIsModalVisible(false); // Đóng modal
-      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      showError(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes]);
+  const handleModalPartnerSchedulesOk = useCallback(
+    (newRowsCount: number) => {
+      if (newRowsCount > 0) {
+        const newRows: dtoPartnerSchedulesList[] = [];
 
-  const handleModalPartnerSchedulesOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoPartnerSchedulesList[] = [];
-
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          partnerCode: partnerCode,
-          partnerType: partnerType,
-          messageId: null,
-          timeFrom: null,
-          timeTo: null,
-          sendAt: null,
-          strSubject: null,
-          strBody: null,
-          dateFormat: null,
-        });
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            partnerCode: partnerCode,
+            partnerType: partnerType,
+            messageId: null,
+            timeFrom: null,
+            timeTo: null,
+            sendAt: null,
+            strSubject: null,
+            strBody: null,
+            dateFormat: null,
+          });
+        }
+        setRowData2((prev) => [...newRows, ...prev]);
+        showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        showError(mes("error.invalidRowCount"));
       }
-
-      setRowData2((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào danh sách
-      setIsModalVisibleSchedule(false); // Đóng modal
-      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      showError(mes("error.invalidRowCount"));
-    }
-  }, [newRowsCount, mes, partnerCode, partnerType]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-    setIsModalVisibleSchedule(false); // Đóng modal
-  }, []);
+    },
+    [mes, partnerCode, partnerType]
+  );
 
   // Xóa các dòng được chọn
   const deletePartnerRow = useCallback(async () => {
@@ -837,75 +824,10 @@ function PartnersList() {
 
   return (
     <>
-      <Modal
-        title={t("title")}
-        visible={isModalVisible}
-        onOk={handleModalPartnersOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
-      <Modal
-        title={t("title")}
-        visible={isModalVisibleSchedule}
-        onOk={handleModalPartnerSchedulesOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={3}
         content1={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deletePartnerRow}
-                onSave={onSavePartnersList}
-                rowSelected={rowPartnerSelected}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -917,30 +839,26 @@ function PartnersList() {
                 onRowSelect();
                 onSelectionChanged();
               }}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deletePartnerRow,
+                onSave: onSavePartnersList,
+                rowSelected: rowPartnerSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalPartnersOk,
+              }}
             />
           </>
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
-              <ActionButtons
-                onAdd={addRowSchedule}
-                onDelete={deletePartnerScheduleRow}
-                onSave={onSavePartnerSchedulesList}
-                rowSelected={rowPartnerScheduleSelected}
-              />
-            </div>
-
             <AgGridComponent
               rowData={rowData2}
               columnDefs={columnDefs2}
@@ -949,6 +867,21 @@ function PartnersList() {
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={6}
               columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onDelete: deletePartnerScheduleRow,
+                onSave: onSavePartnerSchedulesList,
+                rowSelected: rowPartnerScheduleSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+                onModalOk: handleModalPartnerSchedulesOk,
+              }}
             />
           </>
         }
