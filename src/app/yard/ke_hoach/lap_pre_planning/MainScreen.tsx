@@ -214,8 +214,6 @@ const MainScreen: React.FC = () => {
       setIsOverallLoading(true);
       const response = await getColorBlock();
       const blockData = response.data;
-      console.log(blockData);
-
       setYP_PREPLAN(blockData);
       setInitialYP_PREPLAN(blockData);
       fetchSelection(bargeCD, bargeYear, bargeVoy, vesselCode);

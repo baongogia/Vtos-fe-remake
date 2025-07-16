@@ -388,7 +388,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
                         ? (parseInt(item.cBay) - 1)
                             .toString()
                             .padStart(2, "0") === rowField &&
-                          item.sz === "40" &&
+                          ["40", "45", "48"].includes(item.sz) &&
                           item.cRow === tier.rno
                         : (parseInt(item.cBay) + 1)
                             .toString()
@@ -423,7 +423,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
                         border: "1px solid var(--border-color)",
                         backgroundColor: cellData
                           ? (size === "20" && cellData.sz === "20") ||
-                            (size !== "20" && cellData.sz === "40")
+                            (size !== "20" && cellData.sz?.startsWith("4"))
                             ? isDeleteMode && isSelected
                               ? "rgba(255, 71, 71, 0.7)"
                               : `#${cellData.color}`

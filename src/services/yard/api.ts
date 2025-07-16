@@ -169,7 +169,9 @@ export const getBlockData = (block: string) => {
   );
 };
 export const getBRT = (block: string) => {
-  return api.get(`/v1/yard-planning/sequence-setup/bay-row-view?block=${block}`);
+  return api.get(
+    `/v1/yard-planning/sequence-setup/bay-row-view?block=${block}`
+  );
 };
 export const getBayRef = (block: string, typeCd: string) => {
   return api.get(
@@ -332,9 +334,9 @@ export const geBlockAllData = () => {
   return api.get("/v1/yard-planning/hien-thi-toan-block");
 };
 
-export const geBlockDetail = (searchFilter: SearchFilter) => {
+export const geBlockDetail = (params = { offset: 0, limit: 15 }) => {
   return api.get(
-    `/v1/yard-planning/hien-thi-toan-block/container-info?${searchFilter}`
+    `/v1/yard-planning/hien-thi-toan-block/container-info?offset=${params.offset}`
   );
 };
 
@@ -361,10 +363,13 @@ export const areaCoordinate = (
     y: string;
   }
 ) => {
-  return api.put(`/v1/yard-planning/hien-thi-toan-block/area-coordinate/${id}`, {
-    x: coordinates.x,
-    y: coordinates.y,
-  });
+  return api.put(
+    `/v1/yard-planning/hien-thi-toan-block/area-coordinate/${id}`,
+    {
+      x: coordinates.x,
+      y: coordinates.y,
+    }
+  );
 };
 
 // Lập pre Planning
