@@ -12,6 +12,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: stretch;
+  contain: layout style;
 
   &__name {
     padding: 0;
@@ -28,11 +29,10 @@
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-      background 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-      box-shadow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-      border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      background 0.3s ease-out,
+      box-shadow 0.25s ease-out,
+      border-color 0.2s ease-out;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08),
       0 2px 8px rgba(30, 144, 255, 0.1);
     position: relative;
@@ -41,6 +41,8 @@
     will-change: transform, box-shadow, background;
     opacity: 0;
     z-index: 100;
+    contain: layout style paint;
+    transform: translate3d(0, 40px, 0) scale(0.95);
 
     // Responsive cho zoom lớn, luôn fit grid cell
     @media (max-width: 1400px) {
@@ -68,8 +70,9 @@
       align-items: center;
       justify-content: center;
       z-index: 3;
-      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      transition-delay: 0s, 0.05s, 0s, 0s, 0s;
+      transition: transform 0.3s ease-out,
+        background 0.4s ease-out,
+        box-shadow 0.3s ease-out;
       box-shadow: 0 6px 20px rgba(7, 8, 9, 0.3),
         0 2px 8px rgba(30, 144, 255, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -91,9 +94,8 @@
         border-radius: 0 0 100% 0;
         pointer-events: none;
         will-change: background, opacity;
-        transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-          background 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-          opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: background 0.4s ease-out,
+          opacity 0.3s ease-out;
       }
 
       @media (max-width: 1400px) {
@@ -253,13 +255,23 @@
       }
     }
 
-    // Animation classes for slide-in effect - hiện tất cả cùng lúc
-    &.slide-from-left,
-    &.slide-from-right,
-    &.slide-from-top,
+    // Animation classes for slide-in effect with staggered timing
     &.slide-from-bottom {
-      animation: slideUp 0.3s ease-out forwards;
+      animation: slideUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      animation-fill-mode: both;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
+
+    // Staggered animation delays
+    &.slide-delay-0 { animation-delay: 0.05s; }
+    &.slide-delay-1 { animation-delay: 0.1s; }
+    &.slide-delay-2 { animation-delay: 0.15s; }
+    &.slide-delay-3 { animation-delay: 0.2s; }
+    &.slide-delay-4 { animation-delay: 0.25s; }
+    &.slide-delay-5 { animation-delay: 0.3s; }
+    &.slide-delay-6 { animation-delay: 0.35s; }
+    &.slide-delay-7 { animation-delay: 0.4s; }
 
     // Shimmer effect on card hover
     &::after {
@@ -773,11 +785,15 @@
 
 @keyframes slideUp {
   0% {
-    transform: translateY(30px);
+    transform: translate3d(0, 40px, 0) scale(0.95);
     opacity: 0;
   }
+  60% {
+    transform: translate3d(0, -5px, 0) scale(1.02);
+    opacity: 0.8;
+  }
   100% {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
   }
 }

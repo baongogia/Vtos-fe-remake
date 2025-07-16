@@ -119,3 +119,82 @@ html.dark {
     color: var(--text-secondary) !important; /* Màu nút đóng */
   }
 }
+
+/* Performance optimizations for animations across browsers */
+/* Especially for Microsoft Edge */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Hardware acceleration for all animated elements */
+.page-container *[class*="animate"],
+.page-container *[class*="transition"],
+.page-container .modern-login-card,
+.page-container .category__name,
+.page-container .category__name-quarter-circle,
+.page-container__background-image {
+  -webkit-transform: translateZ(0);
+  -moz-transform: translateZ(0);
+  -ms-transform: translateZ(0);
+  -o-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-perspective: 1000px;
+  -moz-perspective: 1000px;
+  -ms-perspective: 1000px;
+  perspective: 1000px;
+}
+
+/* Edge-specific optimizations */
+@supports (-ms-ime-align: auto) {
+  .page-container__background-image {
+    animation-fill-mode: both;
+    animation-play-state: running;
+    -ms-animation-fill-mode: both;
+    -ms-animation-play-state: running;
+  }
+
+  .category__name {
+    -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";
+    filter: alpha(opacity=0);
+  }
+
+  .category__name.slide-from-bottom {
+    -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=100)";
+    filter: alpha(opacity=100);
+  }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Critical rendering optimizations */
+.page-container {
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* Force GPU acceleration for Edge */
+@media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
+  .page-container__background-image,
+  .modern-login-card,
+  .category__name {
+    -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=1, M12=0, M21=0, M22=1, SizingMethod='auto expand')";
+  }
+}
