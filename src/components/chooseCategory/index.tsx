@@ -145,29 +145,29 @@ const ChooseCategory = () => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={24} />;
+        return <FaShip size={48} />;
       case "CA":
-        return <BiSolidCategory size={24} />;
+        return <BiSolidCategory size={48} />;
       case "OM":
-        return <FaChartLine size={24} />;
+        return <FaChartLine size={48} />;
       case "MC":
-        return <FaTools size={24} />;
+        return <FaTools size={48} />;
       case "YARD":
-        return <GiFactory size={24} />;
+        return <GiFactory size={48} />;
       case "CD":
-        return <FaExchangeAlt size={24} />;
+        return <FaExchangeAlt size={48} />;
       case "BERTH":
-        return <FaAnchor size={24} />;
+        return <FaAnchor size={48} />;
       case "HIS":
-        return <FaScroll size={24} />;
+        return <FaScroll size={48} />;
       case "RP":
-        return <FaChartLine size={24} />;
+        return <FaChartLine size={48} />;
       case "EDI":
-        return <FaSatelliteDish size={24} />;
+        return <FaSatelliteDish size={48} />;
       case "SO":
-        return <FaClipboard size={24} />;
+        return <FaClipboard size={48} />;
       case "SA":
-        return <MdManageAccounts size={24} />;
+        return <MdManageAccounts size={48} />;
       default:
         return "";
     }

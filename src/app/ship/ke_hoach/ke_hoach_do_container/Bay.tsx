@@ -2833,6 +2833,28 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       {item.nTlCnt}
                                                       {item.status}
                                                     </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "-2px",
+                                                        right: "23px",
+                                                        fontWeight: "bold",
+                                                        fontSize: "10px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.isContOnJob ? (
+                                                        <MdOutlineWorkHistory
+                                                          size={12}
+                                                          color="#000"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
                                                   </>
                                                 )
                                             )
@@ -3043,6 +3065,28 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                     >
                                                       {item.nTlCnt}
                                                       {item.status}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "-2px",
+                                                        right: "23px",
+                                                        fontWeight: "bold",
+                                                        fontSize: "10px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.isContOnJob ? (
+                                                        <MdOutlineWorkHistory
+                                                          size={12}
+                                                          color="#000"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
                                                     </div>
                                                   </>
                                                 )

@@ -2,14 +2,53 @@ import api from "@/config/axios";
 import { filterQueryString } from "./../../utils/client/filterQueryString ";
 import { SearchFilter } from "./../search";
 
-export const getApiLog = (searchFilter: SearchFilter[] = []) => {
+export const getApiLog = (
+  searchFilter: SearchFilter[] = [],
+  from?: number,
+  size?: number,
+  service?: string,
+  level?: string,
+  startDate?: string,
+  endDate?: string,
+  message?: string,
+  sortField?: string,
+  sortOrder?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/api-logs?${queryString}`);
+  let url = `/logs/logger?${queryString}`;
+  if (from) {
+    url += `&from=${from}`;
+  }
+  if (size) {
+    url += `&size=${size}`;
+  }
+  if (service) {
+    url += `&service=${service}`;
+  }
+  if (level) {
+    url += `&level=${level}`;
+  }
+  if (startDate) {
+    url += `&startDate=${startDate}`;
+  }
+  if (endDate) {
+    url += `&endDate=${endDate}`;
+  }
+  if (message) {
+    url += `&message=${message}`;
+  }
+  if (sortField) {
+    url += `&sortField=${sortField}`;
+  }
+  if (sortOrder) {
+    url += `&sortOrder=${sortOrder}`;
+  }
+  return api.get(url);
 };
 
 // Cong
 export const getHisCont = (
-  cntrNo?: string, 
+  cntrNo?: string,
   shipKey?: string,
   fromDate?: string,
   toDate?: string
@@ -55,7 +94,7 @@ export const getQuayJobHis = (
 
 // Cong viec cong
 export const getHisGateMonitor = (
-  cntrNo?: string, 
+  cntrNo?: string,
   shipKey?: string,
   fromDate?: string,
   toDate?: string
@@ -138,7 +177,7 @@ export const getHisServiceOrder = (
   return api.get(url);
 };
 
-// Công việc tại bãi 
+// Công việc tại bãi
 export const getYardWork = (
   cntrNo?: string,
   shipKey?: string,
@@ -169,7 +208,7 @@ export const getDisplaynDownloadHistory = (
   blNo?: string,
   bookNo?: string,
   cntrNo?: string,
-  cntrClass?: string,
+  cntrClass?: string
 ) => {
   let url = `/v1/his/his-mnf-ld?`;
   if (fromDate) {
@@ -194,15 +233,15 @@ export const getDisplaynDownloadHistory = (
     url += `&cntrClass=${cntrClass}`;
   }
   return api.get(url);
-}
+};
 
-// Lịch sử thay đổi cont trong lệnh 
+// Lịch sử thay đổi cont trong lệnh
 export const getContainerChangeHistoryInOrder = (
   fromDate: string,
   toDate: string,
   cntrNo: string,
   IsChecked: string,
-  eirNo: string,
+  eirNo: string
 ) => {
   let url = `/v1/his/his-manifest-loading?`;
   if (fromDate) {
@@ -221,4 +260,4 @@ export const getContainerChangeHistoryInOrder = (
     url += `&eirNo=${eirNo}`;
   }
   return api.get(url);
-}
+};
