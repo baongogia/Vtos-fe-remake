@@ -445,7 +445,14 @@ const ApiHistory: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item name="sortOrder" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="Sort Order" allowClear />
+                    <Cselect
+                      label="Sort Order"
+                      options={[
+                        { label: "Ascending", value: "asc" },
+                        { label: "Descending", value: "desc" },
+                      ]}
+                      allowClear
+                    />
                   </Form.Item>
                 </Col>
               </Row>
