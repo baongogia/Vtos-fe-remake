@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Form, Button, Modal, Row, Col } from "antd";
+import { Form, Button, Modal, Row, Col, Input } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -12,8 +12,6 @@ import LayoutContent from "@/components/layoutContent";
 import { getApiLog } from "@/services/his/api";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import { showWarning } from "@/hooks/useNotification";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import dayjs from "dayjs";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 
@@ -383,26 +381,32 @@ const ApiHistory: React.FC = () => {
             >
               <Row gutter={[12, 12]}>
                 <Col span={6}>
-                  <Form.Item name="startDate" style={{ padding: 0, margin: 0 }}>
-                    <CRangePicker
-                      placeholder={["From Date", "To Date"]}
-                      style={{ width: "100%" }}
-                      onChange={(dates) => {
-                        if (dates && dates[0] && dates[1]) {
-                          const fromDate = dayjs(dates[0]).format(
-                            "YYYY-MM-DDTHH:mm:ss"
-                          );
-                          const toDate = dayjs(dates[1]).format(
-                            "YYYY-MM-DDTHH:mm:ss"
-                          );
-                          form.setFieldsValue({
-                            startDate: fromDate,
-                            endDate: toDate,
-                          });
-                        }
-                      }}
-                    />
-                  </Form.Item>
+                  <Row gutter={12}>
+                    <Col span={12}>
+                      <Form.Item
+                        name="startDate"
+                        style={{ padding: 0, margin: 0 }}
+                      >
+                        <Input
+                          type="date"
+                          allowClear
+                          style={{ width: "100%" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="endDate"
+                        style={{ padding: 0, margin: 0 }}
+                      >
+                        <Input
+                          type="date"
+                          allowClear
+                          style={{ width: "100%" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
                 </Col>
                 <Col span={6}>
                   <Form.Item name="from" style={{ padding: 0, margin: 0 }}>
