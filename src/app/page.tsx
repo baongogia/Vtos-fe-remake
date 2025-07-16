@@ -4,7 +4,6 @@ import ChooseCategory from "@/components/chooseCategory";
 import { login, logout } from "@/services/sa/api";
 import { Button, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { IoPersonSharp } from "react-icons/io5";
 import { RiLockPasswordFill, RiLogoutCircleLine } from "react-icons/ri";
@@ -205,15 +204,6 @@ const Login = () => {
                     {isLogin ? "Đang đăng nhập..." : "Đăng nhập"}
                   </Button>
                 </Form.Item>
-
-                <div className="login-footer">
-                  <Link
-                    href="/forgot-password"
-                    className="forgot-password-link"
-                  >
-                    Quên mật khẩu?
-                  </Link>
-                </div>
               </Form>
             </div>
           </div>

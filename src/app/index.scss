@@ -314,16 +314,7 @@
       }
     }
 
-    &__forgot-password {
-      color: #1e90ff;
-      cursor: pointer;
-      font-weight: 500;
-      line-height: 1.5rem;
-      &:hover {
-        cursor: pointer;
-        text-decoration: underline;
-      }
-    }
+
 
     &__submit {
       display: flex;
@@ -697,23 +688,7 @@
     animation: errorShake 0.5s ease;
   }
 
-  .login-footer {
-    text-align: center;
-    margin-top: clamp(16px, 2.5vw, 24px);
 
-    .forgot-password-link {
-      color: #1e90ff;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: clamp(12px, 1.5vw, 14px);
-      transition: color 0.3s ease;
-
-      &:hover {
-        color: #4169e1;
-        text-decoration: underline;
-      }
-    }
-  }
 
   @keyframes shimmer {
     0% {
