@@ -44,13 +44,15 @@ const Login = () => {
     };
     blockScroll();
 
-    const timer = setTimeout(() => {
-      setBackgroundActive(true);
-    }, 50);
+    const timer = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setBackgroundActive(true);
+      });
+    });
 
     return () => {
       unblockScroll();
-      clearTimeout(timer);
+      cancelAnimationFrame(timer);
     };
   }, []);
 

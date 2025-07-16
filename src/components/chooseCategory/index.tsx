@@ -57,17 +57,23 @@ const ChooseCategory = () => {
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
 
-    // Trigger animations
+        // Trigger animations with staggered timing for smoother performance
     if (listModule && listModule.length > 0) {
       setAnimatedItems(new Set());
-      const allIndexes = listModule.map((_, index) => index);
-      setAnimatedItems(new Set(allIndexes));
+
+      // Use setTimeout with minimal delay to allow DOM to settle
+      const timer = setTimeout(() => {
+        const allIndexes = listModule.map((_, index) => index);
+        setAnimatedItems(new Set(allIndexes));
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
   }, [detectCurrentModule, listModule]);
 
   const getAnimationClass = (index: number) => {
     if (!animatedItems.has(index)) return "";
-    return "slide-from-bottom";
+    return `slide-from-bottom slide-delay-${Math.min(index, 7)}`;
   };
 
   const handleClick = async (module: string) => {

@@ -68,8 +68,10 @@
     margin-top: 18vh;
     background-size: 94vw;
     transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
     z-index: 3;
+    will-change: transform;
+    contain: layout style paint;
 
     @media (max-width: 1024px) {
       width: 65vw;
@@ -82,7 +84,7 @@
     }
 
     &.active {
-      transform: translateX(0%);
+      transform: translate3d(0%, 0, 0);
       transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       animation: shipWaveSync 12s ease-in-out infinite,
         floatUpDown 4s ease-in-out infinite;
@@ -92,49 +94,49 @@
 
   @keyframes shipWaveSync {
     0% {
-      transform: translateX(0%) translateY(0px) rotate(0deg);
+      transform: translate3d(0%, 0px, 0) rotateZ(0deg);
     }
     12.5% {
-      transform: translateX(2px) translateY(-8px) rotate(1deg);
+      transform: translate3d(2px, -8px, 0) rotateZ(1deg);
     }
     25% {
-      transform: translateX(-1px) translateY(-12px) rotate(0deg);
+      transform: translate3d(-1px, -12px, 0) rotateZ(0deg);
     }
     37.5% {
-      transform: translateX(1px) translateY(-6px) rotate(-0.5deg);
+      transform: translate3d(1px, -6px, 0) rotateZ(-0.5deg);
     }
     50% {
-      transform: translateX(0px) translateY(-15px) rotate(0deg);
+      transform: translate3d(0px, -15px, 0) rotateZ(0deg);
     }
     62.5% {
-      transform: translateX(-2px) translateY(-8px) rotate(0.5deg);
+      transform: translate3d(-2px, -8px, 0) rotateZ(0.5deg);
     }
     75% {
-      transform: translateX(1px) translateY(-10px) rotate(0deg);
+      transform: translate3d(1px, -10px, 0) rotateZ(0deg);
     }
     87.5% {
-      transform: translateX(0px) translateY(-5px) rotate(-0.5deg);
+      transform: translate3d(0px, -5px, 0) rotateZ(-0.5deg);
     }
     100% {
-      transform: translateX(0%) translateY(0px) rotate(0deg);
+      transform: translate3d(0%, 0px, 0) rotateZ(0deg);
     }
   }
 
   @keyframes floatUpDown {
     0% {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
     20% {
-      transform: translateY(-8px);
+      transform: translate3d(0, -8px, 0);
     }
     50% {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
     80% {
-      transform: translateY(8px);
+      transform: translate3d(0, 8px, 0);
     }
     100% {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -373,6 +375,8 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.3);
     animation: slideInUp 0.8s ease-out;
+    will-change: transform, opacity;
+    contain: layout style paint;
 
     &__header {
       text-align: center;
@@ -431,13 +435,13 @@
 
   @keyframes successPulse {
     0% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
     }
     50% {
-      transform: scale(1.05);
+      transform: scale3d(1.05, 1.05, 1);
     }
     100% {
-      transform: scale(1);
+      transform: scale3d(1, 1, 1);
     }
   }
 
@@ -449,13 +453,13 @@
   @keyframes errorShake {
     0%,
     100% {
-      transform: translateX(0);
+      transform: translate3d(0, 0, 0);
     }
     25% {
-      transform: translateX(-5px);
+      transform: translate3d(-5px, 0, 0);
     }
     75% {
-      transform: translateX(5px);
+      transform: translate3d(5px, 0, 0);
     }
   }
 
@@ -500,11 +504,11 @@
   @keyframes slideInUp {
     from {
       opacity: 0;
-      transform: translateY(30px);
+      transform: translate3d(0, 30px, 0);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -722,11 +726,11 @@
   @keyframes fadeInUp {
     from {
       opacity: 0;
-      transform: translateY(30px);
+      transform: translate3d(0, 30px, 0);
     }
     to {
       opacity: 1;
-      transform: translateY(-8vh);
+      transform: translate3d(0, -8vh, 0);
     }
   }
 
