@@ -16,8 +16,8 @@
 
   &__name {
     padding: 0;
-    margin: clamp(2px, 0.3vw, 3px) 0px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    margin: clamp(1px, 0.2vw, 2px) 0px;
+    border: 2px solid rgba(30, 144, 255, 0.4);
     aspect-ratio: 4 / 2;
     min-height: unset;
     max-height: unset;
@@ -58,14 +58,14 @@
       height: clamp(60px, 8vh, 100px);
     }
 
-    // Quarter-circle in top-left corner
+    // Rectangle in left side
     .category__name-quarter-circle {
       position: absolute;
       top: 0;
       left: 0;
       width: clamp(45px, 6vw, 60px);
-      height: clamp(45px, 6vw, 60px);
-      border-radius: 0 0 100% 0;
+      height: 100%;
+      border-radius: clamp(8px, 1.5vw, 12px) 0 0 clamp(8px, 1.5vw, 12px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -91,7 +91,7 @@
         right: 0;
         bottom: 0;
         background: linear-gradient(135deg, #128dba, #1e90ff);
-        border-radius: 0 0 100% 0;
+        border-radius: clamp(8px, 1.5vw, 12px) 0 0 clamp(8px, 1.5vw, 12px);
         pointer-events: none;
         will-change: background, opacity;
         transition: background 0.4s ease-out,
@@ -99,32 +99,45 @@
       }
 
       @media (max-width: 1400px) {
-        width: clamp(40px, 5vw, 50px);
-        height: clamp(40px, 5vw, 50px);
+        width: clamp(40px, 5vw, 55px);
       }
 
       @media (max-width: 1200px) {
-        width: clamp(38px, 4.5vw, 48px);
-        height: clamp(38px, 4.5vw, 48px);
+        width: clamp(38px, 4.5vw, 50px);
       }
 
       @media (max-width: 768px) {
         width: clamp(35px, 4vw, 45px);
-        height: clamp(35px, 4vw, 45px);
       }
 
       @media (max-width: 480px) {
-        width: clamp(30px, 3.5vw, 40px);
-        height: clamp(30px, 3.5vw, 40px);
+        width: clamp(32px, 3.5vw, 40px);
+      }
+
+      // Smaller in modal
+      .ant-modal.category-modal & {
+        width: clamp(35px, 5vw, 45px);
+
+        @media (max-width: 1200px) {
+          width: clamp(30px, 4vw, 40px);
+        }
+
+        @media (max-width: 768px) {
+          width: clamp(28px, 3.5vw, 35px);
+        }
+
+        @media (max-width: 480px) {
+          width: clamp(25px, 3vw, 32px);
+        }
       }
     }
 
-    // Icon inside the quarter-circle - tối ưu size
+    // Icon inside the rectangle - perfectly centered
     .category__name-icon {
       position: absolute;
-      top: 40%;
-      left: 40%;
-      transform: translate(-40%, -40%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -153,26 +166,44 @@
         height: clamp(12px, 1.8vw, 18px);
       }
 
+      // Larger icon in modal
+      .ant-modal.category-modal & {
+        svg {
+          width: clamp(18px, 2.2vw, 24px);
+          height: clamp(18px, 2.2vw, 24px);
+
+          @media (max-width: 768px) {
+            width: clamp(16px, 1.8vw, 20px);
+            height: clamp(16px, 1.8vw, 20px);
+          }
+
+          @media (max-width: 480px) {
+            width: clamp(14px, 1.5vw, 18px);
+            height: clamp(14px, 1.5vw, 18px);
+          }
+        }
+      }
+
       svg {
         color: #ffffff;
-        font-size: clamp(10px, 1.5vw, 14px) !important;
+        font-size: clamp(16px, 2.2vw, 20px) !important;
         filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
         transition: all 0.3s ease-out;
 
         @media (max-width: 1400px) {
-          font-size: clamp(9px, 1.3vw, 12px) !important;
+          font-size: clamp(14px, 2vw, 18px) !important;
         }
 
         @media (max-width: 1200px) {
-          font-size: clamp(8px, 1.2vw, 11px) !important;
+          font-size: clamp(12px, 1.8vw, 16px) !important;
         }
 
         @media (max-width: 768px) {
-          font-size: clamp(7px, 1vw, 10px) !important;
+          font-size: clamp(11px, 1.5vw, 14px) !important;
         }
 
         @media (max-width: 480px) {
-          font-size: clamp(6px, 0.9vw, 9px) !important;
+          font-size: clamp(10px, 1.3vw, 12px) !important;
         }
       }
     }
@@ -217,7 +248,41 @@
       width: 100%;
       height: 100%;
       padding: clamp(8px, 1.5vw, 12px);
-      padding-top: clamp(20px, 3vw, 28px); // Extra padding from quarter-circle
+      padding-left: clamp(55px, 7vw, 70px); // Add padding to avoid rectangle
+
+      @media (max-width: 1400px) {
+        padding-left: clamp(50px, 6vw, 65px);
+      }
+
+      @media (max-width: 1200px) {
+        padding-left: clamp(48px, 5.5vw, 60px);
+      }
+
+      @media (max-width: 768px) {
+        padding-left: clamp(45px, 5vw, 55px);
+      }
+
+      @media (max-width: 480px) {
+        padding-left: clamp(42px, 4.5vw, 50px);
+      }
+
+
+        .ant-modal.category-modal & {
+          padding-left: clamp(45px, 6vw, 55px);
+          padding-right: clamp(4px, 0.8vw, 8px);
+
+          @media (max-width: 1200px) {
+            padding-left: clamp(40px, 5vw, 50px);
+          }
+
+          @media (max-width: 768px) {
+            padding-left: clamp(38px, 4.5vw, 45px);
+          }
+
+          @media (max-width: 480px) {
+            padding-left: clamp(35px, 4vw, 42px);
+          }
+        }
     }
 
     .category__name-text {
@@ -243,9 +308,17 @@
       }
 
       @media (max-width: 768px) {
-        font-size: clamp(11px, 1.4vw, 16px);
-        font-weight: 900;
-        letter-spacing: clamp(0.15px, 0.35vw, 0.45px);
+        font-size: clamp(10px, 1.2vw, 14px);
+        font-weight: 800;
+        letter-spacing: clamp(0.1px, 0.3vw, 0.4px);
+        line-height: 1.15;
+      }
+
+      @media (max-width: 480px) {
+        font-size: clamp(9px, 1vw, 12px);
+        font-weight: 800;
+        letter-spacing: clamp(0.1px, 0.25vw, 0.35px);
+        line-height: 1.1;
       }
 
       @media (max-width: 480px) {
@@ -297,8 +370,9 @@
   }
   // Card hover effect
   &__name:hover {
+    border: 2px solid rgba(30, 144, 255, 0.6);
     box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
-      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
+      0 8px 20px rgba(0, 0, 0, 0.1),
       0 3px 18px rgba(30, 144, 255, 0.3);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -334,7 +408,7 @@
     }
 
     .category__name-icon {
-      transform: translate(-40%, -40%) scale(1.12) rotate(-3deg) !important;
+      transform: translate(-50%, -50%) scale(1.12) rotate(-3deg) !important;
       transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       svg {
         color: #0a2e5c !important;
@@ -390,12 +464,12 @@
 
         .category {
           display: grid;
-          // Tối ưu grid cho zoom 200% và responsive
+          // Gap nhỏ gọn như 150% zoom
           grid-template-columns: repeat(
             auto-fit,
             minmax(clamp(140px, 15vw, 200px), 1fr)
           );
-          gap: clamp(8px, 1.5vw, 12px);
+          gap: 6px;
           padding: 0;
 
           @media (max-width: 1400px) {
@@ -403,7 +477,7 @@
               auto-fit,
               minmax(clamp(130px, 18vw, 180px), 1fr)
             );
-            gap: clamp(7px, 1.3vw, 10px);
+            gap: 6px;
           }
 
           @media (max-width: 1200px) {
@@ -411,7 +485,7 @@
               auto-fit,
               minmax(clamp(120px, 20vw, 160px), 1fr)
             );
-            gap: clamp(6px, 1.2vw, 9px);
+            gap: 6px;
           }
 
           @media (max-width: 768px) {
@@ -419,7 +493,7 @@
               auto-fit,
               minmax(clamp(110px, 25vw, 140px), 1fr)
             );
-            gap: clamp(5px, 1vw, 8px);
+            gap: 8px;
           }
 
           @media (max-width: 480px) {
@@ -427,35 +501,36 @@
               auto-fit,
               minmax(clamp(100px, 30vw, 120px), 1fr)
             );
-            gap: clamp(4px, 0.8vw, 6px);
+            gap: 8px;
           }
 
           &__name {
-            height: clamp(80px, 12vh, 120px);
+            height: clamp(100px, 15vh, 140px);
             margin: 0;
+            border: 2px solid rgba(30, 144, 255, 0.2);
 
             @media (max-width: 1400px) {
-              height: clamp(75px, 11vh, 110px);
+              height: clamp(95px, 14vh, 130px);
             }
 
             @media (max-width: 1200px) {
-              height: clamp(70px, 10vh, 100px);
+              height: clamp(90px, 13vh, 120px);
             }
 
             @media (max-width: 768px) {
-              height: clamp(65px, 9vh, 90px);
+              height: clamp(85px, 12vh, 110px);
             }
 
             @media (max-width: 480px) {
-              height: clamp(60px, 8vh, 80px);
+              height: clamp(80px, 11vh, 100px);
             }
 
             // Hover effect in modal - cải thiện với hiệu ứng mượt mà
             &:hover {
               background: rgba(255, 255, 255, 0.35);
+              border: 2px solid rgba(30, 144, 255, 0.5);
               box-shadow: 0 10px 28px rgba(30, 144, 255, 0.25),
                 0 5px 15px rgba(30, 144, 255, 0.18),
-                0 0 0 2px rgba(30, 144, 255, 0.2),
                 0 2px 10px rgba(30, 144, 255, 0.15);
               backdrop-filter: blur(15px);
               -webkit-backdrop-filter: blur(15px);
@@ -474,14 +549,16 @@
                 }
               }
 
+
+
               .category__name-text {
                 text-shadow: 0 2px 6px rgba(30, 144, 255, 0.2);
               }
             }
 
             .category__name-quarter-circle {
-              width: clamp(35px, 5vw, 50px);
-              height: clamp(35px, 5vw, 50px);
+              width: clamp(45px, 6vw, 55px);
+              height: 100%;
               background: linear-gradient(
                 135deg,
                 rgba(30, 144, 255, 0.25) 0%,
@@ -503,43 +580,39 @@
                 right: 0;
                 bottom: 0;
                 background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
-                border-radius: 0 0 100% 0;
+                border-radius: clamp(8px, 1.5vw, 12px) 0 0 clamp(8px, 1.5vw, 12px);
                 pointer-events: none;
               }
 
               @media (max-width: 1400px) {
-                width: clamp(32px, 4.5vw, 45px);
-                height: clamp(32px, 4.5vw, 45px);
+                width: clamp(40px, 5vw, 50px);
               }
 
               @media (max-width: 1200px) {
-                width: clamp(30px, 4vw, 40px);
-                height: clamp(30px, 4vw, 40px);
+                width: clamp(38px, 4.5vw, 45px);
               }
 
               @media (max-width: 768px) {
-                width: clamp(28px, 3.5vw, 35px);
-                height: clamp(28px, 3.5vw, 35px);
+                width: clamp(35px, 4vw, 42px);
               }
 
               @media (max-width: 480px) {
-                width: clamp(25px, 3vw, 30px);
-                height: clamp(25px, 3vw, 30px);
+                width: clamp(32px, 3.5vw, 38px);
               }
             }
 
-            .category__name-bg-icon svg {
-              width: clamp(20px, 3vw, 30px);
-              height: clamp(20px, 3vw, 30px);
+                        .category__name-bg-icon svg {
+              width: clamp(24px, 3.5vw, 36px);
+              height: clamp(24px, 3.5vw, 36px);
             }
 
             .category__name-icon {
               position: absolute;
-              top: 40%;
-              left: 40%;
-              transform: translate(-40%, -40%);
-              width: clamp(16px, 2.5vw, 24px);
-              height: clamp(16px, 2.5vw, 24px);
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              width: clamp(20px, 3vw, 28px);
+              height: clamp(20px, 3vw, 28px);
               display: flex;
               align-items: center;
               justify-content: center;
@@ -547,50 +620,67 @@
               transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
               @media (max-width: 1400px) {
-                width: clamp(14px, 2.2vw, 20px);
-                height: clamp(14px, 2.2vw, 20px);
+                width: clamp(18px, 2.8vw, 24px);
+                height: clamp(18px, 2.8vw, 24px);
               }
 
               @media (max-width: 1200px) {
-                width: clamp(12px, 2vw, 18px);
-                height: clamp(12px, 2vw, 18px);
+                width: clamp(16px, 2.5vw, 22px);
+                height: clamp(16px, 2.5vw, 22px);
               }
 
               @media (max-width: 768px) {
+                width: 28px;
+                height: 28px;
+              }
+
+              @media (max-width: 480px) {
                 width: 24px;
                 height: 24px;
               }
 
-              @media (max-width: 480px) {
-                width: 20px;
-                height: 20px;
-              }
-
               svg {
                 color: #ffffff;
-                font-size: clamp(8px, 1.2vw, 12px) !important;
+                font-size: clamp(16px, 2.2vw, 22px) !important;
 
                 @media (max-width: 1400px) {
-                  font-size: clamp(7px, 1.1vw, 10px) !important;
+                  font-size: clamp(14px, 2vw, 20px) !important;
                 }
 
                 @media (max-width: 1200px) {
-                  font-size: clamp(6px, 1vw, 9px) !important;
+                  font-size: clamp(12px, 1.8vw, 18px) !important;
                 }
 
                 @media (max-width: 768px) {
-                  font-size: clamp(5px, 0.9vw, 8px) !important;
+                  font-size: clamp(11px, 1.5vw, 16px) !important;
                 }
 
                 @media (max-width: 480px) {
-                  font-size: clamp(4px, 0.8vw, 7px) !important;
+                  font-size: clamp(10px, 1.3vw, 14px) !important;
                 }
               }
             }
 
             .category__name-content {
               padding: clamp(8px, 1.5vw, 12px);
+              padding-left: clamp(50px, 7vw, 65px);
               padding-top: clamp(18px, 2.5vw, 25px);
+
+              @media (max-width: 1400px) {
+                padding-left: clamp(45px, 6vw, 60px);
+              }
+
+              @media (max-width: 1200px) {
+                padding-left: clamp(43px, 5.5vw, 55px);
+              }
+
+              @media (max-width: 768px) {
+                padding-left: clamp(40px, 5vw, 52px);
+              }
+
+              @media (max-width: 480px) {
+                padding-left: clamp(37px, 4.5vw, 48px);
+              }
             }
 
             .category__name-text {
@@ -687,9 +777,9 @@
 // Active category styles
 .category__name--active {
   background: rgba(30, 144, 255, 0.1) !important;
-  border: 1px solid #0f3460 !important;
+  border: 2px solid #0f3460 !important;
   box-shadow: 0 12px 35px rgba(30, 144, 255, 0.18),
-    0 6px 18px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(30, 144, 255, 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.08),
     0 2px 15px rgba(30, 144, 255, 0.25) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -739,8 +829,9 @@
 
   &:hover {
     background: rgba(30, 144, 255, 0.15) !important;
+    border: 2px solid #1e90ff !important;
     box-shadow: 0 15px 40px rgba(30, 144, 255, 0.2),
-      0 8px 20px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(30, 144, 255, 0.15),
+      0 8px 20px rgba(0, 0, 0, 0.1),
       0 3px 18px rgba(30, 144, 255, 0.3) !important;
 
     .category__name-quarter-circle {
