@@ -6434,7 +6434,13 @@
     "requestId": "Request ID",
     "searchPlaceholder": "Search API...",
     "detail": "Detail",
-    "query": "Query"
+    "query": "Query",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "level": "Level",
+    "success": "Success",
+    "failed": "Failed",
+    "messagefind": "Search content"
   },
   "Trucker": {
     "import": "Vessel Import",

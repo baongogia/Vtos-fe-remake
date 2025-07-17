@@ -6451,7 +6451,13 @@
     "requestId": "Mã Request",
     "searchPlaceholder": "Tìm kiếm API...",
     "detail": "Chi tiết",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "level": "Cấp độ",
+    "success": "Thành công",
+    "failed": "Thất bại",
+    "messagefind": "Nội dung tìm kiếm"
   },
   "Trucker": {
     "import": "Nhập tàu",

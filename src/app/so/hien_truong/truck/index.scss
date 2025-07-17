@@ -23,20 +23,20 @@ ul li {
     transition: all 0.2s ease-in-out;
 
     &:hover {
-      background-color: #5a9fe8;
+      background-color: #265b8e;
     }
     .equipment-checkbox {
       width: 24px;
       height: 24px;
       border-radius: 50%;
       cursor: pointer;
-      border: 2px solid #1890ff;
+      border: 2px solid #265b8e;
       appearance: none;
       outline: none;
       background-color: #fff;
       &:checked {
-        background-color: #1890ff;
-        border-color: #1890ff;
+        background-color: #265b8e;
+        border-color: #265b8e;
       }
     }
   }
@@ -56,8 +56,8 @@ ul li {
   }
 }
 
-html.dark .equipment-list{
-  .equipment-box{
+html.dark .equipment-list {
+  .equipment-box {
     color: var(--bg-card) !important;
   }
 }
@@ -93,7 +93,7 @@ html.dark .equipment-list{
   margin-top: 12px;
   .ant-table {
     .ant-table-thead > tr > th {
-      background-color: #1c83e0;
+      background-color: #265b8e;
       color: #fff;
       font-weight: 600;
       font-size: 1.2rem;
@@ -116,8 +116,8 @@ html.dark .equipment-list{
   }
 }
 
-html.dark .container-table{
-  .ant-table{
+html.dark .container-table {
+  .ant-table {
     .ant-table-tbody > tr:hover > td {
       background-color: #1f1f1f;
     }
@@ -151,7 +151,6 @@ html.dark .container-table{
   &.modal-shake {
     animation: shake 0.5s ease-in-out;
   }
-  
 
   @keyframes glowBreath {
     0% {
