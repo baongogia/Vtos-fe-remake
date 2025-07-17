@@ -26,6 +26,9 @@ type BayViewProps = {
     >
   >;
   isDeleteMode?: boolean;
+  lockBy: string;
+  currentUser: string;
+  currentAction: "VIEW" | "LOCK";
 };
 
 interface DrawRow {
@@ -51,6 +54,9 @@ const BayView: React.FC<BayViewProps> = ({
   selectedTypeCd,
   blockData,
   isDeleteMode = false,
+  lockBy,
+  currentUser,
+  currentAction,
 }) => {
   const { Text } = Typography;
   const hasShownToast = useRef(false);
@@ -82,7 +88,8 @@ const BayView: React.FC<BayViewProps> = ({
 
   // Store original data for comparison
   const originalDataRef = useRef<Data[]>([]);
-  const t = useTranslations("BayView")
+  const t = useTranslations("BayView");
+  const isLockByCurrentUser = currentUser === lockBy;
 
   // Function to handle mouse down on a cell
   const handleMouseDown = (
@@ -92,6 +99,14 @@ const BayView: React.FC<BayViewProps> = ({
     tier: number,
     rowIdx: number
   ) => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     // Set drag start point
     setDragStartPoint({ row, bay, tier, bayIdx, rowIdx });
     setIsDragging(true);
@@ -167,6 +182,14 @@ const BayView: React.FC<BayViewProps> = ({
 
   // New function to add cells directly to data
   const handleAddSelectedCells = () => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     if (!dragStartPoint) return;
 
     const bayIdx = dragStartPoint.bayIdx;
@@ -222,6 +245,14 @@ const BayView: React.FC<BayViewProps> = ({
 
   // Updated function to delete selected cells and update refNo
   const handleDeleteSelectedCells = () => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     // Identify cells to be removed
     const cellsToRemove: Data[] = [];
     const bayGroups = new Map();
@@ -306,6 +337,7 @@ const BayView: React.FC<BayViewProps> = ({
 
   // Update cell right-click handler
   const handleCellRightClick = (row: string, bayIdx: number, tier: number) => {
+    if (!isLockByCurrentUser) return;
     if (tier !== drawRow.mxTier) return;
 
     // Find the cell to remove in data
@@ -366,6 +398,10 @@ const BayView: React.FC<BayViewProps> = ({
       try {
         const brt = await getBRT(BLOCK);
         const { mxbay, mxrow, mxtier, bay, row } = brt.data;
+        if (bay.length === 0 && row.length === 0) {
+          showWarning(`Vui lòng thiết kế cho Block ${BLOCK} ở định nghĩa bãi`);
+          return false;
+        }
         setDrawRow({ mxBay: +mxbay, mxRow: +mxrow, mxTier: +mxtier, bay, row });
       } catch (e) {
         console.error(e);
