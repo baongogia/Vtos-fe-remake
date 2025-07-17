@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Form, Button, Modal, Row, Col, Input } from "antd";
+import { Form, Button, Modal, Row, Col } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -14,6 +14,8 @@ import { showError, showSuccess } from "@/hooks/useNotification";
 import { showWarning } from "@/hooks/useNotification";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import dayjs from "dayjs";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 
 interface ApiHistoryRecord {
   method: string;
@@ -140,9 +142,10 @@ const ApiHistory: React.FC = () => {
       editable: false,
       valueFormatter: (params: any) => {
         if (params.value === 200) {
-          return "Thành công";
+          return t("success");
+        } else {
+          return t("failed");
         }
-        return params.value;
       },
     },
     { field: "responseTime", headerName: t("responseTime"), editable: false },
@@ -224,7 +227,6 @@ const ApiHistory: React.FC = () => {
 
       // Extract data from logs array and get metadata from each log entry
       const logs = res.data.logs || [];
-      console.log("Logs:", logs);
       const processedData = logs.map((log: any) => {
         const metadata = log.fields?.metadata || {};
         const rawTimestamp = metadata.createdAt || log["@timestamp"] || "";
@@ -371,100 +373,69 @@ const ApiHistory: React.FC = () => {
         layoutType={3}
         content1={
           <Form form={form} layout="vertical">
-            <div
-              style={{
-                backgroundColor: "#f0f2f5",
-                padding: "16px",
-                borderRadius: "8px",
-                boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-              }}
-            >
-              <Row gutter={[12, 12]}>
-                <Col span={6}>
-                  <Row gutter={12}>
-                    <Col span={12}>
-                      <Form.Item
-                        name="startDate"
-                        style={{ padding: 0, margin: 0 }}
-                      >
-                        <Input
-                          type="date"
-                          allowClear
-                          style={{ width: "100%" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item
-                        name="endDate"
-                        style={{ padding: 0, margin: 0 }}
-                      >
-                        <Input
-                          type="date"
-                          allowClear
-                          style={{ width: "100%" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="from" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="From Page" type="number" allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="size" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="Size" type="number" allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="service" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="Service" allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
-                    <Cselect
-                      options={[
-                        { label: "Info", value: "info" },
-                        { label: "Warn", value: "warn" },
-                        { label: "Error", value: "error" },
-                        { label: "Debug", value: "debug" },
-                      ]}
-                      allowClear
-                      label="Level"
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="message" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="Message" allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="sortField" style={{ padding: 0, margin: 0 }}>
-                    <CInputLabel label="Sort Field" allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="sortOrder" style={{ padding: 0, margin: 0 }}>
-                    <Cselect
-                      label="Sort Order"
-                      options={[
-                        { label: "Ascending", value: "asc" },
-                        { label: "Descending", value: "desc" },
-                      ]}
-                      allowClear
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </div>
+            <Row gutter={[12, 12]}>
+              <Col span={8}>
+                <Form.Item style={{ margin: 0 }}>
+                  <CRangePicker
+                    placeholder={[t("startDate"), t("endDate")]}
+                    style={{ width: "100%", height: "36px" }}
+                    defaultValue={[
+                      dayjs().startOf("day"),
+                      dayjs().endOf("day"),
+                    ]}
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        form.setFieldsValue({
+                          startDate: dates[0].toISOString(),
+                          endDate: dates[1].toISOString(),
+                        });
+                      } else {
+                        form.setFieldsValue({
+                          startDate: undefined,
+                          endDate: undefined,
+                        });
+                      }
+                    }}
+                  />
+                </Form.Item>
+                {/* Thêm hai trường ẩn để form lưu giá trị ngày */}
+                <Form.Item name="startDate" style={{ display: "none" }}>
+                  <input type="hidden" />
+                </Form.Item>
+                <Form.Item name="endDate" style={{ display: "none" }}>
+                  <input type="hidden" />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
+                  <Cselect
+                    options={[
+                      { label: "Info", value: "info" },
+                      { label: "Warn", value: "warn" },
+                      { label: "Error", value: "error" },
+                      { label: "Debug", value: "debug" },
+                    ]}
+                    allowClear
+                    label={t("level")}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="message" style={{ padding: 0, margin: 0 }}>
+                  <CInputLabel label={t("message")} allowClear />
+                </Form.Item>
+              </Col>
+            </Row>
           </Form>
         }
         content2={
-          <>
+          <div
+            style={{
+              height: "65vh",
+              maxHeight: "65vh",
+              overflowY: "auto",
+            }}
+          >
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -488,7 +459,7 @@ const ApiHistory: React.FC = () => {
               }}
             />
             {renderPagination()}
-          </>
+          </div>
         }
       />
     </div>

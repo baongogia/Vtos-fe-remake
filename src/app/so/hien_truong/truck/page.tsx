@@ -171,7 +171,16 @@ export default function Trucker() {
       layoutType={3}
       content1={
         <div>
-          <div className="">Tác vụ</div>
+          <div
+            className=""
+            style={{
+              fontWeight: "bold",
+              fontSize: "1.2rem",
+              marginBottom: "12px",
+            }}
+          >
+            Tác vụ
+          </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <Button
               style={{
