@@ -88,7 +88,7 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"

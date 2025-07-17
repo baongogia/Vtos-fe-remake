@@ -181,7 +181,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         onBlur={() => setIsFocused(false)} // Lắng nghe sự kiện blur
         placeholder={placeholder}
         disabled={disabled}
-        style={style}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"

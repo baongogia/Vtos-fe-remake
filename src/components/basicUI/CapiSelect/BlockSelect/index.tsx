@@ -98,7 +98,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         onFocus={() => setIsFocused(true)}

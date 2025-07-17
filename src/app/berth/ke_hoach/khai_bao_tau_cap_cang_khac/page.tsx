@@ -32,6 +32,7 @@ import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import useDebounce from "@/hooks/useDebounce";
 import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useWatch } from "antd/es/form/Form";
 
 const DeclareShipAnotherPort: React.FC = () => {
   const t = useTranslations("DeclareShipAnotherPort"); // Use translations for ContainerStatus
@@ -39,7 +40,7 @@ const DeclareShipAnotherPort: React.FC = () => {
   const [form] = Form.useForm();
   const [shipCDCurrent, setShipCDCurrent] = useState("");
   const [vessel, setVessel] = useState<dtoVessel | undefined>();
-  const [voy, setVoy] = useState<string>(""); // Kiểu `voy` là string
+  const [voy, setVoy] = useState(""); // Kiểu `voy` là string
   const [vesselScheduleID, setVesselScheduleID] = useState(""); // Kiểu `voy` là string
   const [shipVoyCurrent, setShipVoyCurrent] = useState(""); // Kiểu `voy` là string
   const [voyOptions, setVoyOptions] = useState<
@@ -49,12 +50,55 @@ const DeclareShipAnotherPort: React.FC = () => {
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [valueSelect, setValueSelect] = useState("");
+  const [isExistingShip, setIsExistingShip] = useState(false);
 
   const handleSelectShip = async (selectedShip: any) => {
+    if (!selectedShip) {
+      // Nếu là tàu mới hoàn toàn, reset toàn bộ form và state liên quan
+      form.setFieldsValue({
+        shipCD: "",
+        shipVoy: "",
+        imVoy: "",
+        exVoy: "",
+        oprID: "",
+        laneCD: "",
+        otherPort: "",
+        // ... các trường khác nếu cần
+      });
+      setVessel(undefined);
+      setShipCDCurrent("");
+      setVoy("");
+      setVoyOptions([]);
+      setValueSelect("");
+      setIsUpdateMode(false);
+      setIsRegisterMode(false);
+      setIsExistingShip(false);
+      return;
+    }
     form.setFieldsValue({
       shipCD: selectedShip.shipCD,
+      shipName: selectedShip.shipName,
+      shipYear: form.getFieldValue("shipYear") || dayjs().year(),
     });
     setVessel(selectedShip);
+    setIsExistingShip(true);
+    setVoy("");
+    setVoyOptions([]);
+    setValueSelect("");
+    setIsUpdateMode(false);
+    setIsRegisterMode(false);
+
+    // GỌI LUÔN lấy chuyến mới nhất ở đây
+    const shipCD = selectedShip.shipCD;
+    const shipYear = form.getFieldValue("shipYear") || dayjs().year();
+    const shipName = selectedShip.shipName;
+    if (shipCD && shipYear && shipName) {
+      getMaxShipVoy(shipCD, shipYear).then((maxVoy) => {
+        const nextVoy = (maxVoy + 1).toString().padStart(4, "0");
+        setVoy(nextVoy);
+        form.setFieldsValue({ shipVoy: nextVoy });
+      });
+    }
     await fetchDataCus();
   };
 
@@ -132,10 +176,18 @@ const DeclareShipAnotherPort: React.FC = () => {
                 }
               } else {
                 setVoyOptions([]); // Không có dữ liệu voy
-                // Không reset voy về "" ở đây
+                setVoy(""); // Reset voy về rỗng khi không có dữ liệu
+                form.setFieldsValue({
+                  shipVoy: "",
+                });
               }
             } else {
               showError(mes("error.serverInfor"));
+              setVoyOptions([]);
+              setVoy("");
+              form.setFieldsValue({
+                shipVoy: "",
+              });
             }
           }
 
@@ -181,6 +233,30 @@ const DeclareShipAnotherPort: React.FC = () => {
     handleShipVoyChange(valueSelect);
   }, [debouncedValue, form, voyOptions, valueSelect]);
 
+  const shipYear = useWatch("shipYear", form);
+  const shipCD = useWatch("shipCD", form);
+  const shipName = useWatch("shipName", form);
+
+  async function getMaxShipVoy(shipCD: string, shipYear: string) {
+    let maxVoy = 0;
+    const resCurrent = await getVoys(shipCD, shipYear);
+    if (resCurrent?.data?.length > 0) {
+      maxVoy = Math.max(...resCurrent.data.map((item: any) => parseInt(item.shipVoy, 10)));
+    }
+    return maxVoy;
+  }
+
+  // Khi tạo mới chuyến:
+  useEffect(() => {
+    if (shipYear && shipCD && shipName) {
+      getMaxShipVoy(shipCD, shipYear).then((maxVoy) => {
+        const nextVoy = (maxVoy + 1).toString().padStart(4, "0");
+        setVoy(nextVoy);
+        form.setFieldsValue({ shipVoy: nextVoy });
+      });
+    }
+  }, [shipYear, shipCD, shipName]);
+
   useEffect(() => {
     fetchDataCus();
   }, []);
@@ -217,10 +293,12 @@ const DeclareShipAnotherPort: React.FC = () => {
       const formData = form.getFieldsValue();
       console.log("formData", formData);
 
-      const shipName = formData.shipName;
+      // Kiểm tra tất cả các trường bắt buộc
+      const requiredFields = ['shipName', 'shipCD', 'shipYear', 'shipVoy', 'imVoy', 'exVoy', 'oprID', 'laneCD'];
+      const missingFields = requiredFields.filter(field => !formData[field]);
 
-      if (!shipName) {
-        showError(mes("error.shipNameRequired"));
+      if (missingFields.length > 0) {
+        showWarning(mes("error.invalidData"));
         return;
       }
 
@@ -234,9 +312,9 @@ const DeclareShipAnotherPort: React.FC = () => {
         const response = await addRegisterVessel(vesselData);
         if (response && response.data) {
           setShipCDCurrent(response.data.shipCD);
-          showSuccess(mes("success.registerVessel"));
+          showSuccess(t("registerVessel"));
         } else {
-          showError(mes("error.registerVessel"));
+          showError(t("errorRegisterVessel"));
           return;
         }
       }
@@ -254,7 +332,7 @@ const DeclareShipAnotherPort: React.FC = () => {
       };
 
       await addRegisterVoyage(voyageData);
-      showSuccess(mes("success.registerVoyage"));
+      showSuccess(t("registerVessel"));
     } catch (error: any) {
       showError(
         mes("error.updateInfor") + (error.response?.data || error.message)
@@ -294,16 +372,48 @@ const DeclareShipAnotherPort: React.FC = () => {
                   <>
                     <Row gutter={[12, 12]}>
                       <Col className="gutter-row" span={12}>
-                        <Form.Item name="shipName">
+                        <Form.Item
+                          name="shipName"
+                          rules={[
+                            {
+                              required: true,
+                              message: t("fillIn") + t("shipName"),
+                            },
+                          ]}
+                        >
                           <CSelectShipName
                             onSelectShip={handleSelectShip}
                             label={t("shipName")}
                             style={{ width: "100%" }}
+                            onChange={(value) => {
+                              // Reset trạng thái khi người dùng nhập tàu mới
+                              if (!value) {
+                                setIsExistingShip(false);
+                                setVoy("");
+                                setVoyOptions([]);
+                                setValueSelect("");
+                                setIsUpdateMode(false);
+                                setIsRegisterMode(false);
+                                form.setFieldsValue({
+                                  shipCD: "",
+                                  oprID: "",
+                                  shipVoy: "",
+                                });
+                              }
+                            }}
                           />
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={12}>
-                        <Form.Item name="shipCD">
+                        <Form.Item
+                          name="shipCD"
+                          rules={[
+                            {
+                              required: true,
+                              message: t("fillIn") + t("shipCode"),
+                            },
+                          ]}
+                        >
                           <CInputLabel label={t("shipCode")} />
                         </Form.Item>
                       </Col>
@@ -315,12 +425,26 @@ const DeclareShipAnotherPort: React.FC = () => {
                           <Form.Item
                             name="shipYear"
                             initialValue={dayjs().year()} // Set giá trị mặc định là năm hiện tại
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("shipYear"),
+                              },
+                            ]}
                           >
                             <CInputNumberLabel label={t("shipYear")} />
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="shipVoy">
+                          <Form.Item
+                            name="shipVoy"
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("shipVoy"),
+                              },
+                            ]}
+                          >
                             <AutoCompleteWithLabel
                               label={t("shipVoy")}
                               value={voy} // Giá trị hiện tại của shipVoy"
@@ -330,19 +454,19 @@ const DeclareShipAnotherPort: React.FC = () => {
                                 form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
                               }}
                               onSelect={(value) => console.log(value)} // In ra giá trị được chọn
-                              // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
+                            // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                             />
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
                           <Form.Item
                             name="imVoy"
-                            // rules={[
-                            //   {
-                            //     required: true,
-                            //     message: t("fillIn") + t("imVoy"),
-                            //   },
-                            // ]}
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("imVoy"),
+                              },
+                            ]}
                           >
                             <CInputLabel label={t("imVoy")} />
                           </Form.Item>
@@ -350,12 +474,12 @@ const DeclareShipAnotherPort: React.FC = () => {
                         <Col className="gutter-row" span={9}>
                           <Form.Item
                             name="exVoy"
-                            // rules={[
-                            //   {
-                            //     required: true,
-                            //     message: t("fillIn") + t("exVoy"),
-                            //   },
-                            // ]}
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("exVoy"),
+                              },
+                            ]}
                           >
                             <CInputLabel label={t("exVoy")} />
                           </Form.Item>
@@ -371,12 +495,31 @@ const DeclareShipAnotherPort: React.FC = () => {
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="oprID">
-                            <CInputLabel label={t("operator")} />
+                          <Form.Item
+                            name="oprID"
+                            rules={[
+                              {
+                                required: !isExistingShip,
+                                message: t("fillIn") + t("operator"),
+                              },
+                            ]}
+                          >
+                            <CInputLabel
+                              label={t("operator")}
+                              disabled={isExistingShip}
+                            />
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="laneCD">
+                          <Form.Item
+                            name="laneCD"
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("lane"),
+                              },
+                            ]}
+                          >
                             <CLaneSelect
                               label={t("lane")}
                               style={{ width: "100%", height: "36px" }}

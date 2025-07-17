@@ -59,7 +59,7 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
         onChange={onChange}
         placeholder={placeholder as [string, string]} // vì RangePicker có 2 placeholder
         disabled={disabled}
-        style={style}
+        style={{ height: "36px", ...style }}
         format={format}
         showTime={showTime}
         onFocus={() => setIsFocused(true)}

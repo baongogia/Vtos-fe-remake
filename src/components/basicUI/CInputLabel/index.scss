@@ -21,17 +21,19 @@
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 14px;
+    font-size: 12px !important;
     pointer-events: none;
     transition: all 0.2s ease-in-out;
     background-color: transparent;
+    color: #000 !important;    
+
   }
 
   .label.active {
-    top: -6px;
+    top: -6.3px !important;
     left: 12px;
     padding: 0 4px;
-    font-size: 12px;
+    font-size: 12px !important;
     z-index: 1 !important;
     display: inline-block;
     line-height: 1;

@@ -83,7 +83,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
-        style={style}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
