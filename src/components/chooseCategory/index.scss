@@ -72,7 +72,6 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(30, 144, 255, 0.2);
-      animation: quarterCircleBreath 4s ease-in-out infinite;
       will-change: background, box-shadow, border-color, transform;
 
       // Add a subtle inner glow
@@ -108,7 +107,7 @@
 
       // Smaller in modal
       .ant-modal.category-modal & {
-        width: clamp(35px, 5vw, 45px);
+        width: clamp(52.5px, 7.5vw, 67.5px);
 
         @media (max-width: 1200px) {
           width: clamp(30px, 4vw, 40px);
@@ -161,8 +160,8 @@
       // Larger icon in modal
       .ant-modal.category-modal & {
         svg {
-          width: clamp(18px, 2.2vw, 24px);
-          height: clamp(18px, 2.2vw, 24px);
+          width: clamp(27px, 3.3vw, 36px);
+          height: clamp(27px, 3.3vw, 36px);
 
           @media (max-width: 768px) {
             width: clamp(16px, 1.8vw, 20px);
@@ -263,9 +262,6 @@
       }
 
       .ant-modal.category-modal & {
-        padding-left: clamp(45px, 6vw, 55px);
-        padding-right: clamp(4px, 0.8vw, 8px);
-
         @media (max-width: 1200px) {
           padding-left: clamp(40px, 5vw, 50px);
         }
@@ -452,7 +448,6 @@
     .ant-modal-content {
       width: 90vw !important;
       max-width: 1200px !important;
-      // Tăng z-index cho modal content
       z-index: 10000 !important;
 
       .ant-modal-header {
@@ -524,7 +519,7 @@
             }
 
             .category__name-quarter-circle {
-              width: clamp(45px, 6vw, 55px);
+              width: clamp(90px, 12vw, 110px);
               height: 100%;
               background: linear-gradient(
                 135deg,
@@ -631,7 +626,6 @@
 
             .category__name-content {
               padding: clamp(8px, 1.5vw, 12px);
-              padding-left: clamp(50px, 7vw, 65px);
               padding-top: clamp(18px, 2.5vw, 25px);
 
               @media (max-width: 1400px) {
@@ -769,10 +763,6 @@
   }
 
   .category__name-icon {
-    background: rgba(30, 144, 255, 0.15) !important;
-    box-shadow: 0 4px 12px rgba(30, 144, 255, 0.2),
-      0 0 8px rgba(30, 144, 255, 0.4) !important;
-
     svg {
       color: #ffffff !important;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)) !important;

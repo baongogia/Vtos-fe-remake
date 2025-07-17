@@ -162,8 +162,8 @@ export default function Trucker() {
   };
 
   const handleCancel = () => {
-    setIsShaking(true); 
-    setTimeout(() => setIsShaking(false), 500); 
+    setIsShaking(true);
+    setTimeout(() => setIsShaking(false), 500);
   };
 
   return (
@@ -171,14 +171,15 @@ export default function Trucker() {
       layoutType={3}
       content1={
         <div>
+          <div className="">Tác vụ</div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <Button
               style={{
                 padding: "0 40px",
                 fontSize: "1.2rem",
-                backgroundColor: "#0e4da7",
+                backgroundColor: "#265b8e",
                 color: "white",
-                boxShadow: "0 0 5px #0e4da7",
+                boxShadow: "0 0 5px #265b8e",
                 border: "none",
               }}
               onClick={showModal}
@@ -191,7 +192,7 @@ export default function Trucker() {
                 style={{
                   padding: "0 40px",
                   fontSize: "1rem",
-                  backgroundColor: "#0e4da7",
+                  backgroundColor: "#265b8e",
                   color: "white",
                   border: "none",
                 }}
@@ -211,7 +212,7 @@ export default function Trucker() {
                 style={{
                   padding: "0 40px",
                   fontSize: "1rem",
-                  backgroundColor: "#0e4da7",
+                  backgroundColor: "#265b8e",
                   color: "white",
                   border: "none",
                 }}
@@ -231,7 +232,7 @@ export default function Trucker() {
                 style={{
                   padding: "0 40px",
                   fontSize: "1rem",
-                  backgroundColor: "#0e4da7",
+                  backgroundColor: "#265b8e",
                   color: "white",
                   border: "none",
                 }}

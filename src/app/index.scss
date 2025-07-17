@@ -1042,14 +1042,14 @@
 
     .antd-box {
       &__header-icon {
-        left: -30px; // Giảm khoảng cách để tránh bị đẩy ra ngoài màn hình
+        left: -30px;
         top: 50%;
         transform: translateY(-50%);
 
         .logout-button {
           padding: 8px 10px;
           border-radius: 6px;
-          min-width: 40px; // Đảm bảo tối thiểu 40px để dễ chạm
+          min-width: 40px;
           display: flex;
           align-items: center;
           justify-content: center;
