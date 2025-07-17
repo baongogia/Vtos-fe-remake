@@ -120,11 +120,17 @@ const ApiHistory: React.FC = () => {
     }
   };
   const gridRef = useRef<AgGridReact>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const lastRowIndexRef = useRef<number | null>(null);
   const [rowData, setRowData] = useState<ApiHistoryRecord[]>([]);
-  const [total, setTotal] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const defaultPageSize = 1000;
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const defaultPageSize = 100;
+  const [pageSize] = useState(defaultPageSize);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  // const [total, setTotal] = useState(0);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [pageSize, setPageSize] = useState(defaultPageSize);
   const [columnDefs] = useState<ColDef[]>([
     {
       field: "method",
@@ -190,33 +196,37 @@ const ApiHistory: React.FC = () => {
   ]);
   const isActionRef = useRef("");
   const mes = useTranslations("HandleNotion");
-  const [loading, setLoading] = useState(false);
   // console.log(loading);
 
-  const fetchDataCus = async (page = 1) => {
+  const fetchDataCus = async (page = 1, append = false) => {
     setLoading(true);
     try {
       // Lấy giá trị từ form
       const values = await form.getFieldsValue();
       const {
-        size,
         service,
-        level,
+        resource,
+        status,
+        action,
         startDate,
         endDate,
         message,
         sortField,
         sortOrder,
       } = values;
-      const pageSizeValue = size ? Number(size) : defaultPageSize;
+      const pageSizeValue = pageSize;
       const from = (page - 1) * pageSizeValue;
       const searchFilter: any[] = [];
+      // Thêm filter cho resource, status, action nếu có
+      if (resource) searchFilter.push({ field: "resource", value: resource });
+      if (status) searchFilter.push({ field: "status", value: status });
+      if (action) searchFilter.push({ field: "action", value: action });
       const res = await getApiLog(
         searchFilter,
         from,
         pageSizeValue,
         service,
-        level,
+        undefined, // bỏ level
         startDate,
         endDate,
         message,
@@ -229,37 +239,72 @@ const ApiHistory: React.FC = () => {
       const logs = res.data.logs || [];
       const processedData = logs.map((log: any) => {
         const metadata = log.fields?.metadata || {};
-        const rawTimestamp = metadata.createdAt || log["@timestamp"] || "";
-        return {
-          method: metadata.method || "",
-          url: metadata.url || "",
-          status: metadata.status || "",
-          responseTime: metadata.responseTime || "",
-          createdAt: formatToUTC7(rawTimestamp),
-          ipAddress: metadata.ipAddress || "",
-          userAgent: metadata.userAgent || "",
-          requestHeaders: metadata.requestHeaders || "",
-          requestQueryParams: metadata.requestQueryParams || "",
-          requestBody: metadata.requestBody || "",
-          responseBody: metadata.responseBody || "",
-          errorStack: metadata.errorStack || "",
-          message: log.message || metadata.message || "",
-          resource: metadata.resource || "",
-          action: metadata.action || "",
-          terminalCode: metadata.terminalCode || "",
-          requestId: metadata.requestId || "",
-        };
+        const trace = metadata.trace || null;
+        if (trace) {
+          return {
+            method: trace.method || "",
+            url: trace.url || "",
+            status: trace.status || "",
+            responseTime: trace.responseTime || "",
+            createdAt: formatToUTC7(trace.createdAt || log["@timestamp"] || ""),
+            ipAddress: trace.ipAddress || "",
+            userAgent: trace.userAgent || "",
+            requestHeaders: trace.requestHeaders || "",
+            requestQueryParams: trace.requestQueryParams || "",
+            requestBody: trace.requestBody || "",
+            responseBody: trace.responseBody || "",
+            errorStack: trace.errorStack || "",
+            message: log.message || trace.message || "",
+            resource: trace.resource || "",
+            action: trace.action || "",
+            terminalCode: trace.terminalCode || "",
+            requestId: trace.requestId || "",
+          };
+        } else {
+          // Thành công, lấy từ metadata
+          const rawTimestamp = metadata.createdAt || log["@timestamp"] || "";
+          return {
+            method: metadata.method || "",
+            url: metadata.url || "",
+            status: metadata.status || "",
+            responseTime: metadata.responseTime || "",
+            createdAt: formatToUTC7(rawTimestamp),
+            ipAddress: metadata.ipAddress || "",
+            userAgent: metadata.userAgent || "",
+            requestHeaders: metadata.requestHeaders || "",
+            requestQueryParams: metadata.requestQueryParams || "",
+            requestBody: metadata.requestBody || "",
+            responseBody: metadata.responseBody || "",
+            errorStack: metadata.errorStack || "",
+            message: log.message || metadata.message || "",
+            resource: metadata.resource || "",
+            action: metadata.action || "",
+            terminalCode: metadata.terminalCode || "",
+            requestId: metadata.requestId || "",
+          };
+        }
       });
       console.log("Processed Data:", processedData);
-      setRowData(processedData);
-      setTotal(res.data.total || 0); // lấy tổng số dòng
+      if (append) {
+        setRowData((prev) => [...prev, ...processedData]);
+      } else {
+        setRowData(processedData);
+      }
+      // Kiểm tra còn dữ liệu không
+      if (processedData.length < pageSizeValue) {
+        setHasMore(false);
+      } else {
+        setHasMore(true);
+      }
       setCurrentPage(page);
-      setPageSize(pageSizeValue);
-
       if (isActionRef.current !== "action") {
-        if (processedData.length <= 0) {
+        if (
+          (append
+            ? rowData.length + processedData.length
+            : processedData.length) <= 0
+        ) {
           showWarning(mes("nofind"));
-        } else {
+        } else if (!append) {
           showSuccess(mes("successs"));
         }
       }
@@ -309,63 +354,92 @@ const ApiHistory: React.FC = () => {
       </div>
     ),
   };
+  const handleGridScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    if (scrollTop + clientHeight >= scrollHeight - 10 && hasMore && !loading) {
+      // Lưu lại index của row cuối cùng đang hiển thị
+      if (gridRef.current && gridRef.current.api) {
+        const lastVisibleIndex = gridRef.current.api.getLastDisplayedRow();
+        lastRowIndexRef.current = lastVisibleIndex;
+      }
+      fetchDataCus(currentPage + 1, true);
+    }
+  };
   useEffect(() => {
-    fetchDataCus();
+    // Reset khi filter/search thay đổi
+    setCurrentPage(1);
+    setHasMore(true);
+    fetchDataCus(1, false);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
   }, [mes]);
 
-  // Render phân trang
-  const totalPages = Math.ceil(total / pageSize);
-  const renderPagination = () => {
-    if (totalPages <= 1) return null;
-    const pages = [];
-    for (let i = 1; i <= totalPages; i++) {
-      pages.push(
-        <Button
-          key={i}
-          type={i === currentPage ? "primary" : "default"}
-          size="large"
-          style={{ margin: 2 }}
-          onClick={() => {
-            fetchDataCus(i);
-          }}
-        >
-          {i}
-        </Button>
-      );
+  // Sau khi rowData thay đổi (do append), scroll đến row cuối cùng cũ nếu có
+  useEffect(() => {
+    if (
+      lastRowIndexRef.current !== null &&
+      gridRef.current &&
+      gridRef.current.api
+    ) {
+      gridRef.current.api.ensureIndexVisible(lastRowIndexRef.current, "top");
+      lastRowIndexRef.current = null;
     }
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
-          margin: 8,
-          width: "100%",
-          justifyContent: "center",
-        }}
-      >
-        <Button
-          size="large"
-          disabled={currentPage === 1}
-          onClick={() => {
-            fetchDataCus(currentPage - 1);
-          }}
-        >
-          {"<"}
-        </Button>
-        {pages}
-        <Button
-          size="large"
-          disabled={currentPage === totalPages}
-          onClick={() => {
-            fetchDataCus(currentPage + 1);
-          }}
-        >
-          {">"}
-        </Button>
-      </div>
-    );
-  };
+  }, [rowData]);
+
+  // Render phân trang
+  // const totalPages = Math.ceil(total / pageSize);
+  // const renderPagination = () => {
+  //   if (totalPages <= 1) return null;
+  //   const pages = [];
+  //   for (let i = 1; i <= totalPages; i++) {
+  //     pages.push(
+  //       <Button
+  //         key={i}
+  //         type={i === currentPage ? "primary" : "default"}
+  //         size="large"
+  //         style={{ margin: 2 }}
+  //         onClick={() => {
+  //           fetchDataCus(i);
+  //         }}
+  //       >
+  //         {i}
+  //       </Button>
+  //     );
+  //   }
+  //   return (
+  //     <div
+  //       style={{
+  //         display: "flex",
+  //         alignItems: "center",
+  //         gap: 4,
+  //         margin: 8,
+  //         width: "100%",
+  //         justifyContent: "center",
+  //       }}
+  //     >
+  //       <Button
+  //         size="large"
+  //         disabled={currentPage === 1}
+  //         onClick={() => {
+  //           fetchDataCus(currentPage - 1);
+  //         }}
+  //       >
+  //         {"<"}
+  //       </Button>
+  //       {pages}
+  //       <Button
+  //         size="large"
+  //         disabled={currentPage === totalPages}
+  //         onClick={() => {
+  //           fetchDataCus(currentPage + 1);
+  //         }}
+  //       >
+  //         {">"}
+  //       </Button>
+  //     </div>
+  //   );
+  // };
 
   return (
     <div className="apiHistory-container">
@@ -398,7 +472,6 @@ const ApiHistory: React.FC = () => {
                     }}
                   />
                 </Form.Item>
-                {/* Thêm hai trường ẩn để form lưu giá trị ngày */}
                 <Form.Item name="startDate" style={{ display: "none" }}>
                   <input type="hidden" />
                 </Form.Item>
@@ -406,21 +479,30 @@ const ApiHistory: React.FC = () => {
                   <input type="hidden" />
                 </Form.Item>
               </Col>
+
               <Col span={8}>
-                <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
+                <Form.Item name="status" style={{ padding: 0, margin: 0 }}>
                   <Cselect
                     options={[
-                      { label: "Info", value: "info" },
-                      { label: "Warn", value: "warn" },
-                      { label: "Error", value: "error" },
-                      { label: "Debug", value: "debug" },
+                      { label: t("success"), value: 200 },
+                      { label: t("failed"), value: 500 },
                     ]}
                     allowClear
-                    label={t("level")}
+                    label={t("status")}
                   />
                 </Form.Item>
               </Col>
               <Col span={8}>
+                <Form.Item name="action" style={{ padding: 0, margin: 0 }}>
+                  <Cselect label={t("action")} allowClear />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="resource" style={{ padding: 0, margin: 0 }}>
+                  <CInputLabel label={t("resource")} allowClear />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
                 <Form.Item name="message" style={{ padding: 0, margin: 0 }}>
                   <CInputLabel label={t("messagefind")} allowClear />
                 </Form.Item>
@@ -429,7 +511,11 @@ const ApiHistory: React.FC = () => {
           </Form>
         }
         content2={
-          <div>
+          <div
+            ref={scrollContainerRef}
+            style={{ height: 600, overflow: "auto" }}
+            onScroll={handleGridScroll}
+          >
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -452,7 +538,7 @@ const ApiHistory: React.FC = () => {
                 buttonProps: buttonProps,
               }}
             />
-            {renderPagination()}
+            {/* {renderPagination()} */}
           </div>
         }
       />
