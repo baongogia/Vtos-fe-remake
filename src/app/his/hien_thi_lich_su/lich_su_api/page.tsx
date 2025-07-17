@@ -429,13 +429,7 @@ const ApiHistory: React.FC = () => {
           </Form>
         }
         content2={
-          <div
-            style={{
-              height: "65vh",
-              maxHeight: "65vh",
-              overflowY: "auto",
-            }}
-          >
+          <div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
