@@ -6439,7 +6439,8 @@
     "endDate": "End Date",
     "level": "Level",
     "success": "Success",
-    "failed": "Failed"
+    "failed": "Failed",
+    "messagefind": "Search content"
   },
   "Trucker": {
     "import": "Vessel Import",

@@ -422,7 +422,7 @@ const ApiHistory: React.FC = () => {
               </Col>
               <Col span={8}>
                 <Form.Item name="message" style={{ padding: 0, margin: 0 }}>
-                  <CInputLabel label={t("message")} allowClear />
+                  <CInputLabel label={t("messagefind")} allowClear />
                 </Form.Item>
               </Col>
             </Row>

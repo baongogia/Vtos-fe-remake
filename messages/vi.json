@@ -6456,7 +6456,8 @@
     "endDate": "Ngày kết thúc",
     "level": "Cấp độ",
     "success": "Thành công",
-    "failed": "Thất bại"
+    "failed": "Thất bại",
+    "messagefind": "Nội dung tìm kiếm"
   },
   "Trucker": {
     "import": "Nhập tàu",
