@@ -57,7 +57,7 @@ const ChooseCategory = () => {
     const currentModule = detectCurrentModule();
     setActiveModule(currentModule);
 
-        // Trigger animations with staggered timing for smoother performance
+    // Trigger animations with staggered timing for smoother performance
     if (listModule && listModule.length > 0) {
       setAnimatedItems(new Set());
 
@@ -206,11 +206,11 @@ const ChooseCategory = () => {
 
   return (
     <div className="category">
-      <Row gutter={[12, 8]} style={{ height: "100%" }}>
+      <Row gutter={[12, 12]}>
         {listModule?.map((module: Module, index: number) => (
           <Col
             key={index}
-            xs={24}
+            xs={12}
             sm={8}
             md={8}
             lg={8}
