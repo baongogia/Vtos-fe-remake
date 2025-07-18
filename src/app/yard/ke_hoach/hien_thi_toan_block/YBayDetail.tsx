@@ -288,13 +288,21 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
       setHoverRange({});
     }
   };
-  const jobStatusConfig = {
-    A: {
+  const cYardJobConfig = {
+    DF: {
       color: "rgba(0,200,0,0.8)",
       icon: <FaArrowDown color="white" size={"100%"} />,
     },
-    B: {
-      color: "rgba(0,170,250,0.5)",
+    YF: {
+      color: "rgba(0,200,0,0.8)",
+      icon: <FaArrowDown color="white" size={"100%"} />,
+    },
+    YO: {
+      color: "rgba(239, 27, 235, 0.8)",
+      icon: <FaArrowUp color="white" size={"100%"} />,
+    },
+    LO: {
+      color: "rgba(239, 27, 235, 0.8)",
       icon: <FaArrowUp color="white" size={"100%"} />,
     },
     C: {
@@ -315,7 +323,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const inheritedData = combinedData.filter(
     (item: any) =>
       (item.bay === previousBay1 || item.bay === previousBay2) &&
-      item.isoSztp.includes("40") &&
+      !item.isoSztp.startsWith("2") &&
       item.block === BLOCK
   );
   const inheritedCntrNos = inheritedData.map((item) => item.cntrNo);
@@ -335,7 +343,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
     return (
       <div
         className={`container-box ${
-          cellData?.jobStatus && !inheritedCntrNos.includes(cellData?.cntrNo)
+          cellData?.cYardJob && !inheritedCntrNos.includes(cellData?.cntrNo)
             ? "blinking"
             : ""
         }`}
@@ -345,23 +353,24 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
               ? backgroundColor
               : "",
             "--blink-color":
-              jobStatusConfig[
-                cellData?.jobStatus as keyof typeof jobStatusConfig
-              ]?.color || "",
+              cYardJobConfig[cellData?.cYardJob as keyof typeof cYardJobConfig]
+                ?.color || "",
+
+            // border: `1px solid ${
+            //   cellData?.isSearch ? cellData.colorContainer : ""
+            // }`,
           } as CSSProperties
         }
       >
-        {/* Hiển thị icon nếu có JobStatus */}
-        {cellData?.jobStatus &&
-          !inheritedCntrNos.includes(cellData?.cntrNo) && (
-            <div className="hideshow">
-              {
-                jobStatusConfig[
-                  cellData?.jobStatus as keyof typeof jobStatusConfig
-                ]?.icon
-              }
-            </div>
-          )}
+        {/* Hiển thị icon nếu có cYardJob */}
+        {cellData?.cYardJob && !inheritedCntrNos.includes(cellData?.cntrNo) && (
+          <div className="hideshow">
+            {
+              cYardJobConfig[cellData?.cYardJob as keyof typeof cYardJobConfig]
+                ?.icon
+            }
+          </div>
+        )}
 
         {/* Nếu container thuộc inherited, hiển thị dấu gạch chéo */}
         {inheritedCntrNos.includes(cellData?.cntrNo) ? (
@@ -374,11 +383,13 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
             {SIZE.type === "sizeMedium" && (
               <div className="">
                 <div className="flex-left">
+                  <div>{cellData?.imExVoy}</div>
                   <div>{cellData?.oprCd}</div>
-                  <div>{cellData?.weight} T</div>
                 </div>
                 <div className="flex-right">
-                  <div>{cellData?.status}</div>
+                  <div>
+                    {cellData?.weight} {cellData?.status}
+                  </div>
                 </div>
               </div>
             )}
@@ -389,10 +400,14 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                   <div>{cellData?.cntrNo}</div>
                   <div>{cellData?.isoSztp}</div>
                   <div>{cellData?.oprCd}</div>
+                  <div>{cellData?.vesselInfo}</div>
+                  <div>{cellData?.imExVoy}</div>
                 </div>
                 <div className="flex-right">
-                  <div>{cellData?.weight} T</div>
-                  <div>{cellData?.status}</div>
+                  <div>{cellData?.pod}</div>
+                  <div>
+                    {cellData?.weight} {cellData?.status}
+                  </div>
                 </div>
               </div>
             )}

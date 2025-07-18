@@ -1,7 +1,8 @@
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 
-interface AreaData {
+export interface AreaData {
   id: string;
+  area: string;
   x: number;
   y: number;
   deg: number;
@@ -30,6 +31,7 @@ const AreaDraggable: React.FC<AreaDraggableProps> = ({
   <Draggable
     key={area.id}
     disabled={!isDraggable}
+    position={{ x: area.x, y: area.y }}
     axis="both"
     onDrag={handleDragArea(index)}
     onStart={handleDragStart}
@@ -57,7 +59,7 @@ const AreaDraggable: React.FC<AreaDraggableProps> = ({
           fontWeight: "bold",
         }}
       >
-        {area.id}
+        {area.area}
       </div>
       <div
         style={{
