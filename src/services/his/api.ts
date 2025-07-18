@@ -1,30 +1,15 @@
 import api from "@/config/axios";
-import { filterQueryString } from "./../../utils/client/filterQueryString ";
-import { SearchFilter } from "./../search";
 
 export const getApiLog = (
-  searchFilter: SearchFilter[] = [],
-  from?: number,
-  size?: number,
-  service?: string,
   level?: string,
   startDate?: string,
   endDate?: string,
   message?: string,
-  sortField?: string,
-  sortOrder?: string
+  tableEffect?: string,
+  action?: string,
+  keyword?: string
 ) => {
-  const queryString = filterQueryString(searchFilter);
-  let url = `/logs/logger?${queryString}`;
-  if (from) {
-    url += `&from=${from}`;
-  }
-  if (size) {
-    url += `&size=${size}`;
-  }
-  if (service) {
-    url += `&service=${service}`;
-  }
+  let url = `/logs/logger?`;
   if (level) {
     url += `&level=${level}`;
   }
@@ -37,12 +22,16 @@ export const getApiLog = (
   if (message) {
     url += `&message=${message}`;
   }
-  if (sortField) {
-    url += `&sortField=${sortField}`;
+  if (tableEffect) {
+    url += `&tableEffect=${tableEffect}`;
   }
-  if (sortOrder) {
-    url += `&sortOrder=${sortOrder}`;
+  if (action) {
+    url += `&action=${action}`;
   }
+  if (keyword) {
+    url += `&keyword=${keyword}`;
+  }
+
   return api.get(url);
 };
 

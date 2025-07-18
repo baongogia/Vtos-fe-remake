@@ -10,7 +10,6 @@ import utc from "dayjs/plugin/utc";
 import React, { useEffect, useRef, useState } from "react";
 import { FaCheck } from "react-icons/fa";
 import LayoutContent from "./../../../../components/layoutContent/index";
-
 import { ColDef } from "@ag-grid-community/core";
 import "./style.scss";
 import { showError } from "@/hooks/useNotification";
@@ -206,11 +205,12 @@ export default function page() {
       layoutType={5}
       option={{ sizeAdjust: [3.5, 6.5], floatButton: true }}
       content1={
-        <div className="left">
-          <Row>
+        <div className="left left-panel">
+          <Row gutter={[12, 12]}>
             <Col span={16}>
               <Input
-                placeholder="Tìm kiếm"
+                className="input-search"
+                placeholder="Tìm kiếm số lệnh hoặc số xe"
                 value={search}
                 onChange={handleSearch}
                 allowClear
@@ -218,8 +218,9 @@ export default function page() {
             </Col>
             <Col span={8} style={{ display: "flex", justifyContent: "end" }}>
               <Select
+                className="select-search"
                 defaultValue="EIRNo"
-                style={{ width: 120 }}
+                style={{ width: "100%" }}
                 onChange={handleChange}
                 options={[
                   { value: "EIRNo", label: "--Số lệnh--" },
@@ -230,21 +231,26 @@ export default function page() {
           </Row>
           <Row>
             <Col span={24} style={{ marginTop: "10px" }}>
-              <AgGridComponent
-                rowData={rowDataContainer || []}
-                columnDefs={columnDefsContainer}
-                gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                rowSelection="single"
-                onRowDoubleClicked={(event) => setSelectedContainer(event.data)}
-              />
+              <div className="aggrid-modern">
+                <AgGridComponent
+                  rowData={rowDataContainer || []}
+                  columnDefs={columnDefsContainer}
+                  gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                  rowSelection="single"
+                  columnFlex={1}
+                  onRowDoubleClicked={(event) =>
+                    setSelectedContainer(event.data)
+                  }
+                />
+              </div>
             </Col>
           </Row>
         </div>
       }
       content2={
-        <div className="content">
+        <div className="content_empty right-panel">
           <Card
-            className="top"
+            className="top card-top"
             title={
               <div className="top__title">
                 <h1>Số lệnh: {selectedContainer?.EIRNo}</h1>
@@ -252,7 +258,7 @@ export default function page() {
             }
           >
             <div className="top__content">
-              <Row>
+              <Row gutter={[16, 8]}>
                 <Col span={4} className="top__content--item">
                   <span>Hãng khai thác: </span>
                   <span>{selectedContainer?.OprID}</span>
@@ -276,22 +282,21 @@ export default function page() {
               </Row>
             </div>
           </Card>
-          <Card className="mid">
-            <Row>
-              <Col span={8}>
-                <Input name="containerNo" placeholder="Số Container" />
+          <Card className="mid card-mid">
+            <Row gutter={[16, 12]}>
+              <Col span={6}>
+                <Input
+                  className="input-container"
+                  name="containerNo"
+                  placeholder="Số Container"
+                  style={{ width: "100%" }}
+                />
               </Col>
-              <Col
-                span={6}
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
+              <Col span={6}>
                 <Select
+                  className="select-block"
                   defaultValue="1"
-                  style={{ width: 120 }}
+                  style={{ width: "100%" }}
                   // onChange={(value) => setBlockValue(value)}
                   options={[
                     { value: "1", label: "--Chọn block--" },
@@ -299,17 +304,11 @@ export default function page() {
                   ]}
                 />
               </Col>
-              <Col
-                span={6}
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
+              <Col span={6}>
                 <Select
+                  className="select-region"
                   defaultValue="EIRNo"
-                  style={{ width: 120 }}
+                  style={{ width: "100%" }}
                   // onChange={(value) => setRegionValue(value)}
                   options={[
                     { value: "1", label: "--Chọn Vùng--" },
@@ -317,9 +316,11 @@ export default function page() {
                   ]}
                 />
               </Col>
-              <Col span={4}>
+              <Col span={6}>
                 <Button
+                  className="btn-load"
                   type="primary"
+                  style={{ width: "100%" }}
                   onClick={() =>
                     showError("Load fail/ Không có dữ liệu Cont stacking")
                   }
@@ -330,28 +331,36 @@ export default function page() {
             </Row>
             <Row>
               <Col span={24} style={{ marginTop: "10px" }}>
-                <AgGridComponent
-                  rowData={rowDataContainerDetail || []}
-                  columnDefs={columnDefsContainerDetail}
-                  gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                  rowSelection="single"
-                  onRowDoubleClicked={(event) =>
-                    setSelectedContainer(event.data)
-                  }
-                />
+                <div className="aggrid-modern">
+                  <AgGridComponent
+                    rowData={rowDataContainerDetail || []}
+                    columnDefs={columnDefsContainerDetail}
+                    gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                    rowSelection="single"
+                    columnFlex={1}
+                    onRowDoubleClicked={(event) =>
+                      setSelectedContainer(event.data)
+                    }
+                  />
+                </div>
               </Col>
             </Row>
           </Card>
-          <Card className="bot">
-            <Row style={{ height: "100%" }}>
-              <Col span="20">
+          <Card className="bot card-bot">
+            <Row style={{ height: "100%" }} gutter={[0, 12]}>
+              <Col span={20}>
                 <Row className="row">
-                  <Col span={12} className="textTitle">
+                  <Col span={24} className="textTitle">
                     <span>Số Container: </span>
+                    <span>{selectedContainer?.containerNo}</span>
                   </Col>
-                  <Col span={12} className="text">
-                    <span>Vị trí cont: </span> <br />
+                  <Col span={24} className="">
+                    <span>Vị trí cont: </span>
+                    <span>{selectedContainer?.location}</span>
+                  </Col>
+                  <Col span={24} className="">
                     <span>Thiết bị: </span>
+                    <span>{selectedContainer?.device}</span>
                   </Col>
                 </Row>
                 <Row className="row">
@@ -360,8 +369,9 @@ export default function page() {
                   </Col>
                 </Row>
               </Col>
-              <Col span="4">
+              <Col span={4}>
                 <Button
+                  className="btn-confirm"
                   onClick={() => showError("Vui lòng xác định số container")}
                   style={{ width: "100%", height: "100%" }}
                   type="primary"

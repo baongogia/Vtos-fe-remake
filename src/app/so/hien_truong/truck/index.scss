@@ -1,3 +1,72 @@
+.action-buttons-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.equipment-btn {
+  font-size: 1.2rem;
+  height: 44px;
+  border-radius: 24px;
+  padding: 0 36px;
+  box-shadow: 0 2px 12px rgba(38, 91, 142, 0.15);
+  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
+  color: #fff;
+  border: none;
+  transition: box-shadow 0.2s, background 0.2s;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease-in-out !important;
+}
+
+.equipment-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%) !important;
+  color: #fff !important;
+}
+
+.selection-group {
+  display: flex;
+  gap: 16px;
+}
+
+.modern-btn {
+  border-radius: 20px;
+  padding: 0 28px;
+  height: 40px;
+  font-size: 1.05rem;
+  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 8px rgba(38, 91, 142, 0.1);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease-in-out !important;
+
+  &:hover {
+    color: #fff !important;
+  }
+  &:hover {
+    background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%) !important;
+    box-shadow: 0 4px 16px rgba(38, 91, 142, 0.2) !important;
+    transform: translateY(-2px);
+  }
+}
+.modern-btn.selected {
+  background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+  color: #ffd700;
+  box-shadow: 0 4px 20px rgba(38, 91, 142, 0.25);
+}
+.anticon {
+  font-size: 1.2em;
+  vertical-align: middle;
+  transition: color 0.3s, filter 0.3s;
+}
 ul li {
   list-style: none;
 }
@@ -5,54 +74,50 @@ ul li {
 .equipment-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   max-height: 400px;
-  overflow-y: scroll;
-  padding-right: 12px; // Tạo khoảng cách giữa nội dung và thanh scroll
+  overflow-y: auto;
 
   .equipment-box {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
+    padding: 18px 24px;
     font-weight: 600;
-    font-size: 1rem;
-    background-color: #e6f7ff;
-    border-radius: 8px;
+    font-size: 1.08rem;
+    background: linear-gradient(90deg, #e6f7ff 0%, #f0f5ff 100%);
+    border-radius: 16px;
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    box-shadow: 0 2px 12px rgba(38, 91, 142, 0.08);
+    border: 1.5px solid #dbeafe;
+    transition: background 0.25s, color 0.25s, box-shadow 0.25s, border 0.25s;
 
     &:hover {
-      background-color: #265b8e;
+      background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(38, 91, 142, 0.18);
+      border: 1.5px solid #4682b4;
     }
     .equipment-checkbox {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       cursor: pointer;
-      border: 2px solid #265b8e;
+      border: 2.5px solid #265b8e;
       appearance: none;
       outline: none;
       background-color: #fff;
+      box-shadow: 0 1px 4px rgba(38, 91, 142, 0.1);
+      transition: background 0.2s, border 0.2s;
       &:checked {
         background-color: #265b8e;
-        border-color: #265b8e;
+        border-color: #ffd700;
+        box-shadow: 0 0 8px #ffd700;
       }
     }
   }
   &::-webkit-scrollbar {
-    width: 12px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: #1b5ab3;
-    border-radius: 6px;
-    border: 3px solid #e6f7ff;
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: #f0f5ff;
-    border-radius: 6px;
+    display: none;
   }
 }
 
@@ -64,12 +129,6 @@ html.dark .equipment-list {
 
 .selection-button {
   position: relative;
-  &:hover {
-    .selection-checkbox {
-      background-color: #02b8fa;
-      border-color: #ffff;
-    }
-  }
   .selection-checkbox {
     position: absolute;
     top: 5px;
@@ -83,7 +142,6 @@ html.dark .equipment-list {
     border: 2px solid #02b8fa;
     transition: all 0.2s ease-in-out;
     &:checked {
-      background-color: #02b8fa;
       border-color: #ffff;
     }
   }
@@ -91,6 +149,8 @@ html.dark .equipment-list {
 
 .container-table {
   margin-top: 12px;
+  max-height: 290px;
+  overflow-y: auto;
   .ant-table {
     .ant-table-thead > tr > th {
       background-color: #265b8e;
@@ -99,7 +159,7 @@ html.dark .equipment-list {
       font-size: 1.2rem;
       text-align: center;
       border: 1px solid #5a94c7;
-      padding: 8px;
+      padding: 5px;
     }
 
     .ant-table-tbody > tr > td {
@@ -126,47 +186,80 @@ html.dark .container-table {
 
 .modal-tractor {
   .ant-modal-content {
-    background-color: #0e4da7;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(38, 91, 142, 0.18);
   }
   .ant-modal-title {
-    background-color: #0e4da7;
+    background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
     color: #fff;
-    font-weight: 600;
-    font-size: 1.2rem;
-    padding: 12px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    padding: 16px 24px;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
   }
-  &__closeIcon {
-    color: #ffff;
-    font-size: 1.2rem;
-    background-color: red;
-    width: 32px;
-    height: 32px;
+  .equipment-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    font-weight: 600;
+    font-size: 1.08rem;
+    background: linear-gradient(90deg, #f0f5ff 0%, #e3ecfa 100%);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(38, 91, 142, 0.07);
+    border: 1.5px solid #e3ecfa;
+    transition: background 0.25s, color 0.25s, box-shadow 0.25s, border 0.25s;
+
+    &:hover {
+      background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(38, 91, 142, 0.18);
+      border: 1.5px solid #4682b4;
+    }
+    .equipment-checkbox {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2.5px solid #4682b4;
+      appearance: none;
+      outline: none;
+      background-color: #fff;
+      box-shadow: 0 1px 4px rgba(38, 91, 142, 0.1);
+      transition: background 0.2s, border 0.2s;
+      &:checked {
+        background-color: #ffd700;
+        border-color: #ffd700;
+        box-shadow: 0 0 8px #ffd700;
+      }
+    }
+  }
+  .modal-tractor__closeIcon {
+    color: #fff;
+    font-size: 1.3rem;
+    background-color: #e53935;
+    width: 36px;
+    height: 36px;
     display: flex;
     justify-content: center;
     align-items: center;
     border-radius: 50%;
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(229, 57, 53, 0.15);
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
     animation: glowBreath 2s infinite ease-in-out;
   }
-
-  &.modal-shake {
-    animation: shake 0.5s ease-in-out;
+  .modal-tractor__closeIcon:hover {
+    background-color: #b71c1c;
+    box-shadow: 0 4px 16px rgba(229, 57, 53, 0.25);
   }
-
-  @keyframes glowBreath {
-    0% {
-      box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
-      transform: scale(1);
-    }
-    50% {
-      box-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
-      transform: scale(1.1);
-    }
-    100% {
-      box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
-      transform: scale(1);
-    }
-  }
-
   @keyframes shake {
     0% {
       transform: translateX(0);

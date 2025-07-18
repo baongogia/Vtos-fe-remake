@@ -16,6 +16,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import dayjs from "dayjs";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import { getCategoryTable } from "@/services/ca/api";
 
 interface ApiHistoryRecord {
   method: string;
@@ -94,11 +95,23 @@ const DetailButtonRenderer = (props: ICellRendererParams) => {
   );
 };
 
+const ACTION_OPTIONS = [
+  { label: "Thêm", value: "create" },
+  { label: "Xóa", value: "delete" },
+  { label: "Sửa", value: "update" },
+];
+const LEVEL_OPTIONS = [
+  { label: "Tất cả", value: "" },
+  { label: "Thành công", value: "info" },
+  { label: "Thất bại", value: "error" },
+];
+
 const ApiHistory: React.FC = () => {
   const [form] = Form.useForm();
-  console.log({ form });
   const t = useTranslations("ApiHistory");
-
+  const [tableEffectOptions, setTableEffectOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   // Function to format UTC timestamp to UTC+7
   const formatToUTC7 = (timestamp: string) => {
     if (!timestamp) return "";
@@ -131,6 +144,25 @@ const ApiHistory: React.FC = () => {
   // const [total, setTotal] = useState(0);
   // const [currentPage, setCurrentPage] = useState(1);
   // const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    let isMounted = true;
+    (async () => {
+      try {
+        const res = await getCategoryTable();
+        const models = Array.isArray(res?.data?.models) ? res.data.models : [];
+        const options = [
+          { label: "Tất cả", value: "" },
+          ...models.map((model: string) => ({ label: model, value: model })),
+        ];
+        if (isMounted) setTableEffectOptions(options);
+      } catch {
+        if (isMounted) setTableEffectOptions([{ label: "Tất cả", value: "" }]);
+      }
+    })();
+    return () => { isMounted = false; };
+  }, []);
+
   const [columnDefs] = useState<ColDef[]>([
     {
       field: "method",
@@ -196,7 +228,6 @@ const ApiHistory: React.FC = () => {
   ]);
   const isActionRef = useRef("");
   const mes = useTranslations("HandleNotion");
-  // console.log(loading);
 
   const fetchDataCus = async (page = 1, append = false) => {
     setLoading(true);
@@ -204,34 +235,22 @@ const ApiHistory: React.FC = () => {
       // Lấy giá trị từ form
       const values = await form.getFieldsValue();
       const {
-        service,
-        resource,
-        status,
+        level,
+        startDate,
+        endDate,
+        message,
+        tableEffect,
         action,
-        startDate,
-        endDate,
-        message,
-        sortField,
-        sortOrder,
+        keyword,
       } = values;
-      const pageSizeValue = pageSize;
-      const from = (page - 1) * pageSizeValue;
-      const searchFilter: any[] = [];
-      // Thêm filter cho resource, status, action nếu có
-      if (resource) searchFilter.push({ field: "resource", value: resource });
-      if (status) searchFilter.push({ field: "status", value: status });
-      if (action) searchFilter.push({ field: "action", value: action });
       const res = await getApiLog(
-        searchFilter,
-        from,
-        pageSizeValue,
-        service,
-        undefined, // bỏ level
+        level,
         startDate,
         endDate,
         message,
-        sortField,
-        sortOrder
+        tableEffect,
+        action,
+        keyword
       );
       console.log("API Response:", res);
 
@@ -291,7 +310,7 @@ const ApiHistory: React.FC = () => {
         setRowData(processedData);
       }
       // Kiểm tra còn dữ liệu không
-      if (processedData.length < pageSizeValue) {
+      if (processedData.length < pageSize) {
         setHasMore(false);
       } else {
         setHasMore(true);
@@ -479,43 +498,43 @@ const ApiHistory: React.FC = () => {
                   <input type="hidden" />
                 </Form.Item>
               </Col>
-
               <Col span={8}>
-                <Form.Item name="status" style={{ padding: 0, margin: 0 }}>
+                <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
                   <Cselect
-                    options={[
-                      { label: t("success"), value: 200 },
-                      { label: t("failed"), value: 500 },
-                    ]}
+                    label="Trạng thái"
                     allowClear
-                    label={t("status")}
+                    options={LEVEL_OPTIONS}
                   />
                 </Form.Item>
               </Col>
               <Col span={8}>
                 <Form.Item name="action" style={{ padding: 0, margin: 0 }}>
-                  <Cselect label={t("action")} allowClear />
+                  <Cselect
+                    label={t("action")}
+                    allowClear
+                    options={ACTION_OPTIONS}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="resource" style={{ padding: 0, margin: 0 }}>
-                  <CInputLabel label={t("resource")} allowClear />
+                <Form.Item name="tableEffect" style={{ padding: 0, margin: 0 }}>
+                  <Cselect
+                    label="Tên bảng"
+                    allowClear
+                    options={tableEffectOptions}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="message" style={{ padding: 0, margin: 0 }}>
-                  <CInputLabel label={t("messagefind")} allowClear />
+                <Form.Item name="keyword" style={{ padding: 0, margin: 0 }}>
+                  <CInputLabel label="Nội dung tìm kiếm" allowClear />
                 </Form.Item>
               </Col>
             </Row>
           </Form>
         }
         content2={
-          <div
-            ref={scrollContainerRef}
-            style={{ height: 600, overflow: "auto" }}
-            onScroll={handleGridScroll}
-          >
+          <div ref={scrollContainerRef} onScroll={handleGridScroll}>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

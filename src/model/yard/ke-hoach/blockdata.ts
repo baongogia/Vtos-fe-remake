@@ -36,4 +36,7 @@ export interface ContainerData {
   classUnno: string;
   oog: string;
   jobStatus?: string;
+  isSearch?: boolean;
+  colorContainer?: string;
+  cYardJob?: string;
 }

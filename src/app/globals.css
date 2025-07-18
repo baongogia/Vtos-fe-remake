@@ -3,25 +3,9 @@
 @import "~@ag-grid-community/styles/ag-grid.css";
 @import "~@ag-grid-community/styles/ag-theme-alpine.css";
 
-/* ::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  background: transparent;
-} */
-
-/* ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: transparent;
-} */
-
 /* Firefox */
 * {
-  /* scrollbar-width: none; */
-  /* scrollbar-color: transparent transparent; */
-  -ms-overflow-style: none; /* IE and Edge Legacy */
+  -ms-overflow-style: none;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -41,15 +25,6 @@ body::-webkit-scrollbar {
   height: 0;
 }
 
-body.no-overflow-x {
-  overflow-x: unset !important;
-}
-main.ant-layout-content {
-  overflow-x: unset !important;
-  overflow-y: auto !important;
-  height: 70vh !important;
-}
-
 .ag-watermark {
   display: none !important;
 }
@@ -67,11 +42,8 @@ main.ant-layout-content {
 
 #newRowsCountt:focus {
   border-color: #3a9fc7;
-  /* Đổi màu viền khi active */
   box-shadow: 0 0 5px rgba(93, 201, 239, 0.5);
-  /* Hiệu ứng bóng mờ */
   outline: none;
-  /* Loại bỏ viền mặc định */
 }
 
 .ant-layout {

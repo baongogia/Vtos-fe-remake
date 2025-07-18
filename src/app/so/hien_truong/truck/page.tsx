@@ -9,6 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import classNames from "classnames";
+import { FaTractor, FaDownload, FaUpload, FaSyncAlt } from "react-icons/fa";
 
 const equipmentList: Equipment[] = [
   { EQU_NO: "CP1", MKR_NAME: "DK CP1" },
@@ -31,6 +32,70 @@ const equipmentList: Equipment[] = [
 ];
 
 const dataSourceTable1 = [
+  {
+    key: "1",
+    container: "HHCU9088761",
+    job: "DF",
+    dropPosition: "---",
+    crane: "---",
+    liftPosition: "---",
+  },
+  {
+    key: "2",
+    container: "MSCU0998778",
+    job: "DF",
+    dropPosition: "B-03-05-4",
+    crane: "KM02",
+    liftPosition: "---",
+  },
+  {
+    key: "1",
+    container: "HHCU9088761",
+    job: "DF",
+    dropPosition: "---",
+    crane: "---",
+    liftPosition: "---",
+  },
+  {
+    key: "2",
+    container: "MSCU0998778",
+    job: "DF",
+    dropPosition: "B-03-05-4",
+    crane: "KM02",
+    liftPosition: "---",
+  },
+  {
+    key: "1",
+    container: "HHCU9088761",
+    job: "DF",
+    dropPosition: "---",
+    crane: "---",
+    liftPosition: "---",
+  },
+  {
+    key: "2",
+    container: "MSCU0998778",
+    job: "DF",
+    dropPosition: "B-03-05-4",
+    crane: "KM02",
+    liftPosition: "---",
+  },
+  {
+    key: "1",
+    container: "HHCU9088761",
+    job: "DF",
+    dropPosition: "---",
+    crane: "---",
+    liftPosition: "---",
+  },
+  {
+    key: "2",
+    container: "MSCU0998778",
+    job: "DF",
+    dropPosition: "B-03-05-4",
+    crane: "KM02",
+    liftPosition: "---",
+  },
   {
     key: "1",
     container: "HHCU9088761",
@@ -91,20 +156,19 @@ const rowData: RowData[] = [];
 
 export default function Trucker() {
   const t = useTranslations("Trucker");
+  const gridRef = useRef<AgGridReact>(null);
   const [isTractorModalOpen, setIsTractorModalOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] =
     useState<string>("Chọn thiết bị....");
-  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string | null>(
-    null
-  );
   const [selectedButton, setSelectedButton] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
 
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string | null>(
+    null
+  );
   const handleButtonClick = (buttonType: string) => {
     setSelectedButton(buttonType);
   };
-
-  const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs: ColDef[] = [
     {
@@ -170,7 +234,7 @@ export default function Trucker() {
     <LayoutContent
       layoutType={3}
       content1={
-        <div>
+        <>
           <div
             className=""
             style={{
@@ -181,80 +245,46 @@ export default function Trucker() {
           >
             Tác vụ
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
+
+          <div className="action-buttons-wrapper">
             <Button
-              style={{
-                padding: "0 40px",
-                fontSize: "1.2rem",
-                backgroundColor: "#265b8e",
-                color: "white",
-                boxShadow: "0 0 5px #265b8e",
-                border: "none",
-              }}
+              className="modern-btn equipment-btn"
               onClick={showModal}
+              icon={<FaTractor className="anticon" />}
             >
               {selectedEquipment}
             </Button>
 
-            <div style={{ display: "flex", gap: "12px" }}>
+            <div className="selection-group">
               <Button
-                style={{
-                  padding: "0 40px",
-                  fontSize: "1rem",
-                  backgroundColor: "#265b8e",
-                  color: "white",
-                  border: "none",
-                }}
-                className="selection-button"
+                className={
+                  "modern-btn selection-btn" +
+                  (selectedButton === "import" ? " selected" : "")
+                }
                 onClick={() => handleButtonClick("import")}
+                icon={<FaDownload className="anticon" />}
               >
                 {t("import")}
-                <input
-                  className="selection-checkbox"
-                  type="checkbox"
-                  checked={selectedButton === "import"}
-                  readOnly
-                />
               </Button>
-
               <Button
-                style={{
-                  padding: "0 40px",
-                  fontSize: "1rem",
-                  backgroundColor: "#265b8e",
-                  color: "white",
-                  border: "none",
-                }}
-                className="selection-button"
+                className={
+                  "modern-btn selection-btn" +
+                  (selectedButton === "export" ? " selected" : "")
+                }
                 onClick={() => handleButtonClick("export")}
+                icon={<FaUpload className="anticon" />}
               >
                 {t("export")}
-                <input
-                  className="selection-checkbox"
-                  type="checkbox"
-                  checked={selectedButton === "export"}
-                  readOnly
-                />
               </Button>
-
               <Button
-                style={{
-                  padding: "0 40px",
-                  fontSize: "1rem",
-                  backgroundColor: "#265b8e",
-                  color: "white",
-                  border: "none",
-                }}
-                className="selection-button"
+                className={
+                  "modern-btn selection-btn" +
+                  (selectedButton === "reHandling" ? " selected" : "")
+                }
                 onClick={() => handleButtonClick("reHandling")}
+                icon={<FaSyncAlt className="anticon" />}
               >
                 {t("reHandling")}
-                <input
-                  className="selection-checkbox"
-                  type="checkbox"
-                  checked={selectedButton === "reHandling"}
-                  readOnly
-                />
               </Button>
             </div>
           </div>
@@ -274,16 +304,10 @@ export default function Trucker() {
             })}
             title={t("tractor")}
             open={isTractorModalOpen}
+            closeIcon={null}
             onCancel={handleCancel}
-            closeIcon={
-              <span
-                onClick={() => setIsTractorModalOpen(false)}
-                className="modal-tractor__closeIcon"
-              >
-                ✖
-              </span>
-            }
             footer={null}
+            centered
           >
             <ul className="equipment-list">
               {equipmentList.map((equipment, idx) => (
@@ -302,18 +326,22 @@ export default function Trucker() {
                 </li>
               ))}
             </ul>
+            <span
+              onClick={() => setIsTractorModalOpen(false)}
+              className="modal-tractor__closeIcon"
+            >
+              ✖
+            </span>
           </Modal>
-        </div>
+        </>
       }
       content2={
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
-          // onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
-          // onSelectionChanged={onSelectionChanged}
+          columnFlex={1}
           maxRowsVisible={12}
-          columnFlex={0}
         />
       }
     />

@@ -352,6 +352,12 @@ export const geBlockDetail = (searchFilter: SearchFilter[] = []) => {
     `/v1/yard-planning/hien-thi-toan-block/container-info${queryString}`
   );
 };
+export const geYardJob = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/yard-planning/hien-thi-toan-block/cong-viec-bai${queryString}`
+  );
+};
 
 export const blockCoordinate = (
   id: string,
