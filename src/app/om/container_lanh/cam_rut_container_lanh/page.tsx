@@ -987,7 +987,7 @@ function PlugUnPlugReeferContainer() {
                           style={{ width: "100%", height: "36px" }}
                           defaultValue={null}
                           options={[
-                            { value: null, label: "*" },
+                            { value: "*", label: "*" },
                             { value: 1, label: "Nhập" },
                             { value: 3, label: "Xuất" },
                           ]}

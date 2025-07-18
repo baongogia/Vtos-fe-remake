@@ -4,15 +4,26 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import LockConfirmModal from "@/components/LockViewAskModal";
+import LockViewWrapper from "@/components/LockViewComponent/components/LockViewWrapper";
+import { useLockView } from "@/hooks/useLockView";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { getBlockData, getBlockOtp, updateBayRef } from "@/services/yard/api";
+import useSocket from "@/hooks/useSocket";
+import {
+  getBlockData,
+  getBlockOtp,
+  getUserSequenceSetup,
+  lockBlock,
+  unlockBlock,
+  updateBayRef,
+} from "@/services/yard/api";
 import { findUniqueItems } from "@/utils/client/findUniqueItems";
+import { createLockHandler } from "@/utils/client/lockHelper";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row, Spin } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RiLock2Line } from "react-icons/ri";
 import BayView from "./Bay";
 import RowView from "./Row";
 
@@ -33,7 +44,6 @@ export default function LiftOnOffOrder() {
     { typeCd: string; block: string; detail: string; unitKey?: string }[]
   >([]);
   const [selectedTypeCd, setSelectedTypeCd] = useState<string>("");
-
   const [bays, setBays] = useState<
     {
       typeCd?: string;
@@ -48,6 +58,59 @@ export default function LiftOnOffOrder() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSaveEffect, setShowSaveEffect] = useState(false); // New state for save effect
+  const socket = useSocket();
+
+  const fetchCurrentAction = useCallback(async () => {
+    try {
+      if (!selectedBlock) return;
+      const res = await getUserSequenceSetup(selectedBlock);
+      if (res.data?.statusCode === 409) {
+        updateViewState("VIEW", true, false);
+        setLockBy(null);
+      } else {
+        setLockBy(res.data);
+        updateViewState("LOCK", false, true);
+      }
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+      updateViewState("VIEW", true, false);
+      setLockBy(null);
+    }
+  }, [selectedBlock]);
+
+  const fetchCurrentActionSilent = async () => {
+    try {
+      if (!selectedBlock) return;
+      const res = await getUserSequenceSetup(selectedBlock);
+      if (res.data?.statusCode === 409) {
+        updateViewState("VIEW", false, true);
+      } else {
+        updateViewState("LOCK", false, true);
+      }
+    } catch (e) {
+      console.log(e);
+      updateViewState("VIEW", false, true);
+    }
+  };
+
+  const {
+    showModal,
+    currentAction,
+    showLockView,
+    setLockBy,
+    lockBy,
+    currentUserName,
+    updateViewState,
+    setCurrentAction,
+  } = useLockView(socket, selectedBlock, {
+    lockEvent: "LOCK_BLOCK",
+    unlockEvent: "UNLOCK_BLOCK",
+    fetchCurrentActionSilent: fetchCurrentActionSilent,
+    getLockMessage: (lockBy) => `Block này đã bị khóa bởi ${lockBy}`,
+  });
+
+  const handleLockBlock = createLockHandler(selectedBlock, lockBlock);
+  const handleUnLockGanCau = createLockHandler(selectedBlock, unlockBlock);
 
   const fetchBlockOptions = async () => {
     try {
@@ -158,7 +221,8 @@ export default function LiftOnOffOrder() {
 
   useEffect(() => {
     fetchBlockOptions();
-  }, []);
+    fetchCurrentAction();
+  }, [fetchCurrentAction]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -168,9 +232,6 @@ export default function LiftOnOffOrder() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-
-  console.log("Block Data:", blockData);
-  console.log("Default Block:", defaultBlock);
 
   const saveSequence = async () => {
     //fiter ra cá item nào tồn tại unitKey , tách ra làm 2 mảng , 1 mảng item có unikey, 1 mảng item không có unitKey
@@ -274,6 +335,10 @@ export default function LiftOnOffOrder() {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(
     (count: number) => {
+      if (currentUserName !== lockBy) {
+        showWarning(`Không thể thao tác vì block này đã bị khóa bởi ${lockBy}`);
+        return;
+      }
       if (count > 0) {
         const newRows: any[] = [];
         for (let i = 0; i < count; i++) {
@@ -291,7 +356,7 @@ export default function LiftOnOffOrder() {
         showError(mes("error.invalidRowCount"));
       }
     },
-    [mes, selectedBlock, blockData]
+    [mes, selectedBlock, blockData, currentUserName, lockBy]
   );
 
   // Add CSS for save animation
@@ -312,167 +377,190 @@ export default function LiftOnOffOrder() {
   }, []);
 
   return (
-    <LayoutContent
-      layoutType={13}
-      content1={
-        <Row style={{ display: "flex", alignItems: "center" }}>
-          <Col span={11}>
-            <Cselect
-              style={{ width: "70%", height: 36 }}
-              options={blockOptions}
-              label="Block"
-              showSearch
-              allowClear
-              onChange={(val) => {
-                setSelectedBlock(val);
-                fetchBlockData(val);
-              }}
-            />
-          </Col>
-          {selectView()}
-          <Col
-            style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}
-            span={9}
-          >
-            <Cbutton
-              origin={{
-                bgcolor: isDeleteMode ? "#555" : "#D83232",
-                color: "white",
-                hoverBgColor: isDeleteMode ? "#777" : "#D83232",
-              }}
-              onClick={() => setIsDeleteMode(!isDeleteMode)}
-            >
-              {isDeleteMode ? "Đang ở chế độ xóa" : t("deleteOrder")}
-            </Cbutton>
-            <Cbutton onClick={saveSequence} disabled={isLoading || isSaving}>
-              {isSaving ? (
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
-                  <Spin size="small" />
-                  <span>Đang lưu...</span>
-                </div>
-              ) : (
-                t("saveOrder")
-              )}
-            </Cbutton>
-            <Cbutton
-              style={{
-                display: "flex",
-                alignItems: "center",
-                padding: 12,
-                gap: 8,
-              }}
-              origin={{
-                bgcolor: "#D83232",
-                color: "white",
-                hoverBgColor: "#D83232",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <RiLock2Line size={16} />
-                <div className=""> {t("lockBlock")}</div>
-              </div>
-            </Cbutton>
-          </Col>
-        </Row>
-      }
-      content2={
-        <AgGridComponent
-          gridRef={gridRef}
-          rowData={blockData}
-          columnDefs={columnDefs}
-          onSelectionChanged={onSelectionChanged}
-          onCellValueChanged={onCellValueChanged}
-          showActionButtons
-          actionButtonsProps={{
-            hideSave: true,
-            hideDelete: true,
-            hideDivider: true,
-            rowSelected,
-            modalInitialCount: 1,
-            showAddRowsModal: true,
-            onModalOk: handleModalOk,
+    <>
+      {showModal && (
+        <LockConfirmModal
+          visible={showModal}
+          onConfirm={async () => {
+            await handleLockBlock();
+            updateViewState("LOCK", false, true);
+          }}
+          onCancel={() => {
+            updateViewState("VIEW", false, true);
           }}
         />
-      }
-      content3={
-        <>
-          <div style={getContent3Style()}>
-            {isLoading ? (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  height: "100%",
-                  flexDirection: "column",
-                  gap: "16px",
+      )}
+      <LayoutContent
+        layoutType={13}
+        content1={
+          <Row style={{ display: "flex", alignItems: "center" }}>
+            <Col span={11}>
+              <Cselect
+                style={{ width: "70%", height: 36 }}
+                options={blockOptions}
+                label="Block"
+                showSearch
+                allowClear
+                onChange={(val) => {
+                  setSelectedBlock(val);
+                  fetchBlockData(val);
                 }}
+              />
+            </Col>
+            {selectView()}
+            <Col
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "12px",
+              }}
+              span={9}
+            >
+              <Cbutton
+                origin={{
+                  bgcolor: isDeleteMode ? "#555" : "#D83232",
+                  color: "white",
+                  hoverBgColor: isDeleteMode ? "#777" : "#D83232",
+                }}
+                onClick={() => setIsDeleteMode(!isDeleteMode)}
               >
-                <Spin size="large" />
-                <div>Đang tải dữ liệu...</div>
-              </div>
-            ) : (
-              <>
-                {viewMode === "Bay" ? (
-                  <BayView
-                    BLOCK={selectedBlock}
-                    blockData={blockData}
-                    setBays={setBays}
-                    selectedTypeCd={selectedTypeCd}
-                    isDeleteMode={isDeleteMode}
-                  />
+                {isDeleteMode ? "Đang ở chế độ xóa" : t("deleteOrder")}
+              </Cbutton>
+              <Cbutton onClick={saveSequence} disabled={isLoading || isSaving}>
+                {isSaving ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Spin size="small" />
+                    <span>Đang lưu...</span>
+                  </div>
                 ) : (
-                  <RowView
-                    BLOCK={selectedBlock}
-                    blockData={blockData}
-                    selectedTypeCd={selectedTypeCd}
-                    setBays={setBays}
-                    isDeleteMode={isDeleteMode}
-                  />
+                  t("saveOrder")
                 )}
-              </>
-            )}
-            {showSaveEffect && !isLoading && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: "rgba(255, 255, 255, 0.7)",
-                  zIndex: 10,
-                  borderRadius: "8px",
-                }}
-              >
+              </Cbutton>
+            </Col>
+          </Row>
+        }
+        content2={
+          <AgGridComponent
+            gridRef={gridRef}
+            rowData={blockData}
+            columnDefs={columnDefs}
+            onSelectionChanged={onSelectionChanged}
+            onCellValueChanged={onCellValueChanged}
+            showActionButtons
+            actionButtonsProps={{
+              hideSave: true,
+              hideDelete: true,
+              hideDivider: true,
+              rowSelected,
+              modalInitialCount: 1,
+              showAddRowsModal: true,
+              onModalOk: handleModalOk,
+            }}
+          />
+        }
+        content3={
+          <>
+            <div style={getContent3Style()}>
+              {isLoading ? (
                 <div
                   style={{
                     display: "flex",
-                    flexDirection: "column",
+                    justifyContent: "center",
                     alignItems: "center",
-                    gap: "12px",
+                    height: "100%",
+                    flexDirection: "column",
+                    gap: "16px",
                   }}
                 >
                   <Spin size="large" />
+                  <div>Đang tải dữ liệu...</div>
+                </div>
+              ) : (
+                <>
+                  {viewMode === "Bay" ? (
+                    <BayView
+                      BLOCK={selectedBlock}
+                      blockData={blockData}
+                      setBays={setBays}
+                      selectedTypeCd={selectedTypeCd}
+                      isDeleteMode={isDeleteMode}
+                      lockBy={lockBy ?? ""}
+                      currentUser={currentUserName}
+                      currentAction={currentAction}
+                    />
+                  ) : (
+                    <RowView
+                      BLOCK={selectedBlock}
+                      blockData={blockData}
+                      selectedTypeCd={selectedTypeCd}
+                      setBays={setBays}
+                      isDeleteMode={isDeleteMode}
+                      lockBy={lockBy ?? ""}
+                      currentUser={currentUserName}
+                      currentAction={currentAction}
+                    />
+                  )}
+                </>
+              )}
+              {showSaveEffect && !isLoading && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    backgroundColor: "rgba(255, 255, 255, 0.7)",
+                    zIndex: 10,
+                    borderRadius: "8px",
+                  }}
+                >
                   <div
                     style={{
-                      fontWeight: "bold",
-                      color: "#4CAF50",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "12px",
                     }}
                   >
-                    Đang lưu thứ tự...
+                    <Spin size="large" />
+                    <div
+                      style={{
+                        fontWeight: "bold",
+                        color: "#4CAF50",
+                      }}
+                    >
+                      Đang lưu thứ tự...
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </>
-      }
-    />
+              )}
+            </div>
+          </>
+        }
+      />
+      {showLockView && (
+        <LockViewWrapper
+          lockBy={lockBy ?? ""}
+          mode={currentAction}
+          onChangeMode={async (mode) => {
+            if (mode === currentAction) return;
+            if (mode === "LOCK") await handleLockBlock();
+            else await handleUnLockGanCau();
+            setCurrentAction(mode);
+          }}
+          targetName="Block"
+        />
+      )}
+    </>
   );
 }

@@ -25,9 +25,24 @@ const nextConfig = {
   productionBrowserSourceMaps: false, // ⛔ Tắt source maps cho browser
   swcMinify: true, // ✅ Dùng SWC để minify
 
-  // i18n: {
-  //   locales: ["en", "vi"], // Khai báo các ngôn ngữ
-  //   defaultLocale: "vi",
+  // experimental: {
+  //   rollupOptions: {
+  //     output: {
+  //       manualChunks(id) {
+  //         if (id.includes("node_modules")) {
+  //           if (id.includes("react")) {
+  //             return "react-vendor";
+  //           }
+  //           if (id.includes("next-intl")) {
+  //             return "intl-vendor";
+  //           }
+  //           // Add more large dependencies as needed
+  //           return "vendor";
+  //         }
+  //       },
+  //       chunkFileNames: "[name]-[hash].js",
+  //     },
+  //   },
   // },
 };
 

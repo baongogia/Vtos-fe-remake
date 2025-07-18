@@ -84,7 +84,7 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
-        style={style}
+        style={{ height: "36px", ...style }}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         showSearch={showSearch}

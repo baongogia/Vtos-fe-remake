@@ -191,6 +191,18 @@ export const deleteBayRef = (id: string) => {
   return api.delete(`/v1/yard-planning/sequence-setup/${id}`);
 };
 
+export const getUserSequenceSetup = (block: string) => {
+  return api.get(`/v1/yard-planning/sequence-setup/user-lock?block=${block}`);
+};
+
+export const lockBlock = (block: string) => {
+  return api.post(`/v1/yard-planning/sequence-setup/lock-act/${block}`);
+};
+
+export const unlockBlock = (block: string) => {
+  return api.post(`/v1/yard-planning/sequence-setup/unlock-act/${block}`);
+};
+
 // Kế hoạch vùng
 
 export const getSettingList = (
@@ -334,9 +346,10 @@ export const geBlockAllData = () => {
   return api.get("/v1/yard-planning/hien-thi-toan-block");
 };
 
-export const geBlockDetail = (params = { offset: 0, limit: 15 }) => {
+export const geBlockDetail = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/yard-planning/hien-thi-toan-block/container-info?offset=${params.offset}`
+    `/v1/yard-planning/hien-thi-toan-block/container-info${queryString}`
   );
 };
 

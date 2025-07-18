@@ -31,6 +31,7 @@
 html,
 body {
   scrollbar-width: none;
+  height: 100vh;
   -ms-overflow-style: none;
 }
 
@@ -42,6 +43,11 @@ body::-webkit-scrollbar {
 
 body.no-overflow-x {
   overflow-x: unset !important;
+}
+main.ant-layout-content {
+  overflow-x: unset !important;
+  overflow-y: auto !important;
+  height: 70vh !important;
 }
 
 .ag-watermark {

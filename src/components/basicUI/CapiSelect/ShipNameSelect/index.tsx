@@ -78,6 +78,10 @@ const CSelectShipName: React.FC<AutoCompleteShipProps> = ({
         onChange={(val) => {
           onChange?.(val);
           setIsLabelFloating(!!val);
+          const exist = shipData.some((ship) => ship.shipName === val);
+          if (!exist && onSelectShip) {
+            onSelectShip(undefined as any);
+          }
         }}
         onSelect={(val) => {
           const selectedShip = shipData.find((ship) => ship.shipName === val);
@@ -86,7 +90,7 @@ const CSelectShipName: React.FC<AutoCompleteShipProps> = ({
           }
         }}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: "36px", ...style }}
         placeholder={placeholder}
         options={shipData.map((ship) => ({
           value: ship.shipName,

@@ -354,6 +354,19 @@ export const getListQty = (shipKey: string, shipCD: string) => {
   return api.get(url);
 };
 
+// get nguoi dang su dung cau
+export const getUserUsingGCWork = (shipKey: string) => {
+  return api.get(`/v1/ship-planning/gan-cau/user-lock?shipKey=${shipKey}`);
+};
+
+export const lockGanCau = (shipKey: string) => {
+  return api.post(`/v1/ship-planning/gan-cau/lock-act/${shipKey}`);
+};
+
+export const unlockGanCau = (shipKey: string) => {
+  return api.post(`/v1/ship-planning/gan-cau/unlock-act/${shipKey}`);
+};
+
 export const addListOrder = (data: dtoImExSeq) => {
   return api.post(`/v1/ship-planning/gan-cau`, data);
 };

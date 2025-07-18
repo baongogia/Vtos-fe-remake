@@ -26,6 +26,9 @@ type RowViewProps = {
     >
   >;
   selectedTypeCd: string;
+  lockBy: string;
+  currentUser: string;
+  currentAction: "VIEW" | "LOCK";
 };
 
 interface DrawRow {
@@ -46,13 +49,15 @@ interface Data {
   rowIdx: number;
 }
 
-
 const RowView: React.FC<RowViewProps> = ({
   BLOCK,
   setBays,
   blockData,
   selectedTypeCd,
   isDeleteMode,
+  lockBy,
+  currentUser,
+  currentAction,
 }) => {
   const hasShownToast = useRef(false);
   const normalizeRow = (r: string) => r.padStart(2, "0");
@@ -79,7 +84,8 @@ const RowView: React.FC<RowViewProps> = ({
 
   // Original data reference to track changes
   const originalDataRef = useRef<Data[]>([]);
-  const t = useTranslations("RowView")
+  const t = useTranslations("RowView");
+  const isLockByCurrentUser = currentUser === lockBy;
   // Show data
   useEffect(() => {
     if (!BLOCK) {
@@ -175,6 +181,14 @@ const RowView: React.FC<RowViewProps> = ({
     bayIdx: number,
     rowIdx: number
   ) => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     setStartPoint({ row, bay, tier, bayIdx, rowIdx });
     setIsDragging(true);
     setTempSelectedCells([{ row, bay, tier }]);
@@ -250,6 +264,14 @@ const RowView: React.FC<RowViewProps> = ({
   // Các bay trong cùng row và tier đều dùng chung 1 refNo
   // refNo tăng dần liên tục theo thứ tự từng dòng và từng tầng
   const handleAddSelectedCells = () => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     const newCellsMap = new Map<string, Data>();
 
     // Gom cell theo row
@@ -311,6 +333,14 @@ const RowView: React.FC<RowViewProps> = ({
     bayIdx: number,
     tier: number
   ) => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     // Find the cell to delete
     const cellToDelete = data.find(
       (d) => d.row === row && d.bayIdx === bayIdx && d.tier === tier
@@ -518,6 +548,14 @@ const RowView: React.FC<RowViewProps> = ({
 
   // Handle cell click (single cell selection) - modified to use tier-based refNo
   const handleCellClick = (row: string, bayIdx: number, tier: number) => {
+    if (currentAction === "VIEW") {
+      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      return;
+    }
+    if (!isLockByCurrentUser) {
+      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      return;
+    }
     // Skip if cell already exists
     if (isCellFilled(row, bayIdx, tier)) return;
 

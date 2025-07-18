@@ -97,7 +97,7 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"

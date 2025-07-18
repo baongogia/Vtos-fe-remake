@@ -4007,11 +4007,13 @@
     "imVoy": "Import voyage",
     "exVoy": "Export voyage",
     "operator": "Operator",
-    "lane": "Lane",
+    "lane": "LaneCD",
     "otherPort": "Ship docked at another port",
     "update": "Update",
     "cancelVoy": "Cancel voyage",
-    "RegisterVoy": "Register voyage"
+    "RegisterVoy": "Register voyage",
+    "registerVessel": "Register voyage successfully!",
+    "errorRegisterVessel": "Register voyage failed!"
   },
   "TrainService": {
     "services": "Services",

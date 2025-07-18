@@ -1,33 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { LuSquareMousePointer } from "react-icons/lu";
-import { Col, Row, Spin } from "antd";
-import { ColorPicker } from "antd";
-import { SlSizeActual } from "react-icons/sl";
-import Image from "next/image";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import type { ColorPickerProps, GetProp } from "antd";
-import YBayDetail from "./YBayDetail";
-import "./index.scss";
-import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
-import Cbutton from "@/components/basicUI/Cbutton";
+import { showError } from "@/hooks/useNotification";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
 import {
+  areaCoordinate,
+  blockCoordinate,
   geBlockAllData,
   geBlockDetail,
-  blockCoordinate,
-  areaCoordinate,
 } from "@/services/yard/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import type { ColorPickerProps, GetProp } from "antd";
+import { Col, ColorPicker, Row, Spin } from "antd";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DraggableData, DraggableEvent } from "react-draggable";
+import { LuSquareMousePointer } from "react-icons/lu";
+import { SlSizeActual } from "react-icons/sl";
+import { TiDeleteOutline } from "react-icons/ti";
+import AreaDraggable from "./AreaDraggable";
+import BlockDraggable from "./BlockDraggable";
+import "./index.scss";
 
 interface AreaData {
   id: string;
@@ -35,9 +33,26 @@ interface AreaData {
   y: number;
   deg: number;
 }
-import JobTable from "./JobTable";
-import { TiDeleteOutline } from "react-icons/ti";
-import { showError } from "@/hooks/useNotification";
+const YBayDetail = dynamic(() => import("./YBayDetail"), {
+  loading: () => (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height: 60,
+        padding: 8,
+      }}
+    >
+      <Spin size="small" style={{ marginRight: 8 }} />
+    </div>
+  ),
+  ssr: false,
+});
+const JobTable = dynamic(() => import("./JobTable"), {
+  loading: () => <div>Đang tải JobTable...</div>,
+  ssr: false,
+});
 
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -302,9 +317,12 @@ export default function DisplayEntireBlock() {
     [blockBayKey: string]: { [cellKey: string]: any };
   }>({});
   // Temp refs for dragging
-  const tempBlockPosition = useRef<{ [key: number]: { x: number; y: number } }>(
-    {}
-  );
+  // Lưu vị trí tạm thời của block theo id
+  const tempBlockPosition = useRef<{
+    [blockId: string]: { x: number; y: number };
+  }>({});
+  // Lưu id block đang kéo
+  const draggingBlockId = useRef<string | null>(null);
   const tempAreaPosition = useRef<{ [key: number]: { x: number; y: number } }>(
     {}
   );
@@ -312,10 +330,8 @@ export default function DisplayEntireBlock() {
   const [mode, setMode] = useState("");
   const dragStartPosition = useRef({ x: 0, y: 0 });
   const [isDraggable, setIsDraggable] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSelectDetail, setIsSelectDetail] = useState(false);
-  const [isLoadingContainers, setIsLoadingContainers] = useState(false);
   const [combinedData, setCombinedData] = useState<ContainerData[]>([]);
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
   const [selectedBay, setSelectedBay] = useState<number | null>(null);
@@ -325,14 +341,9 @@ export default function DisplayEntireBlock() {
     "blocks"
   );
   const [loadedBays, setLoadedBays] = useState<
-    Record<string, Record<number, boolean>>
+    Record<string, Record<string, boolean>>
   >({});
-  const [containerPagination, setContainerPagination] = useState({
-    offset: 0,
-    limit: 15,
-    totalCount: 0,
-    hasMore: true,
-  });
+  const content3Ref = useRef<HTMLElement | null>(null);
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
     () =>
@@ -595,104 +606,104 @@ export default function DisplayEntireBlock() {
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
   const [areaData, setAreaData] = useState<AreaData[]>([]);
 
-  const fetchContainerData = useCallback(async (offset = 0, limit = 15) => {
-    try {
-      setIsLoadingContainers(true);
-      const response = await geBlockDetail({
-        limit: limit,
-        offset: offset,
-      });
-      // Update pagination info
-      setContainerPagination({
-        offset: offset,
-        limit: limit,
-        totalCount: response.data.count || 0,
-        hasMore: offset + response.data.data.length < response.data.count,
-      });
+  // 1. Add loadedBlockContainers state to track loaded blocks
+  const [loadedBlockContainers, setLoadedBlockContainers] = useState<
+    Record<string, Set<number>>
+  >({});
+  // 1. Thêm biến ref lưu block đang loading
+  const loadingBlockRef = useRef<Set<string>>(new Set());
 
-      // Merge data
-      if (offset === 0) {
-        // First batch: Replace existing data
-        // setDataDetail(response.data.data);
-        setCombinedData([...dataDetail2, ...response.data.data]);
-      } else {
-        // Subsequent batches: Append to existing data
-        // setDataDetail((prevData) => [...prevData, ...response.data.data]);
-        setCombinedData((prevData) => [
-          ...dataDetail2,
-          ...prevData,
-          ...response.data.data,
-        ]);
+  // 2. Update fetchContainerData to only take block (no offset/limit)
+  const fetchContainerData = useCallback(
+    async (block: string) => {
+      if (
+        loadedBlockContainers[block]?.has(0) ||
+        loadingBlockRef.current.has(block)
+      ) {
+        // Đã load hoặc đang loading, bỏ qua
+        return [];
       }
+      loadingBlockRef.current.add(block);
+      try {
+        const searchFilter = [
+          {
+            key: "cBlock",
+            type: FilterOperationType.Eq,
+            value: block,
+          },
+        ];
+        const response = await geBlockDetail(searchFilter);
+        setLoadedBlockContainers((prev) => {
+          const prevSet = prev[block]
+            ? new Set(Array.from(prev[block]!))
+            : new Set<number>();
+          prevSet.add(0);
+          return { ...prev, [block]: prevSet };
+        });
+        setCombinedData((prevData) => {
+          const filtered = prevData.filter((item) => item.block !== block);
+          return [...filtered, ...response.data.data];
+        });
+        return response.data.data;
+      } catch (error) {
+        console.error("Error fetching container data for block", block, error);
+        showError("Failed to load container data");
+        return [];
+      } finally {
+        loadingBlockRef.current.delete(block);
+      }
+    },
+    [loadedBlockContainers]
+  );
 
-      return response.data.data;
-    } catch (error) {
-      console.error("Error fetching container data:", error);
-      showError("Failed to load container data");
-      return [];
-    } finally {
-      setIsLoadingContainers(false);
-    }
-  }, []);
-
+  // 3. In fetchDataAllBlock, load containers per block as each block is loaded
   const fetchDataAllBlock = async () => {
     setIsLoading(true);
     try {
       const res = await geBlockAllData();
       const data = res.data?.[0];
-
-      const blocks = data?.blocks ?? [];
+      const blocks: BlockData[] = data?.blocks ?? [];
       const areas = data?.areas ?? [];
-
       setDataAllBlock(blocks);
       setAreaData(areas);
-
       // Transform block data
-      blocks.forEach((item: any) => {
+      blocks.forEach((item: BlockData) => {
         item.mxbay = Number(item.mxbay);
         item.mxrow = Number(item.mxrow);
         item.mxtier = Number(item.mxtier);
         item.x = Number(item.x);
         item.y = Number(item.y);
       });
-
       // Initialize loading states
       const blockLoadState: Record<string, boolean> = {};
-      const bayLoadState: Record<string, Record<number, boolean>> = {};
-
+      const bayLoadState: Record<string, Record<string, boolean>> = {};
       blocks.forEach((block: BlockData) => {
         blockLoadState[block.id] = false;
         bayLoadState[block.block] = {};
         for (let i = 1; i <= block.mxbay; i++) {
-          bayLoadState[block.block][i] = false;
+          bayLoadState[block.block][i.toString()] = false;
         }
       });
-
       setLoadedBlocks(blockLoadState);
       setLoadedBays(bayLoadState);
-
-      // Load initial container data (offset 0)
-      await fetchContainerData(0, containerPagination.limit);
-
-      // Load blocks gradually
+      // Gradually load blocks and their containers
       blocks.forEach((block: BlockData, blockIndex: number) => {
         setTimeout(() => {
           setLoadedBlocks((prev) => ({ ...prev, [block.id]: true }));
-
+          fetchContainerData(block.block.toString());
           for (let bayIndex = 1; bayIndex <= block.mxbay; bayIndex++) {
             setTimeout(() => {
               setLoadedBays((prev) => ({
                 ...prev,
-                [block.block]: {
-                  ...prev[block.block],
-                  [bayIndex]: true,
+                [block.block.toString()]: {
+                  ...prev[block.block.toString()],
+                  [bayIndex.toString()]: true,
                 },
               }));
             }, bayIndex * 150);
           }
         }, blockIndex * 300);
       });
-
       setTimeout(() => setIsLoading(false), 500);
     } catch (error) {
       console.log(error);
@@ -701,36 +712,39 @@ export default function DisplayEntireBlock() {
     }
   };
 
-  const loadMoreContainers = useCallback(() => {
-    if (!isLoadingContainers && containerPagination.hasMore) {
-      const nextOffset = containerPagination.offset + containerPagination.limit;
-      fetchContainerData(nextOffset, containerPagination.limit);
-    }
-  }, [
-    isLoadingContainers,
-    containerPagination.hasMore,
-    containerPagination.offset,
-    containerPagination.limit,
-    fetchContainerData,
-  ]);
+  // 4. Update scroll logic to load more containers for the current block
+  const loadMoreContainers = useCallback(
+    (block: string) => {
+      // No batching, just load per block if not already loaded
+      fetchContainerData(block);
+    },
+    [fetchContainerData]
+  );
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + document.documentElement.scrollTop >=
-        document.documentElement.offsetHeight - 100
-      ) {
-        loadMoreContainers();
+    const handleScroll = (event: Event) => {
+      const target = event.target as HTMLElement;
+      if (target.scrollTop + target.clientHeight >= target.scrollHeight - 100) {
+        // Use selectedBlock if in bays/bayDetail mode, else load for all visible blocks
+        if (selectedBlock) {
+          loadMoreContainers(selectedBlock);
+        } else if (dataAllBlock) {
+          dataAllBlock.forEach((block: BlockData) => {
+            loadMoreContainers(block.block);
+          });
+        }
       }
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [loadMoreContainers]);
+    const content3Element = document.querySelector(".content3");
+    if (content3Element) {
+      content3Ref.current = content3Element as HTMLElement;
+      content3Element.addEventListener("scroll", handleScroll);
+      return () => content3Element.removeEventListener("scroll", handleScroll);
+    }
+  }, [loadMoreContainers, selectedBlock, dataAllBlock]);
 
   useEffect(() => {
     fetchDataAllBlock();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // OPR Data
@@ -750,22 +764,11 @@ export default function DisplayEntireBlock() {
     { color: "lightgray", name: "KLM", quantity: 1430 },
   ];
   // Handle Drag
-  const handleDragStart = (e: DraggableEvent, data: DraggableData) => {
-    dragStartPosition.current = { x: data.x, y: data.y };
-    setIsDragging(false);
-  };
-
-  const handleBlockDrag =
-    (blockIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      const deltaX = data.x - dragStartPosition.current.x;
-      const deltaY = data.y - dragStartPosition.current.y;
-
-      requestAnimationFrame(() => {
-        tempBlockPosition.current[blockIndex] = {
-          x: dragStartPosition.current.x + deltaX,
-          y: dragStartPosition.current.y + deltaY,
-        };
-      });
+  // Khi bắt đầu kéo block, lưu lại vị trí bắt đầu và id block
+  const handleDragStart =
+    (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
+      dragStartPosition.current = { x: data.x, y: data.y };
+      draggingBlockId.current = blockId;
     };
 
   const handleDragArea =
@@ -775,21 +778,26 @@ export default function DisplayEntireBlock() {
       });
     };
 
+  // Khi kết thúc kéo block, chỉ cập nhật vị trí và gọi API cho block vừa kéo
   const handleDragEnd = () => {
-    setDataAllBlock((prevBlocks) =>
-      (prevBlocks ?? []).map((block, index) => {
-        const pos = tempBlockPosition.current[index];
-        if (pos) {
-          blockCoordinate(String(block.id), {
-            x: pos.x.toString(),
-            y: pos.y.toString(),
-          });
-          return { ...block, x: Math.max(0, pos.x), y: Math.max(0, pos.y) };
-        }
-        return block;
-      })
-    );
-
+    const blockId = draggingBlockId.current;
+    if (blockId && tempBlockPosition.current[blockId]) {
+      const pos = tempBlockPosition.current[blockId];
+      // Nếu hợp lệ, cập nhật vị trí và gọi API
+      setDataAllBlock((prevBlocks) =>
+        (prevBlocks ?? []).map((block) => {
+          if (String(block.id) === blockId) {
+            blockCoordinate(String(block.id), {
+              x: pos.x.toString(),
+              y: pos.y.toString(),
+            });
+            return { ...block, x: pos.x, y: pos.y };
+          }
+          return block;
+        })
+      );
+    }
+    // Xử lý area như cũ
     setAreaData((prevAreas) => {
       const updatedAreas = prevAreas.map((area, index) => {
         const pos = tempAreaPosition.current[index];
@@ -803,19 +811,16 @@ export default function DisplayEntireBlock() {
         }
         return area;
       });
-      // Sau khi cập nhật state, mới reset tempAreaPosition
       setTimeout(() => {
         tempAreaPosition.current = {};
       }, 0);
       return updatedAreas;
     });
-
-    // Reset tempBlockPosition sau khi setDataAllBlock xong
+    // Reset tempBlockPosition và draggingBlockId
     setTimeout(() => {
       tempBlockPosition.current = {};
+      draggingBlockId.current = null;
     }, 0);
-
-    setIsDragging(false);
   };
   // Operator
   const oprNum = (backgroundColor: string, oprCD: string, number: number) => {
@@ -875,7 +880,7 @@ export default function DisplayEntireBlock() {
         className="drag-container"
         style={{
           height: viewMode === "blocks" ? "80vh" : "88vh",
-          overflow: "auto",
+          // overflow: "auto",
           position: "relative",
         }}
       >
@@ -896,181 +901,73 @@ export default function DisplayEntireBlock() {
               </div>
             ) : (
               <>
+                {/* Loading indicator for blocks */}
+                {(() => {
+                  // Đếm số block đang loading
+                  const loadingBlockCount = Object.values(loadedBlocks).filter(
+                    (v) => !v
+                  ).length;
+                  if (loadingBlockCount > 0) {
+                    return (
+                      <div
+                        style={{
+                          position: "fixed",
+                          bottom: "20px",
+                          right: "20px",
+                          backgroundColor: "rgba(0, 0, 0, 0.8)",
+                          color: "white",
+                          padding: "10px 15px",
+                          borderRadius: "8px",
+                          zIndex: 1000,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          fontSize: "12px",
+                        }}
+                      >
+                        <Spin size="small" />
+                        <span>Đang tải {loadingBlockCount} block...</span>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
                 {/* Display all block */}
                 {(dataAllBlock ?? []).map((block: BlockData, index: number) => (
-                  <Draggable
+                  <BlockDraggable
                     key={block.id}
-                    disabled={!isDraggable}
-                    position={{ x: block.x, y: block.y }}
-                    onDrag={handleBlockDrag(index)}
-                    onStart={handleDragStart}
-                    onStop={handleDragEnd}
-                    grid={[1, 1]}
-                    scale={1}
-                    enableUserSelectHack={false}
-                  >
-                    <div
-                      className={`main-container ${
-                        loadedBlocks[block.id] ? "fade-in" : "hidden"
-                      }`}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        cursor: isDraggable ? "grab" : "default",
-                        width: `${
-                          block.mxbay * (block.mxrow * 10) +
-                          50 +
-                          (block.mxrow * 2 + 3)
-                        }px`,
-                        borderRight: "none",
-                        opacity: loadedBlocks[block.id] ? 1 : 0,
-                        transition: "opacity 0.5s ease-in-out",
-                      }}
-                    >
-                      {/* Block name */}
-                      <div
-                        style={{
-                          width: "100%",
-                          height: 45,
-                        }}
-                        className="main-container__blockName"
-                        onDoubleClick={
-                          isDragging === false
-                            ? () => {
-                                setSelectedBlock(block.block);
-                                setViewMode("bays");
-                              }
-                            : () => {}
-                        }
-                      >
-                        {block.block}
-                      </div>
-                      {/* Block Bay */}
-                      <div
-                        style={{
-                          display: "flex",
-                          width: "100%",
-                          height: 45,
-                          borderLeft: "1px solid var(--border-color)",
-                        }}
-                      >
-                        {[...Array(Number(block?.mxbay) || 0)].map(
-                          (_, bayIndex: number) => {
-                            const isLoaded: boolean =
-                              loadedBays[block.block]?.[bayIndex + 1] || false;
-                            return (
-                              <div
-                                key={bayIndex}
-                                style={{
-                                  borderRight: "1px solid var(--border-color)",
-                                  cursor: "pointer",
-                                  display: "flex",
-                                  justifyContent: "flex-end",
-                                }}
-                                onDoubleClick={
-                                  !isDragging
-                                    ? () => {
-                                        setSelectedBlock(block.block);
-                                        setSelectedBay(bayIndex + 1);
-                                        setViewMode("bayDetail");
-                                      }
-                                    : () => {}
-                                }
-                              >
-                                {isLoaded ? (
-                                  <YBayDetail
-                                    key={bayIndex}
-                                    index={bayIndex + 1}
-                                    MXROW={block.mxrow}
-                                    MXTIER={block.mxtier}
-                                    BLOCK={block.block}
-                                    SIZE={sizeSmall}
-                                    oprData={oprData}
-                                    combinedData={combinedData}
-                                    selectedColor={""}
-                                    isColorBrushMode={false}
-                                    jobList={[]}
-                                    selectedJobIndex={null}
-                                    isDeleteMode={false}
-                                    cellColors={
-                                      allCellColors[
-                                        `${block.block}_${bayIndex + 1}`
-                                      ] || {}
-                                    }
-                                    selectedContainer={null}
-                                    onBrushCells={() => {}}
-                                    viewMode={viewMode}
-                                  />
-                                ) : (
-                                  <div
-                                    className="bay-loading"
-                                    style={{
-                                      width: block.mxrow * 10,
-                                      height: 45,
-                                      display: "flex",
-                                      justifyContent: "center",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Spin size="small" />
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          }
-                        )}
-                      </div>
-                    </div>
-                  </Draggable>
+                    block={block}
+                    index={index}
+                    tempBlockPosition={tempBlockPosition}
+                    handleDragStart={handleDragStart}
+                    isDraggable={isDraggable}
+                    loadedBlocks={loadedBlocks}
+                    loadedBays={loadedBays}
+                    handleDragEnd={handleDragEnd}
+                    setSelectedBlock={setSelectedBlock}
+                    setViewMode={setViewMode}
+                    allCellColors={allCellColors}
+                    combinedData={combinedData}
+                    oprData={oprData}
+                    sizeSmall={sizeSmall}
+                    viewMode={viewMode}
+                  />
                 ))}
 
                 {/* Display all area */}
                 {areaData &&
                   areaData.map((area: AreaData, index: number) => (
-                    <Draggable
+                    <AreaDraggable
                       key={area.id}
-                      disabled={!isDraggable}
-                      // position={{ x: area.x, y: area.y }}
-                      axis="both"
-                      onDrag={handleDragArea(index)}
-                      onStart={handleDragStart}
-                      onStop={handleDragEnd}
-                      grid={[1, 1]}
-                      scale={1}
-                      enableUserSelectHack={false}
-                    >
-                      <div
-                        style={{
-                          position: "relative",
-                          cursor: isDraggable ? "grab" : "default",
-                        }}
-                      >
-                        <div
-                          style={{
-                            position: "absolute",
-                            width: 80,
-                            height: 45,
-                            border: "1px solid var(--border-color)",
-                            borderRight: "none",
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {area.id}
-                        </div>
-                        <div
-                          style={{
-                            height: 45,
-                            width: area.deg * 3,
-                            border: "1px dashed var(--border-color)",
-                            position: "absolute",
-                            left: 80,
-                          }}
-                        ></div>
-                      </div>
-                    </Draggable>
+                      area={area}
+                      index={index}
+                      isDraggable={isDraggable}
+                      handleDragArea={handleDragArea}
+                      handleDragStart={(e, data) =>
+                        handleDragStart(area.id)(e, data)
+                      }
+                      handleDragEnd={handleDragEnd}
+                    />
                   ))}
               </>
             )}
@@ -1409,10 +1306,7 @@ export default function DisplayEntireBlock() {
         content2={
           viewMode === "blocks" ? (
             <>
-              <Row
-                style={{ overflow: "auto", height: "80vh" }}
-                gutter={[12, 12]}
-              >
+              <Row gutter={[12, 12]}>
                 <Col span={24}>
                   <Cselect
                     style={{ borderRadius: 8 }}

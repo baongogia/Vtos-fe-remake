@@ -240,7 +240,7 @@ function LayoutContent({
                 height: "75vh",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
-                overflowY:"auto",
+                overflowY: "auto",
               }}
             >
               {content1} {/* Left content */}
@@ -254,7 +254,7 @@ function LayoutContent({
                 padding: "12px",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
-                overflowY:"auto",
+                overflowY: "auto",
               }}
             >
               {content2} {/* Right content */}
@@ -542,6 +542,8 @@ function LayoutContent({
                   flex: 2,
                   width: "20%",
                   backgroundColor: "#fff",
+                  height: "78.5vh",
+                  overflow: "auto",
                   padding: "12px",
                   border: "1px solid #e0e0e0",
                   borderRadius: "10px",
@@ -556,6 +558,8 @@ function LayoutContent({
                   padding: "12px",
                   flex: 8,
                   width: "80%",
+                  height: "78.5vh",
+                  overflow: "auto",
                   border: "1px solid #e0e0e0",
                   borderRadius: "10px",
                 }}
