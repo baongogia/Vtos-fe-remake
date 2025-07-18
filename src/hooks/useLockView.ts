@@ -13,7 +13,7 @@ interface UseLockViewOptions {
 
 export const useLockView = (
   socket: any,
-  shipKey: string,
+  targetKey: string,
   options: UseLockViewOptions
 ) => {
   const { lockEvent, unlockEvent, fetchCurrentActionSilent, getLockMessage } =
@@ -41,13 +41,16 @@ export const useLockView = (
     if (!socket || !socket.connected) return;
 
     const handleLock = (data: string) => {
-      const [, lockBy] = data.split("-");
+      const [receiveKey, lockBy] = data.split("-");
+      if (receiveKey !== targetKey) return;
       setLockBy(lockBy);
       showWarning(getLockMessage(lockBy));
       fetchCurrentActionSilent();
     };
 
-    const handleUnlock = () => {
+    const handleUnlock = (data: string) => {
+      const [receiveKey] = data.split("-");
+      if (receiveKey !== targetKey) return;
       setLockBy(null);
       fetchCurrentActionSilent();
     };
@@ -59,13 +62,7 @@ export const useLockView = (
       socket.off(lockEvent, handleLock);
       socket.off(unlockEvent, handleUnlock);
     };
-  }, [
-    socket?.connected,
-    shipKey,
-    lockEvent,
-    unlockEvent,
-    fetchCurrentActionSilent,
-  ]);
+  }, [socket?.connected, lockEvent, unlockEvent, fetchCurrentActionSilent]);
 
   return {
     showModal,

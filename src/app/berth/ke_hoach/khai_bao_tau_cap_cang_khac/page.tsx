@@ -31,7 +31,7 @@ import CLaneSelect from "@/components/basicUI/CapiSelect/LaneSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import useDebounce from "@/hooks/useDebounce";
 import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning, showInfo } from "@/hooks/useNotification";
 import { useWatch } from "antd/es/form/Form";
 
 const DeclareShipAnotherPort: React.FC = () => {
@@ -51,10 +51,12 @@ const DeclareShipAnotherPort: React.FC = () => {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [valueSelect, setValueSelect] = useState("");
   const [isExistingShip, setIsExistingShip] = useState(false);
+  const [initialData, setInitialData] = useState<any>(null);
 
   const handleSelectShip = async (selectedShip: any) => {
     if (!selectedShip) {
       // Nếu là tàu mới hoàn toàn, reset toàn bộ form và state liên quan
+      const currentYear = form.getFieldValue("shipYear") || dayjs().year();
       form.setFieldsValue({
         shipCD: "",
         shipVoy: "",
@@ -63,6 +65,7 @@ const DeclareShipAnotherPort: React.FC = () => {
         oprID: "",
         laneCD: "",
         otherPort: "",
+        shipYear: currentYear, // Giữ lại năm hiện tại
         // ... các trường khác nếu cần
       });
       setVessel(undefined);
@@ -78,7 +81,7 @@ const DeclareShipAnotherPort: React.FC = () => {
     form.setFieldsValue({
       shipCD: selectedShip.shipCD,
       shipName: selectedShip.shipName,
-      shipYear: form.getFieldValue("shipYear") || dayjs().year(),
+      shipYear: form.getFieldValue("shipYear") || selectedShip.shipYear || dayjs().year(),
     });
     setVessel(selectedShip);
     setIsExistingShip(true);
@@ -87,6 +90,9 @@ const DeclareShipAnotherPort: React.FC = () => {
     setValueSelect("");
     setIsUpdateMode(false);
     setIsRegisterMode(false);
+
+    // Lưu dữ liệu ban đầu để kiểm tra thay đổi khi update
+    setInitialData(form.getFieldsValue());
 
     // GỌI LUÔN lấy chuyến mới nhất ở đây
     const shipCD = selectedShip.shipCD;
@@ -134,7 +140,7 @@ const DeclareShipAnotherPort: React.FC = () => {
           form.setFieldsValue({
             shipCD: filteredVessel[0].shipCD,
             oprID: filteredVessel[0].oprID,
-            shipYear: filteredVessel[0].shipYear,
+            shipYear: filteredVessel[0].shipYear || form.getFieldValue("shipYear") || dayjs().year(),
             laneCD: "",
             exVoy: "",
             imVoy: "",
@@ -195,6 +201,7 @@ const DeclareShipAnotherPort: React.FC = () => {
           form.setFieldsValue({
             oprID: filteredVessel[0]?.oprID,
           });
+          setTimeout(() => setInitialData(form.getFieldsValue()), 0);
         } else {
           setVoyOptions([]); // Không có dữ liệu voy
           showWarning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
@@ -261,6 +268,17 @@ const DeclareShipAnotherPort: React.FC = () => {
     fetchDataCus();
   }, []);
 
+  useEffect(() => {
+    const currentYear = form.getFieldValue("shipYear");
+    if (!currentYear) {
+      form.setFieldsValue({ shipYear: dayjs().year() });
+    }
+  }, [form]);
+
+  useEffect(() => {
+    form.setFieldsValue({ shipYear: dayjs().year() });
+  }, []);
+
   const onChange: CheckboxProps["onChange"] = (e) => {
     console.log(`checked = ${e.target.checked}`);
     setTauCapCangKhac(e.target.checked); // Cập nhật trạng thái vgm
@@ -269,6 +287,15 @@ const DeclareShipAnotherPort: React.FC = () => {
   const handleSave = async () => {
     try {
       const formData = form.getFieldsValue();
+      // So sánh dữ liệu hiện tại với initialData
+      if (initialData) {
+        const fields = ["shipName", "shipCD", "shipYear", "shipVoy", "imVoy", "exVoy", "oprID", "laneCD", "otherPort"];
+        const isChanged = fields.some((key) => formData[key] !== initialData[key]);
+        if (!isChanged) {
+          showInfo(mes("info.noChanges"));
+          return;
+        }
+      }
       if (vesselScheduleID) {
         await updateDeclareShipAnotherPort(vesselScheduleID, {
           ...formData,
@@ -276,10 +303,10 @@ const DeclareShipAnotherPort: React.FC = () => {
           imVoy: formData.imVoy,
           exVoy: formData.exVoy,
         });
-
-        await showSuccess(mes("success.updateInfor"));
+        setInitialData(formData);
+        showSuccess(mes("success.updateInfor"));
       } else {
-        showError(mes("error.undefineUpdateID"));
+        showWarning(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
       showError(
@@ -288,38 +315,17 @@ const DeclareShipAnotherPort: React.FC = () => {
     }
   };
 
-  const handleCreate = async () => {
+  const handleCreate = async (formData: any) => {
     try {
-      const formData = form.getFieldsValue();
-      console.log("formData", formData);
-
-      // Kiểm tra tất cả các trường bắt buộc
-      const requiredFields = ['shipName', 'shipCD', 'shipYear', 'shipVoy', 'imVoy', 'exVoy', 'oprID', 'laneCD'];
-      const missingFields = requiredFields.filter(field => !formData[field]);
-
-      if (missingFields.length > 0) {
-        showWarning(mes("error.invalidData"));
-        return;
-      }
-
-      // Kiểm tra nếu không có `shipCDCurrent`, tạo mới vessel trước
-      if (!shipCDCurrent) {
+      if (!isExistingShip) {
         const vesselData: dtoRegisterVessel = {
           shipName: formData.shipName,
           shipCD: formData.shipCD || "",
         };
-
-        const response = await addRegisterVessel(vesselData);
-        if (response && response.data) {
-          setShipCDCurrent(response.data.shipCD);
-          showSuccess(t("registerVessel"));
-        } else {
-          showError(t("errorRegisterVessel"));
-          return;
-        }
+        await addRegisterVessel(vesselData);
       }
 
-      // Tiếp tục tạo `voyage`
+      // Tiếp tục tạo voyage
       const voyageData: dtoRegisterVoyage = {
         shipCD: formData.shipCD || shipCDCurrent,
         shipYear: formData.shipYear.toString(),
@@ -333,10 +339,9 @@ const DeclareShipAnotherPort: React.FC = () => {
 
       await addRegisterVoyage(voyageData);
       showSuccess(t("registerVessel"));
-    } catch (error: any) {
-      showError(
-        mes("error.updateInfor") + (error.response?.data || error.message)
-      );
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (error) {
+      showWarning(t("duplicateShipCD"));
     }
   };
 
@@ -424,7 +429,6 @@ const DeclareShipAnotherPort: React.FC = () => {
                         <Col className="gutter-row" span={12}>
                           <Form.Item
                             name="shipYear"
-                            initialValue={dayjs().year()} // Set giá trị mặc định là năm hiện tại
                             rules={[
                               {
                                 required: true,
@@ -432,7 +436,10 @@ const DeclareShipAnotherPort: React.FC = () => {
                               },
                             ]}
                           >
-                            <CInputNumberLabel label={t("shipYear")} />
+                            <CInputNumberLabel
+                              label={t("shipYear")}
+                              defaultValue={dayjs().year()}
+                            />
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
@@ -454,7 +461,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                                 form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
                               }}
                               onSelect={(value) => console.log(value)} // In ra giá trị được chọn
-                            // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
+                              // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                             />
                           </Form.Item>
                         </Col>
@@ -601,7 +608,18 @@ const DeclareShipAnotherPort: React.FC = () => {
                                     flexShrink: 0,
                                   }}
                                   disabled={!isRegisterMode} // Chỉ active nếu isRegisterMode = true
-                                  onClick={handleCreate} // Gọi hàm đăng ký
+                                  onClick={() => {
+                                    form
+                                      .validateFields()
+                                      .then((formData) => {
+                                        handleCreate(formData); 
+                                      })
+                                      .catch(() => {
+                                        showWarning(
+                                          mes("error.invalidData")
+                                        );
+                                      });
+                                  }}
                                 >
                                   <FaRegPenToSquare size={20} />
                                   {t("RegisterVoy")}
