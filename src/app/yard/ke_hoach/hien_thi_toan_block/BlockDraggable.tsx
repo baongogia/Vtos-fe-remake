@@ -5,6 +5,7 @@ import { Spin } from "antd";
 import YBayDetail from "./YBayDetail";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
+import { SearchContainer } from "./page";
 
 // Định nghĩa type cho props của BlockDraggable
 interface BlockDraggableProps {
@@ -21,6 +22,7 @@ interface BlockDraggableProps {
   ) => (e: DraggableEvent, data: DraggableData) => void;
   handleDragEnd: () => void;
   setSelectedBlock: React.Dispatch<React.SetStateAction<string | null>>;
+  setSelectedBay: React.Dispatch<React.SetStateAction<number | null>>;
   setViewMode: React.Dispatch<
     React.SetStateAction<"blocks" | "bays" | "bayDetail">
   >;
@@ -29,6 +31,7 @@ interface BlockDraggableProps {
   oprData: { color: string; name: string; quantity: number }[];
   sizeSmall: any;
   viewMode: "blocks" | "bays" | "bayDetail";
+  searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block
@@ -39,6 +42,7 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   loadedBays,
   handleDragEnd,
   setSelectedBlock,
+  setSelectedBay,
   setViewMode,
   allCellColors,
   combinedData,
@@ -47,6 +51,7 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   viewMode,
   tempBlockPosition,
   handleDragStart,
+  searchContainer,
 }) => {
   // Khi kéo block, cập nhật vị trí tạm thời theo id
   const handleBlockDrag =
@@ -79,9 +84,9 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
           display: "flex",
           alignItems: "center",
           cursor: isDraggable ? "grab" : "default",
-          width: `${
-            block.mxbay * (block.mxrow * 10) + 50 + (block.mxrow * 2 + 3)
-          }px`,
+          // width: `${
+          //   block.mxbay * (block.mxrow * 10) + 50 + (block.mxrow * 2 + 3)
+          // }px`,
           borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
           transition: "opacity 0.5s ease-in-out",
@@ -89,7 +94,7 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
       >
         {/* Tên block, double click để chuyển sang chế độ xem bay */}
         <div
-          style={{ width: "100%" }}
+          style={{ width: "100%", minWidth: "50px", textAlign: "center" }}
           className="main-container__blockName"
           onDoubleClick={() => {
             setSelectedBlock(block.block);
@@ -116,13 +121,24 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
               <div
                 key={idx}
                 style={{
-                  borderRight: "1px solid var(--border-color)",
+                  border:
+                    block.block === searchContainer?.block &&
+                    bayIndex === searchContainer?.bayIndex
+                      ? "2px solid red"
+                      : "1px solid var(--border-color)",
+                  borderRight:
+                    block.block === searchContainer?.block &&
+                    bayIndex === searchContainer?.bayIndex
+                      ? "2px solid red"
+                      : "1px solid var(--border-color)",
                   cursor: "pointer",
                   display: "flex",
                   justifyContent: "flex-end",
                 }}
                 onDoubleClick={() => {
                   setSelectedBlock(block.block);
+                  // Set selectedBay để hiển thị đúng bay khi chuyển sang bayDetail
+                  setSelectedBay(bayIndex);
                   setViewMode("bayDetail");
                 }}
               >
