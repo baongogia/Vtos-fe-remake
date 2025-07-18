@@ -1,14 +1,188 @@
-.header-title {
+.gate-survey-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .gate-survey-content1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gate-survey-form-inline {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .gate-survey-form-item {
+    margin-bottom: 0 !important;
+  }
+
+  .gate-survey-input-wrapper {
+    width: 200px;
+  }
+
+  .gate-survey-btn-primary {
+    padding: 14px 0;
+    border: 1px solid #1770cc;
+    border-radius: 6px;
+    font-weight: bold;
     background-color: #1770cc;
     color: #fff;
-    text-align: center;
-    padding: 4px 0;
-}
-
-.modal-list{
-    .ant-modal-title{
-        font-weight: bold;
-        color: #02b8fa;
-        font-size: 1.2rem;
+    width: 150px;
+    transition: all 0.2s;
+    &:hover {
+      background: #145ca1;
+      color: #fff;
     }
+  }
+
+  .gate-survey-btn-list {
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    background-color: #1b7edb;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    &:hover {
+      background: #145ca1;
+      color: #fff;
+    }
+  }
+
+  .gate-survey-btn-excel {
+    padding: 14px 0;
+    border: 1px solid #00B050;
+    border-radius: 6px;
+    font-weight: bold;
+    background-color: #00B050;
+    color: #fff;
+    width: 150px;
+    transition: all 0.2s;
+    &:hover {
+      background: #008c3a;
+      color: #fff;
+    }
+  }
+
+  .gate-survey-modal-list {
+    .ant-modal-content {
+      border-radius: 12px;
+      padding: 24px;
+    }
+  }
+
+  .gate-survey-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .gate-survey-modal-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .gate-survey-modal-toolbar-left {
+    display: flex;
+    gap: 12px;
+  }
+
+  .gate-survey-form-vertical {
+    .ant-form-item {
+      margin-bottom: 16px;
+    }
+  }
+
+  .header-title h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #1770cc;
+    margin-bottom: 16px;
+  }
+
+  .gate-survey-btn-confirm {
+    padding: 20px 0;
+    font-size: 1.2rem;
+    background-color: #1770cc;
+    color: #fff;
+    border-radius: 6px;
+    font-weight: bold;
+    width: 180px;
+    transition: all 0.2s;
+    &:hover {
+      background: #145ca1;
+      color: #fff;
+    }
+  }
+
+  // Style input, select, textarea
+  .ant-input, .ant-select-selector, textarea {
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    font-size: 1rem;
+  }
+
+.gate-survey-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 140px;
+  height: 40px;
+  background: #f3f6fa;
+  border-radius: 24px;
+  box-shadow: 0 1px 4px rgba(23,112,204,0.06);
+  padding: 4px;
+  margin-right: 16px;
+}
+.gate-survey-switch .switch-bg {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+  background: #5bc6f7;
+  transition: transform 0.3s cubic-bezier(.4,2.2,.2,1), background 0.2s;
+  z-index: 1;
+  transform: translateX(0);
+}
+.gate-survey-switch .switch-bg.right {
+  transform: translateX(68px);
+  background: #e3f1ff;
+}
+.gate-survey-switch .switch-bg.left {
+  transform: translateX(0);
+  background: #5bc6f7;
+}
+.gate-survey-switch .switch-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #222;
+  font-size: 1.2rem;
+  font-weight: 500;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.gate-survey-switch .switch-btn.active {
+  color: #1770cc;
+  font-weight: 700;
+}
+.gate-survey-switch .switch-btn:focus {
+  outline: none;
 }

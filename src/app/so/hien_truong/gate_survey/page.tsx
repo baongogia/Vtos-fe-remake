@@ -2,7 +2,6 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import React, { useRef, useState } from "react";
-import CradioGroup from "@/components/basicUI/CradioGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
 import { Button, Modal, Form, Divider, Row, Col, Tooltip } from "antd";
@@ -105,76 +104,93 @@ export default function GateSurvey() {
     setIsListModalOpen(false);
   };
 
-  const handleRadioChange = (e: any) => {
-    setSelectedValue(e.target.value);
-  };
-
   const handleSubmit = (values: any) => {
     console.log("Form Submitted:", values);
+  };
+
+  const SwitchWithSlide = ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (val: string) => void;
+  }) => {
+    return (
+      <div
+        className={
+          "gate-survey-switch" + (value === "OUT" ? " active-out" : "")
+        }
+      >
+        <div className={`switch-bg${value === "IN" ? " left" : " right"}`} />
+        <div className="switch-knob" />
+        <button
+          className={`switch-btn${value === "IN" ? " active" : ""}`}
+          onClick={() => onChange("IN")}
+          type="button"
+        >
+          IN
+        </button>
+        <button
+          className={`switch-btn${value === "OUT" ? " active" : ""}`}
+          onClick={() => onChange("OUT")}
+          type="button"
+        >
+          OUT
+        </button>
+      </div>
+    );
   };
 
   return (
     <LayoutContent
       layoutType={14}
       content1={
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
+        <div className="gate-survey-content1">
           <Form
             form={form}
             layout="inline"
             onFinish={handleSubmit}
-            style={{ display: "flex", alignItems: "center" }}
+            className="gate-survey-form-inline"
           >
-            <Form.Item name="direction" initialValue={selectedValue}>
-              <CradioGroup
-                options={[
-                  { label: "IN", value: "IN" },
-                  { label: "OUT", value: "OUT" },
-                ]}
-                value={selectedValue}
-                onChange={handleRadioChange}
-              />
-            </Form.Item>
-
-            <Form.Item name="pinCode">
-              <div style={{ width: "200px" }}>
-                <CInputLabel label="Pin Code" />
-              </div>
-            </Form.Item>
-
-            <Form.Item name="containerNo">
-              <div style={{ width: "200px" }}>
-                <CInputLabel label={t("containerNo")} />
-              </div>
-            </Form.Item>
-
-            <Form.Item>
-              <Button
-                htmlType="submit"
-                className="btn-query"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #1770cc",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "#1770cc",
-                  textAlign: "center",
-                  color: "#ffff",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  width: "150px",
-                }}
-              >
-                <FaCloudDownloadAlt size={20} /> {t("query")}
-              </Button>
-            </Form.Item>
+            <Row gutter={16}>
+              <Col span={6}>
+                <Form.Item
+                  name="direction"
+                  initialValue={selectedValue}
+                  className="gate-survey-form-item"
+                >
+                  <SwitchWithSlide
+                    value={selectedValue}
+                    onChange={(val) => setSelectedValue(val)}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item name="pinCode" className="gate-survey-form-item">
+                  <div className="gate-survey-input-wrapper">
+                    <CInputLabel label="Pin Code" />
+                  </div>
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item name="containerNo" className="gate-survey-form-item">
+                  <div className="gate-survey-input-wrapper">
+                    <CInputLabel label={t("containerNo")} />
+                  </div>
+                </Form.Item>
+              </Col>
+              <Col span={6} style={{ display: "flex", alignItems: "center" }}>
+                <Form.Item className="gate-survey-form-item" style={{ marginBottom: 0 }}>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query gate-survey-btn-primary"
+                  >
+                    <FaCloudDownloadAlt size={20} /> {t("query")}
+                  </Button>
+                </Form.Item>
+              </Col>
+            </Row>
           </Form>
-
           <Tooltip
             placement="leftTop"
             color="#02b8fa"
@@ -186,23 +202,16 @@ export default function GateSurvey() {
             }}
           >
             <Button
-              style={{
-                borderRadius: "50%",
-                width: "45px",
-                height: "45px",
-                backgroundColor: "#1b7edb",
-                color: "#ffff",
-              }}
+              className="gate-survey-btn-list"
               onClick={showModal}
               onMouseEnter={() => setIsTooltipVisible(false)}
             >
               <FaList size={20} />
             </Button>
           </Tooltip>
-
           <Modal
             title={t("list")}
-            className="modal-list"
+            className="modal-list gate-survey-modal-list"
             open={isListModalOpen}
             onOk={handleOk}
             onCancel={handleCancel}
@@ -211,100 +220,74 @@ export default function GateSurvey() {
             maskClosable={false}
             keyboard={false}
           >
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div className="gate-survey-modal-header">
               <Form
                 form={form}
                 layout="inline"
-                style={{ display: "flex", alignItems: "center" }}
+                className="gate-survey-form-inline"
               >
-                <Form.Item name="fromDate">
-                  <CdatePicker label={t("fromDate")} placeholder="date" />
-                </Form.Item>
-
-                <Form.Item name="toDate">
-                  <CdatePicker label={t("toDate")} placeholder="date" />
-                </Form.Item>
-
-                <Form.Item name="containerNo">
-                  <CInputLabel label={t("containerNo")} />
-                </Form.Item>
-
-                <Form.Item name="plan" style={{ width: "200px" }}>
-                  <Cselect
-                    label={t("plan")}
-                    defaultValue={"*"}
-                    options={[
-                      { value: "*", label: "*" },
-                      { value: "haBai", label: "Hạ bãi" },
-                      { value: "layNguyen", label: "Lấy nguyên" },
-                      { value: "capRong", label: "Cấp rỗng" },
-                      { value: "traRong", label: "Trả rỗng" },
-                    ]}
-                  />
-                </Form.Item>
-
-                <Form.Item>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    style={{
-                      padding: "17px",
-                      border: "1px solid #1770cc",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#1770cc",
-                      textAlign: "center",
-                      color: "#ffff",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      width: "150px",
-                    }}
-                  >
-                    <FaCloudDownloadAlt size={20} /> {t("query")}
-                  </Button>
-                </Form.Item>
+                <Row gutter={16} style={{ width: "100%" }}>
+                  <Col span={6}>
+                    <Form.Item name="fromDate" className="gate-survey-form-item">
+                      <CdatePicker label={t("fromDate")} placeholder="date" />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="toDate" className="gate-survey-form-item">
+                      <CdatePicker label={t("toDate")} placeholder="date" />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="containerNo" className="gate-survey-form-item">
+                      <CInputLabel label={t("containerNo")} />
+                    </Form.Item>
+                  </Col>
+                  <Col span={4}>
+                    <Form.Item
+                      name="plan"
+                      className="gate-survey-form-item gate-survey-form-item-plan"
+                    >
+                      <Cselect
+                        label={t("plan")}
+                        defaultValue={"*"}
+                        options={[
+                          { value: "*", label: "*" },
+                          { value: "haBai", label: "Hạ bãi" },
+                          { value: "layNguyen", label: "Lấy nguyên" },
+                          { value: "capRong", label: "Cấp rỗng" },
+                          { value: "traRong", label: "Trả rỗng" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={2} style={{ display: "flex", alignItems: "center" }}>
+                    <Form.Item className="gate-survey-form-item" style={{ marginBottom: 0 }}>
+                      <Button
+                        htmlType="submit"
+                        className="btn-query gate-survey-btn-primary"
+                      >
+                        <FaCloudDownloadAlt size={20} /> {t("query")}
+                      </Button>
+                    </Form.Item>
+                  </Col>
+                </Row>
               </Form>
-              <Button
-                style={{
-                  padding: "17px",
-                  border: "1px solid #00B050",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "#00B050",
-                  textAlign: "center",
-                  color: "#ffff",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  width: "150px",
-                }}
-              >
+              <Button className="gate-survey-btn-excel">
                 <FaFileExcel size={20} /> {t("exportExcel")}
               </Button>
             </div>
-
             <Divider style={{ margin: "12px 0" }} />
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "12px",
-              }}
-            >
-              <div style={{ display: "flex", gap: "12px" }}>
+            <div className="gate-survey-modal-toolbar">
+              <div className="gate-survey-modal-toolbar-left">
                 <Button>Chọn tất cả</Button>
                 <Button disabled>Bỏ chọn</Button>
               </div>
               <InputSearch placeholder={t("search")} />
             </div>
-
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              // onSelectionChanged={onSelectionChanged}
               maxRowsVisible={12}
               columnFlex={0}
             />
@@ -312,12 +295,16 @@ export default function GateSurvey() {
         </div>
       }
       content2={
-        <div>
+        <div className="gate-survey-section">
           <div className="header-title">
             <h2>{t("containerInfo")}</h2>
           </div>
-
-          <Form layout="vertical" style={{ marginTop: "12px" }} form={form}>
+          <Form
+            layout="vertical"
+            className="gate-survey-form-vertical"
+            style={{ marginTop: "12px" }}
+            form={form}
+          >
             <Row gutter={24}>
               <Col span={12}>
                 <Form.Item name="shippingLine">
@@ -407,12 +394,16 @@ export default function GateSurvey() {
         </div>
       }
       content3={
-        <div>
+        <div className="gate-survey-section">
           <div className="header-title">
             <h2>{t("orderInfo")}</h2>
           </div>
-
-          <Form layout="vertical" style={{ marginTop: "12px" }} form={form}>
+          <Form
+            layout="vertical"
+            className="gate-survey-form-vertical"
+            style={{ marginTop: "12px" }}
+            form={form}
+          >
             <Row gutter={24}>
               <Col span={12}>
                 <Form.Item name="plan">
@@ -466,12 +457,16 @@ export default function GateSurvey() {
         </div>
       }
       content4={
-        <div>
+        <div className="gate-survey-section">
           <div className="header-title">
             <h2>{t("checkInfo")}</h2>
           </div>
-
-          <Form layout="vertical" style={{ marginTop: "12px" }} form={form}>
+          <Form
+            layout="vertical"
+            className="gate-survey-form-vertical"
+            style={{ marginTop: "12px" }}
+            form={form}
+          >
             <Row gutter={24}>
               <Col span={24}>
                 <Form.Item name="shellCondition">
@@ -507,14 +502,7 @@ export default function GateSurvey() {
                   name="containerCondition"
                   style={{ display: "flex", justifyContent: "end" }}
                 >
-                  <Button
-                    style={{
-                      padding: "20px",
-                      fontSize: "1.2rem",
-                      backgroundColor: "#1770cc",
-                      color: "#ffff",
-                    }}
-                  >
+                  <Button className="gate-survey-btn-confirm">
                     <GiConfirmed size={24} /> {t("confirm")}
                   </Button>
                 </Form.Item>

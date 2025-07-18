@@ -14,19 +14,16 @@ import {
   Input,
   Modal,
   Row,
-  Select,
   Tooltip,
+  Tabs,
+  Image,
 } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useRef, useState } from "react";
-import { GiOpenGate } from "react-icons/gi";
-import { GoContainer } from "react-icons/go";
-import { IoPrintSharp } from "react-icons/io5";
-import { SiCcleaner } from "react-icons/si";
-import { TbTruckOff } from "react-icons/tb";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import "./style.scss";
 import { showError, showSuccess } from "@/hooks/useNotification";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -46,10 +43,6 @@ export default function Page() {
   // const [selectedContainers, setSelectedContainers] = useState<ContainerInfo[]>([]);
   // const [selectedContainer, setSelectedContainer] = useState<ContainerInfo | null>(null);
   // const [selectedValue, setSelectedValue] = useState("");
-  const handleChange = (value: string) => {
-    console.log(`selected ${value}`);
-    // setSelectedValue(value);
-  };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -408,12 +401,6 @@ export default function Page() {
     }
   }, [openSearchModal]);
 
-  const options = [
-    { value: "Option 1" },
-    { value: "Option 2" },
-    { value: "Option 3" },
-  ];
-
   const rowDataContainer: ContainerInfo[] = [
     {
       IsInOut: "I",
@@ -606,6 +593,125 @@ export default function Page() {
     setSelectedGate(gate);
   };
 
+  const gateList = [
+    "TTP-OUT3",
+    "TTP-OUT2",
+    "TTP-OUT1",
+    "TTP-IN1",
+    "TTP-IN2",
+    "TTP-IN3",
+  ];
+  const [tabRects, setTabRects] = useState<
+    Array<{ left: number; width: number; height: number }>
+  >([]);
+  const tabBarRef = useRef<HTMLDivElement | null>(null);
+
+  // Đổi useEffect thành useLayoutEffect cho slider tab
+  useLayoutEffect(() => {
+    if (tabBarRef.current) {
+      const tabNodes = tabBarRef.current.querySelectorAll(".custom-tab");
+      const rects = Array.from(tabNodes).map((node) =>
+        (node as HTMLDivElement).getBoundingClientRect()
+      );
+      setTabRects(rects);
+    }
+  }, [selectedGate]);
+
+  const renderTabBar = () => {
+    return (
+      <div
+        ref={tabBarRef}
+        style={{
+          position: "relative",
+          background: "#e3f2fd",
+          borderRadius: 12,
+          padding: 4,
+          display: "flex",
+          gap: 8,
+          minHeight: 48,
+          alignItems: "center",
+        }}
+      >
+        <div
+          style={{
+            fontWeight: 700,
+            fontSize: "1.08rem",
+            color: "#fff",
+            background: "linear-gradient(135deg, #265b8e 0%, #4682b4 100%)",
+            marginRight: 18,
+            letterSpacing: 1,
+            padding: "0 32px 0 18px",
+            opacity: 0.95,
+            userSelect: "none",
+            display: "flex",
+            alignItems: "center",
+            height: 40,
+            position: "relative",
+            borderTopLeftRadius: 12,
+            borderBottomLeftRadius: 12,
+            clipPath:
+              "polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%)",
+            zIndex: 3,
+            boxShadow: "0 2px 8px rgba(25, 118, 210, 0.10)",
+          }}
+        >
+          Chọn cổng
+        </div>
+        {gateList.map((gate) => (
+          <div
+            key={gate}
+            className={`custom-tab${selectedGate === gate ? " active" : ""}`}
+            style={{
+              position: "relative",
+              zIndex: 2,
+              padding: "8px 32px",
+              borderRadius: 999,
+              fontWeight: 700,
+              fontSize: "1.08rem",
+              color: selectedGate === gate ? "#fff" : "#1976d2",
+              background: "transparent",
+              cursor: "pointer",
+              transition: "color 0.2s",
+              textTransform: "uppercase",
+              minWidth: 100,
+              textAlign: "center",
+              boxShadow: "none",
+              border: "none",
+              outline: "none",
+              marginRight: 8,
+            }}
+            onClick={() => handleSelectGate(gate)}
+          >
+            {gate}
+          </div>
+        ))}
+        {/* Slider background */}
+        {tabRects.length > 0 &&
+          gateList.includes(selectedGate) &&
+          tabBarRef.current && (
+            <div
+              className="tab-slider-bg"
+              style={{
+                position: "absolute",
+                zIndex: 1,
+                top: 4,
+                left:
+                  tabRects[gateList.indexOf(selectedGate)]?.left -
+                  tabBarRef.current.getBoundingClientRect().left,
+                width: tabRects[gateList.indexOf(selectedGate)]?.width,
+                height: tabRects[gateList.indexOf(selectedGate)]?.height,
+                background: "linear-gradient(135deg, #265b8e 0%, #4682b4 100%)",
+                borderRadius: 12,
+                transition:
+                  "left 0.4s cubic-bezier(0.4,0,0.2,1), width 0.4s cubic-bezier(0.4,0,0.2,1)",
+                boxShadow: "0 2px 8px rgba(33,150,243,0.10)",
+              }}
+            />
+          )}
+      </div>
+    );
+  };
+
   return (
     <LayoutContent
       layoutType={5}
@@ -615,37 +721,62 @@ export default function Page() {
           <div className="gate__sider">
             <ul>
               <li key="1">
-                <Tooltip title="Làm mới">
+                <Tooltip placement="right" title="Làm mới">
                   <Button>
-                    <SiCcleaner />
+                    <Image
+                      className="action-icon"
+                      preview={false}
+                      src="/assets/image/action/clean.png"
+                      alt=""
+                    />
                   </Button>
                 </Tooltip>
               </li>
               <li key="2">
-                <Tooltip title="Mở cổng">
+                <Tooltip placement="right" title="Mở cổng">
                   <Button>
-                    <GiOpenGate />
+                    <Image
+                      className="action-icon"
+                      preview={false}
+                      src="/assets/image/action/gatepass.png"
+                      alt=""
+                    />
                   </Button>
                 </Tooltip>
               </li>
               <li key="3">
-                <Tooltip title="In lại">
+                <Tooltip placement="right" title="In lại">
                   <Button onClick={() => setOpenPrintModal(true)}>
-                    <IoPrintSharp />
+                    <Image
+                      className="action-icon"
+                      preview={false}
+                      src="/assets/image/action/query.png"
+                      alt=""
+                    />
                   </Button>
                 </Tooltip>
               </li>
               <li key="4">
-                <Tooltip title="Truy vấn thông tin container">
+                <Tooltip placement="right" title="Truy vấn thông tin container">
                   <Button onClick={() => setOpenContainerModal(true)}>
-                    <GoContainer />
+                    <Image
+                      className="action-icon"
+                      preview={false}
+                      src="/assets/image/action/query-cont.png"
+                      alt=""
+                    />
                   </Button>
                 </Tooltip>
               </li>
               <li key="5">
-                <Tooltip title="Thêm blacklist">
+                <Tooltip placement="right" title="Thêm blacklist">
                   <Button onClick={() => setOpenBlacklist(true)}>
-                    <TbTruckOff />
+                    <Image
+                      className="action-icon"
+                      preview={false}
+                      src="/assets/image/action/block_truck.png"
+                      alt=""
+                    />
                   </Button>
                 </Tooltip>
               </li>
@@ -658,223 +789,205 @@ export default function Page() {
           <Row className="gate">
             <Col span={24} className="gate__content">
               <div className="choose-gate">
-                <span>
-                  <ul className="gate-list">
-                    <li key="h3">
-                      <h3>Chọn cổng</h3>
-                    </li>
-                    {[
-                      "TTP-OUT3",
-                      "TTP-OUT2",
-                      "TTP-OUT1",
-                      "TTP-IN1",
-                      "TTP-IN2",
-                      "TTP-IN3",
-                    ].map((gate) => (
-                      <li key={gate}>
-                        <Button
-                          className={selectedGate === gate ? "selected" : ""}
-                          onClick={() => handleSelectGate(gate)}
-                        >
-                          {gate}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </span>
+                <Tabs
+                  activeKey={selectedGate}
+                  onChange={handleSelectGate}
+                  items={gateList.map((gate) => ({ key: gate, label: gate }))}
+                  renderTabBar={renderTabBar}
+                  tabBarGutter={24}
+                  animated
+                />
               </div>
               {selectedGate ? (
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <div className="left">
                     <Card className="card" title={t("commandInfo.commandInfo")}>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="24" className="custom-col">
-                          <label>{t("commandInfo.shipName")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.shipName")}
                             name="shipName"
                             value={containerDetailSelected?.ShipName ?? ""}
                             disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.importExportTrip")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.importExportTrip")}
                             name="importExportTrip"
-                            disabled
                             value={
                               containerDetailSelected?.ImVoy
                                 ? `${containerDetailSelected?.ImVoy} / ${containerDetailSelected?.ExVoy}`
                                 : ""
                             }
+                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.carrier")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.carrier")}
                             name="OprID"
-                            disabled
                             value={containerDetailSelected?.OprID ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.cargo")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.cargo")}
                             name="cargo"
-                            disabled
                             value={containerDetailSelected?.CARGO_TYPE ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.etb")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.etb")}
                             name="etb"
-                            disabled
                             value={containerDetailSelected?.ETB ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.etd")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.etd")}
                             name="etd"
-                            disabled
                             value={containerDetailSelected?.ETD ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="24" className="custom-col">
-                          <label>{t("commandInfo.consignee")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.consignee")}
                             name="shipperName"
-                            disabled
                             value={containerDetailSelected?.SHIPPER_NAME ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.solution")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.solution")}
                             name="CJModeName"
-                            disabled
                             value={containerDetailSelected?.CJModeName ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.method")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.method")}
                             name="DMethod_CD"
-                            disabled
                             value={containerDetailSelected?.DMethod_CD ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.orderCreationDate")}</label>
-                          <Input name="IssueDate" disabled />
+                          <CInputLabel
+                            label={t("commandInfo.orderCreationDate")}
+                            name="IssueDate"
+                            value={containerDetailSelected?.IssueDate ?? ""}
+                            disabled
+                          />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.orderDeadlineDate")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.orderDeadlineDate")}
                             name="orderDeadlineDate"
                             value={containerDetailSelected?.IssueDate ?? ""}
                             disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>
-                            {t("commandInfo.billOfLadingBookingNo")}
-                          </label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.billOfLadingBookingNo")}
                             name="billOfLadingBookingNo"
                             value={containerDetailSelected?.BookingNo ?? ""}
                             disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>
-                            {t("commandInfo.electronicDeadlineDate")}
-                          </label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.electronicDeadlineDate")}
                             name="electronicDeadlineDate"
-                            disabled
                             value={containerDetailSelected?.ExpDate ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.class")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.class")}
                             name="class"
-                            disabled
                             value={containerDetailSelected?.InvNo ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.unno")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.unno")}
                             name="unno"
-                            disabled
                             value={containerDetailSelected?.Status ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.ventilation")}</label>
-                          <Input
-                            value={containerDetailSelected?.CLASS ?? ""}
+                          <CInputLabel
+                            label={t("commandInfo.ventilation")}
                             name="ventilation"
+                            value={containerDetailSelected?.CLASS ?? ""}
                             disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
-                          <label>{t("commandInfo.unit")}</label>
-                          <Input
-                            value={containerDetailSelected?.UNNO ?? ""}
+                          <CInputLabel
+                            label={t("commandInfo.unit")}
                             name="unit"
+                            value={containerDetailSelected?.UNNO ?? ""}
                             disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.cargoType")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.cargoType")}
                             name="cargoType"
-                            disabled
                             value={containerDetailSelected?.CARGO_TYPE ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.podFpod")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.podFpod")}
                             name="podFpod"
-                            disabled
                             value={containerDetailSelected?.FPOD ?? ""}
+                            disabled
                           />
                         </Col>
                       </Row>
-                      <Row className="custom-row">
+                      <Row gutter={[12, 12]} className="custom-row">
                         <Col span="12" className="custom-col">
-                          <label>{t("commandInfo.transitMode")}</label>
-                          <Input
+                          <CInputLabel
+                            label={t("commandInfo.transitMode")}
                             name="transitMode"
-                            disabled
                             value={containerDetailSelected?.Transist ?? ""}
+                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
-                          <label>
-                            {t("commandInfo.containerReturnLocation")}
-                          </label>
-                          <Input
+                          <CInputLabel
+                            label={t("vehicleInfo.containerReturnLocation")}
                             name="containerReturnLocation"
                             value={containerDetailSelected?.Gate_Plate ?? ""}
                             disabled
@@ -887,93 +1000,101 @@ export default function Page() {
                     <div className="wrapper">
                       <div className="left">
                         <Card className="card" title={t("queryInfo.queryInfo")}>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("queryInfo.pinNumber")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("queryInfo.pinNumber")}
                                 name="pinNumber"
-                                disabled
                                 value={containerDetailSelected?.PinCode ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("queryInfo.orderNumber")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("queryInfo.orderNumber")}
                                 name="orderNumber"
                                 value={containerDetailSelected?.EIRNo ?? ""}
                                 disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("queryInfo.containerNumber")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("queryInfo.containerNumber")}
                                 name="containerNumber"
                                 value={containerDetailSelected?.CntrClass ?? ""}
                                 disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.size")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("queryInfo.size")}
                                 name="size"
-                                disabled
                                 value={containerDetailSelected?.LocalSZPT ?? ""}
-                              />
-                            </Col>
-                            <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.isoSize")}</label>
-                              <Input
-                                name="isoSize"
                                 disabled
+                              />
+                            </Col>
+                            <Col span="6" className="custom-col">
+                              <CInputLabel
+                                label={t("queryInfo.isoSize")}
+                                name="isoSize"
                                 value={containerDetailSelected?.ISO_SZTP ?? ""}
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.block")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.block")}
+                                name="block"
+                                value={containerDetailSelected?.cBlock ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.bay")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.bay")}
+                                name="bay"
+                                value={containerDetailSelected?.cBay ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.row")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.row")}
+                                name="row"
+                                value={containerDetailSelected?.cRow ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("queryInfo.tier")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.tier")}
+                                name="tier"
+                                value={containerDetailSelected?.cTier ?? ""}
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("queryInfo.region")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.region")}
+                                name="region"
+                                value={
+                                  containerDetailSelected?.RetLocation ?? ""
+                                }
+                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("queryInfo.equipment")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("queryInfo.equipment")}
+                                name="equipment"
+                                value={containerDetailSelected?.EQU_NO ?? ""}
+                                disabled
                               />
                             </Col>
                           </Row>
@@ -983,100 +1104,118 @@ export default function Page() {
                           style={{ marginTop: "5px" }}
                           title={t("vehicleInfo.vehicleInformation")}
                         >
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("vehicleInfo.gatePassNumber")}</label>
-                              <Input name={t("vehicleInfo.gatePassNumber")} />
+                              <CInputLabel
+                                label={t("vehicleInfo.gatePassNumber")}
+                                name={t("vehicleInfo.gatePassNumber")}
+                                value={
+                                  containerDetailSelected?.Gate_Plate ?? ""
+                                }
+                                disabled
+                              />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("vehicleInfo.chassisType")}</label>
-                              <Select
-                                onChange={(value) => handleChange(value)}
-                                options={options}
+                              <CInputLabel
+                                label={t("vehicleInfo.chassisType")}
+                                name="chassisType"
+                                value={containerDetailSelected?.EQU_NO ?? ""}
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>
-                                {t("vehicleInfo.driverInformation")}
-                              </label>
-                              <Input name="driverInformation" />
+                              <CInputLabel
+                                label={t("vehicleInfo.driverInformation")}
+                                name="driverInformation"
+                                value={
+                                  containerDetailSelected?.Driver_PhoneNo ?? ""
+                                }
+                                disabled
+                              />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("vehicleInfo.phoneNumber")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.phoneNumber")}
                                 name="phoneNumber"
                                 value={
                                   containerDetailSelected?.Driver_PhoneNo ?? ""
                                 }
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("vehicleInfo.truckNo")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.truckNo")}
                                 name="truckNo"
                                 value={containerDetailSelected?.TruckNo ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("vehicleInfo.tldk")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.tldk")}
                                 name="tldk"
                                 value={
                                   containerDetailSelected?.trailer_weight ?? ""
                                 }
+                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
-                              <label>{t("vehicleInfo.ttcpDk")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.ttcpDk")}
                                 name="ttcpDk"
                                 value={
                                   containerDetailSelected?.allowed_trailer_weight ??
                                   ""
                                 }
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="8" className="custom-col">
-                              <label>{t("vehicleInfo.remoocNumber")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.remoocNumber")}
                                 name="remoocNumber"
                                 value={
                                   containerDetailSelected?.trailers_number ?? ""
                                 }
+                                disabled
                               />
                             </Col>
                             <Col span="8" className="custom-col">
-                              <label>{t("vehicleInfo.remoocWeight")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.remoocWeight")}
                                 name="remoocWeight"
                                 value={
                                   containerDetailSelected?.romooc_weight ?? ""
                                 }
+                                disabled
                               />
                             </Col>
                             <Col span="8" className="custom-col">
-                              <label>{t("vehicleInfo.ttcpRemooc")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("vehicleInfo.ttcpRemooc")}
                                 name="ttcpRemooc"
                                 value={
                                   containerDetailSelected?.allowed_romooc_weight ??
                                   ""
                                 }
+                                disabled
                               />
                             </Col>
                           </Row>
-                          <Row className="custom-row">
+                          <Row gutter={[12, 12]} className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>
-                                {t("vehicleInfo.tractorRegistrationDeadline")}
-                              </label>
-                              <Input
+                              <CInputLabel
+                                label={t(
+                                  "vehicleInfo.tractorRegistrationDeadline"
+                                )}
                                 name="tractorRegistrationDeadline"
                                 value={
                                   containerDetailSelected?.trailer_date ?? ""
@@ -1085,10 +1224,10 @@ export default function Page() {
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>
-                                {t("vehicleInfo.remoocRegistrationDeadline")}
-                              </label>
-                              <Input
+                              <CInputLabel
+                                label={t(
+                                  "vehicleInfo.remoocRegistrationDeadline"
+                                )}
                                 name="remoocRegistrationDeadline"
                                 value={
                                   containerDetailSelected?.romooc_date ?? ""
@@ -1126,32 +1265,34 @@ export default function Page() {
                         <Card className="card" title={t("checkInfo.checkInfo")}>
                           <Row className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.sealNumberHT")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberHT")}
                                 name="checkInfo.sealNumberHT"
                                 value={containerDetailSelected?.SealNo ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.sealNumberTT")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberTT")}
                                 name="sealNumberTT"
-                                disabled
                                 value={containerDetailSelected?.SealNo1 ?? ""}
+                                disabled
                               />
                             </Col>
                           </Row>
                           <Row className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.sealNumberKH")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberKH")}
                                 name="sealNumberKH"
                                 value={containerDetailSelected?.SealNo2 ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.containerWeight")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.containerWeight")}
                                 name="containerWeight"
                                 value={containerDetailSelected?.CMDWeight ?? ""}
                                 disabled
@@ -1160,15 +1301,16 @@ export default function Page() {
                           </Row>
                           <Row className="custom-row">
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.containerStatus")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.containerStatus")}
                                 name="containerStatus"
                                 value={containerDetailSelected?.DG_CD ?? ""}
+                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
-                              <label>{t("checkInfo.containerNotInYard")}</label>
-                              <Input
+                              <CInputLabel
+                                label={t("checkInfo.containerNotInYard")}
                                 name="containerWeight"
                                 value={containerDetailSelected?.DG_CD ?? ""}
                                 disabled
@@ -1177,7 +1319,10 @@ export default function Page() {
                           </Row>
                           <Row className="custom-row">
                             <Col span={24} className="custom-col">
-                              <label>{t("checkInfo.notes")}</label>
+                              <CInputLabel
+                                label={t("checkInfo.notes")}
+                                name="notes"
+                              />
                             </Col>
                             <Col span={12} className="custom-col">
                               <Checkbox>{t("checkInfo.vgm")}</Checkbox>
@@ -1208,6 +1353,7 @@ export default function Page() {
                 open={openSearchModal}
                 onCancel={() => setOpenSearchModal(false)}
                 footer={null}
+                centered
               >
                 <Row>
                   <Col span={24}>
@@ -1232,28 +1378,6 @@ export default function Page() {
                 </Row>
               </Modal>
             )}
-
-            {/* {openSelectionModal && (
-        <Modal
-          title={t("containerList.chooseContainer")}
-          open={openSelectionModal}
-          onCancel={() => setOpenSelectionModal(false)}
-          footer={null}
-          width={1400}
-        >
-          <Row>
-            <Col span={24} style={{marginTop: "10px"}}>
-              <AgGridComponent
-                rowData={rowDataContainerDetail || []}
-                columnDefs={columnDefsContainerDetail}
-                gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
-                rowSelection="single"
-                onRowDoubleClicked={handleRowClick}
-              />
-            </Col>
-          </Row>
-        </Modal>
-      )} */}
             {openPrintModal && (
               <Modal
                 width={1400}
@@ -1261,6 +1385,7 @@ export default function Page() {
                 open={openPrintModal}
                 onCancel={() => setOpenPrintModal(false)}
                 footer={null}
+                centered
               >
                 <Row
                   gutter={16}
@@ -1384,6 +1509,7 @@ export default function Page() {
                 onCancel={() => setOpenContainerModal(false)}
                 footer={null}
                 width={800}
+                centered
               >
                 <Row gutter={16}>
                   <Col span={24}>
@@ -1509,10 +1635,11 @@ export default function Page() {
                 onCancel={() => setOpenBlacklist(false)}
                 footer={null}
                 width={800}
+                centered
               >
                 <Card>
                   <Form form={form} layout="vertical">
-                    <Row gutter={16}>
+                    <Row gutter={[16, 16]}>
                       <Col span={24}>
                         <Form.Item
                           label="Số xe"

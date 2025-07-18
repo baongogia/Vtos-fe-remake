@@ -1,53 +1,205 @@
-.content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+.content_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  gap: 7px;
+  .top,
+  .bot {
+    height: 20%;
     width: 100%;
-    gap: 7px;
-    .top, .bot{
-        height: 20%;
-        width: 100%;
+  }
+  .mid {
+    height: 60%;
+    width: 100%;
+  }
+  .top {
+    &__content {
+      font-weight: 600;
+      font-size: 20px;
+      &--item {
+        span:nth-child(2) {
+          color: #0e4ca7;
+          font-weight: 700;
+        }
+      }
     }
-    .mid {
-        height: 60%;
-        width: 100%;
+    .ant-card-head {
+      padding: 0;
     }
-    .top{
-        &__content{
-            font-weight: 600;
-            font-size: 20px;
-            &--item{
-                span:nth-child(2){
-                    color: #0e4ca7;
-                    font-weight: 700;
-                }
-            }
-        }
-        .ant-card-head{
-            padding: 0;
-        }
-        &__title{
-            font-weight: 700;
-            color: white;
-            background-color:#0e4ca7;
-            h1{
-                padding: 0 15px;
-            }
-        }
+    &__title {
+      font-weight: 700;
+      color: white;
+      background-color: #265b8e;
+      font-size: 28px;
+    }
+  }
+  .bot {
+    .row {
+      .textTitle {
+        font-weight: 600;
+        font-size: 20px;
+      }
+      .text {
+        font-weight: 600;
+        font-size: 16px;
+      }
+    }
+  }
+}
 
-    }
-    .bot{
-        .row{
-            .textTitle{
-                font-weight: 600;
-                font-size: 20px;
-            }
-            .text{
-                font-weight: 600;
-                font-size: 16px;
-            }
-        }
-    }
+.left-panel,
+.right-panel {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 24px 18px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.card-top,
+.card-mid,
+.card-bot {
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+  background: #fff;
+}
+
+.input-search,
+.input-container {
+  border-radius: 8px !important;
+  min-height: 40px;
+  font-size: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.select-search,
+.select-block,
+.select-region {
+  border-radius: 8px !important;
+  min-height: 40px;
+  font-size: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.btn-load,
+.btn-confirm {
+  border-radius: 8px !important;
+  min-height: 40px;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(22, 119, 255, 0.08);
+  transition: background 0.3s;
+}
+
+.btn-load {
+  background: linear-gradient(135deg, #265b8e 0%, #4682b4 100%);
+  border: none;
+  transition: transform 0.3s;
+}
+.btn-load:hover {
+  background: linear-gradient(135deg, #265b8e 0%, #4682b4 100%) !important;
+  transform: scale(1.05);
+}
+
+.btn-confirm {
+  background: linear-gradient(135deg, #265b8e 0%, #4682b4 100%);
+  border: none;
+  transition: transform 0.3s;
+}
+.btn-confirm:hover {
+  background: linear-gradient(135deg, #265b8e 0%, #4682b4 100%) !important;
+  transform: scale(1.05);
+}
+
+.aggrid-modern {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.aggrid-modern .ag-row:hover {
+  background: #e6f7ff !important;
+}
+
+.top__title {
+  border-radius: 12px 12px 0px 0px;
+  h1 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 56px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0;
+  }
+}
+
+.top__content--item span:last-child {
+  font-weight: 600;
+  color: #333;
+}
+
+.textTitle {
+  font-weight: 600;
+  color: #265b8e;
+  font-size: 15px;
+}
+
+.text {
+  font-size: 15px;
+  color: #444;
+}
+
+.row {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .left-panel,
+  .right-panel {
+    padding: 10px 4px;
+  }
+  .card-top,
+  .card-mid,
+  .card-bot {
+    padding: 8px 4px;
+  }
+  .input-search,
+  .input-container,
+  .select-search,
+  .select-block,
+  .select-region {
+    font-size: 14px;
+    min-height: 32px;
+  }
+}
+
+html,
+body,
+.left-panel,
+.right-panel,
+.card-top,
+.card-mid,
+.card-bot,
+.input-search,
+.input-container,
+.select-search,
+.select-block,
+.select-region,
+.btn-load,
+.btn-confirm,
+.aggrid-modern,
+.text,
+.textTitle,
+.top__title h1 {
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.btn-load,
+.btn-confirm {
+  font-weight: 500;
 }
