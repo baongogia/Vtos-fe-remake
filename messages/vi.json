@@ -4013,7 +4013,8 @@
     "cancelVoy": "Hủy chuyến",
     "RegisterVoy": "Đăng ký chuyến",
     "registerVessel": "Đã đăng ký chuyến thành công!",
-    "errorRegisterVessel": "Đã đăng ký chuyến thất bại!"
+    "errorRegisterVessel": "Đã đăng ký chuyến thất bại!",
+    "duplicateShipCD": "Mã tàu đã tồn tại, vui lòng nhập mã khác!"
   },
   "TrainService": {
     "services": "Dịch vụ",

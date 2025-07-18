@@ -2303,7 +2303,8 @@
       "fetchingData": "Error fetching data",
       "serverInfor": "Error occurred while loading data from server",
       "undefineData": "Information not found",
-      "undefineCtn": "Container information not found"
+      "undefineCtn": "Container information not found",
+      "undefineUpdateID": "ID not found for updating!"
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -4013,7 +4014,8 @@
     "cancelVoy": "Cancel voyage",
     "RegisterVoy": "Register voyage",
     "registerVessel": "Register voyage successfully!",
-    "errorRegisterVessel": "Register voyage failed!"
+    "errorRegisterVessel": "Register voyage failed!",
+    "duplicateShipCD": "Ship code already exists, please enter a different code!"
   },
   "TrainService": {
     "services": "Services",
