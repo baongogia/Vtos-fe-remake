@@ -752,7 +752,7 @@ const StowageBayPlan: React.FC = () => {
                 itemId,
                 error: {
                   field: "vPos",
-                  message: "Vị trí trùng không tồn tại!!!",
+                  message: t("vPosError"),
                 },
               })
             );
@@ -769,7 +769,7 @@ const StowageBayPlan: React.FC = () => {
                 columns: ["vPos"],
               });
             }
-            showError("Vị trí không tồn tại, vui lòng thử lại sau.");
+            showError(t("vPosErrorRepeat"));
             return false;
           }
         }

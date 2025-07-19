@@ -34,7 +34,7 @@ function LayoutContent({
         style={{
           width: "auto",
           height: "86vh",
-          // overflow: "auto",
+          overflow: "auto",
           backgroundColor: "#fff",
           padding: "12px",
           borderRadius: "10px",

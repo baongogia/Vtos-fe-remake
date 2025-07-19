@@ -912,7 +912,9 @@
     "error_validate_internal_size": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
     "error_duplicate_vpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
     "error_invalid_vpos_length": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
-    "error_vpos_errors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại."
+    "error_vpos_errors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
+    "vPosError": "Vị trí trùng hoặc không tồn tại!!!",
+    "vPosErrorRepeat": "Vị trí không tồn tại, vui lòng thử lại sau."
   },
   "Reconcile": {
     "dMethodCD": "Phương thức giao nhận",
@@ -6408,7 +6410,7 @@
   "Setting": {
     "select": "Chọn",
     "terminalCode": "Mã cảng",
-    "identityCode" : "Quy luật",
+    "identityCode": "Quy luật",
     "description": "Diễn giải",
     "search": "Tìm kiếm...",
     "newShipRuleAdded": "Thêm mới quy luật thành công",
