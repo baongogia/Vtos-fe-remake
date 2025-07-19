@@ -187,8 +187,7 @@
     background-position: center;
 
     @media (max-width: 768px) {
-      width: clamp(100px, 20vw, 140px);
-      height: clamp(35px, 5vh, 60px);
+      display: none; // Chỉ ẩn logo cũ trên mobile
     }
   }
 
@@ -730,61 +729,187 @@
   }
 
   .antd-box {
+    &__header-flex {
+      display: none; // Ẩn trên desktop/tablet
+    }
+
+
+
     &__title {
       .title-container {
         transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+        .title-icon .icon-circle {
+          background: #1e90ff;
+          color: white;
+        }
+
+        .title-content {
+          .antd-box__text {
+            color: #1e90ff !important;
+          }
+
+          .antd-box__text-sub {
+            color: #666 !important;
+          }
+        }
       }
+    }
+
+    .header-logo {
+      display: none; // Ẩn logo trong flex trên desktop/tablet
     }
   }
 
   @media (max-width: 768px) {
     .antd-box {
       &__header-icon {
-        left: -35px; // Giảm khoảng cách để tránh nút bị đẩy ra ngoài
-        top: 50%;
-        transform: translateY(-50%);
-
-        .logout-button {
-          padding: 10px 14px;
-          border-radius: 8px;
-          min-width: 44px; // Đảm bảo tối thiểu 44px để dễ chạm
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-
-          .logout-text {
-            display: none;
-          }
-
-          svg {
-            width: 20px;
-            height: 20px;
-          }
-        }
+        display: none; // Ẩn nút đăng xuất cũ trên mobile
       }
 
       &__title {
+        display: none; // Ẩn title desktop trên mobile
+      }
+
+      &__header-flex {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
+
         .title-container {
-          padding: 16px 24px;
+          display: flex;
+          align-items: center;
+          gap: clamp(6px, 1vw, 8px);
+          padding: clamp(6px, 1vw, 8px) clamp(10px, 1.5vw, 12px);
+          backdrop-filter: blur(10px);
+          border-radius: clamp(6px, 1vw, 8px);
+          max-width: 50vw;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+          flex-shrink: 0;
 
           .title-icon .icon-circle {
-            width: 40px;
-            height: 40px;
+            background: #1e90ff !important;
+            color: white !important;
+            width: clamp(24px, 3vw, 28px);
+            height: clamp(24px, 3vw, 28px);
+            border-radius: 50%;
 
             svg {
-              width: 20px;
-              height: 20px;
+              width: clamp(12px, 1.5vw, 14px);
+              height: clamp(12px, 1.5vw, 14px);
             }
           }
 
           .title-content {
             .antd-box__text {
-              font-size: 24px;
+              color: #1e90ff !important;
+              font-size: clamp(14px, 2vw, 16px);
             }
 
             .antd-box__text-sub {
-              font-size: 12px;
+              color: #666 !important;
+              font-size: clamp(9px, 1vw, 10px);
+            }
+          }
+        }
+      }
+
+      .header-logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: clamp(4px, 0.8vw, 6px) clamp(8px, 1.2vw, 10px);
+        background: linear-gradient(135deg, #128dba 0%, #1e90ff 100%);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        min-width: fit-content;
+        box-shadow: 0 4px 15px rgba(18, 141, 186, 0.3);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent
+          );
+          transition: left 0.5s ease;
+        }
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(18, 141, 186, 0.4);
+          background: linear-gradient(135deg, #0f7ba3 0%, #1a7cd6 100%);
+
+          &::before {
+            left: 100%;
+          }
+        }
+
+        svg {
+          color: white;
+          width: 16px;
+          height: 16px;
+        }
+
+        .logout-text {
+          font-size: clamp(10px, 1vw, 12px);
+          color: white;
+          font-weight: 500;
+          display: none; // Ẩn text trên mobile nhỏ
+        }
+      }
+
+      .header-logo {
+        display: block;
+        width: clamp(60px, 10vw, 80px);
+        height: clamp(20px, 2.5vh, 30px);
+        background-image: url("/assets/logo/logo CEH.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        min-width: fit-content;
+        flex-shrink: 0;
+      }
+
+      &__title {
+        .title-container {
+          padding: clamp(10px, 1.5vw, 14px) clamp(16px, 2vw, 20px);
+          gap: clamp(8px, 1vw, 10px);
+
+          .title-icon .icon-circle {
+            width: clamp(28px, 3vw, 32px);
+            height: clamp(28px, 3vw, 32px);
+
+            svg {
+              width: clamp(14px, 1.5vw, 16px);
+              height: clamp(14px, 1.5vw, 16px);
+            }
+          }
+
+          .title-content {
+            .antd-box__text {
+              font-size: clamp(18px, 2.5vw, 20px);
+            }
+
+            .antd-box__text-sub {
+              font-size: clamp(10px, 1vw, 11px);
             }
           }
         }
@@ -894,10 +1019,12 @@
 
     .antd-box__text {
       font-size: clamp(18px, 3vw, 24px) !important;
+      color: #1e90ff !important;
     }
 
     .antd-box__text-sub {
       font-size: clamp(11px, 1.2vw, 13px) !important;
+      color: #666 !important;
     }
   }
 }
@@ -911,8 +1038,7 @@
     }
 
     &__logo {
-      width: clamp(100px, 15vw, 120px);
-      height: clamp(30px, 4vh, 50px);
+      display: none; // Ẩn logo cũ trên mobile vì đã có logo trong flex
     }
 
     .modern-login-card {
@@ -958,27 +1084,31 @@
 
       &__title {
         .title-container {
-          padding: clamp(12px, 2vw, 16px) clamp(16px, 2.5vw, 24px);
-          border-radius: clamp(10px, 1.5vw, 12px);
-          gap: clamp(8px, 1.5vw, 12px);
+          padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
+          border-radius: clamp(8px, 1.2vw, 10px);
+          gap: clamp(6px, 1vw, 8px);
 
           .title-icon .icon-circle {
-            width: clamp(32px, 4vw, 40px);
-            height: clamp(32px, 4vw, 40px);
+            width: clamp(24px, 3vw, 28px);
+            height: clamp(24px, 3vw, 28px);
+            background: #1e90ff !important;
+            color: white !important;
 
             svg {
-              width: clamp(16px, 2vw, 20px);
-              height: clamp(16px, 2vw, 20px);
+              width: clamp(12px, 1.5vw, 14px);
+              height: clamp(12px, 1.5vw, 14px);
             }
           }
 
           .title-content {
             .antd-box__text {
-              font-size: clamp(16px, 2.5vw, 20px);
+              font-size: clamp(14px, 2vw, 16px);
+              color: #1e90ff !important;
             }
 
             .antd-box__text-sub {
-              font-size: clamp(10px, 1.2vw, 12px);
+              font-size: clamp(9px, 1vw, 10px);
+              color: #666 !important;
             }
           }
         }
@@ -996,8 +1126,7 @@
     }
 
     &__logo {
-      width: clamp(80px, 12vw, 100px);
-      height: clamp(25px, 3vh, 40px);
+      display: none; // Ẩn logo cũ trên mobile nhỏ vì đã có logo trong flex
     }
 
     .modern-login-card {
@@ -1042,47 +1171,155 @@
 
     .antd-box {
       &__header-icon {
-        left: -30px;
-        top: 50%;
-        transform: translateY(-50%);
-
-        .logout-button {
-          padding: 8px 10px;
-          border-radius: 6px;
-          min-width: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          svg {
-            width: 18px;
-            height: 18px;
-          }
-        }
+        display: none; // Ẩn nút đăng xuất cũ trên mobile nhỏ
       }
 
       &__title {
+        display: none; // Ẩn title desktop trên mobile nhỏ
+      }
+
+      &__header-flex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: clamp(6px, 1vw, 8px) clamp(8px, 1.5vw, 12px);
+
         .title-container {
-          padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
-          border-radius: clamp(8px, 1.2vw, 10px);
+          display: flex;
+          align-items: center;
+          gap: clamp(4px, 0.8vw, 6px);
+          padding: clamp(4px, 0.8vw, 6px) clamp(8px, 1.2vw, 10px);
+          backdrop-filter: blur(10px);
+          border-radius: clamp(10px, 0.8vw, 6px);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+          flex-shrink: 1;
+          border: 1px solid rgba(102, 182, 208, 0.5);
 
           .title-icon .icon-circle {
-            width: clamp(28px, 3.5vw, 32px);
-            height: clamp(28px, 3.5vw, 32px);
+            background: #1e90ff !important;
+            color: white !important;
+            width: clamp(20px, 2.5vw, 24px);
+            height: clamp(20px, 2.5vw, 24px);
 
             svg {
-              width: clamp(14px, 1.8vw, 16px);
-              height: clamp(14px, 1.8vw, 16px);
+              width: clamp(10px, 1.2vw, 12px);
+              height: clamp(10px, 1.2vw, 12px);
             }
           }
 
           .title-content {
             .antd-box__text {
-              font-size: clamp(14px, 2vw, 16px);
+              color: #1e90ff !important;
+              font-size: clamp(12px, 1.5vw, 14px);
             }
 
             .antd-box__text-sub {
-              font-size: clamp(9px, 1vw, 10px);
+              color: #666 !important;
+              font-size: clamp(8px, 0.8vw, 9px);
+            }
+          }
+        }
+      }
+
+      .header-logout-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: clamp(3px, 0.6vw, 5px) clamp(6px, 1vw, 8px);
+        background: linear-gradient(135deg, #128dba 0%, #1e90ff 100%);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(18, 141, 186, 0.3);
+        position: relative;
+        overflow: hidden;
+        flex: 0.7;
+        height: 40px;
+        max-width: 40px;
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent
+          );
+          transition: left 0.5s ease;
+        }
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(18, 141, 186, 0.4);
+          background: linear-gradient(135deg, #0f7ba3 0%, #1a7cd6 100%);
+
+          &::before {
+            left: 100%;
+          }
+        }
+
+        svg {
+          color: white;
+          width: 16px;
+          height: 16px;
+        }
+
+        .logout-text {
+          font-size: clamp(8px, 0.8vw, 10px);
+          color: white;
+          font-weight: 500;
+          display: none; // Ẩn text trên mobile nhỏ
+        }
+      }
+
+      .header-logo {
+        display: block;
+        width: clamp(70px, 8vw, 90px);
+        height: 40px;
+        background-image: url("/assets/logo/logo CEH.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        min-width: fit-content;
+        flex-shrink: 0;
+      }
+
+      &__title {
+        .title-container {
+          padding: clamp(6px, 1vw, 8px) clamp(10px, 1.5vw, 12px);
+          border-radius: clamp(6px, 1vw, 8px);
+          gap: clamp(4px, 0.8vw, 6px);
+
+          .title-icon .icon-circle {
+            width: clamp(20px, 2.5vw, 24px);
+            height: clamp(20px, 2.5vw, 24px);
+            background: #1e90ff !important;
+            color: white !important;
+
+            svg {
+              width: clamp(10px, 1.2vw, 12px);
+              height: clamp(10px, 1.2vw, 12px);
+            }
+          }
+
+          .title-content {
+            .antd-box__text {
+              font-size: clamp(12px, 1.5vw, 14px);
+              color: #1e90ff !important;
+            }
+
+            .antd-box__text-sub {
+              font-size: clamp(8px, 0.8vw, 9px);
+              color: #666 !important;
             }
           }
         }

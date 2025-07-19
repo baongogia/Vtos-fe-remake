@@ -101,7 +101,7 @@ const ACTION_OPTIONS = [
   { label: "Sửa", value: "update" },
 ];
 const LEVEL_OPTIONS = [
-  { label: "Tất cả", value: "" },
+  { label: "Tất cả", value: "*" },
   { label: "Thành công", value: "info" },
   { label: "Thất bại", value: "error" },
 ];
@@ -243,8 +243,10 @@ const ApiHistory: React.FC = () => {
         action,
         keyword,
       } = values;
+
+      const filteredLevel = level === "*" ? undefined : level;
       const res = await getApiLog(
-        level,
+        filteredLevel,
         startDate,
         endDate,
         message,

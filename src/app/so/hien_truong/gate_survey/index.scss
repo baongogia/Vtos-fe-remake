@@ -1,188 +1,460 @@
-.gate-survey-section {
-    background: #fff;
+.gate-survey-content1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gate-survey-section-card {
+  background: #ffffff;
+  border: 1px solid #e8f2ff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(23, 112, 204, 0.06);
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(23, 112, 204, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .ant-card-body {
+    padding: 16px;
+  }
+}
+
+.gate-survey-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f0f6ff;
+
+  .section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
     border-radius: 12px;
+    color: white;
+    box-shadow: 0 4px 12px rgba(23, 112, 204, 0.3);
+  }
+
+  .section-title {
+    margin: 0 !important;
+    color: #1770cc !important;
+    font-weight: 600 !important;
+    font-size: 1.25rem !important;
+  }
+}
+
+.gate-survey-form-inline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gate-survey-form-item {
+  padding: 0 !important;
+  height: 36px;
+
+}
+
+.gate-survey-input-wrapper {
+  width: 200px;
+}
+
+
+
+.gate-survey-btn-primary {
+  padding: 14px 0;
+  border: 1px solid #1770cc;
+  border-radius: 6px;
+  height: 36px;
+  font-weight: bold;
+  background-color: #1770cc;
+  color: #fff;
+  width: 150px;
+  transition: all 0.2s;
+  &:hover {
+    background: #145ca1;
+    color: #fff;
+  }
+}
+
+
+
+.gate-survey-btn-list {
+  border-radius: 8px;
+  padding: 8px 16px;
+  background-color: #1b7edb;
+  color: #fff;
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  border: none;
+  font-weight: 500;
+  font-size: 0.875rem;
+
+  .btn-text {
+    display: inline;
+  }
+
+  &:hover {
+    background: #145ca1;
+    color: #fff;
+  }
+}
+
+.gate-survey-btn-excel {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #00B050 0%, #4CAF50 100%);
+  color: #fff;
+  height: 44px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 176, 80, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #008c3a 0%, #45a049 100%);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 176, 80, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.gate-survey-btn-confirm {
+  padding: 14px 28px;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
+  color: #fff;
+  height: 45px;
+  border-radius: 10px;
+  font-weight: 600;
+  border: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(23, 112, 204, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #145ca1 0%, #4ab3e6 100%);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(23, 112, 204, 0.4);
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(23, 112, 204, 0.2);
+  }
+}
+
+.gate-survey-confirm-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.gate-survey-form-vertical {
+  .ant-form-item {
+    margin-bottom: 12px;
+  }
+
+  .ant-form-item-label > label {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.875rem;
+  }
+}
+
+// Modal Styles
+.gate-survey-modal-list {
+  .ant-modal-content {
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  }
+
+  .ant-modal-header {
+    background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
+    border-bottom: none;
+    padding: 20px 24px;
+
+    .ant-modal-title {
+      color: white;
+      font-weight: 600;
+    }
+  }
+
+  .ant-modal-body {
     padding: 24px;
-    margin-bottom: 24px;
+  }
+}
+
+.gate-survey-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+
+  .modal-icon {
+    font-size: 20px;
+  }
+}
+
+.gate-survey-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.gate-survey-modal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #f8faff;
+  border-radius: 8px;
+  border: 1px solid #e8f2ff;
+}
+
+.gate-survey-modal-toolbar-left {
+  display: flex;
+  gap: 12px;
+
+  .ant-btn {
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.gate-survey-btn-select-all {
+  background: #1770cc;
+  color: white;
+  border: none;
+
+  &:hover {
+    background: #145ca1;
+    color: white;
+  }
+}
+
+.gate-survey-btn-deselect {
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #d9d9d9;
+
+  &:hover {
+    background: #e6e6e6;
+    color: #666;
+  }
+}
+
+// Switch Component Styles
+.gate-survey-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 140px;
+  height: 36px;
+  background: #f3f6fa;
+  border-radius: 24px;
+  box-shadow: 0 2px 8px rgba(23, 112, 204, 0.1);
+  padding: 4px;
+  margin-right: 16px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  will-change: transform;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(23, 112, 204, 0.15);
+  }
+}
+
+.gate-survey-switch .switch-bg {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 64px;
+  height: 28px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 1;
+  transform: translateX(0);
+  box-shadow: 0 2px 8px rgba(23, 112, 204, 0.3);
+  will-change: transform;
+}
+
+.gate-survey-switch .switch-bg.right {
+  transform: translateX(68px) !important;
+  background: linear-gradient(135deg, #e3f1ff 0%, #f0f6ff 100%);
+}
+
+.gate-survey-switch .switch-bg.left {
+  transform: translateX(0) !important;
+  background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
+}
+
+/* Debug: Add border to see if switch is working */
+.gate-survey-switch .switch-bg {
+  border: 1px solid rgba(23, 112, 204, 0.3);
+}
+
+.gate-survey-switch .switch-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: #1770cc;
+    transform: scale(1.05);
   }
 
-  .gate-survey-content1 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.gate-survey-switch .switch-btn.active {
+  color: #ffffff;
+  font-weight: 700;
+  transform: scale(1.1);
+}
+
+.gate-survey-switch .switch-btn:focus {
+  outline: none;
+}
+
+// Add ripple effect
+.gate-survey-switch .switch-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(23, 112, 204, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.gate-survey-switch .switch-btn:active::before {
+  width: 40px;
+  height: 40px;
+}
+
+// Input and Form Controls
+.ant-input, .ant-select-selector, textarea {
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  font-size: 0.875rem;
+  border: 1px solid #e8f2ff !important;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #5bc6f7 !important;
   }
 
-  .gate-survey-form-inline {
-    display: flex;
-    align-items: center;
+  &:focus {
+    border-color: #1770cc !important;
+    box-shadow: 0 0 0 2px rgba(23, 112, 204, 0.1) !important;
+  }
+}
+
+.ant-select-focused .ant-select-selector {
+  border-color: #1770cc !important;
+  box-shadow: 0 0 0 2px rgba(23, 112, 204, 0.1) !important;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .gate-survey-search-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .gate-survey-modal-header {
+    flex-direction: column;
     gap: 16px;
   }
 
-  .gate-survey-form-item {
-    margin-bottom: 0 !important;
+  .gate-survey-modal-toolbar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
   }
 
-  .gate-survey-input-wrapper {
-    width: 200px;
-  }
-
-  .gate-survey-btn-primary {
-    padding: 14px 0;
-    border: 1px solid #1770cc;
-    border-radius: 6px;
-    font-weight: bold;
-    background-color: #1770cc;
-    color: #fff;
-    width: 150px;
-    transition: all 0.2s;
-    &:hover {
-      background: #145ca1;
-      color: #fff;
-    }
+  .gate-survey-modal-toolbar-left {
+    justify-content: center;
   }
 
   .gate-survey-btn-list {
     border-radius: 50%;
     width: 45px;
     height: 45px;
-    background-color: #1b7edb;
-    color: #fff;
-    display: flex;
-    align-items: center;
+    padding: 0;
     justify-content: center;
-    transition: all 0.2s;
-    &:hover {
-      background: #145ca1;
-      color: #fff;
+
+    .btn-text {
+      display: none;
     }
   }
-
-  .gate-survey-btn-excel {
-    padding: 14px 0;
-    border: 1px solid #00B050;
-    border-radius: 6px;
-    font-weight: bold;
-    background-color: #00B050;
-    color: #fff;
-    width: 150px;
-    transition: all 0.2s;
-    &:hover {
-      background: #008c3a;
-      color: #fff;
-    }
-  }
-
-  .gate-survey-modal-list {
-    .ant-modal-content {
-      border-radius: 12px;
-      padding: 24px;
-    }
-  }
-
-  .gate-survey-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-  }
-
-  .gate-survey-modal-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  .gate-survey-modal-toolbar-left {
-    display: flex;
-    gap: 12px;
-  }
-
-  .gate-survey-form-vertical {
-    .ant-form-item {
-      margin-bottom: 16px;
-    }
-  }
-
-  .header-title h2 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: #1770cc;
-    margin-bottom: 16px;
-  }
-
-  .gate-survey-btn-confirm {
-    padding: 20px 0;
-    font-size: 1.2rem;
-    background-color: #1770cc;
-    color: #fff;
-    border-radius: 6px;
-    font-weight: bold;
-    width: 180px;
-    transition: all 0.2s;
-    &:hover {
-      background: #145ca1;
-      color: #fff;
-    }
-  }
-
-  // Style input, select, textarea
-  .ant-input, .ant-select-selector, textarea {
-    border-radius: 6px !important;
-    padding: 8px 12px !important;
-    font-size: 1rem;
-  }
-
-.gate-survey-switch {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 140px;
-  height: 40px;
-  background: #f3f6fa;
-  border-radius: 24px;
-  box-shadow: 0 1px 4px rgba(23,112,204,0.06);
-  padding: 4px;
-  margin-right: 16px;
 }
-.gate-survey-switch .switch-bg {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 64px;
-  height: 32px;
-  border-radius: 16px;
-  background: #5bc6f7;
-  transition: transform 0.3s cubic-bezier(.4,2.2,.2,1), background 0.2s;
-  z-index: 1;
-  transform: translateX(0);
+
+// Animation for cards
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.gate-survey-switch .switch-bg.right {
-  transform: translateX(68px);
-  background: #e3f1ff;
-}
-.gate-survey-switch .switch-bg.left {
-  transform: translateX(0);
-  background: #5bc6f7;
-}
-.gate-survey-switch .switch-btn {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  height: 32px;
-  border: none;
-  background: transparent;
-  color: #222;
-  font-size: 1.2rem;
-  font-weight: 500;
-  border-radius: 16px;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.gate-survey-switch .switch-btn.active {
-  color: #1770cc;
-  font-weight: 700;
-}
-.gate-survey-switch .switch-btn:focus {
-  outline: none;
+
+.gate-survey-section-card {
+  animation: fadeInUp 0.6s ease-out;
+
+  &:nth-child(1) { animation-delay: 0.1s; }
+  &:nth-child(2) { animation-delay: 0.2s; }
+  &:nth-child(3) { animation-delay: 0.3s; }
 }
