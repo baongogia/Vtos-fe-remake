@@ -637,7 +637,7 @@ export default function Page() {
             fontWeight: 700,
             fontSize: "1.08rem",
             color: "#fff",
-            background: "linear-gradient(135deg, #265b8e 0%, #4682b4 100%)",
+            background: " linear-gradient(135deg, #015c92, #00c4ff)",
             marginRight: 18,
             letterSpacing: 1,
             padding: "0 32px 0 18px",
@@ -700,7 +700,7 @@ export default function Page() {
                   tabBarRef.current.getBoundingClientRect().left,
                 width: tabRects[gateList.indexOf(selectedGate)]?.width,
                 height: tabRects[gateList.indexOf(selectedGate)]?.height,
-                background: "linear-gradient(135deg, #265b8e 0%, #4682b4 100%)",
+                background: "linear-gradient(135deg, #015c92, #00c4ff)",
                 borderRadius: 12,
                 transition:
                   "left 0.4s cubic-bezier(0.4,0,0.2,1), width 0.4s cubic-bezier(0.4,0,0.2,1)",

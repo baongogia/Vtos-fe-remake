@@ -4,7 +4,7 @@ import LayoutContent from "@/components/layoutContent";
 import React, { useRef, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
-import { Button, Modal, Form, Divider, Row, Col, Tooltip } from "antd";
+import { Button, Modal, Form, Divider, Row, Col, Card, Typography } from "antd";
 import {} from "react-icons/ai";
 import "./index.scss";
 import { FaCloudDownloadAlt, FaList } from "react-icons/fa";
@@ -17,12 +17,18 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import { GiConfirmed } from "react-icons/gi";
+import {
+  MdOutlineCabin,
+  MdOutlineAssignment,
+  MdOutlineCheckCircle,
+} from "react-icons/md";
+
+const { Title } = Typography;
 
 export default function GateSurvey() {
   const t = useTranslations("GateSurvey");
   const [selectedValue, setSelectedValue] = useState<string>("IN");
   const [isListModalOpen, setIsListModalOpen] = useState(false);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(true);
   const gridRef = useRef<AgGridReact>(null);
 
   const [form] = Form.useForm();
@@ -116,13 +122,8 @@ export default function GateSurvey() {
     onChange: (val: string) => void;
   }) => {
     return (
-      <div
-        className={
-          "gate-survey-switch" + (value === "OUT" ? " active-out" : "")
-        }
-      >
+      <div className="gate-survey-switch">
         <div className={`switch-bg${value === "IN" ? " left" : " right"}`} />
-        <div className="switch-knob" />
         <button
           className={`switch-btn${value === "IN" ? " active" : ""}`}
           onClick={() => onChange("IN")}
@@ -142,375 +143,395 @@ export default function GateSurvey() {
   };
 
   return (
-    <LayoutContent
-      layoutType={14}
-      content1={
-        <div className="gate-survey-content1">
-          <Form
-            form={form}
-            layout="inline"
-            onFinish={handleSubmit}
-            className="gate-survey-form-inline"
-          >
-            <Row gutter={16}>
-              <Col span={6}>
-                <Form.Item
-                  name="direction"
-                  initialValue={selectedValue}
-                  className="gate-survey-form-item"
-                >
-                  <SwitchWithSlide
-                    value={selectedValue}
-                    onChange={(val) => setSelectedValue(val)}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item name="pinCode" className="gate-survey-form-item">
-                  <div className="gate-survey-input-wrapper">
-                    <CInputLabel label="Pin Code" />
-                  </div>
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item name="containerNo" className="gate-survey-form-item">
-                  <div className="gate-survey-input-wrapper">
-                    <CInputLabel label={t("containerNo")} />
-                  </div>
-                </Form.Item>
-              </Col>
-              <Col span={6} style={{ display: "flex", alignItems: "center" }}>
-                <Form.Item className="gate-survey-form-item" style={{ marginBottom: 0 }}>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query gate-survey-btn-primary"
-                  >
-                    <FaCloudDownloadAlt size={20} /> {t("query")}
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-          <Tooltip
-            placement="leftTop"
-            color="#02b8fa"
-            title={t("list")}
-            visible={isTooltipVisible}
-            overlayInnerStyle={{
-              fontSize: "12px",
-              padding: "10px",
-            }}
-          >
-            <Button
-              className="gate-survey-btn-list"
-              onClick={showModal}
-              onMouseEnter={() => setIsTooltipVisible(false)}
+    <>
+      <LayoutContent
+        layoutType={14}
+        content1={
+          <div className="gate-survey-content1">
+            <Form
+              form={form}
+              layout="inline"
+              onFinish={handleSubmit}
+              className="gate-survey-form-inline"
             >
-              <FaList size={20} />
-            </Button>
-          </Tooltip>
-          <Modal
-            title={t("list")}
-            className="modal-list gate-survey-modal-list"
-            open={isListModalOpen}
-            onOk={handleOk}
-            onCancel={handleCancel}
-            footer={null}
-            width={1300}
-            maskClosable={false}
-            keyboard={false}
-          >
-            <div className="gate-survey-modal-header">
-              <Form
-                form={form}
-                layout="inline"
-                className="gate-survey-form-inline"
-              >
-                <Row gutter={16} style={{ width: "100%" }}>
-                  <Col span={6}>
-                    <Form.Item name="fromDate" className="gate-survey-form-item">
-                      <CdatePicker label={t("fromDate")} placeholder="date" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={6}>
-                    <Form.Item name="toDate" className="gate-survey-form-item">
-                      <CdatePicker label={t("toDate")} placeholder="date" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={6}>
-                    <Form.Item name="containerNo" className="gate-survey-form-item">
+              <Row gutter={16}>
+                <Col span={6}>
+                  <Form.Item
+                    name="direction"
+                    initialValue={selectedValue}
+                    className="gate-survey-form-item"
+                  >
+                    <SwitchWithSlide
+                      value={selectedValue}
+                      onChange={(val) => setSelectedValue(val)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="pinCode" className="gate-survey-form-item">
+                    <div className="gate-survey-input-wrapper">
+                      <CInputLabel label="Pin Code" />
+                    </div>
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    name="containerNo"
+                    className="gate-survey-form-item"
+                  >
+                    <div className="gate-survey-input-wrapper">
                       <CInputLabel label={t("containerNo")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={4}>
-                    <Form.Item
-                      name="plan"
-                      className="gate-survey-form-item gate-survey-form-item-plan"
+                    </div>
+                  </Form.Item>
+                </Col>
+                <Col span={6} style={{ display: "flex", alignItems: "center" }}>
+                  <Form.Item
+                    className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Button
+                      htmlType="submit"
+                      className="btn-query gate-survey-btn-primary"
                     >
-                      <Cselect
-                        label={t("plan")}
-                        defaultValue={"*"}
-                        options={[
-                          { value: "*", label: "*" },
-                          { value: "haBai", label: "Hạ bãi" },
-                          { value: "layNguyen", label: "Lấy nguyên" },
-                          { value: "capRong", label: "Cấp rỗng" },
-                          { value: "traRong", label: "Trả rỗng" },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={2} style={{ display: "flex", alignItems: "center" }}>
-                    <Form.Item className="gate-survey-form-item" style={{ marginBottom: 0 }}>
-                      <Button
-                        htmlType="submit"
-                        className="btn-query gate-survey-btn-primary"
-                      >
-                        <FaCloudDownloadAlt size={20} /> {t("query")}
-                      </Button>
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Form>
-              <Button className="gate-survey-btn-excel">
-                <FaFileExcel size={20} /> {t("exportExcel")}
-              </Button>
-            </div>
-            <Divider style={{ margin: "12px 0" }} />
-            <div className="gate-survey-modal-toolbar">
-              <div className="gate-survey-modal-toolbar-left">
-                <Button>Chọn tất cả</Button>
-                <Button disabled>Bỏ chọn</Button>
+                      <FaCloudDownloadAlt size={20} /> {t("query")}
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+            <Button className="gate-survey-btn-list" onClick={showModal}>
+              <FaList size={16} />
+              <span className="btn-text">Danh sách container giám định</span>
+            </Button>
+          </div>
+        }
+        content2={
+          <Card className="gate-survey-section-card">
+            <div className="gate-survey-section-header">
+              <div className="section-icon">
+                <MdOutlineCabin size={24} />
               </div>
-              <InputSearch placeholder={t("search")} />
+              <Title level={4} className="section-title">
+                Thông tin Container
+              </Title>
             </div>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              gridRef={gridRef}
-              maxRowsVisible={12}
-              columnFlex={0}
-            />
-          </Modal>
-        </div>
-      }
-      content2={
-        <div className="gate-survey-section">
-          <div className="header-title">
-            <h2>{t("containerInfo")}</h2>
+
+            <Form
+              layout="vertical"
+              className="gate-survey-form-vertical"
+              form={form}
+            >
+              <Row gutter={[16, 12]}>
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="shippingLine">
+                    <CInputLabel label={t("shippingLine")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="size">
+                    <CInputLabel label={t("size")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="iso">
+                    <CInputLabel label={t("iso")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="f/e">
+                    <CInputLabel label={t("fe")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="weight">
+                    <CInputLabel label={t("weight")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="cargoType">
+                    <CInputLabel label={t("cargoType")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="yardLocation">
+                    <CInputLabel label={t("yardLocation")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="seal">
+                    <CInputLabel label={t("seal")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="seal1">
+                    <CInputLabel label={t("seal1")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="temperature">
+                    <CInputLabel label={t("temperature")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="vent">
+                    <CInputLabel label={t("vent")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="class">
+                    <CInputLabel label={t("class")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="unno">
+                    <CInputLabel label={t("unno")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="oog">
+                    <CInputLabel label={t("oog")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </Card>
+        }
+        content3={
+          <Card className="gate-survey-section-card">
+            <div className="gate-survey-section-header">
+              <div className="section-icon">
+                <MdOutlineAssignment size={24} />
+              </div>
+              <Title level={4} className="section-title">
+                Thông tin Đơn hàng
+              </Title>
+            </div>
+
+            <Form
+              layout="vertical"
+              className="gate-survey-form-vertical"
+              form={form}
+            >
+              <Row gutter={[16, 12]}>
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="plan">
+                    <CInputLabel label={t("plan")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="orderDeadline">
+                    <CInputLabel label={t("orderDeadline")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="bkBl">
+                    <CInputLabel label={t("bkBl")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="electricityDeadline">
+                    <CInputLabel label={t("electricityDeadline")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="truckNo">
+                    <CInputLabel label={t("truckNo")} />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12}>
+                  <Form.Item name="remoocNo">
+                    <CInputLabel label={t("remoocNo")} />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item name="vesselVoyage">
+                    <CInputLabel label={t("vesselVoyage")} />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item name="note">
+                    <CInputLabel label={t("note")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </Card>
+        }
+        content4={
+          <Card className="gate-survey-section-card">
+            <div className="gate-survey-section-header">
+              <div className="section-icon">
+                <MdOutlineCheckCircle size={24} />
+              </div>
+              <Title level={4} className="section-title">
+                Thông tin Kiểm tra
+              </Title>
+            </div>
+
+            <Form
+              layout="vertical"
+              className="gate-survey-form-vertical"
+              form={form}
+            >
+              <Row gutter={[16, 12]}>
+                <Col span={24}>
+                  <Form.Item name="shellCondition">
+                    <Cselect
+                      label={t("shellCondition")}
+                      defaultValue={"contCondition"}
+                      options={[
+                        { value: "contCondition", label: "Cont Condition" },
+                        { value: "gradeA", label: "Grade A" },
+                        { value: "gradeB", label: "Grade B" },
+                        { value: "gradeC", label: "Grade C" },
+                        { value: "gradeD", label: "Grade D" },
+                      ]}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item name="containerCondition">
+                    <CTextAreaLabel
+                      label={t("containerCondition")}
+                      style={{
+                        height: "200px",
+                        resize: "none",
+                        overflow: "auto",
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item
+                    name="containerCondition"
+                    className="gate-survey-confirm-container"
+                  >
+                    <Button className="gate-survey-btn-confirm">
+                      <GiConfirmed size={20} /> {t("confirm")}
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </Card>
+        }
+      />
+
+      <Modal
+        title={
+          <div className="gate-survey-modal-title">
+            <FaList className="modal-icon" />
+            <span>{t("list")}</span>
           </div>
-          <Form
-            layout="vertical"
-            className="gate-survey-form-vertical"
-            style={{ marginTop: "12px" }}
-            form={form}
-          >
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item name="shippingLine">
-                  <CInputLabel label={t("shippingLine")} />
+        }
+        className="gate-survey-modal-list"
+        open={isListModalOpen}
+        onOk={handleOk}
+        onCancel={handleCancel}
+        footer={null}
+        width={1300}
+        maskClosable={false}
+        keyboard={false}
+      >
+        <div className="gate-survey-modal-header">
+          <Form form={form} layout="inline" className="gate-survey-form-inline">
+            <Row gutter={[12, 12]} style={{ width: "100%" }}>
+              <Col xs={24} sm={12} md={6}>
+                <Form.Item name="fromDate" className="gate-survey-form-item">
+                  <CdatePicker label={t("fromDate")} placeholder="date" />
                 </Form.Item>
               </Col>
-
-              <Col span={6}>
-                <Form.Item name="size">
-                  <CInputLabel label={t("size")} />
+              <Col xs={24} sm={12} md={6}>
+                <Form.Item name="toDate" className="gate-survey-form-item">
+                  <CdatePicker label={t("toDate")} placeholder="date" />
                 </Form.Item>
               </Col>
-
-              <Col span={6}>
-                <Form.Item name="iso">
-                  <CInputLabel label={t("iso")} />
+              <Col xs={24} sm={12} md={6}>
+                <Form.Item name="containerNo" className="gate-survey-form-item">
+                  <CInputLabel label={t("containerNo")} />
                 </Form.Item>
               </Col>
-
-              <Col span={12}>
-                <Form.Item name="f/e">
-                  <CInputLabel label={t("fe")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="weight">
-                  <CInputLabel label={t("weight")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="cargoType">
-                  <CInputLabel label={t("cargoType")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="yardLocation">
-                  <CInputLabel label={t("yardLocation")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="seal">
-                  <CInputLabel label={t("seal")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="seal1">
-                  <CInputLabel label={t("seal1")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="temperature">
-                  <CInputLabel label={t("temperature")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="vent">
-                  <CInputLabel label={t("vent")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={6}>
-                <Form.Item name="class">
-                  <CInputLabel label={t("class")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={6}>
-                <Form.Item name="unno">
-                  <CInputLabel label={t("unno")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="oog">
-                  <CInputLabel label={t("oog")} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-        </div>
-      }
-      content3={
-        <div className="gate-survey-section">
-          <div className="header-title">
-            <h2>{t("orderInfo")}</h2>
-          </div>
-          <Form
-            layout="vertical"
-            className="gate-survey-form-vertical"
-            style={{ marginTop: "12px" }}
-            form={form}
-          >
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item name="plan">
-                  <CInputLabel label={t("plan")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="orderDeadline">
-                  <CInputLabel label={t("orderDeadline")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="bkBl">
-                  <CInputLabel label={t("bkBl")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="electricityDeadline">
-                  <CInputLabel label={t("electricityDeadline")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="truckNo">
-                  <CInputLabel label={t("truckNo")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item name="remoocNo">
-                  <CInputLabel label={t("remoocNo")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <Form.Item name="vesselVoyage">
-                  <CInputLabel label={t("vesselVoyage")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <Form.Item name="note">
-                  <CInputLabel label={t("note")} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-        </div>
-      }
-      content4={
-        <div className="gate-survey-section">
-          <div className="header-title">
-            <h2>{t("checkInfo")}</h2>
-          </div>
-          <Form
-            layout="vertical"
-            className="gate-survey-form-vertical"
-            style={{ marginTop: "12px" }}
-            form={form}
-          >
-            <Row gutter={24}>
-              <Col span={24}>
-                <Form.Item name="shellCondition">
+              <Col xs={24} sm={12} md={4}>
+                <Form.Item
+                  name="plan"
+                  className="gate-survey-form-item gate-survey-form-item-plan"
+                >
                   <Cselect
-                    label={t("shellCondition")}
-                    defaultValue={"contCondition"}
+                    label={t("plan")}
+                    defaultValue={"*"}
                     options={[
-                      { value: "contCondition", label: "Cont Condition" },
-                      { value: "gradeA", label: "Grade A" },
-                      { value: "gradeB", label: "Grade B" },
-                      { value: "gradeC", label: "Grade C" },
-                      { value: "gradeD", label: "Grade D" },
+                      { value: "*", label: "*" },
+                      { value: "haBai", label: "Hạ bãi" },
+                      { value: "layNguyen", label: "Lấy nguyên" },
+                      { value: "capRong", label: "Cấp rỗng" },
+                      { value: "traRong", label: "Trả rỗng" },
                     ]}
                   />
                 </Form.Item>
               </Col>
-
-              <Col span={24}>
-                <Form.Item name="containerCondition">
-                  <CTextAreaLabel
-                    label={t("containerCondition")}
-                    style={{
-                      height: "200px",
-                      resize: "none",
-                      overflow: "auto",
-                    }}
-                  />
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
+              <Col xs={24} sm={12} md={2}>
                 <Form.Item
-                  name="containerCondition"
-                  style={{ display: "flex", justifyContent: "end" }}
+                  className="gate-survey-form-item"
+                  style={{ marginBottom: 0 }}
                 >
-                  <Button className="gate-survey-btn-confirm">
-                    <GiConfirmed size={24} /> {t("confirm")}
+                  <Button
+                    htmlType="submit"
+                    className="gate-survey-btn-primary"
+                    icon={<FaCloudDownloadAlt size={16} />}
+                  >
+                    {t("query")}
                   </Button>
                 </Form.Item>
               </Col>
             </Row>
           </Form>
+          <Button
+            className="gate-survey-btn-excel"
+            icon={<FaFileExcel size={16} />}
+          >
+            {t("exportExcel")}
+          </Button>
         </div>
-      }
-    />
+        <Divider style={{ margin: "16px 0" }} />
+        <div className="gate-survey-modal-toolbar">
+          <div className="gate-survey-modal-toolbar-left">
+            <Button className="gate-survey-btn-select-all">Chọn tất cả</Button>
+            <Button disabled className="gate-survey-btn-deselect">
+              Bỏ chọn
+            </Button>
+          </div>
+          <InputSearch placeholder={t("search")} />
+        </div>
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          gridRef={gridRef}
+          maxRowsVisible={12}
+          columnFlex={0}
+        />
+      </Modal>
+    </>
   );
 }

@@ -6407,6 +6407,8 @@
   },
   "Setting": {
     "select": "Chọn",
+    "terminalCode": "Mã cảng",
+    "identityCode" : "Quy luật",
     "description": "Diễn giải",
     "search": "Tìm kiếm...",
     "newShipRuleAdded": "Thêm mới quy luật thành công",

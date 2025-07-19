@@ -59,8 +59,8 @@ const Setting: React.FC = () => {
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "cfgChk", headerName: t("select"), editable: true },
-    { field: "terminalCD", headerName: "Terminal Code", editable: true },
-    { field: "identityCD", headerName: "Rule", editable: true },
+    { field: "terminalCD", headerName: t("terminalCD"), editable: true },
+    { field: "identityCD", headerName: t("identityCode"), editable: true },
     { field: "remark", headerName: t("description"), editable: true },
   ]);
 

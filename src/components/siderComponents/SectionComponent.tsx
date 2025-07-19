@@ -59,7 +59,7 @@ const SiderComponents2: React.FC<SectionProps> = ({
         const isActive = window.location.pathname === category.link;
         const content = (
           <div className="item-card__content">
-            <div className="item-card__content-icon" style={{ fontSize: 50 }}>
+            <div className="item-card__content-icon">
               {category.icon}
             </div>
             <span className="item-card__content-title">{category.title}</span>
