@@ -360,7 +360,7 @@ function CHE() {
       if (belowSize === 20 && newSize === 40) return false;
 
       // Nếu đặt cont 20 lên cont 40, chỉ được khi là đuôi cont 40
-      if (belowSize === 40 && newSize === 20 && !below.isTail) return false;
+      if (belowSize === 40 && newSize === 20) return false;
 
       // Nếu đặt cont 40 lên cont 40, chỉ được nếu isTail === false
       if (belowSize === 40 && newSize === 40 && below.isTail) return false;
