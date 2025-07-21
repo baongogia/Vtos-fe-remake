@@ -3713,7 +3713,9 @@
     "select": "Select",
     "successAllocation": "Allocation successful!",
     "failedAllocation": "Allocation failed!",
-    "noRowsSelected": "No rows selected!"
+    "noRowsSelected": "No rows selected!",
+    "inbound": "Inbound",
+    "outbound": "Outbound"
   },
   "Unallocation": {
     "shiftNo": "Shift No",
@@ -4017,7 +4019,9 @@
     "RegisterVoy": "Register voyage",
     "registerVessel": "Register voyage successfully!",
     "errorRegisterVessel": "Register voyage failed!",
-    "duplicateShipCD": "Ship code already exists, please enter a different code!"
+    "duplicateShipCD": "Ship code already exists, please enter a different code!",
+    "updateNotAllowed": "You can only update when you select an existing ship or voyage from the list!",
+    "cancelNotAllowed": "You can only cancel when you select an existing ship or voyage from the list!"
   },
   "TrainService": {
     "services": "Services",
@@ -4891,6 +4895,8 @@
     "menu": "Menu",
     "screenName": "Screen Code",
     "function": "Screen Name",
+    "addRowsPrompt": "Number of rows to add:",
+    "parentResourceName": "Parent Resource Name",
     "all": "All",
     "view": "View",
     "add": "Add",
@@ -6658,7 +6664,26 @@
   "CraneAssignment": {
     "ok": "OK",
     "cancel": "Cancel",
-    "vesselSchedule": "Vessel Schedule"
+    "allocation": "Allocation",
+    "unallocation": "Unallocation",
+    "vesselSchedule": "VESSEL SCHEDULE",
+    "pleaseLockFirst": "Please lock first before performing this action",
+    "cannotOperateLocked": "You cannot operate because the vessel is locked by {lockBy}",
+    "cannotDelete": "Cannot delete",
+    "delete": "Delete",
+    "saving": "Saving...",
+    "saveChanges": "SAVE",
+    "setupSequence": "SETUP SEQUENCE",
+    "import": "Import",
+    "export": "Export",
+    "quantity": "Quantity",
+    "hatchCover": "Hatch Cover",
+    "vessel": "Vessel",
+    "viewMode": "In view mode",
+    "lockMode": "In lock mode",
+    "confirmLock": "Are you sure you want to block this screen?",
+    "yes": "Yes",
+    "no": "No"
   },
   "yardDesign": {
     "luu": "Save",
@@ -6724,5 +6749,63 @@
   },
   "RowView": {
     "selectBlock": "Please select Block!"
+  },
+  "PrintAllTemplates": {
+    "noDataToPrint": "No data to print"
+  },
+  "TemplatePrint": {
+    "shipCD": "Ship Code",
+    "containerNumber": "Container Number",
+    "containerType": "Container type",
+    "isoSize": "Iso size",
+    "transportInformation": "Transport information",
+    "oprCD": "Operator",
+    "status": "Status",
+    "containerDirection": "Container direction",
+    "weight": "Weight",
+    "dischargePort": "Unloading Port",
+    "OOGInformation": "OOG Information"
+  },
+  "ContainerDischargePlan": {
+    "POL": "Loading Port",
+    "POD": "Unloading Port",
+    "FPOD": "Unloading Port"
+  },
+  "BayContainer": {
+    "deleteSequence": "Delete sequence",
+    "detailCntr": "Container detail",
+    "cntrNo": "Container number",
+    "infoShip": "Ship Code/Year/Voyage",
+    "plan": "Plan",
+    "portCD": "Loading Port",
+    "status": "Status",
+    "position": "Ship Position",
+    "pod": "Discharge Port",
+    "isoSztp": "ISO Size",
+    "positionYard": "Yard Position",
+    "fpol": "Final Port",
+    "oprCD": "Operator",
+    "cmdWeight": "Weight (Ton)",
+    "dgCD": "Dangerous Code",
+    "temperature": "Temperature",
+    "cancelShifting": "Cancel Shifting",
+    "close": "Close",
+    "noDataToSave": "No data to save!!",
+    "saveProfileSuccess": "Profile saved successfully!!",
+    "noDataInGC_WORK": "No matching data found in GC_WORK!",
+    "detailInfo": "Detail information",
+    "detail": "Detail Information",
+    "update": "Update",
+    "warning": "Warning",
+    "confirmSaveChanges": "Do you want to save the changes?",
+    "deleteProfile": "Delete Profile",
+    "successSaveProfile": "Profile saved successfully!!",
+    "errorSaveProfile": "Failed to save data",
+    "successSaveData": "Data saved successfully",
+    "selectCont": "You haven't selected a container",
+    "errorNoContainerOrAssigned": "You haven't selected a container or the cell is already assigned!",
+    "notMatchPod": "does not match the POD plan",
+    "sizeNotMatch": "Invalid size!",
+    "modalDisplay": "Modal Display"
   }
 }

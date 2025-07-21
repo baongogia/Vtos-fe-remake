@@ -80,6 +80,7 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
 
 function CraneAllocation() {
   const t = useTranslations("CraneAssignment");
+  const mes = useTranslations("HandleNotion");
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const { shipData } = useSelector(selectShipData);
   const [count, setCount] = useState("");
@@ -181,7 +182,7 @@ function CraneAllocation() {
     lockEvent: "LOCK_ASSIGN_CRANE",
     unlockEvent: "UNLOCK_ASSIGN_CRANE",
     fetchCurrentActionSilent: fetchCurrentActionSilent,
-    getLockMessage: (lockBy) => `Tàu này đã bị khóa bởi ${lockBy}`,
+    getLockMessage: (lockBy) => t("cannotOperateLocked", { lockBy }),
   });
 
   const handleLockGanCau = async () => {
@@ -288,12 +289,12 @@ function CraneAllocation() {
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: "Phân bổ",
+      label: t("allocation"),
       children: <Allocation2 setIsAllocation={setIsAllocation} />,
     },
     {
       key: "2",
-      label: "Hủy phân bổ",
+      label: t("unallocation"),
       children: <Unallocation setIsUnallocation={setIsUnallocation} />,
     },
   ];
@@ -747,7 +748,7 @@ function CraneAllocation() {
       const finalDataChange = [...changeDataIm, ...changeDataEx];
 
       if (finalDataChange.length === 0) {
-        showInfo("Không có thay đổi nào cần lưu!");
+        showInfo(mes("save.noChanges"));
         setIsSaving(false);
         return;
       }
@@ -763,10 +764,10 @@ function CraneAllocation() {
       }
 
       fetchImExSeq();
-      showSuccess("Lưu thay đổi thành công!");
+      showSuccess(mes("save.success"));
     } catch (error) {
       console.error("Error saving changes:", error);
-      showError("Lưu thất bại, vui lòng thử lại!");
+      showError(mes("error.updateInfor"));
     } finally {
       setIsSaving(false);
     }
@@ -890,7 +891,7 @@ function CraneAllocation() {
                                   textAlign: "center",
                                 }}
                               >
-                                Nắp hầm
+                               {t("hatchCover")}
                               </div>
                             )}
                           </div>
@@ -1065,7 +1066,7 @@ function CraneAllocation() {
                         width: "max-content",
                       }}
                     >
-                      <h3 style={{ color: "blue" }}>IM</h3>
+                      <h3 style={{ color: "blue" }}>{t("import")}</h3>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ImSeq.map((imSeq) => (
                           <div
@@ -1080,8 +1081,7 @@ function CraneAllocation() {
                                     onContextMenu={(e) => {
                                       e.preventDefault();
                                       if (currentAction === "VIEW") {
-                                        showWarning(
-                                          "Vui lòng khóa lại trước khi thao tác"
+                                        showWarning(t("pleaseLockFirst")
                                         );
                                         return;
                                       }
@@ -1097,9 +1097,7 @@ function CraneAllocation() {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       if (currentAction === "VIEW") {
-                                        showWarning(
-                                          "Vui lòng khóa lại trước khi thao tác"
-                                        );
+                                        showWarning(t("pleaseLockFirst"));
                                         return;
                                       }
                                       if (imSeq[section].lock === true) return;
@@ -1123,9 +1121,7 @@ function CraneAllocation() {
                                           );
                                         }
                                       } else {
-                                        showWarning(
-                                          `Bạn không thể thao tác vì tàu này đã bị khóa bởi ${lockBy}`
-                                        );
+                                        showWarning(t("cannotOperateLocked", { lockBy }));
                                       }
                                     }}
                                   >
@@ -1139,7 +1135,7 @@ function CraneAllocation() {
                                       title={
                                         imSeq[section].lock === true ? (
                                           <span style={{ color: "red" }}>
-                                            không được xóa
+                                            {t("cannotDelete")}
                                           </span>
                                         ) : (
                                           <button
@@ -1147,9 +1143,7 @@ function CraneAllocation() {
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               if (currentAction === "VIEW") {
-                                                showWarning(
-                                                  "Vui lòng khóa lại trước khi thao tác"
-                                                );
+                                                showWarning(t("pleaseLockFirst"));
                                                 return;
                                               }
                                               if (currentUserName === lockBy) {
@@ -1161,7 +1155,7 @@ function CraneAllocation() {
                                               }
                                             }}
                                           >
-                                            Xóa
+                                           {t("delete")}
                                           </button>
                                         )
                                       }
@@ -1219,7 +1213,7 @@ function CraneAllocation() {
                         width: "max-content",
                       }}
                     >
-                      <h3 style={{ color: "red" }}>EX</h3>
+                      <h3 style={{ color: "red" }}>{t("export")}</h3>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ExSeq.map((exSeq) => (
                           <div
@@ -1234,9 +1228,7 @@ function CraneAllocation() {
                                     onContextMenu={(e) => {
                                       e.preventDefault();
                                       if (currentAction === "VIEW") {
-                                        showWarning(
-                                          "Vui lòng khóa lại trước khi thao tác"
-                                        );
+                                        showWarning(t("pleaseLockFirst"));
                                         return;
                                       }
                                       if (currentUserName === lockBy) {
@@ -1252,7 +1244,7 @@ function CraneAllocation() {
                                       e.stopPropagation();
                                       if (currentAction === "VIEW") {
                                         showWarning(
-                                          "Vui lòng khóa lại trước khi thao tác"
+                                          t("pleaseLockFirst")
                                         );
                                         return;
                                       }
@@ -1278,7 +1270,7 @@ function CraneAllocation() {
                                         }
                                       } else {
                                         showWarning(
-                                          `Bạn không thể thao tác vì tàu này đã bị khóa bởi ${lockBy}`
+                                          t("cannotOperateLocked", { lockBy })
                                         );
                                       }
                                     }}
@@ -1293,7 +1285,7 @@ function CraneAllocation() {
                                       title={
                                         exSeq[section].lock === true ? (
                                           <span style={{ color: "red" }}>
-                                            Không được xóa
+                                            {t("cannotDelete")}
                                           </span>
                                         ) : (
                                           <button
@@ -1301,9 +1293,7 @@ function CraneAllocation() {
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               if (currentAction === "VIEW") {
-                                                showWarning(
-                                                  "Vui lòng khóa lại trước khi thao tác"
-                                                );
+                                                showWarning(t("pleaseLockFirst"));
                                                 return;
                                               }
                                               if (currentUserName === lockBy) {
@@ -1390,7 +1380,7 @@ function CraneAllocation() {
                       }}
                     >
                       <p style={{ color: "blue" }}>
-                        IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}
+                      {t("import")} <br /> {t("quantity")} <br /> {ImExQty?.totalImQty || 0}
                       </p>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ImQty.map((hatch) => (
@@ -1468,7 +1458,7 @@ function CraneAllocation() {
                       }}
                     >
                       <p style={{ color: "red" }}>
-                        EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}
+                      {t("export")} <br /> {t("quantity")} <br /> {ImExQty?.totalExQty || 0}
                       </p>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ExQty.map((hatch) => (
@@ -1556,7 +1546,7 @@ function CraneAllocation() {
                 }}
               >
                 <div className="vesselSche-button">
-                  <Cbutton onClick={handleAddClick}>Lịch trình cẩu tàu</Cbutton>
+                  <Cbutton onClick={handleAddClick}>{t("vesselSchedule")}</Cbutton>
                 </div>
                 <div>
                   <Cbutton
@@ -1565,7 +1555,7 @@ function CraneAllocation() {
                     }
                     disabled={isSettingSeq}
                   >
-                    THIẾT LẬP TRÌNH TỰ
+                    {t("setupSequence")}
                   </Cbutton>
                 </div>
                 <div className="save-button">
@@ -1580,7 +1570,7 @@ function CraneAllocation() {
                       color: " #106754",
                     }}
                   >
-                    {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
+                    {isSaving ? t("saving") : t("saveChanges")}
                   </Cbutton>
                 </div>
 
@@ -1630,7 +1620,7 @@ function CraneAllocation() {
             else await handleUnLockGanCau();
             setCurrentAction(mode);
           }}
-          targetName="Tàu"
+          targetName={t("vessel")}
         />
       )}
     </>

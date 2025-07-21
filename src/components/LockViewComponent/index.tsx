@@ -3,6 +3,7 @@ import { useState } from "react";
 import { MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import { LockViewFloatButton } from "./components/LockViewFloatButton";
 import "./index.scss";
+import { useTranslations } from "next-intl";
 
 interface LockViewProps {
   mode: "VIEW" | "LOCK";
@@ -10,6 +11,7 @@ interface LockViewProps {
 }
 
 export default function LockView({ mode, onChangeMode }: LockViewProps) {
+  const t = useTranslations("CraneAssignment");
   const stateMode = mode.toUpperCase() as "VIEW" | "LOCK";
   const [isHidden, setIsHidden] = useState(false);
   const [isHiding, setIsHiding] = useState(false);
@@ -44,7 +46,7 @@ export default function LockView({ mode, onChangeMode }: LockViewProps) {
               onClick={handleHide}
             />
             <span className="lock-view__text">
-              {mode === "VIEW" ? "Đang ở chế độ xem" : "Đang ở chế độ khóa"}
+              {mode === "VIEW" ? t("viewMode") : t("lockMode")}
             </span>
           </div>
           <div className="lock-view__toggle">

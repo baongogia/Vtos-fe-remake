@@ -66,16 +66,16 @@ export default function EquipmetDefine() {
     fetchTerminalInfo();
   }, [fetchTerminalInfo]);
 
-  useEffect(() => {
-    if (selectedGroup) {
-      fetchDataCus(selectedGroup);
-    }
-  }, [selectedGroup, fetchDataCus]);
+  // useEffect(() => {
+  //   if (selectedGroup) {
+  //     fetchDataCus(selectedGroup);
+  //   }
+  // }, [selectedGroup, fetchDataCus]);
 
   // Xử lý khi chọn một mã thiết bị
   const handleEquipmentChange = (value: string) => {
     setSelectedEquipNo(value);
-    
+
     // Kiểm tra xem giá trị có trong danh sách không
     const selectedEquipment = equipmentList.find(
       (item) => item.equNo === value
@@ -151,7 +151,8 @@ export default function EquipmetDefine() {
 
       // Kiểm tra trùng lặp equNo, loại trừ thiết bị đang được update
       const isDuplicate = equipmentList.some(
-        (item) => item.equNo === data.equNo && item.id !== Number(selectedEquipId)
+        (item) =>
+          item.equNo === data.equNo && item.id !== Number(selectedEquipId)
       );
 
       if (isDuplicate) {
@@ -172,12 +173,20 @@ export default function EquipmetDefine() {
 
       if (selectedEquipId) {
         await updateEquipment(Number(selectedEquipId), payload);
-        showSuccess(`${t("update_equipment_prefix")} ${data.equNo} ${t("equipment_suffix")}`);
+        showSuccess(
+          `${t("update_equipment_prefix")} ${data.equNo} ${t(
+            "equipment_suffix"
+          )}`
+        );
       } else {
         await createEquipment(payload);
-        showSuccess(`${t("create_equipment_prefix")} ${data.equNo} ${t("equipment_suffix")}`);
+        showSuccess(
+          `${t("create_equipment_prefix")} ${data.equNo} ${t(
+            "equipment_suffix"
+          )}`
+        );
       }
-      setRefetchEquipTrigger(prev => prev + 1);
+      setRefetchEquipTrigger((prev) => prev + 1);
     } catch (error: any) {
       showError(error.response?.data || "Có lỗi xảy ra khi lưu thiết bị!");
     }
@@ -199,10 +208,15 @@ export default function EquipmetDefine() {
                 />
               </Col>
               <Col span={12}>
-                <Form.Item 
-                  name={"equipmentGroup"} 
+                <Form.Item
+                  name={"equipmentGroup"}
                   style={{ margin: 0 }}
-                  rules={[{ required: true, message: t("please_enter_equipment_group") }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("please_enter_equipment_group"),
+                    },
+                  ]}
                 >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -216,18 +230,23 @@ export default function EquipmetDefine() {
                       { value: "FL", label: "FL" },
                       { value: "YT", label: "YT" },
                     ]}
-                    onChange={(value) => {
+                    onChange={async (value) => {
                       setSelectedGroup(value);
-                      fetchDataCus(value);
+                      await fetchDataCus(value);
                     }}
                   />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item 
-                  name={"equNo"} 
+                <Form.Item
+                  name={"equNo"}
                   style={{ margin: 0 }}
-                  rules={[{ required: true, message: t("please_enter_equipment_code") }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("please_enter_equipment_code"),
+                    },
+                  ]}
                 >
                   <CSelectEquipmentNo
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -243,15 +262,21 @@ export default function EquipmetDefine() {
                         setIsUpdateMode(true);
                       }
                     }}
+                    selectedGroup={selectedGroup}
                     refetchTrigger={refetchEquipTrigger}
                   />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item 
-                  name={"maxWgt"} 
+                <Form.Item
+                  name={"maxWgt"}
                   style={{ margin: 0 }}
-                  rules={[{ required: true, message: t("please_enter_max_lifting_capacity") }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: t("please_enter_max_lifting_capacity"),
+                    },
+                  ]}
                 >
                   <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -262,10 +287,12 @@ export default function EquipmetDefine() {
               </Col>
 
               <Col style={{ position: "relative" }} span={12}>
-                <Form.Item 
-                  name={"wph"} 
+                <Form.Item
+                  name={"wph"}
                   style={{ margin: 0 }}
-                  rules={[{ required: true, message: t("please_enter_productivity") }]}
+                  rules={[
+                    { required: true, message: t("please_enter_productivity") },
+                  ]}
                 >
                   <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -353,7 +380,7 @@ export default function EquipmetDefine() {
                   justifyContent: "flex-end",
                   width: "100%",
                   marginRight: 6,
-                  gap:10,
+                  gap: 10,
                 }}
                 className=""
               >

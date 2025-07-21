@@ -1182,7 +1182,7 @@ export default function ContainerLoadingPlan() {
             <PiBookOpenTextLight size={30} style={{ cursor: "pointer" }} />
           </Popover>
         </Col>
-        <Col className="gutter-row" span={2}>
+        <Col className="gutter-row" span={3}>
           <Cbutton onClick={toggleModal}>{t("openVesselList")}</Cbutton>
         </Col>
         <Col className="gutter-row" span={1}>

@@ -140,10 +140,10 @@ interface UnallocationProps {
         >
           <div style={{ display: "flex", gap: "30px" }}>
             <CcheckBox value={inBound} checked={inBound} onChange={() => handleCheckChange("inBound")}>
-              Inbound
+              {t("inbound")}
             </CcheckBox>
             <CcheckBox value={outBound} checked={outBound} onChange={() => handleCheckChange("outBound")}>
-              Outbound
+              {t("outbound")}
             </CcheckBox>
           </div>
           <Cbutton onClick={handleUnallocation}>{t("unAllocated")}</Cbutton>

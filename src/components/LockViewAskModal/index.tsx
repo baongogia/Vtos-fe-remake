@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import "./index.scss";
 
 interface LockConfirmModalProps {
@@ -5,24 +6,24 @@ interface LockConfirmModalProps {
   onConfirm: () => void;
   onCancel: () => void;
 }
-
 export default function LockConfirmModal({
   visible,
   onConfirm,
   onCancel,
 }: LockConfirmModalProps) {
+  const t = useTranslations("CraneAssignment");
   if (!visible) return null;
 
   return (
     <div className="modal-confirm-user-overlay">
       <div className="modal-confirm-user-content">
-        <h2 className="modal-confirm-user-title">Bạn có muốn khóa màn hình này không?</h2>
+        <h2 className="modal-confirm-user-title">{t("confirmLock")}</h2>
         <div className="modal-confirm-user-actions">
           <button className="modal-confirm-user-btn modal-confirm-user-btn--yes" onClick={onConfirm}>
-            Có
+            {t("yes")}
           </button>
           <button className="modal-confirm-user-btn modal-confirm-user-btn--no" onClick={onCancel}>
-            Không
+            {t("no")}
           </button>
         </div>
       </div>

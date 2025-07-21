@@ -1,9 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { deleteMenu, getMenu, updateMenu, addMenu } from "@/services/sa/api";
+import Loading from "@/components/LoadingPage";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  addMenu,
+  deleteMenu,
+  getListParentName,
+  getMenu,
+  updateMenu,
+} from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Modal } from "antd";
@@ -12,8 +21,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
 import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
-import Loading from "@/components/LoadingPage";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 export interface dtoMenuConfiguration {
   id?: string;
@@ -64,6 +71,10 @@ function MenuConfiguration() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [parentNameOptions, setparentNameOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [selectedResourceName, setSelectedResourceName] = useState("");
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -80,6 +91,20 @@ function MenuConfiguration() {
     } catch (error: any) {
       showError(error.response?.data || "Error fetching data");
     }
+  }, []);
+
+  const fetchListParentName = async () => {
+    try {
+      const res = await getListParentName();
+      const data = res.data.data;
+      setparentNameOptions(data);
+    } catch (error: any) {
+      showError(error.response?.data || "Error fetching data");
+    }
+  };
+
+  useEffect(() => {
+    fetchListParentName();
   }, []);
 
   const columnDefs: ColumnDef[] = useMemo(
@@ -427,21 +452,26 @@ function MenuConfiguration() {
       return updatedRows;
     });
 
+    const matchRow = (a: any, b: any) =>
+      (a.id || a.unitKey) === (b.id || b.unitKey);
     // Update gridData for parent or child
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
-        if (item.id === data.id && item.type === "parent") {
+        if (matchRow(item, data) && item.type === "parent") {
           return { ...item, [fieldName]: newValue };
         }
-        if (item.children?.some((child) => child.id === data.id)) {
+
+        if (item.children?.some((child) => matchRow(child, data))) {
           const updatedChildren = item.children.map((child) =>
-            child.id === data.id ? { ...child, [fieldName]: newValue } : child
+            matchRow(child, data) ? { ...child, [fieldName]: newValue } : child
           );
           return { ...item, children: updatedChildren };
         }
-        if (item.id === data.id && item.type === "child") {
+
+        if (matchRow(item, data) && item.type === "child") {
           return { ...item, [fieldName]: newValue };
         }
+
         return item;
       });
 
@@ -461,6 +491,7 @@ function MenuConfiguration() {
         }
         return acc;
       }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+
       return flattenedData;
     });
   }, []);
@@ -484,7 +515,8 @@ function MenuConfiguration() {
 
     return Object.entries(groupedByParent).map(([parentName, items]) => {
       const children = items.map((item) => {
-        const scopes = item.scopes.reduce(
+        const scopesRaw = Array.isArray(item.scopes) ? item.scopes : [];
+        const scopes = scopesRaw.reduce(
           (acc: any, scope: any) => {
             const key = scopeKeyMapping[scope.name.toLowerCase()];
             if (key) {
@@ -585,8 +617,7 @@ function MenuConfiguration() {
 
   const validateRowData = (row: dtoMenuConfiguration) => {
     if (row.type === "child") {
-      // Allow new rows with at least one permission set
-      return row.view || row.create || row.update || row.delete;
+      return true;
     }
     if (row.type === "parent") {
       return row.menu.trim() !== "";
@@ -638,8 +669,8 @@ function MenuConfiguration() {
       // New child rows
       if (newRows.length > 0) {
         const newPayload = newRows.map((row) => ({
-          name: row.screenName || `NewMenu_${row.unitKey}`,
-          displayName: row.function || `NewFunction_${row.unitKey}`,
+          name: row.screenName,
+          displayName: row.function,
           attributes: {
             parent: [row.parent || "Default Parent"],
           },
@@ -661,8 +692,8 @@ function MenuConfiguration() {
             changedValues.find((cv) => cv.id === row.id)?.data || {};
           return {
             resourceId: row.id!,
-            name: changedData.screenName || row.screenName,
-            displayName: changedData.function || row.function,
+            name: changedData.screenName ?? row.screenName,
+            displayName: changedData.function ?? row.function,
             attributes: {
               parent: [row.parent || "Default Parent"],
             },
@@ -742,79 +773,83 @@ function MenuConfiguration() {
   }, []);
 
   const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: (dtoMenuConfiguration & {
-        type: string;
-        isExpanded: boolean;
-      })[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        const unitKey = `${Date.now()}_${i}`;
-        newRows.push({
-          unitKey,
-          menu: "",
-          screenName: "sa/quan_tri_he_thong/phan_quyen",
-          function: "Phân quyền",
+    if (newRowsCount <= 0) {
+      showError(mes("errorUpdate"));
+      setLoading(false);
+      return;
+    }
+
+    const timestamp = Date.now();
+    const newRows = Array.from({ length: newRowsCount }, (_, i) => ({
+      unitKey: `${timestamp}_${i}`,
+      menu: "",
+      screenName: "",
+      function: "",
+      all: false,
+      view: true,
+      create: false,
+      update: false,
+      delete: false,
+      type: "child",
+      isExpanded: false,
+      parent: selectedResourceName,
+    }));
+
+    setEditedRows((prev) => [...newRows, ...prev]);
+
+    setGridData((prev) => {
+      const filteredPrev = prev.filter(
+        (item) => item.type !== "child" || item.parent !== selectedResourceName
+      );
+      const updatedData = [...filteredPrev];
+      const parentIndex = updatedData.findIndex(
+        (item) => item.menu === selectedResourceName && item.type === "parent"
+      );
+
+      if (parentIndex === -1) {
+        updatedData.push({
+          type: "parent",
+          menu: selectedResourceName,
+          screenName: "",
+          function: "",
           all: false,
-          view: true,
+          view: false,
           create: false,
           update: false,
           delete: false,
-          type: "child",
-          isExpanded: false,
-          parent: "Default Parent",
+          isExpanded: true,
+          children: newRows,
         });
+      } else {
+        const parent = updatedData[parentIndex];
+        updatedData[parentIndex] = {
+          ...parent,
+          children: [...(parent.children || []), ...newRows],
+          isExpanded: true,
+        };
       }
-      setEditedRows((prev) => [...newRows, ...prev]);
-      setGridData((prev) => {
-        const updatedData = [...prev];
-        const defaultParent = updatedData.find(
-          (item) => item.menu === "Default Parent" && item.type === "parent"
-        );
-        if (!defaultParent) {
-          updatedData.push({
-            type: "parent",
-            menu: "Default Parent",
-            screenName: "",
-            function: "",
-            id: `parent-Default Parent`,
-            all: false,
-            view: false,
-            create: false,
-            update: false,
-            delete: false,
-            isExpanded: true,
-            children: newRows,
-          });
-        } else {
-          defaultParent.children = [
-            ...(defaultParent.children || []),
-            ...newRows,
-          ];
-          defaultParent.isExpanded = true;
-        }
-        return updatedData.reduce((acc, item) => {
-          acc.push(item);
-          if (item.isExpanded) {
-            acc.push(
-              ...(item.children || []).map((child) => ({
-                ...child,
-                type: child.type || "child",
-                isExpanded: child.isExpanded ?? false,
-                resourceId: child.id,
-              }))
-            );
-          }
-          return acc;
-        }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-      });
 
-      setIsModalVisible(false);
-      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
-    } else {
-      showError(mes("errorUpdate"));
-      setLoading(false);
-    }
-  }, [newRowsCount]);
+      const result: typeof updatedData = [];
+      for (const item of updatedData) {
+        result.push(item);
+        if (item.isExpanded && item.children?.length) {
+          result.push(
+            ...item.children.map((child) => ({
+              ...child,
+              type: child.type || "child",
+              isExpanded: child.isExpanded ?? false,
+              resourceId: child.id,
+            }))
+          );
+        }
+      }
+
+      return result;
+    });
+
+    setIsModalVisible(false);
+    showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
+  }, [newRowsCount, selectedResourceName]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
@@ -854,18 +889,56 @@ function MenuConfiguration() {
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">{mes("addRowsPrompt")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => setNewRowsCount(Number(e.target.value))}
-          onBlur={(e) => {
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", width: "100%" }}
+          >
+            <label
+              style={{ marginBottom: 4, fontWeight: 500 }}
+              htmlFor="newRowsCountt"
+            >
+              {t("addRowsPrompt")}
+            </label>
+            <input
+              type="number"
+              id="newRowsCountt"
+              value={newRowsCount}
+              onChange={(e: any) => setNewRowsCount(Number(e.target.value))}
+              onBlur={(e) => {
+                const value = Number(e.target.value);
+                setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+              }}
+              style={{
+                width: "100%",
+                height: 36,
+                padding: "4px 8px",
+                borderRadius: 4,
+                border: "1px solid #d9d9d9",
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+              marginTop: "10px",
+            }}
+          >
+            <label style={{ marginBottom: 4, fontWeight: 500 }}>
+              {t("parentResourceName")}
+            </label>
+            <AutoCompleteWithLabel
+              style={{ width: "100%" }}
+              label={t("parentResourceName")}
+              options={parentNameOptions}
+              onChange={(value) => {
+                setSelectedResourceName(value);
+              }}
+            />
+          </div>
+        </div>
       </Modal>
 
       <LayoutContent

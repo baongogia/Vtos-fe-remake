@@ -38,6 +38,8 @@ import {
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import "./index.scss"
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const BittList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -95,8 +97,9 @@ const BittList: React.FC = () => {
       {
         field: "berthCD",
         headerName: t("dockCode"),
+        headerClass: "header-with-asterisk",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: berthOptions,
         },
@@ -120,6 +123,7 @@ const BittList: React.FC = () => {
       {
         field: "coordX",
         headerName: t("meterFrom"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -129,6 +133,7 @@ const BittList: React.FC = () => {
       {
         field: "coordY",
         headerName: t("meterTo"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -617,7 +622,7 @@ const BittList: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={13}
+              maxRowsVisible={6.9}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{

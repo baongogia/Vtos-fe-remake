@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { AutoComplete } from "antd";
 import "@/components/styles/CustomSelect.scss";
-import { getEquipment } from "@/services/selectTableApi";
+import { getEquipment } from "@/services/yard/api";
 
 // Define the Equipment type
 interface Equipment {
@@ -20,6 +20,7 @@ interface AutoCompleteEquipProps {
   label?: string;
   onChange?: (value: string) => void;
   onSelectEquipment?: (selectedEquipment: Equipment) => void;
+  selectedGroup?: string;
   refetchTrigger?: any; // New prop to trigger data refetch
 }
 
@@ -32,6 +33,7 @@ const CSelectEquipmentNo: React.FC<AutoCompleteEquipProps> = ({
   label,
   onChange,
   onSelectEquipment,
+  selectedGroup,
   refetchTrigger,
 }) => {
   const [equipmentData, setEquipmentData] = useState<Equipment[]>([]);
@@ -44,8 +46,12 @@ const CSelectEquipmentNo: React.FC<AutoCompleteEquipProps> = ({
 
   const fetchEquipmentData = async () => {
     try {
-      const res = await getEquipment();
-      const allData = res.data.data;
+      if (!selectedGroup) {
+        return;
+      }
+
+      const res = await getEquipment(selectedGroup);
+      const allData = res.data;
       const formattedData: Equipment[] = allData.map((equip: any) => ({
         id: equip.id,
         equNo: equip.equNo || "",
@@ -59,7 +65,7 @@ const CSelectEquipmentNo: React.FC<AutoCompleteEquipProps> = ({
 
   useEffect(() => {
     fetchEquipmentData();
-  }, []);
+  }, [selectedGroup, refetchTrigger]);
 
   // Add a new useEffect to refetch data when refetchTrigger changes
   useEffect(() => {
@@ -85,7 +91,9 @@ const CSelectEquipmentNo: React.FC<AutoCompleteEquipProps> = ({
           setIsLabelFloating(!!val);
         }}
         onSelect={(val) => {
-          const selectedEquipment = equipmentData.find((equip) => equip.equNo === val);
+          const selectedEquipment = equipmentData.find(
+            (equip) => equip.equNo === val
+          );
           if (selectedEquipment && onSelectEquipment) {
             onSelectEquipment(selectedEquipment);
           }

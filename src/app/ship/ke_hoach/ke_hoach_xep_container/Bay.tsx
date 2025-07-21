@@ -47,6 +47,7 @@ import { useDispatch, useSelector } from "react-redux";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -111,6 +112,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   console.log("weight", weight);
 
   const dispatch = useDispatch();
+  const t = useTranslations("BayContainer");
   const { DECK, COVER, HOLD } = BayDesign;
   const [form] = Form.useForm();
   const [dataBay, setDataBay] = useState<BayData[]>([]);
@@ -781,12 +783,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
         if (hasMatchingItem) {
           if (!isoSztpValue?.startsWith("2")) {
-            showError("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            showError(t("sizeNotMatch")); // Hiển thị thông báo lỗi
             return null;
           }
         } else {
           if (isoSztpValue?.startsWith("2")) {
-            showError("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            showError(t("sizeNotMatch")); // Hiển thị thông báo lỗi
             return null;
           }
         }
@@ -826,12 +828,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
         }
         if (counterCnter === 0) {
           showWarning(
-            "Bạn chưa chọn container hoặc ô đã được gán container!!!"
+            t("errorNoContainerOrAssigned")
           );
         }
         if (foundItem?.poDischarge !== rowSelected[counterCnter]?.pod) {
           showWarning(
-            `Container ${rowSelected[counterCnter]?.cntrNo} Không đúng với kết hoạch POD`
+            `Container ${rowSelected[counterCnter]?.cntrNo} ${t("notMatchPod")}`
           );
         }
 
@@ -845,7 +847,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           return;
         }
         if (!rowSelected) {
-          showWarning("Bạn chưa chọn container");
+          showWarning(t("selectCont"));
           return;
         }
         // Kiểm tra trong container20
@@ -1224,11 +1226,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
           dataSequence
         );
         if (res.data.success) {
-          showSuccess("Lưu dữ liệu thành công");
+          showSuccess(t("successSaveData"));
           setTmp([]);
         }
       } catch (error: any) {
-        showError("Lưu dữ liệu không thành công", error);
+        showError(t("errorSaveProfile"), error);
       }
     }
     // console.log("dataSequence", dataSequence);
@@ -1462,8 +1464,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
         setContextMenuVisible(false); // Đóng menu sau khi thực hiện hành động
       }}
       items={[
-        { label: "Xóa Profile", key: "deleteProfile" },
-        { label: "Xóa Sequence", key: "deleteSequence" },
+        { label: t("deleteProfile"), key: "deleteProfile" },
+        { label: t("deleteSequence"), key: "deleteSequence" },
       ]}
     />
   );
@@ -1490,30 +1492,30 @@ const BayContainer: React.FC<BayContainerProps> = ({
       >
         <Row gutter={16}>
           <Col span={24} style={{ textAlign: "center", marginBottom: "12px" }}>
-            <h2>Thông tin chi tiết</h2>
+            <h2>{t("detailInfo")}</h2>
           </Col>
           <Col span={12}>
             <Form.Item name="cntrNo">
               <CInputLabel
-                label="Số container"
+                label={t("cntrNo")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item name="infoShip">
-              <CInputLabel label="Mã tàu/Năm/Chuyến" disabled />
+              <CInputLabel label={t("infoShip")} disabled />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="cntrClassCD">
-              <CInputLabel label="Phương án" disabled />
+              <CInputLabel label={t("plan")} disabled />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="portCD">
               <CPortSelect
-                label="Cảng xếp"
+                label={t("portCD")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1521,20 +1523,20 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="status">
               <CInputLabel
-                label="Trạng thái"
+                label={t("status")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="position">
-              <CInputLabel label="Vị trí Tàu" disabled />
+              <CInputLabel label={t("position")} disabled />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="pod">
               <CPodSelect
-                label="Cảng dỡ"
+                label={t("pod")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1542,20 +1544,20 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="isoSztp">
               <CInputLabel
-                label="Kích cỡ"
+                label={t("isoSztp")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="positionYard">
-              <CInputLabel label="Vị trí Bãi" disabled />
+              <CInputLabel label={t("positionYard")} disabled />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="fpol">
               <CportFpodSelect
-                label="Cảng đích"
+                label={t("fpol")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1565,7 +1567,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             <Form.Item name="oprCD">
               <CoperatorSelect
                 isOpr
-                label="Hãng Khai Thác"
+                label={t("oprCD")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1573,7 +1575,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="cmdWeight">
               <CInputLabel
-                label="Trọng lượng (Tấn)"
+                label={t("cmdWeight")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1581,7 +1583,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="dgCD">
               <CInputLabel
-                label="Mã Nguy Hiểm"
+                label={t("dgCD")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1589,7 +1591,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="temperature">
               <CInputLabel
-                label="Nhiệt độ"
+                label={t("temperature")}
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>
@@ -1598,7 +1600,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         <div style={{ display: "flex", gap: "35px", justifyContent: "center" }}>
           {" "}
           <Cbutton disabled={cntrdetailsHaveSeq !== "" ? true : false}>
-            Cập nhật
+            {t("update")}
           </Cbutton>
           <Cbutton
             origin={{
@@ -1608,9 +1610,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
             }}
             disabled={cntrdetailsHaveSeq !== "" ? true : false}
           >
-            Hủy Shifting
+            {t("cancelShifting")}
           </Cbutton>
-          <Cbutton onClick={() => setFormVisible(false)}>Đóng</Cbutton>
+          <Cbutton onClick={() => setFormVisible(false)}>{t("close")}</Cbutton>
         </div>
       </Form>
     </div>
@@ -1962,7 +1964,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
         getBayDesign();
         setOpen(false);
-        showSuccess("Lưu profile thành công!!");
+        showSuccess(t("successSaveProfile"));
         getBayDesign();
       } catch (error) {
         console.log(error);
@@ -3491,16 +3493,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
           onSelectShip={handleSelectShip}
         />
       )}
-      {isShipModalOpen && <div style={{ color: "red" }}>Modal Hiển Thị</div>}
+      {isShipModalOpen && <div style={{ color: "red" }}>{t("modalDisplay")}</div>}
       <Modal
-        title="Cảnh Báo"
+        title={t("warning")}
         open={open}
         onOk={() => setOnSaveProfile(true)}
         onCancel={hideModal}
         okText="OK"
         cancelText="No"
       >
-        <p>Bạn có muốn lưu các sự thay đổi không!!!!</p>
+        <p>{t("confirmSaveChanges")}</p>
       </Modal>
     </div>
   );

@@ -35,14 +35,14 @@ import { showError, showSuccess, showWarning, showInfo } from "@/hooks/useNotifi
 import { useWatch } from "antd/es/form/Form";
 
 const DeclareShipAnotherPort: React.FC = () => {
-  const t = useTranslations("DeclareShipAnotherPort"); // Use translations for ContainerStatus
+  const t = useTranslations("DeclareShipAnotherPort"); 
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [shipCDCurrent, setShipCDCurrent] = useState("");
   const [vessel, setVessel] = useState<dtoVessel | undefined>();
-  const [voy, setVoy] = useState(""); // Kiểu `voy` là string
-  const [vesselScheduleID, setVesselScheduleID] = useState(""); // Kiểu `voy` là string
-  const [shipVoyCurrent, setShipVoyCurrent] = useState(""); // Kiểu `voy` là string
+  const [voy, setVoy] = useState(""); 
+  const [vesselScheduleID, setVesselScheduleID] = useState(""); 
+  const [shipVoyCurrent, setShipVoyCurrent] = useState("");
   const [voyOptions, setVoyOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -55,7 +55,6 @@ const DeclareShipAnotherPort: React.FC = () => {
 
   const handleSelectShip = async (selectedShip: any) => {
     if (!selectedShip) {
-      // Nếu là tàu mới hoàn toàn, reset toàn bộ form và state liên quan
       const currentYear = form.getFieldValue("shipYear") || dayjs().year();
       form.setFieldsValue({
         shipCD: "",
@@ -65,8 +64,7 @@ const DeclareShipAnotherPort: React.FC = () => {
         oprID: "",
         laneCD: "",
         otherPort: "",
-        shipYear: currentYear, // Giữ lại năm hiện tại
-        // ... các trường khác nếu cần
+        shipYear: currentYear, 
       });
       setVessel(undefined);
       setShipCDCurrent("");
@@ -91,10 +89,8 @@ const DeclareShipAnotherPort: React.FC = () => {
     setIsUpdateMode(false);
     setIsRegisterMode(false);
 
-    // Lưu dữ liệu ban đầu để kiểm tra thay đổi khi update
     setInitialData(form.getFieldsValue());
 
-    // GỌI LUÔN lấy chuyến mới nhất ở đây
     const shipCD = selectedShip.shipCD;
     const shipYear = form.getFieldValue("shipYear") || dayjs().year();
     const shipName = selectedShip.shipName;
@@ -106,13 +102,12 @@ const DeclareShipAnotherPort: React.FC = () => {
       });
     }
     await fetchDataCus();
+    showSuccess(mes("successs")); 
   };
 
   const fetchDataCus = useCallback(async () => {
     try {
       const shipName = form.getFieldValue("shipName");
-      const shipCD = form.getFieldValue("shipCD");
-      const shipYear = form.getFieldValue("shipYear");
 
       if (!shipName) return;
 
@@ -129,14 +124,12 @@ const DeclareShipAnotherPort: React.FC = () => {
       if (responseVessel.data) {
         const dataVessel = responseVessel.data.data;
 
-        // Lọc dữ liệu để chỉ lấy phần tử có shipName khớp với form
         const filteredVessel = dataVessel.filter(
           (item: any) => item.shipName === shipName
         );
 
         if (filteredVessel.length > 0) {
           setVessel(filteredVessel[0]); // Lưu thông tin tàu đầu tiên khớp với shipName
-          console.log("filteredVessel", filteredVessel[0]);
           form.setFieldsValue({
             shipCD: filteredVessel[0].shipCD,
             oprID: filteredVessel[0].oprID,
@@ -146,24 +139,24 @@ const DeclareShipAnotherPort: React.FC = () => {
             imVoy: "",
             otherPort: "",
           });
-          showSuccess(mes("successs"));
-          console.log("vessel", vessel);
           setShipCDCurrent(filteredVessel[0].shipCD);
-          console.log("shipCD" + filteredVessel[0]?.shipCD);
 
-          if (shipYear) {
+          const shipCD = filteredVessel[0].shipCD;
+          const shipYear = filteredVessel[0].shipYear || form.getFieldValue("shipYear") || dayjs().year();
+
+          if (shipYear && shipCD) {
             const responseVoys = await getVoys(shipCD, shipYear);
             if (responseVoys && responseVoys.data) {
               const dataVoys = responseVoys.data;
-              setVesselScheduleID(responseVoys.data[0]?.id); // vesselScheduleID
-              setShipVoyCurrent(responseVoys.data[0]?.shipVoy); // vesselScheduleID
+              setVesselScheduleID(responseVoys.data[0]?.id);
+              setShipVoyCurrent(responseVoys.data[0]?.shipVoy);
 
               if (Array.isArray(dataVoys) && dataVoys.length > 0) {
                 const maxShipVoy = Math.max(
                   ...dataVoys.map((item: any) => parseInt(item.shipVoy, 10))
-                ); // Lấy giá trị lớn nhất của shipVoy
+                );
 
-                const nextShipVoy = maxShipVoy + 1; // shipVoy mới
+                const nextShipVoy = maxShipVoy + 1;
                 const nextVoy = nextShipVoy.toString().padStart(4, "0");
 
                 // Cập nhật danh sách voyOptions cho dropdown
@@ -172,7 +165,6 @@ const DeclareShipAnotherPort: React.FC = () => {
                   label: item.shipVoy.toString(),
                 }));
                 setVoyOptions(voyDropdownOptions);
-
                 // Chỉ cập nhật voy nếu khác giá trị hiện tại
                 if (voy !== nextVoy) {
                   setVoy(nextVoy); // Cập nhật state
@@ -181,11 +173,9 @@ const DeclareShipAnotherPort: React.FC = () => {
                   });
                 }
               } else {
-                setVoyOptions([]); // Không có dữ liệu voy
-                setVoy(""); // Reset voy về rỗng khi không có dữ liệu
-                form.setFieldsValue({
-                  shipVoy: "",
-                });
+                setVoyOptions([{ value: "0001", label: "0001" }]);
+                setVoy("0001");
+                form.setFieldsValue({ shipVoy: "0001" });
               }
             } else {
               showError(mes("error.serverInfor"));
@@ -204,7 +194,7 @@ const DeclareShipAnotherPort: React.FC = () => {
           setTimeout(() => setInitialData(form.getFieldsValue()), 0);
         } else {
           setVoyOptions([]); // Không có dữ liệu voy
-          showWarning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
+          // showWarning(mes("nofind")); // Không tìm thấy tàu nào khớp với shipName
         }
       }
     } catch (error: any) {
@@ -244,6 +234,12 @@ const DeclareShipAnotherPort: React.FC = () => {
   const shipCD = useWatch("shipCD", form);
   const shipName = useWatch("shipName", form);
 
+  useEffect(() => {
+    if (shipCD && shipYear) {
+      fetchDataCus();
+    }
+  }, [shipCD, shipYear]);
+
   async function getMaxShipVoy(shipCD: string, shipYear: string) {
     let maxVoy = 0;
     const resCurrent = await getVoys(shipCD, shipYear);
@@ -280,7 +276,6 @@ const DeclareShipAnotherPort: React.FC = () => {
   }, []);
 
   const onChange: CheckboxProps["onChange"] = (e) => {
-    console.log(`checked = ${e.target.checked}`);
     setTauCapCangKhac(e.target.checked); // Cập nhật trạng thái vgm
   };
 
@@ -339,7 +334,7 @@ const DeclareShipAnotherPort: React.FC = () => {
 
       await addRegisterVoyage(voyageData);
       showSuccess(t("registerVessel"));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       showWarning(t("duplicateShipCD"));
     }
@@ -461,7 +456,6 @@ const DeclareShipAnotherPort: React.FC = () => {
                                 form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
                               }}
                               onSelect={(value) => console.log(value)} // In ra giá trị được chọn
-                              // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                             />
                           </Form.Item>
                         </Col>
@@ -557,8 +551,13 @@ const DeclareShipAnotherPort: React.FC = () => {
                                   whiteSpace: "nowrap",
                                   flexShrink: 0,
                                 }}
-                                // disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
-                                onClick={handleSave} // Gọi hàm update
+                                onClick={() => {
+                                  if (!isUpdateMode) {
+                                    showWarning(t("updateNotAllowed"));
+                                    return;
+                                  }
+                                  handleSave();
+                                }} // Gọi hàm update
                               >
                                 <GrUpdate size={20} />
                                 {t("update")}
@@ -583,8 +582,13 @@ const DeclareShipAnotherPort: React.FC = () => {
                                     whiteSpace: "nowrap",
                                     flexShrink: 0,
                                   }}
-                                  disabled={!isUpdateMode} // Chỉ active nếu isUpdateMode = true
-                                  onClick={handleDelete} // Gọi hàm update
+                                  onClick={() => {
+                                    if (!isUpdateMode) {
+                                      showWarning(t("cancelNotAllowed")); 
+                                      return;
+                                    }
+                                    handleDelete();
+                                  }}
                                 >
                                   <TiCancel size={20} />
                                   {t("cancelVoy")}
@@ -612,7 +616,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                                     form
                                       .validateFields()
                                       .then((formData) => {
-                                        handleCreate(formData); 
+                                        handleCreate(formData);
                                       })
                                       .catch(() => {
                                         showWarning(

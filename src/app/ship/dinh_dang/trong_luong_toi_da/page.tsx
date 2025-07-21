@@ -9,8 +9,6 @@ import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/vali
 import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
 import {
-  addWeightMax,
-  deleteWeightMax,
   getWeightMax,
   updateWeightMax,
 } from "@/services/ship-planning/api";
@@ -24,7 +22,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess} from "@/hooks/useNotification";
 
 function WeightMax() {
   const mes = useTranslations("HandleNotion");
@@ -55,45 +53,6 @@ function WeightMax() {
       })
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
-
-  // const validateRowData = useCallback((data: maxWeight): boolean => {
-  //   let isValid = true;
-  //   const itemId = getItemId(data);
-  //   const errorMessages: string[] = [];
-  //   const requiredFields: Array<{
-  //     field: keyof maxWeight;
-  //     label: string;
-  //   }> = [
-  //       { field: "cVBay", label: "cVBay" },
-  //       { field: "cVRow", label: "cVRow" },
-  //       { field: "cLoai", label: "cLoai" },
-  //     ];
-
-  //   requiredFields.forEach(({ field, label }) => {
-  //     if (!validateField(label, data[field], true, field, "string", itemId)) {
-  //       isValid = false;
-  //       const errorMsg = `${label} không được để trống`;
-  //       if (!errorMessages.includes(errorMsg)) {
-  //         errorMessages.push(errorMsg);
-  //       }
-  //     }
-  //   });
-
-  //   setRowData((prevRowData) =>
-  //     prevRowData.map((row) =>
-  //       getItemId(row) === itemId
-  //         ? {
-  //           ...row,
-  //           isError: !isValid,
-  //           isSaved: isValid,
-  //           errorMessages: errorMessages.join("\n"),
-  //         }
-  //         : row
-  //     )
-  //   );
-
-  //   return isValid;
-  // }, [t]);
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -213,65 +172,6 @@ function WeightMax() {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       try {
-        // Reset validation errors trước khi validate lại
-        store.dispatch(clearAllItemErrors());
-
-        // Validate tất cả các dòng đã edit
-        // const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
-        // if (invalidRows.length > 0) {
-        //   if (gridRef.current?.api && invalidRows.length > 0) {
-        //     const firstInvalidRowIndex = rowData.findIndex(
-        //       (row) => getItemId(row) === getItemId(invalidRows[0])
-        //     );
-        //     if (firstInvalidRowIndex >= 0) {
-        //       gridRef.current.api.ensureIndexVisible(firstInvalidRowIndex, "middle");
-        //     }
-        //   }
-        //   return;
-        // }
-
-        // Kiểm tra trùng lặp
-        const allRows = [...rowData];
-        const duplicateKeys = new Set<string>();
-
-        allRows.forEach((row, index) => {
-          if (!row.cVBay) return;
-
-          const key = row.cVBay;
-          for (let i = index + 1; i < allRows.length; i++) {
-            const compareRow = allRows[i];
-            if (!compareRow.cVBay) continue;
-
-            if (compareRow.cVBay === key) {
-              duplicateKeys.add(key);
-              break;
-            }
-          }
-        });
-
-        if (duplicateKeys.size > 0) {
-          showError(t("error"));
-          return;
-        }
-
-        // Xử lý thêm mới
-        const newRows = editedRows.filter((row) => !row.id);
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== null && value !== ""
-                )
-              ) as maxWeight;
-              await addWeightMax(filteredRow);
-            })
-          );
-          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
-        }
-
-        // Xử lý cập nhật
         if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row) => {
@@ -281,11 +181,10 @@ function WeightMax() {
           );
           showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
         }
-
         // Reset states và refresh data
         setEditedRows([]);
         setChangedValues([]);
-        await fetchDataCus();
+        fetchDataCus();
         store.dispatch(clearAllItemErrors());
 
       } catch (error: any) {
@@ -320,40 +219,6 @@ function WeightMax() {
     },
     [mes, shipCD]
   );
-
-  const deleteRow = useCallback(async () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = [...rowData];
-
-      try {
-        for (const data of selectedData) {
-          if (data.id) {
-            await deleteWeightMax(data.id);
-          }
-          const index = remainingRows.findIndex(
-            (row) => getItemId(row) === getItemId(data)
-          );
-          if (index !== -1) {
-            remainingRows.splice(index, 1);
-          }
-
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
-          );
-        }
-        setRowData(remainingRows);
-        showSuccess(mes("success.rowsDeleted"));
-      } catch (error: any) {
-        showError(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
-      }
-    } else {
-      showWarning(mes("warning.noRowsSelected"));
-    }
-  }, [rowData, mes]);
 
   usePasteHandler(
     () => rowData,
@@ -447,7 +312,6 @@ function WeightMax() {
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
-                onDelete: deleteRow,
                 hideAdd: true,
                 hideDelete: true,
                 onModalOk: handleModalOk,
