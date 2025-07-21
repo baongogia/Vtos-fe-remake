@@ -899,7 +899,9 @@
     "error_validate_internal_size": "An error occurred while validating internal size",
     "error_duplicate_vpos": "Duplicate position (vPos) detected. Please check again",
     "error_invalid_vpos_length": "The position (vPos) must be exactly 6 characters. Please check again.",
-    "error_vpos_errors": "There is an error in the position data. Please check again"
+    "error_vpos_errors": "There is an error in the position data. Please check again",
+    "vPosError": "Duplicate or non-existent location!!!",
+    "vPosErrorRepeat": "Location does not exist, please try again later."
   },
   "Reconcile": {
     "reconcile": "Reconcile",
