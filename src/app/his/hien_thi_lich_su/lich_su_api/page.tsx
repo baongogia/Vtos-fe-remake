@@ -160,7 +160,9 @@ const ApiHistory: React.FC = () => {
         if (isMounted) setTableEffectOptions([{ label: "Tất cả", value: "" }]);
       }
     })();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const [columnDefs] = useState<ColDef[]>([
@@ -246,6 +248,8 @@ const ApiHistory: React.FC = () => {
 
       const filteredLevel = level === "*" ? undefined : level;
       const res = await getApiLog(
+        0,
+        500000,
         filteredLevel,
         startDate,
         endDate,
@@ -500,7 +504,7 @@ const ApiHistory: React.FC = () => {
                   <input type="hidden" />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col span={4}>
                 <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
                   <Cselect
                     label="Trạng thái"
@@ -509,7 +513,7 @@ const ApiHistory: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col span={4}>
                 <Form.Item name="action" style={{ padding: 0, margin: 0 }}>
                   <Cselect
                     label={t("action")}
@@ -518,7 +522,7 @@ const ApiHistory: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={4}>
                 <Form.Item name="tableEffect" style={{ padding: 0, margin: 0 }}>
                   <Cselect
                     label="Tên bảng"
@@ -527,7 +531,7 @@ const ApiHistory: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={4}>
                 <Form.Item name="keyword" style={{ padding: 0, margin: 0 }}>
                   <CInputLabel label="Nội dung tìm kiếm" allowClear />
                 </Form.Item>
@@ -542,8 +546,18 @@ const ApiHistory: React.FC = () => {
               columnDefs={columnDefs}
               gridRef={gridRef}
               rowSelection="multiple"
-              maxRowsVisible={17}
+              maxRowsVisible={14}
               loading={loading}
+              pagination={true}
+              paginationPageSize={15}
+              onChangePage={(currentPage, totalPage, pageSize) => {
+                console.log(
+                  "Pagination params:",
+                  currentPage,
+                  totalPage,
+                  pageSize
+                );
+              }}
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",

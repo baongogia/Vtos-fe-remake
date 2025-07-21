@@ -76,6 +76,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import { validateVPosAndLocalSztpBatch } from "@/utils/client/validateVPosAndLocalSztp";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -1742,6 +1743,7 @@ const StowageBayPlan: React.FC = () => {
     fetchDataCus,
     duplicateCusIDs,
     selectedShipKey?.shipKey,
+    t,
   ]);
   const handleImportToAdd = useCallback(
     async (file: File) => {
@@ -1889,6 +1891,8 @@ const StowageBayPlan: React.FC = () => {
   usePasteHandler(
     () => rowData,
     (newData) => {
+      console.log("New Data from Paste:", newData);
+
       // Convert string boolean values to actual booleans
       const processedData = newData.map((item) => {
         const processedItem = { ...item };
@@ -1910,8 +1914,45 @@ const StowageBayPlan: React.FC = () => {
 
         return processedItem;
       });
+      console.log("processedData", processedData);
 
-      setRowData(processedData);
+      // Kiểm tra hợp lệ vPos và localSztp hàng loạt
+      const errors = validateVPosAndLocalSztpBatch(processedData);
+      errors.forEach(({ key, error }) => {
+        store.dispatch(
+          addItemError({
+            itemId: key,
+            error: { field: "vPos", message: error },
+          })
+        );
+      });
+
+      if (errors.length > 0) {
+        errors.forEach(({ key, error }) => {
+          showWarning(`Dòng có key: ${key}: ${error}`);
+        });
+      }
+
+      const processedDataWithError = processedData.map((row) => {
+        const key = row.unitKey || row.id || "";
+        const foundError = errors.find((e) => e.key === key);
+        if (foundError) {
+          return {
+            ...row,
+            isError: true,
+            isSaved: false,
+            errorMessages: foundError.error,
+          };
+        } else {
+          return {
+            ...row,
+            isError: false,
+            isSaved: true,
+            errorMessages: undefined,
+          };
+        }
+      });
+      setRowData(processedDataWithError); 
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 

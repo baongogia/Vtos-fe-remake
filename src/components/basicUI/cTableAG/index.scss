@@ -157,6 +157,23 @@
       }
     }
   }
+  // Pagination arrow custom color
+  .ag-paging-panel {
+    .ag-paging-button {
+     .ag-icon{
+      color: #000000 !important; // Màu xanh dương cho mũi tên enabled
+      font-size: 18px;
+      transition: color 0.2s;
+      &:hover:not(.ag-disabled) {
+        color: #000000 !important; // Đậm hơn khi hover
+      }
+      &.ag-disabled {
+        color: #000000 !important; // Màu xám khi disabled
+        cursor: not-allowed;
+      }
+     }
+    }
+  }
 }
 .ag-theme-quartz {
   // Dòng được chọn
@@ -449,6 +466,21 @@
 
       &:active {
         transform: translateY(1px);
+      }
+    }
+  }
+  // Pagination arrow custom color
+  .ag-paging-panel {
+    .ag-paging-button {
+      color: #90caf9 !important; // Màu xanh nhạt cho dark mode
+      font-size: 18px;
+      transition: color 0.2s;
+      &:hover:not(.ag-disabled) {
+        color: #42a5f5 !important;
+      }
+      &.ag-disabled {
+        color: #616161 !important;
+        cursor: not-allowed;
       }
     }
   }
