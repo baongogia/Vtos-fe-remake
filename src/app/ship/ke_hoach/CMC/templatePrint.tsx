@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useTranslations } from "next-intl";
 import React from "react";
 
 export interface PrintData {
@@ -33,7 +34,7 @@ const TemplatePrint = React.forwardRef<HTMLDivElement, TemplatePrintProps>(
       { label: "Back", value: dataPrint.oogBack },
       { label: "Front", value: dataPrint.oogFront },
     ];
-
+    const t = useTranslations("TemplatePrint")
     const hasOogData = oogData.some((item) => item.value !== null && item.value !== undefined);
 
     return (
@@ -42,20 +43,20 @@ const TemplatePrint = React.forwardRef<HTMLDivElement, TemplatePrintProps>(
         <table style={{ width: "100%", borderCollapse: "collapse", border: "1px solid #ddd" }}>
           <tbody>
             <SectionHeader title="Thông tin cơ bản" />
-            <InfoRow label="Mã tàu" value={dataPrint.shipCD} />
-            <InfoRow label="Số container" value={dataPrint.cntrNo} />
-            <InfoRow label="Loại container" value={dataPrint.cargoType} />
-            <InfoRow label="Kích cỡ ISO" value={dataPrint.isoSztp} />
+            <InfoRow label={t("shipCD")} value={dataPrint.shipCD} />
+            <InfoRow label={t("containerNumber")} value={dataPrint.cntrNo} />
+            <InfoRow label={t("containerType")} value={dataPrint.cargoType} />
+            <InfoRow label={t("isoSize")} value={dataPrint.isoSztp} />
             <InfoRow label="CBay-CRow-CTier" value={dataPrint.cVPos} />
 
-            <SectionHeader title="Thông tin vận chuyển" />
-            <InfoRow label="Hãng khai thác" value={dataPrint.oprCD} />
-            <InfoRow label="Trạng thái" value={dataPrint.cntrClass} />
-            <InfoRow label="Hướng container" value={dataPrint.status} />
-            <InfoRow label="Trọng lượng" value={dataPrint.wgtGrp} />
-            <InfoRow label="Cảng dỡ" value={dataPrint.poDischarge} />
+            <SectionHeader title={t("transportInformation")} />
+            <InfoRow label={t("oprCD")} value={dataPrint.oprCD} />
+            <InfoRow label={t("status")} value={dataPrint.cntrClass} />
+            <InfoRow label={t("containerDirection")} value={dataPrint.status} />
+            <InfoRow label={t("weight")} value={dataPrint.wgtGrp} />
+            <InfoRow label={t("dischargePort")} value={dataPrint.poDischarge} />
 
-            {hasOogData && <SectionHeader title="Thông tin OOG" />}
+            {hasOogData && <SectionHeader title={t("OOGInformation")}/>}
             {oogData.map(
               (item) =>
                 item.value !== null && item.value !== undefined && (

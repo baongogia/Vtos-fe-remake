@@ -429,15 +429,15 @@ const ContainerListChange: React.FC = () => {
         if (allData.length <= 0) {
           showWarning(mes("nofind"));
         } else {
-          showSuccess(mes("successs"));
+          if (editedRows.length === 0) {
+            showSuccess(mes("successs"));
+          }
         }
         setRowData(res.data.data);
       } catch (error: any) {
         showError(error.response?.data || "Error fetching data");
       }
-    },
-    []
-  );
+    }, [editedRows, mes]);
   const [shipKey, setShipKey] = useState("");
   const handleSelectShip = (selectedShip: any) => {
     setShipKey(selectedShip.shipKey);
@@ -1331,9 +1331,9 @@ const ContainerListChange: React.FC = () => {
       );
       setEditedRows([]);
       setChangedValues([]);
-      fetchData(shipKey);
+      fetchData(shipKey); 
+      showSuccess(t("datasave")); 
       // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-      showSuccess(t("datasave"));
       // console.log("id", row.id);
       // console.log("updateData", updateData);
     } catch (error) {

@@ -9,7 +9,6 @@ import CRadio from "@/components/basicUI/Cradio";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
 import { getBay, getCMC, getCrane, getPrintCMC } from "@/services/ship-planning/api";
@@ -556,11 +555,6 @@ const CMC: React.FC = () => {
                   marginBottom: "12px",
                 }}
               >
-                <InputSearch
-                  placeholder={t("search")}
-                  id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
-                />
               </div>
 
               <AgGridComponent
@@ -571,6 +565,12 @@ const CMC: React.FC = () => {
                 columnFlex={0}
                 rowSelection="multiple"
                 onSelectionChanged={onSelectionChanged}
+                showSearch={true}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: t("search"),
+                    onInput: onFilterTextBoxChanged,
+                  }}
               />
             </>
           }

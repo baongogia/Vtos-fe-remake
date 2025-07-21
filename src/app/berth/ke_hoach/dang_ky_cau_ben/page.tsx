@@ -131,7 +131,13 @@ const BerthRegister: React.FC = () => {
       setOprOptions(enhancedOptions);
 
       const berthCD = await getBerthCD();
-      const berthCDs = berthCD.data.data.map((item: any) => item.berthCD);
+      const berthCDs = berthCD.data.data.map((item: any) => ({
+        value: item.berthCD,
+        label: item.berthCD,
+      }));
+      console.log("berthCDs", berthCDs);
+      
+      setBerthCDOptions(berthCDs);
       // Ensure the special item is always included
       const enhancedBerthCDs = [...berthCDs];
       setBerthCDOptions(enhancedBerthCDs);
