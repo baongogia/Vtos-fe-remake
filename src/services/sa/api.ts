@@ -103,6 +103,10 @@ export const addMenu = (data: any) => {
   return api.post("/v1/sa/resource", data);
 };
 
+export const getListParentName = () => {
+  return api.get("/v1/dropdown-parent-resources");
+};
+
 export const updateMenu = (
   // data: {
   //   resourceId: string;

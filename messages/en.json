@@ -4895,6 +4895,8 @@
     "menu": "Menu",
     "screenName": "Screen Code",
     "function": "Screen Name",
+    "addRowsPrompt": "Number of rows to add:",
+    "parentResourceName": "Parent Resource Name",
     "all": "All",
     "view": "View",
     "add": "Add",

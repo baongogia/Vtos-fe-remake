@@ -4954,6 +4954,8 @@
     "menu": "Danh sách",
     "screenName": "Mã màn hình",
     "function": "Tên màn hình",
+    "addRowsPrompt": "Số dòng bạn muốn thêm",
+    "parentResourceName": "Tên danh mục",
     "all": "Tất cả",
     "view": "Xem",
     "add": "Thêm",
