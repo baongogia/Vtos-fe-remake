@@ -433,6 +433,7 @@ const VesselOperationChange: React.FC = () => {
                     fontWeight: "bold",
                     float: "left",
                     display: "flex",
+                    height: "36px"
                   }}
                 >
                   <Cbutton

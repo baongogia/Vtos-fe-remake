@@ -7,9 +7,8 @@
 
 .gate-survey-section-card {
   background: #ffffff;
-  border: 1px solid #e8f2ff;
+  border: none;
   border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(23, 112, 204, 0.06);
   margin-bottom: 16px;
   transition: all 0.3s ease;
 
@@ -59,15 +58,17 @@
 
 .gate-survey-form-item {
   padding: 0 !important;
-  height: 36px;
+  margin-bottom: 0 !important;
+}
 
+.col-full {
+  width: 100%;
+  height: 36px;
 }
 
 .gate-survey-input-wrapper {
   width: 200px;
 }
-
-
 
 .gate-survey-btn-primary {
   padding: 14px 0;
@@ -84,8 +85,6 @@
     color: #fff;
   }
 }
-
-
 
 .gate-survey-btn-list {
   border-radius: 8px;
@@ -114,18 +113,17 @@
 .gate-survey-btn-excel {
   padding: 12px 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
-  background: linear-gradient(135deg, #00B050 0%, #4CAF50 100%);
+  background: linear-gradient(135deg, #00b050 0%, #4caf50 100%);
   color: #fff;
-  height: 44px;
+  height: 36px;
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 176, 80, 0.3);
 
   &:hover {
-    background: linear-gradient(135deg, #008c3a 0%, #45a049 100%);
-    color: #fff;
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #008c3a 0%, #45a049 100%) !important;
+    color: #fff !important;
     box-shadow: 0 6px 16px rgba(0, 176, 80, 0.4);
   }
 
@@ -253,6 +251,7 @@
 
 .gate-survey-btn-select-all {
   background: #1770cc;
+  height: 36px;
   color: white;
   border: none;
 
@@ -264,6 +263,7 @@
 
 .gate-survey-btn-deselect {
   background: #f5f5f5;
+  height: 36px;
   color: #666;
   border: 1px solid #d9d9d9;
 
@@ -311,7 +311,7 @@
 
 .gate-survey-switch .switch-bg.right {
   transform: translateX(68px) !important;
-  background: linear-gradient(135deg, #e3f1ff 0%, #f0f6ff 100%);
+  background: linear-gradient(135deg, #1770cc 0%, #5bc6f7 100%);
 }
 
 .gate-survey-switch .switch-bg.left {
@@ -363,7 +363,7 @@
 
 // Add ripple effect
 .gate-survey-switch .switch-btn::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -381,7 +381,9 @@
 }
 
 // Input and Form Controls
-.ant-input, .ant-select-selector, textarea {
+.ant-input,
+.ant-select-selector,
+textarea {
   border-radius: 6px !important;
   padding: 8px 12px !important;
   font-size: 0.875rem;
@@ -454,7 +456,13 @@
 .gate-survey-section-card {
   animation: fadeInUp 0.6s ease-out;
 
-  &:nth-child(1) { animation-delay: 0.1s; }
-  &:nth-child(2) { animation-delay: 0.2s; }
-  &:nth-child(3) { animation-delay: 0.3s; }
+  &:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.3s;
+  }
 }

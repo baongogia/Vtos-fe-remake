@@ -15,7 +15,7 @@ import { getMethodTable, getModeTable } from "@/services/selectTableApi";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Divider, Form, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, {
@@ -353,12 +353,12 @@ const OMReconcile: React.FC = () => {
               onFinish={onFinish}
             >
               <Row gutter={12}>
-                <Col className="gutter-row" span={8}>
+                <Col className="gutter-row" span={5}>
                   <Form.Item name="shipKey" style={{ margin: 0 }}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={8}>
+                <Col className="gutter-row" span={5}>
                   <Form.Item style={{ margin: 0 }} name="oprCD">
                     <CoperatorSelect
                       isOpr={true}
@@ -367,7 +367,7 @@ const OMReconcile: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={8}>
+                <Col className="gutter-row" span={5}>
                   <Form.Item style={{ margin: 0 }} name="status">
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
@@ -380,11 +380,7 @@ const OMReconcile: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-              </Row>
-              {/* Check box */}
-
-              <Row gutter={12}>
-                <Col className="gutter-row" span={6}>
+                <Col className="gutter-row" span={4}>
                   <Form.Item name="matchOption" style={{ margin: 0 }}>
                     <Radio.Group
                       onChange={onChangeRadio}
@@ -398,10 +394,7 @@ const OMReconcile: React.FC = () => {
                     </Radio.Group>
                   </Form.Item>
                 </Col>
-                <Col span={1}>
-                  <Divider type="vertical" style={{ height: 24, margin: 0 }} />
-                </Col>
-                <Col className="gutter-row" span={8}>
+                <Col className="gutter-row" span={5}>
                   <Form.Item name="listOption" style={{ margin: 0 }}>
                     <Radio.Group
                       onChange={onChangeRadio}
@@ -416,6 +409,9 @@ const OMReconcile: React.FC = () => {
                   </Form.Item>
                 </Col>
               </Row>
+              {/* Check box */}
+
+              <Row gutter={12}></Row>
 
               {/* Button */}
               <div

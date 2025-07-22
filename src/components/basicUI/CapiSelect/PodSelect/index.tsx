@@ -107,7 +107,6 @@ const CPodSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         options={[
-          { key: "0", value: null, label: "" },
           ...pod.map((port) => ({
             key: port.portCD,
             value: port.portCD,

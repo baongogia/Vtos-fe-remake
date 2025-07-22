@@ -28,10 +28,10 @@ interface BlockDraggableProps {
   >;
   allCellColors: { [blockBayKey: string]: { [cellKey: string]: any } };
   combinedData: ContainerData[];
-  oprData: { color: string; name: string; quantity: number }[];
   sizeSmall: any;
   viewMode: "blocks" | "bays" | "bayDetail";
   searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
+  radioFilter: string;
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block
@@ -46,12 +46,12 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   setViewMode,
   allCellColors,
   combinedData,
-  oprData,
   sizeSmall,
   viewMode,
   tempBlockPosition,
   handleDragStart,
   searchContainer,
+  radioFilter,
 }) => {
   // Khi kéo block, cập nhật vị trí tạm thời theo id
   const handleBlockDrag =
@@ -144,13 +144,13 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
               >
                 {isLoaded ? (
                   <YBayDetail
+                    radioFilter={radioFilter}
                     key={bayIndex}
                     index={bayIndex}
                     MXROW={block.mxrow}
                     MXTIER={block.mxtier}
                     BLOCK={block.block}
                     SIZE={sizeSmall}
-                    oprData={oprData}
                     combinedData={combinedData}
                     selectedColor={""}
                     isColorBrushMode={false}

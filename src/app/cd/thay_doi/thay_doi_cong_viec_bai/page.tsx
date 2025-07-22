@@ -560,7 +560,7 @@ const YardOperationChange: React.FC = () => {
                 <Col
                   className="gutter-row"
                   span={4}
-                  style={{ display: "flex" }}
+                  style={{ display: "flex", height: "36px" }}
                 >
                   <Cbutton
                     origin={{

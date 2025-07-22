@@ -1,5 +1,5 @@
 import useDebounce from "@/hooks/useDebounce";
-import { Col, ColorPicker, Dropdown, Input, Menu } from "antd";
+import { Col, ColorPicker, Dropdown, Input } from "antd";
 import React, { useCallback, useEffect, useState } from "react";
 
 interface VesselBlockProps {
@@ -104,38 +104,6 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
     }
   }, [debouncedValue]);
 
-  const RenderColorPicker = React.memo(
-    ({
-      label,
-      fieldKey,
-      value,
-    }: {
-      label: string;
-      fieldKey: string;
-      value: string;
-    }) => (
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: 8,
-        }}
-        onClick={(e) => e.stopPropagation()} // Ngăn việc đóng menu khi nhấn
-      >
-        <span>{label}</span>
-        <ColorPicker
-          value={value}
-          onChangeComplete={(color) => {
-            handleChange(fieldKey, color.toHexString()); // Cập nhật giá trị màu
-          }}
-        />
-      </div>
-    )
-  );
-  // Add a displayName for better debugging
-  RenderColorPicker.displayName = "RenderColorPicker";
   return (
     <Col span={span} style={style} className="vessel_block">
       {/* Tên Block */}
@@ -143,31 +111,55 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
         style={{
           backgroundColor: blockData.backColor,
           color: blockData.foreColor,
+          position: "relative",
         }}
         className={`vessel_block-name flex-center`}
       >
         <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item key="backColor">
-                <RenderColorPicker
-                  label="Màu nền"
-                  fieldKey="backColor"
-                  value={blockData.backColor}
-                />
-              </Menu.Item>
-              <Menu.Item key="foreColor">
-                <RenderColorPicker
-                  label="Màu chữ"
-                  fieldKey="foreColor"
-                  value={blockData.foreColor}
-                />
-              </Menu.Item>
-            </Menu>
-          }
           trigger={["click"]}
           open={dropdownVisible}
           onOpenChange={(visible) => setDropdownVisible(visible)}
+          dropdownRender={() => (
+            <div
+              style={{
+                padding: 8,
+                position: "relative",
+                background: "#fff",
+                borderRadius: 6,
+                boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginBottom: 8,
+                }}
+              >
+                <span>Màu nền</span>
+                <ColorPicker
+                  value={blockData.backColor}
+                  onChangeComplete={(color) =>
+                    handleChange("backColor", color.toHexString())
+                  }
+                  showText={false}
+                />
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span>Màu chữ</span>
+                <ColorPicker
+                  value={blockData.foreColor}
+                  onChangeComplete={(color) =>
+                    handleChange("foreColor", color.toHexString())
+                  }
+                  showText={false}
+                />
+              </div>
+            </div>
+          )}
         >
           <Input
             value={blockData.portCD}

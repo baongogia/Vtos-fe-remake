@@ -103,7 +103,7 @@ const WeightStationHistory: React.FC = () => {
     const { DateRange, cntrNo } = values;
 
     if (!DateRange) {
-      showWarning("Vui lòng chọn khoảng thời gian");
+      showWarning(t("pleaseSelectTime"));
       return;
     }
 

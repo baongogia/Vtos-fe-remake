@@ -33,6 +33,7 @@ import useDebounce from "@/hooks/useDebounce";
 import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 import { showError, showSuccess, showWarning, showInfo } from "@/hooks/useNotification";
 import { useWatch } from "antd/es/form/Form";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 
 const DeclareShipAnotherPort: React.FC = () => {
   const t = useTranslations("DeclareShipAnotherPort"); 
@@ -284,7 +285,7 @@ const DeclareShipAnotherPort: React.FC = () => {
       const formData = form.getFieldsValue();
       // So sánh dữ liệu hiện tại với initialData
       if (initialData) {
-        const fields = ["shipName", "shipCD", "shipYear", "shipVoy", "imVoy", "exVoy", "oprID", "laneCD", "otherPort"];
+        const fields = ["shipName", "shipCD", "shipYear", "imVoy", "exVoy", "oprID", "laneCD", "otherPort"];
         const isChanged = fields.some((key) => formData[key] !== initialData[key]);
         if (!isChanged) {
           showInfo(mes("info.noChanges"));
@@ -505,9 +506,11 @@ const DeclareShipAnotherPort: React.FC = () => {
                               },
                             ]}
                           >
-                            <CInputLabel
+                            <CoperatorSelect
+                              isOpr
                               label={t("operator")}
-                              disabled={isExistingShip}
+                              // disabled={isExistingShip}
+                              style={{ width: "100%" }}
                             />
                           </Form.Item>
                         </Col>

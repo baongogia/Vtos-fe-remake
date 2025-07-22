@@ -91,6 +91,7 @@ const TerminalsList: React.FC = () => {
       {
         field: "berthCD",
         headerName: t("dockCode"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
@@ -101,6 +102,7 @@ const TerminalsList: React.FC = () => {
       {
         field: "deepHeight",
         headerName: t("depth"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -110,6 +112,7 @@ const TerminalsList: React.FC = () => {
       {
         field: "capacity",
         headerName: t("weight"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -119,6 +122,7 @@ const TerminalsList: React.FC = () => {
       {
         field: "posFrom",
         headerName: t("meterFrom"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -128,6 +132,7 @@ const TerminalsList: React.FC = () => {
       {
         field: "posTo",
         headerName: t("meterTo"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -161,7 +166,7 @@ const TerminalsList: React.FC = () => {
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
+          const errorMsg = `${label} ${mes("isRequired")}`;
           if (!errorMessages.includes(errorMsg)) {
             errorMessages.push(errorMsg);
           }
@@ -556,7 +561,7 @@ const TerminalsList: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={8.7}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{

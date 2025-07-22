@@ -39,4 +39,14 @@ export interface ContainerData {
   isSearch?: boolean;
   colorContainer?: string;
   cYardJob?: string;
+  color?: ColorBlock;
+}
+
+export interface ColorBlock {
+  operator?: string;
+  cargoType?: string;
+  sztp?: string;
+  fpod?: string;
+  pod?: string;
+  vessel?: string;
 }

@@ -54,6 +54,7 @@ export interface CraneWork {
 
 const CraneWork: React.FC = () => {
   const t = useTranslations("CraneWork"); // Use translations for CraneWork
+  const mes = useTranslations("HandleNotion")
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -150,9 +151,9 @@ const CraneWork: React.FC = () => {
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
-        showWarning("Không có dữ liệu");
+        showWarning(mes("nofind"));
       } else {
-        showSuccess("Lấy dữ liệu thành công");
+        showSuccess(mes("success.successLoaded"));
       }
     } catch (error: any) {
       showError(error.message);

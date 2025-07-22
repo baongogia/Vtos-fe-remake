@@ -78,8 +78,8 @@ const GateOperationChange: React.FC = () => {
     { code: "E", value: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
   ]);
   const [equipmentOptions, setEquipmentOptions] = useState<string[]>([]);
   const [equipmentOptions1, setEquipmentOptions1] = useState<string[]>([]);
@@ -815,7 +815,7 @@ const GateOperationChange: React.FC = () => {
             if (!validationErrors.includes("localSztp")) {
               setValidationErrors((prev) => [...prev, "localSztp"]);
             }
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(t("localSztpNotFound"));
             return;
           } else {
             // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại

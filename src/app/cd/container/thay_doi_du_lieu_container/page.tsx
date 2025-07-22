@@ -69,26 +69,26 @@ const ContainerDataChange = () => {
     rowData?: ChangeListDataContainer
   ) => {
     // Default confirmation message
-    let contentMessage = "Bạn có chắc chắn muốn thực hiện thay đổi này?";
+    let contentMessage = t("confirmChange");
     const changes = [];
     // Dynamic messages based on different conditions
     if (value.oprCD !== rowData?.oprCD) {
       changes.push(
-        "- OprID cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List, Dữ liệu container lạnh"
+        t("changeOprID")
       );
     }
     if (value.bookingNo !== rowData?.bookingNo) {
       changes.push(
-        "- Booking cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
+        t("changeBooking")
       );
     }
     if (value.isoSztp !== rowData?.isoSztp) {
       changes.push(
-        "- Kích cỡ cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
+        t("changeSize")
       );
     }
     if (value.note !== rowData?.note) {
-      changes.push("- Ghi chú cho công việc Cầu tàu");
+      changes.push(t("changeNote"));
     }
     if (changes.length > 0) {
       contentMessage = contentMessage = `
@@ -96,7 +96,7 @@ const ContainerDataChange = () => {
     `;
     }
     confirm({
-      title: "Bạn có muốn thay đổi?",
+      title: t("wantToChange"),
       centered: true,
       icon: <ExclamationCircleFilled />,
       content: <div dangerouslySetInnerHTML={{ __html: contentMessage }} />,
@@ -251,7 +251,7 @@ const ContainerDataChange = () => {
                           setIsSubmitting(false);
                         }
                       }}
-                      label="Số Container"
+                      label={t("containerNo")}
                     />
                   </Form.Item>
                   {/* <Pagination defaultCurrent={1} total={2} /> */}
@@ -349,7 +349,7 @@ const ContainerDataChange = () => {
                     // label="Tên tàu"
                     name="cntrNo"
                   >
-                    <CInputLabel disabled={!isChecked} label="Số Container" />
+                    <CInputLabel disabled={!isChecked} label={t("cntrNo")} />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
@@ -416,27 +416,27 @@ const ContainerDataChange = () => {
                   <Row gutter={25}>
                     <Col span={4}>
                       <Form.Item required={false} name="shipCD">
-                        <CInputLabel label="Tên tàu" disabled />
+                        <CInputLabel label={t("shipName")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={4}>
                       <Form.Item required={false} name="shipYear">
-                        <CInputLabel label="Năm" disabled />
+                        <CInputLabel label={t("shipYear")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={4}>
                       <Form.Item required={false} name="shipVoy">
-                        <CInputLabel label="Chuyến" disabled />
+                        <CInputLabel label={t("shipVoy")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={6}>
                       <Form.Item required={false} name="imVoy">
-                        <CInputLabel label="Chuyến nhận" disabled />
+                        <CInputLabel label={t("imVoy")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={6}>
                       <Form.Item required={false} name="exVoy">
-                        <CInputLabel label="Chuyến xuất" disabled />
+                        <CInputLabel label={t("exVoy")} disabled />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -608,8 +608,8 @@ const ContainerDataChange = () => {
                           label={t("domesticOrForeign")}
                           options={[
                             { value: null, label: "*" },
-                            { value: "L", label: "Hàng nội" },
-                            { value: "F", label: "Hàng ngoại" },
+                            { value: "L", label: t("domestic") },
+                            { value: "F", label: t("foreign") },
                           ]}
                         />
                       </Form.Item>

@@ -205,7 +205,7 @@ const BerthRegister: React.FC = () => {
           )
         ) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
+          const errorMsg = `${label} ${mes("isRequired")}`;
           if (!errorMessages.includes(errorMsg)) {
             errorMessages.push(errorMsg);
           }
@@ -229,14 +229,14 @@ const BerthRegister: React.FC = () => {
           if (date < now) {
             isValid = false;
             errorMessages.push(
-              `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`
+              `${field.toUpperCase()} ${t("date")}`
             );
             store.dispatch(
               addItemError({
                 itemId,
                 error: {
                   field,
-                  message: `${field.toUpperCase()} không được nhỏ hơn ngày hiện tại`,
+                  message: `${field.toUpperCase()} ${t("date")}`,
                 },
               })
             );
@@ -255,14 +255,14 @@ const BerthRegister: React.FC = () => {
           if (new Date(currValue) <= new Date(prevValue)) {
             isValid = false;
             errorMessages.push(
-              `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`
+              `${currField.toUpperCase()} ${t("mustBeGreaterThan")} ${prevField.toUpperCase()}`
             );
             store.dispatch(
               addItemError({
                 itemId,
                 error: {
                   field: currField,
-                  message: `${currField.toUpperCase()} phải lớn hơn ${prevField.toUpperCase()}`,
+                  message: `${currField.toUpperCase()} ${t("mustBeGreaterThan")} ${prevField.toUpperCase()}`,
                 },
               })
             );

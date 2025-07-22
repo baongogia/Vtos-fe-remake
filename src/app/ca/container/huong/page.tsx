@@ -83,7 +83,7 @@ const Direction = () => {
       requiredFields.forEach(({ field, label }) => {
         if (!validateField(label, data[field], true, field, "string", itemId)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
+          const errorMsg = `${label} ${mes("isRequired")}`;
           if (!errorMessages.includes(errorMsg)) {
             errorMessages.push(errorMsg);
           }

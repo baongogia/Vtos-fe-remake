@@ -437,7 +437,9 @@ const ContainerListChange: React.FC = () => {
       } catch (error: any) {
         showError(error.response?.data || "Error fetching data");
       }
-    }, [editedRows, mes]);
+    },
+    [editedRows, mes]
+  );
   const [shipKey, setShipKey] = useState("");
   const handleSelectShip = (selectedShip: any) => {
     setShipKey(selectedShip.shipKey);
@@ -1331,8 +1333,8 @@ const ContainerListChange: React.FC = () => {
       );
       setEditedRows([]);
       setChangedValues([]);
-      fetchData(shipKey); 
-      showSuccess(t("datasave")); 
+      fetchData(shipKey);
+      showSuccess(t("datasave"));
       // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
       // console.log("id", row.id);
       // console.log("updateData", updateData);
@@ -1550,7 +1552,7 @@ const ContainerListChange: React.FC = () => {
                     </Form.Item>
                     <Form.Item className="filterField" name="hangnoingoai">
                       <Cselect
-                        placeholder={`${t("domesticOrForeign")}`}
+                        label={`${t("domesticOrForeign")}`}
                         options={[
                           { value: null, label: "*" },
                           { value: "L", label: "Hàng nội" },
