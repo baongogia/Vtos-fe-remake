@@ -11,7 +11,6 @@ import { FaCloudDownloadAlt, FaList } from "react-icons/fa";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import { FaFileExcel } from "react-icons/fa6";
-import InputSearch from "@/components/basicUI/InputSearch";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
@@ -455,25 +454,33 @@ export default function GateSurvey() {
         maskClosable={false}
         keyboard={false}
       >
-        <div className="gate-survey-modal-header">
-          <Form form={form} layout="inline" className="gate-survey-form-inline">
-            <Row gutter={[12, 12]} style={{ width: "100%" }}>
-              <Col xs={24} sm={12} md={6}>
+        <div>
+          <Form form={form}>
+            <Row gutter={[12, 12]}>
+              <Col xs={24} sm={12} md={6} lg={4}>
                 <Form.Item name="fromDate" className="gate-survey-form-item">
-                  <CdatePicker label={t("fromDate")} placeholder="date" />
+                  <CdatePicker
+                    className="col-full"
+                    label={t("fromDate")}
+                    placeholder="date"
+                  />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={6}>
+              <Col xs={24} sm={12} md={6} lg={4}>
                 <Form.Item name="toDate" className="gate-survey-form-item">
-                  <CdatePicker label={t("toDate")} placeholder="date" />
+                  <CdatePicker
+                    className="col-full"
+                    label={t("toDate")}
+                    placeholder="date"
+                  />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={6}>
+              <Col xs={24} sm={12} md={6} lg={5}>
                 <Form.Item name="containerNo" className="gate-survey-form-item">
-                  <CInputLabel label={t("containerNo")} />
+                  <CInputLabel className="col-full" label={t("containerNo")} />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={4}>
+              <Col xs={24} sm={12} md={4} lg={5}>
                 <Form.Item
                   name="plan"
                   className="gate-survey-form-item gate-survey-form-item-plan"
@@ -481,6 +488,7 @@ export default function GateSurvey() {
                   <Cselect
                     label={t("plan")}
                     defaultValue={"*"}
+                    className="col-full"
                     options={[
                       { value: "*", label: "*" },
                       { value: "haBai", label: "Hạ bãi" },
@@ -491,30 +499,40 @@ export default function GateSurvey() {
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={2}>
-                <Form.Item
-                  className="gate-survey-form-item"
-                  style={{ marginBottom: 0 }}
-                >
-                  <Button
-                    htmlType="submit"
-                    className="gate-survey-btn-primary"
-                    icon={<FaCloudDownloadAlt size={16} />}
+              <Col xs={24} sm={12} md={2} lg={6}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <Form.Item
+                    className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
                   >
-                    {t("query")}
-                  </Button>
-                </Form.Item>
+                    <Button
+                      htmlType="submit"
+                      className="gate-survey-btn-primary"
+                      icon={<FaCloudDownloadAlt size={16} />}
+                    >
+                      {t("query")}
+                    </Button>
+                  </Form.Item>
+                  <Form.Item
+                    className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Button
+                      className="gate-survey-btn-excel"
+                      icon={<FaFileExcel size={16} />}
+                    >
+                      {t("exportExcel")}
+                    </Button>
+                  </Form.Item>
+                </div>
               </Col>
             </Row>
           </Form>
-          <Button
-            className="gate-survey-btn-excel"
-            icon={<FaFileExcel size={16} />}
-          >
-            {t("exportExcel")}
-          </Button>
+          {/* Export Excel Button */}
         </div>
+
         <Divider style={{ margin: "16px 0" }} />
+
         <div className="gate-survey-modal-toolbar">
           <div className="gate-survey-modal-toolbar-left">
             <Button className="gate-survey-btn-select-all">Chọn tất cả</Button>
@@ -522,7 +540,6 @@ export default function GateSurvey() {
               Bỏ chọn
             </Button>
           </div>
-          <InputSearch placeholder={t("search")} />
         </div>
         <AgGridComponent
           rowData={rowData}
@@ -530,6 +547,7 @@ export default function GateSurvey() {
           gridRef={gridRef}
           maxRowsVisible={12}
           columnFlex={0}
+          showSearch={true}
         />
       </Modal>
     </>

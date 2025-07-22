@@ -139,6 +139,22 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
     }
   }, []);
 
+  const stringToHue = (name: string) => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const hue = Math.abs(hash) % 360;
+    const saturation = 60 + (Math.abs(hash) % 30);
+    const lightness = 50 + (Math.abs(hash) % 30);
+
+    return { hue, saturation, lightness };
+  };
+
+  const { hue, saturation, lightness } = stringToHue(
+    userProfile?.fullName || "Unknown"
+  );
+
   useEffect(() => {
     fetchUserData();
   }, [fetchUserData]);
@@ -168,11 +184,12 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
               <div
                 className="card-cover"
                 style={{
-                  background: `linear-gradient(135deg, hsl(${
-                    userProfile?.fullName?.charCodeAt(0) % 360
-                  }, 80%, 80%), hsl(${
-                    (userProfile?.fullName?.charCodeAt(0) + 45) % 360
-                  }, 90%, 85%))`,
+                  background: `linear-gradient(135deg, hsl(${hue}, ${saturation}%, ${lightness}%), hsl(${
+                    (hue + 45) % 360
+                  }, ${Math.min(saturation + 10, 100)}%, ${Math.min(
+                    lightness + 10,
+                    95
+                  )}%))`,
                 }}
               ></div>
               <div className="card-avatar">
@@ -249,6 +266,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                         setCanShowResetForm(true);
                       }, 600);
                     }}
+                    style={{ fontWeight: "bold" }}
                     className="flip-btn"
                   >
                     Thay đổi mật khẩu

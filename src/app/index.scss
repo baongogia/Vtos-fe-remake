@@ -57,7 +57,7 @@
       );
     }
   }
-
+  // Background image for the ship
   &__background-image {
     width: 60vw;
     height: 120vh;
@@ -67,7 +67,7 @@
     background-position: -25.5vw;
     margin-top: 18vh;
     background-size: 94vw;
-    transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: all 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     transform: translate3d(-100%, 0, 0);
     z-index: 3;
     will-change: transform;
@@ -86,57 +86,32 @@
     &.active {
       transform: translate3d(0%, 0, 0);
       transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      animation: shipWaveSync 12s ease-in-out infinite,
-        floatUpDown 4s ease-in-out infinite;
+      animation: shipFloatSmooth 16s ease-in-out infinite;
       animation-delay: 2.5s, 0s;
     }
   }
 
-  @keyframes shipWaveSync {
+  @keyframes shipFloatSmooth {
     0% {
-      transform: translate3d(0%, 0px, 0) rotateZ(0deg);
+      transform: translate3d(0, 0, 0) rotateZ(0deg);
     }
-    12.5% {
-      transform: translate3d(2px, -8px, 0) rotateZ(1deg);
+    15% {
+      transform: translate3d(5px, -10px, 0) rotateZ(1deg);
     }
-    25% {
-      transform: translate3d(-1px, -12px, 0) rotateZ(0deg);
-    }
-    37.5% {
-      transform: translate3d(1px, -6px, 0) rotateZ(-0.5deg);
+    35% {
+      transform: translate3d(-5px, -20px, 0) rotateZ(-1.2deg);
     }
     50% {
-      transform: translate3d(0px, -15px, 0) rotateZ(0deg);
+      transform: translate3d(0, -25px, 0) rotateZ(0deg);
     }
-    62.5% {
-      transform: translate3d(-2px, -8px, 0) rotateZ(0.5deg);
+    65% {
+      transform: translate3d(5px, -20px, 0) rotateZ(1deg);
     }
-    75% {
-      transform: translate3d(1px, -10px, 0) rotateZ(0deg);
-    }
-    87.5% {
-      transform: translate3d(0px, -5px, 0) rotateZ(-0.5deg);
+    85% {
+      transform: translate3d(-5px, -10px, 0) rotateZ(-1.2deg);
     }
     100% {
-      transform: translate3d(0%, 0px, 0) rotateZ(0deg);
-    }
-  }
-
-  @keyframes floatUpDown {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    20% {
-      transform: translate3d(0, -8px, 0);
-    }
-    50% {
-      transform: translate3d(0, 0, 0);
-    }
-    80% {
-      transform: translate3d(0, 8px, 0);
-    }
-    100% {
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0) rotateZ(0deg);
     }
   }
 
@@ -384,6 +359,7 @@
       font-weight: 700;
       color: transparent;
       margin-bottom: 8px;
+      letter-spacing: 2px;
       background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
       -webkit-background-clip: text;
       background-clip: text;
@@ -732,8 +708,6 @@
     &__header-flex {
       display: none; // Ẩn trên desktop/tablet
     }
-
-
 
     &__title {
       .title-container {
