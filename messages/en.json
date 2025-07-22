@@ -2287,6 +2287,7 @@
     "switchToAddMode": "Switch to Add Mode",
     "switchToDeleteMode": "Switch to Delete Mode",
     "switchToProfileMode": "Switch to Profile Mode",
+    "isRequired": "do not empty",
     "delete": {
       "confirm": "Are you sure you want to delete the selected rows?",
       "success": "Selected rows deleted successfully!",
@@ -2310,7 +2311,8 @@
       "serverInfor": "Error occurred while loading data from server",
       "undefineData": "Information not found",
       "undefineCtn": "Container information not found",
-      "undefineUpdateID": "ID not found for updating!"
+      "undefineUpdateID": "ID not found for updating!",
+      "updateInfor": "Error updating information!"
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -2672,7 +2674,9 @@
     "blNo": "BL No",
     "damageStatus": "Shell Status",
     "specialWarnCHK": "specialWarnCHK",
-    "searchCont": "Input Container"
+    "searchCont": "Input Container",
+    "saveSuccess": "Save success",
+    "saveError": "Save error"
   },
   "ContainerInternalNote": {
     "inspectionGoods": "Operator",
@@ -2821,7 +2825,19 @@
     "cXTier": "Tier",
     "note": "Note",
     "datasave": "Update success",
-    "searchCont": "Search for container"
+    "searchCont": "Search for container",
+    "domestics": "Domestic",
+    "foreign": "Foreign Goods",
+    "all": "All",
+    "domestic": "Domestic",
+    "noLocalSztpForOperator": "No suitable internal size for selected OPR",
+    "noLocalSztp": "No suitable internal size for local sztp.",
+    "errorLocalsztp": "Error occurred while fetching internal size",
+    "localSztpNotFound": "Internal size does not exist",
+    "errorValidatingLocalSztp": "Error occurred while validating internal size",
+    "dry": "Dry",
+    "reffer": "Reefer",
+    "other": "Other"
   },
   "ContainerAlert": {
     "search": "Search...",
@@ -2914,6 +2930,21 @@
     "manufactureYear": "Manufacture Year",
     "note": "Note",
     "error": "Data not found",
+    "confirmChange": "Are you sure you want to make this change?",
+    "changeOprID": "- OprID for Gate, Yard, Berth, Delivery Order, Service Order, Manifest - Loading List, Reefer Data",
+    "changeBooking": "- Booking for Gate, Yard, Berth, Delivery Order, Service Order, Manifest - Loading List",
+    "changeSize": "- Size for Gate, Yard, Berth, Delivery Order, Service Order, Manifest - Loading List",
+    "changeNote": "- Note for Berth work",
+    "wantToChange": "Do you want to change?",
+    "containerNo": "Container Number",
+    "shipName": "Ship Name",
+    "shipYear": "Year",
+    "shipVoy": "Voyage",
+    "imVoy": "Import Voyage",
+    "exVoy": "Export Voyage",
+    "cntrNo": "Container Number",
+    "domestic": "Domestic",
+    "foreign": "Foreign Goods",
     "warning": {
       "notEmptyBlock": "Block cannot be empty",
       "deleteBerthInDate": "Please clear the entry date before proceeding",
@@ -3984,7 +4015,9 @@
     "yearChoose": "Choose Year",
     "search": "Search...",
     "ExVoy": "Export Voy",
-    "ImVou": "Import Voy"
+    "ImVou": "Import Voy",
+    "date": "must not be less than current date",
+    "mustBeGreaterThan": "must be greater than"
   },
   "ConfirmShipInformation": {
     "vesselSchedule": "Vessel Schedule",
@@ -4884,7 +4917,8 @@
     "yardDropContainerWeighing": "Yard drop container weighing",
     "serviceWeighing": "Service weighing",
     "noData": "No data",
-    "success": "Success"
+    "success": "Success",
+    "pleaseSelectTime": "Please select time"
   },
   "Login": {
     "success": "Login successfully!",
@@ -6329,7 +6363,11 @@
     "save": "Save",
     "query": "Query",
     "fromDate": "From date",
-    "toDate": "To date"
+    "toDate": "To date",
+    "ship": "Ship",
+    "year": "Year",
+    "voyage": "Voyage",
+    "oprCD": "Operator"
   },
   "InformationShip": {
     "ship_infor": "Ship Information",
@@ -6416,7 +6454,11 @@
     "placeholder": "Number of rows want to add",
     "thisLane": "this",
     "selectServiceCode": "Please select Service Code!",
-    "enterServiceName": "Please enter Service Name!"
+    "enterServiceName": "Please enter Service Name!",
+    "destinationPort": "Destination Port",
+    "select": "Select",
+    "name": "Name",
+    "search": "Search ...."
   },
   "Direction": {
     "code": "Code",

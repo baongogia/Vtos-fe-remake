@@ -2298,6 +2298,7 @@
     "switchToAddMode": "Chuyển sang chế độ Thêm",
     "switchToDeleteMode": "Chuyển sang chế độ Xóa",
     "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết",
+    "isRequired": "không được để trống",
     "delete": {
       "confirm": "Bạn có chắc chắn muốn xóa các dòng đã chọn không?",
       "success": "Đã xóa thành công các dòng đã chọn!",
@@ -2323,7 +2324,7 @@
       "serverInfor": "Lỗi khi lấy dữ liệu từ server",
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",
-      "updateInfor": "Lỗi khi cập nhật thông tin: ",
+      "updateInfor": "Lỗi khi cập nhật thông tin!",
       "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm."
     },
     "success": {
@@ -2836,7 +2837,19 @@
     "cXRow": "Row",
     "cXTier": "Tier",
     "datasave": "Cập nhật thành công",
-    "searchCont": "Tìm kiếm cont"
+    "searchCont": "Tìm kiếm cont",
+    "domestics": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "noLocalSztp": "Không có kích cỡ nội bộ nào phù hợp hãng khai thác.",
+    "all": "Tất cả",
+    "domestic": "Hàng nội",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "errorLocalsztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "localSztpNotFound": "Kích cỡ nội bộ không tồn tại",
+    "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+    "dry": "Khô",
+    "reffer": "Lạnh",
+    "other": "Khác"
   },
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm...",
@@ -2949,6 +2962,21 @@
     "manufactureYear": "Năm sản xuất",
     "note": "Ghi chú",
     "error": "Không tìm thấy dữ liệu!",
+    "confirmChange": "Bạn có chắc chắn muốn thực hiện thay đổi này?",
+    "changeOprID": "- OprID cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List, Dữ liệu container lạnh",
+    "changeBooking": "- Booking cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List",
+    "changeSize": "- Kích cỡ cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List",
+    "changeNote": "- Ghi chú cho công việc Cầu tàu",
+    "wantToChange": "Bạn có muốn thay đổi?",
+    "containerNo": "Số container",
+    "shipName": "Tên tàu",
+    "shipYear": "Năm",
+    "shipVoy": "Chuyến",
+    "imVoy": "Chuyến nhận",
+    "exVoy": "Chuyến xuất",
+    "cntrNo": "Số Container",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
     "warning": {
       "notEmptyBlock": "Block không được bỏ trống",
       "deleteBerthInDate": "Vui lòng xóa ngày vào bãi trước khi ghi nhận",
@@ -3985,7 +4013,9 @@
     "search": "Tìm kiếm...",
     "query": "Truy vấn",
     "ImVou": "Chuyến nhập",
-    "ExVoy": "Chuyến xuất"
+    "ExVoy": "Chuyến xuất",
+    "date": "không được nhỏ hơn ngày hiện tại",
+    "mustBeGreaterThan": "phải lớn hơn"
   },
   "ConfirmShipInformation": {
     "vesselSchedule": "Lịch trình tàu",
@@ -4886,7 +4916,8 @@
     "yardDropContainerWeighing": "Cân container hạ bãi",
     "serviceWeighing": "Cân dịch vụ",
     "noData": "Không có dữ liệu",
-    "success": "Lấy dữ liệu thành công"
+    "success": "Lấy dữ liệu thành công",
+    "pleaseSelectTime": "Vui lòng chọn khoảng thời gian"
   },
   "Login": {
     "success": "Đăng nhập thành công!",
@@ -6347,7 +6378,11 @@
     "save": "Lưu",
     "query": "Truy vấn",
     "fromDate": "Từ ngày",
-    "toDate": "Đến ngày"
+    "toDate": "Đến ngày",
+    "ship": "Tàu",
+    "year": "Năm",
+    "voyage": "Chuyến",
+    "oprCD": "Hãng khai thác"
   },
   "InformationShip": {
     "ship_infor": "Thông tin tàu",
@@ -6436,7 +6471,11 @@
     "placeholder": "Số dòng bạn muốn thêm",
     "thisLane": "cảng này",
     "selectServiceCode": "Vui lòng chọn Service Code!",
-    "enterServiceName": "Vui lòng nhập Service Name!"
+    "enterServiceName": "Vui lòng nhập Service Name!",
+    "destinationPort": "Cảng đích",
+    "select": "Chọn",
+    "name": "Tên",
+    "search": "Tìm kiếm ...."
   },
   "Direction": {
     "code": "Mã",

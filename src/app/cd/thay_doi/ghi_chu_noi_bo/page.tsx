@@ -239,7 +239,7 @@ const InternalNote: React.FC = () => {
                 {t("searchCont")}
               </Cbutton>
               <SearchContainer
-                label="Nhập container"
+                label={t("searchCont")}
                 isOpen={isSearchContainerOpen}
                 onClose={() => setIsSearchContainerOpen(false)}
                 onSubmit={(data) => {

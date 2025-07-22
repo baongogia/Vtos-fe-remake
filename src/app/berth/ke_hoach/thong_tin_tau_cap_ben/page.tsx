@@ -118,7 +118,7 @@ function ShipArrivalInformation() {
               <Row gutter={[12, 12]}>
                 <Col span={8}>
                   <CVesselSelect
-                    label="Tàu"
+                    label={t("ship")}
                     style={{
                       width: "100%",
                       height: "36px",
@@ -128,7 +128,7 @@ function ShipArrivalInformation() {
                 </Col>
                 <Col span={8}>
                   <CVesselYearSelect
-                    label="Năm"
+                    label={t("year")}
                     style={{
                       width: "100%",
                       height: "36px",
@@ -139,7 +139,7 @@ function ShipArrivalInformation() {
                 </Col>
                 <Col span={8}>
                   <CVesselVoySelect
-                    label="Chuyến"
+                    label={t("voyage")}
                     style={{
                       width: "100%",
                       height: "36px",
@@ -153,7 +153,7 @@ function ShipArrivalInformation() {
                   <Form.Item name="oprCD" style={{ margin: 0 }}>
                     <CoperatorSelect
                       isOpr
-                      label="Hãng khai thác"
+                      label={t("oprCD")}
                       style={{
                         width: "100%",
                         height: "36px",

@@ -205,7 +205,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                 <div style={{ width: "22.75%" }}>
                   <Form.Item name="DateRange">
                     <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      // placeholder={[t("fromDate"), t("toDate")]}
                       className="input-field"
                       style={{ width: "100%", height: "36px" }}
                     />
@@ -221,7 +221,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                     <CInputLabel label={t("ctnNo")} />
                   </Form.Item>
                 </div>
-                <div style={{ width: "22.75%" }}>
+                <div style={{ width: "23.75%" }}>
                   <div className="vessel-schedule">
                     {/* <h4>{t("vesselSchedule")}</h4> */}
                     <Form.Item name="IsChecked">

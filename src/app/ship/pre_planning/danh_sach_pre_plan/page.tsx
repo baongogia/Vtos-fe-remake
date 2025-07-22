@@ -286,7 +286,7 @@ function PrePlanList() {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={8.9}
             />
           </>
         }
