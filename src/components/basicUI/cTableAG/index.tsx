@@ -38,6 +38,7 @@ import FilterArrayModal from "./FilterArrayModal";
 import { Tooltip } from "antd/lib";
 import Dropdown from "antd/es/dropdown/dropdown";
 import { FiUpload } from "react-icons/fi";
+import { Pagination } from "antd";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -90,7 +91,8 @@ interface AgGridComponentProps {
   importComponent?: React.ReactNode;
   pagination?: boolean; // Thêm prop pagination để bật/tắt phân trang
   paginationPageSize?: number;
-  onChangePage?: (page: number, totalPage: number, pageSize: number) => void;
+  onChangePage?: (page: number, pageSize: number) => void;
+  total?: number; // Thêm prop total để custom tổng số dòng
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -106,7 +108,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   maxRowsVisible = 11,
   columnFlex = 0,
   rowSelection = "multiple",
-  rownumber = true,
   gridOptions = {},
   pinnedBottomRowData = [],
   headerHeight,
@@ -134,9 +135,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   pagination = false, // Thêm default value cho pagination
   paginationPageSize = 10,
   onChangePage,
+  total,
 }) => {
   const t = useTranslations("AgGridComponent");
-  const [totalRows, setTotalRows] = useState<number>(0);
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
@@ -153,9 +154,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [importDropdownOpen, setImportDropdownOpen] = useState(false);
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
-    // Always update the total rows with whatever data we have
-    setTotalRows(rowData.length);
-
     // Only update original data if we're not in filtered state or if this is first load
     if (!isFiltered || originalRowData.length === 0) {
       setOriginalRowData([...rowData]);
@@ -177,7 +175,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       // If grid reference exists, update the grid data
       if (gridRef.current?.api) {
         gridRef.current.api.applyTransaction({ update: originalRowData });
-        setTotalRows(originalRowData.length);
       }
       return;
     }
@@ -233,7 +230,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     // If grid reference exists, update the grid data
     if (gridRef.current?.api) {
       gridRef.current.api.applyTransaction({ update: newFilteredData });
-      setTotalRows(newFilteredData.length);
     }
     if (gridRef.current?.api) {
       setTimeout(() => {
@@ -291,7 +287,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
     if (gridRef.current?.api) {
       gridRef.current.api.applyTransaction({ update: originalRowData });
-      setTotalRows(originalRowData.length);
     }
   };
 
@@ -762,16 +757,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     });
   };
 
-  // Hàm xử lý khi chuyển trang
-  const handlePaginationChanged = (params: any) => {
-    if (onChangePage && params.api) {
-      const currentPage = params.api.paginationGetCurrentPage() + 1;
-      const totalPage = params.api.paginationGetTotalPages();
-      //pageSize
-      const totalPageSize = params.api.paginationGetPageSize();
-      onChangePage(currentPage, totalPage, totalPageSize);
-    }
-  };
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(paginationPageSize);
+
+  // Tính toán dữ liệu hiển thị theo trang
+  const pagedData = useMemo(() => {
+    const data = isFiltered ? filteredData : rowData;
+    return data;
+  }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize]);
 
   return (
     <div>
@@ -853,7 +846,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       >
         <AgGridReact
           ref={gridRef}
-          rowData={isFiltered ? filteredData : rowData}
+          rowData={pagedData}
           onRowSelected={onRowSelected}
           columnDefs={extendedColumnDefs}
           defaultColDef={defaultColDef}
@@ -905,9 +898,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
-          pagination={pagination} // Truyền prop pagination vào AgGridReact
-          paginationPageSize={paginationPageSize}
-          onPaginationChanged={handlePaginationChanged}
+          // BỎ các prop liên quan đến pagination của AgGrid
         />
       </div>
 
@@ -963,12 +954,48 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           )}
         </div>
 
-        {rownumber && (
-          <div>
-            <strong>
-              {t("totalRow")}: {totalRows}
-            </strong>
-          </div>
+        {pagination && (
+          <Pagination
+            current={currentPage}
+            pageSize={pageSize}
+            total={
+              typeof total === "number"
+                ? total
+                : isFiltered
+                ? filteredData.length
+                : rowData.length
+            }
+            showSizeChanger
+            onChange={(page, size) => {
+              setCurrentPage(page);
+              setPageSize(size);
+              if (onChangePage) {
+                // const totalCount =
+                //   typeof total === "number"
+                //     ? total
+                //     : isFiltered
+                //     ? filteredData.length
+                //     : rowData.length;
+                // const totalPage = Math.ceil(totalCount / size);
+                onChangePage(page, size);
+              }
+            }}
+            locale={{
+              items_per_page: t("items_per_page"),
+              jump_to: t("jump_to"),
+              page: "",
+              prev_page: t("prev_page"),
+              next_page: t("next_page"),
+              // prev_5: "5 trang trước",
+              // next_5: "5 trang sau",
+              // prev_3: "3 trang trước",
+            }}
+            showQuickJumper
+            pageSizeOptions={["20", "50", "100", "500", "1000"]}
+            showTotal={(total, range) =>
+              `${range[0]}-${range[1]} / ${total} ${t("totalRow")}`
+            }
+          />
         )}
       </div>
 

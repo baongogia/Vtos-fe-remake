@@ -320,7 +320,11 @@
     "Nodata": "No Data",
     "Filteredby": "Filtered by",
     "Removefilter": "Remove filter",
-    "search": "Search..."
+    "search": "Search...",
+    "items_per_page": "row",
+    "jump_to": "To page",
+    "prev_page": "Prev page",
+    "next_page": "Next page"
   },
   "Transportation": {
     "placeholder": "Number of rows want to add",

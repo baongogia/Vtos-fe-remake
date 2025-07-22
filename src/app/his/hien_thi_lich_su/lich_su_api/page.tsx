@@ -1,22 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Form, Button, Modal, Row, Col } from "antd";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import { IoMenu } from "react-icons/io5";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import LayoutContent from "@/components/layoutContent";
-import { getApiLog } from "@/services/his/api";
-import { showError, showSuccess } from "@/hooks/useNotification";
-import { showWarning } from "@/hooks/useNotification";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
-import dayjs from "dayjs";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getCategoryTable } from "@/services/ca/api";
+import { getApiLog } from "@/services/his/api";
+import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Modal, Row } from "antd";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { IoMenu } from "react-icons/io5";
 
 interface ApiHistoryRecord {
   method: string;
@@ -88,8 +87,71 @@ const DetailButtonRenderer = (props: ICellRendererParams) => {
         visible={isModalVisible}
         onOk={handleClose}
         onCancel={handleClose}
+        width={800}
+        footer={false}
       >
-        <p>{modalContent}</p>
+        {/* Hiển thị JSON với màu sắc nếu có thể parse, nếu không thì hiển thị bình thường */}
+        {(() => {
+          let jsonStr = "";
+          let isJson = false;
+          const splitIdx = modalContent.indexOf(":");
+          const valueStr =
+            splitIdx !== -1
+              ? modalContent.slice(splitIdx + 1).trim()
+              : modalContent;
+          try {
+            const json = JSON.parse(valueStr);
+            jsonStr = JSON.stringify(json, null, 2);
+            isJson = true;
+          } catch {
+            jsonStr = valueStr;
+          }
+
+          // Hàm tô màu cho JSON
+          function syntaxHighlight(json: string) {
+            if (!json) return "";
+            json = json
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;");
+            return json.replace(
+              /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+              function (match) {
+                let color = "#fff";
+                if (/^"/.test(match)) {
+                  if (/:$/.test(match)) {
+                    color = "#e7c06f"; // key
+                  } else {
+                    color = "#0a7295ff"; // string
+                  }
+                } else if (/true|false/.test(match)) {
+                  color = "#ff7f50"; // boolean
+                } else if (/null/.test(match)) {
+                  color = "#d3d3d3"; // null
+                } else {
+                  color = "#a5e075"; // number
+                }
+                return `<span style="color:${color}">${match}</span>`;
+              }
+            );
+          }
+
+          return isJson ? (
+            <pre
+              style={{
+                background: "transparent",
+                color: "#0a7295ff",
+                padding: 12,
+                borderRadius: 6,
+                fontSize: 14,
+                overflowX: "auto",
+              }}
+              dangerouslySetInnerHTML={{ __html: syntaxHighlight(jsonStr) }}
+            />
+          ) : (
+            <p>{modalContent}</p>
+          );
+        })()}
       </Modal>
     </>
   );
@@ -133,17 +195,12 @@ const ApiHistory: React.FC = () => {
     }
   };
   const gridRef = useRef<AgGridReact>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const lastRowIndexRef = useRef<number | null>(null);
   const [rowData, setRowData] = useState<ApiHistoryRecord[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const defaultPageSize = 100;
-  const [pageSize] = useState(defaultPageSize);
-  const [hasMore, setHasMore] = useState(true);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
-  // const [total, setTotal] = useState(0);
-  // const [currentPage, setCurrentPage] = useState(1);
-  // const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -174,6 +231,7 @@ const ApiHistory: React.FC = () => {
     {
       field: "url",
       headerName: t("url"),
+      width: 400,
       editable: false,
     },
     {
@@ -231,8 +289,14 @@ const ApiHistory: React.FC = () => {
   const isActionRef = useRef("");
   const mes = useTranslations("HandleNotion");
 
-  const fetchDataCus = async (page = 1, append = false) => {
+  const fetchDataCus = async (currentPage: number, pageSize: number) => {
     setLoading(true);
+    let offset = currentPage - 1;
+    if (offset <= 0) {
+      offset = 0;
+    } else {
+      offset = (currentPage - 1) * pageSize;
+    }
     try {
       // Lấy giá trị từ form
       const values = await form.getFieldsValue();
@@ -248,8 +312,8 @@ const ApiHistory: React.FC = () => {
 
       const filteredLevel = level === "*" ? undefined : level;
       const res = await getApiLog(
-        0,
-        500000,
+        offset || 0,
+        pageSize,
         filteredLevel,
         startDate,
         endDate,
@@ -258,8 +322,7 @@ const ApiHistory: React.FC = () => {
         action,
         keyword
       );
-      console.log("API Response:", res);
-
+      setTotal(res.data.total || 0);
       // Extract data from logs array and get metadata from each log entry
       const logs = res.data.logs || [];
       const processedData = logs.map((log: any) => {
@@ -309,28 +372,12 @@ const ApiHistory: React.FC = () => {
           };
         }
       });
-      console.log("Processed Data:", processedData);
-      if (append) {
-        setRowData((prev) => [...prev, ...processedData]);
-      } else {
-        setRowData(processedData);
-      }
-      // Kiểm tra còn dữ liệu không
-      if (processedData.length < pageSize) {
-        setHasMore(false);
-      } else {
-        setHasMore(true);
-      }
-      setCurrentPage(page);
+      setRowData(processedData);
       if (isActionRef.current !== "action") {
-        if (
-          (append
-            ? rowData.length + processedData.length
-            : processedData.length) <= 0
-        ) {
-          showWarning(mes("nofind"));
-        } else if (!append) {
-          showSuccess(mes("successs"));
+        if (processedData.length <= 0) {
+          showWarning(mes("nofind")); // Không tìm thấy
+        } else {
+          showSuccess(mes("successs")); // Tải dữ liệu thành công
         }
       }
     } catch (error: any) {
@@ -369,7 +416,7 @@ const ApiHistory: React.FC = () => {
           }}
           htmlType="submit"
           onClick={() => {
-            fetchDataCus(1);
+            fetchDataCus(currentPage, pageSize);
           }}
           disabled={loading}
         >
@@ -379,105 +426,31 @@ const ApiHistory: React.FC = () => {
       </div>
     ),
   };
-  const handleGridScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-    if (scrollTop + clientHeight >= scrollHeight - 10 && hasMore && !loading) {
-      // Lưu lại index của row cuối cùng đang hiển thị
-      if (gridRef.current && gridRef.current.api) {
-        const lastVisibleIndex = gridRef.current.api.getLastDisplayedRow();
-        lastRowIndexRef.current = lastVisibleIndex;
-      }
-      fetchDataCus(currentPage + 1, true);
-    }
-  };
   useEffect(() => {
-    // Reset khi filter/search thay đổi
     setCurrentPage(1);
-    setHasMore(true);
-    fetchDataCus(1, false);
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
-  }, [mes]);
-
-  // Sau khi rowData thay đổi (do append), scroll đến row cuối cùng cũ nếu có
-  useEffect(() => {
-    if (
-      lastRowIndexRef.current !== null &&
-      gridRef.current &&
-      gridRef.current.api
-    ) {
-      gridRef.current.api.ensureIndexVisible(lastRowIndexRef.current, "top");
-      lastRowIndexRef.current = null;
-    }
-  }, [rowData]);
-
-  // Render phân trang
-  // const totalPages = Math.ceil(total / pageSize);
-  // const renderPagination = () => {
-  //   if (totalPages <= 1) return null;
-  //   const pages = [];
-  //   for (let i = 1; i <= totalPages; i++) {
-  //     pages.push(
-  //       <Button
-  //         key={i}
-  //         type={i === currentPage ? "primary" : "default"}
-  //         size="large"
-  //         style={{ margin: 2 }}
-  //         onClick={() => {
-  //           fetchDataCus(i);
-  //         }}
-  //       >
-  //         {i}
-  //       </Button>
-  //     );
-  //   }
-  //   return (
-  //     <div
-  //       style={{
-  //         display: "flex",
-  //         alignItems: "center",
-  //         gap: 4,
-  //         margin: 8,
-  //         width: "100%",
-  //         justifyContent: "center",
-  //       }}
-  //     >
-  //       <Button
-  //         size="large"
-  //         disabled={currentPage === 1}
-  //         onClick={() => {
-  //           fetchDataCus(currentPage - 1);
-  //         }}
-  //       >
-  //         {"<"}
-  //       </Button>
-  //       {pages}
-  //       <Button
-  //         size="large"
-  //         disabled={currentPage === totalPages}
-  //         onClick={() => {
-  //           fetchDataCus(currentPage + 1);
-  //         }}
-  //       >
-  //         {">"}
-  //       </Button>
-  //     </div>
-  //   );
-  // };
+    fetchDataCus(currentPage, pageSize);
+  }, []);
 
   return (
     <div className="apiHistory-container">
       <LayoutContent
         layoutType={3}
         content1={
-          <Form form={form} layout="vertical">
+          <Form
+            form={form}
+            layout="vertical"
+            initialValues={{
+              startDate: dayjs().startOf("day").toISOString(),
+              endDate: dayjs().endOf("day").toISOString(),
+            }}
+          >
             <Row gutter={[12, 12]}>
               <Col span={8}>
                 <Form.Item style={{ margin: 0 }}>
                   <CRangePicker
                     placeholder={[t("startDate"), t("endDate")]}
                     style={{ width: "100%", height: "36px" }}
+                    format={"DD/MM/YYYY HH:mm:ss"}
                     defaultValue={[
                       dayjs().startOf("day"),
                       dayjs().endOf("day"),
@@ -540,7 +513,7 @@ const ApiHistory: React.FC = () => {
           </Form>
         }
         content2={
-          <div ref={scrollContainerRef} onScroll={handleGridScroll}>
+          <div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -549,14 +522,12 @@ const ApiHistory: React.FC = () => {
               maxRowsVisible={14}
               loading={loading}
               pagination={true}
-              paginationPageSize={15}
-              onChangePage={(currentPage, totalPage, pageSize) => {
-                console.log(
-                  "Pagination params:",
-                  currentPage,
-                  totalPage,
-                  pageSize
-                );
+              total={total}
+              paginationPageSize={pageSize}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
+                fetchDataCus(currentPage, pageSize);
               }}
               showSearch={true}
               inputSearchProps={{
