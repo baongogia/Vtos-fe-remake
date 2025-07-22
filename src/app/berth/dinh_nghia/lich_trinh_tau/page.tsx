@@ -655,12 +655,8 @@ function TrainSchedule() {
         layoutType={11}
         content1={
           <div className="form-container">
-            <Row
-              gutter={[12, 12]}
-              className="form-row"
-              style={{ width: "100%" }}
-            >
-              <Col style={{ width: "50%" }}>
+            <Row gutter={[12, 12]} className="form-row">
+              <Col span={5}>
                 <CSelectLaneCode
                   style={{ width: "100%", height: 36 }}
                   label="Service Code"
@@ -673,7 +669,7 @@ function TrainSchedule() {
                 />
               </Col>
 
-              <Col style={{ width: "50%" }}>
+              <Col span={5}>
                 <CInputLabel
                   label="Service Name"
                   value={serviceName}
@@ -682,23 +678,15 @@ function TrainSchedule() {
               </Col>
 
               <Col
-                style={{
-                  display: "flex",
-                  gap: 12,
-                  width: "100%",
-                  justifyContent: "flex-end",
-                }}
-                // span={6}
-                className="button-group"
+                span={14}
+                style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
               >
                 <Button
                   style={{
                     display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
                     padding: 16,
                     width: "max-content",
-                    height: 36,
+                    height: 40,
                     color: "white",
                     backgroundColor: "#D83232",
                   }}
@@ -709,7 +697,6 @@ function TrainSchedule() {
                   CLear
                 </Button>
                 <ActionButtons
-                  style={{ marginBottom: "0px !important" }}
                   hideAdd
                   onAdd={addRow}
                   onDelete={deleteRow}
