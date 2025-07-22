@@ -11,7 +11,7 @@ export const getApiLog = (
   action?: string,
   keyword?: string
 ) => {
-  let url = `/logs/logger?from=${from}&size=${size}`;
+  let url = `/logs/logger?from=${from}&size=${size}&sortOrder=desc`;
   if (level) {
     url += `&level=${level}`;
   }
