@@ -74,6 +74,11 @@
   align-items: center;
 }
 
+:where(.css-dev-only-do-not-override-15ynnpj)[class^="ant-color-picker"],
+:where(.css-dev-only-do-not-override-15ynnpj)[class*=" ant-color-picker"] {
+  z-index: 9999;
+}
+
 .container::before {
   content: "";
   position: absolute;

@@ -1830,14 +1830,13 @@ const ProductManifest: React.FC = () => {
           <div className="">
             <Form form={form} onFinish={onFinish}>
               <Row gutter={[12, 16]}>
-                {" "}
                 {/* Add vertical spacing */}
                 <Col
                   className="gutter-row"
                   xs={12}
                   sm={12}
                   md={12}
-                  lg={8}
+                  lg={5}
                   style={{ marginBottom: "8px" }}
                 >
                   <InputShip
@@ -1850,7 +1849,7 @@ const ProductManifest: React.FC = () => {
                   xs={12}
                   sm={12}
                   md={12}
-                  lg={7}
+                  lg={5}
                   style={{ marginBottom: "8px" }}
                 >
                   <Form.Item style={{ height: 0 }} name="blNo">
@@ -1865,7 +1864,7 @@ const ProductManifest: React.FC = () => {
                   xs={12}
                   sm={12}
                   md={12}
-                  lg={7}
+                  lg={5}
                   style={{ marginBottom: "8px" }}
                 >
                   <Form.Item style={{ height: 0 }} name="fpod">
@@ -1875,13 +1874,23 @@ const ProductManifest: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col xs={12} sm={12} md={12} lg={2}>
+                <Col
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
+                  }}
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={9}
+                >
                   <Button
                     className="btn-query"
                     htmlType="submit"
                     type="default"
                     style={{
-                      width: "100%",
+                      width: 120,
                       padding: "17px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",

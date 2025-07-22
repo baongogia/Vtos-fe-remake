@@ -27,7 +27,12 @@ import type { CellValueChangedEvent } from "@ag-grid-community/core";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 interface ExtendedColorSetting extends ColorSetting {
   isNew?: boolean;
@@ -119,6 +124,82 @@ export default function PLAN() {
     [t]
   );
 
+  const BgColorCellRenderer = (props: any) => {
+    const { value, node } = props;
+    const [color, setColor] = React.useState(value || "#FFFFFF");
+    const [open, setOpen] = React.useState(false);
+    React.useEffect(() => {
+      setColor(value || "#FFFFFF");
+    }, [value]);
+    return (
+      <ColorPicker
+        value={color}
+        open={open}
+        onOpenChange={(visible) => {
+          setOpen(visible);
+          if (!visible && color !== value) {
+            node.setDataValue("bgColor", color);
+          }
+        }}
+        onChange={(colorObj) => {
+          setColor(colorObj.toHexString());
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundColor: color,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          {color}
+        </div>
+      </ColorPicker>
+    );
+  };
+
+  const ForeColorCellRenderer = (props: any) => {
+    const { value, node } = props;
+    const [color, setColor] = React.useState(value || "#000000");
+    const [open, setOpen] = React.useState(false);
+    React.useEffect(() => {
+      setColor(value || "#000000");
+    }, [value]);
+    return (
+      <ColorPicker
+        value={color}
+        open={open}
+        onOpenChange={(visible) => {
+          setOpen(visible);
+          if (!visible && color !== value) {
+            node.setDataValue("foreColor", color);
+          }
+        }}
+        onChange={(colorObj) => {
+          setColor(colorObj.toHexString());
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundColor: color,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          {color}
+        </div>
+      </ColorPicker>
+    );
+  };
+
   // Column definitions
   const columnDefs = [
     {
@@ -139,32 +220,7 @@ export default function PLAN() {
       headerName: t("bg_color"),
       field: "bgColor",
       headerClass: "header-with-asterisk",
-      cellRenderer: (params: any) => {
-        return (
-          <ColorPicker
-            value={params.value || "#FFFFFF"}
-            onChangeComplete={(newColor) => {
-              const newHexColor = newColor.toHexString();
-              params.node.setDataValue("bgColor", newHexColor);
-              params.api.refreshCells({ rowNodes: [params.node], force: true });
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                backgroundColor: params.value || "#FFFFFF",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              {params.value || "#FFFFFF"}
-            </div>
-          </ColorPicker>
-        );
-      },
+      cellRenderer: BgColorCellRenderer,
       cellStyle: (params: any) => {
         const itemId = params.data ? getItemId(params.data) : "";
         return itemErrorCellStyle(itemId, "bgColor", params);
@@ -174,32 +230,7 @@ export default function PLAN() {
       headerName: t("force_color"),
       field: "foreColor",
       headerClass: "header-with-asterisk",
-      cellRenderer: (params: any) => {
-        return (
-          <ColorPicker
-            value={params.value || "#000000"}
-            onChangeComplete={(newColor) => {
-              const newHexColor = newColor.toHexString();
-              params.node.setDataValue("foreColor", newHexColor);
-              params.api.refreshCells({ rowNodes: [params.node], force: true });
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                backgroundColor: params.value || "#000000",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              {params.value || "#000000"}
-            </div>
-          </ColorPicker>
-        );
-      },
+      cellRenderer: ForeColorCellRenderer,
       cellStyle: (params: any) => {
         const itemId = params.data ? getItemId(params.data) : "";
         return itemErrorCellStyle(itemId, "foreColor", params);
