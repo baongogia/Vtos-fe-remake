@@ -320,7 +320,11 @@
     "Nodata": "Không có dữ liệu",
     "Filteredby": "Đang lọc theo",
     "Removefilter": "Xóa bộ lọc",
-    "search": "Tìm kiếm"
+    "search": "Tìm kiếm",
+    "items_per_page": "dòng",
+    "jump_to": "Chuyển đến trang",
+    "prev_page": "Trang trước",
+    "next_page": "Trang sau"
   },
   "Transportation": {
     "transportNo": "Biển số xe",
