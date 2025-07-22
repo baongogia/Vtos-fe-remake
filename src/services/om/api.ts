@@ -596,7 +596,7 @@ export const getListContainerExportParams = (
   cjMode?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/tentative-loading-list${queryString}?shipKey=${shipKey}`;
+  let url = `/v1/om/tentative-loading-list${queryString}&shipKey=${shipKey}`;
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }
