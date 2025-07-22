@@ -2831,7 +2831,7 @@
     "cXBay": "Bay",
     "cXRow": "Row",
     "cXTier": "Tier",
-    "datasave": "Update thành công",
+    "datasave": "Cập nhật thành công",
     "searchCont": "Tìm kiếm cont"
   },
   "ContainerHoldAtPort": {
@@ -3722,7 +3722,9 @@
     "select": "Chọn",
     "successAllocation": "Phân bổ thành công!",
     "failedAllocation": "Phân bổ thất bại!",
-    "noRowsSelected": "Không có hàng nào được chọn!"
+    "noRowsSelected": "Không có hàng nào được chọn!",
+    "inbound": "Vào trong",
+    "outbound": "Ra ngoài"
   },
   "Unallocation": {
     "shiftNo": "Mã ca",
@@ -3730,7 +3732,9 @@
     "select": "Chọn",
     "successUnallocation": "Hủy phân bổ thành công!",
     "failedUnallocation": "Hủy phân bổ thất bại!",
-    "noRowsSelected": "Không có hàng nào được chọn!"
+    "noRowsSelected": "Không có hàng nào được chọn!",
+    "inbound": "Vào trong",
+    "outbound": "Ra ngoài"
   },
   "ContainerLoadingPlan": {
     "weight": "Trọng lượng (Tấn)",
@@ -4016,7 +4020,9 @@
     "RegisterVoy": "Đăng ký chuyến",
     "registerVessel": "Đã đăng ký chuyến thành công!",
     "errorRegisterVessel": "Đã đăng ký chuyến thất bại!",
-    "duplicateShipCD": "Mã tàu đã tồn tại, vui lòng nhập mã khác!"
+    "duplicateShipCD": "Mã tàu đã tồn tại, vui lòng nhập mã khác!",
+    "updateNotAllowed": "Bạn chỉ có thể cập nhật khi đã chọn tàu hoặc chuyến có sẵn trong danh sách!",
+    "cancelNotAllowed": "Bạn chỉ có thể hủy khi đã chọn tàu hoặc chuyến có sẵn trong danh sách!"
   },
   "TrainService": {
     "services": "Dịch vụ",
@@ -4948,6 +4954,8 @@
     "menu": "Danh sách",
     "screenName": "Mã màn hình",
     "function": "Tên màn hình",
+    "addRowsPrompt": "Số dòng bạn muốn thêm",
+    "parentResourceName": "Tên danh mục",
     "all": "Tất cả",
     "view": "Xem",
     "add": "Thêm",
@@ -6682,7 +6690,26 @@
   "CraneAssignment": {
     "ok": "OK",
     "cancel": "Hủy",
-    "vesselSchedule": "Lịch trình cẩu tàu"
+    "vesselSchedule": "LỊCH TRÌNH CẨU TÀU",
+    "allocation": "Phân bổ",
+    "unallocation": "Hủy phân bổ",
+    "pleaseLockFirst": "Vui lòng khóa lại trước khi thao tác",
+    "cannotOperateLocked": "Bạn không thể thao tác vì tàu này đã bị khóa bởi {lockBy}",
+    "cannotDelete": "Không thể xóa",
+    "delete": "Xóa",
+    "saving": "Đang lưu...",
+    "saveChanges": "LƯU THAY ĐỔI",
+    "setupSequence": "THIẾT LẬP TRÌNH TỰ",
+    "import": "Nhập",
+    "export": "Xuất",
+    "quantity": "Số lượng",
+    "hatchCover": "Nắp hầm",
+    "vessel": "Tàu",
+    "viewMode": "Đang ở chế độ xem",
+    "lockMode": "Đang ở chế độ khóa",
+    "confirmLock": "Bạn có muốn khóa màn hình này không?",
+    "yes": "Có",
+    "no": "Không"
   },
   "yardDesign": {
     "luu": "Lưu",
@@ -6748,5 +6775,63 @@
   },
   "RowView": {
     "selectBlock": "Vui lòng chọn Block!"
+  },
+  "PrintAllTemplates": {
+    "noDataToPrint": "Không có dũ liệu nào để in"
+  },
+  "TemplatePrint": {
+    "shipCD": "Mã tàu",
+    "containerNumber": "Số container",
+    "containerType": "Loại container",
+    "isoSize": "Kích cỡ iso",
+    "transportInformation": "Thông tin vận chuyển",
+    "oprCD": "Hãng khai thác",
+    "status": "Trạng thái",
+    "containerDirection": "Hướng container",
+    "weight": "Trọng lượng",
+    "dischargePort": "Cảng dỡ",
+    "OOGInformation": "Thông tin OOG"
+  },
+  "ContainerDischargePlan": {
+    "POL": "Cảng xếp",
+    "POD": "Cảng dỡ",
+    "FPOD": "Cảng đích"
+  },
+  "BayContainer": {
+    "deleteSequence": "Xóa trình tự",
+    "detailCntr": "Xem chi tiết",
+    "cntrNo": "Số container",
+    "infoShip": "Mã tàu/Năm/Chuyến",
+    "plan": "Phương án",
+    "portCD": "Cảng xếp",
+    "status": "Trạng thái",
+    "position": "Vị trí Tàu",
+    "pod": "Cảng dỡ",
+    "isoSztp": "Kích cỡ",
+    "positionYard": "Vị trí Bãi",
+    "fpol": "Cảng đích",
+    "oprCD": "Hãng Khai Thác",
+    "cmdWeight": "Trọng lượng (Tấn)",
+    "dgCD": "Mã Nguy Hiểm",
+    "temperature": "Nhiệt độ",
+    "cancelShifting": "Hủy Shifting",
+    "close": "Đóng",
+    "noDataToSave": "Không có dữ liệu để lưu!!",
+    "saveProfileSuccess": "Lưu profile thành công!!",
+    "noDataInGC_WORK": "Không tìm thấy dữ liệu tương ứng trong GC_WORK!",
+    "detailInfo": "Thông tin chi tiêt",
+    "detail": "Thông tin chi tiết",
+    "update": "Cập nhật",
+    "warning": "Cảnh Báo",
+    "confirmSaveChanges": "Bạn có muốn lưu các sự thay đổi không!!!!",
+    "deleteProfile": "Xóa Profile",
+    "successSaveProfile": "Lưu profile thành công!!",
+    "errorSaveProfile": "Lưu dữ liệu không thành công",
+    "successSaveData": "Lưu dữ liệu thành công",
+    "selectCont": "Bạn chưa chọn container",
+    "errorNoContainerOrAssigned": "Bạn chưa chọn container hoặc ô đã được gán container!!!",
+    "notMatchPod": "không đúng với kết hoạch POD",
+    "sizeNotMatch": "Kích thước không đúng!",
+    "modalDisplay": "Modal Hiển Thị"
   }
 }

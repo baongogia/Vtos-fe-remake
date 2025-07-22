@@ -1,6 +1,8 @@
 import api from "@/config/axios";
 
 export const getApiLog = (
+  from: number,
+  size: number,
   level?: string,
   startDate?: string,
   endDate?: string,
@@ -9,7 +11,7 @@ export const getApiLog = (
   action?: string,
   keyword?: string
 ) => {
-  let url = `/logs/logger?`;
+  let url = `/logs/logger?from=${from}&size=${size}`;
   if (level) {
     url += `&level=${level}`;
   }

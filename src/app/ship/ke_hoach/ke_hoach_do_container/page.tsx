@@ -214,15 +214,15 @@ export default function ContainerDischargePlan() {
               options={[
                 {
                   value: "POL",
-                  label: "Cảng Xếp",
+                  label: t("POL"),
                 },
                 {
                   value: "POD",
-                  label: "Cảng Dỡ",
+                  label: t("POD"),
                 },
                 {
                   value: "FPOD",
-                  label: "Cảng Đích",
+                  label: t("FPOD"),
                 },
               ]}
               // label={t("Pod")}

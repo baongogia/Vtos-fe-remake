@@ -55,6 +55,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
 }) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
+  // console.log("combinedData", combinedData);
 
   // Remove local cellColors state, use prop.cellColors instead
   const [startPoint, setStartPoint] = React.useState<{

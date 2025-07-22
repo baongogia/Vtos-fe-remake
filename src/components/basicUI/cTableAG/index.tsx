@@ -88,6 +88,9 @@ interface AgGridComponentProps {
   exportFileName?: string;
   exportDecorated?: boolean;
   importComponent?: React.ReactNode;
+  pagination?: boolean; // Thêm prop pagination để bật/tắt phân trang
+  paginationPageSize?: number;
+  onChangePage?: (page: number, totalPage: number, pageSize: number) => void;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -128,6 +131,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   exportFileName = "Dữ-liệu-bảng",
   exportDecorated = true,
   importComponent,
+  pagination = false, // Thêm default value cho pagination
+  paginationPageSize = 10,
+  onChangePage,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0);
@@ -756,6 +762,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     });
   };
 
+  // Hàm xử lý khi chuyển trang
+  const handlePaginationChanged = (params: any) => {
+    if (onChangePage && params.api) {
+      const currentPage = params.api.paginationGetCurrentPage() + 1;
+      const totalPage = params.api.paginationGetTotalPages();
+      //pageSize
+      const totalPageSize = params.api.paginationGetPageSize();
+      onChangePage(currentPage, totalPage, totalPageSize);
+    }
+  };
+
   return (
     <div>
       {/* Add header with search and action buttons */}
@@ -888,6 +905,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
+          pagination={pagination} // Truyền prop pagination vào AgGridReact
+          paginationPageSize={paginationPageSize}
+          onPaginationChanged={handlePaginationChanged}
         />
       </div>
 

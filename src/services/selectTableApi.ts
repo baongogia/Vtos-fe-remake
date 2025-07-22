@@ -75,7 +75,7 @@ export const getBitCD = (
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/find-bitt-cd${queryString}&berthCD=${berthCD}`);
+  return api.get(`/v1/category/find-bitt-cd${queryString}&berthCD=${encodeURIComponent(berthCD)}`);
 };
 // Hướng (cntr class)
 export const getCntrClass = (searchFilter: SearchFilter[] = []) => {
