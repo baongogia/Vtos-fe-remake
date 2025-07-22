@@ -589,13 +589,14 @@ export const getListContainerExport2 = (
 //ds container xuất tàu tab1,2 param
 export const getListContainerExportParams = (
   searchFilter: SearchFilter[] = [],
+  shipKey: string,
   contType?: string,
   contSize?: string,
-  statusSelected?: number,
+  statusSelected?: string,
   cjMode?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/tentative-loading-list${queryString}`;
+  let url = `/v1/om/tentative-loading-list${queryString}?shipKey=${shipKey}`;
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }

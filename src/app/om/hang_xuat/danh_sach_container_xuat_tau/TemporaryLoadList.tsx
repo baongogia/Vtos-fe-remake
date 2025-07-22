@@ -5,6 +5,7 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
+import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -17,7 +18,7 @@ import {
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
-  selectAllErrors,
+  selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -35,10 +36,16 @@ import {
   getPORTTableByShipKey,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
+import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { getItemId } from "@/utils/client/validationHelpers";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -69,7 +76,7 @@ interface FormValues {
   shipKey?: string;
   contType?: string;
   contSize?: string;
-  statusSelected?: number;
+  statusSelected?: string;
   cjModeCD?: string;
   cntrNo?: string;
   pod?: string;
@@ -94,17 +101,15 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
-  const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-  const [keyCago, setKeyCago] = useState<string>("");
   const [form] = Form.useForm();
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const gridRef = useRef<AgGridReact>(null);
   const [fe] = useState([
     { value: "F", label: "Full" },
@@ -149,7 +154,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
   const isActionRef = useRef("");
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const offsetRef = useRef<number>(0);
 
   // load dữ liệu khóa ngoại lên table
@@ -275,7 +279,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       shipKey?: string,
       contType?: string,
       contSize?: string,
-      statusSelected?: number,
+      statusSelected?: string,
       cjModeCD?: string,
       cntrNo?: string,
       podFilter?: string,
@@ -290,12 +294,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       }
       try {
         const searchFilter: any = [];
-        if (shipKey)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKey,
-          });
         if (cntrNo) {
           searchFilter.push({
             key: "cntrNo",
@@ -347,6 +345,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
         const res = await getListContainerExportParams(
           searchFilter,
+          shipKey,
           contType,
           contSize,
           statusSelected
@@ -360,8 +359,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         setPodOptions(pod.data.data);
         const fpod = await getPORTTableByShipKey(shipKey, "FPOD", "2");
         setFPodOptions(fpod.data.data);
-
-        setrowDataTemp(data);
         setRowData(data);
         if (isActionRef.current !== "action") {
           if (data.length <= 0) {
@@ -399,6 +396,30 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     );
   };
 
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -408,17 +429,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.cntrNo) || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
       const newErrors: string[] = [];
       const itemId = getItemId(data);
@@ -452,7 +462,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
       });
 
-      if (keyCago === "DR") {
+      if (data.cargoTypeCD === "DR") {
         const reeferFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
           { field: "class", label: "CLASS" },
           { field: "unno", label: t("unno") },
@@ -472,7 +482,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         });
       }
 
-      if (keyCago === "OO" || keyCago === "OG") {
+      if (data.cargoTypeCD === "OO" || data.cargoTypeCD === "OG") {
         const oogFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
           { field: "oogLeft", label: t("oogLeft") },
           { field: "oogTop", label: t("oogTop") },
@@ -494,7 +504,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         });
       }
 
-      if (keyCago === "OD") {
+      if (data.cargoTypeCD === "OD") {
         const odFields: Array<{ field: keyof dtoMnfLd; label: string }> = [
           { field: "class", label: "CLASS" },
           { field: "unno", label: t("unno") },
@@ -520,14 +530,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       setValidationErrors(newErrors);
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -544,7 +546,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       return isValid;
     },
-    [t, rowStatus, keyCago]
+    [t]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -552,27 +554,22 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     }
   }, [validationErrors]);
 
-  // Track value changes
-  const onCellValueChanged = useCallback(
-    async (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
-      const { newValue, api, node } = event;
-      const fieldName: any = event.colDef.field; // Tên trường
-      // Update function to modify `changedValues` and `editedRows`
-      const updateRowChanges = (updatedData: Partial<any>) => {
-        // Update rowData
-        setRowData((prev) =>
-          prev.map((row) =>
-            row.cntrNo === event.data.cntrNo ? { ...row, ...updatedData } : row
-          )
-        );
-        // Update changedValues
-        setChangedValues((prev: any) => {
-          if (!id) {
-            return prev;
-          }
-          const index = prev.findIndex((item: any) => item.id === id);
+  const updateRowDataAndTrackChanges = useCallback(
+    (
+      id: string,
+      idChange: string,
+      updatedData: Partial<any>,
+      event?: CellValueChangedEvent
+    ) => {
+      setRowData((prev) =>
+        prev.map((row) =>
+          getItemId(row) === id ? { ...row, ...updatedData } : row
+        )
+      );
+
+      if (idChange) {
+        setChangedValues((prev) => {
+          const index = prev.findIndex((item) => item.id === idChange);
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
@@ -581,85 +578,71 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             };
             return updatedChanges;
           } else {
-            return [...prev, { id, data: updatedData }];
+            return [...prev, { id: idChange, data: updatedData }];
           }
         });
+      }
 
-        setEditedRows((prev) => {
-          // Kiểm tra hàng đã tồn tại bằng cách so sánh unitKey
-          const existingRowIndex = prev.findIndex(
-            (row) => row.unitKey === unitKey
-          );
+      setEditedRows((prev) => {
+        const existingRowIndex = prev.findIndex((row) => getItemId(row) === id);
 
-          // Nếu không tìm thấy, kiểm tra bằng id
-          const existingRowIndexById = prev.findIndex(
-            (row) => row.id === event.data.id
-          );
+        if (existingRowIndex !== -1) {
+          const updatedRows = [...prev];
+          updatedRows[existingRowIndex] = {
+            ...updatedRows[existingRowIndex],
+            ...updatedData,
+          };
+          return updatedRows;
+        }
 
-          // Cập nhật giá trị mới cho hàng hiện tại
-          const updatedRow = { ...event.data, ...updatedData };
+        const fullRowData = rowData.find((row) => getItemId(row) === id);
+        if (fullRowData) {
+          return [...prev, { ...fullRowData, ...updatedData }];
+        }
+        return prev;
+      });
 
-          if (existingRowIndex !== -1) {
-            // Nếu đã tồn tại, cập nhật hàng hiện có
-            const updatedRows = [...prev];
-            updatedRows[existingRowIndex] = updatedRow;
-            return updatedRows;
-          } else if (existingRowIndexById !== -1) {
-            // Nếu đã tồn tại bằng id, cập nhật hàng hiện có
-            const updatedRows = [...prev];
-            updatedRows[existingRowIndexById] = updatedRow;
-            return updatedRows;
-          }
-
-          // Nếu chưa tồn tại, thêm hàng mới vào danh sách
-          return [...prev, updatedRow];
-        });
-        // Refresh grid cells to reflect changes
-        api.refreshCells({
-          rowNodes: [node],
+      if (event && gridRef.current && gridRef.current.api) {
+        event.api.refreshCells({
+          rowNodes: [event.node],
           columns: Object.keys(updatedData),
         });
-      };
-      if (fieldName === "cargoTypeCD" && newValue) {
-        setKeyCago(newValue);
       }
+    },
+    [rowData]
+  );
+
+  // Track value changes
+  const onCellValueChanged = useCallback(
+    async (event: CellValueChangedEvent) => {
+      const id = event.data.id;
+      const itemId = getItemId(event.data);
+      const { newValue } = event;
+      const fieldName: any = event.colDef.field;
+
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
-          // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
           const options = await fetchFilteredLocalSZPTOptions(newValue);
-          const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
+          const localSztp = options.length > 0 ? options[0] : null;
 
           if (options.length === 0) {
-            updateRowChanges({ oprCD: newValue, localSztp });
-            // Thêm "localSztp" vào danh sách lỗi
-            if (!localSztp) {
-              showWarning(
-                "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
-              );
-              return;
-            }
-            setValidationErrors((prev) => {
-              if (!prev.includes("localSztp")) {
-                return [...prev, "localSztp"];
-              }
-              return prev;
+            updateRowDataAndTrackChanges(itemId, id, {
+              oprCD: newValue,
+              localSztp,
             });
             showWarning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
             return;
           }
-          const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
+
+          const rowIndex = event.rowIndex ?? -1;
           if (rowIndex !== -1) {
             setRowOptions((prev) => ({
               ...prev,
               [rowIndex]: options,
             }));
           }
-          // Xóa lỗi "localSztp" nếu trước đó có lỗi
-          setValidationErrors((prev) =>
-            prev.filter((error) => error !== "localSztp")
-          );
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
@@ -667,45 +650,40 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
       }
 
-      // }
       if (fieldName === "localSztp" && newValue) {
-        const searchFilter = [
-          {
-            key: "oprCD",
-            type: FilterOperationType.IContains,
-            value: event.data.oprCD,
-          },
-          {
-            key: "localSztp",
-            type: FilterOperationType.IContains,
-            value: newValue,
-          },
-        ];
-
         try {
+          const searchFilter = [
+            {
+              key: "oprCD",
+              type: FilterOperationType.IContains,
+              value: event.data.oprCD,
+            },
+            {
+              key: "localSztp",
+              type: FilterOperationType.IContains,
+              value: newValue,
+            },
+          ];
+
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            updateRowChanges({ isoSztp: null });
-            setValidationErrors((prev) => [...prev, "localSztp"]);
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
             showWarning("Kích cỡ nội bộ không tồn tại");
             return;
           }
 
           const isoSztp = res.data.data[0]?.isoSztp || "";
-          updateRowChanges({ isoSztp });
-          setValidationErrors((prev) =>
-            prev.filter((error) => error !== "localSztp")
-          );
+          updateRowDataAndTrackChanges(itemId, id, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
           showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
-      // Cập nhật mảng changedValues
+
       setChangedValues((prevChangedValues) => {
-        if (!id) {
-          return prevChangedValues;
-        }
+        if (!id) return prevChangedValues;
+        console.log("Changed values before update:", id);
+
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -727,38 +705,31 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           ];
         }
       });
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => {
-          // Check for unitKey first, then fall back to id if unitKey is missing
-          if (unitKey && row.unitKey) {
-            return row.unitKey !== unitKey;
-          } else if (event.data.id && row.id) {
-            return row.id !== event.data.id;
-          }
-          // If we can't determine either way, keep it in the list to be safe
-          return true;
-        });
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const allCusIDs = rowData
+          .map((row) => row.cntrNo)
+          .filter((id) => id && id.trim() !== "");
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
-
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
-        if (gridRef.current) {
+        if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
-            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+            rowNodes: [event.node],
           });
         }
+
         return updatedRows;
       });
     },
-    [fetchFilteredLocalSZPTOptions, rowData]
+    [fetchFilteredLocalSZPTOptions, rowData, updateRowDataAndTrackChanges]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -766,27 +737,34 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         field: "cntrNo",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("containerNumber") +
-          (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
+        headerName: t("containerNumber"),
         editable: true,
-        cellStyle: (params: { value: string }) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
-            : null;
-        },
         valueSetter: (params) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
             params.data.cntrNo = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cntrNo")
-            ?.message || "",
+        cellStyle: (params) => {
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrNo", params);
+        },
+        cellRendererSelector: (params: any) => {
+          if (!isValidISOContainerNo(params.value)) {
+            return {
+              component: CustomInvalidCntrNoISORenderer,
+              params: {
+                style: { color: "red" },
+              },
+            };
+          } else {
+            return undefined;
+          }
+        },
       },
       {
         headerName: t("bookingNumber"),
@@ -795,51 +773,33 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       },
       {
         field: "oprCD",
-        headerName:
-          t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
+        headerName: t("operator"),
         headerClass: "header-with-asterisk",
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
         },
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("oprCD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
-        filter: true,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oprCD")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oprCD", params);
+        },
       },
       {
         field: "localSztp",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
-        editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("localSztp")
-            ? { border: "1px solid orange" }
-            : null,
-
+        headerName: t("size"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
           const rowIndex = params.node.rowIndex;
           return {
             values: rowOptions[rowIndex] || [],
-            onValueChange: () => {
-              const focusedCell = gridRef.current?.api.getFocusedCell();
-              if (focusedCell) {
-                gridRef.current?.api.stopEditing();
-              }
-            },
           };
         },
-        filter: true,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "localSztp")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
+        },
       },
       {
         field: "isoSztp",
@@ -853,13 +813,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         field: "status",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("feType") + (validationErrors.includes("status") ? " ⚠️" : ""),
+        headerName: t("feType"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("status")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
@@ -868,21 +823,20 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "status")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "status", params);
+        },
       },
       {
         field: "cCangXD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("loadingPort") +
-          (validationErrors.includes("cCangXD") ? " ⚠️" : ""),
+        headerName: t("loadingPort"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cCangXD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cCangXD", params);
+        },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
@@ -894,20 +848,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             }
           },
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cCangXD")
-            ?.message || "",
       },
       {
         field: "pod",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("dischargePort") + (validationErrors.includes("pod") ? " ⚠️" : ""),
+        headerName: t("dischargePort"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("pod")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "pod", params);
+        },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
@@ -919,9 +869,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             }
           },
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "pod")
-            ?.message || "",
       },
       {
         field: "fpod",
@@ -950,18 +897,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "vgm",
       },
       {
-        headerName:
-          t("temperature") +
-          (validationErrors.includes("temperature") ? " ⚠️" : ""),
+        headerName: t("temperature"),
         editable: true,
         field: "temperature",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("temperature")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "temperature")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "temperature", params);
+        },
       },
       {
         headerName: t("vent"),
@@ -986,31 +928,24 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         field: "cjModeCD",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("solution") +
-          (validationErrors.includes("cjModeCDCD") ? " ⚠️" : ""),
+        headerName: t("solution"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cjModeCD")
-            ? { border: "1px solid orange" }
-            : null,
-        cellEditorParams: {
-          values: modeOptions,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cjModeCD", params);
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
+        cellEditorParams: {
+          values: modeOptions,
+        },
       },
       {
         field: "dMethodCD",
-        headerName:
-          t("deliveryMethod") +
-          (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
+        headerName: t("deliveryMethod"),
         editable: true,
         headerClass: "header-with-asterisk",
         cellEditor: AntdSelectCellEditor,
@@ -1023,13 +958,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "dMethodCD")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("dMethodCD")
-            ? { border: "1px solid orange" }
-            : null,
+        type: "string",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "dMethodCD", params);
+        },
       },
       {
         headerName: t("shipper"),
@@ -1048,14 +981,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           return found ? found.label : params.value;
         },
+        type: "string",
       },
       {
         field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
         editable: true,
-        headerName:
-          t("cargoType") +
-          (validationErrors.includes("cargoTypeCD") ? " ⚠️" : ""),
+        type: "string",
+        headerName: t("cargoType"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
@@ -1066,38 +999,28 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cargoTypeCD")
-            ?.message || "",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("cargoTypeCD")
-            ? { border: "1px solid orange" }
-            : null,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cargoTypeCD", params);
+        },
       },
       {
-        headerName: "CLASS" + (validationErrors.includes("class") ? " ⚠️" : ""),
+        headerName: "CLASS",
         field: "class",
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("class")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "class")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "class", params);
+        },
       },
       {
-        headerName:
-          t("unno") + (validationErrors.includes("unno") ? " ⚠️" : ""),
+        headerName: t("unno"),
         editable: true,
         field: "unno",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("unno")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "unno")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "unno", params);
+        },
       },
       {
         headerName: t("goodsDescription"),
@@ -1116,9 +1039,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         field: "cntrClass",
         headerClass: "header-with-asterisk",
-        headerName:
-          t("containerClass") +
-          (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
+        headerName: t("containerClass"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1130,19 +1051,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cntrClass")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrClass", params);
+        },
       },
       {
-        headerName:
-          t("domesticForeign") +
-          (validationErrors.includes("isLocal") ? " ⚠️" : ""),
+        headerName: t("domesticForeign"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("isLocal")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
         field: "isLocal",
         headerClass: "header-with-asterisk",
         cellEditor: AntdSelectCellEditor,
@@ -1155,9 +1071,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           return found ? found.label : params.value;
         },
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "isLocal")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isLocal", params);
+        },
       },
       { headerName: t("notes"), field: "note", editable: true },
       {
@@ -1165,65 +1082,49 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           t("oogTop") + (validationErrors.includes("oogTop") ? " ⚠️" : ""),
         field: "oogTop",
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogTop")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogTop")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogTop", params);
+        },
       },
       {
         headerName:
           t("oogLeft") + (validationErrors.includes("oogLeft") ? " ⚠️" : ""),
         field: "oogLeft",
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogLeft")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogLeft")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogLeft", params);
+        },
       },
       {
         headerName:
           t("oogRight") + (validationErrors.includes("oogRight") ? " ⚠️" : ""),
         field: "oogRight",
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogRight")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogRight")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogRight", params);
+        },
       },
       {
         headerName:
           t("oogBack") + (validationErrors.includes("oogBack") ? " ⚠️" : ""),
         field: "oogBack",
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogBack")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogBack")
-            ?.message || "",
-        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogBack", params);
+        },
       },
       {
         headerName:
           t("oogFront") + (validationErrors.includes("oogFront") ? " ⚠️" : ""),
         field: "oogFront",
         editable: true,
-        cellStyle: (params: any) =>
-          params.data.isError && validationErrors.includes("oogFront")
-            ? { border: "1px solid orange" }
-            : null,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "oogFront")
-            ?.message || "",
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogFront", params);
+        },
       },
       {
         headerName: t("handlingInstructions"),
@@ -1235,10 +1136,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName: t("transshipmentPort"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("transistCD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "transistCD", params);
+        },
         field: "transistCD",
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1263,13 +1164,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: dmgOptions,
-          onValueChange: () => {
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
         },
         valueFormatter: (params) => {
           const found = dmgOptions.find((item) => item.value === params.value);
@@ -1279,26 +1173,26 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     ],
     [
       t,
-      fe,
       oprOptions,
-      duplicateCusIDs,
-      validationErrors,
-      methodOptions,
-      modeOptions,
-      transitMode,
-      cargoOptions,
-      hangNoiNgoaiOptions,
-      dmgOptions,
       portCDOptions,
       podOptions,
       fPodOptions,
-      rowOptions,
-      validationErrorsFromRedux,
-      cntrClassOptions,
-      commodity,
-      handleOwnerScroll,
-      isLoadingOwnerOptions,
+      modeOptions,
+      methodOptions,
       ownerOptions,
+      isLoadingOwnerOptions,
+      cargoOptions,
+      commodity,
+      cntrClassOptions,
+      hangNoiNgoaiOptions,
+      validationErrors,
+      transitMode,
+      dmgOptions,
+      duplicateCusIDs,
+      itemErrorCellStyle,
+      rowOptions,
+      fe,
+      handleOwnerScroll,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -1315,110 +1209,215 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   //handle Save
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some(
-          (r) => r.cntrNo === row.cntrNo // So sánh theo cntrNo
-        );
-        if (!exists) acc.push(row); // Thêm vào nếu chưa tồn tại
-        return acc;
-      }, [] as dtoMnfLd[]);
-
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cntrNo === row.cntrNo && // So sánh cntrNo
-            !row.id &&
-            existingRow !== row // Đảm bảo không phải cùng tham chiếu
-        )
-      );
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
-        );
+      if (duplicateCusIDs.length > 0) {
         showError(mes("error.duplicateIDs"));
         return;
       }
-
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
+      const updatedRowIds = new Set<string>();
+      //newRows nếu có thuộc t unique thì sẽ là hàng mới
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
+        (row) => row.cntrNo !== undefined && !row.id
       );
 
+      const updatedRows = editedRows.filter((row) => {
+        if (row.id) {
+          updatedRowIds.add(row.id);
+          return true;
+        }
+        return false;
+      });
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
+        let allRowsToValidate: any[] = [];
+
+        // Kiểm tra các dòng mới thêm
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+
+        // Kiểm tra các dòng cập nhật
+        if (updatedRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
+        }
+        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
+        const invalidRows = allRowsToValidate.filter(
+          (row) => !validateRowData(row)
+        );
 
         if (invalidRows.length > 0) {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
+
+          // Cuộn đến dòng lỗi đầu tiên nếu có thể
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
+            const firstInvalidRowIndex = rowData.findIndex(
+              (row) => getItemId(row) === getItemId(invalidRows[0])
+            );
+            if (firstInvalidRowIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(
+                firstInvalidRowIndex,
+                "middle"
+              );
+            }
+          }
+
           return; // Dừng lại nếu có lỗi
         }
-        // Xử lý thêm các hàng mới
+        // Xử lý thêm các hàng mới và cập nhật các hàng đã có
+        let hasAddErrors = false;
+        let hasUpdateErrors = false;
+        let addErrorCount = 0; // Đếm số lỗi khi thêm mới
+        let updateErrorCount = 0; // Đếm số lỗi khi cập nhật
+
         if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([value]) => value !== "")
-              ) as dtoMnfLd;
-              filteredRow.shipKey = shipKey;
-              filteredRow.shipCD = shipCD;
-              filteredRow.shipYear = shipYear;
-              filteredRow.shipVoy = shipVoy;
-              await addListContExportTab1({
-                shipKey,
-                shipCD,
-                shipYear,
-                shipVoy,
-                data: [filteredRow],
-              });
-            })
-          );
-          showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
+          // Bước 5: Thực hiện thêm các hàng mới
+          try {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const filteredRow = Object.fromEntries(
+                  Object.entries(row).filter(([, value]) => value !== null)
+                ) as dtoMnfLd;
+                filteredRow.shipKey = shipKey;
+                filteredRow.shipCD = shipCD;
+                filteredRow.shipYear = shipYear;
+                filteredRow.shipVoy = shipVoy;
+                await addListContExportTab1({
+                  shipKey,
+                  shipCD,
+                  shipYear,
+                  shipVoy,
+                  data: [filteredRow],
+                });
+              })
+            );
+            showSuccess(
+              mes("success.newCustomersAdded", { count: newRows.length })
+            );
+          } catch (error: any) {
+            hasAddErrors = true;
+            addErrorCount = newRows.length;
+            console.log("Errors from addListContExportTab1:", error);
+            console.log(`Failed to add ${addErrorCount} rows`);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = newRows.find(
+                  (newRow) => newRow.cntrNo === row.cntrNo
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: error.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.id) return true;
+
+                // Keep rows that had errors
+                const isInErrorData = newRows.some(
+                  (newRow) => newRow.cntrNo === row.cntrNo
+                );
+                return isInErrorData;
+              })
+            );
+          }
         }
 
-        // Xử lý cập nhật các hàng đã có
+        // Bước 6: Thực hiện cập nhật các hàng đã có
         if (changedValues.length > 0) {
-          await Promise.all(
-            changedValues.map(async (row: any) => {
-              const updateData: any = {
-                ...row.data,
-              };
-              updateData.shipCD = shipCD;
-              updateData.shipYear = Number(shipYear);
-              updateData.shipVoy = shipVoy;
-              await updateListContExportTab1(row.id, updateData as dtoMnfLd);
-            })
-          );
-          setChangedValues([]);
-          showSuccess(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
+          try {
+            await Promise.all(
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data,
+                };
+                updateData.shipCD = shipCD;
+                updateData.shipYear = Number(shipYear);
+                updateData.shipVoy = shipVoy;
+                await updateListContExportTab1(row.id, updateData as dtoMnfLd);
+              })
+            );
+            showSuccess(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          } catch (error: any) {
+            hasUpdateErrors = true;
+            updateErrorCount = changedValues.length;
+            console.log("Errors from updateListContExportTab1:", error);
+            console.log(`Failed to update ${updateErrorCount} rows`);
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = changedValues.find(
+                  (changedRow: any) => changedRow.id === row.id
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: error.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with cntrNo (new records)
+                if (row.cntrNo && !row.id) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = changedValues.some(
+                  (changedRow: any) => changedRow.id === row.id
+                );
+                return isInErrorData;
+              })
+            );
+          }
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => getItemId(editedRow) === getItemId(row)
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
+        if (!hasAddErrors && !hasUpdateErrors) {
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              editedRows.some(
+                (editedRow) => getItemId(editedRow) === getItemId(row)
+              )
+                ? { ...row, isError: false, isSaved: true }
+                : row
             )
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-        isActionRef.current = "action";
-        setEditedRows([]);
-        setDuplicateCusIDs([]);
-        setChangedValues([]);
-        fetchData(shipKey);
-        store.dispatch(clearAllItemErrors());
+          );
+          isActionRef.current = "action";
+          // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+          setEditedRows([]);
+          setDuplicateCusIDs([]);
+          setChangedValues([]);
+          fetchData(shipKey);
+          store.dispatch(clearAllItemErrors());
+        }
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -1429,14 +1428,15 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     }
   }, [
     editedRows,
-    rowDataTemp,
-    shipCD,
-    shipKey,
-    shipVoy,
-    shipYear,
+    duplicateCusIDs,
+    rowData,
     validateRowData,
     mes,
     changedValues,
+    shipKey,
+    shipCD,
+    shipYear,
+    shipVoy,
     fetchData,
   ]);
 
@@ -1499,12 +1499,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     [mes]
   );
 
-  const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
-
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -1521,7 +1515,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           }
           // Remove from `rowData` by `unitKey`
           const index = remainingRows.findIndex(
-            (row) => row.unitKey === data.unitKey
+            (row) => getItemId(row) === getItemId(data)
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);
@@ -1529,7 +1523,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
           // Remove from `editedRows` by `unitKey`
           setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
           );
         }
         isActionRef.current = "action";
@@ -1544,6 +1538,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, fetchData, mes]);
+
   const handleExport = () => {
     excelUtils.exportToExcelSimple({
       columns: columnDefs, // Pass column definitions
@@ -1565,8 +1560,22 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           columns: columnDefs, // Use columnDefs from state
           existingData: rowData, // Use rowData from state
           onSuccess: (newData: any[]) => {
-            setRowData((prevData) => [...prevData, ...newData]); // enable to add data
+            setRowData((prevData) => [
+              ...prevData,
+              ...newData.map((row) => ({
+                ...row,
+                shipKey,
+              })),
+            ]); // enable to add data
             // setRowData(newData); // enable to replace all data
+            // Append the new data to editedRows
+            setEditedRows((prevEditedRows) => [
+              ...prevEditedRows,
+              ...newData.map((row) => ({
+                ...row,
+                shipKey,
+              })),
+            ]);
             showSuccess(`${newData.length} rows imported successfully.`);
           },
           onError: (error: Error) => {
@@ -1579,8 +1588,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         showError("An unexpected error occurred during import.");
       }
     },
-    [columnDefs, rowData]
+    [columnDefs, rowData, shipKey]
   );
+
   const buttonProps = {
     return: (
       <>
@@ -1728,11 +1738,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                           height: "36px",
                         }}
                         options={[
-                          { value: "1", label: t("all") },
-                          { value: "2", label: t("inYard") },
-                          { value: "3", label: t("notReturn") },
-                          { value: "4", label: t("notRegister") },
-                          { value: "5", label: t("exported") },
+                          { value: "DA_CO_TRONG_BAI", label: t("inYard") },
+                          {
+                            value: "DA_CO_LENH_VA_CHUA_VE",
+                            label: t("notReturn"),
+                          },
+                          {
+                            value: "CHUA_DANG_KY_LENH",
+                            label: t("notRegister"),
+                          },
+                          { value: "DA_XUAT", label: t("exported") },
                         ]}
                       />
                     </Form.Item>
@@ -1747,7 +1762,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                           height: "36px",
                         }}
                         options={[
-                          { value: "*", label: "*" },
                           { value: "GP", label: "GP:Dry" },
                           { value: "RF", label: "RF:Reefer" },
                           { value: "OT", label: "OT:Open Top" },
