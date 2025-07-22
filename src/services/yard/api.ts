@@ -515,3 +515,10 @@ export const SaveGroupingCriteriaByType = (data: any) => {
 export const saveDefineYard = (data: any) => {
   return api.post(`/v1/yard-planning/yard-define/thiet-ke-block`, data);
 };
+
+//Hiển thị toàn bộ block
+export const getPreviewSummary = (previewType: string) => {
+  return api.get(
+    `/v1/yard-planning/hien-thi-toan-block/preview-summary?previewType=${previewType}`
+  );
+};

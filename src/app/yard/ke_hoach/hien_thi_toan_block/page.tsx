@@ -12,10 +12,11 @@ import {
   blockCoordinate,
   geBlockAllData,
   geBlockDetail,
+  getPreviewSummary,
 } from "@/services/yard/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { ColorPickerProps, GetProp } from "antd";
-import { Col, ColorPicker, Row, Spin } from "antd";
+import { Col, ColorPicker, Row, Skeleton, Spin } from "antd";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -26,7 +27,7 @@ import { TiDeleteOutline } from "react-icons/ti";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
 import "./index.scss";
-import { Modal } from "antd/lib";
+import { Modal, Radio } from "antd/lib";
 const YBayDetail = dynamic(() => import("./YBayDetail"), {
   loading: () => (
     <div
@@ -327,6 +328,8 @@ export default function DisplayEntireBlock() {
   const tempAreaPosition = useRef<{ [key: number]: { x: number; y: number } }>(
     {}
   );
+  const [radioFilter, setRadioFilter] = useState<string>("OPR");
+  const [previewData, setPreviewData] = useState<string>("OPR");
   const [color, setColor] = useState<Color>();
   const [mode, setMode] = useState("");
   const dragStartPosition = useRef({ x: 0, y: 0 });
@@ -950,21 +953,25 @@ export default function DisplayEntireBlock() {
   }, [dataAllBlock, calculateGridLayout, getBlockPositionInGrid]);
 
   // OPR Data
-  const oprData = [
-    { color: "#FF5733", name: "HAC", quantity: 1200 },
-    { color: "lightgray", name: "PQR", quantity: 2050 },
-    { color: "lightgray", name: "STU", quantity: 1100 },
-    { color: "#27AE60", name: "GHI", quantity: 1450 },
-    { color: "lightgray", name: "VWX", quantity: 1340 },
-    { color: "#8E44AD", name: "MNO", quantity: 1760 },
-    { color: "lightgray", name: "YZA", quantity: 1570 },
-    { color: "#F1C40F", name: "JKL", quantity: 980 },
-    { color: "lightgray", name: "BCD", quantity: 1880 },
-    { color: "#3498DB", name: "DEF", quantity: 2300 },
-    { color: "lightgray", name: "HIJ", quantity: 2190 },
-    { color: "lightgray", name: "EFG", quantity: 1720 },
-    { color: "lightgray", name: "KLM", quantity: 1430 },
-  ];
+  const [previewSummary, setPreviewSummary] = useState<
+    { color: string; key: string; count: number }[]
+  >([]);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  const fetchPreviewSummary = async () => {
+    try {
+      setPreviewLoading(true);
+      const res = await getPreviewSummary(previewData);
+      setPreviewSummary(res.data);
+    } catch (error) {
+      console.error("Error fetching preview summary:", error);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchPreviewSummary();
+  }, [previewData]);
   // Handle Drag
   // Khi bắt đầu kéo block, lưu lại vị trí bắt đầu và id block
   const handleDragStart =
@@ -1044,8 +1051,12 @@ export default function DisplayEntireBlock() {
       draggingBlockId.current = null;
     }, 0);
   };
-  // Operator
-  const oprNum = (backgroundColor: string, oprCD: string, number: number) => {
+  // previewSummary
+  const previewSummaryNum = (
+    backgroundColor: string,
+    key: string,
+    number: number
+  ) => {
     return (
       <div
         style={{
@@ -1076,7 +1087,7 @@ export default function DisplayEntireBlock() {
             borderRadius: "4px",
           }}
         >
-          {oprCD}
+          {key}
         </div>
         <div
           style={{
@@ -1212,8 +1223,8 @@ export default function DisplayEntireBlock() {
                           setViewMode={setViewMode}
                           allCellColors={allCellColors}
                           combinedData={combinedData}
-                          oprData={oprData}
                           sizeSmall={sizeSmall}
+                          radioFilter={previewData}
                           viewMode={viewMode}
                         />
                       );
@@ -1284,6 +1295,7 @@ export default function DisplayEntireBlock() {
                       }}
                     >
                       <YBayDetail
+                        radioFilter={previewData}
                         MXROW={block.mxrow}
                         MXTIER={block.mxtier}
                         SIZE={sizeMedium}
@@ -1329,6 +1341,7 @@ export default function DisplayEntireBlock() {
           <>
             {selectedBay !== null && (
               <YBayDetail
+                radioFilter={previewData}
                 MXROW={
                   (dataAllBlock ?? []).find(
                     (block) => block.block === selectedBlock
@@ -1414,7 +1427,6 @@ export default function DisplayEntireBlock() {
   const handleSelectContainer = (containers: any[]) => {
     setSelectedContainer(containers);
   };
-
   return (
     <div style={{ userSelect: "none" }}>
       <LayoutContent
@@ -1596,58 +1608,124 @@ export default function DisplayEntireBlock() {
         content2={
           viewMode === "blocks" ? (
             <>
-              <Row gutter={[12, 12]}>
-                <Col span={24}>
-                  <Cselect
-                    style={{ borderRadius: 8 }}
-                    className="fullW"
-                    label="Operator"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cselect
-                    className="fullW"
-                    style={{ borderRadius: 8 }}
-                    label="Cargo Type"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cselect
-                    className="fullW"
-                    style={{ borderRadius: 8 }}
-                    label="SzTp"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cselect
-                    className="fullW"
-                    style={{ borderRadius: 8 }}
-                    label="FPOD"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cselect
-                    className="fullW"
-                    style={{ borderRadius: 8 }}
-                    label="POD"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cselect
-                    className="fullW"
-                    style={{ borderRadius: 8 }}
-                    label="Vessel"
-                  ></Cselect>
-                </Col>
-                <Col span={24}>
-                  <Cbutton style={{ width: 110 }}>Preview</Cbutton>
-                </Col>
-                {oprData.map((opr, index) => (
-                  <Col span={24} key={index}>
-                    {oprNum(opr.color, opr.name, opr.quantity)}
+              {" "}
+              <Radio.Group
+                value={radioFilter}
+                defaultValue="OPR"
+                onChange={(e) => setRadioFilter(e.target.value)}
+              >
+                <Row gutter={[12, 12]}>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="OPR"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          style={{ borderRadius: 8 }}
+                          className="fullW"
+                          label="Operator"
+                        />
+                      </Col>
+                    </Row>
                   </Col>
-                ))}
-              </Row>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="CARGOTYPE"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          className="fullW"
+                          style={{ borderRadius: 8 }}
+                          label="Cargo Type"
+                        />
+                      </Col>
+                    </Row>
+                  </Col>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="SZTP"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          className="fullW"
+                          style={{ borderRadius: 8 }}
+                          label="SzTp"
+                        />
+                      </Col>
+                    </Row>
+                  </Col>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="FPOD"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          className="fullW"
+                          style={{ borderRadius: 8 }}
+                          label="FPOD"
+                        />
+                      </Col>
+                    </Row>
+                  </Col>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="POD"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          className="fullW"
+                          style={{ borderRadius: 8 }}
+                          label="POD"
+                        />
+                      </Col>
+                    </Row>
+                  </Col>
+                  <Col span={24}>
+                    <Row gutter={[12, 12]} align={"middle"}>
+                      <Col span={2}>
+                        <Radio value="VESSEL"></Radio>
+                      </Col>
+                      <Col span={22}>
+                        <Cselect
+                          className="fullW"
+                          style={{ borderRadius: 8 }}
+                          label="Vessel"
+                        />
+                      </Col>
+                    </Row>
+                  </Col>
+
+                  <Col span={24}>
+                    <Cbutton
+                      style={{ width: 110 }}
+                      onClick={() => setPreviewData(radioFilter)}
+                    >
+                      Preview
+                    </Cbutton>
+                  </Col>
+                  {/* Preview summary loading and data */}
+                  {previewLoading ? (
+                    <Col span={24}>
+                      <Skeleton />
+                    </Col>
+                  ) : (
+                    previewSummary.map((previewSummary, index) => (
+                      <Col span={24} key={index}>
+                        {previewSummaryNum(
+                          previewSummary.color,
+                          previewSummary.key,
+                          previewSummary.count
+                        )}
+                      </Col>
+                    ))
+                  )}
+                </Row>
+              </Radio.Group>
             </>
           ) : null
         }

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ContainerData } from "@/model/yard/ke-hoach/blockdata";
+import { ColorBlock, ContainerData } from "@/model/yard/ke-hoach/blockdata";
 import { Popover } from "antd";
 import React, { CSSProperties } from "react";
 import { FaArrowDown, FaArrowUp, FaCheckCircle } from "react-icons/fa";
@@ -12,7 +12,6 @@ type YBayDetailProps = {
   BLOCK: string;
   index?: number;
   isSelectDetail?: boolean;
-  oprData?: { color: string; name: string; quantity: number }[];
   combinedData: ContainerData[];
   selectedColor?: string;
   isColorBrushMode?: boolean;
@@ -33,6 +32,7 @@ type YBayDetailProps = {
   isDeleteMode?: boolean;
   selectedContainer?: any;
   viewMode?: "blocks" | "bays" | "bayDetail";
+  radioFilter: string; // Thêm radioFilter để quản lý bộ lọc
 };
 
 const YBayDetail: React.FC<YBayDetailProps> = ({
@@ -42,7 +42,6 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   index,
   BLOCK,
   isSelectDetail,
-  oprData,
   combinedData,
   selectedColor,
   isColorBrushMode,
@@ -52,10 +51,10 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   cellColors = {},
   isDeleteMode,
   viewMode,
+  radioFilter,
 }) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
-  // console.log("combinedData", combinedData);
 
   // Remove local cellColors state, use prop.cellColors instead
   const [startPoint, setStartPoint] = React.useState<{
@@ -330,9 +329,22 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const inheritedCntrNos = inheritedData.map((item) => item.cntrNo);
   // Gộp dữ liệu kế thừa
   filteredData = [...filteredData, ...inheritedData];
-  const getColorByOperator = (oprName: string) => {
-    const opr = oprData?.find((o) => o.name === oprName);
-    return opr ? opr.color : "lightgray";
+  const getColorByOperator = (color: ColorBlock) => {
+    if (radioFilter === "OPR") {
+      return color.operator || "lightgray";
+    } else if (radioFilter === "CARGOTYPE") {
+      return color.cargoType || "lightgray";
+    } else if (radioFilter === "SZTP") {
+      return color.sztp || "lightgray";
+    } else if (radioFilter === "FPOD") {
+      return color.fpod || "lightgray";
+    } else if (radioFilter === "POD") {
+      return color.pod || "lightgray";
+    } else if (radioFilter === "VESSEL") {
+      return color.vessel || "lightgray";
+    } else {
+      return "lightgray"; // Mặc định nếu không có bộ lọc nào được chọn
+    }
   };
   const dataRow = Array.from({ length: MXROW }, (_, i) =>
     (i + 1).toString().padStart(2, "0")
@@ -340,7 +352,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const dataTier = Array.from({ length: MXTIER }, (_, i) => (i + 1).toString());
 
   const renderContainerBox = (cellData: ContainerData) => {
-    const backgroundColor = getColorByOperator(cellData.oprCd);
+    const backgroundColor = getColorByOperator(cellData.color as ColorBlock);
     return (
       <div
         className={`container-box ${
@@ -609,8 +621,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                               ? `${selectedColor}33`
                               : brushedColor || "transparent",
                             transition: isAnimating
-                              ? "background 0.19s, background-color 0.19s"
-                              : "background-color 0.25s",
+                              ? "background 0.7s cubic-bezier(0.4,0,0.2,1), background-color 0.7s cubic-bezier(0.4,0,0.2,1)"
+                              : "background-color 0.7s cubic-bezier(0.4,0,0.2,1)",
                             cursor:
                               isColorBrushMode && selectedColor
                                 ? "crosshair"
