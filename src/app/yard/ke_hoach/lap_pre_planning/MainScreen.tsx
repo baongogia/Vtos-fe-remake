@@ -46,7 +46,16 @@ import ChooseBarge, { SelectBarge } from "./chooseBarge";
 import "./index.scss";
 import TooltipDetail from "./components/TooltipDetail";
 import BlockRenderer from "./components/BlockRender";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import {
+  TbLayoutSidebarLeftCollapseFilled,
+  TbLayoutSidebarLeftExpandFilled,
+} from "react-icons/tb";
 
 export interface BlockPreplanView {
   seq: number;
@@ -154,12 +163,11 @@ const MainScreen: React.FC = () => {
     startTier: null,
     endTier: null,
   });
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
 
   const toggleDeleteMode = () => {
     setIsDeleteMode((prev) => !prev);
-    showInfo(
-      isDeleteMode ? mes("switchToAddMode") : mes("switchToDeleteMode")
-    );
+    showInfo(isDeleteMode ? mes("switchToAddMode") : mes("switchToDeleteMode"));
   };
 
   const toggleProfileMode = () => {
@@ -614,9 +622,7 @@ const MainScreen: React.FC = () => {
             showSuccess(`Thêm ${payloadAdd.length} container thành công!`);
           }
         } catch (error: any) {
-          showError(
-            error?.response?.data?.message || "Lỗi khi thêm container"
-          );
+          showError(error?.response?.data?.message || "Lỗi khi thêm container");
         }
       }
 
@@ -642,9 +648,7 @@ const MainScreen: React.FC = () => {
             showSuccess(`Xóa ${deletePayload.length} container thành công!`);
           }
         } catch (error: any) {
-          showError(
-            error?.response?.data?.message || "Lỗi khi xóa container"
-          );
+          showError(error?.response?.data?.message || "Lỗi khi xóa container");
         }
       }
 
@@ -686,87 +690,97 @@ const MainScreen: React.FC = () => {
   }
 
   return (
-    <div className={`mainScreen-area ${isDeleteMode ? "delete-mode" : ""}`}>
+    <div className={`mainScreen-area${isDeleteMode ? " delete-mode" : ""}`}>
+      {/* Toggle side bar */}
       <div
         style={{
-          width: "20%",
+          position: "absolute",
+          top: -60,
+          right: -10,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 50,
+          zIndex: 10,
+        }}
+        onClick={() => setIsSidebarVisible((prev) => !prev)}
+      >
+        {isSidebarVisible ? (
+          <TbLayoutSidebarLeftCollapseFilled
+            size={40}
+            style={{ cursor: "pointer" }}
+            color="rgb(4, 58, 115)"
+          />
+        ) : (
+          <TbLayoutSidebarLeftExpandFilled
+            size={40}
+            style={{ cursor: "pointer" }}
+            color="rgb(4, 58, 115)"
+          />
+        )}
+      </div>
+      {/* Side bar */}
+      <div
+        className={`sidebar-slide${isSidebarVisible ? "" : " sidebar-hidden"}`}
+        style={{
+          width: isSidebarVisible ? "20%" : 0,
+          minWidth: isSidebarVisible ? 260 : 0,
+          maxWidth: isSidebarVisible ? 400 : 0,
           gap: "12px",
           position: "sticky",
           top: 12,
           alignSelf: "flex-start",
           zIndex: 1,
           backgroundColor: "var(--background-color)",
-          boxShadow: "0 2px 8px #eaf5fa33",
+          boxShadow: isSidebarVisible ? "0 2px 8px #eaf5fa33" : "none",
+          overflow: "hidden",
+          transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
-          <div className="filter-container">
-            <div className="setting-form" style={{ padding: "10px 12px" }}>
-              <div className="row-action">
-                <div className="design-area">
-                  <div
-                    style={{ padding: "0px", cursor: "pointer" }}
-                    onClick={toggleProfileMode}
-                  >
-                    <Form.Item name="profile" style={{ height: 30 }}>
-                      <Image
-                        quality={100}
-                        width={30}
-                        height={30}
-                        style={profileButtonStyle}
-                        src="/assets/image/action/tsContextHelp.png"
-                        alt="help-icon"
-                        className={isProfileMode ? "profile-mode-active" : ""}
-                        title={
-                          isProfileMode
-                            ? "Switch to Add Mode"
-                            : "Switch to Profile Mode"
-                        }
-                      />
-                    </Form.Item>
-                  </div>
-                  {tooltipVisible && tooltipData && (
-                    <TooltipDetail
-                      visible={tooltipVisible}
-                      tooltipData={tooltipData}
-                      tooltipPosition={tooltipPosition}
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  )}
-                  <div style={{ padding: "0px", cursor: "pointer" }}>
-                    <Form.Item name="color" style={{ height: 30 }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <ColorPicker
-                          value={color}
-                          onChange={setColor}
-                          disabled={
-                            isDeleteMode || isPickingColor || isProfileMode
+        {isSidebarVisible && (
+          <Form form={form} layout="vertical" onFinish={onFinish}>
+            <div className="filter-container">
+              <div className="setting-form" style={{ padding: "10px 12px" }}>
+                <div className="row-action">
+                  <div className="design-area">
+                    <div
+                      style={{ padding: "0px", cursor: "pointer" }}
+                      onClick={toggleProfileMode}
+                    >
+                      <Form.Item name="profile" style={{ height: 30 }}>
+                        <Image
+                          quality={100}
+                          width={30}
+                          height={30}
+                          style={profileButtonStyle}
+                          src="/assets/image/action/tsContextHelp.png"
+                          alt="help-icon"
+                          className={isProfileMode ? "profile-mode-active" : ""}
+                          title={
+                            isProfileMode
+                              ? "Switch to Add Mode"
+                              : "Switch to Profile Mode"
                           }
+                        />
+                      </Form.Item>
+                    </div>
+                    {tooltipVisible && tooltipData && (
+                      <TooltipDetail
+                        visible={tooltipVisible}
+                        tooltipData={tooltipData}
+                        tooltipPosition={tooltipPosition}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    )}
+                    <div style={{ padding: "0px", cursor: "pointer" }}>
+                      <Form.Item name="color" style={{ height: 30 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
                         >
-                          <Image
-                            quality={100}
-                            width={30}
-                            height={30}
-                            src="/assets/image/action/tsColor.png"
-                            alt="color-icon"
-                            style={{
-                              ...imgStyle,
-                              opacity: isDeleteMode || isProfileMode ? 0.5 : 1,
-                              scale: "1.2",
-                              backgroundColor: "white",
-                              padding: 0,
-                              borderRadius: "50%",
-                              marginRight: 12,
-                            }}
-                          />
-                        </ColorPicker>
-                        {color && (
                           <ColorPicker
                             value={color}
                             onChange={setColor}
@@ -774,406 +788,443 @@ const MainScreen: React.FC = () => {
                               isDeleteMode || isPickingColor || isProfileMode
                             }
                           >
-                            <span
+                            <Image
+                              quality={100}
+                              width={30}
+                              height={30}
+                              src="/assets/image/action/tsColor.png"
+                              alt="color-icon"
                               style={{
-                                fontFamily: "monospace",
-                                color: "#222",
-                                fontWeight: 600,
-                                background: "#ffffff",
-                                border: `1.1px solid ${
-                                  typeof color === "string"
-                                    ? `${color}`
-                                    : color.toHexString()
-                                }`,
-                                borderRadius: 4,
-                                padding: "2px 8px",
-                                fontSize: 15,
-                                display: "flex",
-                                alignItems: "center",
-                                textTransform: "uppercase",
-                                gap: 8,
-                                cursor:
-                                  isDeleteMode ||
-                                  isPickingColor ||
-                                  isProfileMode
-                                    ? "not-allowed"
-                                    : "pointer",
+                                ...imgStyle,
+                                opacity:
+                                  isDeleteMode || isProfileMode ? 0.5 : 1,
+                                scale: "1.2",
+                                backgroundColor: "white",
+                                padding: 0,
+                                borderRadius: "50%",
+                                marginRight: 12,
                               }}
+                            />
+                          </ColorPicker>
+                          {color && (
+                            <ColorPicker
+                              value={color}
+                              onChange={setColor}
+                              disabled={
+                                isDeleteMode || isPickingColor || isProfileMode
+                              }
                             >
-                              <div
+                              <span
                                 style={{
-                                  width: 15,
-                                  height: 15,
-                                  borderRadius: "25%",
-                                  display: "inline-block",
-                                  backgroundColor:
+                                  fontFamily: "monospace",
+                                  color: "#222",
+                                  fontWeight: 600,
+                                  background: "#ffffff",
+                                  border: `1.1px solid ${
                                     typeof color === "string"
                                       ? `${color}`
-                                      : color?.toHexString(),
+                                      : color.toHexString()
+                                  }`,
+                                  borderRadius: 4,
+                                  padding: "2px 8px",
+                                  fontSize: 15,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  textTransform: "uppercase",
+                                  gap: 8,
+                                  cursor:
+                                    isDeleteMode ||
+                                    isPickingColor ||
+                                    isProfileMode
+                                      ? "not-allowed"
+                                      : "pointer",
                                 }}
-                              ></div>
-                              {typeof color === "string"
-                                ? `${color}`
-                                : color.toHexString()}
-                            </span>
-                          </ColorPicker>
-                        )}
-                      </div>
-                    </Form.Item>
-                  </div>
-                  <div
-                    className={`${
-                      isPickingColor ? "color-picker-animated" : ""
-                    }`}
-                    style={{ padding: "0px", cursor: "pointer" }}
-                  >
-                    <Form.Item name="pickColor" style={{ height: 30 }}>
-                      <Image
-                        quality={100}
-                        width={30}
-                        height={30}
-                        src="/assets/image/action/tsPickColor.png"
-                        alt="pick-color"
-                        style={{
-                          borderRadius: "50%",
-                          border: isPickingColor
-                            ? "2px solid #5dc9ef"
-                            : "2px solid transparent",
-                          backgroundColor: "white",
-                          scale: "1.2",
-                          opacity: isDeleteMode ? 0.4 : 1,
-                          cursor: isDeleteMode ? "not-allowed" : "pointer",
-                          padding: 0,
-                        }}
-                        onClick={() =>
-                          !isDeleteMode && setIsPickingColor((prev) => !prev)
-                        }
-                        title="Lấy màu từ ô đã có màu"
-                      />
-                    </Form.Item>
-                  </div>
-                  <div
-                    style={{ padding: "0px", cursor: "pointer" }}
-                    onClick={toggleDeleteMode}
-                  >
-                    <Form.Item name="delete" style={{ height: 30 }}>
-                      <Image
-                        quality={100}
-                        width={30}
-                        height={30}
-                        src="/assets/image/action/tsDelete.png"
-                        alt="delete-icon"
-                        style={deleteButtonStyle}
-                        className={isDeleteMode ? "delete-mode-active" : ""}
-                        title={
-                          isDeleteMode
-                            ? "Switch to Add Mode"
-                            : "Switch to Delete Mode"
-                        }
-                      />
-                    </Form.Item>
+                              >
+                                <div
+                                  style={{
+                                    width: 15,
+                                    height: 15,
+                                    borderRadius: "25%",
+                                    display: "inline-block",
+                                    backgroundColor:
+                                      typeof color === "string"
+                                        ? `${color}`
+                                        : color?.toHexString(),
+                                  }}
+                                ></div>
+                                {typeof color === "string"
+                                  ? `${color}`
+                                  : color.toHexString()}
+                              </span>
+                            </ColorPicker>
+                          )}
+                        </div>
+                      </Form.Item>
+                    </div>
+                    <div
+                      className={`${
+                        isPickingColor ? "color-picker-animated" : ""
+                      }`}
+                      style={{ padding: "0px", cursor: "pointer" }}
+                    >
+                      <Form.Item name="pickColor" style={{ height: 30 }}>
+                        <Image
+                          quality={100}
+                          width={30}
+                          height={30}
+                          src="/assets/image/action/tsPickColor.png"
+                          alt="pick-color"
+                          style={{
+                            borderRadius: "50%",
+                            border: isPickingColor
+                              ? "2px solid #5dc9ef"
+                              : "2px solid transparent",
+                            backgroundColor: "white",
+                            scale: "1.2",
+                            opacity: isDeleteMode ? 0.4 : 1,
+                            cursor: isDeleteMode ? "not-allowed" : "pointer",
+                            padding: 0,
+                          }}
+                          onClick={() =>
+                            !isDeleteMode && setIsPickingColor((prev) => !prev)
+                          }
+                          title="Lấy màu từ ô đã có màu"
+                        />
+                      </Form.Item>
+                    </div>
+                    <div
+                      style={{ padding: "0px", cursor: "pointer" }}
+                      onClick={toggleDeleteMode}
+                    >
+                      <Form.Item name="delete" style={{ height: 30 }}>
+                        <Image
+                          quality={100}
+                          width={30}
+                          height={30}
+                          src="/assets/image/action/tsDelete.png"
+                          alt="delete-icon"
+                          style={deleteButtonStyle}
+                          className={isDeleteMode ? "delete-mode-active" : ""}
+                          title={
+                            isDeleteMode
+                              ? "Switch to Add Mode"
+                              : "Switch to Delete Mode"
+                          }
+                        />
+                      </Form.Item>
+                    </div>
                   </div>
                 </div>
+                <div>
+                  <ChooseBarge onSelectShip={handleSelectShip} />
+                </div>
+                <div style={{ width: "100%" }}>
+                  <Row gutter={12}>
+                    <Col span={18}>
+                      <Button
+                        onClick={() => setIsOverlayVisible(true)}
+                        className="btn-query"
+                        htmlType="submit"
+                        style={{
+                          height: "36px",
+                          border: "1px solid #b9e7f8",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "#5dc9ef",
+                          color: "black",
+                          opacity: "1",
+                          width: "100%",
+                          fontSize: "0.92vw",
+                        }}
+                      >
+                        <GrView size={20} />
+                        {t("blockPreplanView")}
+                      </Button>
+                    </Col>
+                    <Col span={6}>
+                      <Button
+                        onClick={handleSave}
+                        loading={isSaving}
+                        disabled={isSaving}
+                        className="btn-save-pre"
+                      >
+                        {isSaving ? <Spin /> : "Lưu"}
+                      </Button>
+                    </Col>
+                  </Row>
+                </div>
               </div>
-              <div>
-                <ChooseBarge onSelectShip={handleSelectShip} />
-              </div>
-              <div style={{ width: "100%" }}>
-                <Row gutter={12}>
-                  <Col span={18}>
-                    <Button
-                      onClick={() => setIsOverlayVisible(true)}
-                      className="btn-query"
-                      htmlType="submit"
-                      style={{
-                        height: "36px",
-                        border: "1px solid #b9e7f8",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "#5dc9ef",
-                        color: "black",
-                        opacity: "1",
-                        width: "100%",
-                        fontSize: "0.92vw",
-                      }}
-                    >
-                      <GrView size={20} />
-                      {t("blockPreplanView")}
-                    </Button>
-                  </Col>
-                  <Col span={6}>
-                    <Button
-                      onClick={handleSave}
-                      loading={isSaving}
-                      disabled={isSaving}
-                      className="btn-save-pre"
-                    >
-                      {isSaving ? <Spin /> : "Lưu"}
-                    </Button>
-                  </Col>
-                </Row>
-              </div>
-            </div>
-            <div className="setting-form">
-              <h4
-                style={{
-                  color: "var(--text-color)",
-                  backgroundColor: "var(--background-color)",
-                }}
-              >
-                Setting
-              </h4>
-              <div className="row-group">
-                <Form.Item name="shipCD" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("vesselCode")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    allowClear
-                    options={[
-                      { key: "0", value: null, label: "*" },
-                      ...vessel.map((vessel, index) => ({
-                        key: `${vessel}-${index}`,
-                        value: vessel,
-                        label: vessel,
-                      })),
-                    ]}
-                    onChange={(value) => setVesselCode(value)}
-                    disabled={Boolean(lockField.isLockVessel)}
-                  />
-                </Form.Item>
-                <Form.Item name="oprCD" style={{ width: "50%" }}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("operator")}`}
-                    allowClear
-                    options={[
-                      { key: "0", value: null, label: "*" },
-                      ...distinctOpr.map((opr, index) => ({
-                        key: `${opr}-${index}`,
-                        value: opr,
-                        label: opr,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockOpr)}
-                  />
-                </Form.Item>
-              </div>
-              <div className="row-group">
-                <Form.Item name="blNo" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("blNo")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    allowClear
-                    options={[
-                      { key: "0", value: null, label: "*" },
-                      ...blNo.map((blNo, index) => ({
-                        key: `${blNo}-${index}`,
-                        value: blNo,
-                        label: blNo,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockBl)}
-                  />
-                </Form.Item>
-                <Form.Item name="type" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("type")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    options={[
-                      { value: "*", label: "*" },
-                      { value: "dry", label: t("dry") },
-                      { value: "reefer", label: t("reefer") },
-                      { value: "openTop", label: t("openTop") },
-                      { value: "tank", label: t("tank") },
-                      { value: "flatRack", label: t("flatRack") },
-                    ]}
-                    disabled={Boolean(lockField.isLockType)}
-                  />
-                </Form.Item>
-              </div>
-              <div className="row-group">
-                <Form.Item name="cargo" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("cargo")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    options={[{ value: "*", label: "*" }]}
-                    disabled={Boolean(lockField.isLockCargo)}
-                  />
-                </Form.Item>
-                <Form.Item name="classMode" style={{ width: "50%" }}>
-                  <CntrClassSelect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("enterdirection")}`}
-                    disabled={Boolean(lockField.isLockClass)}
-                  />
-                </Form.Item>
-              </div>
-              <div className="row-group">
-                <Form.Item name="status" style={{ width: "50%" }}>
-                  <CFESelect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("feType")}`}
-                    defaultValue="F"
-                    onChange={(value: any) => setFeStatus(value)}
-                    disabled={Boolean(lockField.isLockFe)}
-                  />
-                </Form.Item>
-                <Form.Item name="wgtGroup" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("weightGroup")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    options={[{ value: "*", label: "*" }]}
-                    disabled={Boolean(lockField.isLockWgtGrp)}
-                  />
-                </Form.Item>
-              </div>
-              <div className="row-group">
-                <Form.Item name="pod" style={{ width: "50%" }}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("portOfLoading")}`}
-                    allowClear
-                    options={[
-                      { key: "0", value: null, label: "*" },
-                      ...distinctPod.map((pod, index) => ({
-                        key: `${pod}-${index}`,
-                        value: pod,
-                        label: pod,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockPod)}
-                  />
-                </Form.Item>
-                <Form.Item name="fpod" style={{ width: "50%" }}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("destinationPort")}`}
-                    allowClear
-                    options={[
-                      { key: "0", value: null, label: "*" },
-                      ...distinctFpod.map((fpod, index) => ({
-                        key: `${fpod}-${index}`,
-                        value: fpod,
-                        label: fpod,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockFpod)}
-                  />
-                </Form.Item>
-              </div>
-              <div className="row-group">
-                <Form.Item name="laneCode" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("laneCode")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    allowClear
-                    options={[
-                      ...distinctLaneCode.map((laneCode, index) => ({
-                        key: `${laneCode}-${index}`,
-                        value: laneCode,
-                        label: laneCode,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockLaneCode)}
-                  />
-                </Form.Item>
-                <Form.Item name="soundGrade" style={{ width: "50%" }}>
-                  <Cselect
-                    label={t("soundGrade")}
-                    style={{ height: "36px" }}
-                    showSearch
-                    allowClear
-                    options={[
-                      ...soundGrade.map((soundGrade, index) => ({
-                        key: `${soundGrade}-${index}`,
-                        value: soundGrade,
-                        label: soundGrade,
-                      })),
-                    ]}
-                    disabled={Boolean(lockField.isLockSoundGrade)}
-                  />
-                </Form.Item>
-              </div>
-              <div style={{ width: "100%" }}>
-                <Button
-                  className="btn-query"
-                  htmlType="submit"
+              <div className="setting-form">
+                <h4
                   style={{
-                    height: "36px",
-                    border: "1px solid #b9e7f8",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "#5dc9ef",
-                    opacity: "1",
-                    width: "100%",
+                    color: "var(--text-color)",
+                    backgroundColor: "var(--background-color)",
                   }}
                 >
-                  <AiOutlineLineChart size={20} />
-                  {t("statitic")}
-                </Button>
-              </div>
-              <div style={{ width: "100%" }} className="qty-note">
-                <Form.Item name="qty">
-                  <CInputLabel label={t("qty")} disabled />
-                </Form.Item>
-                <span>(VESSEL CODE, FE, SIZE, CLASS)</span>
-              </div>
-            </div>
-            <div className="setting-form">
-              <h4
-                style={{
-                  color: "var(--text-color)",
-                  backgroundColor: "var(--background-color)",
-                }}
-              >
-                {t("size")}
-              </h4>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "22px",
-                  justifyContent: "center",
-                }}
-              >
-                <div style={{ width: "max-content" }}>
-                  <Form.Item name="size">
-                    <Segmented
+                  Setting
+                </h4>
+                <div className="row-group">
+                  <Form.Item name="shipCD" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("vesselCode")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      allowClear
                       options={[
-                        { value: "20", label: "20'" },
-                        { value: "40", label: "40'" },
-                        { value: "45", label: "45'" },
-                        { value: "48", label: "48'" },
+                        { key: "0", value: null, label: "*" },
+                        ...vessel.map((vessel, index) => ({
+                          key: `${vessel}-${index}`,
+                          value: vessel,
+                          label: vessel,
+                        })),
                       ]}
-                      className="segmented-grid"
-                      defaultValue="20"
-                      onChange={(size: any) => setSize(size)}
-                      disabled={Boolean(lockField.isLockSize)}
+                      onChange={(value) => setVesselCode(value)}
+                      disabled={Boolean(lockField.isLockVessel)}
+                    />
+                  </Form.Item>
+                  <Form.Item name="oprCD" style={{ width: "50%" }}>
+                    <Cselect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("operator")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctOpr.map((opr, index) => ({
+                          key: `${opr}-${index}`,
+                          value: opr,
+                          label: opr,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockOpr)}
                     />
                   </Form.Item>
                 </div>
-                <div className="hc-switch">
-                  <span>HC</span>
-                  <Form.Item name="hcChk">
-                    <Switch
-                      defaultChecked
-                      onChange={onChange}
-                      disabled={Boolean(lockField.isLockHcChk)}
+                <div className="row-group">
+                  <Form.Item name="blNo" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("blNo")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...blNo.map((blNo, index) => ({
+                          key: `${blNo}-${index}`,
+                          value: blNo,
+                          label: blNo,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockBl)}
                     />
                   </Form.Item>
+                  <Form.Item name="type" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("type")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      options={[
+                        { value: "*", label: "*" },
+                        { value: "dry", label: t("dry") },
+                        { value: "reefer", label: t("reefer") },
+                        { value: "openTop", label: t("openTop") },
+                        { value: "tank", label: t("tank") },
+                        { value: "flatRack", label: t("flatRack") },
+                      ]}
+                      disabled={Boolean(lockField.isLockType)}
+                    />
+                  </Form.Item>
+                </div>
+                <div className="row-group">
+                  <Form.Item name="cargo" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("cargo")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      options={[{ value: "*", label: "*" }]}
+                      disabled={Boolean(lockField.isLockCargo)}
+                    />
+                  </Form.Item>
+                  <Form.Item name="classMode" style={{ width: "50%" }}>
+                    <CntrClassSelect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("enterdirection")}`}
+                      disabled={Boolean(lockField.isLockClass)}
+                    />
+                  </Form.Item>
+                </div>
+                <div className="row-group">
+                  <Form.Item name="status" style={{ width: "50%" }}>
+                    <CFESelect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("feType")}`}
+                      defaultValue="F"
+                      onChange={(value: any) => setFeStatus(value)}
+                      disabled={Boolean(lockField.isLockFe)}
+                    />
+                  </Form.Item>
+                  <Form.Item name="wgtGroup" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("weightGroup")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      options={[{ value: "*", label: "*" }]}
+                      disabled={Boolean(lockField.isLockWgtGrp)}
+                    />
+                  </Form.Item>
+                </div>
+                <div className="row-group">
+                  <Form.Item name="pod" style={{ width: "50%" }}>
+                    <Cselect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("portOfLoading")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctPod.map((pod, index) => ({
+                          key: `${pod}-${index}`,
+                          value: pod,
+                          label: pod,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockPod)}
+                    />
+                  </Form.Item>
+                  <Form.Item name="fpod" style={{ width: "50%" }}>
+                    <Cselect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("destinationPort")}`}
+                      allowClear
+                      options={[
+                        { key: "0", value: null, label: "*" },
+                        ...distinctFpod.map((fpod, index) => ({
+                          key: `${fpod}-${index}`,
+                          value: fpod,
+                          label: fpod,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockFpod)}
+                    />
+                  </Form.Item>
+                </div>
+                <div className="row-group">
+                  <Form.Item name="laneCode" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("laneCode")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      allowClear
+                      options={[
+                        ...distinctLaneCode.map((laneCode, index) => ({
+                          key: `${laneCode}-${index}`,
+                          value: laneCode,
+                          label: laneCode,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockLaneCode)}
+                    />
+                  </Form.Item>
+                  <Form.Item name="soundGrade" style={{ width: "50%" }}>
+                    <Cselect
+                      label={t("soundGrade")}
+                      style={{ height: "36px" }}
+                      showSearch
+                      allowClear
+                      options={[
+                        ...soundGrade.map((soundGrade, index) => ({
+                          key: `${soundGrade}-${index}`,
+                          value: soundGrade,
+                          label: soundGrade,
+                        })),
+                      ]}
+                      disabled={Boolean(lockField.isLockSoundGrade)}
+                    />
+                  </Form.Item>
+                </div>
+                <div style={{ width: "100%" }}>
+                  <Button
+                    className="btn-query"
+                    htmlType="submit"
+                    style={{
+                      height: "36px",
+                      border: "1px solid #b9e7f8",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "#5dc9ef",
+                      opacity: "1",
+                      width: "100%",
+                    }}
+                  >
+                    <AiOutlineLineChart size={20} />
+                    {t("statitic")}
+                  </Button>
+                </div>
+                <div style={{ width: "100%" }} className="qty-note">
+                  <Form.Item name="qty">
+                    <CInputLabel label={t("qty")} disabled />
+                  </Form.Item>
+                  <span>(VESSEL CODE, FE, SIZE, CLASS)</span>
+                </div>
+              </div>
+              <div className="setting-form">
+                <h4
+                  style={{
+                    color: "var(--text-color)",
+                    backgroundColor: "var(--background-color)",
+                  }}
+                >
+                  {t("size")}
+                </h4>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "22px",
+                    justifyContent: "center",
+                  }}
+                >
+                  <div style={{ width: "max-content" }}>
+                    <Form.Item name="size">
+                      <Segmented
+                        options={[
+                          { value: "20", label: "20'" },
+                          { value: "40", label: "40'" },
+                          { value: "45", label: "45'" },
+                          { value: "48", label: "48'" },
+                        ]}
+                        className="segmented-grid"
+                        defaultValue="20"
+                        onChange={(size: any) => setSize(size)}
+                        disabled={Boolean(lockField.isLockSize)}
+                      />
+                    </Form.Item>
+                  </div>
+                  <div className="hc-switch">
+                    <span>HC</span>
+                    <Form.Item name="hcChk">
+                      <Switch
+                        defaultChecked
+                        onChange={onChange}
+                        disabled={Boolean(lockField.isLockHcChk)}
+                      />
+                    </Form.Item>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </Form>
+          </Form>
+        )}
       </div>
-      <div style={{ width: "80%", paddingLeft: "100px" }}>
+      {/* Block */}
+      <div
+        className={`block-area-slide${
+          isSidebarVisible ? "" : " block-area-full"
+        }`}
+        style={{
+          width: isSidebarVisible ? "80%" : "100%",
+          paddingLeft: isSidebarVisible ? "100px" : 0,
+          transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
+        }}
+      >
         {blockNameMain.map((blockName) => (
           <BlockRenderer
             key={blockName}
@@ -1200,6 +1251,7 @@ const MainScreen: React.FC = () => {
           />
         ))}
       </div>
+      {/* Overlay & loading */}
       {isOverlayVisible && (
         <div className="mainScreen-area2">
           <Modal

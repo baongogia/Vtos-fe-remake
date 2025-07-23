@@ -390,3 +390,29 @@ html.dark {
     color: white;
   }
 }
+
+/* Sidebar slide effect */
+.sidebar-slide {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: width, min-width, max-width, opacity;
+  overflow: hidden;
+}
+
+.sidebar-hidden {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Block area slide/full effect */
+.block-area-slide {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.block-area-full {
+  width: 100% !important;
+  padding-left: 0 !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
