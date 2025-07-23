@@ -6520,6 +6520,7 @@
     "operator": "Operator",
     "iso": "ISO",
     "fe": "F/E",
+    "truyvan": "Query",
     "weight": "Weight",
     "cargoType": "Cargo Type",
     "yardLocation": "Yard Location",
@@ -6637,6 +6638,7 @@
       "containerPlaceholder": "Enter container info..."
     },
     "print": "Print",
+    "truyvan": "Query",
     "blacklist": {
       "title": "Add Blacklist"
     }

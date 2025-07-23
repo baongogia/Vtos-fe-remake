@@ -5,9 +5,9 @@ import React, { useRef, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
 import { Button, Modal, Form, Divider, Row, Col, Card, Typography } from "antd";
-import {} from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { FaCloudDownloadAlt, FaList } from "react-icons/fa";
+import { FaList } from "react-icons/fa";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import { FaFileExcel } from "react-icons/fa6";
@@ -147,13 +147,8 @@ export default function GateSurvey() {
         layoutType={14}
         content1={
           <div className="gate-survey-content1">
-            <Form
-              form={form}
-              layout="inline"
-              onFinish={handleSubmit}
-              className="gate-survey-form-inline"
-            >
-              <Row gutter={16}>
+            <Form form={form} layout="inline" onFinish={handleSubmit}>
+              <Row gutter={28}>
                 <Col span={6}>
                   <Form.Item
                     name="direction"
@@ -183,16 +178,28 @@ export default function GateSurvey() {
                     </div>
                   </Form.Item>
                 </Col>
-                <Col span={6} style={{ display: "flex", alignItems: "center" }}>
+                <Col span={6}>
                   <Form.Item
                     className="gate-survey-form-item"
                     style={{ marginBottom: 0 }}
                   >
                     <Button
+                      className="btn-query"
                       htmlType="submit"
-                      className="btn-query gate-survey-btn-primary"
+                      style={{
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        textAlign: "center",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        width: "100%",
+                      }}
                     >
-                      <FaCloudDownloadAlt size={20} /> {t("query")}
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
                   </Form.Item>
                 </Col>
@@ -506,11 +513,22 @@ export default function GateSurvey() {
                     style={{ marginBottom: 0 }}
                   >
                     <Button
+                      className="btn-query"
                       htmlType="submit"
-                      className="gate-survey-btn-primary"
-                      icon={<FaCloudDownloadAlt size={16} />}
+                      style={{
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        textAlign: "center",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        width: "100%",
+                      }}
                     >
-                      {t("query")}
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
                   </Form.Item>
                   <Form.Item

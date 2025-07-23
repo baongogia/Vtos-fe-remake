@@ -8,7 +8,6 @@ import {
   Card,
   Checkbox,
   Col,
-  DatePicker,
   Divider,
   Form,
   Input,
@@ -24,6 +23,9 @@ import LayoutContent from "./../../../../components/layoutContent/index";
 import "./style.scss";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import { IoAddCircleOutline } from "react-icons/io5";
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -1348,14 +1350,14 @@ export default function Page() {
             </Col>
             {openSearchModal && (
               <Modal
-                width={1400}
+                width={1000}
                 title={t("containerList.containerList")}
                 open={openSearchModal}
                 onCancel={() => setOpenSearchModal(false)}
                 footer={null}
                 centered
               >
-                <Row>
+                <Row gutter={12}>
                   <Col span={24}>
                     <Input
                       placeholder={t("containerList.placeholder")}
@@ -1372,6 +1374,7 @@ export default function Page() {
                       columnDefs={columnDefsContainer}
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
+                      columnFlex={1}
                       onRowSelected={() => handleRowClick()}
                     />
                   </Col>
@@ -1380,93 +1383,61 @@ export default function Page() {
             )}
             {openPrintModal && (
               <Modal
-                width={1400}
+                width={1000}
                 title={t("print")}
                 open={openPrintModal}
                 onCancel={() => setOpenPrintModal(false)}
                 footer={null}
                 centered
               >
-                <Row
-                  gutter={16}
-                  style={{
-                    marginBottom: 16,
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <Col
-                    span={4}
-                    style={{
-                      marginRight: 15,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <label>Từ ngày</label>
-                    <DatePicker style={{ width: 150 }} />
-                  </Col>
-                  <Col
-                    span={4}
-                    style={{
-                      marginRight: 15,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <label>Đến ngày</label>
-                    <DatePicker style={{ width: 150 }} />
-                  </Col>
-                  <Col
-                    span={4}
-                    style={{
-                      marginRight: 15,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <label>Tìm theo số lệnh</label>
-                    <Input placeholder="Nhập số lệnh" style={{ width: 150 }} />
-                  </Col>
-                  <Col
-                    span={4}
-                    style={{
-                      marginRight: 15,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <label>Tìm theo Container</label>
-                    <Input
-                      placeholder="Nhập số container"
-                      style={{ width: 150 }}
+                <Row gutter={12}>
+                  <Col span={5}>
+                    <CdatePicker
+                      label={"Từ ngày"}
+                      style={{ width: "100%", height: 36 }}
                     />
                   </Col>
-                  <Col
-                    span={2}
-                    style={{ display: "flex", justifyContent: "center" }}
-                  >
-                    <Divider type="vertical" style={{ height: "27px" }} />
+                  <Col span={5}>
+                    <CdatePicker
+                      label={"Đến ngày"}
+                      style={{ width: "100%", height: 36 }}
+                    />
                   </Col>
-                  <Col
-                    span={4}
-                    style={{
-                      marginRight: 15,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "flex-start",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <Button type="primary">Nạp dữ liệu</Button>
+                  <Col span={5}>
+                    <CInputLabel
+                      label={"Số lệnh"}
+                      name="pinNumber"
+                      value={containerDetailSelected?.PinCode ?? ""}
+                      disabled
+                    />
+                  </Col>
+                  <Col span={5}>
+                    <CInputLabel
+                      label={"Số Container"}
+                      name="orderNumber"
+                      value={containerDetailSelected?.EIRNo ?? ""}
+                      disabled
+                    />
+                  </Col>
+                  <Col span={4}>
+                    <Button
+                      className="btn-query"
+                      htmlType="submit"
+                      style={{
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        textAlign: "center",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        width: "100%",
+                      }}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
                   </Col>
                 </Row>
 
@@ -1486,17 +1457,35 @@ export default function Page() {
 
                 <div
                   style={{
-                    marginTop: 15,
+                    marginTop: 12,
                     display: "flex",
                     justifyContent: "flex-end",
-                    gap: "8px",
+                    gap: "12px",
                     alignItems: "center",
                   }}
                 >
-                  <Button type="primary" onClick={handlePrintLocation}>
+                  <Button
+                    style={{
+                      padding: "10px 20px",
+                      height: "36px",
+                      fontWeight: "bold",
+                      color: "#fff",
+                    }}
+                    type="primary"
+                    onClick={handlePrintLocation}
+                  >
                     Phiếu vị trí
                   </Button>
-                  <Button type="primary" onClick={handlePrintCommand}>
+                  <Button
+                    style={{
+                      padding: "10px 20px",
+                      height: "36px",
+                      fontWeight: "bold",
+                      color: "#fff",
+                    }}
+                    type="primary"
+                    onClick={handlePrintCommand}
+                  >
                     Phiếu EIR
                   </Button>
                 </div>
@@ -1511,7 +1500,7 @@ export default function Page() {
                 width={800}
                 centered
               >
-                <Row gutter={16}>
+                <Row gutter={[12, 12]}>
                   <Col span={24}>
                     <Input
                       placeholder={t("containerList.containerPlaceholder")}
@@ -1519,105 +1508,200 @@ export default function Page() {
                   </Col>
 
                   <Col span={24}>
-                    <Card>
-                      <Row gutter={16}>
+                    <Card
+                      style={{
+                        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                      }}
+                    >
+                      <Row gutter={[16, 12]}>
                         <Col span={12}>
-                          <label>Kích cỡ</label>
-                          <Input value={containerData?.size} disabled />
+                          <CInputLabel
+                            label={"Kích cỡ"}
+                            name="containerNumber"
+                            value={containerData?.size}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Trạng thái</label>
-                          <Input value={containerData?.status} disabled />
+                          <CInputLabel
+                            label={"Trạng thái"}
+                            name="status"
+                            value={containerData?.status}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Vị trí bãi</label>
-                          <Input value={containerData?.location} disabled />
+                          <CInputLabel
+                            label={"Vị trí bãi"}
+                            name="location"
+                            value={containerData?.location}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Hướng</label>
-                          <Input value={containerData?.direction} disabled />
+                          <CInputLabel
+                            label={"Hướng"}
+                            name="direction"
+                            value={containerData?.direction}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Nội/ngoại</label>
-                          <Input value={containerData?.type} disabled />
+                          <CInputLabel
+                            label={"Nội/ngoại"}
+                            name="type"
+                            value={containerData?.type}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Hàng/rỗng</label>
-                          <Input value={containerData?.solution} disabled />
+                          <CInputLabel
+                            label={"Hàng/rỗng"}
+                            name="solution"
+                            value={containerData?.solution}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Phương án vào</label>
-                          <Input value={containerData?.solution} disabled />
+                          <CInputLabel
+                            label={"Phương án vào"}
+                            name="solution"
+                            value={containerData?.solution}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Tàu chuyến</label>
-                          <Input value={containerData?.vessel} disabled />
+                          <CInputLabel
+                            label={"Tàu chuyến"}
+                            name="vessel"
+                            value={containerData?.vessel}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Chuyến nhập/xuất</label>
-                          <Input value={containerData?.voyage} disabled />
+                          <CInputLabel
+                            label={"Chuyến nhập/xuất"}
+                            name="voyage"
+                            value={containerData?.voyage}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Ngày vào bãi</label>
-                          <Input value={containerData?.dateIn} disabled />
+                          <CInputLabel
+                            label={"Ngày vào bãi"}
+                            name="dateIn"
+                            value={containerData?.dateIn}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Ngày ra bãi</label>
-                          <Input value={containerData?.dateOut} disabled />
+                          <CInputLabel
+                            label={"Ngày ra bãi"}
+                            name="dateOut"
+                            value={containerData?.dateOut}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Hãng tàu</label>
-                          <Input value={containerData?.shippingLine} disabled />
+                          <CInputLabel
+                            label={"Hãng tàu"}
+                            name="shippingLine"
+                            value={containerData?.shippingLine}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Trọng lượng</label>
-                          <Input value={containerData?.weight} disabled />
+                          <CInputLabel
+                            label={"Trọng lượng"}
+                            name="weight"
+                            value={containerData?.weight}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Nhiệt độ</label>
-                          <Input value={containerData?.temperature} disabled />
+                          <CInputLabel
+                            label={"Nhiệt độ"}
+                            name="temperature"
+                            value={containerData?.temperature}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Số niêm chì</label>
-                          <Input value={containerData?.sealNumber} disabled />
+                          <CInputLabel
+                            label={"Số niêm chì"}
+                            name="sealNumber"
+                            value={containerData?.sealNumber}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Quá khổ</label>
-                          <Input value={containerData?.oversize} disabled />
+                          <CInputLabel
+                            label={"Quá khổ"}
+                            name="oversize"
+                            value={containerData?.oversize}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Nguy hiểm</label>
-                          <Input value={containerData?.hazardous} disabled />
+                          <CInputLabel
+                            label={"Nguy hiểm"}
+                            name="hazardous"
+                            value={containerData?.hazardous}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Tình trạng Cont</label>
-                          <Input
+                          <CInputLabel
+                            label={"Tình trạng Cont"}
+                            name="containerCondition"
                             value={containerData?.containerCondition}
                             disabled
                           />
                         </Col>
                         <Col span={12}>
-                          <label>POD/FPOD</label>
-                          <Input value={containerData?.podFpod} disabled />
+                          <CInputLabel
+                            label={"Tình trạng Cont"}
+                            name="containerCondition"
+                            value={containerData?.containerCondition}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Số vận đơn</label>
-                          <Input value={containerData?.billOfLading} disabled />
+                          <CInputLabel
+                            label={"POD/FPOD"}
+                            name="podFpod"
+                            value={containerData?.podFpod}
+                            disabled
+                          />
                         </Col>
                         <Col span={12}>
-                          <label>Số Booking</label>
-                          <Input
+                          <CInputLabel
+                            label={"Số vận đơn"}
+                            name="billOfLading"
+                            value={containerData?.billOfLading}
+                            disabled
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <CInputLabel
+                            label={"Số Booking"}
+                            name="bookingNumber"
                             value={containerData?.bookingNumber}
                             disabled
                           />
                         </Col>
                         <Col span={12}>
-                          <label>Chủ hàng</label>
-                          <Input value={containerData?.consignee} disabled />
+                          <CInputLabel
+                            label={"Chủ hàng"}
+                            name="consignee"
+                            value={containerData?.consignee}
+                            disabled
+                          />
                         </Col>
                         <Col span={24}>
-                          <label>Ghi chú</label>
-                          <Input.TextArea
+                          <CInputLabel
+                            label={"Ghi chú"}
+                            name="notes"
                             value={containerData?.notes}
                             disabled
                           />
@@ -1637,36 +1721,63 @@ export default function Page() {
                 width={800}
                 centered
               >
-                <Card>
+                <Card
+                  style={{
+                    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
                   <Form form={form} layout="vertical">
-                    <Row gutter={[16, 16]}>
+                    <Row gutter={[12, 12]}>
                       <Col span={24}>
                         <Form.Item
-                          label="Số xe"
                           name="containerNo"
+                          style={{ marginBottom: 0 }}
                           rules={[
                             { required: true, message: "Vui lòng nhập số xe!" },
                           ]}
                         >
-                          <Input placeholder="Nhập số xe..." />
+                          <CInputLabel label="Số xe" />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
                         <Form.Item
-                          label="Lý do"
+                          style={{ marginBottom: 0 }}
                           name="reason"
                           rules={[
                             { required: true, message: "Vui lòng nhập lý do!" },
                           ]}
                         >
-                          <Input.TextArea placeholder="Nhập lý do..." />
+                          <Input.TextArea
+                            style={{ minHeight: "200px" }}
+                            placeholder="Lý do"
+                          />
                         </Form.Item>
                       </Col>
                     </Row>
-                    <Divider />
-                    <Button type="primary" onClick={handleSubmit}>
-                      Thêm
-                    </Button>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                      }}
+                    >
+                      <Button
+                        className="btn-add"
+                        type="primary"
+                        onClick={handleSubmit}
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #265b8e",
+                          borderRadius: "4px",
+                          marginTop: "12px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          color: "#265b8e",
+                        }}
+                      >
+                        <IoAddCircleOutline size={20} />{" "}
+                        {"Thêm vào danh sách đen"}
+                      </Button>
+                    </div>
                   </Form>
                 </Card>
               </Modal>

@@ -6531,6 +6531,7 @@
     "tractor": "Chọn thiết bị đầu kéo"
   },
   "GateSurvey": {
+    "truyvan": "Truy vấn",
     "containerNo": "Số container",
     "query": "Nạp dữ liệu",
     "containerInfo": "Thông tin container",
@@ -6654,6 +6655,7 @@
       "containerPlaceholder": "Nhập thông tin Container..."
     },
     "print": "In lại phiếu",
+    "truyvan": "Truy vấn",
     "blacklist": {
       "title": "Danh sách đen"
     }
