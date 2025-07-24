@@ -84,8 +84,8 @@ const TransitContainer: React.FC = () => {
   ]);
 
   const [modeOptions] = useState([
-    { value: "NTAU", label: "Nhập tàu" },
-    { value: "NGTH", label: "Nhập giao thẳng" },
+    { value: "NTAU", label: t("inboundVoyage") },
+    { value: "NGTH", label: t("directImport") },
   ]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -439,13 +439,13 @@ const TransitContainer: React.FC = () => {
   const validateVPosLength = useCallback(
     (newValue: string, itemId: string, node: any) => {
       if (newValue && newValue.length !== 6) {
-        showWarning("Vị trí (vPos) phải có đúng 6 ký tự");
+        showWarning(t("vposMustBe6Chars"));
         store.dispatch(
           addItemError({
             itemId,
             error: {
               field: "vPos",
-              message: "Vị trí phải có đúng 6 ký tự",
+              message: t("vposMustBe6Chars"),
             },
           })
         );
@@ -482,15 +482,15 @@ const TransitContainer: React.FC = () => {
       let errorMessage = "";
 
       if (isCntr20 && isEven) {
-        errorMessage = "Container 20 phải nhập bay lẻ";
+        errorMessage = t("cont20Odd");
         isValid = false;
       } else if (!isCntr20 && !isEven) {
-        errorMessage = "Container 40 phải nhập bay chẵn";
+        errorMessage = t("cont40Even");
         isValid = false;
       }
 
       if (!isValid) {
-        showWarning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
+        showWarning(t("cont40EvenBay20Odd"));
 
         store.dispatch(
           addItemError({
@@ -545,7 +545,7 @@ const TransitContainer: React.FC = () => {
       const fieldName: any = event.colDef.field;
       if (fieldName === "cBlock" && newValue) {
         if (!event.data.localSztp) {
-          showWarning("Vui lòng chọn kích cỡ trước khi chọn Block");
+          showWarning(t("selectSizeBeforeBlock"));
           return;
         }
 
@@ -561,7 +561,7 @@ const TransitContainer: React.FC = () => {
           setCTierOptions(cTier.data);
         } catch (error) {
           console.error("Lỗi khi lấy dữ liệu liên quan đến Block:", error);
-          showError("Có lỗi xảy ra khi tải các tùy chọn cho Block");
+          showError(t("errorGetBlock"));
         }
       }
 
@@ -589,7 +589,7 @@ const TransitContainer: React.FC = () => {
               localSztp,
             });
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              t("noLocalSztpForOperator")
             );
             return;
           }
@@ -604,7 +604,7 @@ const TransitContainer: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(t("errorSztp"));
         }
       }
 
@@ -629,7 +629,7 @@ const TransitContainer: React.FC = () => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, { isoSztp: null });
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(t("localSztpNotExist"));
             return;
           }
 
@@ -637,7 +637,7 @@ const TransitContainer: React.FC = () => {
           updateRowDataAndTrackChanges(itemId, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(t("errorValidateInternalSize"));
         }
       }
 
@@ -1121,7 +1121,7 @@ const TransitContainer: React.FC = () => {
         return;
       }
       if (duplicateVPos.length > 0) {
-        showError("Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.");
+        showError(t("errorDuplicateVpos"));
         return;
       }
       const invalidVPosLength = rowData.some(
@@ -1130,7 +1130,7 @@ const TransitContainer: React.FC = () => {
       );
       if (invalidVPosLength) {
         showError(
-          "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại."
+          t("errorInvalidVposLength")
         );
         return;
       }
@@ -1140,7 +1140,7 @@ const TransitContainer: React.FC = () => {
       );
 
       if (hasVPosErrors) {
-        showError("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
+        showError(t("errorVposErrors"));
         return;
       }
 
@@ -1331,7 +1331,7 @@ const TransitContainer: React.FC = () => {
             );
           }
           showError(
-            `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
+            t("totalRowsError", { count: totalErrors })
           );
           return;
         }

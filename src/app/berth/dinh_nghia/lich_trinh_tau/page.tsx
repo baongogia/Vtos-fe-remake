@@ -878,7 +878,7 @@ function TrainSchedule() {
                 showSearch={true}
                 inputSearchProps={{
                   id: "filter-text-box",
-                  placeholder: "Tìm kiếm...",
+                  placeholder: t("search"),
                   onInput: onFilterTextBoxChanged,
                 }}
                 // onSelectionChanged={onSelectionChanged}

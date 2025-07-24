@@ -121,12 +121,12 @@ const StowageBayPlan: React.FC = () => {
     { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic" )},
+    { value: "F", label: t("foreign") },
   ]);
   const [modeOptions] = useState([
-    { value: "NTAU", label: "Nhập tàu" },
-    { value: "NGTH", label: "Nhập giao thẳng" },
+    { value: "NTAU", label: t("inboundVoyage") },
+    { value: "NGTH", label: t("directImport") },
   ]);
   const [stateMode] = useState<{ label: string; value: string }[]>([
     { label: "BAPLIE RESERVED", value: "B" },
@@ -599,13 +599,13 @@ const StowageBayPlan: React.FC = () => {
   const validateVPosLength = useCallback(
     (newValue: string, itemId: string, idChange: string, node: any) => {
       if (newValue && newValue.length !== 6) {
-        showWarning("Vị trí (vPos) phải có đúng 6 ký tự");
+        showWarning(t("vposMustBe6Chars"));
         store.dispatch(
           addItemError({
             itemId,
             error: {
               field: "vPos",
-              message: "Vị trí phải có đúng 6 ký tự",
+              message: t("vposMustBe6Chars"),
             },
           })
         );
@@ -665,15 +665,15 @@ const StowageBayPlan: React.FC = () => {
       let errorMessage = "";
 
       if (isCntr20 && isEven) {
-        errorMessage = "Container 20 phải nhập bay lẻ";
+        errorMessage = t("cont20Odd");
         isValid = false;
       } else if (!isCntr20 && !isEven) {
-        errorMessage = "Container 40 phải nhập bay chẵn";
+        errorMessage = t("cont40Even");
         isValid = false;
       }
 
       if (!isValid) {
-        showWarning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
+        showWarning(t("cont40EvenBay20Odd"));
 
         store.dispatch(
           addItemError({
@@ -812,7 +812,7 @@ const StowageBayPlan: React.FC = () => {
             });
 
             if (isDuplicate) {
-              showWarning(`Container ${newValue} already exists.`);
+              showWarning(t("containerExists", { cntrNo: newValue }));
 
               // Khôi phục giá trị cũ nếu bị trùng lặp
               setRowData((prev) =>
@@ -831,7 +831,7 @@ const StowageBayPlan: React.FC = () => {
                   itemId: currentItemId,
                   error: {
                     field: "cntrNo",
-                    message: `Container ${newValue} đã tồn tại trong danh sách`,
+                    message: t("containerExists", { cntrNo: newValue }),
                   },
                 })
               );
@@ -864,7 +864,7 @@ const StowageBayPlan: React.FC = () => {
             // Thực hiện kiểm tra tính hợp lệ cho dòng này
             checkPase = validateRowData(updatedRow);
 
-            showSuccess(`Cập nhật dữ liệu thành công ${newValue}.`);
+            showSuccess(`${t("updateSuccess")} ${newValue}.`);
           } else {
             // Không có dữ liệu container từ API, ghi log hoặc có thể hiển thị cảnh báo
             console.log(`No information found for Container ${newValue}.`);
@@ -873,7 +873,7 @@ const StowageBayPlan: React.FC = () => {
           }
         } catch (error) {
           console.error("Error fetching data for cntrNo:", error);
-          showError("Error occurred while searching for container in the API.");
+          showError(t("errorSearchCont"));
 
           // Add validation error for cntrNo if an error occurs
           store.dispatch(
@@ -881,7 +881,7 @@ const StowageBayPlan: React.FC = () => {
               itemId,
               error: {
                 field: "cntrNo",
-                message: "Lỗi khi tìm kiếm thông tin container",
+                message: t("errorSearchContainer"),
               },
             })
           );
@@ -901,9 +901,7 @@ const StowageBayPlan: React.FC = () => {
             });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
-              showWarning(
-                "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
-              );
+              showWarning(t("noLocalSztpForOperator"));
               return;
             }
             setValidationErrors((prev) => {
@@ -912,9 +910,7 @@ const StowageBayPlan: React.FC = () => {
               }
               return prev;
             });
-            showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
-            );
+            showWarning(t("noLocalSztpForOperator"));
             return;
           }
           const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
@@ -931,7 +927,7 @@ const StowageBayPlan: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError(t("Errorsztp"));
+          showError(t("errorSztp"));
         }
       }
 
@@ -957,7 +953,7 @@ const StowageBayPlan: React.FC = () => {
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(t("localSztpNotExist"));
             return;
           }
 
@@ -968,7 +964,7 @@ const StowageBayPlan: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError(t("error_validate_internal_size"));
+          showError(t("errorValidateInternalSize"));
         }
       }
       // Cập nhật mảng changedValues
@@ -1486,7 +1482,7 @@ const StowageBayPlan: React.FC = () => {
         return;
       }
       if (duplicateVPos.length > 0) {
-        showError(t("error_duplicate_vpos"));
+        showError(t("errorDuplicateVpos"));
         return;
       }
       const invalidVPosLength = rowData.some(
@@ -1494,7 +1490,7 @@ const StowageBayPlan: React.FC = () => {
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
       if (invalidVPosLength) {
-        showError(t("error_invalid_vpos_length"));
+        showError(t("errorInvalidVposLength"));
         return;
       }
 
@@ -1503,7 +1499,7 @@ const StowageBayPlan: React.FC = () => {
       );
 
       if (hasVPosErrors) {
-        showError(t("error_vpos_errors"));
+        showError(t("errorVposErrors"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -1699,9 +1695,7 @@ const StowageBayPlan: React.FC = () => {
               )
             );
           }
-          showError(
-            `Tổng cộng có ${totalErrors} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.`
-          );
+          showError(t("totalRowsError", { count: totalErrors }));
           return;
         }
 
@@ -1748,7 +1742,7 @@ const StowageBayPlan: React.FC = () => {
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
-        showWarning("Please select a file to import.");
+        showWarning(t("pleaseSelectFile"));
         return;
       }
 
@@ -1760,16 +1754,16 @@ const StowageBayPlan: React.FC = () => {
           onSuccess: (newData: any[]) => {
             setRowData((prevData) => [...prevData, ...newData]); // enable to add data
             // setRowData(newData); // enable to replace all data
-            showSuccess(`${newData.length} rows imported successfully.`);
+            showSuccess(t("importSuccess", { count: newData.length }))
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
-            showError("Failed to import data. Please check the file format.");
+            showError(t("failedImport"));
           },
         });
       } catch (error) {
         console.error("Unexpected error:", error);
-        showError("An unexpected error occurred during import.");
+        showError(t("unexpectedErrorImport"));
       }
     },
     [columnDefs, rowData]

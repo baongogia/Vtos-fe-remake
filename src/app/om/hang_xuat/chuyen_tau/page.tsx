@@ -7,6 +7,7 @@ import React, { useEffect } from "react";
 import CancelVesselTransfer from "./CancelVesselTransfer";
 import ChargeEmptyContainer from "./ChargeEmptyContainer";
 import TemporaryImportForReExport from "./TemporaryImport";
+import LayoutContent from "@/components/layoutContent";
 
 const VesselTransfer: React.FC = () => {
   const t = useTranslations("VesselTransfer");
@@ -41,13 +42,16 @@ const VesselTransfer: React.FC = () => {
     };
   }, []);
   return (
-    <div style={{ backgroundColor: "white", height: 150 }} className="chuyen-tau-div">
-      <Tabs
-        defaultActiveKey="1"
-        items={items}
-        tabBarStyle={{ paddingLeft: 12 }}
-      />
-    </div>
+    <LayoutContent
+      layoutType={1}
+      content1={
+        <Tabs
+          defaultActiveKey="1"
+          items={items}
+          tabBarStyle={{ paddingLeft: 12 }}
+        />
+      }
+    />
   );
 };
 

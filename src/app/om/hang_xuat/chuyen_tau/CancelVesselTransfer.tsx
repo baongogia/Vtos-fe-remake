@@ -470,7 +470,7 @@ const CancelVesselTransfer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
-        layoutType={1}
+        layoutType={3}
         content1={
           <>
             <div

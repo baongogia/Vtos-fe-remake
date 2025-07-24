@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -42,7 +43,7 @@ import { AiOutlineLineChart } from "react-icons/ai";
 import { FaSortAmountDown } from "react-icons/fa";
 import { GrView } from "react-icons/gr";
 import { RiArrowGoBackFill } from "react-icons/ri";
-import ChooseBarge, { SelectBarge } from "./chooseBarge";
+import  { SelectBarge } from "./chooseBarge";
 import "./index.scss";
 import TooltipDetail from "./components/TooltipDetail";
 import BlockRenderer from "./components/BlockRender";
@@ -375,7 +376,7 @@ const MainScreen: React.FC = () => {
   const onRowSelect = async () => {
     const selectedRows = gridRefBlockPreplan.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
-      showWarning("No row selected.");
+      showWarning(mes("warning.noRowsSelected"));
       return;
     }
 
@@ -389,7 +390,7 @@ const MainScreen: React.FC = () => {
       setRowDataSequence(responseShipSchedule.data);
     } catch (error: any) {
       console.error("Error fetching ship schedule:", error);
-      showError("Unable to fetch ship schedule data.");
+      showError(t("errorFetchShip"));
     }
   };
 
@@ -619,7 +620,7 @@ const MainScreen: React.FC = () => {
         try {
           const res = await createPrePlanning(payloadAdd);
           if (res.data) {
-            showSuccess(`Thêm ${payloadAdd.length} container thành công!`);
+            showSuccess(t("addContainersSuccess", { count: payloadAdd.length }));
           }
         } catch (error: any) {
           showError(error?.response?.data?.message || "Lỗi khi thêm container");
@@ -630,9 +631,7 @@ const MainScreen: React.FC = () => {
         try {
           const res = await updatePrePlanning(updatePayload);
           if (res.data) {
-            showSuccess(
-              `Cập nhật ${updatePayload.length} container thành công!`
-            );
+            showSuccess(t("updateContainersSuccess", { count: updatePayload.length }));
           }
         } catch (error: any) {
           showError(
@@ -645,7 +644,7 @@ const MainScreen: React.FC = () => {
         try {
           const res = await deletePrePlanning(deletePayload);
           if (res.status === 204) {
-            showSuccess(`Xóa ${deletePayload.length} container thành công!`);
+            showSuccess(t("deleteContainersSuccess", { count: deletePayload.length }));
           }
         } catch (error: any) {
           showError(error?.response?.data?.message || "Lỗi khi xóa container");
@@ -656,7 +655,7 @@ const MainScreen: React.FC = () => {
       fetchColorBlock();
     } catch (error) {
       console.error("Error while saving:", error);
-      showError("Failed to save changes");
+      showError(t("saveError"));
     } finally {
       setIsSaving(false);
     }
@@ -915,9 +914,9 @@ const MainScreen: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <div>
+                {/* <div>
                   <ChooseBarge onSelectShip={handleSelectShip} />
-                </div>
+                </div> */}
                 <div style={{ width: "100%" }}>
                   <Row gutter={12}>
                     <Col span={18}>
@@ -948,7 +947,7 @@ const MainScreen: React.FC = () => {
                         disabled={isSaving}
                         className="btn-save-pre"
                       >
-                        {isSaving ? <Spin /> : "Lưu"}
+                        {isSaving ? <Spin /> : t("Save")}
                       </Button>
                     </Col>
                   </Row>

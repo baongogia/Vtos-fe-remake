@@ -52,4 +52,7 @@ html.dark .input-with-label {
   .label.disabled {
     background-color: #18191a !important;
   }
+  .label {
+    color: var(--text-primary) !important;
+  }
 }
