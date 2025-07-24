@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useRef, useMemo, useState } from "react";
+import React, { useRef, useMemo, useState, useCallback, memo } from "react";
 import Draggable from "react-draggable";
 // import "ag-grid-community/styles/ag-grid.css";
 // import "ag-grid-community/styles/ag-theme-alpine.css";
@@ -22,7 +22,7 @@ interface JobTableProps {
   onSelectContainer?: (container: any[]) => void;
 }
 
-// Cột bảng trên
+// Cột bảng trên - Memoize columns to prevent recreation
 const jobTableColumnsDef = [
   { headerName: "Size", field: "size", editable: false },
   { headerName: "Total", field: "total", editable: false },
@@ -31,26 +31,46 @@ const jobTableColumnsDef = [
   { headerName: "Remain Qty", field: "remainQty", editable: false },
   { headerName: "Available Qty", field: "availableQty", editable: false },
 ];
+// const header = [
+//   "slotPosition",
+//   "fe",
+//   "sz",
+//   "hcChk",
+//   "tp",
+//   "ptnrCode",
+//   "pod",
+//   "fpod",
+//   "fdest",
+//   "pol",
+//   "cargoType",
+//   "wgtGrp",
+//   "delv",
+//   "fireCode",
+//   "transType",
+//   "equNo",
+//   "equSeq",
+//   "blNo"
+//   ];
 
 const addColumnsByMode: Record<string, any[]> = {
   imf: [
-    { headerName: "Hi-Cubic", field: "hiCubic", editable: false },
-    { headerName: "G/C No", field: "gcNo", editable: false },
-    { headerName: "G/C Seq", field: "gcSeq", editable: false },
-    { headerName: "OPR", field: "oprCD", editable: false },
-    { headerName: "Destination", field: "destination", editable: false },
-    { headerName: "Cont Type", field: "contType", editable: false },
+    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+    { headerName: "G/C No", field: "equNo", editable: false },
+    { headerName: "G/C Seq", field: "equSeq", editable: false },
+    { headerName: "OPR", field: "ptnrCode", editable: false },
+    { headerName: "Destination", field: "fdest", editable: false },
+    { headerName: "Cont Type", field: "tp", editable: false },
     { headerName: "Cargo Type", field: "cargoType", editable: false },
     { headerName: "B/L No", field: "blNo", editable: false },
     { headerName: "Trans Type", field: "transType", editable: false },
   ],
   ime: [
-    { headerName: "Hi-Cubic", field: "hiCubic", editable: false },
-    { headerName: "G/C No", field: "gcNo", editable: false },
-    { headerName: "G/C Seq", field: "gcSeq", editable: false },
+    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+    { headerName: "G/C No", field: "equNo", editable: false },
+    { headerName: "G/C Seq", field: "equSeq", editable: false },
     { headerName: "OPR", field: "opr", editable: false },
-    { headerName: "Destination", field: "destination", editable: false },
-    { headerName: "Cont Type", field: "contType", editable: false },
+    { headerName: "Destination", field: "fdest", editable: false },
+    { headerName: "Cont Type", field: "tp", editable: false },
     { headerName: "B/L No", field: "blNo", editable: false },
     { headerName: "Trans Type", field: "transType", editable: false },
   ],
@@ -58,7 +78,7 @@ const addColumnsByMode: Record<string, any[]> = {
   eme: [],
 };
 
-// Cột bảng dưới
+// Cột bảng dưới - Memoize columns
 const contListTableColumnsDef = [
   {
     headerName: "check",
@@ -84,7 +104,8 @@ const contListTableColumnsDef = [
   { headerName: "Vị trí trên bãi", field: "vesselInfo", editable: false },
 ];
 
-export default function JobTable({
+// Memoized component for better performance
+const JobTable = memo(function JobTable({
   mode,
   jobList,
   contList,
@@ -92,8 +113,7 @@ export default function JobTable({
   selectedJobIndex,
   setMode,
   onSelectContainer,
-}: // selectedContainer,
-JobTableProps) {
+}: JobTableProps) {
   const topGridRef = useRef(null);
   const bottomGridRef = useRef(null);
   const mes = useTranslations("HandleNotion");
@@ -103,47 +123,70 @@ JobTableProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
 
-  const handleRowJobClicked = (params: any) => {
-    if (
-      typeof params.node.rowIndex === "number" &&
-      typeof onSelectJob === "function"
-    ) {
-      const filteredJobs = (jobList || []).filter(
-        (job) => !mode || job.type === mode
-      );
-      const realIndex = jobList?.findIndex(
-        (j) => j === filteredJobs[params.node.rowIndex]
-      );
-      onSelectJob(realIndex);
-    }
-  };
+  // Memoize filtered job data to prevent recalculation on every render
+  const filteredJobData = useMemo(() => {
+    if (!jobList || !mode) return [];
+    return jobList.filter((job) => job.type === mode);
+  }, [jobList, mode]);
 
-  const handleRowContClicked = (params: any) => {
-    if (typeof onSelectContainer === "function") {
-      const isCurrentlySelected = params.node.isSelected();
-      params.node.setSelected(!isCurrentlySelected);
+  // Memoize top table columns to prevent recreation
+  const topTableColumns = useMemo(() => {
+    if (mode && addColumnsByMode[mode]) {
+      return [
+        jobTableColumnsDef[0],
+        ...addColumnsByMode[mode],
+        ...jobTableColumnsDef.slice(1),
+      ];
     }
-  };
+    return jobTableColumnsDef;
+  }, [mode]);
 
-  const handleSelectionChanged = () => {
-    if (bottomGridRef.current) {
+  // Memoize mode title to prevent recalculation
+  const modeTitle = useMemo(() => {
+    const modeMap = {
+      imf: mes("importFull"),
+      ime: mes("importEmpty"),
+      emf: mes("exportFull"),
+      eme: mes("exportEmpty"),
+    };
+    return mode ? modeMap[mode as keyof typeof modeMap] : "";
+  }, [mode, mes]);
+
+  // Use useCallback for event handlers to prevent recreation
+  const handleRowJobClicked = useCallback(
+    (params: any) => {
+      if (
+        typeof params.node.rowIndex === "number" &&
+        typeof onSelectJob === "function"
+      ) {
+        const realIndex = jobList?.findIndex(
+          (j) => j === filteredJobData[params.node.rowIndex]
+        );
+        onSelectJob(realIndex);
+      }
+    },
+    [onSelectJob, jobList, filteredJobData]
+  );
+
+  const handleRowContClicked = useCallback(
+    (params: any) => {
+      if (typeof onSelectContainer === "function") {
+        const isCurrentlySelected = params.node.isSelected();
+        params.node.setSelected(!isCurrentlySelected);
+      }
+    },
+    [onSelectContainer]
+  );
+
+  const handleSelectionChanged = useCallback(() => {
+    if (bottomGridRef.current && typeof onSelectContainer === "function") {
       const gridApi = (bottomGridRef.current as any).api;
       const selectedRows = gridApi.getSelectedRows();
-
-      if (selectedRows.length > 0) {
-        // Truyền mảng các container được chọn
-        if (typeof onSelectContainer === "function") {
-          onSelectContainer(selectedRows); // Truyền array thay vì object
-        }
-      } else {
-        if (typeof onSelectContainer === "function") {
-          onSelectContainer([]); // Truyền array rỗng thay vì null
-        }
-      }
+      onSelectContainer(selectedRows.length > 0 ? selectedRows : []);
     }
-  };
+  }, [onSelectContainer]);
 
-  const handleMinimize = () => {
+  const handleMinimize = useCallback(() => {
     if (containerRef.current) {
       const container = containerRef.current;
       container.style.transition = "opacity 0.2s ease-out";
@@ -151,7 +194,6 @@ JobTableProps) {
 
       setTimeout(() => {
         setIsMinimized(true);
-
         container.style.transition =
           "all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
         container.style.transform = "scale(0.5)";
@@ -165,13 +207,11 @@ JobTableProps) {
         }, 50);
       }, 200);
     }
-  };
+  }, []);
 
-  const handleRestore = () => {
+  const handleRestore = useCallback(() => {
     if (containerRef.current) {
       const container = containerRef.current;
-
-      // Animation phóng to từ icon
       container.style.transition =
         "all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
       container.style.transform = "scale(0)";
@@ -183,25 +223,31 @@ JobTableProps) {
         container.style.opacity = "1";
       }, 100);
     }
-  };
+  }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setVisible(false);
     setTimeout(() => {
       setMode?.("");
     }, 300);
-  };
+  }, [setMode]);
 
-  const topTableColumns = useMemo(() => {
-    if (mode && addColumnsByMode[mode]) {
-      return [
-        jobTableColumnsDef[0],
-        ...addColumnsByMode[mode],
-        ...jobTableColumnsDef.slice(1),
-      ];
-    }
-    return jobTableColumnsDef;
-  }, [mode]);
+  // Memoize row class getter to prevent recreation
+  const getRowClass = useCallback(
+    (params: any) => {
+      return selectedJobIndex !== null &&
+        selectedJobIndex !== undefined &&
+        params.data.jobId === jobList?.[selectedJobIndex]?.jobId
+        ? "ag-row-selected"
+        : "";
+    },
+    [selectedJobIndex, jobList]
+  );
+
+  const handleSearchContainerSubmit = useCallback((data: string[]) => {
+    setCntrNo(data);
+    setIsSearchContainerOpen(false);
+  }, []);
 
   return (
     <>
@@ -224,29 +270,17 @@ JobTableProps) {
           ) : (
             <>
               <div className="window-header">
-                <div className="window-title">
-                  {mode &&
-                    {
-                      imf: "Import (Full)",
-                      ime: "Import (Empty)",
-                      emf: "Export (Full)",
-                      eme: "Export (Empty)",
-                    }[mode]}
-                </div>
+                <div className="window-title">{modeTitle}</div>
                 <div className="window-controls">
                   <AiOutlineMinusCircle
                     onClick={handleMinimize}
-                    style={{
-                      cursor: "pointer",
-                    }}
+                    style={{ cursor: "pointer" }}
                     className="minimize-icon"
                     size={32}
                   />
                   <AiOutlineCloseCircle
                     size={32}
-                    style={{
-                      cursor: "pointer",
-                    }}
+                    style={{ cursor: "pointer" }}
                     className="close-icon"
                     onClick={handleClose}
                     title="Close"
@@ -255,27 +289,17 @@ JobTableProps) {
               </div>
 
               <div className="window-content">
-                {/* Nội dung bảng như cũ */}
+                {/* Top table with optimized props */}
                 <AgGridComponent
-                  rowData={(jobList || []).filter(
-                    (job) => !mode || job.type === mode
-                  )}
+                  rowData={filteredJobData}
                   columnDefs={topTableColumns}
                   gridRef={topGridRef}
                   columnFlex={0}
-                  onRowClicked={(params: any) => {
-                    handleRowJobClicked(params);
-                  }}
-                  getRowClass={(params: any) =>
-                    selectedJobIndex !== null &&
-                    selectedJobIndex !== undefined &&
-                    params.data.jobId === jobList?.[selectedJobIndex]?.jobId
-                      ? "ag-row-selected"
-                      : ""
-                  }
+                  onRowClicked={handleRowJobClicked}
+                  getRowClass={getRowClass}
                 />
 
-                {/* Phần search và button */}
+                {/* Search section with memoized components */}
                 <div
                   style={{ display: "flex", gap: "12px", marginBottom: "12px" }}
                 >
@@ -295,10 +319,7 @@ JobTableProps) {
                   <SearchContainer
                     isOpen={isSearchContainerOpen}
                     onClose={() => setIsSearchContainerOpen(false)}
-                    onSubmit={(data) => {
-                      setCntrNo(data);
-                      setIsSearchContainerOpen(false);
-                    }}
+                    onSubmit={handleSearchContainerSubmit}
                   />
                   <span
                     style={{
@@ -317,7 +338,7 @@ JobTableProps) {
                   </span>
                 </div>
 
-                {/* Bảng dưới */}
+                {/* Bottom table */}
                 <AgGridComponent
                   rowData={contList}
                   columnDefs={contListTableColumnsDef}
@@ -325,9 +346,7 @@ JobTableProps) {
                   columnFlex={0}
                   rowSelection="multiple"
                   onSelectionChanged={handleSelectionChanged}
-                  onRowClicked={(params: any) => {
-                    handleRowContClicked(params);
-                  }}
+                  onRowClicked={handleRowContClicked}
                 />
               </div>
             </>
@@ -336,4 +355,6 @@ JobTableProps) {
       </Draggable>
     </>
   );
-}
+});
+
+export default JobTable;

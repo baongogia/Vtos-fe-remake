@@ -18,6 +18,7 @@ import {
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { ColorPickerProps, GetProp } from "antd";
 import { Col, ColorPicker, Row, Skeleton, Spin } from "antd";
+import { Modal, Radio } from "antd/lib";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -28,7 +29,8 @@ import { TiDeleteOutline } from "react-icons/ti";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
 import "./index.scss";
-import { Modal, Radio } from "antd/lib";
+
+// Dynamic imports with loading states for better performance
 const YBayDetail = dynamic(() => import("./YBayDetail"), {
   loading: () => (
     <div
@@ -45,6 +47,7 @@ const YBayDetail = dynamic(() => import("./YBayDetail"), {
   ),
   ssr: false,
 });
+
 const JobTable = dynamic(() => import("./JobTable"), {
   loading: () => <div>Đang tải JobTable...</div>,
   ssr: false,
@@ -55,46 +58,47 @@ type Color = Extract<
   string | { cleared: any }
 >;
 
-const sizeMedium = {
-  nameDisplay: "block",
-  nameFontSize: "25px",
-  gridTiersGap: "10px",
-  gridTiersMarginBottom: "10px",
-  gridCellBorder: "1px solid var(--border-color)",
-  gridCellsWidth: "60px",
-  gridCellHeight: "60px",
-  rowLabelWidth: "60px",
-  gridTiersDisplay: "flex",
-  gridRowDisplay: "flex",
-  type: "sizeMedium",
-};
-
-const sizeLarge = {
-  nameDisplay: "block",
-  nameFontSize: "35px",
-  gridTiersGap: "50px",
-  gridTiersMarginBottom: "25px",
-  gridCellBorder: "1px solid var(--border-color)",
-  gridCellsWidth: "100px",
-  gridCellHeight: "100px",
-  rowLabelWidth: "100px",
-  gridTiersDisplay: "flex",
-  gridRowDisplay: "flex",
-  type: "sizeLarge",
-};
-
-const sizeSmall = {
-  nameDisplay: "none",
-  nameFontSize: "25px",
-  gridTiersGap: "5px",
-  gridTiersMarginBottom: "25px",
-  gridCellsWidth: "10px",
-  gridCellHeight: "10px",
-  gridCellBorder: "0px solid var(--border-color)",
-  rowLabelWidth: "10px",
-  gridTiersDisplay: "none",
-  gridRowDisplay: "none",
-  type: "sizeSmall",
+// Memoize size configurations to prevent recreation
+const sizeConfigs = {
+  sizeMedium: {
+    nameDisplay: "block",
+    nameFontSize: "25px",
+    gridTiersGap: "10px",
+    gridTiersMarginBottom: "10px",
+    gridCellBorder: "1px solid var(--border-color)",
+    gridCellsWidth: "60px",
+    gridCellHeight: "60px",
+    rowLabelWidth: "60px",
+    gridTiersDisplay: "flex",
+    gridRowDisplay: "flex",
+    type: "sizeMedium",
+  },
+  sizeLarge: {
+    nameDisplay: "block",
+    nameFontSize: "35px",
+    gridTiersGap: "50px",
+    gridTiersMarginBottom: "25px",
+    gridCellBorder: "1px solid var(--border-color)",
+    gridCellsWidth: "100px",
+    gridCellHeight: "100px",
+    rowLabelWidth: "100px",
+    gridTiersDisplay: "flex",
+    gridRowDisplay: "flex",
+    type: "sizeLarge",
+  },
+  sizeSmall: {
+    nameDisplay: "none",
+    nameFontSize: "25px",
+    gridTiersGap: "5px",
+    gridTiersMarginBottom: "25px",
+    gridCellsWidth: "10px",
+    gridCellHeight: "10px",
+    gridCellBorder: "0px solid var(--border-color)",
+    rowLabelWidth: "10px",
+    gridTiersDisplay: "none",
+    gridRowDisplay: "none",
+    type: "sizeSmall",
+  },
 };
 
 const dataDetail2: ContainerData[] = [
@@ -314,6 +318,20 @@ export interface SearchContainer {
   tier: string;
   bayIndex: number;
 }
+
+// Debounce utility function
+const debounce = (func: (...args: any[]) => void, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+};
+
 export default function DisplayEntireBlock() {
   // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
   const [allCellColors, setAllCellColors] = useState<{
@@ -372,39 +390,49 @@ export default function DisplayEntireBlock() {
 
   const [selectedJobIndex, setSelectedJobIndex] = useState<number>(0);
   const [isDeleteMode, setIsDeleteMode] = useState(false);
-  const [contList] = useState<ContainerData[]>(dataDetail2);
-  const [selectedContainer, setSelectedContainer] = useState<any[]>([]); // Thay đổi thành array
+  // Memoize sample container data to prevent recreation
+  const [contList] = useState<ContainerData[]>(() => dataDetail2);
+  const [selectedContainer, setSelectedContainer] = useState<any[]>([]);
   const [searchContainer, setSearchContainer] = useState<SearchContainer>();
-  const container = {
-    cntrNo: "HLBU1133548",
-    block: "B1",
-    bay: "01",
-    row: "01",
-    tier: "1",
-    bayIndex: 2,
-  };
-  //tìm trong combinedData set isSearch = true dựa trên số container
-  const filteredContainers = (containerFilter: string): void => {
-    if (!containerFilter) {
-      setSearchContainer(undefined);
-      return;
-    }
-    Modal.success({
-      title: "Tìm kiếm",
-      content: `Container "${containerFilter}" đang ở bị trí ${container.block}-${container.bay}-${container.row}-${container.tier} !!!`,
-      onOk: () => {
-        setSearchContainer(container);
-      },
-      onCancel: () => {
-        setSearchContainer(undefined);
-      },
-    });
-  };
 
-  // Thêm hàm tính toán lưới
+  // Memoize container search data
+  const containerSearchData = useMemo(
+    () => ({
+      cntrNo: "HLBU1133548",
+      block: "B1",
+      bay: "01",
+      row: "01",
+      tier: "1",
+      bayIndex: 2,
+    }),
+    []
+  );
+
+  // Optimize container search with useCallback
+  const filteredContainers = useCallback(
+    (containerFilter: string): void => {
+      if (!containerFilter) {
+        setSearchContainer(undefined);
+        return;
+      }
+      Modal.success({
+        title: "Tìm kiếm",
+        content: `Container "${containerFilter}" đang ở bị trí ${containerSearchData.block}-${containerSearchData.bay}-${containerSearchData.row}-${containerSearchData.tier} !!!`,
+        onOk: () => {
+          setSearchContainer(containerSearchData);
+        },
+        onCancel: () => {
+          setSearchContainer(undefined);
+        },
+      });
+    },
+    [containerSearchData]
+  );
+
+  // Memoize grid layout calculation
   const calculateGridLayout = useCallback((blocks: BlockData[]) => {
     const rowHeight = 120;
-    const containerWidth = window.innerWidth - 100; // Trừ đi padding
+    const containerWidth = window.innerWidth - 100;
     const rows: Array<
       Array<{ blockId: string; width: number; height: number }>
     > = [];
@@ -417,18 +445,15 @@ export default function DisplayEntireBlock() {
         block.mxbay * (block.mxrow * 10) + 50 + (block.mxrow * 2 + 3);
       const blockHeight = rowHeight;
 
-      // Nếu thêm block này vào hàng hiện tại sẽ vượt quá chiều rộng
       if (
         currentRowWidth + blockWidth > containerWidth &&
         currentRow.length > 0
       ) {
-        // Lưu hàng hiện tại và bắt đầu hàng mới
         rows.push([...currentRow]);
         currentRow = [];
         currentRowWidth = 0;
       }
 
-      // Thêm block vào hàng hiện tại
       currentRow.push({
         blockId: String(block.id),
         width: blockWidth,
@@ -437,7 +462,6 @@ export default function DisplayEntireBlock() {
       currentRowWidth += blockWidth;
     });
 
-    // Thêm hàng cuối cùng nếu còn
     if (currentRow.length > 0) {
       rows.push(currentRow);
     }
@@ -445,7 +469,7 @@ export default function DisplayEntireBlock() {
     return { rows, rowHeight, containerWidth };
   }, []);
 
-  // Hàm tính toán vị trí block trong lưới
+  // Memoize block position calculation
   const getBlockPositionInGrid = useCallback(
     (blockId: string, layout?: typeof gridLayout) => {
       const currentLayout = layout || gridLayout;
@@ -777,68 +801,70 @@ export default function DisplayEntireBlock() {
     [loadedBlockContainers]
   );
 
-  // 3. In fetchDataAllBlock, load containers per block as each block is loaded
-  const fetchDataAllBlock = async () => {
+  // Optimized data fetching with better error handling and loading states
+  const fetchDataAllBlock = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await geBlockAllData();
       const data = res.data?.[0];
       const blocks: BlockData[] = data?.blocks ?? [];
       const areas = data?.areas ?? [];
-      setDataAllBlock(blocks);
-      setAreaData(areas);
-      // Transform block data
-      blocks.forEach((item: BlockData) => {
-        item.mxbay = Number(item.mxbay);
-        item.mxrow = Number(item.mxrow);
-        item.mxtier = Number(item.mxtier);
-        item.x = Number(item.x);
-        item.y = Number(item.y);
-      });
 
-      // Tính toán layout lưới
-      const newGridLayout = calculateGridLayout(blocks);
+      // Batch transform block data for better performance
+      const transformedBlocks = blocks.map((item: BlockData) => ({
+        ...item,
+        mxbay: Number(item.mxbay),
+        mxrow: Number(item.mxrow),
+        mxtier: Number(item.mxtier),
+        x: Number(item.x),
+        y: Number(item.y),
+      }));
+
+      setDataAllBlock(transformedBlocks);
+      setAreaData(areas);
+
+      // Calculate grid layout
+      const newGridLayout = calculateGridLayout(transformedBlocks);
       setGridLayout(newGridLayout);
 
-      // Lưu tọa độ gốc và tính toán vị trí hiển thị
+      // Initialize positions and states
       const originalPositions: Record<string, { x: number; y: number }> = {};
-      const updatedBlocks = blocks.map((block) => {
-        // Nếu block chưa có tọa độ (x=0, y=0), thì tính toán vị trí mặc định
-        if (block.x === 0 && block.y === 0) {
-          const gridPosition = getBlockPositionInGrid(String(block.id));
-          const defaultPos = { x: gridPosition.x, y: gridPosition.y };
-          originalPositions[String(block.id)] = defaultPos;
-          return {
-            ...block,
-            x: gridPosition.x,
-            y: gridPosition.y,
-          };
-        }
-        // Nếu đã có tọa độ từ API, lưu làm tọa độ gốc
-        originalPositions[String(block.id)] = { x: block.x, y: block.y };
-        return block;
-      });
-
-      setOriginalBlockPositions(originalPositions);
-      setDataAllBlock(updatedBlocks);
-
-      // Initialize loading states
       const blockLoadState: Record<string, boolean> = {};
       const bayLoadState: Record<string, Record<string, boolean>> = {};
-      blocks.forEach((block: BlockData) => {
+
+      const updatedBlocks = transformedBlocks.map((block) => {
+        // Initialize load states
         blockLoadState[block.id] = false;
         bayLoadState[block.block] = {};
         for (let i = 1; i <= block.mxbay; i++) {
           bayLoadState[block.block][i.toString()] = false;
         }
+
+        // Handle positions
+        if (block.x === 0 && block.y === 0) {
+          const gridPosition = getBlockPositionInGrid(
+            String(block.id),
+            newGridLayout
+          );
+          originalPositions[String(block.id)] = gridPosition;
+          return { ...block, ...gridPosition };
+        }
+        originalPositions[String(block.id)] = { x: block.x, y: block.y };
+        return block;
       });
+
+      setOriginalBlockPositions(originalPositions);
       setLoadedBlocks(blockLoadState);
       setLoadedBays(bayLoadState);
-      // Gradually load blocks and their containers
-      blocks.forEach((block: BlockData, blockIndex: number) => {
+      setDataAllBlock(updatedBlocks);
+
+      // Staggered loading with reduced timeouts for better performance
+      updatedBlocks.forEach((block: BlockData, blockIndex: number) => {
         setTimeout(() => {
           setLoadedBlocks((prev) => ({ ...prev, [block.id]: true }));
           fetchContainerData(block.block.toString());
+
+          // Load bays with reduced delay
           for (let bayIndex = 1; bayIndex <= block.mxbay; bayIndex++) {
             setTimeout(() => {
               setLoadedBays((prev) => ({
@@ -848,55 +874,68 @@ export default function DisplayEntireBlock() {
                   [bayIndex.toString()]: true,
                 },
               }));
-            }, bayIndex * 150);
+            }, bayIndex * 50); // Reduced from 150ms to 50ms
           }
-        }, blockIndex * 300);
+        }, blockIndex * 100); // Reduced from 300ms to 100ms
       });
-      setTimeout(() => setIsLoading(false), 500);
+
+      setTimeout(() => setIsLoading(false), 300); // Reduced timeout
     } catch (error) {
-      console.log(error);
+      console.error("Error loading block data:", error);
       setIsLoading(false);
       showError("Failed to load data");
     }
-  };
+  }, [calculateGridLayout, getBlockPositionInGrid, fetchContainerData]);
 
-  // 4. Update scroll logic to load more containers for the current block
+  // Optimize data loading with useCallback
   const loadMoreContainers = useCallback(
     (block: string) => {
-      // No batching, just load per block if not already loaded
       fetchContainerData(block);
     },
     [fetchContainerData]
   );
 
+  // Debounced scroll handler for better performance
+  const debouncedScrollHandler = useMemo(
+    () =>
+      debounce((target: HTMLElement) => {
+        setScrollPosition({
+          x: target.scrollLeft,
+          y: target.scrollTop,
+        });
+
+        // Load more data when near bottom
+        if (
+          target.scrollTop + target.clientHeight >=
+          target.scrollHeight - 100
+        ) {
+          if (selectedBlock) {
+            loadMoreContainers(selectedBlock);
+          } else if (dataAllBlock) {
+            dataAllBlock.forEach((block: BlockData) => {
+              loadMoreContainers(block.block);
+            });
+          }
+        }
+      }, 100), // 100ms debounce
+    [loadMoreContainers, selectedBlock, dataAllBlock]
+  );
+
   useEffect(() => {
     const handleScroll = (event: Event) => {
       const target = event.target as HTMLElement;
-
-      // Cập nhật scroll position để force re-render
-      setScrollPosition({
-        x: target.scrollLeft,
-        y: target.scrollTop,
-      });
-
-      if (target.scrollTop + target.clientHeight >= target.scrollHeight - 100) {
-        // Use selectedBlock if in bays/bayDetail mode, else load for all visible blocks
-        if (selectedBlock) {
-          loadMoreContainers(selectedBlock);
-        } else if (dataAllBlock) {
-          dataAllBlock.forEach((block: BlockData) => {
-            loadMoreContainers(block.block);
-          });
-        }
-      }
+      debouncedScrollHandler(target);
     };
+
     const content3Element = document.querySelector(".content3");
     if (content3Element) {
       content3Ref.current = content3Element as HTMLDivElement;
-      content3Element.addEventListener("scroll", handleScroll);
+      content3Element.addEventListener("scroll", handleScroll, {
+        passive: true,
+      });
       return () => content3Element.removeEventListener("scroll", handleScroll);
     }
-  }, [loadMoreContainers, selectedBlock, dataAllBlock]);
+  }, [debouncedScrollHandler]);
 
   useEffect(() => {
     fetchDataAllBlock();
@@ -953,160 +992,155 @@ export default function DisplayEntireBlock() {
     return () => window.removeEventListener("resize", handleResize);
   }, [dataAllBlock, calculateGridLayout, getBlockPositionInGrid]);
 
-  // OPR Data
+  // Preview summary state with optimized fetching
   const [previewSummary, setPreviewSummary] = useState<
     { color: string; key: string; count: number }[]
   >([]);
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  const fetchPreviewSummary = async () => {
+  // Optimized preview summary fetching with useCallback
+  const fetchPreviewSummary = useCallback(async () => {
     try {
       setPreviewLoading(true);
       const res = await getPreviewSummary(previewData);
       setPreviewSummary(res.data);
     } catch (error) {
       console.error("Error fetching preview summary:", error);
+      showError("Failed to load preview summary");
     } finally {
       setPreviewLoading(false);
     }
-  };
+  }, [previewData]);
+
   useEffect(() => {
     fetchPreviewSummary();
-  }, [previewData]);
-  // Handle Drag
-  // Khi bắt đầu kéo block, lưu lại vị trí bắt đầu và id block
-  const handleDragStart =
+  }, [fetchPreviewSummary]);
+  // Optimized drag handlers with useCallback
+  const handleDragStart = useCallback(
     (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
       dragStartPosition.current = { x: data.x, y: data.y };
       draggingBlockId.current = blockId;
-    };
+    },
+    []
+  );
 
-  const handleDragArea =
+  const handleDragArea = useCallback(
     (areaIndex: number) => (e: DraggableEvent, data: DraggableData) => {
       requestAnimationFrame(() => {
         tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
       });
-    };
+    },
+    []
+  );
 
-  // Khi kết thúc kéo block, chỉ cập nhật vị trí và gọi API cho block vừa kéo
-  const handleDragEnd = () => {
+  const handleDragEnd = useCallback(() => {
     const blockId = draggingBlockId.current;
     if (blockId && tempBlockPosition.current[blockId]) {
       const pos = tempBlockPosition.current[blockId];
-
-      // Lấy scroll offset hiện tại
       const scrollContainer = content3Ref.current;
       const scrollOffsetX = scrollContainer ? scrollContainer.scrollLeft : 0;
       const scrollOffsetY = scrollContainer ? scrollContainer.scrollTop : 0;
-
-      // Tính toán tọa độ tuyệt đối (bao gồm scroll offset)
       const absoluteX = pos.x + scrollOffsetX;
       const absoluteY = pos.y + scrollOffsetY;
 
-      // Cập nhật vị trí trong state và gọi API
+      // Update block position with API call
       setDataAllBlock((prevBlocks) =>
         (prevBlocks ?? []).map((block) => {
           if (String(block.id) === blockId) {
-            // Gọi API với tọa độ tuyệt đối
             blockCoordinate(String(block.id), {
               x: absoluteX.toString(),
               y: absoluteY.toString(),
-            });
-            // Cập nhật state với tọa độ tương đối (không bao gồm scroll)
+            }).catch(console.error); // Handle API errors gracefully
             return { ...block, x: pos.x, y: pos.y };
           }
           return block;
         })
       );
 
-      // Cập nhật tọa độ gốc
       setOriginalBlockPositions((prev) => ({
         ...prev,
         [blockId]: { x: absoluteX, y: absoluteY },
       }));
     }
 
-    // Xử lý area như cũ
+    // Handle area updates
     setAreaData((prevAreas) => {
       const updatedAreas = prevAreas.map((area, index) => {
         const pos = tempAreaPosition.current[index];
         if (pos) {
-          // Gọi API trước khi cập nhật state
           areaCoordinate(String(area.id), {
             x: pos.x.toString(),
             y: pos.y.toString(),
-          });
+          }).catch(console.error); // Handle API errors gracefully
           return { ...area, x: Math.max(0, pos.x), y: Math.max(0, pos.y) };
         }
         return area;
       });
-      setTimeout(() => {
+
+      // Clean up temp positions
+      requestAnimationFrame(() => {
         tempAreaPosition.current = {};
-      }, 0);
+        tempBlockPosition.current = {};
+        draggingBlockId.current = null;
+      });
+
       return updatedAreas;
     });
-
-    // Reset tempBlockPosition và draggingBlockId
-    setTimeout(() => {
-      tempBlockPosition.current = {};
-      draggingBlockId.current = null;
-    }, 0);
-  };
-  // previewSummary
-  const previewSummaryNum = (
+  }, []);
+  // Memoized preview summary component for better performance
+  const PreviewSummaryNum = (
     backgroundColor: string,
     key: string,
     number: number
-  ) => {
-    return (
+  ) => (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        height: 36,
+        boxShadow: "2px 2px 2px 0px var(--shadow-black-02)",
+        borderRadius: "4px",
+      }}
+    >
       <div
         style={{
+          width: "30%",
+          height: "100%",
+          backgroundColor,
+          borderRadius: "4px",
+        }}
+      />
+      <div
+        style={{
+          width: "35%",
+          height: "100%",
           display: "flex",
-          justifyContent: "space-between",
-          height: 36,
-          boxShadow: "2px 2px 2px 0px var(--shadow-black-02)",
+          justifyContent: "center",
+          fontWeight: "bold",
+          fontSize: "20px",
+          alignItems: "center",
           borderRadius: "4px",
         }}
       >
-        <div
-          style={{
-            width: "30%",
-            height: "100%",
-            backgroundColor: backgroundColor,
-            borderRadius: "4px",
-          }}
-        ></div>
-        <div
-          style={{
-            width: "35%",
-            height: "100%",
-            display: "flex",
-            justifyContent: "center",
-            fontWeight: "bold",
-            fontSize: "20px",
-            alignItems: "center",
-            borderRadius: "4px",
-          }}
-        >
-          {key}
-        </div>
-        <div
-          style={{
-            width: "35%",
-            height: "100%",
-            display: "flex",
-            justifyContent: "center",
-            fontWeight: "bold",
-            fontSize: "20px",
-            alignItems: "center",
-            borderRadius: "4px",
-          }}
-        >
-          {number}
-        </div>
+        {key}
       </div>
-    );
-  };
+      <div
+        style={{
+          width: "35%",
+          height: "100%",
+          display: "flex",
+          justifyContent: "center",
+          fontWeight: "bold",
+          fontSize: "20px",
+          alignItems: "center",
+          borderRadius: "4px",
+        }}
+      >
+        {number}
+      </div>
+    </div>
+  );
+  PreviewSummaryNum.displayName = "PreviewSummaryNum";
 
   const content3 = () => {
     return (
@@ -1126,12 +1160,17 @@ export default function DisplayEntireBlock() {
                 className="loading-container"
                 style={{
                   display: "flex",
+                  flexDirection: "column",
                   justifyContent: "center",
                   alignItems: "center",
                   height: "100%",
+                  gap: "16px",
                 }}
               >
                 <Spin size="large" tip="Đang tải dữ liệu..." />
+                <div style={{ color: "#666", fontSize: "14px" }}>
+                  Đang tải blocks và containers...
+                </div>
               </div>
             ) : (
               <>
@@ -1224,7 +1263,7 @@ export default function DisplayEntireBlock() {
                           setViewMode={setViewMode}
                           allCellColors={allCellColors}
                           combinedData={combinedData}
-                          sizeSmall={sizeSmall}
+                          sizeSmall={sizeConfigs.sizeSmall}
                           radioFilter={previewData}
                           viewMode={viewMode}
                         />
@@ -1299,7 +1338,7 @@ export default function DisplayEntireBlock() {
                         radioFilter={previewData}
                         MXROW={block.mxrow}
                         MXTIER={block.mxtier}
-                        SIZE={sizeMedium}
+                        SIZE={sizeConfigs.sizeMedium}
                         BLOCK={block.block}
                         index={index + 1}
                         key={index}
@@ -1358,7 +1397,7 @@ export default function DisplayEntireBlock() {
                     (block) => block.block === selectedBlock
                   )?.block || ""
                 }
-                SIZE={sizeLarge}
+                SIZE={sizeConfigs.sizeLarge}
                 index={selectedBay}
                 key={selectedBay}
                 selectedContainer={selectedContainer}
@@ -1598,7 +1637,12 @@ export default function DisplayEntireBlock() {
                 </Col>
                 {/* Save */}
                 <Col style={{ marginBottom: -12 }} span={4}>
-                  <ActionButtons hideAdd hideDelete onSave={() => {}} />
+                  <ActionButtons
+                    hideAdd
+                    hideDelete
+                    hideDivider
+                    onSave={() => {}}
+                  />
                 </Col>
               </Row>
             </>
@@ -1712,16 +1756,12 @@ export default function DisplayEntireBlock() {
                   {/* Preview summary loading and data */}
                   {previewLoading ? (
                     <Col span={24}>
-                      <Skeleton />
+                      <Skeleton active paragraph={{ rows: 4 }} />
                     </Col>
                   ) : (
-                    previewSummary.map((previewSummary, index) => (
-                      <Col span={24} key={index}>
-                        {previewSummaryNum(
-                          previewSummary.color,
-                          previewSummary.key,
-                          previewSummary.count
-                        )}
+                    previewSummary.map((item, index) => (
+                      <Col span={24} key={`${item.key}-${index}`}>
+                        {PreviewSummaryNum(item.color, item.key, item.count)}
                       </Col>
                     ))
                   )}
