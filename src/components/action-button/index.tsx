@@ -72,16 +72,16 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
       scope.toLowerCase()
     );
-    const normalizedMenuScopes = selectedPermission?.props?.menuScopes?.map(
-      (menuScope) => menuScope.toLowerCase()
-    );
+    // const normalizedMenuScopes = selectedPermission?.props?.menuScopes?.map(
+    //   (menuScope) => menuScope.toLowerCase()
+    // );
 
     const canAdd = normalizedScopes?.includes("create");
     const canSave = normalizedScopes?.includes("update");
     const canDelete = normalizedScopes?.includes("delete");
-    const hiddenAdd = normalizedMenuScopes?.includes("create");
-    const hiddenSave = normalizedMenuScopes?.includes("update");
-    const hiddenDelete = normalizedMenuScopes?.includes("delete");
+    // const hiddenAdd = normalizedMenuScopes?.includes("create");
+    // const hiddenSave = normalizedMenuScopes?.includes("update");
+    // const hiddenDelete = normalizedMenuScopes?.includes("delete");
 
     // Handle add button click
     const handleAddClick = () => {
@@ -151,7 +151,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               backgroundColor: "white",
               color: "#265b8e",
               opacity: !canAdd ? 0.3 : 1,
-              display: hideAdd ? "none" : !hiddenAdd ? "none" : "",
+              // display: hideAdd ? "none" : !hiddenAdd ? "none" : "",
+              display: hideAdd ? "none" : "",
             }}
           >
             <IoAddCircleOutline size={20} /> {t("add")}
@@ -170,7 +171,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               color: "#106754",
               fontWeight: "bold",
               opacity: !canSave ? 0.3 : 1,
-              display: hideSave ? "none" : !hiddenSave ? "none" : "",
+              // display: hideSave ? "none" : !hiddenSave ? "none" : "",
+              display: hideSave ? "none" : "",
             }}
           >
             <TbCloudDownload size={20} /> {t("save")}
@@ -203,7 +205,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
                 color: "#b22222",
                 fontWeight: "bold",
                 opacity: !canDelete ? 0.3 : 1,
-                display: hideDelete ? "none" : !hiddenDelete ? "none" : "",
+                // display: hideDelete ? "none" : !hiddenDelete ? "none" : "",
+                display: hideDelete ? "none" : "",
               }}
             >
               <GoTrash size={19} /> {t("delete")}
