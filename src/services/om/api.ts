@@ -348,13 +348,20 @@ export const addListContainerExport = (data: dtoMnfLd) => {
   return api.post("/v1/om/mnf-ld", data);
 };
 
-// Add + Update Tab1
+// Add + Update Tab1 Ds cont xuất tàu
 export const addListContExportTab1 = (data: ContainerExportPayload) => {
   return api.post("/v1/om/tentative-loading-list", data);
 };
 
 export const updateListContExportTab1 = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/tentative-loading-list/${id}`, data);
+};
+
+export const checkValidOpr = (data: any) => {
+  return api.post(
+    "/v1/om/danh-sach-container-xuat-tau/invalid-operators",
+    data
+  );
 };
 
 // Add Tab2
