@@ -785,11 +785,11 @@ function MenuConfiguration() {
       menu: "",
       screenName: "",
       function: "",
-      all: false,
+      all: true,
       view: true,
-      create: false,
-      update: false,
-      delete: false,
+      create: true,
+      update: true,
+      delete: true,
       type: "child",
       isExpanded: false,
       parent: selectedResourceName,
@@ -830,17 +830,24 @@ function MenuConfiguration() {
       }
 
       const result: typeof updatedData = [];
+      const existingChildKeys = new Set(
+        updatedData
+          .filter((item) => item.type === "child")
+          .map((child) => child.unitKey)
+      );
       for (const item of updatedData) {
         result.push(item);
         if (item.isExpanded && item.children?.length) {
-          result.push(
-            ...item.children.map((child) => ({
-              ...child,
-              type: child.type || "child",
-              isExpanded: child.isExpanded ?? false,
-              resourceId: child.id,
-            }))
-          );
+          for (const child of item.children) {
+            if (!existingChildKeys.has(child.unitKey)) {
+              result.push({
+                ...child,
+                type: "child",
+                isExpanded: child.isExpanded ?? false,
+                resourceId: child.id,
+              });
+            }
+          }
         }
       }
 
