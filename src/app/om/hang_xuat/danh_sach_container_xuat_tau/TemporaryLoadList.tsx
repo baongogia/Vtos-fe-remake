@@ -21,10 +21,12 @@ import {
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { MesError } from "@/model/error";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   addListContExportTab1,
+  checkValidOpr,
   deleteListContainerExport,
   getListContainerExportParams,
   updateListContExportTab1,
@@ -38,7 +40,8 @@ import {
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
@@ -49,7 +52,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Radio, Row, Upload } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -58,11 +61,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 
 interface TemporaryLoadListProps {
@@ -106,6 +105,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [loading, setLoading] = useState<boolean>(false);
   const [form] = Form.useForm();
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -149,7 +149,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]);
-  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [oprOptions, setOprOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
@@ -297,49 +299,49 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         if (cntrNo) {
           searchFilter.push({
             key: "cntrNo",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: cntrNo,
           });
         }
         if (podFilter) {
           searchFilter.push({
             key: "pod",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: podFilter,
           });
         }
         if (cargoTypeCD) {
           searchFilter.push({
             key: "cargoTypeCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: cargoTypeCD,
           });
         }
         if (oprCD) {
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: oprCD,
           });
         }
         if (isLocal) {
           searchFilter.push({
             key: "isLocal",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: isLocal,
           });
         }
         if (status) {
           searchFilter.push({
             key: "status",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: status,
           });
         }
         if (cjModeCD) {
           searchFilter.push({
             key: "cjModeCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: cjModeCD,
           });
         }
@@ -682,8 +684,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
-        console.log("Changed values before update:", id);
-
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -779,10 +779,37 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
+          allowAddOption: true,
+        },
+        tooltipValueGetter: (params) => {
+          const value = params.value;
+          const inRoute = oprOptions.some((opt) => opt.value === value);
+          if (!value) return null;
+          if (!inRoute) {
+            return "Hãng khai thác không nằm trong hành trình tàu";
+          }
+          return null;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oprCD", params);
+          const baseStyle = {
+            border: "",
+            backgroundColor: "",
+            ...(itemErrorCellStyle(itemId, "oprCD", params) || {}),
+          };
+
+          const value = params.value;
+          const hasValue = !!value; // kiểm tra có nhập hay không
+          const isCustomValue =
+            hasValue && !oprOptions.some((opt) => opt.value === value);
+
+          return {
+            ...baseStyle,
+            backgroundColor: isCustomValue
+              ? "#fffbe6"
+              : baseStyle.backgroundColor,
+            border: isCustomValue ? "1px solid #d48806" : baseStyle.border,
+          };
         },
       },
       {
@@ -794,6 +821,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           const rowIndex = params.node.rowIndex;
           return {
             values: rowOptions[rowIndex] || [],
+            allowAddOption: true,
           };
         },
         cellStyle: (params) => {
@@ -804,7 +832,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         field: "isoSztp",
         headerName: t("isoSize"),
-        editable: false,
+        editable: true,
         valueGetter: (params: any) => {
           // Tự động cập nhật isoSztp dựa trên localSztp
           return params.data.localSztp ? params.data.isoSztp : null;
@@ -1216,9 +1244,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
       //newRows nếu có thuộc t unique thì sẽ là hàng mới
-      const newRows = editedRows.filter(
-        (row) => row.cntrNo !== undefined && !row.id
-      );
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
 
       const updatedRows = editedRows.filter((row) => {
         if (row.id) {
@@ -1277,147 +1303,141 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           return; // Dừng lại nếu có lỗi
         }
         // Xử lý thêm các hàng mới và cập nhật các hàng đã có
-        let hasAddErrors = false;
-        let hasUpdateErrors = false;
-        let addErrorCount = 0; // Đếm số lỗi khi thêm mới
-        let updateErrorCount = 0; // Đếm số lỗi khi cập nhật
 
         if (newRows.length > 0) {
           // Bước 5: Thực hiện thêm các hàng mới
-          try {
-            await Promise.all(
-              newRows.map(async (row) => {
-                const filteredRow = Object.fromEntries(
-                  Object.entries(row).filter(([, value]) => value !== null)
-                ) as dtoMnfLd;
-                filteredRow.shipKey = shipKey;
-                filteredRow.shipCD = shipCD;
-                filteredRow.shipYear = shipYear;
-                filteredRow.shipVoy = shipVoy;
-                await addListContExportTab1({
-                  shipKey,
-                  shipCD,
-                  shipYear,
-                  shipVoy,
-                  data: [filteredRow],
-                });
-              })
-            );
-            showSuccess(
-              mes("success.newCustomersAdded", { count: newRows.length })
-            );
-          } catch (error: any) {
-            hasAddErrors = true;
-            addErrorCount = newRows.length;
-            console.log("Errors from addListContExportTab1:", error);
-            console.log(`Failed to add ${addErrorCount} rows`);
+          // Store unitKeys of the rows that will be added
+          // const addedUnitKeys = newRows.map((row) => row.unitKey);
+
+          const newEntries = newRows.map((row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(([, value]) => value !== null)
+            ) as dtoMnfLd;
+            filteredRow.shipKey = shipKey;
+            filteredRow.shipCD = shipCD;
+            filteredRow.shipYear = shipYear;
+            filteredRow.shipVoy = shipVoy;
+            return filteredRow;
+          });
+          const erro = await addListContExportTab1({
+            shipKey,
+            shipCD,
+            shipYear,
+            shipVoy,
+            data: newEntries,
+          });
+
+          if (erro.data.length > 0) {
+            console.log("Errors from addListContExportTab1:", erro.data);
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
               prevRowData.map((row) => {
-                const errorItem = newRows.find(
-                  (newRow) => newRow.cntrNo === row.cntrNo
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.unitKey === row.unitKey
                 );
                 return errorItem
                   ? {
                       ...row,
                       isError: true,
                       isSaved: false,
-                      errorMessages: error.message,
+                      errorMessages: errorItem.message,
                     }
                   : row;
               })
             );
 
-            // Update editedRows to keep only rows with errors
+            // Update editedRows to keep only rows with errors or with id
             setEditedRows((prevEditedRows) =>
               prevEditedRows.filter((row) => {
                 // Keep rows with id (existing records)
                 if (row.id) return true;
 
-                // Keep rows that had errors
-                const isInErrorData = newRows.some(
-                  (newRow) => newRow.cntrNo === row.cntrNo
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.unitKey === row.unitKey
                 );
                 return isInErrorData;
               })
+            );
+          } else {
+            showSuccess(
+              mes("success.newCustomersAdded", { count: newEntries.length })
             );
           }
         }
 
         // Bước 6: Thực hiện cập nhật các hàng đã có
         if (changedValues.length > 0) {
-          try {
-            await Promise.all(
-              changedValues.map(async (row: any) => {
-                const updateData: any = {
-                  ...row.data,
-                };
-                updateData.shipCD = shipCD;
-                updateData.shipYear = Number(shipYear);
-                updateData.shipVoy = shipVoy;
-                await updateListContExportTab1(row.id, updateData as dtoMnfLd);
-              })
-            );
-            showSuccess(
-              mes("success.customersUpdated", { count: changedValues.length })
-            );
-          } catch (error: any) {
-            hasUpdateErrors = true;
-            updateErrorCount = changedValues.length;
-            console.log("Errors from updateListContExportTab1:", error);
-            console.log(`Failed to update ${updateErrorCount} rows`);
+          const updatedEntries = changedValues.map((row: any) => {
+            // Create update object with ID included
+            return {
+              tentativeId: Number(row.id),
+              ...row.data,
+            };
+          });
+          const payload = {
+            shipCD,
+            shipYear: Number(shipYear),
+            shipVoy,
+            data: updatedEntries,
+          };
+          const erro = await updateListContExportTab1(payload);
+          if (erro.data.length > 0) {
+            console.log("Errors from updateListContExportTab1:", erro.data);
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
               prevRowData.map((row) => {
-                const errorItem = changedValues.find(
-                  (changedRow: any) => changedRow.id === row.id
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.tentativeId === row.id
                 );
                 return errorItem
                   ? {
                       ...row,
                       isError: true,
                       isSaved: false,
-                      errorMessages: error.message,
+                      errorMessages: errorItem.message,
                     }
                   : row;
               })
             );
 
-            // Update editedRows to keep only rows with errors
+            // Update editedRows to keep only rows with errors or with id
             setEditedRows((prevEditedRows) =>
               prevEditedRows.filter((row) => {
-                // Keep rows with cntrNo (new records)
-                if (row.cntrNo && !row.id) return true;
+                // Keep rows with unitKey (new records)
+                if (row.unitKey) return true;
 
                 // Keep rows mentioned in the error data
-                const isInErrorData = changedValues.some(
-                  (changedRow: any) => changedRow.id === row.id
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.tentativeId === row.id
                 );
                 return isInErrorData;
               })
+            );
+          } else {
+            showSuccess(
+              mes("success.customersUpdated", { count: changedValues.length })
             );
           }
         }
 
         // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
-        if (!hasAddErrors && !hasUpdateErrors) {
-          setRowData((prevRowData) =>
-            prevRowData.map((row) =>
-              editedRows.some(
-                (editedRow) => getItemId(editedRow) === getItemId(row)
-              )
-                ? { ...row, isError: false, isSaved: true }
-                : row
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
             )
-          );
-          isActionRef.current = "action";
-          // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
-          setEditedRows([]);
-          setDuplicateCusIDs([]);
-          setChangedValues([]);
-          fetchData(shipKey);
-          store.dispatch(clearAllItemErrors());
-        }
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        fetchData(shipKey);
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -1539,58 +1559,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     }
   }, [rowData, fetchData, mes]);
 
-  const handleExport = () => {
-    excelUtils.exportToExcelSimple({
-      columns: columnDefs, // Pass column definitions
-      data: rowData, // Pass table data
-      fileName: "danhsachcontainerxuattau.xlsx",
-      decorated: true, // Enable decoration
-    });
-  };
-  const handleImportToAdd = useCallback(
-    async (file: File) => {
-      if (!file) {
-        showWarning("Please select a file to import.");
-        return;
-      }
-
-      try {
-        await excelUtils.importToAdd({
-          file, // Pass the file directly
-          columns: columnDefs, // Use columnDefs from state
-          existingData: rowData, // Use rowData from state
-          onSuccess: (newData: any[]) => {
-            setRowData((prevData) => [
-              ...prevData,
-              ...newData.map((row) => ({
-                ...row,
-                shipKey,
-              })),
-            ]); // enable to add data
-            // setRowData(newData); // enable to replace all data
-            // Append the new data to editedRows
-            setEditedRows((prevEditedRows) => [
-              ...prevEditedRows,
-              ...newData.map((row) => ({
-                ...row,
-                shipKey,
-              })),
-            ]);
-            showSuccess(`${newData.length} rows imported successfully.`);
-          },
-          onError: (error: Error) => {
-            console.error("Error importing file:", error);
-            showError("Failed to import data. Please check the file format.");
-          },
-        });
-      } catch (error) {
-        console.error("Unexpected error:", error);
-        showError("An unexpected error occurred during import.");
-      }
-    },
-    [columnDefs, rowData, shipKey]
-  );
-
   const buttonProps = {
     return: (
       <>
@@ -1603,65 +1571,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             flexWrap: "wrap",
           }}
         >
-          <Button
-            className="btn-add"
-            type="primary"
-            style={{
-              padding: "18px",
-              border: "1px solid #5DC9EF",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              backgroundColor: "white",
-              color: "#5DC9EF",
-            }}
-            onClick={handleExport}
-            onMouseEnter={(e) => {
-              const icon = e.currentTarget.querySelector("svg");
-              if (icon) icon.style.color = "white";
-            }}
-            onMouseLeave={(e) => {
-              const icon = e.currentTarget.querySelector("svg");
-              if (icon) icon.style.color = "#EFB008";
-            }}
-          >
-            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
-          </Button>
-
-          <Upload
-            accept=".xlsx, .xls"
-            showUploadList={false}
-            beforeUpload={(file) => {
-              handleImportToAdd(file);
-              return false;
-            }}
-          >
-            <Button
-              className="btn-add"
-              type="primary"
-              style={{
-                padding: "18px",
-                border: "1px solid #5DC9EF",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                textTransform: "uppercase",
-                backgroundColor: "white",
-                color: "#5DC9EF",
-              }}
-              onMouseEnter={(e) => {
-                const icon = e.currentTarget.querySelector("svg");
-                if (icon) icon.style.color = "white";
-              }}
-              onMouseLeave={(e) => {
-                const icon = e.currentTarget.querySelector("svg");
-                if (icon) icon.style.color = "#39BF2D";
-              }}
-            >
-              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
-            </Button>
-          </Upload>
-          <div style={{ height: "37px" }} className="vertical-divider"></div>
-
           <Button
             onClick={() => {
               form.submit();
@@ -1692,6 +1601,190 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       </>
     ),
   };
+
+  const foreignKeyMappings = [
+    {
+      field: "status",
+      options: [
+        { label: "Full", value: "F" },
+        { label: "Empty", value: "E" },
+      ],
+    },
+    {
+      field: "cCangXD",
+      options: portCDOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "pod",
+      options: [{ label: "VNCMY", value: "VNCMY" }],
+    },
+    {
+      field: "fpod",
+      options: fPodOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "cjModeCD",
+      options: modeOptions,
+    },
+    {
+      field: "dMethodCD",
+      options: methodOptions,
+    },
+    {
+      field: "cargoTypeCD",
+      options: cargoOptions,
+    },
+    {
+      field: "cmdCD",
+      options: commodity,
+    },
+    {
+      field: "cntrClass",
+      options: cntrClassOptions,
+    },
+    {
+      field: "isLocal",
+      options: hangNoiNgoaiOptions,
+    },
+    {
+      field: "transistCD",
+      options: transitMode,
+    },
+    {
+      field: "terminalCD",
+      options: dmgOptions,
+    },
+  ];
+
+  const handleGenerateTemplate = () => {
+    generateExcelTemplate(
+      columnDefs,
+      "tentative-loading-list-template",
+      foreignKeyMappings
+    );
+  };
+
+  const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
+    setLoading(true);
+    let dataMes: MesError[] = [];
+    try {
+      console.log("Importing data:", data);
+
+      // Kiểm tra hãng khai thác trước khi import
+      const oprCdsArray = data
+        .map((item) => item.oprCD)
+        .filter(Boolean) as string[];
+      const distinctOprCds = Array.from(new Set(oprCdsArray));
+      let invalidOprCds: string[] = [];
+
+      if (distinctOprCds.length > 0) {
+        const checkOprRes = await checkValidOpr({
+          oprCds: distinctOprCds,
+        });
+
+        // checkOprRes.data là mảng các oprCD không hợp lệ
+        invalidOprCds = checkOprRes.data || [];
+
+        if (invalidOprCds.length > 0) {
+          // Tạo error messages cho những hãng khai thác không hợp lệ
+          const oprErrors = data
+            .filter((item) => item.oprCD && invalidOprCds.includes(item.oprCD))
+            .map((item, index) => ({
+              unitKey: item.unitKey || `temp_${index}`,
+              field: "oprCD",
+              mes: `Hãng khai thác "${item.oprCD}" không tồn tại trong hệ thống`,
+            }));
+
+          dataMes = [...dataMes, ...oprErrors];
+        }
+      }
+
+      // Chỉ gọi API add cho những dữ liệu có hãng khai thác hợp lệ
+      const validData = data.filter(
+        (item) => !item.oprCD || !invalidOprCds.includes(item.oprCD as string)
+      );
+
+      if (validData.length > 0) {
+        const filteredData = validData.map((item) => {
+          const cleanedItem = Object.fromEntries(
+            Object.entries({
+              ...item,
+              shipKey,
+              shipCD,
+              shipYear,
+              shipVoy,
+            }).filter(([, value]) => value !== undefined)
+          ) as unknown as dtoMnfLd;
+
+          return cleanedItem;
+        });
+        const res = await addListContExportTab1({
+          shipKey,
+          shipCD,
+          shipYear,
+          shipVoy,
+          data: filteredData,
+        });
+        if (res.data.length > 0) {
+          // showInfo(mes("info.noDataImported"));
+          const apiErrors = res.data.map((erro: any) => {
+            const mesError = {
+              unitKey: erro.unitKey,
+              field: "cntrNo",
+              mes: erro.message,
+            };
+            return mesError;
+          });
+          dataMes = [...dataMes, ...apiErrors];
+        }
+      }
+
+      const count = data.length - dataMes.length;
+      console.log("Count of successfully imported records:", count);
+
+      if (count > 0) {
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        fetchData();
+        store.dispatch(clearAllItemErrors());
+      }
+    } catch (error: any) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+    return dataMes; // Trả về true để thông báo đã hoàn thành
+  };
+
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<dtoMnfLd>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        uniqueFields={["cntrNo"]}
+        foreignKeyMappings={foreignKeyMappings}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
+
   if (!isClient) {
     return null;
   }
@@ -1732,6 +1825,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="statusSelected" style={{ margin: 0 }}>
                       <Cselect
+                        allowClear
                         label={t("status")}
                         style={{
                           width: "100%",
@@ -1756,6 +1850,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   <Col className="gutter-row" style={{ width: "25%" }}>
                     <Form.Item name="contType" style={{ margin: 0 }}>
                       <Cselect
+                        allowClear
                         label={"Loại Cont"}
                         style={{
                           width: "100%",
@@ -1887,6 +1982,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               {/* Table */}
               <AgGridComponent
                 rowData={rowData}
+                loading={loading}
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 onSelectionChanged={onSelectionChanged}
@@ -1899,6 +1995,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   placeholder: t("search"),
                   onInput: onFilterTextBoxChanged,
                 }}
+                showExportExcel={true}
+                exportFileName="Mẫu-tentative-loading-list.xlsx"
+                importComponent={importExcelComponent}
                 showActionButtons={true}
                 actionButtonsProps={{
                   onDelete: deleteRow,

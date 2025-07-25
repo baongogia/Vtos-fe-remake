@@ -28,7 +28,12 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 // Define the interface for your dtoMethodDelivery data
 
@@ -228,6 +233,24 @@ function InfoMethod() {
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "ischkCFS", params);
+        },
+      },
+      {
+        field: "isImport",
+        headerName: t("isImport"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isImport", params);
+        },
+      },
+      {
+        field: "isExport",
+        headerName: t("isExport"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isExport", params);
         },
       },
       {

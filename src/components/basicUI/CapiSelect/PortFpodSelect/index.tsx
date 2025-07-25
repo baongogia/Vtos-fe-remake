@@ -102,7 +102,6 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "" },
           ...port.map((fpod) => ({
             key: fpod.portCD,
             value: fpod.portCD,

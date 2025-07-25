@@ -266,6 +266,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         if (cjModeCD) {
           searchFilter.push({
             key: "cjModeCD",
+            type: FilterOperationType.Eq,
+            value: cjModeCD,
           });
         }
         if (cntrNo) {
@@ -285,28 +287,28 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         if (cargoTypeCD) {
           searchFilter.push({
             key: "cargoTypeCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: cargoTypeCD,
           });
         }
         if (oprCD) {
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: oprCD,
           });
         }
         if (isLocal) {
           searchFilter.push({
             key: "isLocal",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: isLocal,
           });
         }
         if (status) {
           searchFilter.push({
             key: "status",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: status,
           });
         }
@@ -1074,7 +1076,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     fetchData,
     changedValues,
     duplicateCusIDs,
-    itemErrorsFromRedux,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -1428,8 +1429,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                             width: "100%",
                             height: "36px",
                           }}
+                          allowClear
                           options={[
-                            { value: null, label: "*" },
                             { value: "GP", label: "GP:Dry" },
                             { value: "RF", label: "RF:Reefer" },
                             { value: "OT", label: "OT:Open Top" },
