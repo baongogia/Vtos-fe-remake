@@ -6,7 +6,6 @@ import YBayDetail from "./YBayDetail";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
 import { SearchContainer } from "./page";
-
 // Định nghĩa type cho props của BlockDraggable
 interface BlockDraggableProps {
   block: BlockData;
@@ -32,6 +31,7 @@ interface BlockDraggableProps {
   viewMode: "blocks" | "bays" | "bayDetail";
   searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
   radioFilter: string;
+  color?: string
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block
@@ -52,17 +52,16 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   handleDragStart,
   searchContainer,
   radioFilter,
+  color,
 }) => {
   // Khi kéo block, cập nhật vị trí tạm thời theo id
   const handleBlockDrag =
     (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
-      // Lưu trực tiếp vị trí hiện tại
-      requestAnimationFrame(() => {
-        tempBlockPosition.current[blockId] = {
-          x: data.x,
-          y: data.y,
-        };
-      });
+      // Lưu trực tiếp vị trí hiện tại (loại bỏ requestAnimationFrame để giảm delay)
+      tempBlockPosition.current[blockId] = {
+        x: data.x,
+        y: data.y,
+      };
     };
   return (
     <Draggable
@@ -89,7 +88,8 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
           // }px`,
           borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
-          transition: "opacity 0.5s ease-in-out",
+          transition: "opacity 0.3s ease-in-out", // Giảm từ 0.5s xuống 0.3s để responsive hơn
+          willChange: isDraggable ? "transform" : "auto", // Tối ưu GPU cho drag
         }}
       >
         {/* Tên block, double click để chuyển sang chế độ xem bay */}
@@ -123,13 +123,13 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
                 style={{
                   border:
                     block.block === searchContainer?.block &&
-                    bayIndex === searchContainer?.bayIndex
-                      ? "2px solid red"
+                    bayIndex === Number(searchContainer?.bayIdx)
+                      ? `1px solid ${color}`
                       : "1px solid var(--border-color)",
                   borderRight:
                     block.block === searchContainer?.block &&
-                    bayIndex === searchContainer?.bayIndex
-                      ? "2px solid red"
+                    bayIndex === Number(searchContainer?.bayIdx)
+                      ? `1px solid ${color}`
                       : "1px solid var(--border-color)",
                   cursor: "pointer",
                   display: "flex",

@@ -223,7 +223,7 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
   return (
     <div style={modalOverlayStyle}>
       <Draggable handle=".modal-draggable-handle" bounds="parent">
-        <div style={modalContentStyle}>
+        <div style={modalContentStyle} className="filter-array-modal">
           <div style={modalHeaderStyle} className="modal-draggable-handle">
             <h3 style={{ margin: 0, fontSize: "16px" }}>{t("FilterArray")}</h3>
             <button

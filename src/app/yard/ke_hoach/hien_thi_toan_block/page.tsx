@@ -13,7 +13,10 @@ import {
   blockCoordinate,
   geBlockAllData,
   geBlockDetail,
+  getJobData,
   getPreviewSummary,
+  handlesearchContainer,
+  ModeType,
 } from "@/services/yard/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { ColorPickerProps, GetProp } from "antd";
@@ -29,6 +32,10 @@ import { TiDeleteOutline } from "react-icons/ti";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
 import "./index.scss";
+import { useSelector } from "react-redux";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
+import { useTranslations } from "next-intl";
 
 // Dynamic imports with loading states for better performance
 const YBayDetail = dynamic(() => import("./YBayDetail"), {
@@ -58,7 +65,7 @@ type Color = Extract<
   string | { cleared: any }
 >;
 
-// Memoize size configurations to prevent recreation
+// Memoize sz configurations to prevent recreation
 const sizeConfigs = {
   sizeMedium: {
     nameDisplay: "block",
@@ -316,7 +323,7 @@ export interface SearchContainer {
   bay: string;
   row: string;
   tier: string;
-  bayIndex: number;
+  bayIdx: string;
 }
 
 // Debounce utility function
@@ -333,6 +340,7 @@ const debounce = (func: (...args: any[]) => void, wait: number) => {
 };
 
 export default function DisplayEntireBlock() {
+  const mes = useTranslations("HandleNotion")
   // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
   const [allCellColors, setAllCellColors] = useState<{
     [blockBayKey: string]: { [cellKey: string]: any };
@@ -350,7 +358,7 @@ export default function DisplayEntireBlock() {
   const [radioFilter, setRadioFilter] = useState<string>("OPR");
   const [previewData, setPreviewData] = useState<string>("OPR");
   const [color, setColor] = useState<Color>();
-  const [mode, setMode] = useState("");
+  const [mode, setMode] = useState<ModeType>();
   const dragStartPosition = useRef({ x: 0, y: 0 });
   const [isDraggable, setIsDraggable] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -367,7 +375,7 @@ export default function DisplayEntireBlock() {
     Record<string, Record<string, boolean>>
   >({});
   const content3Ref = useRef<HTMLDivElement | null>(null);
-
+  const { shipData } = useSelector(selectShipData);
   // Thêm state để quản lý lưới
   const [gridLayout, setGridLayout] = useState<{
     rows: Array<Array<{ blockId: string; width: number; height: number }>>;
@@ -395,38 +403,44 @@ export default function DisplayEntireBlock() {
   const [selectedContainer, setSelectedContainer] = useState<any[]>([]);
   const [searchContainer, setSearchContainer] = useState<SearchContainer>();
 
-  // Memoize container search data
-  const containerSearchData = useMemo(
-    () => ({
-      cntrNo: "HLBU1133548",
-      block: "B1",
-      bay: "01",
-      row: "01",
-      tier: "1",
-      bayIndex: 2,
-    }),
-    []
-  );
+  // // Memoize container search data
+  // const containerSearchData = useMemo(
+  //   () => ({
+  //     cntrNo: "HLBU1133548",
+  //     block: "B1",
+  //     bay: "01",
+  //     row: "01",
+  //     tier: "1",
+  //     bayIndex: 2,
+  //   }),
+  //   []
+  // );
 
   // Optimize container search with useCallback
   const filteredContainers = useCallback(
-    (containerFilter: string): void => {
+    async (containerFilter: string): Promise<void> => {
       if (!containerFilter) {
         setSearchContainer(undefined);
         return;
       }
+      const res = await handlesearchContainer([{
+        key: "cntrNo",
+        type:FilterOperationType.Eq,
+        value: containerFilter,
+      }]);
+      const container = res.data 
       Modal.success({
         title: "Tìm kiếm",
-        content: `Container "${containerFilter}" đang ở bị trí ${containerSearchData.block}-${containerSearchData.bay}-${containerSearchData.row}-${containerSearchData.tier} !!!`,
+        content: `Container "${containerFilter}" đang ở bị trí ${container.block}-${container.bay}-${container.row}-${container.tier} !!!`,
         onOk: () => {
-          setSearchContainer(containerSearchData);
+          setSearchContainer(container);
         },
         onCancel: () => {
           setSearchContainer(undefined);
         },
       });
     },
-    [containerSearchData]
+    []
   );
 
   // Memoize grid layout calculation
@@ -500,72 +514,36 @@ export default function DisplayEntireBlock() {
     Record<string, { x: number; y: number }>
   >({});
 
-  const [jobList, setJobList] = useState([
-    {
-      jobId: 1,
-      type: "emf",
-      size: 40,
-      oprCD: "ONE",
-      contType: "G0",
-      cargoType: "GP",
-      hiCubic: 0,
-      gcNo: "G0",
-      gcSeq: 0,
-      total: 10,
-      planQty: 0,
-      stackQty: 0,
-      remainQty: 10,
-      availableQty: 10,
-    },
-    {
-      jobId: 2,
-      type: "emf",
-      size: 20,
-      oprCD: "SOC",
-      contType: "G0",
-      cargoType: "GP",
-      hiCubic: 0,
-      gcNo: "G0",
-      gcSeq: 0,
-      total: 5,
-      planQty: 0,
-      stackQty: 0,
-      remainQty: 5,
-      availableQty: 5,
-    },
-    {
-      jobId: 3,
-      type: "imf",
-      oprCD: "VOC",
-      contType: "G0",
-      cargoType: "GP",
-      hiCubic: 0,
-      gcNo: "G0",
-      gcSeq: 0,
-      size: 40,
-      total: 8,
-      planQty: 0,
-      stackQty: 0,
-      remainQty: 8,
-      availableQty: 8,
-    },
-    {
-      jobId: 4,
-      type: "imf",
-      size: 20,
-      oprCD: "VLC",
-      contType: "G0",
-      cargoType: "GP",
-      hiCubic: 0,
-      gcNo: "G0",
-      gcSeq: 0,
-      total: 6,
-      planQty: 0,
-      stackQty: 0,
-      remainQty: 6,
-      availableQty: 6,
-    },
-  ]);
+  const [jobList, setJobList] = useState<dtoBlockTopBayPlan[]>([]);
+  const [header, setHeader] = useState<string[]>([]);
+  const [showJobTable, setShowJobTable] = useState(true);
+  const [isLoadingJobData, setIsLoadingJobData] = useState(false);
+  
+  const fetchJobData = async (modeType: ModeType)=>{
+    if(!shipData || !modeType) return
+    setIsLoadingJobData(true);
+    try {
+      const res = await getJobData(shipData.shipCD!, shipData.shipYear!, shipData.shipVoy!, modeType);
+      setHeader(res.data.header); 
+      setJobList(res.data.data);
+    } catch (error) {
+      console.error("Error fetching job data:", error);
+      showError("Lỗi khi tải dữ liệu job");
+    } finally {
+      setIsLoadingJobData(false);
+    }
+  }
+
+  // Handle mode change from page.tsx - sync with JobTable
+  const handleModeChange = (newMode: ModeType) => {
+    setMode(newMode);
+    // Reset header and jobList trước khi fetch để UI cập nhật ngay lập tức
+    setHeader([]);
+    setJobList([]);
+    // Show JobTable when mode changes
+    setShowJobTable(true);
+    fetchJobData(newMode);
+  };
   // Brushing color
   const handleBrushCells = useCallback(
     (blockBayKey: string, cellKeys: string[], color: string | "delete") => {
@@ -579,10 +557,10 @@ export default function DisplayEntireBlock() {
             if (
               newBay[key] &&
               typeof newBay[key] === "object" &&
-              newBay[key].jobId === jobList[selectedJobIndex]?.jobId
+              newBay[key].uniqueKey === jobList[selectedJobIndex]?.uniqueKey
             ) {
               // Xóa ô cấm nếu đang xóa container 40'
-              if (newBay[key].jobInfo?.size === 40) {
+              if (newBay[key].jobInfo?.sz === 40) {
                 const [block, bay] = blockBayKey.split("_");
                 const nextBayKey = `${block}_${parseInt(bay) + 1}`;
                 const nextBayData = prev[nextBayKey] || {};
@@ -606,23 +584,23 @@ export default function DisplayEntireBlock() {
               const existingCell = newBay[key];
               const canBrush =
                 !existingCell ||
-                !existingCell.jobId ||
-                existingCell.jobId === currentJob?.jobId;
+                !existingCell.uniqueKey ||
+                existingCell.uniqueKey === currentJob?.uniqueKey;
 
               if (canBrush) {
                 newBay[key] = {
                   color: bgColor,
-                  jobId: currentJob?.jobId,
+                  uniqueKey: currentJob?.uniqueKey,
                   jobInfo: {
-                    size: currentJob?.size,
-                    contType: currentJob?.contType,
+                    sz: currentJob?.sz,
+                    tp: currentJob?.tp,
                   },
                   containerInfo: null,
                   cellType: "pending",
                 };
 
                 // Tạo ô cấm cho pending 40'
-                if (currentJob?.size === 40) {
+                if (currentJob?.sz === "40") {
                   const [block, bay] = blockBayKey.split("_");
                   const nextBayNumber = parseInt(bay) + 1;
                   const nextBayKey = `${block}_${nextBayNumber}`;
@@ -634,7 +612,7 @@ export default function DisplayEntireBlock() {
                     restrictedBy: {
                       bayKey: blockBayKey,
                       cellKey: key,
-                      jobId: currentJob?.jobId,
+                      uniqueKey: currentJob?.uniqueKey,
                     },
                   };
                   prev[nextBayKey] = nextBayData;
@@ -650,8 +628,8 @@ export default function DisplayEntireBlock() {
               const existingCell = newBay[key];
               const canBrush =
                 !existingCell ||
-                !existingCell.jobId ||
-                existingCell.jobId === currentJob?.jobId;
+                !existingCell.uniqueKey ||
+                existingCell.uniqueKey === currentJob?.uniqueKey;
 
               if (canBrush && availableContainers.length > 0) {
                 // Lấy container theo thứ tự
@@ -659,15 +637,15 @@ export default function DisplayEntireBlock() {
 
                 newBay[key] = {
                   color: bgColor,
-                  jobId: currentJob?.jobId,
+                  uniqueKey: currentJob?.uniqueKey,
                   jobInfo: {
-                    size: currentJob?.size,
-                    contType: currentJob?.contType,
+                    sz: currentJob?.sz,
+                    tp: currentJob?.tp,
                   },
                   containerInfo: {
                     oprCD: containerToPlace.oprCd,
                     status: containerToPlace.status,
-                    contType: containerToPlace.isoSztp,
+                    tp: containerToPlace.isoSztp,
                     cntrNo: containerToPlace.cntrNo,
                     weight: containerToPlace.weight,
                     position: containerToPlace.position,
@@ -676,7 +654,7 @@ export default function DisplayEntireBlock() {
                 };
 
                 // Tạo ô cấm cho container 40'
-                if (currentJob?.size === 40) {
+                if (currentJob?.sz === "40") {
                   const [block, bay] = blockBayKey.split("_");
                   const nextBayNumber = parseInt(bay) + 1;
                   const nextBayKey = `${block}_${nextBayNumber}`;
@@ -688,7 +666,7 @@ export default function DisplayEntireBlock() {
                     restrictedBy: {
                       bayKey: blockBayKey,
                       cellKey: key,
-                      jobId: currentJob?.jobId,
+                      uniqueKey: currentJob?.uniqueKey,
                       containerInfo: containerToPlace,
                     },
                   };
@@ -721,7 +699,7 @@ export default function DisplayEntireBlock() {
                 typeof cell === "object" &&
                 cell.color &&
                 cell.color !== "delete" &&
-                cell.jobId === job.jobId
+                cell.uniqueKey === job.uniqueKey
               ) {
                 planQty++;
               }
@@ -731,7 +709,7 @@ export default function DisplayEntireBlock() {
         return {
           ...job,
           planQty,
-          remainQty: job.total - planQty,
+          remainQty: job.qty - planQty,
         };
       })
     );
@@ -1252,6 +1230,7 @@ export default function DisplayEntireBlock() {
                           block={displayBlock}
                           index={index}
                           searchContainer={searchContainer}
+                          color={bgColor}
                           tempBlockPosition={tempBlockPosition}
                           handleDragStart={handleDragStart}
                           isDraggable={isDraggable}
@@ -1624,13 +1603,16 @@ export default function DisplayEntireBlock() {
                         label="Mode"
                         allowClear
                         showSearch
-                        options={[
-                          { label: "Import (Full)", value: "imf" },
-                          { label: "Import (Empty)", value: "ime" },
-                          { label: "Export (Full)", value: "emf" },
-                          { label: "Export (Empty)", value: "eme" },
-                        ]}
-                        onChange={(value) => setMode(value)}
+                        options={shipData?.shipCD ? [
+                          { label: mes("importFull"), value: "import_full" },
+                          { label: mes("importEmpty"), value: "import_empty" },
+                          { label: mes("exportFull"), value: "export_full" },
+                          { label: mes("exportEmpty"), value: "export_empty" },
+                        ]:[]}
+                        onChange={(value) => {
+                          setMode(value)
+                          fetchJobData(value)
+                        }}
                       />
                     </Col>
                   </Row>
@@ -1772,18 +1754,28 @@ export default function DisplayEntireBlock() {
         }
         content3={viewMode === "blocks" ? content3() : null}
       />
-      {mode && (
-        <JobTable
-          mode={mode}
-          setMode={setMode}
-          jobList={jobList}
-          contList={contList}
-          selectedJobIndex={selectedJobIndex}
-          onSelectJob={handleSelectJob}
-          selectedContainer={selectedContainer}
-          onSelectContainer={handleSelectContainer}
-        />
-      )}
+        {mode && showJobTable && (
+         <JobTable
+           key={mode} // Force re-mount when mode changes
+           mode={mode}
+           header={header}
+           setMode={setMode}
+           onModeChange={handleModeChange}
+           onClose={() => {
+             setShowJobTable(false);
+             setMode(undefined); // Reset mode khi đóng JobTable
+             setHeader([]);
+             setJobList([]);
+           }}
+           jobList={jobList}
+           contList={contList}
+           selectedJobIndex={selectedJobIndex}
+           onSelectJob={handleSelectJob}
+           selectedContainer={selectedContainer}
+           onSelectContainer={handleSelectContainer}
+           isLoadingJobData={isLoadingJobData}
+         />
+       )}
     </div>
   );
 }

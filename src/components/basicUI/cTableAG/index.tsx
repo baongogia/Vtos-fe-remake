@@ -775,6 +775,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             display: "flex",
             justifyContent: "space-between",
             gap: "10px",
+            alignItems: "center",
           }}
         >
           <div

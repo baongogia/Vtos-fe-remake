@@ -1,0 +1,175 @@
+// Slide Animation Utilities
+// Sử dụng giống như SearchContainer nhưng có thể tùy chỉnh hướng
+
+// Left slide (giống SearchContainer)
+.slide-container {
+  &.slide-left {
+    animation: slideInLeft 0.3s forwards;
+    
+    &.hidden {
+      animation: slideOutLeft 0.3s forwards;
+    }
+  }
+
+  &.slide-right {
+    animation: slideInRight 0.3s forwards;
+    
+    &.hidden {
+      animation: slideOutRight 0.3s forwards;
+    }
+  }
+
+  &.slide-up {
+    animation: slideInUp 0.3s forwards;
+    
+    &.hidden {
+      animation: slideOutUp 0.3s forwards;
+    }
+  }
+
+  &.slide-down {
+    animation: slideInDown 0.3s forwards;
+    
+    &.hidden {
+      animation: slideOutDown 0.3s forwards;
+    }
+  }
+}
+
+// Left animations (SearchContainer style)
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-150%);
+    opacity: 0;
+  }
+}
+
+// Right animations
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(150%);
+    opacity: 0;
+  }
+}
+
+// Up animations
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-150%);
+    opacity: 0;
+  }
+}
+
+// Down animations
+@keyframes slideInDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(150%);
+    opacity: 0;
+  }
+}
+
+// Fast version (0.2s)
+.slide-container-fast {
+  &.slide-left {
+    animation: slideInLeft 0.2s forwards;
+    &.hidden { animation: slideOutLeft 0.2s forwards; }
+  }
+
+  &.slide-right {
+    animation: slideInRight 0.2s forwards;
+    &.hidden { animation: slideOutRight 0.2s forwards; }
+  }
+
+  &.slide-up {
+    animation: slideInUp 0.2s forwards;
+    &.hidden { animation: slideOutUp 0.2s forwards; }
+  }
+
+  &.slide-down {
+    animation: slideInDown 0.2s forwards;
+    &.hidden { animation: slideOutDown 0.2s forwards; }
+  }
+}
+
+// Slow version (0.5s)
+.slide-container-slow {
+  &.slide-left {
+    animation: slideInLeft 0.5s forwards;
+    &.hidden { animation: slideOutLeft 0.5s forwards; }
+  }
+
+  &.slide-right {
+    animation: slideInRight 0.5s forwards;
+    &.hidden { animation: slideOutRight 0.5s forwards; }
+  }
+
+  &.slide-up {
+    animation: slideInUp 0.5s forwards;
+    &.hidden { animation: slideOutUp 0.5s forwards; }
+  }
+
+  &.slide-down {
+    animation: slideInDown 0.5s forwards;
+    &.hidden { animation: slideOutDown 0.5s forwards; }
+  }
+} 

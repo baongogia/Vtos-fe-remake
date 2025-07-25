@@ -1,35 +1,57 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useRef, useMemo, useState, useCallback, memo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
 // import "ag-grid-community/styles/ag-grid.css";
 // import "ag-grid-community/styles/ag-theme-alpine.css";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import "./index.scss";
-import SearchContainer from "@/components/SearchContainer";
 import Cbutton from "@/components/basicUI/Cbutton";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
+import { ModeType } from "@/services/yard/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Spin } from "antd";
 import { useTranslations } from "next-intl";
-import { AiOutlineCloseCircle, AiOutlineMinusCircle } from "react-icons/ai";
+import { AiOutlineMinusCircle } from "react-icons/ai";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { MdChromeReaderMode } from "react-icons/md";
+import { useSelector } from "react-redux";
+import "./index.scss";
 
 interface JobTableProps {
-  mode?: string;
-  setMode?: (mode: string) => void;
-  jobList?: any[];
+  mode?: ModeType;
+  header: string[];
+  setMode?: (mode: ModeType) => void;
+  onModeChange?: (mode: ModeType) => void;
+  jobList: dtoBlockTopBayPlan[];
   contList: any[];
   onSelectJob?: (job: any) => void;
   selectedJobIndex?: number | null;
   selectedContainer?: any[];
   onSelectContainer?: (container: any[]) => void;
+  onClose?: () => void; // Callback để đóng từ parent
+  isLoadingJobData?: boolean; // Loading state cho job data
 }
 
 // Cột bảng trên - Memoize columns to prevent recreation
 const jobTableColumnsDef = [
-  { headerName: "Size", field: "size", editable: false },
-  { headerName: "Total", field: "total", editable: false },
-  { headerName: "Plan Qty", field: "planQty", editable: false },
-  { headerName: "Stack Qty", field: "stackQty", editable: false },
-  { headerName: "Remain Qty", field: "remainQty", editable: false },
-  { headerName: "Available Qty", field: "availableQty", editable: false },
+  {
+    headerName: "Size",
+    field: "sz",
+    editable: false,
+    pinned: "left",
+    width: 120,
+  },
+  { headerName: "Total", field: "qty", editable: false, width: 120 },
+  { headerName: "Plan Qty", field: "planQty", editable: false, width: 150 },
+  { headerName: "Stack Qty", field: "stackQty", editable: false, width: 150 },
+  { headerName: "Remain Qty", field: "remainQty", editable: false, width: 150 },
+  {
+    headerName: "Available Qty",
+    field: "availableQty",
+    editable: false,
+    width: 200,
+  },
 ];
 // const header = [
 //   "slotPosition",
@@ -53,7 +75,7 @@ const jobTableColumnsDef = [
 //   ];
 
 const addColumnsByMode: Record<string, any[]> = {
-  imf: [
+  import_full: [
     { headerName: "Hi-Cubic", field: "hcChk", editable: false },
     { headerName: "G/C No", field: "equNo", editable: false },
     { headerName: "G/C Seq", field: "equSeq", editable: false },
@@ -63,19 +85,27 @@ const addColumnsByMode: Record<string, any[]> = {
     { headerName: "Cargo Type", field: "cargoType", editable: false },
     { headerName: "B/L No", field: "blNo", editable: false },
     { headerName: "Trans Type", field: "transType", editable: false },
+    { headerName: "Slot Position", field: "slotPosition", editable: false },
+    { headerName: "F/E", field: "fe", editable: false },
+    { headerName: "Wgt Grp", field: "wgtGrp", editable: false },
+    { headerName: "Delv", field: "delv", editable: false },
+    { headerName: "Fire Code", field: "fireCode", editable: false },
+    { headerName: "POL", field: "pol", editable: false },
+    { headerName: "POD", field: "pod", editable: false },
+    { headerName: "FPOD", field: "fpod", editable: false },
   ],
-  ime: [
+  import_empty: [
     { headerName: "Hi-Cubic", field: "hcChk", editable: false },
     { headerName: "G/C No", field: "equNo", editable: false },
     { headerName: "G/C Seq", field: "equSeq", editable: false },
-    { headerName: "OPR", field: "opr", editable: false },
+    { headerName: "OPR", field: "ptnrCode", editable: false },
     { headerName: "Destination", field: "fdest", editable: false },
     { headerName: "Cont Type", field: "tp", editable: false },
     { headerName: "B/L No", field: "blNo", editable: false },
     { headerName: "Trans Type", field: "transType", editable: false },
   ],
-  emf: [],
-  eme: [],
+  export_full: [],
+  export_empty: [],
 };
 
 // Cột bảng dưới - Memoize columns
@@ -107,50 +137,73 @@ const contListTableColumnsDef = [
 // Memoized component for better performance
 const JobTable = memo(function JobTable({
   mode,
+  header,
   jobList,
   contList,
   onSelectJob,
   selectedJobIndex,
-  setMode,
+  onModeChange,
   onSelectContainer,
+  isLoadingJobData,
 }: JobTableProps) {
-  const topGridRef = useRef(null);
-  const bottomGridRef = useRef(null);
+  const topGridRef = useRef<AgGridReact>(null);
+  const bottomGridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
-  const [visible, setVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [cntrNo, setCntrNo] = useState<string[]>([]);
+  // const [cntrNo, setCntrNo] = useState<string[]>([]);
+  // console.log("cntrNo", cntrNo);
+
   const [isMinimized, setIsMinimized] = useState(false);
-  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
-
-  // Memoize filtered job data to prevent recalculation on every render
-  const filteredJobData = useMemo(() => {
-    if (!jobList || !mode) return [];
-    return jobList.filter((job) => job.type === mode);
-  }, [jobList, mode]);
-
+  // const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [isBottomSectionVisible, setIsBottomSectionVisible] = useState(false);
+  const [isTopSectionCollapsed, setIsTopSectionCollapsed] = useState(false);
+  const [isBottomSectionCollapsed, setIsBottomSectionCollapsed] =
+    useState(false);
+  const { shipData } = useSelector(selectShipData);
   // Memoize top table columns to prevent recreation
   const topTableColumns = useMemo(() => {
-    if (mode && addColumnsByMode[mode]) {
+    if (mode && addColumnsByMode[mode] && header.length > 0) {
+      // Lọc chỉ những cột có field tồn tại trong header
+      const filteredColumns = addColumnsByMode[mode].filter((col) =>
+        header.includes(col.field)
+      );
       return [
         jobTableColumnsDef[0],
-        ...addColumnsByMode[mode],
+        ...filteredColumns,
         ...jobTableColumnsDef.slice(1),
       ];
     }
     return jobTableColumnsDef;
-  }, [mode]);
+  }, [mode, header]); // Thêm header vào dependencies
 
-  // Memoize mode title to prevent recalculation
-  const modeTitle = useMemo(() => {
-    const modeMap = {
-      imf: mes("importFull"),
-      ime: mes("importEmpty"),
-      emf: mes("exportFull"),
-      eme: mes("exportEmpty"),
-    };
-    return mode ? modeMap[mode as keyof typeof modeMap] : "";
-  }, [mode, mes]);
+  // Debug: Log khi columns thay đổi (can be removed in production)
+  // useEffect(() => {
+  //   console.log('Columns changed:', {
+  //     mode,
+  //     headerLength: header.length,
+  //     columnsCount: topTableColumns.length,
+  //     columnFields: topTableColumns.map(col => col.field)
+  //   });
+  // }, [topTableColumns, mode, header]);
+
+  // Reset bottom section visibility when no job is selected
+  useEffect(() => {
+    if (selectedJobIndex === null || selectedJobIndex === undefined) {
+      setIsBottomSectionVisible(false);
+      setIsBottomSectionCollapsed(false);
+    }
+  }, [selectedJobIndex]);
+
+  // // Memoize mode title to prevent recalculation
+  // const modeTitle = useMemo(() => {
+  //   const modeMap = {
+  //     import_full: mes("importFull"),
+  //     import_empty: mes("importEmpty"),
+  //     export_full: mes("exportFull"),
+  //     export_empty: mes("exportEmpty"),
+  //   };
+  //   return mode ? modeMap[mode as keyof typeof modeMap] : "";
+  // }, [mode, mes]);
 
   // Use useCallback for event handlers to prevent recreation
   const handleRowJobClicked = useCallback(
@@ -160,12 +213,12 @@ const JobTable = memo(function JobTable({
         typeof onSelectJob === "function"
       ) {
         const realIndex = jobList?.findIndex(
-          (j) => j === filteredJobData[params.node.rowIndex]
+          (j) => j === jobList[params.node.rowIndex]
         );
         onSelectJob(realIndex);
       }
     },
-    [onSelectJob, jobList, filteredJobData]
+    [onSelectJob, jobList]
   );
 
   const handleRowContClicked = useCallback(
@@ -225,131 +278,341 @@ const JobTable = memo(function JobTable({
     }
   }, []);
 
-  const handleClose = useCallback(() => {
-    setVisible(false);
-    setTimeout(() => {
-      setMode?.("");
-    }, 300);
-  }, [setMode]);
+  // const handleClose = useCallback(() => {
+  //   if (containerRef.current) {
+  //     const container = containerRef.current;
+  //     container.style.transition = "opacity 0.3s ease-out";
+  //     container.style.opacity = "0";
+
+  //     setTimeout(() => {
+  //       setVisible(false);
+  //       if (onClose) {
+  //         onClose(); // Notify parent component
+  //       }
+  //     }, 300); // Wait for fade animation to complete
+  //   } else {
+  //     setVisible(false);
+  //     if (onClose) {
+  //       onClose(); // Notify parent component
+  //     }
+  //   }
+  // }, [onClose]);
+
+  // Handle mode change - sync với page component
+  const handleModeChange = useCallback(
+    (newMode: ModeType) => {
+      if (onModeChange) {
+        onModeChange(newMode); // This will handle both setMode and fetchJobData
+      }
+    },
+    [onModeChange]
+  );
 
   // Memoize row class getter to prevent recreation
   const getRowClass = useCallback(
     (params: any) => {
       return selectedJobIndex !== null &&
         selectedJobIndex !== undefined &&
-        params.data.jobId === jobList?.[selectedJobIndex]?.jobId
+        params.data.uniqueKey === jobList?.[selectedJobIndex]?.uniqueKey
         ? "ag-row-selected"
         : "";
     },
     [selectedJobIndex, jobList]
   );
 
-  const handleSearchContainerSubmit = useCallback((data: string[]) => {
-    setCntrNo(data);
-    setIsSearchContainerOpen(false);
+  // const handleSearchContainerSubmit = useCallback((data: string[]) => {
+  //   setCntrNo(data);
+  //   setIsSearchContainerOpen(false);
+  // }, []);
+
+  // Toggle collapse/expand handlers
+  const handleToggleTopSection = useCallback(() => {
+    setIsTopSectionCollapsed((prev) => !prev);
   }, []);
+
+  const handleToggleBottomSection = useCallback(() => {
+    setIsBottomSectionCollapsed((prev) => !prev);
+  }, []);
+
+  // Handle drag start - remove transitions
+  const handleDragStart = useCallback(() => {
+    if (containerRef.current) {
+      containerRef.current.style.transition = "none";
+    }
+  }, []);
+
+  // Handle drag stop - restore transitions
+  const handleDragStop = useCallback(() => {
+    if (containerRef.current) {
+      containerRef.current.style.transition = "";
+    }
+  }, []);
+
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    topGridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const onFilterTextBoxChanged2 = useCallback(() => {
+    bottomGridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  // const buttonPropsContainer = {
+  //   return: (
+  //     <>
+  //       <div
+  //         className="button-container"
+  //         style={{
+  //           display: "flex",
+  //           justifyContent: "flex-end",
+  //           alignItems: "center",
+  //           gap: "12px",
+  //           flexWrap: "wrap",
+  //         }}
+  //       >
+  //         <Cbutton
+  //           className="btn-add"
+  //           origin={{
+  //             bgcolor: "#FFF",
+  //             color: "#5DC9EF",
+  //             hoverBgColor: "#5DC9EF",
+  //             hoverColor: "#fff",
+  //             border: "1px solid gray",
+  //           }}
+  //           onClick={() => setIsSearchContainerOpen(true)}
+  //         >
+  //           {mes("searchCont")}
+  //         </Cbutton>
+  //         <SearchContainer
+  //           isOpen={isSearchContainerOpen}
+  //           onClose={() => setIsSearchContainerOpen(false)}
+  //           onSubmit={handleSearchContainerSubmit}
+  //         />
+
+  //         {/* Removed collapse button from here */}
+  //       </div>
+  //     </>
+  //   ),
+  // };
 
   return (
     <>
-      <Draggable defaultPosition={{ x: 0, y: 0 }} disabled={isMinimized}>
+      <Draggable
+        defaultPosition={{ x: 0, y: 0 }}
+        onStart={handleDragStart}
+        onStop={handleDragStop}
+      >
         <div
           ref={containerRef}
           className={`job-table-container fade-anim ${
-            visible ? "fade-in" : "fade-out"
-          } ${isMinimized ? "minimized-icon" : ""}`}
+            isMinimized ? "minimized-icon" : ""
+          }`}
           style={{
-            pointerEvents: visible ? "auto" : "none",
-            cursor: isMinimized ? "pointer" : "move",
+            cursor: "move",
+            border: "2px solid #04c2c2",
           }}
           onClick={isMinimized ? handleRestore : undefined}
         >
           {isMinimized ? (
             <div className="minimized-icon-content">
-              <MdChromeReaderMode size={35} />
+              <MdChromeReaderMode size={30} style={{ marginTop: "30px" }} />
             </div>
           ) : (
-            <>
-              <div className="window-header">
-                <div className="window-title">{modeTitle}</div>
-                <div className="window-controls">
-                  <AiOutlineMinusCircle
-                    onClick={handleMinimize}
-                    style={{ cursor: "pointer" }}
-                    className="minimize-icon"
-                    size={32}
-                  />
-                  <AiOutlineCloseCircle
-                    size={32}
-                    style={{ cursor: "pointer" }}
-                    className="close-icon"
-                    onClick={handleClose}
-                    title="Close"
-                  />
+            <Spin spinning={isLoadingJobData} tip="Đang tải dữ liệu...">
+              <>
+                <div className="window-header">
+                  <div className="window-title-container">
+                    {/* <div className="window-title">{modeTitle}</div> */}
+
+                    <div className="mode-selector">
+                      <Cselect
+                        value={mode}
+                        style={{
+                          width: "220px",
+                          borderRadius: 6,
+                          height: "36px",
+                        }}
+                        placeholder="Chọn Mode"
+                        allowClear
+                        showSearch
+                        options={
+                          shipData?.shipCD
+                            ? [
+                                {
+                                  label: mes("importFull"),
+                                  value: "import_full",
+                                },
+                                {
+                                  label: mes("importEmpty"),
+                                  value: "import_empty",
+                                },
+                                {
+                                  label: mes("exportFull"),
+                                  value: "export_full",
+                                },
+                                {
+                                  label: mes("exportEmpty"),
+                                  value: "export_empty",
+                                },
+                              ]
+                            : []
+                        }
+                        onChange={handleModeChange}
+                      />
+                    </div>
+                    <div>
+                      <Cbutton
+                        onClick={() => setIsBottomSectionVisible(true)}
+                        disabled={selectedJobIndex === null}
+                        origin={{
+                          bgcolor:
+                            selectedJobIndex !== null ? "#04c2c2" : "#ccc",
+                          color: selectedJobIndex !== null ? "#fff" : "#666",
+                          hoverBgColor:
+                            selectedJobIndex !== null ? "#039999" : "#ccc",
+                          hoverColor: "#fff",
+                          border: "1px solid #ccc",
+                        }}
+                        style={{
+                          cursor:
+                            selectedJobIndex !== null
+                              ? "pointer"
+                              : "not-allowed",
+                          opacity: selectedJobIndex !== null ? 1 : 0.6,
+                        }}
+                      >
+                        Assign Port
+                      </Cbutton>
+                    </div>
+                  </div>
+                  <div className="window-controls">
+                    <AiOutlineMinusCircle
+                      onClick={handleMinimize}
+                      style={{ cursor: "pointer" }}
+                      className="minimize-icon"
+                      size={32}
+                    />
+                    {/* <AiOutlineCloseCircle
+                      size={32}
+                      style={{ cursor: "pointer" }}
+                      className="close-icon"
+                      onClick={handleClose}
+                      title="Close"
+                    /> */}
+                  </div>
                 </div>
-              </div>
 
-              <div className="window-content">
-                {/* Top table with optimized props */}
-                <AgGridComponent
-                  rowData={filteredJobData}
-                  columnDefs={topTableColumns}
-                  gridRef={topGridRef}
-                  columnFlex={0}
-                  onRowClicked={handleRowJobClicked}
-                  getRowClass={getRowClass}
-                />
-
-                {/* Search section with memoized components */}
-                <div
-                  style={{ display: "flex", gap: "12px", marginBottom: "12px" }}
-                >
-                  <Cbutton
-                    className="btn-add"
-                    origin={{
-                      bgcolor: "#FFF",
-                      color: "#5DC9EF",
-                      hoverBgColor: "#5DC9EF",
-                      hoverColor: "#fff",
-                      border: "1px solid gray",
-                    }}
-                    onClick={() => setIsSearchContainerOpen(true)}
+                {/* Collapse Controls - Fixed position on the right */}
+                <div className="collapse-controls-vertical">
+                  {/* Top Section Collapse Button */}
+                  <div
+                    className="collapse-button vertical"
+                    onClick={handleToggleTopSection}
+                    title={
+                      isTopSectionCollapsed
+                        ? "Expand top section"
+                        : "Collapse top section"
+                    }
                   >
-                    {mes("searchCont")}
-                  </Cbutton>
-                  <SearchContainer
-                    isOpen={isSearchContainerOpen}
-                    onClose={() => setIsSearchContainerOpen(false)}
-                    onSubmit={handleSearchContainerSubmit}
-                  />
-                  <span
+                    {isTopSectionCollapsed ? (
+                      <FiChevronDown />
+                    ) : (
+                      <FiChevronUp />
+                    )}
+                  </div>
+
+                  {/* Bottom Section Collapse Button - Only show when bottom section is visible */}
+                  {isBottomSectionVisible && (
+                    <>
+                      <div
+                        className="collapse-button vertical"
+                        onClick={handleToggleBottomSection}
+                        title={
+                          isBottomSectionCollapsed
+                            ? "Expand bottom section"
+                            : "Collapse bottom section"
+                        }
+                      >
+                        {isBottomSectionCollapsed ? (
+                          <FiChevronDown />
+                        ) : (
+                          <FiChevronUp />
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="window-content">
+                  <div
+                    className={`collapsible-section ${
+                      isTopSectionCollapsed ? "collapsed" : "expanded"
+                    }`}
                     style={{
-                      paddingTop: "7px",
-                      paddingLeft: "4px",
-                      paddingRight: "12px",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "black",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
+                      maxHeight: isTopSectionCollapsed ? "0px" : "2000px",
                     }}
                   >
-                    ({cntrNo.length} cont)
-                  </span>
-                </div>
+                    <AgGridComponent
+                      rowData={jobList}
+                      columnDefs={topTableColumns}
+                      gridRef={topGridRef}
+                      columnFlex={0}
+                      onRowClicked={handleRowJobClicked}
+                      getRowClass={getRowClass}
+                      showSearch
+                      inputSearchProps={{
+                        id: "filter-text-box",
+                        placeholder: mes("search"),
+                        onInput: onFilterTextBoxChanged,
+                      }}
+                    />
+                  </div>
 
-                {/* Bottom table */}
-                <AgGridComponent
-                  rowData={contList}
-                  columnDefs={contListTableColumnsDef}
-                  gridRef={bottomGridRef}
-                  columnFlex={0}
-                  rowSelection="multiple"
-                  onSelectionChanged={handleSelectionChanged}
-                  onRowClicked={handleRowContClicked}
-                />
-              </div>
-            </>
+                  {/* Bottom section - only show when job is selected and Assign Port is clicked */}
+                  {isBottomSectionVisible && (
+                    <div style={{ marginTop: "16px" }}>
+                      <div
+                        className={`collapsible-section ${
+                          isBottomSectionCollapsed ? "collapsed" : "expanded"
+                        }`}
+                        style={{
+                          maxHeight: isBottomSectionCollapsed
+                            ? "0px"
+                            : "1500px",
+                        }}
+                      >
+                        <>
+                          {/* Search section with memoized components */}
+
+                          {/* Bottom table */}
+                          <AgGridComponent
+                            rowData={contList}
+                            columnDefs={contListTableColumnsDef}
+                            gridRef={bottomGridRef}
+                            columnFlex={0}
+                            maxRowsVisible={2}
+                            rowSelection="multiple"
+                            onSelectionChanged={handleSelectionChanged}
+                            onRowClicked={handleRowContClicked}
+                            showSearch
+                            inputSearchProps={{
+                              id: "filter-text-box",
+                              placeholder: mes("search"),
+                              onInput: onFilterTextBoxChanged2,
+                            }}
+                          />
+                        </>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            </Spin>
           )}
         </div>
       </Draggable>
