@@ -57,7 +57,7 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 interface FormValues {
   shipKeyFromForm?: string;
   contSize?: string[];
@@ -92,9 +92,13 @@ const ContainerListChange: React.FC = () => {
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const options = ["20", "40", "45"];
-  const contPropertyOp = ["Dry", "Reffer", "Other"];
+  const contPropertyOp = [
+    { value: "Dry", label: t("characteristics.dry") },
+    { value: "Reffer", label: t("characteristics.reffer") },
+    { value: "Other", label: t("characteristics.other") },
+  ];
   const defaultCntrCheckedValues = ["All", ...options];
-  const defaultContPropertyCheckedValues = ["All", ...contPropertyOp];
+  const defaultContPropertyCheckedValues = ["All", ...contPropertyOp.map(item => item.value)];
   // Khai báo kiểu dữ liệu của checkedValues là string[]
   const [contSize, setContSizeCheckedValues] = useState<string[]>(
     defaultCntrCheckedValues
@@ -122,7 +126,7 @@ const ContainerListChange: React.FC = () => {
   // Hàm xử lý khi giá trị thay đổi
   const handleCheckboxChangeContProperty = (values: string[]) => {
     if (values.includes("All")) {
-      setContPropertyCheckedValues(["All", ...contPropertyOp]);
+      setContPropertyCheckedValues(["All", ...contPropertyOp.map(item => item.value)]);
     } else {
       setContPropertyCheckedValues(values);
     }
@@ -132,8 +136,8 @@ const ContainerListChange: React.FC = () => {
     { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
   ]);
   const [shipCDOptions, setShipCDOptions] = useState<
     { label: string; value: string }[]
@@ -1177,7 +1181,7 @@ const ContainerListChange: React.FC = () => {
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
               showWarning(
-                "Không có kích cỡ nội bộ nào phù hợp hãng khai thác ."
+                t("noLocalSztp")
               );
               return;
             }
@@ -1188,7 +1192,7 @@ const ContainerListChange: React.FC = () => {
               return prev;
             });
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              t("noLocalSztpForOperator")
             );
             return;
           }
@@ -1206,7 +1210,7 @@ const ContainerListChange: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(t("errorLocalsztp"));
         }
       }
 
@@ -1230,7 +1234,7 @@ const ContainerListChange: React.FC = () => {
           if (res.data.data.length <= 0) {
             updateRowChanges({ isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(t("localSztpNotFound"));
             return;
           }
 
@@ -1241,7 +1245,7 @@ const ContainerListChange: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(t("errorValidatingLocalSztp"));
         }
       }
       // Cập nhật mảng changedValues
@@ -1308,7 +1312,7 @@ const ContainerListChange: React.FC = () => {
       return; // Dừng lại nếu có lỗi
     }
     if (editedRows.length === 0) {
-      showWarning(mes("noChangesToSave"));
+      showInfo(mes("noChangesToSave"));
       return;
     }
 
@@ -1405,16 +1409,16 @@ const ContainerListChange: React.FC = () => {
                         onChange={handleCheckboxChangeContProperty}
                       >
                         {/* Checkbox "Tất cả" */}
-                        <Checkbox value="All">Tất cả</Checkbox>
+                        <Checkbox value="All">{t("characteristics.all")}</Checkbox>
                         {/* Checkbox các lựa chọn */}
                         {contPropertyOp.map((option) => (
                           <Checkbox
-                            key={option}
+                            key={option.value}
                             style={{ marginRight: "16px" }}
-                            value={option}
+                            value={option.value}
                             disabled={contProperty.includes("All")}
                           >
-                            {option}
+                            {option.label}
                           </Checkbox>
                         ))}
                       </Checkbox.Group>
@@ -1428,7 +1432,7 @@ const ContainerListChange: React.FC = () => {
                       onChange={handleCheckboxChange}
                     >
                       {/* Checkbox "Tất cả" */}
-                      <Checkbox value="All">Tất cả</Checkbox>
+                      <Checkbox value="All">{t("characteristics.all")}</Checkbox>
                       {/* Checkbox các lựa chọn */}
                       {options.map((option) => (
                         <Checkbox
@@ -1555,8 +1559,8 @@ const ContainerListChange: React.FC = () => {
                         label={`${t("domesticOrForeign")}`}
                         options={[
                           { value: null, label: "*" },
-                          { value: "L", label: "Hàng nội" },
-                          { value: "F", label: "Hàng ngoại" },
+                          { value: "L", label: t("domestic") },
+                          { value: "F", label: t("foreign") },
                         ]}
                       />
                     </Form.Item>

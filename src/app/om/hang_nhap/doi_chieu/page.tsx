@@ -5,7 +5,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -62,12 +62,12 @@ const Reconcile: React.FC = () => {
     { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
   ]);
   const [modeOptions] = useState([
-    { value: "NTAU", label: "Nhập tàu" },
-    { value: "NGTH", label: "Nhập giao thẳng" },
+    { value: "NTAU", label: t("inboundVoyage") },
+    { value: "NGTH", label: t("directImport") },
   ]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -270,12 +270,12 @@ const Reconcile: React.FC = () => {
             // Thêm "localSztp" vào danh sách lỗi
             if (!mLocalSztp) {
               showWarning(
-                "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+                t("noLocalSztpForOperator")
               );
               return;
             }
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              t("noLocalSztpForOperator")
             );
             return;
           }
@@ -289,7 +289,7 @@ const Reconcile: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(t("errorSztp"));
         }
       }
 
@@ -320,7 +320,7 @@ const Reconcile: React.FC = () => {
               updateRowChanges({ cIsoSztp: null });
             }
 
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(t("localSztpNotExist"));
             return;
           }
           const mIsoSztp = res.data.data[0]?.isoSztp || "";
@@ -332,7 +332,7 @@ const Reconcile: React.FC = () => {
           }
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(t("errorValidateInternalSize"));
         }
       }
       // Cập nhật mảng changedValues
@@ -1279,6 +1279,10 @@ const Reconcile: React.FC = () => {
   );
 
   const onSave = useCallback(async () => {
+    if (changedValues.length === 0) {
+      showInfo(mes("info.noChanges"));
+      return;
+    }
     try {
       const shipKeyFromForm = form.getFieldValue("shipKey");
       await Promise.all(
@@ -1514,3 +1518,4 @@ const Reconcile: React.FC = () => {
 };
 
 export default Reconcile;
+  

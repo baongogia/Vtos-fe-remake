@@ -9,7 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import "@/app/globals.css";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning, showInfo } from "@/hooks/useNotification";
 
 // Định nghĩa interface BlockGrading
 export interface BlockGrading {
@@ -20,6 +20,7 @@ export interface BlockGrading {
 
 const BlockGrading: React.FC = () => {
   const t = useTranslations("BlockGrading");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<BlockGrading[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -64,8 +65,12 @@ const BlockGrading: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
+    if (editedRows.length === 0) {
+      showInfo(mes("info.noChanges"));
+      return;
+    }
     console.log("All Edited Rows: ", editedRows);
-    showSuccess("Data saved successfully!");
+    showSuccess(mes("success.saveData"));
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
@@ -87,9 +92,9 @@ const BlockGrading: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      showSuccess(`${newRowsCount} rows added successfully!`);
+      showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      showError("Please enter a valid number of rows to add.");
+      showError(mes("error.enterValidRowsCount"));
     }
   }, [newRowsCount, rowData]);
 
@@ -108,9 +113,9 @@ const BlockGrading: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      showSuccess("Selected rows deleted successfully!");
+      showSuccess(mes("success.rowsDeleted"));
     } else {
-      showWarning("No rows selected to delete.");
+      showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData]);
 
@@ -158,7 +163,7 @@ const BlockGrading: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={6.3}
               columnFlex={1}
             />
           </>

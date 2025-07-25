@@ -729,7 +729,21 @@
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa."
-    }
+    },
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "inboundVoyage": "Nhập tàu",
+    "directImport": "Nhập giao thẳng",
+    "import": "Nhập tàu",
+    "importStorage": "Nhập kho",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
+    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+    "pleaseSelectFile": "Vui lòng chọn một tệp để nhập.",
+    "failedImport": "Nhập dữ liệu không thành công. Vui lòng kiểm tra định dạng tệp.",
+    "unexpectedErrorImport": "Đã xảy ra lỗi không mong muốn trong quá trình nhập.",
+    "importSuccess": "dòng đã được nhập thành công"
   },
   "StowageBayPlan": {
     "CusID": "Chủ hàng",
@@ -912,13 +926,32 @@
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
     "fpod": "Cảng đích",
-    "Errorsztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "error_validate_internal_size": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
-    "error_duplicate_vpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
-    "error_invalid_vpos_length": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
-    "error_vpos_errors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
+    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+    "errorDuplicateVpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
+    "errorInvalidVposLength": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
+    "errorVposErrors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
     "vPosError": "Vị trí trùng hoặc không tồn tại!!!",
-    "vPosErrorRepeat": "Vị trí không tồn tại, vui lòng thử lại sau."
+    "vPosErrorRepeat": "Vị trí không tồn tại, vui lòng thử lại sau.",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
+    "vposMustBe6Chars": "Vị trí phải có đúng 6 ký tự",
+    "cont40EvenBay20Odd": "Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ",
+    "cont20Odd": "Container 20 phải nhập bay lẻ",
+    "cont40Even": "Container 40 phải nhập bay chẵn",
+    "containerExists": "Container {cntrNo} đã tồn tại trong danh sách",
+    "errorSearchContainer": "Lỗi khi tìm kiếm thông tin container",
+    "pleaseSelectFile": "Vui lòng chọn file để import.",
+    "failedImport": "Import dữ liệu thất bại. Vui lòng kiểm tra định dạng file.",
+    "unexpectedErrorImport": "Đã xảy ra lỗi không xác định khi import.",
+    "totalRowsError": "Tổng cộng có {count} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.",
+    "importSuccess": "Import thành công {count} dòng.",
+    "updateSuccess": "Cập nhật dữ liệu thành công",
+    "errorSearchCont": "Đã xảy ra lỗi khi tìm kiếm container trong API.",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "inboundVoyage": "Nhập tàu",
+    "directImport": "Nhập giao thẳng"
   },
   "Reconcile": {
     "dMethodCD": "Phương thức giao nhận",
@@ -1113,7 +1146,15 @@
     "createdBy": "Tạo bởi",
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
-    "fpod": "Cảng đích"
+    "fpod": "Cảng đích",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "inboundVoyage": "Nhập tàu",
+    "directImport": "Nhập giao thẳng",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
+    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
   },
   "TransitContainer": {
     "size": "Kích cỡ nội bộ",
@@ -1172,7 +1213,24 @@
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
-    "truyvan": "Truy vấn"
+    "truyvan": "Truy vấn",
+    "inboundVoyage": "Nhập tàu",
+    "directImport": "Nhập giao thẳng",
+    "vposMustBe6Chars": "Vị trí (vPos) phải có đúng 6 ký tự",
+    "cont20Odd": "Container 20 phải nhập bay lẻ",
+    "cont40Even": "Container 40 phải nhập bay chẵn",
+    "cont40EvenBay20Odd": "Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ",
+    "selectSizeBeforeBlock": "Vui lòng chọn kích cỡ trước khi chọn Block",
+    "errorGetBlock": "Có lỗi xảy ra khi tải các tùy chọn cho Block",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
+    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+    "errorDuplicateVpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
+    "errorInvalidVposLength": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
+    "errorVposErrors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
+    "totalRowsError": "Tổng cộng có {count} dòng lỗi. Vui lòng kiểm tra và sửa lỗi trước khi tiếp tục.",
+    "Class": "CLASS"
   },
   "ContainerListQuery": {
     "stt": "Số thứ tự",
@@ -2287,6 +2345,10 @@
     "errorUpdate": "Cập nhật thất bại!"
   },
   "HandleNotion": {
+    "importFull": "Hàng nhập (Container hàng)",
+    "importEmpty": "Hàng nhập (Container rỗng)",
+    "exportFull": "Hàng xuất (Container hàng)",
+    "exportEmpty": "Hàng xuất (Container rỗng)",
     "warningg": "Cảnh báo",
     "errorr": "Lỗi",
     "infoo": "Thông tin",
@@ -2846,10 +2908,7 @@
     "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
     "errorLocalsztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
     "localSztpNotFound": "Kích cỡ nội bộ không tồn tại",
-    "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
-    "dry": "Khô",
-    "reffer": "Lạnh",
-    "other": "Khác"
+    "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
   },
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm...",
@@ -4983,7 +5042,13 @@
     "search": "Tìm kiếm",
     "switchToAddMode": "Chuyển sang chế độ Thêm",
     "switchToDeleteMode": "Chuyển sang chế độ Xóa",
-    "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết"
+    "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết",
+    "errorFetchShip": "Không thể lấy dữ liệu lịch trình tàu.",
+    "addContainersSuccess": "Thêm {count} containers thành công!",
+    "updateContainersSuccess": "Cập nhật {count} containers thành công!",
+    "deleteContainersSuccess": "Xóa {count} containers thành công!",
+    "saveError": "Lưu dữ liệu thất bại!",
+    "Save": "Lưu"
   },
   "MenuConfiguration": {
     "menu": "Danh sách",
