@@ -15,7 +15,7 @@ export default function PanelTemplatesPopover({
   layoutType,
   toggleInput,
   setToggleInput,
-  closePopover
+  closePopover,
 }: IPanelTemplatesPopoverProps) {
   const [checkAll, setCheckAll] = useState(false);
 
@@ -41,8 +41,8 @@ export default function PanelTemplatesPopover({
 
   // Effect to check if all toggles are true or not, update checkAll accordingly
   useEffect(() => {
-    const allChecked = toggleInput.every(val => val === true);
-    const anyUnchecked = toggleInput.some(val => val === false);
+    const allChecked = toggleInput.every((val) => val === true);
+    const anyUnchecked = toggleInput.some((val) => val === false);
 
     if (allChecked) {
       setCheckAll(true); // All are checked, so enable the switch
@@ -51,40 +51,67 @@ export default function PanelTemplatesPopover({
     }
   }, [toggleInput]);
 
-  const heightSetting = [7, 8, 9, 10, 6, 13].includes(layoutType) ? 200 : [3, 4, 14, 11, 12].includes(layoutType) ? 150 : 80;
+  const heightSetting = [7, 8, 9, 10, 6, 13].includes(layoutType)
+    ? 200
+    : [3, 4, 14, 11, 12].includes(layoutType)
+    ? 150
+    : 80;
 
   return (
-    <div className="template-card" style={{ width: 240, height: heightSetting }}>
+    <div
+      className="template-card"
+      style={{ width: 240, height: heightSetting, overflow: "hidden" }}
+    >
       <LayoutContent
         layoutType={layoutType}
         content1={
           <div onClick={() => handleToggleInput(0)} className="content conten1">
-            <input className="checkbox" type="checkbox" checked={toggleInput[0]} readOnly />
+            <input
+              className="checkbox"
+              type="checkbox"
+              checked={toggleInput[0]}
+              readOnly
+            />
           </div>
         }
         content2={
           <div onClick={() => handleToggleInput(1)} className="content conten2">
-            <input className="checkbox" type="checkbox" checked={toggleInput[1]} readOnly />
+            <input
+              className="checkbox"
+              type="checkbox"
+              checked={toggleInput[1]}
+              readOnly
+            />
           </div>
         }
         content3={
           <div onClick={() => handleToggleInput(2)} className="content conten3">
-            <input className="checkbox" type="checkbox" checked={toggleInput[2]} readOnly />
+            <input
+              className="checkbox"
+              type="checkbox"
+              checked={toggleInput[2]}
+              readOnly
+            />
           </div>
         }
         content4={
           <div onClick={() => handleToggleInput(3)} className="content conten4">
-            <input className="checkbox" type="checkbox" checked={toggleInput[3]} readOnly />
+            <input
+              className="checkbox"
+              type="checkbox"
+              checked={toggleInput[3]}
+              readOnly
+            />
           </div>
         }
       />
-      <div className="checkbox-wrapper-14">
-        <input 
-          id="s1-14" 
-          type="checkbox" 
-          className="switch" 
+      <div style={{ marginTop: 24 }} className="checkbox-wrapper-14">
+        <input
+          id="s1-14"
+          type="checkbox"
+          className="switch"
           checked={checkAll} // Bind the checkAll state to the checkbox
-          onChange={handleSwitch} 
+          onChange={handleSwitch}
         />
         <label htmlFor="s1-14">Chọn tất cả</label>
       </div>

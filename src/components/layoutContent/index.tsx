@@ -13,6 +13,7 @@ type LayoutContentProps = {
   option?: {
     sizeAdjust?: sizeArray; // Optional size adjustment
     floatButton?: boolean; // Optional full size adjustment
+    hideContent?: number; // Optional flag to hide content
   };
 };
 
@@ -228,25 +229,30 @@ function LayoutContent({
           <section
             style={{
               display: "flex",
-              gap: "12px",
             }}
           >
             <section
-              className="content1"
+              className={`content1 ${
+                option?.hideContent === 1 ? "hideContent" : ""
+              }`}
               style={{
                 flex: 6.5,
                 padding: "12px",
                 width: "65%",
                 height: "75vh",
+                marginRight: "12px",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
                 overflowY: "auto",
+                display: option?.hideContent === 1 ? "none" : "block",
               }}
             >
               {content1} {/* Left content */}
             </section>
             <section
-              className="content2"
+              className={`content2 ${
+                option?.hideContent === 2 ? "hideContent" : ""
+              }`}
               style={{
                 flex: 3.5,
                 width: "35%",
@@ -263,7 +269,9 @@ function LayoutContent({
 
           {/* Bottom section for content3 */}
           <section
-            className="content3"
+            className={`content3 ${
+              option?.hideContent === 3 ? "hideContent" : ""
+            }`}
             style={{
               width: "auto",
               height: "auto",
@@ -275,7 +283,9 @@ function LayoutContent({
             {content3} {/* Bottom content */}
           </section>
           <section
-            className="content4"
+            className={`content4 ${
+              option?.hideContent === 4 ? "hideContent" : ""
+            }`}
             style={{
               width: "auto",
               height: "auto",

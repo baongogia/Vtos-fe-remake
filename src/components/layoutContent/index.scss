@@ -7,5 +7,10 @@ html.dark {
     color: var(--text-primary) !important;
   }
 }
-    
-    
+
+[class*="layoutType"] .content1.hideContent,
+[class*="layoutType"] .content2.hideContent,
+[class*="layoutType"] .content3.hideContent,
+[class*="layoutType"] .content4.hideContent {
+  display: none !important;
+}

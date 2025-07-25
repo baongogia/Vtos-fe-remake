@@ -125,6 +125,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: ca("terminal"),
       },
       {
+        menu: "/ca/danh_muc_chung/tat_ca_cong_viec",
+        moduleName: t("categoryModule"),
+        category: ca("title_group_1"),
+        subCategoryName: ca("alljob"),
+      },
+      {
         menu: "/ca/danh_muc_chung/thong_tin_cang",
         moduleName: t("categoryModule"),
         category: ca("title_group_1"),
@@ -1356,8 +1362,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   return (
     <>
       <div
+        className="header-container"
         style={{
-          display: "flex",
           zIndex: 5,
           paddingBottom: "1.5vh",
           justifyContent: "flex-start",

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { dtoTerminalInformation } from "./../../model/ca/danh_muc_chung/terminalInformation";
 import api from "@/config/axios";
 import { dtoCntrSztpMap } from "@/model/ca/container/cntrSztpMap";
@@ -279,7 +280,10 @@ export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
   return api.post("/v1/berth/notice-vessel-service-dtl", data);
 };
 
-export const updateNoticeVesselServiceDtl = (id: string, data: dtoNoticeVesselServiceDtl) => {
+export const updateNoticeVesselServiceDtl = (
+  id: string,
+  data: dtoNoticeVesselServiceDtl
+) => {
   return api.put(`/v1/berth/notice-vessel-service-dtl/${id}`, data);
 };
 
@@ -308,6 +312,24 @@ export const getEquipment = () => {
   return api.get(`v1/category/equipment`);
 };
 
+// Danh mục bảng
 export const getCategoryTable = () => {
   return api.get(`/v1/category/table`);
+};
+
+// All job types
+export const getAllJob = () => {
+  return api.get(`/v1/category/all-job-type`);
+};
+export const addAllJob = (data: any) => {
+  return api.post("/v1/category/all-job-type", data);
+};
+export const updateAllJob = (id: string, data: any) => {
+  return api.put(`/v1/category/all-job-type/${id}`, data);
+};
+export const deleteAllJob = (id: string) => {
+  return api.delete(`/v1/category/all-job-type/${id}`);
+};
+export const getAllJobById = (id: string) => {
+  return api.get(`/v1/category/all-job-type/${id}`);
 };

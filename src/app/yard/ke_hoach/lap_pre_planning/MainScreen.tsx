@@ -43,7 +43,7 @@ import { AiOutlineLineChart } from "react-icons/ai";
 import { FaSortAmountDown } from "react-icons/fa";
 import { GrView } from "react-icons/gr";
 import { RiArrowGoBackFill } from "react-icons/ri";
-import  { SelectBarge } from "./chooseBarge";
+import { SelectBarge } from "./chooseBarge";
 import "./index.scss";
 import TooltipDetail from "./components/TooltipDetail";
 import BlockRenderer from "./components/BlockRender";
@@ -53,10 +53,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
-import {
-  TbLayoutSidebarLeftCollapseFilled,
-  TbLayoutSidebarLeftExpandFilled,
-} from "react-icons/tb";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 export interface BlockPreplanView {
   seq: number;
@@ -620,7 +617,9 @@ const MainScreen: React.FC = () => {
         try {
           const res = await createPrePlanning(payloadAdd);
           if (res.data) {
-            showSuccess(t("addContainersSuccess", { count: payloadAdd.length }));
+            showSuccess(
+              t("addContainersSuccess", { count: payloadAdd.length })
+            );
           }
         } catch (error: any) {
           showError(error?.response?.data?.message || "Lỗi khi thêm container");
@@ -631,7 +630,9 @@ const MainScreen: React.FC = () => {
         try {
           const res = await updatePrePlanning(updatePayload);
           if (res.data) {
-            showSuccess(t("updateContainersSuccess", { count: updatePayload.length }));
+            showSuccess(
+              t("updateContainersSuccess", { count: updatePayload.length })
+            );
           }
         } catch (error: any) {
           showError(
@@ -644,7 +645,9 @@ const MainScreen: React.FC = () => {
         try {
           const res = await deletePrePlanning(deletePayload);
           if (res.status === 204) {
-            showSuccess(t("deleteContainersSuccess", { count: deletePayload.length }));
+            showSuccess(
+              t("deleteContainersSuccess", { count: deletePayload.length })
+            );
           }
         } catch (error: any) {
           showError(error?.response?.data?.message || "Lỗi khi xóa container");
@@ -689,34 +692,48 @@ const MainScreen: React.FC = () => {
   }
 
   return (
-    <div className={`mainScreen-area${isDeleteMode ? " delete-mode" : ""}`}>
-      {/* Toggle side bar */}
+    <div
+      className={`mainScreen-area${isDeleteMode ? " delete-mode" : ""}`}
+      style={{ position: "relative" }}
+    >
       <div
         style={{
-          position: "absolute",
-          top: -60,
-          right: -10,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 50,
-          zIndex: 10,
+          position: "fixed",
+          top: "39%",
+          left: `${isSidebarVisible ? "21%" : "1%"}`,
+          transform: "translateY(-50%)",
+          zIndex: 100,
+          transition: "left 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
-        onClick={() => setIsSidebarVisible((prev) => !prev)}
       >
-        {isSidebarVisible ? (
-          <TbLayoutSidebarLeftCollapseFilled
-            size={40}
-            style={{ cursor: "pointer" }}
-            color="rgb(4, 58, 115)"
-          />
-        ) : (
-          <TbLayoutSidebarLeftExpandFilled
-            size={40}
-            style={{ cursor: "pointer" }}
-            color="rgb(4, 58, 115)"
-          />
-        )}
+        <div
+          onClick={() => setIsSidebarVisible((prev) => !prev)}
+          style={{
+            width: 20,
+            height: 640,
+            borderRadius: 4,
+            display: "flex",
+            alignItems: "center",
+            backgroundColor: "var(--background-color)",
+            justifyContent: "center",
+            cursor: "pointer",
+            outline: "none",
+            flexDirection: "column",
+            position: "relative",
+            border: "1.5px solid #cbd4e1",
+            transition: "background 0.2s, box-shadow 0.2s",
+          }}
+          className="sidebar-toggle-bar"
+          title={isSidebarVisible ? t("hideSidebar") : t("showSidebar")}
+        >
+          <span style={{ flex: 1 }}></span>
+          {isSidebarVisible ? (
+            <FiChevronLeft size={32} color="#045a73" />
+          ) : (
+            <FiChevronRight size={32} color="#045a73" />
+          )}
+          <span style={{ flex: 1 }}></span>
+        </div>
       </div>
       {/* Side bar */}
       <div
@@ -732,7 +749,6 @@ const MainScreen: React.FC = () => {
           zIndex: 1,
           backgroundColor: "var(--background-color)",
           boxShadow: isSidebarVisible ? "0 2px 8px #eaf5fa33" : "none",
-          overflow: "hidden",
           transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
@@ -1221,6 +1237,7 @@ const MainScreen: React.FC = () => {
         style={{
           width: isSidebarVisible ? "80%" : "100%",
           paddingLeft: isSidebarVisible ? "100px" : 0,
+          marginLeft: isSidebarVisible ? 0 : 12,
           transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
@@ -1378,6 +1395,12 @@ const MainScreen: React.FC = () => {
           </div>
         </div>
       )}
+      <style jsx global>{`
+        .sidebar-toggle-bar:hover {
+          background: #eaf5fa;
+          box-shadow: 0 4px 16px #5dc9ef44;
+        }
+      `}</style>
     </div>
   );
 };

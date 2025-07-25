@@ -891,7 +891,7 @@ function CraneAllocation() {
                                   textAlign: "center",
                                 }}
                               >
-                               {t("hatchCover")}
+                                {t("hatchCover")}
                               </div>
                             )}
                           </div>
@@ -909,6 +909,11 @@ function CraneAllocation() {
       <div style={{ height: "calc(100vh - 130px)" }}>
         <LayoutContent
           layoutType={6}
+          option={{
+            sizeAdjust: [6.5, 3.5],
+            floatButton: true,
+            hideContent: 4,
+          }}
           content1={
             <>
               <div>
@@ -1081,8 +1086,7 @@ function CraneAllocation() {
                                     onContextMenu={(e) => {
                                       e.preventDefault();
                                       if (currentAction === "VIEW") {
-                                        showWarning(t("pleaseLockFirst")
-                                        );
+                                        showWarning(t("pleaseLockFirst"));
                                         return;
                                       }
                                       if (currentUserName === lockBy) {
@@ -1121,7 +1125,9 @@ function CraneAllocation() {
                                           );
                                         }
                                       } else {
-                                        showWarning(t("cannotOperateLocked", { lockBy }));
+                                        showWarning(
+                                          t("cannotOperateLocked", { lockBy })
+                                        );
                                       }
                                     }}
                                   >
@@ -1143,7 +1149,9 @@ function CraneAllocation() {
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               if (currentAction === "VIEW") {
-                                                showWarning(t("pleaseLockFirst"));
+                                                showWarning(
+                                                  t("pleaseLockFirst")
+                                                );
                                                 return;
                                               }
                                               if (currentUserName === lockBy) {
@@ -1155,7 +1163,7 @@ function CraneAllocation() {
                                               }
                                             }}
                                           >
-                                           {t("delete")}
+                                            {t("delete")}
                                           </button>
                                         )
                                       }
@@ -1243,9 +1251,7 @@ function CraneAllocation() {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       if (currentAction === "VIEW") {
-                                        showWarning(
-                                          t("pleaseLockFirst")
-                                        );
+                                        showWarning(t("pleaseLockFirst"));
                                         return;
                                       }
                                       if (exSeq[section].lock === true) return;
@@ -1293,7 +1299,9 @@ function CraneAllocation() {
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               if (currentAction === "VIEW") {
-                                                showWarning(t("pleaseLockFirst"));
+                                                showWarning(
+                                                  t("pleaseLockFirst")
+                                                );
                                                 return;
                                               }
                                               if (currentUserName === lockBy) {
@@ -1380,7 +1388,8 @@ function CraneAllocation() {
                       }}
                     >
                       <p style={{ color: "blue" }}>
-                      {t("import")} <br /> {t("quantity")} <br /> {ImExQty?.totalImQty || 0}
+                        {t("import")} <br /> {t("quantity")} <br />{" "}
+                        {ImExQty?.totalImQty || 0}
                       </p>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ImQty.map((hatch) => (
@@ -1458,7 +1467,8 @@ function CraneAllocation() {
                       }}
                     >
                       <p style={{ color: "red" }}>
-                      {t("export")} <br /> {t("quantity")} <br /> {ImExQty?.totalExQty || 0}
+                        {t("export")} <br /> {t("quantity")} <br />{" "}
+                        {ImExQty?.totalExQty || 0}
                       </p>
                       <div style={{ display: "flex", gap: "3px" }}>
                         {ExQty.map((hatch) => (
@@ -1546,7 +1556,9 @@ function CraneAllocation() {
                 }}
               >
                 <div className="vesselSche-button">
-                  <Cbutton onClick={handleAddClick}>{t("vesselSchedule")}</Cbutton>
+                  <Cbutton onClick={handleAddClick}>
+                    {t("vesselSchedule")}
+                  </Cbutton>
                 </div>
                 <div>
                   <Cbutton
