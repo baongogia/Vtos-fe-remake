@@ -1,0 +1,86 @@
+.slide-modal-background {
+  position: fixed;
+  top: 10%;
+  left: 35%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.slide-modal-content {
+  cursor: move;
+  background: white;
+  width: 100%;
+  padding: 20px;
+  max-width: 600px;
+  border-radius: 8px;
+  border: 2px solid #04c2c2;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  position: relative;
+}
+
+.slide-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  cursor: pointer;
+  color: #666;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    color: #ff4d4f;
+  }
+}
+
+.slide-modal-title {
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 20px;
+  
+  h2 {
+    margin: 0;
+    color: #333;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.slide-modal-body {
+  min-height: 100px;
+}
+
+// Dark mode support
+html.dark {
+  .slide-modal-content {
+    background: #2c2c2c;
+    border: 2px solid #555;
+    color: #fff;
+  }
+
+  .slide-modal-close {
+    color: #ccc;
+    
+    &:hover {
+      color: #ff7875;
+    }
+  }
+
+  .slide-modal-title h2 {
+    color: #fff;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .slide-modal-background {
+    top: 5%;
+    left: 50%;
+  }
+  
+  .slide-modal-content {
+    max-width: 90vw;
+    padding: 15px;
+  }
+} 
