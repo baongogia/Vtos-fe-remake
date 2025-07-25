@@ -1,8 +1,9 @@
-import { useState, useCallback } from 'react';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { useState, useCallback } from "react";
 
 interface UseSlideAnimationOptions {
   duration?: number; // milliseconds
-  direction?: 'left' | 'right' | 'up' | 'down';
+  direction?: "left" | "right" | "up" | "down";
 }
 
 interface UseSlideAnimationReturn {
@@ -15,7 +16,7 @@ interface UseSlideAnimationReturn {
 
 export const useSlideAnimation = ({
   duration = 300,
-  direction = 'left'
+  direction = "left",
 }: UseSlideAnimationOptions = {}): UseSlideAnimationReturn => {
   const [isVisible, setIsVisible] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -46,6 +47,6 @@ export const useSlideAnimation = ({
     isAnimating,
     show,
     hide,
-    toggle
+    toggle,
   };
-}; 
+};

@@ -32,6 +32,7 @@ interface BlockDraggableProps {
   searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
   radioFilter: string;
   color?: string
+  
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block

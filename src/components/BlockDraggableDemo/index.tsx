@@ -19,7 +19,7 @@ const BlockDraggableDemo: React.FC = () => {
       mxtier: 6,
     },
     {
-      id: "2", 
+      id: "2",
       block: "B",
       x: 250,
       y: 50,
@@ -29,27 +29,33 @@ const BlockDraggableDemo: React.FC = () => {
     },
     {
       id: "3",
-      block: "C", 
+      block: "C",
       x: 50,
       y: 200,
       mxbay: 2,
       mxrow: 3,
       mxtier: 4,
-    }
+    },
   ]);
 
   // Animation settings
-  const [slideDirection, setSlideDirection] = useState<'left' | 'right' | 'up' | 'down'>('left');
-  const [slideSpeed, setSlideSpeed] = useState<'fast' | 'normal' | 'slow'>('normal');
+  const [slideDirection, setSlideDirection] = useState<
+    "left" | "right" | "up" | "down"
+  >("left");
+  const [slideSpeed, setSlideSpeed] = useState<"fast" | "normal" | "slow">(
+    "normal"
+  );
   const [enableSlideAnimation, setEnableSlideAnimation] = useState(true);
   const [isDraggable, setIsDraggable] = useState(true);
 
   // Block states
   const [loadedBlocks, setLoadedBlocks] = useState<Record<string, boolean>>({});
   const [loadedBays] = useState<Record<string, Record<string, boolean>>>({});
-  
+
   // Refs and handlers
-  const tempBlockPosition = useRef<Record<string, { x: number; y: number }>>({});
+  const tempBlockPosition = useRef<Record<string, { x: number; y: number }>>(
+    {}
+  );
 
   const handleDragStart = (blockId: string) => () => {
     console.log(`Drag started for block: ${blockId}`);
@@ -61,15 +67,15 @@ const BlockDraggableDemo: React.FC = () => {
   };
 
   const toggleBlock = (blockId: string) => {
-    setLoadedBlocks(prev => ({
+    setLoadedBlocks((prev) => ({
       ...prev,
-      [blockId]: !prev[blockId]
+      [blockId]: !prev[blockId],
     }));
   };
 
   const showAllBlocks = () => {
     const newState: Record<string, boolean> = {};
-    blocks.forEach(block => {
+    blocks.forEach((block) => {
       newState[block.id] = true;
     });
     setLoadedBlocks(newState);
@@ -137,10 +143,8 @@ const BlockDraggableDemo: React.FC = () => {
               <Button type="primary" onClick={showAllBlocks}>
                 Show All Blocks
               </Button>
-              <Button onClick={hideAllBlocks}>
-                Hide All Blocks
-              </Button>
-              {blocks.map(block => (
+              <Button onClick={hideAllBlocks}>Hide All Blocks</Button>
+              {blocks.map((block) => (
                 <Button
                   key={block.id}
                   type={loadedBlocks[block.id] ? "default" : "dashed"}
@@ -155,19 +159,22 @@ const BlockDraggableDemo: React.FC = () => {
       </Card>
 
       {/* Demo Container */}
-      <div 
-        style={{ 
-          position: "relative", 
-          height: "400px", 
-          border: "2px dashed #ccc", 
+      <div
+        style={{
+          position: "relative",
+          height: "400px",
+          border: "2px dashed #ccc",
           marginTop: "20px",
-          overflow: "hidden"
+          overflow: "hidden",
         }}
       >
         <div style={{ padding: "10px", background: "#f5f5f5" }}>
-          <strong>Demo Area - Kéo thả các blocks (với slide animation giống SearchContainer)</strong>
+          <strong>
+            Demo Area - Kéo thả các blocks (với slide animation giống
+            SearchContainer)
+          </strong>
         </div>
-        
+
         {blocks.map((block, index) => (
           <BlockDraggable
             key={block.id}
@@ -187,18 +194,20 @@ const BlockDraggableDemo: React.FC = () => {
             sizeSmall={10}
             viewMode="blocks"
             radioFilter=""
-            // Slide animation props
-            slideDirection={slideDirection}
-            slideSpeed={slideSpeed}
-            enableSlideAnimation={enableSlideAnimation}
           />
         ))}
       </div>
 
       {/* Usage Guide */}
       <Card title="📖 Hướng dẫn sử dụng" style={{ marginTop: "20px" }}>
-        <pre style={{ background: "#f5f5f5", padding: "15px", borderRadius: "5px" }}>
-{`// Import BlockDraggable
+        <pre
+          style={{
+            background: "#f5f5f5",
+            padding: "15px",
+            borderRadius: "5px",
+          }}
+        >
+          {`// Import BlockDraggable
 import BlockDraggable from "@/app/yard/ke_hoach/hien_thi_toan_block/BlockDraggable";
 
 // Sử dụng với slide animation
@@ -226,4 +235,4 @@ import BlockDraggable from "@/app/yard/ke_hoach/hien_thi_toan_block/BlockDraggab
   );
 };
 
-export default BlockDraggableDemo; 
+export default BlockDraggableDemo;
