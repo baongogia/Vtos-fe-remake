@@ -10,7 +10,7 @@ import { getCategoryTable } from "@/services/ca/api";
 import { getApiLog } from "@/services/his/api";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row, Steps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -39,6 +39,9 @@ interface ApiHistoryRecord {
 
 const DetailButtonRenderer = (props: ICellRendererParams) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [modalContentStep, setModalContentStep] = useState<
+    { title: string; description: string; status: any }[]
+  >([]);
   const [modalContent, setModalContent] = useState("");
   const t = useTranslations("ApiHistory"); // Use translations for the button text
   // Remove horizontal scrollbar
@@ -55,11 +58,26 @@ const DetailButtonRenderer = (props: ICellRendererParams) => {
   const handleClick = () => {
     const field = props.colDef?.field;
     if (field) {
-      setModalContent(`Details for ${field}: ${props.data[field]}`);
+      setModalContent(`${t("detail")} ${field}: ${props.data[field]}`);
       setIsModalVisible(true);
+      if (props.colDef?.cellRendererParams?.action) {
+        const arr = Array.isArray(props.data[field]) ? props.data[field] : [];
+        const filteredArr = arr.filter(
+          (item: any) => Array.isArray(item) && item.length >= 2 && item[1]
+        );
+        const mapped = filteredArr.map((item: any) => ({
+          title: item[0],
+          description: item[1],
+          status: "process",
+        }));
+        setModalContentStep(mapped);
+      } else {
+        setModalContentStep([]); // reset nếu không phải action
+      }
     } else {
       setModalContent("No field information available.");
       setIsModalVisible(true);
+      setModalContentStep([]);
     }
   };
 
@@ -83,75 +101,86 @@ const DetailButtonRenderer = (props: ICellRendererParams) => {
         </Button>
       </div>
       <Modal
-        title="Details"
+        title={t("detail")} // Translated modal title
         visible={isModalVisible}
         onOk={handleClose}
         onCancel={handleClose}
-        width={800}
+        width={modalContentStep.length > 4 ? 300 : 800}
         footer={false}
       >
-        {/* Hiển thị JSON với màu sắc nếu có thể parse, nếu không thì hiển thị bình thường */}
-        {(() => {
-          let jsonStr = "";
-          let isJson = false;
-          const splitIdx = modalContent.indexOf(":");
-          const valueStr =
-            splitIdx !== -1
-              ? modalContent.slice(splitIdx + 1).trim()
-              : modalContent;
-          try {
-            const json = JSON.parse(valueStr);
-            jsonStr = JSON.stringify(json, null, 2);
-            isJson = true;
-          } catch {
-            jsonStr = valueStr;
-          }
+        {modalContentStep.length > 0 ? (
+          <Steps
+            direction={modalContentStep.length > 4 ? "vertical" : "horizontal"}
+            size="default"
+            // current={modalContentStep.length - 1}
+            items={modalContentStep}
+            // items={modalContentStep.map((step) => ({
+            //   ...step,
+            //   status: "process",
+            // }))}
+          />
+        ) : (
+          (() => {
+            let jsonStr = "";
+            let isJson = false;
+            const splitIdx = modalContent.indexOf(":");
+            const valueStr =
+              splitIdx !== -1
+                ? modalContent.slice(splitIdx + 1).trim()
+                : modalContent;
+            try {
+              const json = JSON.parse(valueStr);
+              jsonStr = JSON.stringify(json, null, 2);
+              isJson = true;
+            } catch {
+              jsonStr = valueStr;
+            }
 
-          // Hàm tô màu cho JSON
-          function syntaxHighlight(json: string) {
-            if (!json) return "";
-            json = json
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;");
-            return json.replace(
-              /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-              function (match) {
-                let color = "#fff";
-                if (/^"/.test(match)) {
-                  if (/:$/.test(match)) {
-                    color = "#e7c06f"; // key
+            function syntaxHighlight(json: string) {
+              if (!json) return "";
+              json = json
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+              return json.replace(
+                /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+                function (match) {
+                  let color = "#fff";
+                  if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                      color = "#e7c06f";
+                    } else {
+                      color = "#0a7295ff";
+                    }
+                  } else if (/true|false/.test(match)) {
+                    color = "#ff7f50";
+                  } else if (/null/.test(match)) {
+                    color = "#d3d3d3";
                   } else {
-                    color = "#0a7295ff"; // string
+                    color = "#a5e075";
                   }
-                } else if (/true|false/.test(match)) {
-                  color = "#ff7f50"; // boolean
-                } else if (/null/.test(match)) {
-                  color = "#d3d3d3"; // null
-                } else {
-                  color = "#a5e075"; // number
+                  return `<span style="color:${color}">${match}</span>`;
                 }
-                return `<span style="color:${color}">${match}</span>`;
-              }
-            );
-          }
+              );
+            }
 
-          return isJson ? (
-            <pre
-              style={{
-                background: "transparent",
-                color: "#0a7295ff",
-                padding: 12,
-                borderRadius: 6,
-                fontSize: 14,
-                overflowX: "auto",
-              }}
-              dangerouslySetInnerHTML={{ __html: syntaxHighlight(jsonStr) }}
-            />
-          ) : (
-            <p>{modalContent}</p>
-          );
-        })()}
+            return isJson ? (
+              <pre
+                style={{
+                  background: "transparent",
+                  color: "#0a7295ff",
+                  padding: 12,
+                  borderRadius: 6,
+                  fontSize: 14,
+                  overflowX: "auto",
+                }}
+                dangerouslySetInnerHTML={{ __html: syntaxHighlight(jsonStr) }}
+              />
+            ) : (
+              <p>{modalContent}</p>
+            );
+          })()
+        )}
       </Modal>
     </>
   );
@@ -207,7 +236,7 @@ const ApiHistory: React.FC = () => {
     (async () => {
       try {
         const res = await getCategoryTable();
-        const models = Array.isArray(res?.data?.models) ? res.data.models : [];
+        const models = Array.isArray(res?.data?.data) ? res.data.data : [];
         const options = [
           { label: "Tất cả", value: "" },
           ...models.map((model: string) => ({ label: model, value: model })),
@@ -281,8 +310,14 @@ const ApiHistory: React.FC = () => {
       cellRenderer: DetailButtonRenderer,
     },
     { field: "message", headerName: t("message"), editable: false },
-    { field: "resource", headerName: t("resource"), editable: false },
-    { field: "action", headerName: t("action"), editable: false },
+    {
+      field: "action",
+      headerName: t("action"),
+      editable: false,
+      //truyền param vào cellRenderer để sử dụng
+      cellRendererParams: { action: "action" },
+      cellRenderer: DetailButtonRenderer,
+    },
     { field: "terminalCode", headerName: t("terminalCode"), editable: false },
     { field: "requestId", headerName: t("requestId"), editable: false },
   ]);
@@ -344,7 +379,7 @@ const ApiHistory: React.FC = () => {
             errorStack: trace.errorStack || "",
             message: log.message || trace.message || "",
             resource: trace.resource || "",
-            action: trace.action || "",
+            action: trace.tableEffect || "",
             terminalCode: trace.terminalCode || "",
             requestId: trace.requestId || "",
           };
@@ -366,7 +401,7 @@ const ApiHistory: React.FC = () => {
             errorStack: metadata.errorStack || "",
             message: log.message || metadata.message || "",
             resource: metadata.resource || "",
-            action: metadata.action || "",
+            action: metadata.tableEffect || "",
             terminalCode: metadata.terminalCode || "",
             requestId: metadata.requestId || "",
           };
@@ -426,10 +461,6 @@ const ApiHistory: React.FC = () => {
       </div>
     ),
   };
-  useEffect(() => {
-    setCurrentPage(1);
-    fetchDataCus(currentPage, pageSize);
-  }, []);
 
   return (
     <div className="apiHistory-container">
@@ -480,6 +511,7 @@ const ApiHistory: React.FC = () => {
               <Col span={4}>
                 <Form.Item name="level" style={{ padding: 0, margin: 0 }}>
                   <Cselect
+                    showSearch
                     label="Trạng thái"
                     allowClear
                     options={LEVEL_OPTIONS}
@@ -489,6 +521,7 @@ const ApiHistory: React.FC = () => {
               <Col span={4}>
                 <Form.Item name="action" style={{ padding: 0, margin: 0 }}>
                   <Cselect
+                    showSearch
                     label={t("action")}
                     allowClear
                     options={ACTION_OPTIONS}
@@ -498,6 +531,7 @@ const ApiHistory: React.FC = () => {
               <Col span={4}>
                 <Form.Item name="tableEffect" style={{ padding: 0, margin: 0 }}>
                   <Cselect
+                    showSearch
                     label="Tên bảng"
                     allowClear
                     options={tableEffectOptions}

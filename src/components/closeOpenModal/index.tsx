@@ -25,8 +25,31 @@ export default function CloseOpenModal({
   const [toggleInput, setToggleInput] = useState<boolean[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // --- FULLSCREEN API HANDLING ---
   useEffect(() => {
-    setToggleInput(new Array(contentClasses.length).fill(false));
+    const handleFullscreenChange = () => {
+      const isFullScreen = document.fullscreenElement === document.documentElement;
+      setFullScreenMode(isFullScreen);
+      if (isFullScreen) {
+        document.body.classList.add("fullscreen-app");
+      } else {
+        document.body.classList.remove("fullscreen-app");
+      }
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.body.classList.remove("fullscreen-app");
+    };
+  }, []);
+
+  useEffect(() => {
+    setToggleInput((prev) => {
+      if (prev.length !== contentClasses.length) {
+        return new Array(contentClasses.length).fill(false);
+      }
+      return prev;
+    });
   }, [contentClasses]);
 
   useEffect(() => {
@@ -42,18 +65,13 @@ export default function CloseOpenModal({
         if (/\bcontent\d+\b/.test(className)) {
           const contentIndex =
             parseInt(className.replace("content", ""), 10) - 1;
-          console.log(contentIndex);
           if (toggleInput[contentIndex]) {
-            console.log("hided");
             el.classList.add("hide");
           } else {
-            console.log("changed");
             el.classList.remove("hide");
           }
         }
       });
-
-      console.log("toggleInput", toggleInput); // Debugging the state
     }
   }, [toggleInput]); // Run when toggleInput changes
 
@@ -93,7 +111,15 @@ export default function CloseOpenModal({
   };
 
   const handleFullScreenToggle = () => {
-    setFullScreenMode(!fullScreenMode);
+    if (!fullScreenMode) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    } else {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    }
   };
 
   return floatButton ? (
@@ -104,18 +130,20 @@ export default function CloseOpenModal({
         }`}
       >
         <div className="close-open-modal__content">{children}</div>
-        <FloatButton
-          setToggleInput={setToggleInput}
-          toggleInput={toggleInput}
-          pushPanel={pushPanel}
-          fullScreenEnabled={fullScreenEnabled}
-          handleFullScreenToggle={handleFullScreenToggle}
-          handleToggle={handleToggle}
-          layoutType={layoutType}
-          isOpen={isOpen}
-          key={1}
-          fullScreen={fullScreenMode}
-        />
+        {!fullScreenMode && (
+          <FloatButton
+            setToggleInput={setToggleInput}
+            toggleInput={toggleInput}
+            pushPanel={pushPanel}
+            fullScreenEnabled={fullScreenEnabled}
+            handleFullScreenToggle={handleFullScreenToggle}
+            handleToggle={handleToggle}
+            layoutType={layoutType}
+            isOpen={isOpen}
+            key={1}
+            fullScreen={fullScreenMode}
+          />
+        )}
       </div>
     </div>
   ) : (

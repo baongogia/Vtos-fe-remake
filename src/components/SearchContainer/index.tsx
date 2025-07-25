@@ -81,7 +81,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
     setTimeout(() => {
       setIsAnimating(false);
       onClose();
-    }, 500); // Match this with CSS animation duration
+    }, 300); // Match with CSS animation duration (0.3s)
   };
   const handlePaste = useCallback((event: ClipboardEvent) => {
     const clipboardData = event.clipboardData;

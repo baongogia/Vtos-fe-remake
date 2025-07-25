@@ -160,18 +160,18 @@
   // Pagination arrow custom color
   .ag-paging-panel {
     .ag-paging-button {
-     .ag-icon{
-      color: #000000 !important; // Màu xanh dương cho mũi tên enabled
-      font-size: 18px;
-      transition: color 0.2s;
-      &:hover:not(.ag-disabled) {
-        color: #000000 !important; // Đậm hơn khi hover
+      .ag-icon {
+        color: #000000 !important; // Màu xanh dương cho mũi tên enabled
+        font-size: 18px;
+        transition: color 0.2s;
+        &:hover:not(.ag-disabled) {
+          color: #000000 !important; // Đậm hơn khi hover
+        }
+        &.ag-disabled {
+          color: #000000 !important; // Màu xám khi disabled
+          cursor: not-allowed;
+        }
       }
-      &.ag-disabled {
-        color: #000000 !important; // Màu xám khi disabled
-        cursor: not-allowed;
-      }
-     }
     }
   }
 }
@@ -536,3 +536,9 @@
     height: 10px;
   }
 }
+
+// @media (max-width: 1000px) {
+//   .filter-array-modal {
+//     scale: 0.5;
+//   }
+// }
