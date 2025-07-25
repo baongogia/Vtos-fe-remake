@@ -109,7 +109,7 @@ export default function SubAreaDefine() {
       await form.validateFields(); // Validate lại form
 
       if (!area) {
-        showError(t("please_enter_area"));
+        showError(t("pleaseEnterArea"));
         return;
       }
       const payload = {
@@ -126,20 +126,20 @@ export default function SubAreaDefine() {
           Object.keys(payload) as (keyof typeof payload)[]
         ).some((key) => payload[key] !== initialValues?.[key]);
         if (!hasChanges) {
-          showInfo(t("no_changes_to_update"));
+          showInfo(t("noChangesToUpdate"));
           return;
         }
         await updateAreaYard(values.id, payload);
-        showSuccess(`${t("update_sub_area_prefix")} ${values.area} ${t("sub_area_suffix")}`);
+        showSuccess(`${t("updateSubAreaPrefix")} ${values.area} ${t("subAreaSuffix")}`);
         setInitialValues(payload); // Update initial values after successful update
       } else {
         await createAreaYard(payload);
-        showSuccess(`${t("create_sub_area_prefix")} ${values.area} ${t("sub_area_suffix")}`);
+        showSuccess(`${t("createSubAreaPrefix")} ${values.area} ${t("subAreaSuffix")}`);
         setInitialValues(payload); // Set initial values after creation
       }
     } catch (error: any) {
       showError(
-        t("save_sub_area_error") + (error.response?.data || error.message)
+        t("saveSubAreaError") + (error.response?.data || error.message)
       );
     }
   };
@@ -195,7 +195,7 @@ export default function SubAreaDefine() {
               <Col span={12}>
                 <Cselect
                   style={{ width: "100%", height: 36, borderRadius: 8 }}
-                  label={t("port_code")}
+                  label={t("portCode")}
                   value={terminalCode}
                   disabled
                 />
@@ -205,7 +205,7 @@ export default function SubAreaDefine() {
                 <Form.Item
                   style={{ margin: 0 }}
                   name={"area"}
-                  rules={[{ required: true, message: t("please_enter_area") }]}
+                  rules={[{ required: true, message: t("pleaseEnterArea") }]}
                 >
                   <CSelectSAreaEdit
                     style={{ width: "100%", height: 36 }}
@@ -247,7 +247,7 @@ export default function SubAreaDefine() {
                       paddingRight: 8,
                     }}
                   >
-                    {t("sub_area_info")}
+                    {t("subAreaInfo")}
                   </div>
                 </div>
               </Col>
@@ -258,24 +258,24 @@ export default function SubAreaDefine() {
                   rules={[
                     {
                       required: true,
-                      message: t("please_enter_purpose_of_use"),
+                      message: t("pleaseEnterPurposeOfUse"),
                     },
                   ]}
                 >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("purpose_of_use")}
+                    label={t("purposeOfUse")}
                     options={[
-                      { label: t("close_pull"), value: "S" },
+                      { label: t("closePull"), value: "S" },
                       { label: t("transshipment"), value: "M" },
-                      { label: t("device_door"), value: "E" },
+                      { label: t("deviceDoor"), value: "E" },
                       { label: t("clean"), value: "W" },
-                      { label: t("empty_cont"), value: "P" },
-                      { label: t("empty_cont"), value: "A" },
-                      { label: t("dangerous_cont"), value: "I" },
-                      { label: t("damaged_cont"), value: "R" },
-                      { label: t("storage_cont"), value: "V" },
-                      { label: t("over_cont"), value: "O" },
+                      { label: t("emptyCont"), value: "P" },
+                      { label: t("emptyCont"), value: "A" },
+                      { label: t("dangerousCont"), value: "I" },
+                      { label: t("damagedCont"), value: "R" },
+                      { label: t("storageCont"), value: "V" },
+                      { label: t("overCont"), value: "O" },
                     ]}
                   />
                 </Form.Item>
@@ -304,12 +304,12 @@ export default function SubAreaDefine() {
                   style={{ margin: 0 }}
                   name={"equNo"}
                   rules={[
-                    { required: true, message: t("please_equipment_code") },
+                    { required: true, message: t("pleaseEquipmentCode") },
                   ]}
                 >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("equipment_code")}
+                    label={t("equipmentCode")}
                     options={equipOptions}
                   />
                 </Form.Item>
@@ -321,7 +321,7 @@ export default function SubAreaDefine() {
                 <Form.Item style={{ margin: 0 }} name={"deg"}>
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("rotate_angle")}
+                    label={t("rotateAngle")}
                     options={[
                       { label: "0", value: "0" },
                       { label: "90", value: "90" },
@@ -365,7 +365,7 @@ export default function SubAreaDefine() {
                       padding: "0 24px",
                     }}
                     onClick={resetClick}
-                    origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                    origin={{ bgcolor: "#349476", hoverBgColor: "#FC9595" }}
                   >
                     {t("reset")}
                   </Cbutton>

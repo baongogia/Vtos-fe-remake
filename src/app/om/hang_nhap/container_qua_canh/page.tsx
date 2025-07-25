@@ -589,7 +589,7 @@ const TransitContainer: React.FC = () => {
               localSztp,
             });
             showWarning(
-              t("noLocalSztpForOperator")
+              mes("noLocalSztpForOperator")
             );
             return;
           }
@@ -604,7 +604,7 @@ const TransitContainer: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError(t("errorSztp"));
+          showError(mes("error.errorSztp"));
         }
       }
 

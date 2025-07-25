@@ -390,9 +390,9 @@ const ContainerListQuery: React.FC = () => {
                       name: "isoSztp",
                       options: [
                         { defaultValue: "all", label: "*" },
-                        { value: "DRY", label: "Dry" },
-                        { value: "REFFER", label: "Reffer" },
-                        { value: "OTHER", label: "Other" },
+                        { value: "DRY", label: t("Dry") },
+                        { value: "REFFER", label: t("Reffer") },
+                        { value: "OTHER", label: t("Other") },
                       ],
                     },
                     {

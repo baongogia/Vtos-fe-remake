@@ -190,7 +190,7 @@ const YardConfigure: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={11}
+              maxRowsVisible={6.9}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{

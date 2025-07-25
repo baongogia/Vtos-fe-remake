@@ -100,11 +100,11 @@ const BayView: React.FC<BayViewProps> = ({
     rowIdx: number
   ) => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     // Set drag start point
@@ -183,11 +183,11 @@ const BayView: React.FC<BayViewProps> = ({
   // New function to add cells directly to data
   const handleAddSelectedCells = () => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     if (!dragStartPoint) return;
@@ -246,11 +246,11 @@ const BayView: React.FC<BayViewProps> = ({
   // Updated function to delete selected cells and update refNo
   const handleDeleteSelectedCells = () => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     // Identify cells to be removed
@@ -399,7 +399,7 @@ const BayView: React.FC<BayViewProps> = ({
         const brt = await getBRT(BLOCK);
         const { mxbay, mxrow, mxtier, bay, row } = brt.data;
         if (bay.length === 0 && row.length === 0) {
-          showWarning(`Vui lòng thiết kế cho Block ${BLOCK} ở định nghĩa bãi`);
+          showWarning(t("pleaseDesignForBlock", { BLOCK }));
           return false;
         }
         setDrawRow({ mxBay: +mxbay, mxRow: +mxrow, mxTier: +mxtier, bay, row });

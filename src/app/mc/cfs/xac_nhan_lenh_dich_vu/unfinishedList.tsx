@@ -168,6 +168,7 @@ function UnfinishedCommandList() {
             >
               <Form.Item name="dateRange" style={{ margin: 0 }}>
                 <RangePicker
+                  placeholder={[t("startDate"), t("endDate")]}
                   showTime={{ format: "HH:mm" }}
                   format="YYYY-MM-DD HH:mm"
                   style={{ width: "100%", height: "36px" }}

@@ -164,7 +164,7 @@ const EmptyContTransVesselExport: React.FC = () => {
 
   const updateSelectedRows = useCallback(async () => {
     if (selectedRows.length === 0) {
-      showWarning(t("noRowSelected"));
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
 
@@ -175,7 +175,7 @@ const EmptyContTransVesselExport: React.FC = () => {
       });
 
       await Promise.all(updatePromises);
-      showSuccess(t("rowsUpdated"));
+      showSuccess(mes("success.rowsUpdated"));
     } catch (error: any) {
       showError(error.response?.data || "Error updating rows");
     }
@@ -241,12 +241,12 @@ const EmptyContTransVesselExport: React.FC = () => {
                     className="btn-query"
                     type="default"
                     style={{
-                      marginRight: "12px",
-                      padding: "18px",
+                      height: "36px",
+                      padding: "0 12px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
                       fontWeight: "bold",
-                      transform: "translateX(-200px)",
+                      transform: "translateX(-230px)",
                       backgroundColor: "white",
                       color: "#EFB008",
                       whiteSpace: "nowrap",
@@ -259,7 +259,7 @@ const EmptyContTransVesselExport: React.FC = () => {
               </div>
             </Form>
             <div
-              style={{ position: "absolute", right: 12, top: 2 }}
+              style={{ position: "absolute", right: 12}}
               className=""
             >
               <Cbutton

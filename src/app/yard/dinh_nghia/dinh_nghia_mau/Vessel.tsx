@@ -67,7 +67,7 @@ export default function Vessel() {
       }));
       setRowData(sanitizedData);
     } catch {
-      showError("Failed to fetch initial data");
+      showError(t("failedToFetchInitialData"));
     }
   }, []);
   // Fetch initial data

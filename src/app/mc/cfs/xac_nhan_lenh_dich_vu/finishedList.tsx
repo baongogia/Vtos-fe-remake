@@ -125,14 +125,14 @@ function FinishedCommandList() {
       const endDate = values.dateRange[1].toISOString();
       fetchData(startDate, endDate);
     } else {
-      showWarning("Please select date range");
+      showWarning(mes("warning.selectDate"));
     }
   };
 
     const onRowSelect = async () => {
       const selectedRows = emptyContainerGridRef.current?.api.getSelectedRows();
       if (!selectedRows || selectedRows.length === 0) {
-        showWarning("No row selected.");
+        showWarning(mes("warning.noRowsSelect"));
         return;
       }
     
@@ -146,7 +146,7 @@ function FinishedCommandList() {
           setRowData2(detailData);
         } catch (error: any) {
           console.error("Error fetching ship schedule:", error);
-          showError("Unable to fetch ship schedule data.");
+          showError(t("fetchingData"));
         }
       }
     };
@@ -171,6 +171,7 @@ function FinishedCommandList() {
             >
               <Form.Item name="dateRange" style={{ margin: 0 }}>
                 <RangePicker
+                 placeholder={[t("startDate"), t("endDate")]}
                   showTime={{ format: "HH:mm" }}
                   format="YYYY-MM-DD HH:mm"
                   style={{ width: "100%", height: "36px" }}

@@ -1192,7 +1192,7 @@ const ContainerListChange: React.FC = () => {
               return prev;
             });
             showWarning(
-              t("noLocalSztpForOperator")
+              mes("noLocalSztpForOperator")
             );
             return;
           }
@@ -1210,7 +1210,7 @@ const ContainerListChange: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError(t("errorLocalsztp"));
+          showError(mes("error.errorSztp"));
         }
       }
 
@@ -1234,7 +1234,7 @@ const ContainerListChange: React.FC = () => {
           if (res.data.data.length <= 0) {
             updateRowChanges({ isoSztp: null });
             setValidationErrors((prev) => [...prev, "localSztp"]);
-            showWarning(t("localSztpNotFound"));
+            showWarning(mes("localSztpNotFound"));
             return;
           }
 
@@ -1245,7 +1245,7 @@ const ContainerListChange: React.FC = () => {
           );
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError(t("errorValidatingLocalSztp"));
+          showError(mes("errorValidatingLocalSztp"));
         }
       }
       // Cập nhật mảng changedValues

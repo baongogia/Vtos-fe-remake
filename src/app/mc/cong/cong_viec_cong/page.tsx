@@ -151,7 +151,7 @@ function GateJob() {
                   <CInputLabel label={t("commandNo")} />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={7}>
+              <Col className="gutter-row" span={6}>
                 <Form.Item style={{ margin: 0 }} name="cntrNo">
                   <CInputLabel label={t("containerNo")} />
                 </Form.Item>

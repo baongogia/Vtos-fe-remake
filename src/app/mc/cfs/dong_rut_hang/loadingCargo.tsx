@@ -157,7 +157,7 @@ function LoadingCargo() {
 
   const fetchData = useCallback(async () => {
     if (!dateRange) {
-      showError(t("pleaseSelectDateRange"));
+      showWarning(t("pleaseSelectDateRange"));
       return;
     }
     const [fromDate, toDate] = dateRange;
@@ -252,6 +252,7 @@ function LoadingCargo() {
               span={7}
             >
               <RangePicker
+               placeholder={[t("startDate"), t("endDate")]}
                 showTime={{ format: "HH:mm" }}
                 format="YYYY-MM-DD HH:mm"
                 onChange={onDateChange}

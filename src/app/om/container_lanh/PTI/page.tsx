@@ -409,7 +409,7 @@ const PTI: React.FC = () => {
                     opacity: "0.3 : 1",
                   }}
                 >
-                  <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                  <AiOutlineLoading3Quarters size={20} /> {t("query")}
                 </Button>
                 {/* </div> */}
               </div>

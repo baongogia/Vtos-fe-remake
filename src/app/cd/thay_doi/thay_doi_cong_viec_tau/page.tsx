@@ -815,7 +815,7 @@ const GateOperationChange: React.FC = () => {
             if (!validationErrors.includes("localSztp")) {
               setValidationErrors((prev) => [...prev, "localSztp"]);
             }
-            showWarning(t("localSztpNotFound"));
+            showWarning(mes("localSztpNotFound"));
             return;
           } else {
             // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại

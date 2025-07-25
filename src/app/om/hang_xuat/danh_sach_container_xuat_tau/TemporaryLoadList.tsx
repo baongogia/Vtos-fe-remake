@@ -112,20 +112,20 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const gridRef = useRef<AgGridReact>(null);
   const [fe] = useState([
-    { value: "F", label: "Full" },
-    { value: "E", label: "Empty" },
+    { value: "F", label: t("full") },
+    { value: "E", label: t("empty") },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
   ]);
   const [cntrClassOptions] = useState([
-    { value: "3", label: "Export" },
-    { value: "5", label: "Export Storage" },
-  ]);
+    { value: "3", label: t("export") },
+    { value: "5", label: t("exportStorage") },
+  ]); 
   const [modeOptions] = useState([
-    { value: "XTAU", label: "Xuất tàu" },
-    { value: "XGTH", label: "Xuất  giao thẳng" },
+    { value: "XTAU", label: t("exportport") },
+    { value: "XGTH", label: t("exportstraight") },
   ]);
   const [dmgOptions, setTerminalOptions] = useState<
     { label: string; value: string }[]
@@ -631,7 +631,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               localSztp,
             });
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              mes("noLocalSztpForOperator")
             );
             return;
           }
@@ -646,7 +646,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(mes("error.errorSztp"));
         }
       }
 
@@ -668,7 +668,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(mes("localSztpNotFound"));
             return;
           }
 
@@ -676,7 +676,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           updateRowDataAndTrackChanges(itemId, id, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(mes("error.errorValidatingLocalSztp"));
         }
       }
 
@@ -1550,7 +1550,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const handleImportToAdd = useCallback(
     async (file: File) => {
       if (!file) {
-        showWarning("Please select a file to import.");
+        showWarning(t("pleaseSelectFile"));
         return;
       }
 
@@ -1576,16 +1576,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 shipKey,
               })),
             ]);
-            showSuccess(`${newData.length} rows imported successfully.`);
+            showSuccess(`${newData.length} ${t("importSuccess")}`);
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
-            showError("Failed to import data. Please check the file format.");
+            showError(t("failedImport"));
           },
         });
       } catch (error) {
         console.error("Unexpected error:", error);
-        showError("An unexpected error occurred during import.");
+        showError(t("unexpectedErrorImport"));
       }
     },
     [columnDefs, rowData, shipKey]
@@ -1848,8 +1848,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       name: "status",
                       options: [
                         { defaultValue: null, label: "*" },
-                        { value: "F", label: "F" },
-                        { value: "E", label: "E" },
+                        { value: "F", label: t("full") },
+                        { value: "E", label: t("empty") },
                       ],
                     },
                   ].map((item, index) => (

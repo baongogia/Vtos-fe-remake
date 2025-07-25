@@ -96,16 +96,16 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [fe] = useState([
-    { value: "F", label: "Full" },
-    { value: "E", label: "Empty" },
+    { value: "F", label: t("full") },
+    { value: "E", label: t("empty") },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
   ]);
   const [cntrClassOptions] = useState([
-    { value: "3", label: "Export" },
-    { value: "5", label: "Export Storage" },
+    { value: "3", label: t("export") },
+    { value: "5", label: t("exportStorage") },
   ]);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
@@ -464,7 +464,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
               localSztp,
             });
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              mes("noLocalSztpForOperator")
             );
             return;
           }
@@ -479,7 +479,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(mes("error.errorSztp"));
         }
       }
 
@@ -501,7 +501,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(mes("localSztpNotFound"));
             return;
           }
 
@@ -509,7 +509,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           updateRowDataAndTrackChanges(itemId, id, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(mes("error.errorValidatingLocalSztp"));
         }
       }
 

@@ -17,7 +17,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import { IoPrintOutline } from "react-icons/io5";
 import "@/app/globals.css";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 // Định nghĩa interface Print
 export interface Print {
@@ -116,7 +116,7 @@ const Print: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("EquipmentAllocation");
-
+  const mes = useTranslations("HandleNotion")
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "vehicleCode", headerName: t("vehicleCode"), editable: true },
@@ -154,6 +154,10 @@ const Print: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
+    if (editedRows.length === 0) {
+      showInfo(mes("save.noChanges"));
+      return;
+    }
     console.log("All Edited Rows: ", editedRows);
     showSuccess(t("datasave"));
   }, [editedRows, t]);
@@ -347,7 +351,7 @@ const Print: React.FC = () => {
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
-        maxRowsVisible={5.5}
+        maxRowsVisible={7}
         columnFlex={1}
       />
     </div>

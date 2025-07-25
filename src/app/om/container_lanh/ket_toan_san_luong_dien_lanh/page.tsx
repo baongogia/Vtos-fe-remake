@@ -274,7 +274,7 @@ function ReportElectricalOutput() {
                       >
                         <CdatePicker
                           placeholder="Date"
-                          label="Từ ngày"
+                          label={t("fromDate")}
                           showTime
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
@@ -306,7 +306,7 @@ function ReportElectricalOutput() {
                         <CdatePicker
                           placeholder="Date"
                           showTime
-                          label="Đến ngày"
+                          label={t("toDate")}
                           defaultValue={dayjs()}
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
@@ -328,7 +328,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={11}>
                       <Form.Item name="month">
                         <Cselect
-                          label="Chọn tháng"
+                          label={t("month")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "monthYear"}
@@ -352,8 +352,8 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={11}>
                       <Form.Item name="year">
                         <CdatePicker
-                          placeholder="Năm"
-                          label="Chọn năm"
+                          placeholder={t("year")}
+                          label={t("year")}
                           picker="year"
                           disabled={selectedRadio !== "monthYear"}
                           style={{ width: "100%", height: "36px" }}
@@ -390,11 +390,11 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="status">
                         <Cselect
-                          label="Full/Empty"
+                          label={t("fullEmpty")}
                           style={{ width: "100%", height: "36px" }}
                           options={[
-                            { value: "F", label: "Full" },
-                            { value: "E", label: "Empty" },
+                            { value: "F", label: t("full") },
+                            { value: "E", label: t("empty") },
                           ]}
                         />
                       </Form.Item>
@@ -414,22 +414,22 @@ function ReportElectricalOutput() {
                           style={{ width: "100%", height: "36px" }}
                           label={t("plugDirection")}
                           options={[
-                            { value: "All", label: "Chọn tất cả" },
-                            { value: "HC", label: "HC : Hạ container" },
-                            { value: "VC", label: "VC : Vào cổng" },
-                            { value: "DT", label: "DT : Dỡ tàu" },
+                            { value: "All", label: t("all")},
+                            { value: "HC", label: t("HC") },
+                            { value: "VC", label: t("VC") },
+                            { value: "DT", label: t("DT") },
                             {
                               value: "SI",
-                              label: "SI : Plugin for Stuffing",
+                              label: t("SI"),
                             },
-                            { value: "PI", label: "PI : Plugin for PTI" },
+                            { value: "PI", label: t("PI") },
                             {
                               value: "CI",
-                              label: "CI : Plugin for Pre-cool",
+                              label: t("CI"),
                             },
                             {
                               value: "BI",
-                              label: "BI : Plugin for PTI and Pre-cool",
+                              label: t("BI"),
                             },
                           ]}
                         />
