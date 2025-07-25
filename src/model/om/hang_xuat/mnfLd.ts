@@ -3,6 +3,17 @@ export interface classMode {
   className: string;
 }
 
+export interface UpdateListContExportTab1Payload {
+  shipCD: string;
+  shipYear: number;
+  shipVoy: string;
+  data: dtoMnfLd[];
+}
+
+export interface UpdateListReservePayload {
+  reservedId: number;
+}
+
 export interface dtoMnfLd {
   unitKey?: string;
   pol?: string | null;
