@@ -3,9 +3,9 @@ FROM node:18-slim AS builder
 
 WORKDIR /app
 
-# Install dependencies first
+# Install all dependencies for build
 COPY package*.json ./
-RUN npm ci --only=production --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 # Copy source code (excluding .next, node_modules via .dockerignore)
 COPY . .
