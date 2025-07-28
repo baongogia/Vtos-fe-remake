@@ -17,7 +17,7 @@ export interface SelectBarge {
 }
 
 const SelectBarge: React.FC = () => {
-    const mes = useTranslations("HandleNotion");
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("SelectBarge");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<SelectBarge[]>([]); // Track các dòng đã được chỉnh sửa
@@ -63,7 +63,7 @@ const SelectBarge: React.FC = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    showSuccess("Data saved successfully!");
+    showSuccess(mes("save.success"));
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới

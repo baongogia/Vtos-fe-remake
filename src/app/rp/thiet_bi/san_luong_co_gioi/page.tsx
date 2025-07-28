@@ -147,7 +147,7 @@ function MechanicalEquipmentProductivity() {
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                   <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                    <CInputLabel label="TÌm kiếm container" />
+                    <CInputLabel label={t("searchContainer")} />
                   </Form.Item>
                 </Col>
                 <Col
@@ -174,7 +174,7 @@ function MechanicalEquipmentProductivity() {
                     <Col className="gutter-row" span={7}>
                       <Form.Item name="cautau" style={{ margin: 0 }}>
                         <Cselect
-                          label="Cẩu tàu"
+                          label={t("crane")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "cautau"}
@@ -192,7 +192,7 @@ function MechanicalEquipmentProductivity() {
                     <Col className="gutter-row" span={7}>
                       <Form.Item name="xenang" style={{ margin: 0 }}>
                         <Cselect
-                          label="Xe Nâng"
+                          label={t("forklift")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "xenang"}
@@ -210,7 +210,7 @@ function MechanicalEquipmentProductivity() {
                     <Col className="gutter-row" span={7}>
                       <Form.Item name="xedaukeo" style={{ margin: 0 }}>
                         <Cselect
-                          label="Xe Đầu Kéo"
+                          label={t("truck")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "xedaukeo"}
@@ -222,7 +222,7 @@ function MechanicalEquipmentProductivity() {
                     <Col span={8}>
                       <Form.Item name="teamStaff" style={{ margin: 0 }}>
                         <Cselect
-                          label="Tổ đội công nhân"
+                          label={t("workTeam")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           options={[
@@ -259,7 +259,7 @@ function MechanicalEquipmentProductivity() {
                     <Col span={8}>
                       <Form.Item name="cntrClass" style={{ margin: 0 }}>
                         <CntrClassSelect
-                          label="Hướng"
+                          label={t("direction")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                         />
@@ -291,7 +291,7 @@ function MechanicalEquipmentProductivity() {
                         checked={selectedRadioDate === "monthYear"}
                         onChange={() => handleRadioChangeDate("monthYear")}
                       />
-                      <label>Chọn tháng và năm</label>
+                      <label>{t("selectMonthYear")}</label>
                     </Col>
 
                     <Col style={{ width: "28%", alignContent: "center" }}>
@@ -299,7 +299,7 @@ function MechanicalEquipmentProductivity() {
                         checked={selectedRadioDate === "dateRange"}
                         onChange={() => handleRadioChangeDate("dateRange")}
                       />
-                      <label>Chọn khoảng thời gian</label>
+                      <label>{t("selectDateRange")}</label>
                     </Col>
 
                     <Col style={{ width: "28%", alignContent: "center" }}>
@@ -307,7 +307,7 @@ function MechanicalEquipmentProductivity() {
                         checked={selectedRadioDate === "caDateRange"}
                         onChange={() => handleRadioChangeDate("caDateRange")}
                       />
-                      <label>Chọn ca và ngày</label>
+                      <label>{t("selectShiftDate")}</label>
                     </Col>
                     <Col className="gutter-row" style={{ width: "18%" }}>
                       <Button
@@ -337,7 +337,7 @@ function MechanicalEquipmentProductivity() {
                         <Col span={12}>
                           <Form.Item name="month" style={{ margin: 0 }}>
                             <Cselect
-                              label="Chọn tháng"
+                              label={t("selectMonth")}
                               style={{ width: "100%", height: "36px" }}
                               showSearch
                               options={[
@@ -361,7 +361,7 @@ function MechanicalEquipmentProductivity() {
                           <Form.Item name="year" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Năm"
-                              label="Chọn năm"
+                              label={t("selectYear")}
                               picker="year"
                               style={{ width: "100%", height: "36px" }}
                             />

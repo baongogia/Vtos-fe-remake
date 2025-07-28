@@ -178,7 +178,7 @@ function ColdContainerHandoverRecord() {
 
             <div
               style={{
-                width: "38.5%",
+                width: "37.5%",
                 height: "auto",
                 paddingBottom: 12,
                 marginLeft: 12,
@@ -209,7 +209,7 @@ function ColdContainerHandoverRecord() {
                     type="default"
                     htmlType="submit"
                     style={{
-                      padding: "18px",
+                      padding: "12px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
                       fontWeight: "bold",

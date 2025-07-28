@@ -338,8 +338,8 @@ function YardFluctuationReport() {
                   allowClear
                   options={[
                     { label: "*", value: "" },
-                    { label: "Full", value: "F" },
-                    { label: "Empty", value: "E" },
+                    { label: t("full"), value: "F" },
+                    { label: t("empty"), value: "E" },
                   ]}
                 />
               </Form.Item>

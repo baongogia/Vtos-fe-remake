@@ -198,7 +198,7 @@ const SelectVessel: React.FC = () => {
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",
-                placeholder: t("search"),
+                placeholder: mes("search"),
                 onInput: onFilterTextBoxChanged,
               }}
               showActionButtons={true}

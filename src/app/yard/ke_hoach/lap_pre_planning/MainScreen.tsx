@@ -699,7 +699,7 @@ const MainScreen: React.FC = () => {
       <div
         style={{
           position: "fixed",
-          top: "39%",
+          top: "60%",
           left: `${isSidebarVisible ? "21%" : "1%"}`,
           transform: "translateY(-50%)",
           zIndex: 100,
@@ -710,7 +710,7 @@ const MainScreen: React.FC = () => {
           onClick={() => setIsSidebarVisible((prev) => !prev)}
           style={{
             width: 20,
-            height: 640,
+            height: 200,
             borderRadius: 4,
             display: "flex",
             alignItems: "center",

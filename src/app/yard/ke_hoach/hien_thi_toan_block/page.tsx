@@ -341,6 +341,7 @@ const debounce = (func: (...args: any[]) => void, wait: number) => {
 
 export default function DisplayEntireBlock() {
   const mes = useTranslations("HandleNotion")
+  const t = useTranslations("DisplayEntireBlock")
   // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
   const [allCellColors, setAllCellColors] = useState<{
     [blockBayKey: string]: { [cellKey: string]: any };
@@ -430,8 +431,8 @@ export default function DisplayEntireBlock() {
       }]);
       const container = res.data 
       Modal.success({
-        title: "Tìm kiếm",
-        content: `Container "${containerFilter}" đang ở bị trí ${container.block}-${container.bay}-${container.row}-${container.tier} !!!`,
+        title: t("search"),
+        content: `Container "${containerFilter}" ${t("atPosition")} ${container.block}-${container.bay}-${container.row}-${container.tier} !!!`,
         onOk: () => {
           setSearchContainer(container);
         },
@@ -528,7 +529,7 @@ export default function DisplayEntireBlock() {
       setJobList(res.data.data);
     } catch (error) {
       console.error("Error fetching job data:", error);
-      showError("Lỗi khi tải dữ liệu job");
+      showError(t("errorFetchingJobData"));
     } finally {
       setIsLoadingJobData(false);
     }
@@ -770,7 +771,7 @@ export default function DisplayEntireBlock() {
         return response.data.data;
       } catch (error) {
         console.error("Error fetching container data for block", block, error);
-        showError("Failed to load container data");
+        showError(t("errorFetchingContainerData"));
         return [];
       } finally {
         loadingBlockRef.current.delete(block);
@@ -861,7 +862,7 @@ export default function DisplayEntireBlock() {
     } catch (error) {
       console.error("Error loading block data:", error);
       setIsLoading(false);
-      showError("Failed to load data");
+      showError(t("errorFetchingData"));
     }
   }, [calculateGridLayout, getBlockPositionInGrid, fetchContainerData]);
 
@@ -984,7 +985,7 @@ export default function DisplayEntireBlock() {
       setPreviewSummary(res.data);
     } catch (error) {
       console.error("Error fetching preview summary:", error);
-      showError("Failed to load preview summary");
+      showError(t("errorFetchingPreviewSummary"));
     } finally {
       setPreviewLoading(false);
     }
@@ -1549,8 +1550,8 @@ export default function DisplayEntireBlock() {
                                     }}
                                   >
                                     {isColorBrushMode
-                                      ? "Tắt Quét màu"
-                                      : "Bật Quét màu"}
+                                      ? t("turnOffColorBrush")
+                                      : t("turnOnColorBrush")}
                                   </button>
                                 </div>
                               </div>
@@ -1581,7 +1582,7 @@ export default function DisplayEntireBlock() {
                     {/* Filters */}
                     <Col span={5}>
                       <CInputLabel
-                        label="Số container"
+                        label={t("cntrNo")}
                         style={{ width: "100%", height: 36 }}
                         onChange={(e) => {
                           if (e.target.value === "") {
@@ -1600,7 +1601,7 @@ export default function DisplayEntireBlock() {
                       <Cselect
                         value={mode}
                         style={{ width: "100%", borderRadius: 8 }}
-                        label="Mode"
+                        label={t("mode")}
                         allowClear
                         showSearch
                         options={shipData?.shipCD ? [
@@ -1651,7 +1652,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           style={{ borderRadius: 8 }}
                           className="fullW"
-                          label="Operator"
+                          label={t("opr")}
                         />
                       </Col>
                     </Row>
@@ -1665,7 +1666,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           className="fullW"
                           style={{ borderRadius: 8 }}
-                          label="Cargo Type"
+                          label={t("cargoType")}
                         />
                       </Col>
                     </Row>
@@ -1679,7 +1680,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           className="fullW"
                           style={{ borderRadius: 8 }}
-                          label="SzTp"
+                          label={t("szTp")}
                         />
                       </Col>
                     </Row>
@@ -1693,7 +1694,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           className="fullW"
                           style={{ borderRadius: 8 }}
-                          label="FPOD"
+                          label={t("fPod")}
                         />
                       </Col>
                     </Row>
@@ -1707,7 +1708,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           className="fullW"
                           style={{ borderRadius: 8 }}
-                          label="POD"
+                          label={t("pod")}
                         />
                       </Col>
                     </Row>
@@ -1721,7 +1722,7 @@ export default function DisplayEntireBlock() {
                         <Cselect
                           className="fullW"
                           style={{ borderRadius: 8 }}
-                          label="Vessel"
+                          label={t("vessel")}
                         />
                       </Col>
                     </Row>
@@ -1732,7 +1733,7 @@ export default function DisplayEntireBlock() {
                       style={{ width: 110 }}
                       onClick={() => setPreviewData(radioFilter)}
                     >
-                      Preview
+                      {t("preview")}
                     </Cbutton>
                   </Col>
                   {/* Preview summary loading and data */}

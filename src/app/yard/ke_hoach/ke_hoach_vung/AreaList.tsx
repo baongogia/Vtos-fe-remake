@@ -9,7 +9,7 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Form } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 
 interface ShipData {
   id: string;
@@ -296,7 +296,7 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     fetchAllData();
   }, [shipData]);
 
-  const [columnDefsPriorityList] = useState<ColDef[]>([
+  const columnDefsPriorityList = useMemo<ColDef[]>(() => [
     {
       field: "priority",
       headerName: t("priority"),
@@ -314,14 +314,14 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     { field: "maxTeu", headerName: t("maxteu"), editable: false },
     { field: "capacity", headerName: t("capacity"), editable: false },
     { field: "remain", headerName: t("remain"), editable: false },
-  ]);
+  ], [t]); 
 
-  const [columnDefsAreaList] = useState<ColDef[]>([
+  const columnDefsAreaList = useMemo<ColDef[]>(() => [
     { field: "area", headerName: t("area"), editable: false },
     { field: "seq", headerName: t("seq"), editable: false },
     { field: "maxTeu", headerName: t("maxteu"), editable: false },
     { field: "capacity", headerName: t("capacity"), editable: false },
-  ]);
+  ], [t]); 
 
   return (
     <>

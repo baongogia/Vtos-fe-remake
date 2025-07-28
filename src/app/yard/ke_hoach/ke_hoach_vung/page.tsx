@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Col, TabsProps, Tabs, Button, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
@@ -90,7 +90,7 @@ const RegionalPlan: React.FC = () => {
     };
   }, []);
 
-  const [columnDefsSettingList] = useState<ColDef[]>([
+  const columnDefsSettingList = useMemo<ColDef[]>(() => [
     { field: "shipCD", headerName: t("shipID"), editable: true },
     { field: "shipYear", headerName: t("shipYear"), editable: true },
     { field: "shipVoy", headerName: t("shipVoy"), editable: true },
@@ -104,7 +104,7 @@ const RegionalPlan: React.FC = () => {
     { field: "fpol", headerName: t("fpod"), editable: true },
     { field: "fe", headerName: t("fullEmpty"), editable: true },
     { field: "cntrClass", headerName: t("cntrClass"), editable: true },
-  ]);
+  ], [t]); 
 
   const items: TabsProps["items"] = [
     {
@@ -128,7 +128,7 @@ const RegionalPlan: React.FC = () => {
     const selectedRows = gridRef.current.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      showWarning("No row selected.");
+      showWarning(mes("warning.noRowsSelect"));
       setShip(undefined); // Xóa dữ liệu nếu không có hàng nào được chọn
       return;
     }

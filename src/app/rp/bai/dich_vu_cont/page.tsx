@@ -473,6 +473,7 @@ function ContainerServices() {
             <Col span={4}>
               <Form.Item name="dateRange" style={{ margin: 0 }}>
                 <DatePicker.RangePicker
+                  placeholder={[t("startDate"), t("endDate")]}
                   showTime={{ format: "HH:mm" }}
                   format="YYYY-MM-DD HH:mm"
                   onChange={(dateString) => {
