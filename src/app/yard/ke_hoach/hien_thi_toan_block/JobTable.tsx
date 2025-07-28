@@ -34,25 +34,6 @@ interface JobTableProps {
 }
 
 // Cột bảng trên - Memoize columns to prevent recreation
-const jobTableColumnsDef = [
-  {
-    headerName: "Size",
-    field: "sz",
-    editable: false,
-    pinned: "left",
-    width: 120,
-  },
-  { headerName: "Total", field: "qty", editable: false, width: 120 },
-  { headerName: "Plan Qty", field: "planQty", editable: false, width: 150 },
-  { headerName: "Stack Qty", field: "stackQty", editable: false, width: 150 },
-  { headerName: "Remain Qty", field: "remainQty", editable: false, width: 150 },
-  {
-    headerName: "Available Qty",
-    field: "availableQty",
-    editable: false,
-    width: 200,
-  },
-];
 // const header = [
 //   "slotPosition",
 //   "fe",
@@ -74,65 +55,9 @@ const jobTableColumnsDef = [
 //   "blNo"
 //   ];
 
-const addColumnsByMode: Record<string, any[]> = {
-  import_full: [
-    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
-    { headerName: "G/C No", field: "equNo", editable: false },
-    { headerName: "G/C Seq", field: "equSeq", editable: false },
-    { headerName: "OPR", field: "ptnrCode", editable: false },
-    { headerName: "Destination", field: "fdest", editable: false },
-    { headerName: "Cont Type", field: "tp", editable: false },
-    { headerName: "Cargo Type", field: "cargoType", editable: false },
-    { headerName: "B/L No", field: "blNo", editable: false },
-    { headerName: "Trans Type", field: "transType", editable: false },
-    { headerName: "Slot Position", field: "slotPosition", editable: false },
-    { headerName: "F/E", field: "fe", editable: false },
-    { headerName: "Wgt Grp", field: "wgtGrp", editable: false },
-    { headerName: "Delv", field: "delv", editable: false },
-    { headerName: "Fire Code", field: "fireCode", editable: false },
-    { headerName: "POL", field: "pol", editable: false },
-    { headerName: "POD", field: "pod", editable: false },
-    { headerName: "FPOD", field: "fpod", editable: false },
-  ],
-  import_empty: [
-    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
-    { headerName: "G/C No", field: "equNo", editable: false },
-    { headerName: "G/C Seq", field: "equSeq", editable: false },
-    { headerName: "OPR", field: "ptnrCode", editable: false },
-    { headerName: "Destination", field: "fdest", editable: false },
-    { headerName: "Cont Type", field: "tp", editable: false },
-    { headerName: "B/L No", field: "blNo", editable: false },
-    { headerName: "Trans Type", field: "transType", editable: false },
-  ],
-  export_full: [],
-  export_empty: [],
-};
+
 
 // Cột bảng dưới - Memoize columns
-const contListTableColumnsDef = [
-  {
-    headerName: "check",
-    field: "check",
-    editable: false,
-    checkboxSelection: true,
-    cellStyle: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    width: 150,
-  },
-  { headerName: "Vị trí tàu", field: "position", editable: false },
-  { headerName: "Số Container", field: "cntrNo", editable: false },
-  { headerName: "Hãng khai thác", field: "oprCd", editable: false },
-  { headerName: "Kích cỡ", field: "isoSztp", editable: false },
-  { headerName: "Kích cỡ Iso", field: "isoSztp", editable: false },
-  { headerName: "F/E", field: "fe", editable: false },
-  { headerName: "Cảng xếp", field: "portCd", editable: false },
-  { headerName: "Cảng dỡ", field: "pod", editable: false },
-  { headerName: "Cảng đích", field: "fpod", editable: false },
-  { headerName: "Vị trí trên bãi", field: "vesselInfo", editable: false },
-];
 
 // Memoized component for better performance
 const JobTable = memo(function JobTable({
@@ -152,7 +77,7 @@ const JobTable = memo(function JobTable({
   const containerRef = useRef<HTMLDivElement>(null);
   // const [cntrNo, setCntrNo] = useState<string[]>([]);
   // console.log("cntrNo", cntrNo);
-
+  const t = useTranslations("DisplayEntireBlock");
   const [isMinimized, setIsMinimized] = useState(false);
   // const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [isBottomSectionVisible, setIsBottomSectionVisible] = useState(false);
@@ -161,6 +86,83 @@ const JobTable = memo(function JobTable({
     useState(false);
   const { shipData } = useSelector(selectShipData);
   // Memoize top table columns to prevent recreation
+  const jobTableColumnsDef = [
+    {
+      headerName: t("size"),
+      field: "sz",
+      editable: false,
+      pinned: "left",
+      width: 120,
+    },
+    { headerName: t("total"), field: "qty", editable: false, width: 120 },
+    { headerName: t("planQty"), field: "planQty", editable: false, width: 150 },
+    { headerName: t("stackQty"), field: "stackQty", editable: false, width: 150 },
+    { headerName: t("remainQty"), field: "remainQty", editable: false, width: 150 },
+    {
+      headerName: t("availableQty"),
+      field: "availableQty",
+      editable: false,
+      width: 200,
+    },
+  ];
+  const addColumnsByMode: Record<string, any[]> = {
+    import_full: [
+      { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+      { headerName: t("gcNo"), field: "equNo", editable: false },
+      { headerName: t("gcSeq"), field: "equSeq", editable: false },
+      { headerName: t("opr"), field: "ptnrCode", editable: false },
+      { headerName: t("destination"), field: "fdest", editable: false },
+      { headerName: t("contType"), field: "tp", editable: false },
+      { headerName: t("cargoType"), field: "cargoType", editable: false },
+      { headerName: t("blNo"), field: "blNo", editable: false },
+      { headerName: t("transType"), field: "transType", editable: false },
+      { headerName: t("slotPosition"), field: "slotPosition", editable: false },
+      { headerName: t("fullEmpty"), field: "fe", editable: false },
+      { headerName: t("wgtGrp"), field: "wgtGrp", editable: false },
+      { headerName: t("delv"), field: "delv", editable: false },
+      { headerName: t("fireCode"), field: "fireCode", editable: false },
+      { headerName: t("pol"), field: "pol", editable: false },
+      { headerName: t("pod"), field: "pod", editable: false },
+      { headerName: t("fPod"), field: "fpod", editable: false },
+    ],
+    import_empty: [
+      { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+      { headerName: t("gcNo"), field: "equNo", editable: false },
+      { headerName: t("gcSeq"), field: "equSeq", editable: false },
+      { headerName: t("opr"), field: "ptnrCode", editable: false },
+      { headerName: t("destination"), field: "fdest", editable: false },
+      { headerName: t("contType"), field: "tp", editable: false },
+      { headerName: t("blNo"), field: "blNo", editable: false },
+      { headerName: t("transType"), field: "transType", editable: false },
+    ],
+    export_full: [],
+    export_empty: [],
+  };
+  const contListTableColumnsDef = [
+    {
+      headerName: "check",
+      field: "check",
+      editable: false,
+      checkboxSelection: true,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      width: 150,
+    },
+    { headerName: t("position"), field: "position", editable: false },
+    { headerName: t("cntrNo"), field: "cntrNo", editable: false },
+    { headerName: t("oprCd"), field: "oprCd", editable: false },
+    { headerName: t("isoSztp"), field: "isoSztp", editable: false },
+    { headerName: t("fullEmpty"), field: "fe", editable: false },
+    { headerName: t("portCd"), field: "portCd", editable: false },
+    { headerName: t("pod"), field: "pod", editable: false },
+    { headerName: t("fPod"), field: "fpod", editable: false },
+    { headerName: t("vesselInfo"), field: "vesselInfo", editable: false },
+  ];
+  
+
   const topTableColumns = useMemo(() => {
     if (mode && addColumnsByMode[mode] && header.length > 0) {
       // Lọc chỉ những cột có field tồn tại trong header
@@ -174,8 +176,8 @@ const JobTable = memo(function JobTable({
       ];
     }
     return jobTableColumnsDef;
-  }, [mode, header]); // Thêm header vào dependencies
-
+  }, [mode, header, t]); // Thêm header vào dependencies
+  
   // Debug: Log khi columns thay đổi (can be removed in production)
   // useEffect(() => {
   //   console.log('Columns changed:', {
@@ -423,7 +425,7 @@ const JobTable = memo(function JobTable({
               <MdChromeReaderMode size={30} style={{ marginTop: "30px" }} />
             </div>
           ) : (
-            <Spin spinning={isLoadingJobData} tip="Đang tải dữ liệu...">
+            <Spin spinning={isLoadingJobData} tip={t("loadingData")}>
               <>
                 <div className="window-header">
                   <div className="window-title-container">
@@ -486,7 +488,7 @@ const JobTable = memo(function JobTable({
                           opacity: selectedJobIndex !== null ? 1 : 0.6,
                         }}
                       >
-                        Assign Port
+                        {t("assignPort")}
                       </Cbutton>
                     </div>
                   </div>

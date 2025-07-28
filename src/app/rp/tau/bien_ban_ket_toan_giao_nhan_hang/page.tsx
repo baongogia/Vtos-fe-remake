@@ -353,10 +353,10 @@ function CargoHandoverReconciliationRecord() {
                   columnDefs={columnDefsImport}
                   gridRef={gridRef}
                   maxRowsVisible={10}
-                  showSearch={false}
+                  showSearch={true}
                   inputSearchProps={{
                     id: "filter-text-box",
-                    placeholder: ("Tìm kiếm..."),
+                    placeholder: mes("search"),
                     onInput: onFilterTextBoxChanged,
                   }}
                 />

@@ -275,7 +275,23 @@ const ApiHistory: React.FC = () => {
         }
       },
     },
-    { field: "responseTime", headerName: t("responseTime"), editable: false },
+    {
+      field: "responseTime",
+      headerName: t("responseTime"),
+      editable: false,
+      valueFormatter: (params: any) => {
+        const value = params.value;
+        if (
+          value === 0 ||
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return "Invalid Value";
+        }
+        return value;
+      },
+    },
     { field: "createdAt", headerName: t("createdAt"), editable: false },
     { field: "ipAddress", headerName: t("ipAddress"), editable: false },
     { field: "userAgent", headerName: t("userAgent"), editable: false },

@@ -532,6 +532,7 @@ function HandlingReconciliation() {
                     <RangePicker
                       showTime={{ format: "HH:mm" }}
                       format="YYYY-MM-DD HH:mm"
+                      placeholder={[t("startDate"), t("endDate")]}
                       onChange={(dateString) => {
                         console.log("Formatted Selected Time: ", dateString);
                       }}

@@ -259,11 +259,11 @@ function GateInOut() {
                     },
                     {
                       value: "B",
-                      label: "Barge",
+                      label: t("barge"),
                     },
                     {
                       value: "T",
-                      label: "Truck",
+                      label: t("truck"),
                     },
                   ]}
                 />
@@ -333,11 +333,11 @@ function GateInOut() {
                     },
                     {
                       value: "C",
-                      label: "Thu ngay",
+                      label: t("payNow"),
                     },
                     {
                       value: "M",
-                      label: "Thu sau",
+                      label: t("payAfter"),
                     },
                   ]} />
               </Form.Item>

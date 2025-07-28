@@ -4349,7 +4349,7 @@
     "shippingLine": "Hãng tàu",
     "chooseShip": "Chọn"
   },
-"YardDefine": {
+  "YardDefine": {
     "save": "Lưu",
     "blockDesign": "Thiết kế block",
     "reset": "Đặt lại",
@@ -5238,7 +5238,9 @@
     "sealNumber1": "Số niêm chì 1",
     "sealNumber2": "Số niêm chì 2",
     "fetchSuccess": "Dữ liệu đã được lấy thành công!",
-    "pleaseSelectDate": "Vui lòng chọn ngày"
+    "pleaseSelectDate": "Vui lòng chọn ngày",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc"
   },
   "YardTransferOperations": {
     "fromDate": "Từ ngày",
@@ -5263,7 +5265,8 @@
     "totalTEU": "Tổng TEU",
     "totalWeight": "Tổng khối lượng",
     "totalContainers": "Tổng Container",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "fromday": "Từ ngày"
   },
   "YardFluctuationReport": {
     "truyvan": "Truy Vấn",
@@ -5310,7 +5313,9 @@
     "totalContainers": "Tổng Container",
     "noDataFound": "Không có dữ liệu",
     "fetchSuccess": "Dữ liệu đã được lấy thành công!",
-    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
+    "full": "Hàng",
+    "empty": "Rỗng"
   },
   "YardDropOffOrPickupStatistics": {
     "fromDate": "Từ ngày",
@@ -5539,7 +5544,23 @@
     "totalteu": "Tổng TEU",
     "totalweight": "Tổng trọng lượng",
     "startCargoDate": "Ngày bắt đầu làm hàng",
-    "endCargoDate": "Ngày kết thúc làm hàng"
+    "endCargoDate": "Ngày kết thúc làm hàng",
+    "all": "Tất cả",
+    "pickUpFull": "Lấy nguyên",
+    "directImport": "Nhập trực tiếp",
+    "dropAtYard": "Hạ tại bãi",
+    "directExport": "Xuất trực tiếp",
+    "supplyEmpty": "Cấp rỗng",
+    "returnEmpty": "Trả rỗng",
+    "shipTransfer": "Chuyển tàu",
+    "storeEmpty": "Lưu rỗng",
+    "shipImport": "Nhập tàu",
+    "shipExport": "Xuất tàu",
+    "TO:Trans-Terminal Out": "TO: Xuất liên cảng",
+    "TI:Trans-Terminal In": "TI: Nhập liên cảng", 
+    "TS:Transhipment": "TS: Đảo chuyển",
+    "DT:Domestic Transist": "DT: Quá cảnh nội địa",
+    "CFS:CFS": "CFS: CFS"
   },
   "ContainerImportExportList_Detail": {
     "search": "Tìm kiếm...",
@@ -5626,7 +5647,9 @@
     "job": "Công việc",
     "vehicle": "Phương tiện",
     "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
-    "fetchSuccess": "Dữ liệu đã được lấy thành công!"
+    "fetchSuccess": "Dữ liệu đã được lấy thành công!",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc"
   },
   "YardStorageReport": {
     "cntrNo": "Số container",
@@ -5690,7 +5713,31 @@
     "deliveryMethod": "Phương thức giao nhận",
     "truyvan": "Truy vấn",
     "search": "Tìm kiếm...",
-    "quantity": "Sản lượng"
+    "quantity": "Sản lượng",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "selectMonth": "Chọn tháng",
+    "selectYear": "Chọn năm",
+    "month1": "Tháng 1",
+    "month2": "Tháng 2",
+    "month3": "Tháng 3",
+    "month4": "Tháng 4",
+    "month5": "Tháng 5",
+    "month6": "Tháng 6",
+    "month7": "Tháng 7",
+    "month8": "Tháng 8",
+    "month9": "Tháng 9",
+    "month10": "Tháng 10",
+    "month11": "Tháng 11",
+    "month12": "Tháng 12",
+    "all": "Tất cả",
+    "hc": "Hạ container",
+    "vc": "Vào cổng",
+    "dt": "Dỡ tàu",
+    "si": "Cắm điện cho việc nạp hàng",
+    "pi": "Cắm điện cho kiểm tra nhiệt độ",
+    "ci": "Cắm điện cho việc làm mát trước",
+    "bi": "Cắm điện cho việc làm mát trước và kiểm tra nhiệt độ"
   },
   "StuffingUnstuffingReport": {
     "truyvan": "Truy Vấn",
@@ -5744,7 +5791,9 @@
     "unloadCargo": "Rút hàng",
     "method": "Phương thức",
     "fetchSuccess": "Dữ liệu đã được lấy thành công!",
-    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc"
   },
   "OrderIssuance": {
     "truyvan": "Truy Vấn",
@@ -5809,7 +5858,10 @@
     "destinationPort": "Cảng đích",
     "shipCode": "Mã tàu",
     "details": "Chi tiết",
-    "statistics": "Thống kê"
+    "statistics": "Thống kê",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "pleaseSelectDate": "Vui lòng chọn ngày lệnh"
   },
   "GateInOut": {
     "enterGate": "Vào cổng",
@@ -5885,7 +5937,11 @@
     "timeIn": "Từ ngày",
     "timeOut": "Đến ngày",
     "query": "Truy vấn",
-    "pleaseSelectDate": "Vui lòng chọn ngày"
+    "pleaseSelectDate": "Vui lòng chọn ngày",
+    "barge": "Sà lan",
+    "truck": "Xe đầu kéo",
+    "payNow": "Trả ngay",
+    "payAfter": "Trả sau"
   },
   "Output": {
     "device": "Thiết bị",
@@ -5908,7 +5964,7 @@
   },
   "OutputStaff": {
     "staff": "Nhân viên",
-    "Total1": "Tổng",
+    "totalStaff1": "Tổng",
     "importShip": "Nhập tàu",
     "exportShip": "Xuất tàu",
     "importYard": "Nhập Bãi",
@@ -5929,7 +5985,18 @@
     "Total": "Tổng kết",
     "Deatil": "Chi tiết",
     "TotalStaff": "Tổng kết nhân viên",
-    "TotalWork": "Tổng kế theo tác nghiệp"
+    "TotalWork": "Tổng kế theo tác nghiệp",
+    "searchContainer": "Tìm kiếm container",
+    "crane": "Cẩu tàu",
+    "forklift": "Xe nâng",
+    "truck": "Xe đầu kéo",
+    "workTeam": "Tổ đội công nhân",
+    "direction": "Hướng",
+    "selectMonthYear": "Chọn tháng và năm",
+    "selectDateRange": "Chọn khoảng thời gian",
+    "selectShiftDate": "Chọn ca và ngày",
+    "selectMonth": "Chọn tháng",
+    "selectYear": "Chọn năm"
   },
   "YardInventoryStatistics": {
     "detail": "Chi tiết",
@@ -6259,7 +6326,28 @@
     "query": "Truy Vấn",
     "totalContainers": "Tổng container",
     "totalTEU": "Tổng TEU",
-    "totalWeight": "Tổng trọng lượng"
+    "totalWeight": "Tổng trọng lượng",
+    "toDate": "Đến ngày",
+    "fromDate": "Từ ngày",
+    "selectYear": "Chọn năm",
+    "fromYear": "Từ năm",
+    "toYear": "Đến năm",
+    "selectMonth": "Chọn tháng",
+    "month1": "Tháng 1",
+    "month2": "Tháng 2",
+    "month3": "Tháng 3",
+    "month4": "Tháng 4",
+    "month5": "Tháng 5",
+    "month6": "Tháng 6",
+    "month7": "Tháng 7",
+    "month8": "Tháng 8",
+    "month9": "Tháng 9",
+    "month10": "Tháng 10",
+    "month11": "Tháng 11",
+    "month12": "Tháng 12",
+    "fromMonth": "Từ tháng",
+    "toMonth": "Đến tháng",
+    "quarter": "Quý"
   },
   "ContainerThroughputReportVesselToTal": {
     "shipVoy": "Tàu chuyến",
@@ -7038,5 +7126,52 @@
     "nameYard": "Tên bãi",
     "nameQuay": "Cẩu bờ",
     "search": "Tìm kiếm"
+  },
+  "DisplayEntireBlock": {
+    "cntrNo": "Số container",
+    "mode": "Chế độ",
+    "opr": "Hãng khai thác",
+    "cargoType": "Loại hàng hóa",
+    "szTp": "Kích thước và loại container",
+    "fPod": "Cảng đích",
+    "pod": "Cảng dỡ",
+    "vessel": "Tàu",
+    "errorFetchingJobData": "Lỗi khi tải dữ liệu job",
+    "errorFetchingContainerData": "Lỗi khi tải dữ liệu container",
+    "errorFetchingData": "Lỗi khi tải dữ liệu",
+    "errorFetchingPreviewSummary": "Lỗi khi tải bản tóm tắt xem trước",
+    "position": "Vị trí tàu",
+    "oprCd": "Hãng khai thác",
+    "isoSztp": "Kích cỡ",
+    "fullEmpty": "Hàng/Rỗng",
+    "portCd": "Cảng xếp",
+    "vesselInfo": "Vị trí trên bãi",
+    "search": "Search",
+    "atPosition": "đang ở vị trí",
+    "size": "Kích thước",
+    "total": "Tổng cộng",
+    "remainQty": "Số lượng còn lại",
+    "planQty": "Số lượng kế hoạch",
+    "stackQty": "Số lượng đã xếp",
+    "assignPort": "Gán cảng",
+    "availableQty": "Số lượng còn lại",
+    "preview": "Xem trước",
+    "gcNo": "Số G/C",
+    "gcSeq": "Thứ tự G/C",
+    "destination": "Đích đến",
+    "contType": "Loại cont",
+    "blNo": "Số B/L",
+    "transType": "Loại vận chuyển",
+    "pol": "Cảng xếp hàng",
+    "wgtGrp": "Nhóm trọng lượng",
+    "delv": "Vận chuyển",
+    "fireCode": "Mã fire",
+    "slotPosition": "Vị trí xếp",
+    "turnOffColorBrush": "Tắt Quét màu",
+    "turnOnColorBrush": "Bật Quét màu",
+    "loadingData": "Đang tải dữ liệu..."
+  },
+  "BlockRenderer": {
+    "pleaseSelectColor": "Vui lòng chọn màu để quét vùng chọn!"
   }
 }
