@@ -182,11 +182,11 @@ const RowView: React.FC<RowViewProps> = ({
     rowIdx: number
   ) => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     setStartPoint({ row, bay, tier, bayIdx, rowIdx });
@@ -265,11 +265,11 @@ const RowView: React.FC<RowViewProps> = ({
   // refNo tăng dần liên tục theo thứ tự từng dòng và từng tầng
   const handleAddSelectedCells = () => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     const newCellsMap = new Map<string, Data>();
@@ -334,11 +334,11 @@ const RowView: React.FC<RowViewProps> = ({
     tier: number
   ) => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     // Find the cell to delete
@@ -549,11 +549,11 @@ const RowView: React.FC<RowViewProps> = ({
   // Handle cell click (single cell selection) - modified to use tier-based refNo
   const handleCellClick = (row: string, bayIdx: number, tier: number) => {
     if (currentAction === "VIEW") {
-      showWarning("Vui lòng khóa block lại trước khi thao tác");
+      showWarning(t("pleaseLockBlockBeforeAction"));
       return;
     }
     if (!isLockByCurrentUser) {
-      showWarning(`Block này đã bị khóa bởi ${lockBy}`);
+      showWarning(t("blockLockedBy", { lockBy }));
       return;
     }
     // Skip if cell already exists

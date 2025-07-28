@@ -149,7 +149,7 @@ const YardJob: React.FC = () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      showWarning("No row selected.");
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
 

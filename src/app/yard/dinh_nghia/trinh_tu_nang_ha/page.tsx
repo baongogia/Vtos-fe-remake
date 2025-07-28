@@ -336,7 +336,7 @@ export default function LiftOnOffOrder() {
   const handleModalOk = useCallback(
     (count: number) => {
       if (currentUserName !== lockBy) {
-        showWarning(`Không thể thao tác vì block này đã bị khóa bởi ${lockBy}`);
+        showWarning(t("blockLockedBy", { lockBy }));
         return;
       }
       if (count > 0) {
@@ -539,7 +539,7 @@ export default function LiftOnOffOrder() {
                         color: "#4CAF50",
                       }}
                     >
-                      Đang lưu thứ tự...
+                      {t("savingSequence")}
                     </div>
                   </div>
                 </div>

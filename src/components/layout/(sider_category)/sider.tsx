@@ -64,6 +64,11 @@ export default function SiderCate() {
       icon: <AiOutlineInfoCircle />,
       title: t("terminalInformation"),
     },
+    tat_ca_cong_viec: {
+      icon: <BsListCheck />,
+      title: t("alljob"),
+      link: "/ca/danh_muc_chung/tat_ca_cong_viec",
+    },
     chi_dan_xep_do: {
       icon: <BsListCheck />,
       title: t("loading_guidelines"),

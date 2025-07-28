@@ -260,12 +260,12 @@ function ReportReeferContOutput() {
                 <Col className="gutter-row" style={{ width: "20%" }}>
                   <Form.Item name="status">
                     <Cselect
-                      label="Full/Empty"
+                      label={t("fullEmpty")}
                       style={{ width: "100%", height: "36px" }}
                       options={[
                         { value: null, label: "*" },
-                        { value: "F", label: "Full" },
-                        { value: "E", label: "Empty" },
+                        { value: "F", label: t("full") },
+                        { value: "E", label: t("empty") },
                       ]}
                     />
                   </Form.Item>
@@ -285,8 +285,8 @@ function ReportReeferContOutput() {
                       style={{ width: "100%", height: "36px" }}
                       options={[
                         { value: null, label: "*" },
-                        { value: "M", label: "Tiền Mặt" },
-                        { value: "C", label: "Trả Sau" },
+                        { value: "M", label: t("cash") },
+                        { value: "C", label: t("payLater") },
                       ]}
                     />
                   </Form.Item>
@@ -296,7 +296,7 @@ function ReportReeferContOutput() {
                     <CoperatorSelect
                       isOpr
                       style={{ width: "100%", height: 36 }}
-                      label={t("shipBrand")}
+                      label={t("oprCD")}
                     />
                   </Form.Item>
                 </Col>
@@ -363,8 +363,8 @@ function ReportReeferContOutput() {
                       style={{ width: "100%", height: "36px" }}
                       options={[
                         { value: null, label: "*" },
-                        { value: "true", label: "Rồi" },
-                        { value: "false", label: "Chưa" },
+                        { value: "true", label: t("yes") },
+                        { value: "false", label: t("no") },
                       ]}
                     />
                   </Form.Item>
@@ -378,13 +378,13 @@ function ReportReeferContOutput() {
                         { value: null, label: "*" },
                         {
                           value: "SHP",
-                          label: "Hãng tàu/Hãng khai thác",
+                          label: t("shipOperatorBrand"),
                         },
-                        { value: "SHA", label: "Đại lý" },
-                        { value: "CNS", label: "Chủ hàng" },
-                        { value: "FWD", label: "Cty giao nhận" },
-                        { value: "TRK", label: "Cty vận tải" },
-                        { value: "DIF", label: "Khác" },
+                        { value: "SHA", label: t("shipAgent") },
+                        { value: "CNS", label: t("consignee") },
+                        { value: "FWD", label: t("forwarder") },
+                        { value: "TRK", label: t("trucker ") },
+                        { value: "DIF", label: t("diff") },
                       ]}
                       onChange={(value) => {
                         setCusType(value);

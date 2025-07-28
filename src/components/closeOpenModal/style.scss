@@ -1,473 +1,516 @@
 // toggle panel
-.layoutType2,.layoutType6{
-    .close-open-modal{
-        position: relative;
-        .content2{
-            opacity: 1;
-            display: block;
-        }
-        &.open {
-            .content2 {
-                display: block;
-                opacity: 1;
-                animation: RightShow 0.5s;
-            }
-          }
-        &.close {
-        .content2 {
-            display: none;
-            opacity: 0;
-            animation: RightHide 0.4s;
-        }
-        .content1 {
-            width: 100%;
-            }
-        }
+.layoutType2,
+.layoutType6 {
+  .close-open-modal {
+    position: relative;
+    .content2 {
+      opacity: 1;
+      display: block;
     }
-}
-
-.layoutType5{
-    .close-open-modal{
-        position: relative;
-        .content1{
-            opacity: 1;
-            display: block;
-        }
-        &.open {
-            .content1 {
-                opacity: 1;
-                animation: LeftShow 0.5s;
-            }
-            
-          }
-        &.close {
-            .content1 {
-                display: none;
-                opacity: 0;
-                animation: LeftHide 0.4s;
-            }
-        }
+    &.open {
+      .content2 {
+        flex: 0 0 350px;
+        width: 350px;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightShow 0.5s;
+      }
+      .content1 {
+        flex: 1 1 auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
     }
-}
-
-.layoutType7{
-    .close-open-modal{
-        position: relative;
-        .content4{
-            opacity: 1;
-            display: block;
-        }
-        &.open {
-            .content4 {
-                opacity: 1;
-                animation: RightShow 0.5s;
-            }
-            
-          }
-        &.close {
-            .content4 {
-                display: none;
-                opacity: 0;
-                animation: RightHide 0.4s;
-            }
-        }
-    }
-}
-
-.layoutType8{
-    .close-open-modal{
-        position: relative;
-        .content4{
-            opacity: 1;
-            display: block;
-        }
-        &.open {
-            .content4 {
-                display: block;
-                opacity: 1;
-                animation: RightShow 0.5s;
-            }
-          }
-        &.close {
-        .content4 {
-            display: none;
-            opacity: 0;
-            animation: RightHide 0.4s;
-        }
-        .content3 {
-            width: 100%;
-            }
-        }
-    }
-}
-
-.layoutType11{
-    .close-open-modal{
-        position: relative;
-        .content3{
-            opacity: 1;
-            display: block;
-        }
-        &.open {
-            .content3 {
-                display: block;
-                opacity: 1;
-                animation: RightShow 0.5s;
-            }
-          }
-        &.close {
-        .content3 {
-            display: none;
-            opacity: 0;
-            animation: RightHide 0.4s;
-        }
-        .content2 {
-            width: 100%;
-            }
-        }
-    }
-}
-
-.layoutType13,.layoutType10 {
-    .close-open-modal {
     &.close {
-        .content2 {
-            display: none;
-            opacity: 0;
-            animation: LeftHide 0.4s;
-        }
+      .content2 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content1 {
+        flex: 1 !important;
+        margin-right: 0 !important;
+        min-width: 0;
+        will-change: width;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
 
-        .content3 {
-            width: 100%; 
-            transition: width 1s ease;
-        }
+.layoutType5 {
+  .close-open-modal {
+    position: relative;
+    .content1 {
+      opacity: 1;
+      display: block;
+    }
+    &.open {
+      .content1 {
+        opacity: 1;
+        animation: LeftShow 0.5s;
+      }
+    }
+    &.close {
+      .content1 {
+        display: none;
+        opacity: 0;
+        animation: LeftHide 0.4s;
+      }
+    }
+  }
+}
+
+.layoutType7 {
+  .close-open-modal {
+    position: relative;
+    .content4 {
+      opacity: 1;
+      display: block;
+    }
+    &.open {
+      .content4 {
+        opacity: 1;
+        animation: RightShow 0.5s;
+      }
+    }
+    &.close {
+      .content4 {
+        display: none;
+        opacity: 0;
+        animation: RightHide 0.4s;
+      }
+    }
+  }
+}
+
+.layoutType8 {
+  .close-open-modal {
+    position: relative;
+    .content4 {
+      opacity: 1;
+      display: block;
+    }
+    &.open {
+      .content4 {
+        display: block;
+        opacity: 1;
+        animation: RightShow 0.5s;
+      }
+    }
+    &.close {
+      .content4 {
+        display: none;
+        opacity: 0;
+        animation: RightHide 0.4s;
+      }
+      .content3 {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.layoutType11 {
+  .close-open-modal {
+    position: relative;
+    .content3 {
+      opacity: 1;
+      display: block;
+    }
+    &.open {
+      .content3 {
+        display: block;
+        opacity: 1;
+        animation: RightShow 0.5s;
+      }
+    }
+    &.close {
+      .content3 {
+        display: none;
+        opacity: 0;
+        animation: RightHide 0.4s;
+      }
+      .content2 {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.layoutType13,
+.layoutType10 {
+  .close-open-modal {
+    &.close {
+      .content2 {
+        display: none;
+        opacity: 0;
+        animation: LeftHide 0.4s;
+      }
+
+      .content3 {
+        width: 100%;
+        transition: width 1s ease;
+      }
     }
 
     &.open {
-        .content2 {
-            display: block;
-            opacity: 1;
-            animation: LeftShow 0.5s;
-        }
+      .content2 {
+        display: block;
+        opacity: 1;
+        animation: LeftShow 0.5s;
+      }
 
-        .content3 {
-            width: auto; 
-        }
+      .content3 {
+        width: auto;
+      }
     }
-    }
+  }
 }
 
 // full screen
 
-.layoutType3, .layoutType4, .layoutType7 {
-    position:relative;
-    .close-open-modal {
-        position: relative;
-        &.full-screen {
-            .Button-full{
-                right: 0;
-                bottom: 0;
-                position: fixed;
-                z-index: 1001;
-            }
-            .content2 {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw !important; 
-                height: 100vh;
-                z-index: 1000;
-                background: white;
-                transition: all 0.4s ease-in-out;
-                flex: unset !important; 
-            }
-            .content1 {
-                display:none;
-            }
-        }
-        &.normal {
-            .content2 {
-                width: 100% !important;
-            }
-        }
+.layoutType3,
+.layoutType4,
+.layoutType7 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 0;
+        bottom: 0;
+        position: fixed;
+        z-index: 1001;
+      }
+      .content2 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh;
+        z-index: 1000;
+        background: white;
+        transition: all 0.4s ease-in-out;
+        flex: unset !important;
+      }
+      .content1 {
+        display: none;
+      }
     }
+    &.normal {
+      .content2 {
+        width: 100% !important;
+      }
+    }
+  }
 }
 
-.layoutType6{
-    position:relative;
-    .close-open-modal {
-        position: relative;
-        &.full-screen {
-            .Button-full{
-                right: 0;
-                bottom: 0;
-                position: fixed;
-                z-index: 1001;
-            }
-            .content3 {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw !important; 
-                height: 100vh;
-                z-index: 1000;
-                background: white;
-                transition: all 0.4s ease-in-out;
-                flex: unset !important;
-            }
-            .content1,.content2 {
-                display:none;
-            }
-        }
-        &.normal {
-            .content3 {
-                width: 100% !important;
-            }
-        }
+.layoutType6 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 0;
+        bottom: 0;
+        position: fixed;
+        z-index: 1001;
+      }
+      .content3 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh;
+        z-index: 1000;
+        background: white;
+        transition: all 0.4s ease-in-out;
+        flex: unset !important;
+      }
+      .header-container {
+        display: none !important;
+      }
     }
+    &.normal {
+      .content3 {
+        width: 100% !important;
+      }
+    }
+  }
 }
 
-.layoutType9{
-    position:relative;
-    .close-open-modal {
-        position: relative;
-        &.full-screen {
-            .Button-full{
-                right: 0;
-                bottom: 0;
-                position: fixed;
-                z-index: 1001;
-            }
-            .content2 {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw !important; 
-                height: 100vh;
-                z-index: 1000;
-                background: white;
-                transition: all 0.4s ease-in-out;
-                flex: unset !important; 
-            }
-            .content1,.content3,.content4 {
-                display:none;
-            }
-        }
-        &.normal {
-            .content2 {
-                width: 100% !important;
-            }
-        }
+.layoutType9 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 0;
+        bottom: 0;
+        position: fixed;
+        z-index: 1001;
+      }
+      .content2 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh;
+        z-index: 1000;
+        background: white;
+        transition: all 0.4s ease-in-out;
+        flex: unset !important;
+      }
+      .content1,
+      .content3,
+      .content4 {
+        display: none;
+      }
     }
-}
-
-.layoutType8, .layoutType11{
-    position:relative;
-    .close-open-modal {
-        position: relative;
-        &.full-screen {
-            .Button-full{
-                right: 0;
-                bottom: 0;
-                position: fixed;
-                z-index: 1001;
-            }
-            .content2 {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw !important; 
-                height: 100vh;
-                z-index: 1000;
-                background: white;
-                transition: all 0.4s ease-in-out;
-                flex: unset !important; 
-            }
-            .content1,.content3,.content4 {
-                display:none;
-            }
-        }
-        &.normal {
-            .content2 {
-                width: 100% !important;
-            }
-        }
+    &.normal {
+      .content2 {
+        width: 100% !important;
+      }
     }
-}
-
-.layoutType13, .layoutType10 {
-    position:relative;
-    .close-open-modal {
-        position: relative;
-        &.full-screen {
-            .Button-full{
-                right: 0;
-                bottom: 0;
-                position: fixed;
-                z-index: 1001;
-            }
-            .content3 {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw !important; 
-                height: 100vh;
-                z-index: 1000;
-                background: white;
-                transition: all 0.4s ease-in-out;
-                flex: unset !important; 
-            }
-            .content1,.content2,.content4 {
-                display:none;
-            }
-        }
-        &.normal {
-            .content3 {
-                width: 70% !important;
-            }
-        }
-    }
-}
-
-.layoutType2, .layoutType3, .layoutType4, .layoutType5, .layoutType6, .layoutType7, .layoutType8, .layoutType9,
-.layoutType10, .layoutType11, .layoutType12, .layoutType13, .layoutType14 {
-    .content1{
-        display: block !important;
-        opacity: 1;
-        animation: LeftShow 0.5s;
-        &.hide {
-            display: none !important;
-            opacity: 0;
-            animation: LeftHide 0.4s;
-        }
-    }
-    .content2{
-        display: block !important;
-        opacity: 1;
-        animation: RightShow 0.5s;
-        &.hide {
-            display: none !important;
-            opacity: 0;
-            animation: RightHide 0.4s;
-        }
-    }
-
-    .content3{
-        display: block !important;
-        opacity: 1;
-        animation: LeftShow 0.5s;
-        &.hide {
-            display: none !important;
-            opacity: 0;
-            animation: LeftHide 0.4s;
-        }
-    }
-    
-    .content4 {
-        display: block !important;
-        opacity: 1;
-        animation: RightShow 0.5s;
-        &.hide {
-            display: none !important;
-            opacity: 0;
-            animation: RightHide 0.4s;
-        }
-    }
+  }
 }
 
 .layoutType8,
-.layoutType10, .layoutType11, .layoutType12, .layoutType13, .layoutType14{
-    .content2{
-        animation: LeftShow 0.5s;
-        &.hide {
-            animation: LeftHide 0.4s;
-        }
+.layoutType11 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 0;
+        bottom: 0;
+        position: fixed;
+        z-index: 1001;
+      }
+      .content2 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh;
+        z-index: 1000;
+        background: white;
+        transition: all 0.4s ease-in-out;
+        flex: unset !important;
+      }
+      .content1,
+      .content3,
+      .content4 {
+        display: none;
+      }
     }
-}
-.layoutType10, .layoutType12, .layoutType13{
-    .content3{
-        animation: RightShow 0.5s;
-        &.hide {
-            animation: RightHide 0.4s;
-        }
+    &.normal {
+      .content2 {
+        width: 100% !important;
+      }
     }
+  }
 }
 
-.layoutType14{
-    .content3{
-        animation: DownShow 0.5s;
-        &.hide {
-            animation: DownHide 0.4s;
-        }
+.layoutType13,
+.layoutType10 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 0;
+        bottom: 0;
+        position: fixed;
+        z-index: 1001;
+      }
+      .content3 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh;
+        z-index: 1000;
+        background: white;
+        transition: all 0.4s ease-in-out;
+        flex: unset !important;
+      }
+      .content1,
+      .content2,
+      .content4 {
+        display: none;
+      }
     }
+    &.normal {
+      .content3 {
+        width: 70% !important;
+      }
+    }
+  }
+}
+
+.layoutType2,
+.layoutType3,
+.layoutType4,
+.layoutType5,
+.layoutType6,
+.layoutType7,
+.layoutType8,
+.layoutType9,
+.layoutType10,
+.layoutType11,
+.layoutType12,
+.layoutType13,
+.layoutType14 {
+  .content1 {
+    display: block !important;
+    opacity: 1;
+    animation: LeftShow 0.5s;
+    &.hide {
+      display: none !important;
+      opacity: 0;
+      animation: LeftHide 0.4s;
+    }
+  }
+  .content2 {
+    display: block !important;
+    opacity: 1;
+    animation: RightShow 0.5s;
+    &.hide {
+      display: none !important;
+      opacity: 0;
+      animation: RightHide 0.4s;
+    }
+  }
+
+  .content3 {
+    display: block !important;
+    opacity: 1;
+    animation: LeftShow 0.5s;
+    &.hide {
+      display: none !important;
+      opacity: 0;
+      animation: LeftHide 0.4s;
+    }
+  }
+
+  .content4 {
+    display: block !important;
+    opacity: 1;
+    animation: RightShow 0.5s;
+    &.hide {
+      display: none !important;
+      opacity: 0;
+      animation: RightHide 0.4s;
+    }
+  }
+}
+
+.layoutType8,
+.layoutType10,
+.layoutType11,
+.layoutType12,
+.layoutType13,
+.layoutType14 {
+  .content2 {
+    animation: LeftShow 0.5s;
+    &.hide {
+      animation: LeftHide 0.4s;
+    }
+  }
+}
+.layoutType10,
+.layoutType12,
+.layoutType13 {
+  .content3 {
+    animation: RightShow 0.5s;
+    &.hide {
+      animation: RightHide 0.4s;
+    }
+  }
+}
+
+.layoutType14 {
+  .content3 {
+    animation: DownShow 0.5s;
+    &.hide {
+      animation: DownHide 0.4s;
+    }
+  }
 }
 
 @keyframes LeftHide {
-    0% {
-        opacity: 1;
-        display: block;
-        transform: translateX(0);
-    }
-    100%{
-        opacity: 0;
-        transform: translateX(-100%);
-        display: none;
-    }
+  0% {
+    opacity: 1;
+    display: block;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+    display: none;
+  }
 }
 
 @keyframes LeftShow {
-    0% {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-    100%{
-        opacity: 1;
-        transform: translateX(0);
-    }
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes RightHide {
-    0% {
-        opacity: 1;
-        transform: translateX(0);
-        display: block;
-    }
-    100%{
-        opacity: 0;
-        transform: translateX(100%);
-        display: none;
-    }
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    display: block;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+    display: none;
+  }
 }
 
 @keyframes RightShow {
-    0% {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-    100%{
-        opacity: 1;
-        transform: translateX(0);
-    }
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes DownShow {
-    0% {
-        opacity: 0;
-        transform: translateY(100%);
-    }
-    100%{
-        opacity: 1;
-        transform: translateY(0);
-    }
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes DownHide {
-    0% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    100%{
-        opacity: 0;
-        transform: translateY(100%);
-    }
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
 }

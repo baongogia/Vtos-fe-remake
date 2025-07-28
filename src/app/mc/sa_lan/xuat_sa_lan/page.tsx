@@ -111,11 +111,11 @@ function BargeExport() {
             onFinish={handleFormSubmit}
           >
             <Row
-              gutter={12}
+              gutter={24}
               style={{ display: "flex", alignContent: "center" }}
             >
               {/* Input Ship */}
-              <Col lg={12} xl={6}>
+              <Col lg={6} xl={6}>
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
                   <InputShip
                     onSelectShip={(ship) => {
@@ -126,31 +126,33 @@ function BargeExport() {
               </Col>
 
               {/* Date Range Picker */}
-              <Col lg={12} xl={7}>
-                <div style={{ display: "flex", gap: 12 }}>
-                  <div
-                    style={{
-                      fontWeight: 600,
-                      textWrap: "nowrap",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    {t("orderDate")}
-                  </div>
-                  <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
-                    style={{ width: "100%", height: 36 }}
-                    onChange={handleDateChange}
-                    className="input-field"
-                  />
+              <Col
+                lg={7}
+                xl={7.5}
+                style={{ display: "flex", alignContent: "center", gap: 12 }}
+              >
+                <div
+                  style={{
+                    fontWeight: 600,
+                    textWrap: "nowrap",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  {t("orderDate")}
                 </div>
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  style={{ width: "100%", height: 36 }}
+                  onChange={handleDateChange}
+                  className="input-field"
+                />
               </Col>
 
               {/* Activity Selection */}
               <Col
-                lg={18}
-                xl={9}
+                lg={7}
+                xl={7.5}
                 style={{ display: "flex", alignContent: "center", gap: 12 }}
               >
                 <div
@@ -168,7 +170,7 @@ function BargeExport() {
                     display: "flex",
                     justifyContent: "space-around",
                     alignItems: "center",
-                    width: "70%",
+                    width: "auto",
                   }}
                 >
                   <CRadio
@@ -188,9 +190,13 @@ function BargeExport() {
 
               {/* Query Button */}
               <Col
-                lg={6}
-                xl={2}
-                style={{ display: "flex", alignContent: "end", height: "100%" }}
+                lg={4}
+                xl={4}
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                }}
               >
                 <Button
                   className="btn-query"
@@ -213,7 +219,7 @@ function BargeExport() {
             </Row>
           </Form>
         }
-        content2={<Tabs defaultActiveKey="1" items={items} />}
+        content2={<Tabs defaultActiveKey="2" items={items} />}
       />
     </>
   );

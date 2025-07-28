@@ -118,7 +118,7 @@ function EquipmentAllocation1() {
                 {selectedDeviceName}
               </span>
             </div>
-            <div>
+            <div style={{ display: "flex", gap: 12 }}>
               <Cbutton
                 origin={{
                   color: "#5DC9EF",
@@ -126,7 +126,6 @@ function EquipmentAllocation1() {
                   hoverBgColor: "#5DC9EF",
                   border: "1px solid #5DC9EF",
                 }}
-                style={{ marginRight: "12px" }}
               >
                 {t("changeCraneButton")}
               </Cbutton>

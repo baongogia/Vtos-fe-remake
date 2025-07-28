@@ -9,7 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import {
   getArr,
@@ -152,7 +152,7 @@ const CancelVesselTransfer: React.FC = () => {
         );
 
         if (res.data.length === 0) {
-          showInfo("No data found");
+          showWarning(mes("nofind"));
         }
         const modifiedData = res.data.data.map((row: any) => ({
           ...row,
@@ -251,14 +251,14 @@ const CancelVesselTransfer: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (!selectedNodes || selectedNodes.length === 0) {
-      showWarning("No row selected");
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
 
     const selectedRow = selectedNodes[0]?.data;
 
     if (!selectedRow) {
-      showError("No data found in selected row");
+      showError(t("noDataFound"));
       return;
     }
 

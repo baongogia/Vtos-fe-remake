@@ -156,7 +156,7 @@ const ChargeEmptyContainer: React.FC = () => {
           showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        showError(error.response?.data || "Error fetching data");
+        showError(error.response?.data);
       }
     },
     [mes]
@@ -193,7 +193,7 @@ const ChargeEmptyContainer: React.FC = () => {
         }
         setShipYear(updatedShipYear);
       } catch (error: any) {
-        showError("Failed to fetch ship year or sequence", error);
+        showError(t("fetchData"), error);
       }
     }
     if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
@@ -204,7 +204,7 @@ const ChargeEmptyContainer: React.FC = () => {
           : [];
         setNewArr(updatedNewArr);
       } catch (error: any) {
-        showError("Failed to fetch sequence", error);
+        showError(t("fetchSequence"), error);
       }
     }
   };
@@ -236,10 +236,10 @@ const ChargeEmptyContainer: React.FC = () => {
         if (res?.data?.statusCode === 200) {
           successCount++;
         } else if (res?.data?.statusCode === 404) {
-          showWarning(`Row ${item.cntrNo} not found`);
+          showWarning(t("rowNotFound", { cntrNo: item.cntrNo }));
           errorCount++;
         } else {
-          showError(res?.data?.message || `Error saving row ${item.cntrNo}`);
+          showError(res?.data?.message || t("errorSavingRow", { cntrNo: item.cntrNo }));
           errorCount++;
         }
       } catch (error: any) {

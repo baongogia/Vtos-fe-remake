@@ -115,7 +115,7 @@ function BargeImport() {
               style={{ display: "flex", alignContent: "center" }}
             >
               {/* Input Ship */}
-              <Col lg={12} xl={6}>
+              <Col lg={6} xl={6}>
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
                   <InputShip
                     onSelectShip={(ship) => {
@@ -127,8 +127,8 @@ function BargeImport() {
 
               {/* Date Range Picker */}
               <Col
-                lg={12}
-                xl={7}
+                lg={7}
+                xl={7.5}
                 style={{ display: "flex", alignContent: "center", gap: 12 }}
               >
                 <div
@@ -151,8 +151,8 @@ function BargeImport() {
 
               {/* Activity Selection */}
               <Col
-                lg={18}
-                xl={9}
+                lg={7}
+                xl={7.5}
                 style={{ display: "flex", alignContent: "center", gap: 12 }}
               >
                 <div
@@ -170,7 +170,7 @@ function BargeImport() {
                     display: "flex",
                     justifyContent: "space-around",
                     alignItems: "center",
-                    width: "70%",
+                    width: "auto",
                   }}
                 >
                   <CRadio
@@ -190,9 +190,13 @@ function BargeImport() {
 
               {/* Query Button */}
               <Col
-                lg={6}
-                xl={2}
-                style={{ display: "flex", alignContent: "end", height: "100%" }}
+                lg={4}
+                xl={4}
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                }}
               >
                 <Button
                   className="btn-query"

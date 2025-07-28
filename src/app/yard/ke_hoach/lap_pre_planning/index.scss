@@ -395,7 +395,6 @@ html.dark {
 .sidebar-slide {
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: width, min-width, max-width, opacity;
-  overflow: hidden;
 }
 
 .sidebar-hidden {

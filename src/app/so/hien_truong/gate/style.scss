@@ -53,8 +53,8 @@
       }
     }
     .action-icon {
-      width: 50px;
-      height: 50px;
+      width: 80px;
+      height: 80px;
     }
   }
   &__sider button {
@@ -72,7 +72,7 @@
     box-shadow: 0 2px 8px rgba(33, 150, 243, 0.1);
   }
   &__sider button img {
-    transition: transform 0.18s cubic-bezier(0.4,0,0.2,1);
+    transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     display: block;
     margin: 0 auto;
   }

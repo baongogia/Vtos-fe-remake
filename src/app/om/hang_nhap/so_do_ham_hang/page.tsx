@@ -901,7 +901,7 @@ const StowageBayPlan: React.FC = () => {
             });
             // Thêm "localSztp" vào danh sách lỗi
             if (!localSztp) {
-              showWarning(t("noLocalSztpForOperator"));
+              showWarning(mes("noLocalSztpForOperator"));
               return;
             }
             setValidationErrors((prev) => {
@@ -910,7 +910,7 @@ const StowageBayPlan: React.FC = () => {
               }
               return prev;
             });
-            showWarning(t("noLocalSztpForOperator"));
+            showWarning(mes("noLocalSztpForOperator"));
             return;
           }
           const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
@@ -927,7 +927,7 @@ const StowageBayPlan: React.FC = () => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError(t("errorSztp"));
+          showError(mes("error.errorSztp"));
         }
       }
 

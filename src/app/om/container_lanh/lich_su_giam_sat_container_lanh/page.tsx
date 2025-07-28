@@ -442,6 +442,7 @@ function ReeferMonitorHistory() {
                     <Form.Item name="fromDate">
                       <CdatePicker
                         showTime
+                        label={t("fromDate")}
                         placeholder={t("monthYear")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -452,6 +453,7 @@ function ReeferMonitorHistory() {
                     <Form.Item name="toDate">
                       <CdatePicker
                         showTime
+                        label={t("toDate")}
                         placeholder={t("selectYear")}
                         style={{
                           width: "100%",
@@ -463,6 +465,7 @@ function ReeferMonitorHistory() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="printDate">
                       <CdatePicker
+                        label={t("printDate")}
                         showTime
                         placeholder={t("printDate")}
                         style={{ width: "100%", height: "36px" }}

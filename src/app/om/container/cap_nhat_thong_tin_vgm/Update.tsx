@@ -13,7 +13,7 @@ import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import { getVGMInforUpdate, updateVGMInforUpdate } from "@/services/om/api";
 import TextArea from "antd/es/input/TextArea";
 import dayjs from "dayjs";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 const UpdateVGMInfor = () => {
   const mes = useTranslations("HandleNotion");
@@ -106,7 +106,7 @@ const UpdateVGMInfor = () => {
 
         showError(translated);
       } else {
-        showError(t("SomethingWrong")); // fallback message
+        showError(t("somethingWrong")); // fallback message
       }
 
     }
@@ -162,7 +162,7 @@ const UpdateVGMInfor = () => {
     if (cntrNo) {
       fetchDataCus(cntrNo);
     } else {
-      showError("Please enter container number");
+      showWarning(t("enterCtnNo"));
     }
   };
 

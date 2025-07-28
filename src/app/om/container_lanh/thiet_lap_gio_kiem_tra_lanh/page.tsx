@@ -135,7 +135,7 @@ function SettingContInspectionTime() {
               onCellValueChanged={onCellValueChanged}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={15}
+              maxRowsVisible={6.9}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{

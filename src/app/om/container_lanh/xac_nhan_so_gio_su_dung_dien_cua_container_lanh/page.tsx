@@ -246,25 +246,30 @@ function ReeferElectricityUsageHours() {
           >
             <div>
               <Row gutter={12}>
+              <Col className="gutter-row" span={4} md={6} xl={4}>
+                  <Form.Item name="shipKey">
+                    <InputShip onSelectShip={handleSelectShip} />
+                  </Form.Item>
+                </Col>
                 <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="month">
                     <Cselect
-                      placeholder="Chọn tháng"
+                      label={t("month")}
                       style={{ width: "100%", height: "36px" }}
                       showSearch
                       options={[
-                        { value: 1, label: "Tháng 1" },
-                        { value: 2, label: "Tháng 2" },
-                        { value: 3, label: "Tháng 3" },
-                        { value: 4, label: "Tháng 4" },
-                        { value: 5, label: "Tháng 5" },
-                        { value: 6, label: "Tháng 6" },
-                        { value: 7, label: "Tháng 7" },
-                        { value: 8, label: "Tháng 8" },
-                        { value: 9, label: "Tháng 9" },
-                        { value: 10, label: "Tháng 10" },
-                        { value: 11, label: "Tháng 11" },
-                        { value: 12, label: "Tháng 12" },
+                        { value: 1, label: t("january") },
+                        { value: 2, label: t("february") },
+                        { value: 3, label: t("march") },
+                        { value: 4, label: t("april") },
+                        { value: 5, label: t("may") },
+                        { value: 6, label: t("june") },
+                        { value: 7, label: t("july") },
+                        { value: 8, label: t("august") },
+                        { value: 9, label: t("september") },
+                        { value: 10, label: t("october") },
+                        { value: 11, label: t("november") },
+                        { value: 12, label: t("december") },
                       ]}
                     />
                   </Form.Item>
@@ -273,17 +278,13 @@ function ReeferElectricityUsageHours() {
                   <Form.Item name="year">
                     <CdatePicker
                       defaultValue={dayjs()}
-                      placeholder="Chọn năm"
+                      label={t("year")}
                       picker="year"
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={4} md={6} xl={4}>
-                  <Form.Item name="shipKey">
-                    <InputShip onSelectShip={handleSelectShip} />
-                  </Form.Item>
-                </Col>
+
                 <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="isoSztp">
                     <CInputLabel
@@ -295,12 +296,12 @@ function ReeferElectricityUsageHours() {
                 <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="status">
                     <Cselect
-                      label={mes("selectStatus")}
+                      label={t("selectStatus")}
                       style={{ width: "100%", height: "36px " }}
                       options={[
                         { value: null, label: "*" },
-                        { value: "L", label: "Hàng nội" },
-                        { value: "F", label: "Hàng ngoại" },
+                        { value: "L", label: t("domestic") },
+                        { value: "F", label: t("foreign") },
                       ]}
                     />
                   </Form.Item>

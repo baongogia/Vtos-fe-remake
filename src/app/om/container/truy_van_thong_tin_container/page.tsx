@@ -60,10 +60,10 @@ const ContainerInforQuery = () => {
         }
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
-        showSuccess(`Load dữ liệu thành công cho container: ${cntrNo}`);
+        showSuccess(t(`loadDataSuccess`, { cntrNo }));
       } catch (error: any) {
         console.log(error?.response?.message);
-        showError(`Không tìm thấy dữ liệu cho container: ${cntrNo}`);
+        showError(t(`loadDataError`, { cntrNo }));
       }
     },
     [count, form, t]

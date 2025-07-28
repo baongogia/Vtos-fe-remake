@@ -19,7 +19,12 @@ import {
 } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
-import { ContainerExportPayload, dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import {
+  ContainerExportPayload,
+  dtoMnfLd,
+  UpdateListContExportTab1Payload,
+  UpdateListReservePayload,
+} from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { UpdateReeferList } from "@/model/om/container_lanh/reeferList";
@@ -353,8 +358,10 @@ export const addListContExportTab1 = (data: ContainerExportPayload) => {
   return api.post("/v1/om/tentative-loading-list", data);
 };
 
-export const updateListContExportTab1 = (id: string, data: dtoMnfLd) => {
-  return api.put(`/v1/om/tentative-loading-list/${id}`, data);
+export const updateListContExportTab1 = (
+  data: UpdateListContExportTab1Payload
+) => {
+  return api.put("/v1/om/tentative-loading-list", data);
 };
 
 export const checkValidOpr = (data: any) => {
@@ -365,8 +372,8 @@ export const checkValidOpr = (data: any) => {
 };
 
 // Add Tab2
-export const addListContExportTab2 = (data: dtoMnfLd) => {
-  return api.post("/v1/om/reserved", data);
+export const updateListReserveTab2 = (data: UpdateListReservePayload[]) => {
+  return api.put("/v1/om/reserved", data);
 };
 
 export const updateListContainerExportLkhh = (data: dtoMnfLd[]) => {

@@ -109,7 +109,8 @@
     "commodity_type": "Loại hàng",
     "commodity": "Hàng hóa",
     "worker_team": "Tổ đội công nhân",
-    "terminalInformation": "Thông tin cảng"
+    "terminalInformation": "Thông tin cảng",
+    "alljob": "Tất cả công việc"
   },
   "InfoMethod": {
     "title": "Thêm phương án mới",
@@ -582,7 +583,15 @@
     "exportlist": "Danh sách xuất",
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
-    "norowdel": "Không có dòng nào được chọn để xóa."
+    "norowdel": "Không có dòng nào được chọn để xóa.",
+    "full": "Hàng",
+    "empty": "Rỗng",
+    "exportStorage": "Hạ xuất chuyển cảng",
+    "noLocalSztp": "Không có kích cỡ nội bộ nào phù hợp hãng khai thác.",
+    "pleaseSelectFile": "Vui lòng chọn một tệp để nhập.",
+    "failedImport": "Nhập dữ liệu không thành công. Vui lòng kiểm tra định dạng tệp.",
+    "unexpectedErrorImport": "Đã xảy ra lỗi không mong muốn trong quá trình nhập.",
+    "importSuccess": "hàng được nhập thành công."
   },
   "SettingContInspectionTime": {
     "usage": "Sử dụng",
@@ -617,7 +626,23 @@
     "rowsDeleted": "Đã xóa các dòng đã chọn thành công!",
     "noRowsSelected": "Không có dòng nào được chọn để xóa.",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Số dòng bạn muốn thêm"
+    "enterRowsCount": "Số dòng bạn muốn thêm",
+    "month": "Chọn tháng",
+    "year": "Chọn năm",
+    "january": "Tháng 1",
+    "february": "Tháng 2",
+    "march": "Tháng 3",
+    "april": "Tháng 4",
+    "may": "Tháng 5",
+    "june": "Tháng 6",
+    "july": "Tháng 7",
+    "august": "Tháng 8",
+    "september": "Tháng 9",
+    "october": "Tháng 10",
+    "november": "Tháng 11",
+    "december": "Tháng 12",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại"
   },
   "ReeferList": {
     "status": "Trạng thái container",
@@ -736,10 +761,6 @@
     "directImport": "Nhập giao thẳng",
     "import": "Nhập tàu",
     "importStorage": "Nhập kho",
-    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
-    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
-    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
     "pleaseSelectFile": "Vui lòng chọn một tệp để nhập.",
     "failedImport": "Nhập dữ liệu không thành công. Vui lòng kiểm tra định dạng tệp.",
     "unexpectedErrorImport": "Đã xảy ra lỗi không mong muốn trong quá trình nhập.",
@@ -926,15 +947,11 @@
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
     "fpod": "Cảng đích",
-    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
     "errorDuplicateVpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
     "errorInvalidVposLength": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
     "errorVposErrors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
     "vPosError": "Vị trí trùng hoặc không tồn tại!!!",
     "vPosErrorRepeat": "Vị trí không tồn tại, vui lòng thử lại sau.",
-    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
-    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
     "vposMustBe6Chars": "Vị trí phải có đúng 6 ký tự",
     "cont40EvenBay20Odd": "Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ",
     "cont20Odd": "Container 20 phải nhập bay lẻ",
@@ -1150,11 +1167,7 @@
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
     "inboundVoyage": "Nhập tàu",
-    "directImport": "Nhập giao thẳng",
-    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
-    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
-    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
+    "directImport": "Nhập giao thẳng"
   },
   "TransitContainer": {
     "size": "Kích cỡ nội bộ",
@@ -1199,8 +1212,8 @@
     "unloadingInstructions": "Hướng dẫn dỡ hàng",
     "domesticOrForeign": "Hàng nội/ngoại",
     "All": "Tất cả",
-    "Reffer": "Reffer",
-    "Dry": "Dry",
+    "Reffer": "Lạnh",
+    "Dry": "Khô",
     "Other": "Khác",
     "chontau": "Chọn tàu",
     "Characteristics": "Đặc tính",
@@ -1222,10 +1235,6 @@
     "cont40EvenBay20Odd": "Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ",
     "selectSizeBeforeBlock": "Vui lòng chọn kích cỡ trước khi chọn Block",
     "errorGetBlock": "Có lỗi xảy ra khi tải các tùy chọn cho Block",
-    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
-    "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "localSztpNotExist": "Kích cỡ nội bộ không tồn tại",
-    "errorValidateInternalSize": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
     "errorDuplicateVpos": "Có vị trí (vPos) bị trùng. Vui lòng kiểm tra lại.",
     "errorInvalidVposLength": "Có vị trí (vPos) không đúng 6 ký tự. Vui lòng kiểm tra lại.",
     "errorVposErrors": "Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.",
@@ -1274,8 +1283,8 @@
     "status": "Trạng thái",
     "coninfor": "Thông tin container",
     "All": "Tất cả",
-    "Reffer": "Reffer",
-    "Dry": "Dry",
+    "Reffer": "Lạnh",
+    "Dry": "Khô",
     "Other": "Khác",
     "chontau": "Chọn tàu",
     "Characteristics": "Đặc tính",
@@ -1332,7 +1341,20 @@
     "unplugDate": "Ngày rút",
     "realTimePlug": "Ngày cắm thực tế",
     "search": "Tìm kiếm...",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "month": "Chọn tháng",
+    "year": "Chọn năm",
+    "fullEmpty": "Hàng/Rỗng",
+    "full": "Hàng",
+    "empty": "Rỗng",
+    "HC": "Hạ container",
+    "all": "Tất cả",
+    "VC": "Vào cổng",
+    "DT": "Dỡ tàu",
+    "SI": "Cắm điện cho việc nạp hàng",
+    "PI": "Cắm điện cho kiểm tra nhiệt độ",
+    "CI": "Cắm điện để làm lạnh sơ bộ",
+    "BI": "Cắm điện để kiểm tra PTI và làm lạnh sơ bộ"
   },
   "QueryContainerByList": {
     "search": "Tìm kiếm...",
@@ -1398,7 +1420,9 @@
     "query": "Truy vấn",
     "fillIn": "Vui lòng nhập ",
     "save": "Lưu",
-    "VgmNotFound": "Không tồn tại container ở trạng thái Stacking"
+    "VgmNotFound": "Không tồn tại container ở trạng thái Stacking",
+    "enterCtnNo": "Vui lòng nhập số container",
+    "somethingWrong": "Có gì đó sai"
   },
   "CustomsDeclarationUpdate": {
     "successUpdate": "Đã cập nhật dữ liệu thành công",
@@ -1439,8 +1463,8 @@
     "transitPort": "Cảng trung chuyển",
     "deliveryPort": "Cảng giao nhận",
     "All": "Tất cả",
-    "Dry": "Dry",
-    "Reffer": "Reffer",
+    "Dry": "Khô",
+    "Reffer": "Lạnh",
     "Other": "Khác",
     "Characteristics": "Đặc tính",
     "port": "Cảng",
@@ -1458,7 +1482,15 @@
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
-    "rownumber": "Số dòng bạn muốn thêm:"
+    "rownumber": "Số dòng bạn muốn thêm:",
+    "characteristics": {
+      "dry": "Hàng khô",
+      "reefer": "Hàng lạnh",
+      "other": "Khác",
+      "all": "Tất cả"
+    },
+    "full": "Hàng",
+    "empty": "Rỗng"
   },
   "EmptyContTransVesselExport": {
     "searchCont": "Tìm kiếm cont",
@@ -1568,7 +1600,21 @@
     "selectPayment": "Chọn hình thức thanh toán",
     "selectMethod": "Đã Thanh Toán ",
     "selectObjectType": "Loại đối tượng TT",
-    "payment": "Thanh toán"
+    "payment": "Thanh toán",
+    "full": "Hàng",
+    "empty": "Rỗng",
+    "fullEmpty": "Hàng/Rỗng",
+    "oprCD": "Hãng khai thác",
+    "cash": "Tiền mặt",
+    "payLater": "Trả sau",
+    "yes": "Rồi",
+    "no": "Chưa",
+    "shipOperatorBrand": "Hãng tàu/Hãng khai thác",
+    "shipAgent": "Đại lý",
+    "consignee": "Chủ hàng",
+    "forwarder": "Công ty giao nhận",
+    "trucker ": "Công ty vận tải",
+    "diff": "Khác"
   },
   "PlugUnPlugReeferContainer": {
     "shipNo": "Mã tàu",
@@ -1619,7 +1665,14 @@
     "notUnplugged": "Chưa rút điện",
     "notPluggedIn": "Đã rút điện",
     "getList": "Lấy danh sách container tồn bãi",
-    "cntrClass": "Hướng"
+    "cntrClass": "Hướng",
+    "inLessOut": "Ngày cắm phải nhỏ hơn ngày rút.",
+    "outLessExp": "Ngày rút phải nhỏ hơn hạn điện.",
+    "confirmEmpty": "Nhiệt độ cắm/rút, Ventilation, hoặc Ventilation Unit đang trống. Bạn có muốn tiếp tục không?",
+    "noDataCont": "Không tìm thấy dữ liệu container!",
+    "errorGetDetailCont": "Lỗi khi lấy chi tiết container!",
+    "import": "Nhập",
+    "export": "Xuất"
   },
   "ReeferMonitorHistory": {
     "owner": "Chủ hàng",
@@ -1742,7 +1795,8 @@
     "notCompleted": "Chưa hoàn thành",
     "completed": "Hoàn thành",
     "allOrders": "Tất cả đơn hàng",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "query": "Truy vấn"
   },
   "OMReconcile": {
     "size": "Kích cỡ nội bộ",
@@ -1940,7 +1994,8 @@
     "shipcode": "Mã tàu",
     "year": "Năm",
     "saveSuccess": "Cập nhật dữ liệu thành công",
-    "saveFailed": "Cập nhật dữ liệu thất bại"
+    "saveFailed": "Cập nhật dữ liệu thất bại",
+    "noDataFound": "Không tìm thấy dữ liệu trong hàng đã chọn"
   },
   "ChargeEmptyContainer": {
     "searchCont": "Tìm kiếm cont",
@@ -2016,7 +2071,11 @@
     "handle": "Xếp/dở rỗng",
     "temporary": "Tạm nhập tái xuất",
     "shipcode": "Mã tàu",
-    "year": "Năm"
+    "year": "Năm",
+    "fetchData": "Không lấy được thông tin năm tàu hoặc số thứ tự.",
+    "fetchSequence": "Không lấy được số thứ tự.",
+    "rowNotFound": "Dòng {cntrNo} không tìm thấy",
+    "errorSavingRow": "Lỗi lưu dữ liệu dòng {cntrNo}"
   },
   "TemporaryImportForReExport": {
     "searchCont": "Tìm kiếm cont",
@@ -2075,7 +2134,9 @@
     "handle": "Xử lý container rỗng/xếp hàng",
     "temporary": "Tạm nhập/tái xuất",
     "shipcode": "Mã tàu",
-    "missingShipCDShipYear": "Không tìm thấy mã tàu hoặc năm tàu trong dòng đã chọn"
+    "missingShipCDShipYear": "Không tìm thấy mã tàu hoặc năm tàu trong dòng đã chọn",
+    "fetchData": "Không lấy được thông tin năm tàu hoặc số thứ tự.",
+    "fetchSequence": "Không lấy được số thứ tự."
   },
   "PreBooked": {
     "commandNo": "Số Lệnh",
@@ -2155,7 +2216,10 @@
     "exportlist": "Danh sách xuất",
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
-    "norowdel": "Không có dòng nào được chọn để xóa."
+    "norowdel": "Không có dòng nào được chọn để xóa.",
+    "full": "Hàng",
+    "empty": "Rỗng",
+    "exportStorage": "Hạ xuất chuyển cảng"
   },
   "FinalLoadList": {
     "contType": "Loại Cont",
@@ -2296,7 +2360,9 @@
     "internalNote": "Ghi chú nội bộ",
     "ctnInformation": "Thông tin Container",
     "shipInformation": "Thông tin tàu",
-    "otherRelatedInfor": "Các thông tin liên quan khác"
+    "otherRelatedInfor": "Các thông tin liên quan khác",
+    "loadDataSuccess": "Load dữ liệu thành công cho container: {cntrNo}",
+    "loadDataError": "Không tìm thấy dữ liệu cho container: {cntrNo}"
   },
   "SiderCD": {
     "gateOperationChange": "Thay đổi công việc tại cổng",
@@ -2345,10 +2411,13 @@
     "errorUpdate": "Cập nhật thất bại!"
   },
   "HandleNotion": {
+    "search": "Tìm kiếm ...",
     "importFull": "Hàng nhập (Container hàng)",
     "importEmpty": "Hàng nhập (Container rỗng)",
     "exportFull": "Hàng xuất (Container hàng)",
     "exportEmpty": "Hàng xuất (Container rỗng)",
+    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
+    "localSztpNotFound": "Kích cỡ nội bộ không tồn tại",
     "warningg": "Cảnh báo",
     "errorr": "Lỗi",
     "infoo": "Thông tin",
@@ -2387,7 +2456,9 @@
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",
       "updateInfor": "Lỗi khi cập nhật thông tin!",
-      "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm."
+      "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm.",
+      "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
+      "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
     },
     "success": {
       "newGroupsAdded": "Đã thêm thành công {count} nhóm người dùng mới!",
@@ -2873,8 +2944,8 @@
     "characteristic": "Thuộc tính",
     "characteristics": {
       "all": "Tất cả",
-      "dry": "Hàng khô",
-      "reffer": "Hàng đông lạnh",
+      "dry": "Khô",
+      "reffer": "Lạnh",
       "other": "Khác"
     },
     "size": "Kích cỡ nội bộ",
@@ -2904,11 +2975,7 @@
     "foreign": "Hàng ngoại",
     "noLocalSztp": "Không có kích cỡ nội bộ nào phù hợp hãng khai thác.",
     "all": "Tất cả",
-    "domestic": "Hàng nội",
-    "noLocalSztpForOperator": "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn",
-    "errorLocalsztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-    "localSztpNotFound": "Kích cỡ nội bộ không tồn tại",
-    "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
+    "domestic": "Hàng nội"
   },
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm...",
@@ -3099,7 +3166,9 @@
     "emptyContainerList": "Danh sách các container rỗng",
     "loadedContainer": "Danh sách các container đã đóng hàng",
     "query": "Truy Vấn",
-    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày"
   },
   "StuffingUnstuffingEmptyContainer": {
     "stuffingCommodity": "Đóng hàng",
@@ -3158,7 +3227,9 @@
     "query": "Truy Vấn",
     "containerCondition": "Tình trạng vỏ",
     "expiryDate": "Ngày hạn lệnh",
-    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian"
+    "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày"
   },
   "ConfirmServiceOrder": {
     "commandListNotFinish": "Danh sách lệnh chưa hoàn tất",
@@ -3187,7 +3258,9 @@
     "note": "Ghi chú",
     "query": "Truy vấn",
     "serviceList": "Danh sách lệnh dịch vụ ",
-    "detailedContainer": "Danh sách chi tiết các container"
+    "detailedContainer": "Danh sách chi tiết các container",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày"
   },
   "FinishedCommandList": {
     "checkPrint": "Chọn in",
@@ -3214,7 +3287,10 @@
     "query": "Truy vấn",
     "shipKey": "Mã tàu",
     "serviceList": "Danh sách lệnh dịch vụ ",
-    "detailedContainer": "Danh sách chi tiết các container"
+    "detailedContainer": "Danh sách chi tiết các container",
+    "fetchingData": "Không thể lấy dữ liệu lịch trình tàu.",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày"
   },
   "GateJob": {
     "commandNo": "Số lệnh",
@@ -3785,7 +3861,7 @@
     "status": "Trạng Thái",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "full": "Đầy",
+    "full": "Hàng",
     "empty": "Rỗng",
     "checkPrint": "Kiểm tra in",
     "operationSequence": "Trình tự thao tác",
@@ -4216,7 +4292,8 @@
     "deleteRow": "Xóa dòng",
     "clear": "Xóa hết",
     "cancel": "Hủy",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "title": "Tìm kiếm container"
   },
   "SiderYard": {
     "title_group_1": "Định nghĩa",
@@ -4272,37 +4349,37 @@
     "shippingLine": "Hãng tàu",
     "chooseShip": "Chọn"
   },
-  "YardDefine": {
+"YardDefine": {
     "save": "Lưu",
     "blockDesign": "Thiết kế block",
     "reset": "Đặt lại",
     "delete": "Xóa",
     "capacity": "Sức chứa",
-    "rotate_angle": "Xoay góc",
-    "port_code": "Mã cảng",
-    "handling_equipment": "Thiết bị bốc xếp",
+    "rotateAngle": "Xoay góc",
+    "portCode": "Mã cảng",
+    "handlingEquipment": "Thiết bị bốc xếp",
     "device": "Thiết bị",
-    "device_direction": "Hướng thiết bị",
-    "bay_direction": "Hướng Bay",
-    "row_direction": "Hướng Row",
-    "please_enter_block": "Vui lòng nhập mã Block",
-    "please_enter_podCD": "Vui lòng nhập mã cảng",
-    "please_enter_bay": "Vui lòng nhập số Bay",
-    "please_enter_row": "Vui lòng nhập mã Row",
-    "please_enter_tier": "Vui lòng nhập mã Tier",
-    "please_enter_handling_equipment": "Vui lòng chọn thiết bị bốc xếp",
-    "terminal_info_error": "Lỗi khi lấy thông tin cảng:",
-    "please_select_block": "Vui lòng chọn block!",
-    "update_yard_success": "Cập nhật bãi thành công!",
-    "create_yard_success": "Tạo mới bãi thành công!",
-    "update_yard_prefix": "Cập nhật bãi",
-    "update_yard_suffix": "thành công!",
-    "create_yard_prefix": "Tạo mới bãi",
-    "create_yard_suffix": "thành công!",
-    "delete_yard_success": "Xóa bãi thành công!",
-    "save_yard_error": "Lỗi khi lưu bãi: ",
-    "direction_left_to_right": "Từ Trái Sang",
-    "direction_right_to_left": "Từ Phải Sang",
+    "deviceDirection": "Hướng thiết bị",
+    "bayDirection": "Hướng Bay",
+    "rowDirection": "Hướng Row",
+    "pleaseEnterBlock": "Vui lòng nhập mã Block",
+    "pleaseEnterPodCD": "Vui lòng nhập mã cảng",
+    "pleaseEnterBay": "Vui lòng nhập số Bay",
+    "pleaseEnterRow": "Vui lòng nhập mã Row",
+    "pleaseEnterTier": "Vui lòng nhập mã Tier",
+    "pleaseEnterHandlingEquipment": "Vui lòng chọn thiết bị bốc xếp",
+    "terminalInfoError": "Lỗi khi lấy thông tin cảng:",
+    "pleaseSelectBlock": "Vui lòng chọn block!",
+    "updateYardSuccess": "Cập nhật bãi thành công!",
+    "createYardSuccess": "Tạo mới bãi thành công!",
+    "updateYardPrefix": "Cập nhật bãi",
+    "updateYardSuffix": "thành công!",
+    "createYardPrefix": "Tạo mới bãi",
+    "createYardSuffix": "thành công!",
+    "deleteYardSuccess": "Xóa bãi thành công!",
+    "saveYardError": "Lỗi khi lưu bãi: ",
+    "directionLeftToRight": "Từ Trái Sang",
+    "directionRightToLeft": "Từ Phải Sang",
     "begin": "Bắt đầu",
     "end": "Kết thúc",
     "both": "Cả hai",
@@ -4310,34 +4387,33 @@
     "right": "Phải"
   },
   "SubAreaDefine": {
-    "port_code": "Mã cảng",
+    "portCode": "Mã cảng",
     "area": "Khu vực",
-    "please_equipment_code": "Vui lòng nhập mã thiết bị",
-    "please_enter_purpose_of_use": "Vui lòng nhập mục đích sử dụng",
-    "equipment_code": "Mã thiết bị",
+    "pleaseEquipmentCode": "Vui lòng nhập mã thiết bị",
+    "pleaseEnterPurposeOfUse": "Vui lòng nhập mục đích sử dụng",
+    "equipmentCode": "Mã thiết bị",
     "save": "Lưu",
     "delete": "Xóa",
-    "sub_area_info": "Thông tin vùng phụ",
-    "purpose_of_use": "Mục đích sử dụng",
+    "subAreaInfo": "Thông tin vùng phụ",
+    "purposeOfUse": "Mục đích sử dụng",
     "capacity": "Sức chứa",
-    "rotate_angle": "Xoay góc",
+    "rotateAngle": "Xoay góc",
     "reset": "Đặt lại",
-    "please_enter_area": "Vui lòng chọn khu vực",
-    "please_enter_equipment_code": "Vui lòng nhập mã thiết bị",
-    "close_pull": "Đóng Rút",
+    "pleaseEnterArea": "Vui lòng chọn khu vực",
+    "closePull": "Đóng Rút",
     "transshipment": "Đảo Chuyển",
     "clean": "Vệ Sinh",
-    "device_door": "Cửa Thiết Bị",
-    "dangerous_cont": "Container Nguy Hiểm",
-    "damaged_cont": "Container Hư Hỏng",
-    "empty_cont": "Cấp Rỗng Cont",
-    "storage_cont": "Container Tồn",
-    "over_cont": "Khu Hàng Quá Khổ",
-    "no_changes_to_update": "Không có thay đổi nào để cập nhật!",
-    "update_sub_area_prefix": "Cập nhật vùng phụ",
-    "sub_area_suffix": "thành công!",
-    "create_sub_area_prefix": "Tạo mới vùng phụ",
-    "save_sub_area_error": "Lỗi khi lưu vùng phụ: "
+    "deviceDoor": "Cửa Thiết Bị",
+    "dangerousCont": "Container Nguy Hiểm",
+    "damagedCont": "Container Hư Hỏng",
+    "emptyCont": "Cấp Rỗng Cont",
+    "storageCont": "Container Tồn",
+    "overCont": "Khu Hàng Quá Khổ",
+    "noChangesToUpdate": "Không có thay đổi nào để cập nhật!",
+    "updateSubAreaPrefix": "Cập nhật vùng phụ",
+    "subAreaSuffix": "thành công!",
+    "createSubAreaPrefix": "Tạo mới vùng phụ",
+    "saveSubAreaError": "Lỗi khi lưu vùng phụ: "
   },
   "EquipmetDefine": {
     "save": "Lưu",
@@ -4375,7 +4451,8 @@
     "description": "Mô tả",
     "reset": "Đặt lại",
     "bg_color": "Màu nền",
-    "force_color": "Màu chữ"
+    "force_color": "Màu chữ",
+    "failedToFetchInitialData": "Lỗi khi lấy dữ liệu ban đầu"
   },
   "WeightGrouping": {
     "journey": "Hành trình",
@@ -4455,7 +4532,9 @@
     "typecd": "Loại CD",
     "detail": "Chi tiết",
     "saveOrder": "Lưu lệnh",
-    "deleteOrder": "Xóa Lệnh"
+    "deleteOrder": "Xóa Lệnh",
+    "savingSequence": "Đang lưu thứ tự ...",
+    "blockLockedBy": "Không thể thao tác vì block này đã bị khóa bởi {lockBy}"
   },
   "Container": {
     "ctnNo": "Số container",
@@ -4996,7 +5075,7 @@
     "wgtGrp": "Nhóm trọng lượng",
     "pod": "Cảng Dỡ",
     "fpod": "Cảng Đích",
-    "dry": "Khô",
+    "dry": "Hàng khô",
     "reefer": "Lạnh",
     "openTop": "Hở nắp",
     "tank": "Bồn chứa",
@@ -6045,7 +6124,7 @@
     "containersActuallyImported": "Số lượng container thực nhập",
     "pod": "Cảng dỡ hàng",
     "actualQuantityGoodsDelivered": "Số lượng hàng thực giao",
-    "full": "Đầy",
+    "full": "Hàng",
     "empty": "Rỗng",
     "reefer": "Lạnh",
     "danger": "Nguy hiểm",
@@ -6089,8 +6168,8 @@
     "query": "Tra cứu",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "full": "Full",
-    "empty": "Empty",
+    "full": "Hàng",
+    "empty": "Rỗng",
     "chooseAll": "Chọn tất cả",
     "OOG": "OOG",
     "Reefer": "Reefer",
@@ -6881,10 +6960,15 @@
     "success": "Hoàn thành công việc!"
   },
   "BayView": {
-    "selectBlock": "Vui lòng chọn block!"
+    "selectBlock": "Vui lòng chọn block!",
+    "pleaseLockBlockBeforeAction": "Vui lòng khóa block lại trước khi thao tác",
+    "blockLockedBy": "Block này đã bị khóa bởi {lockBy}",
+    "pleaseDesignForBlock": "Vui lòng thiết kế cho Block {BLOCK} ở định nghĩa bãi"
   },
   "RowView": {
-    "selectBlock": "Vui lòng chọn Block!"
+    "selectBlock": "Vui lòng chọn Block!",
+    "pleaseLockBlockBeforeAction": "Vui lòng khóa block lại trước khi tao tác.",
+    "blockLockedBy": "Block này đã bị khóa bởi {lockBy}"
   },
   "PrintAllTemplates": {
     "noDataToPrint": "Không có dũ liệu nào để in"
@@ -6943,5 +7027,16 @@
     "notMatchPod": "không đúng với kết hoạch POD",
     "sizeNotMatch": "Kích thước không đúng!",
     "modalDisplay": "Modal Hiển Thị"
+  },
+  "FullEmpty": {
+    "full": "Hàng",
+    "empty": "Rỗng"
+  },
+  "AllJob": {
+    "code": "Mã công việc",
+    "nameGate": "Tên cổng",
+    "nameYard": "Tên bãi",
+    "nameQuay": "Cẩu bờ",
+    "search": "Tìm kiếm"
   }
 }

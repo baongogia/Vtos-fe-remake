@@ -275,7 +275,7 @@ function PlugUnPlugReeferContainer() {
           updated.datePlugOut &&
           new Date(updated.datePlugIn) >= new Date(updated.datePlugOut)
         ) {
-          showError("Ngày cắm phải nhỏ hơn ngày rút.");
+          showError(t("inLessOut"));
           updated.datePlugOut = null;
           updated.cRut = false;
         }
@@ -286,7 +286,7 @@ function PlugUnPlugReeferContainer() {
           updated.expPluginDate &&
           new Date(updated.datePlugOut) >= new Date(updated.expPluginDate)
         ) {
-          showError("Ngày rút phải nhỏ hơn hạn điện.");
+          showError(t("outLessExp"));
           updated.datePlugOut = null;
           updated.cRut = false;
         }
@@ -336,7 +336,7 @@ function PlugUnPlugReeferContainer() {
           event.data.ventUnit == null)
       ) {
         const confirm = window.confirm(
-          "Nhiệt độ cắm/rút, Ventilation, hoặc Ventilation Unit đang trống. Bạn có muốn tiếp tục không?"
+          t("confirmEmpty")
         );
         if (!confirm) {
           setEditedRows((prev) =>
@@ -363,10 +363,10 @@ function PlugUnPlugReeferContainer() {
             setShipYearSave(detailData.shipYear);
             setShipVoySave(detailData.shipVoy);
           } else {
-            showWarning("Không tìm thấy dữ liệu container!");
+            showWarning(t("noDataCont"));
           }
         } catch (error: any) {
-          showError("Lỗi khi lấy chi tiết container!", error);
+          showError(t("errorGetDetailCont"), error);
         }
       }
     },
@@ -416,7 +416,7 @@ function PlugUnPlugReeferContainer() {
         new Date(data.datePlugIn) >= new Date(data.datePlugOut)
       ) {
         isValid = false;
-        errorMessages.push("Ngày cắm phải nhỏ hơn ngày rút.");
+        errorMessages.push(t("inLessOut"));
       }
 
       if (
@@ -426,7 +426,7 @@ function PlugUnPlugReeferContainer() {
         new Date(data.datePlugOut) >= new Date(data.expPluginDate)
       ) {
         isValid = false;
-        errorMessages.push("Ngày rút phải nhỏ hơn hạn điện.");
+        errorMessages.push(t("outLessExp"));
       }
 
       // Update rowData with validation result
@@ -988,8 +988,8 @@ function PlugUnPlugReeferContainer() {
                           defaultValue={null}
                           options={[
                             { value: "*", label: "*" },
-                            { value: 1, label: "Nhập" },
-                            { value: 3, label: "Xuất" },
+                            { value: 1, label: t("import") },
+                            { value: 3, label: t("export") },
                           ]}
                         />
                       </Form.Item>

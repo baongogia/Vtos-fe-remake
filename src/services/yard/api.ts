@@ -13,6 +13,12 @@ export interface ColorSetting {
   description: string | null;
   staffCd: string | null;
 }
+export enum ModeType{
+  imf = "import_full",
+  ime = "import_empty",
+  emf = "export_full",
+  eme = "export_empty",
+}
 
 export const getColorByType = (type: string) => {
   return api.get(`/v1/yard-planning/color-setting-based-on-type`, {
@@ -520,5 +526,21 @@ export const saveDefineYard = (data: any) => {
 export const getPreviewSummary = (previewType: string) => {
   return api.get(
     `/v1/yard-planning/hien-thi-toan-block/preview-summary?previewType=${previewType}`
+  );
+};
+
+
+//Hiện thị Bảng công viện hiện thị toàn block
+export const getJobData = (shipCd : string,shipYear :string,shipVoy:string, modeType: ModeType) => {
+  return api.get(
+    `/v1/yard-planning/hien-thi-toan-block/block-top-bay-plan?shipCd=${shipCd}&shipYear=${shipYear}&shipVoy=${shipVoy}&modeType=${modeType}`
+  );
+};
+
+//Tìm kiếm container
+export const handlesearchContainer = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/yard-planning/hien-thi-toan-block/container-position?${queryString}`
   );
 };

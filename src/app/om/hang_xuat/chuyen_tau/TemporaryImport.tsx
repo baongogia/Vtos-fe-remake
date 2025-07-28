@@ -191,7 +191,7 @@ const TemporaryImportForReExport: React.FC = () => {
         }
         setShipYear(updatedShipYear);
       } catch (error: any) {
-        showError("Failed to fetch ship year or sequence", error);
+        showError(t("fetchData"), error);
       }
     }
     if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
@@ -202,7 +202,7 @@ const TemporaryImportForReExport: React.FC = () => {
           : [];
         setNewArr(updatedNewArr);
       } catch (error: any) {
-        showError("Failed to fetch sequence", error);
+        showError(t("fetchSequence"), error);
       }
     }
   };

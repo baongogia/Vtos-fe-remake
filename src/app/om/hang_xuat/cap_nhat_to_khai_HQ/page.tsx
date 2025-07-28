@@ -62,7 +62,12 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("CustomsDeclarationUpdate");
   const options = ["20", "40", "45"];
-  const options2 = ["dry", "reefer", "other"];
+  const contPropertyOp = [
+    { value: "dry", label: t("characteristics.dry") },
+    { value: "reefer", label: t("characteristics.reefer") },
+    { value: "other", label: t("characteristics.other") },
+  ];
+  const options2 = contPropertyOp.map(item => item.value);
   const defaultCheckedValues = ["All", ...options];
   const defaultCheckedValues2 = ["All", ...options2];
   const [checkedValues, setCheckedValues] =
@@ -445,7 +450,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
                         onChange={handleCheckboxChange}
                       >
                         <Checkbox value="All" style={{ marginRight: "20px" }}>
-                          Tất cả
+                          {t("characteristics.all")}
                         </Checkbox>
                         {options.map((option) => (
                           <Checkbox
@@ -489,16 +494,16 @@ const CustomsDeclarationUpdate: React.FC = () => {
                               value="All"
                               style={{ marginRight: "20px" }}
                             >
-                              Tất cả
+                              {t("characteristics.all")}
                             </Checkbox>
-                            {options2.map((option) => (
+                            {contPropertyOp.map((option) => (
                               <Checkbox
-                                key={option}
-                                value={option}
+                                key={option.value}
+                                value={option.value}
                                 disabled={checkedValues2.includes("All")}
                                 style={{ marginRight: "20px" }}
                               >
-                                {option}
+                                {option.label}
                               </Checkbox>
                             ))}
                           </Checkbox.Group>
@@ -575,8 +580,8 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     <Cselect
                       label={`${t("feType")}`}
                       options={[
-                        { value: "F", label: "Full" },
-                        { value: "E", label: "Empty" },
+                        { value: "F", label: t("full") },
+                        { value: "E", label: t("empty") },
                       ]}
                     />
                   </Form.Item>
@@ -587,8 +592,8 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     <Cselect
                       label={`${t("domesticOrForeign")}`}
                       options={[
-                        { value: "L", label: "Hàng nội" },
-                        { value: "F", label: "Hàng ngoại" },
+                        { value: "L", label: t("domestic") },
+                        { value: "F", label: t("foreign") },
                       ]}
                     />
                   </Form.Item>

@@ -112,7 +112,7 @@ export default function YardDefine() {
         setTerminalCode(terminalData.terminalCode);
       }
     } catch (error) {
-      console.error(t("terminal_info_error"), error);
+      console.error(t("terminalInfoError"), error);
     }
   }, []);
 
@@ -134,7 +134,7 @@ export default function YardDefine() {
   const onSave = async (values: any) => {
     try {
       if (!selectedBlock) {
-        showError(t("please_select_block"));
+        showError(t("pleaseSelectBlock"));
         return;
       }
 
@@ -150,17 +150,17 @@ export default function YardDefine() {
 
       if (existingBlock) {
         await updateYardDefine(existingBlock.id, payload);
-        showSuccess(`${t("update_yard_prefix")} ${values.block} ${t("update_yard_suffix")}`);
+        showSuccess(`${t("updateYardPrefix")} ${values.block} ${t("updateYardSuffix")}`);
         form.resetFields();
       } else {
         await createYardDefine(payload);
-        showSuccess(`${t("create_yard_prefix")} ${values.block} ${t("create_yard_suffix")}`);
+        showSuccess(`${t("createYardPrefix")} ${values.block} ${t("createYardSuffix")}`);
         fetchBlockOptions();
         form.resetFields();
       }
     } catch (error: any) {
       showError(
-        t("save_yard_error") + (error.response?.data || error.message)
+        t("saveYardError") + (error.response?.data || error.message)
       );
     }
   };
@@ -198,7 +198,7 @@ export default function YardDefine() {
               <Col span={6}>
                 <Form.Item
                   name="block"
-                  rules={[{ required: true, message: t("please_enter_block") }]}
+                  rules={[{ required: true, message: t("pleaseEnterBlock") }]}
                 >
                   <AutoCompleteWithLabel
                     label="Block"
@@ -226,7 +226,7 @@ export default function YardDefine() {
                 <Form.Item name="rotation">
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("rotate_angle")}
+                    label={t("rotateAngle")}
                     options={[
                       { value: 0, label: "0" },
                       { value: 90, label: "90" },
@@ -240,7 +240,7 @@ export default function YardDefine() {
                 <Form.Item>
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("port_code")}
+                    label={t("portCode")}
                     value={terminalCode}
                     disabled
                     // options={[
@@ -257,7 +257,7 @@ export default function YardDefine() {
               <Col span={8}>
                 <Form.Item
                   name="bay"
-                  rules={[{ required: true, message: t("please_enter_bay") }]}
+                  rules={[{ required: true, message: t("pleaseEnterBay") }]}
                 >
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
@@ -268,7 +268,7 @@ export default function YardDefine() {
               <Col span={8}>
                 <Form.Item
                   name="row"
-                  rules={[{ required: true, message: t("please_enter_row") }]}
+                  rules={[{ required: true, message: t("pleaseEnterRow") }]}
                 >
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
@@ -279,7 +279,7 @@ export default function YardDefine() {
               <Col span={8}>
                 <Form.Item
                   name="tier"
-                  rules={[{ required: true, message: t("please_enter_tier") }]}
+                  rules={[{ required: true, message: t("pleaseEnterTier") }]}
                 >
                   <CInputLabel
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
@@ -293,13 +293,13 @@ export default function YardDefine() {
                   rules={[
                     {
                       required: true,
-                      message: t("please_enter_handling_equipment"),
+                      message: t("pleaseEnterHandlingEquipment"),
                     },
                   ]}
                 >
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("handling_equipment")}
+                    label={t("handlingEquipment")}
                     options={[
                       { value: "T", label: "T/C" },
                       { value: "S", label: "S/C" },
@@ -355,10 +355,10 @@ export default function YardDefine() {
                 <Form.Item name="equDirection">
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("device_direction")}
+                    label={t("deviceDirection")}
                     options={[
-                      { value: "Left", label: t("direction_left_to_right") },
-                      { value: "Right", label: t("direction_right_to_left") },
+                      { value: "Left", label: t("directionLeftToRight") },
+                      { value: "Right", label: t("directionRightToLeft") },
                       { value: "Both", label: t("both") },
                     ]}
                   />
@@ -368,7 +368,7 @@ export default function YardDefine() {
                 <Form.Item name="bayDirection">
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("bay_direction")}
+                    label={t("bayDirection")}
                     options={[
                       { value: "1", label: t("begin") },
                       { value: "2", label: t("end") },
@@ -381,7 +381,7 @@ export default function YardDefine() {
                 <Form.Item name="rowDirection">
                   <Cselect
                     style={{ width: "100%", height: 36, borderRadius: 8 }}
-                    label={t("row_direction")}
+                    label={t("rowDirection")}
                     options={[
                       { value: "1", label: t("left") },
                       { value: "2", label: t("right") },

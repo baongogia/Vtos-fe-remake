@@ -109,7 +109,8 @@
     "worker_team": "Worker's team",
     "terminalInformation": "Terminal Information",
     "loading_guidelines": "Loading guidelines",
-    "direction": "Direction"
+    "direction": "Direction",
+    "alljob": "All Job"
   },
   "InfoMethod": {
     "title": "Add new Method",
@@ -561,7 +562,15 @@
     "inYard": "Already in yard",
     "notReturn": "Ordered but not returned",
     "notRegister": "Not yet registered",
-    "exported": "Exported"
+    "exported": "Exported",
+    "full": "Full",
+    "empty": "Empty",
+    "exportStorage": "Export storage",
+    "noLocalSztp": "No suitable internal size for local sztp.",
+    "pleaseSelectFile": "Please select a file to import",
+    "failedImport": "Failed to import data. Please check the file format.",
+    "unexpectedErrorImport": "An unexpected error occurred during import.",
+    "importSuccess": "rows imported successfully."
   },
   "SettingContInspectionTime": {
     "usage": "Usage",
@@ -596,7 +605,25 @@
     "rowsDeleted": "Selected rows deleted successfully!",
     "noRowsSelected": "No rows selected to delete.",
     "addRows": "Add Rows",
-    "enterRowsCount": "Enter number of rows"
+    "enterRowsCount": "Enter number of rows",
+    "month": "Select month",
+    "year": "Select year",
+    "fullEmpty": "Hàng/Rỗng",
+    "full": "Hàng",
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December",
+    "domestic": "Domestic",
+    "foreign": "Foreign Goods"
   },
   "ReeferList": {
     "status": "Status",
@@ -723,8 +750,6 @@
     "directImport": "Direct Import",
     "import": "Import",
     "importStorage": "Import storage",
-    "noLocalSztpForOperator": "No internal size matches the selected OPR",
-    "errorSztp": "Error occurred when fetching internal size.",
     "localSztpNotExist": "The internal size does not exist.",
     "errorValidateInternalSize": "Error occurred during internal size validation",
     "pleaseSelectFile": "Please select a file to import.",
@@ -913,14 +938,12 @@
     "isShipside": "Ship Side",
     "cCangXD": "Port Of Loading",
     "fpod": "Destination Port",
-    "errorSztp": "Error occurred when fetching internal size.",
     "errorValidateInternalSize": "An error occurred while validating internal size",
     "errorDuplicateVpos": "Duplicate position (vPos) detected. Please check again",
     "errorInvalidVposLength": "The position (vPos) must be exactly 6 characters. Please check again.",
     "errorVposErrors": "There is an error in the position data. Please check again",
     "vPosError": "Duplicate or non-existent location!!!",
     "vPosErrorRepeat": "Location does not exist, please try again later.",
-    "noLocalSztpForOperator": "No internal size matches the selected OPR.",
     "localSztpNotExist": "The internal size does not exist",
     "vposMustBe6Chars": "Position must be exactly 6 characters",
     "cont40EvenBay20Odd": "Container 40 must use even bay, 20 use odd bay",
@@ -1139,8 +1162,6 @@
     "foreign": "Foreign",
     "inboundVoyage": "Inbound Voyage",
     "directImport": "Direct import",
-    "noLocalSztpForOperator": "No internal size matches the selected OPR",
-    "errorSztp": "Error occurred when fetching internal size.",
     "localSztpNotExist": "The internal size does not exist."
   },
   "TransitContainer": {
@@ -1208,8 +1229,6 @@
     "cont40EvenBay20Odd": "Container 40 must use even bay, 20 use odd bay",
     "selectSizeBeforeBlock": "Please select a size before selecting a Block.",
     "errorGetBlock": "An error occurred while loading options for the Block",
-    "noLocalSztpForOperator": "No internal size matches the selected OPR",
-    "errorSztp": "Error occurred when fetching internal size.",
     "localSztpNotExist": "The internal size does not exist",
     "errorValidateInternalSize": "Error occurred during internal size validation",
     "errorDuplicateVpos": "Duplicate position (vPos) detected. Please check again",
@@ -1316,7 +1335,22 @@
     "realTimePlug": "Real Time Plug",
     "search": "Search...",
     "query": "Query",
-    "plugDirection": "Plug Direction"
+    "plugDirection": "Plug Direction",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "month": "Select month",
+    "year": "Select year",
+    "fullEmpty": "Full/Empty",
+    "full": "Full",
+    "empty": "Empty",
+    "HC": "HC: Unloading Container",
+    "all": "All",
+    "VC": "VC: Entering Gate",
+    "DT": "DT: Discharging Ship",
+    "SI": "SI: Plugin for Stuffing",
+    "PI": "PI: Plugin for PTI",
+    "CI": "CI: Plugin for Pre-cool",
+    "BI": "BI: Plugin for PTI and Pre-cool"
   },
   "QueryContainerByList": {
     "search": "Search...",
@@ -1391,7 +1425,11 @@
     },
     "success": {
       "updateInfor": "Information updated successfully!"
-    }
+    },
+    "enterCtnNo": "Please enter container number",
+    "somethingWrong": "Something wrong",
+    "ctnNo": "Container number",
+    "VgmNotFound": "Container does not exist in Stacking status."
   },
   "CustomsDeclarationUpdate": {
     "successUpdate": "Data updated successfully",
@@ -1451,7 +1489,15 @@
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
-    "rownumber": "Number of rows you want to add"
+    "rownumber": "Number of rows you want to add",
+    "characteristics": {
+      "dry": "Dry",
+      "reefer": "Reefer",
+      "other": "Other",
+      "all": "All"
+    },
+    "full": "Full",
+    "empty": "Empty"
   },
   "EmptyContTransVesselExport": {
     "searchCont": "Search Containers",
@@ -1560,7 +1606,22 @@
     "selectPayment": "Select payment",
     "selectMethod": "Select method",
     "selectObjectType": "Select object type",
-    "payment": "Payment"
+    "payment": "Payment",
+    "full": "Full",
+    "empty": "Empty",
+    "fullEmpty": "Full/Empty",
+    "oprCD": "Operator",
+    "cash": "Cash",
+    "payLater": "Pay later",
+    "yes": "Yes",
+    "no": "No",
+    "shipOperatorBrand": "Ship/Operator brand",
+    "diff": "Different",
+    "trucker ": "Trucking Company",
+    "forwarder": "Freight Forwarder",
+    "consignee": "Consignee",
+    "shipAgent": "Sales Handling Agent",
+    "sType": "Type"
   },
   "PlugUnPlugReeferContainer": {
     "shipNo": "Ship No.",
@@ -1611,7 +1672,14 @@
     "notUnplugged": "Not Unplugged",
     "notPluggedIn": "Unplugged",
     "getList": "Get yard container list",
-    "cntrClass": "cntrClass"
+    "cntrClass": "Direction",
+    "inLessOut": "The plug-in date must be earlier than the plug-out date.",
+    "outLessExp": "The unplug date must be earlier than the power deadline.",
+    "confirmEmpty": "Temperature (plug/unplug), Ventilation, or Ventilation Unit is empty. Do you want to continue?",
+    "noDataCont": "No container data found!",
+    "errorGetDetailCont": "Error retrieving container details!",
+    "import": "Import",
+    "export": "Export"
   },
   "ReeferMonitorHistory": {
     "owner": "Owner",
@@ -1734,7 +1802,8 @@
     "notCompleted": "Not Completed",
     "completed": "Completed",
     "allOrders": "All Orders",
-    "search": "Search..."
+    "search": "Search...",
+    "query": "Query"
   },
   "OMReconcile": {
     "addModalTitle": "Add new row",
@@ -1934,7 +2003,8 @@
     "shipcode": "Ship Code",
     "saveSuccess": "Data saved successfully",
     "saveFailed": "Data saved failed",
-    "year": "Year"
+    "year": "Year",
+    "noDataFound": "No data found in selected row"
   },
   "ChargeEmptyContainer": {
     "searchCont": "Search Containers",
@@ -2011,7 +2081,11 @@
     "cancelexport": "Cancel ship export",
     "handle": "Empty handling/loading",
     "temporary": "Temporary import/export",
-    "shipcode": "Ship Code"
+    "shipcode": "Ship Code",
+    "fetchData": "Failed to fetch ship year or sequence",
+    "fetchSequence": "Failed to fetch sequence",
+    "rowNotFound": "Row {cntrNo} not found",
+    "errorSavingRow": "Error saving row {cntrNo}"
   },
   "TemporaryImportForReExport": {
     "searchCont": "Search Containers",
@@ -2070,7 +2144,9 @@
     "handle": "Empty handling/loading",
     "temporary": "Temporary import/export",
     "shipcode": "Ship Code",
-    "missingShipCDShipYear": "Missing ship CD or ship year in selected row"
+    "missingShipCDShipYear": "Missing ship CD or ship year in selected row",
+    "fetchData": "Failed to fetch ship year or sequence",
+    "fetchSequence": "Failed to fetch sequence"
   },
   "PreBooked": {
     "commandNo": "Command Number",
@@ -2153,7 +2229,11 @@
     "exportport": "Ship export",
     "exportstraight": "Direct export",
     "exportExcel": "Export Excel",
-    "importExcel": "Import Excel"
+    "importExcel": "Import Excel",
+    "full": "Full",
+    "empty": "Empty",
+    "exportStorage": "Export storage",
+    "noLocalSztp": "No suitable internal size for operator."
   },
   "FinalLoadList": {
     "contType": "Container Type",
@@ -2287,7 +2367,9 @@
     "ctnInformation": "Container Information",
     "shipInformation": "Ship Information",
     "otherRelatedInfor": "Other Related Information",
-    "fillIn": "\"Vui lòng điền\""
+    "fillIn": "\"Vui lòng điền\"",
+    "loadDataSuccess": "Load data successfully for container: {cntrNo}",
+    "loadDataError": "No data found for container: {cntrNo}"
   },
   "SiderCD": {
     "gateOperationChange": "Gate Operation Change",
@@ -2334,10 +2416,13 @@
     "errorUpdate": "Data updated failed!"
   },
   "HandleNotion": {
+    "search": "Search...",
     "importFull": "Inbound Cargo (Full Container)",
     "importEmpty": "Inbound Cargo (Empty Container)",
     "exportFull": "Outbound Cargo (Full Container)",
     "exportEmpty": "Outbound Cargo (Empty Container)",
+    "noLocalSztpForOperator": "No suitable internal size for selected OPR",
+    "localSztpNotFound": "Internal size does not exist",
     "warningg": "Warning",
     "errorr": "Error",
     "infoo": "Info",
@@ -2374,7 +2459,9 @@
       "undefineData": "Information not found",
       "undefineCtn": "Container information not found",
       "undefineUpdateID": "ID not found for updating!",
-      "updateInfor": "Error updating information!"
+      "updateInfor": "Error updating information!",
+      "errorSztp": "Error occurred while fetching internal size",
+      "errorValidatingLocalSztp": "Error occurred while validating internal size"
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -2409,7 +2496,8 @@
     "plsvalid": "Please enter valid number of row",
     "rowadd": "Add new row",
     "rownumber": "Number of rows",
-    "searchCont": "Search containers"
+    "searchCont": "Search containers",
+    "startDate": "Start date"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -2892,11 +2980,7 @@
     "foreign": "Foreign Goods",
     "all": "All",
     "domestic": "Domestic",
-    "noLocalSztpForOperator": "No suitable internal size for selected OPR",
     "noLocalSztp": "No suitable internal size for local sztp.",
-    "errorLocalsztp": "Error occurred while fetching internal size",
-    "localSztpNotFound": "Internal size does not exist",
-    "errorValidatingLocalSztp": "Error occurred while validating internal size",
     "dry": "Dry",
     "reffer": "Reefer",
     "other": "Other"
@@ -3070,7 +3154,9 @@
     "emptyContainerList": "Empty container list",
     "loadedContainer": "Loaded container list",
     "query": "Query",
-    "pleaseSelectDateRange": "Please select date range"
+    "pleaseSelectDateRange": "Please select date range",
+    "startDate": "Start Date",
+    "endDate": "End Date"
   },
   "StuffingUnstuffingEmptyContainer": {
     "stuffingCommodity": "Stuffing Commodity",
@@ -3129,7 +3215,9 @@
     "query": "Query",
     "containerCondition": "Container Condition",
     "expiryDate": "Expiry Date",
-    "pleaseSelectDateRange": "Please select date range"
+    "pleaseSelectDateRange": "Please select date range",
+    "startDate": "Start Date",
+    "endDate": "End Date"
   },
   "ConfirmServiceOrder": {
     "commandListNotFinish": "Unfinished command list",
@@ -3158,7 +3246,9 @@
     "note": "Note",
     "query": "Query",
     "serviceList": "Command service list",
-    "detailedContainer": "Detailed container list"
+    "detailedContainer": "Detailed container list",
+    "startDate": "Start date",
+    "endDate": "End date"
   },
   "FinishedCommandList": {
     "checkPrint": "Check print",
@@ -3185,7 +3275,10 @@
     "query": "Query",
     "serviceList": "Command service list",
     "shipKey": "Ship Key",
-    "detailedContainer": "Detailed container list"
+    "detailedContainer": "Detailed container list",
+    "fetchingData": "Unable to fetch ship schedule data.",
+    "startDate": "Start date",
+    "endDate": "End date"
   },
   "GateJob": {
     "commandNo": "Command No.",
@@ -3519,7 +3612,14 @@
     "leftToRightBottomUp": "Left to Right - Bottom to Top",
     "rightToLeftBottomUp": "Right to Left - Bottom to Top",
     "success": "Equipment allocation success",
-    "noChangesToSave": "No changes to save"
+    "noChangesToSave": "No changes to save",
+    "changeCraneButton": "Change Crane",
+    "cancelJobButton": "Cancel job",
+    "tractorTruckTitle": "Tracktor Truck",
+    "wharfTitle": "Wharf",
+    "jettyTitle": "Jetty",
+    "gateTitle": "Gate",
+    "deviceNameLabel": "Device name"
   },
   "ShipJob": {
     "job": "Job",
@@ -3586,7 +3686,40 @@
     "gateTitle": "Gate",
     "statusActive": "Active",
     "statusInactive": "Inactive",
-    "rowNo": "Row No"
+    "rowNo": "Row No",
+    "vehicleCode": "Vehicle code",
+    "blockArea": "Block / Area",
+    "fromBayRow": "From (Bay - Row)",
+    "toBayRow": "To (Bay - Row)",
+    "datasave": "Data save successfully!",
+    "addrow": "Row(s) add successfully",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows have been deleted successfully!",
+    "norowdel": "No rows selected for deletion.",
+    "printnow": "Print now",
+    "rowadd": "Add row",
+    "rownumber": "Number of rows you want to add",
+    "equipmentAllocationInYard": "Distribute equipment in the yard",
+    "printFollowDevice": "Print by equipment",
+    "printFollowBlockArea": "Print by Block/Area",
+    "truyvan": "Query",
+    "Assignment": "Assignment",
+    "Print": "Print",
+    "selectBlock": "Select block",
+    "selectDevice": "Select device",
+    "region": "Region",
+    "assign": "Assign",
+    "unassign": "Unassign",
+    "clearAll": "Clear all",
+    "numberByRowFirst": "Number by row first",
+    "numberByBayFirst": "Number by bay first",
+    "leftToRightTopDown": "Left to right - Top to bottom",
+    "rightToLeftTopDown": "Right to left - Top to bottom",
+    "leftToRightBottomUp": "Left to right - Bottom to top",
+    "rightToLeftBottomUp": "Right to Left - Bottom to top",
+    "block": "Block",
+    "noChangesToSave": "No changes to save",
+    "success": "Equipment allocation successful"
   },
   "TruckAllocation": {
     "jettyTitle": "Jetty",
@@ -4221,7 +4354,8 @@
     "deleteRow": "Delete row",
     "clear": "Clear",
     "cancel": "Cancel",
-    "query": "Query"
+    "query": "Query",
+    "title": "Search container"
   },
   "SiderYard": {
     "title_group_1": "Define",
@@ -4277,37 +4411,37 @@
     "shippingLine": "Shipping Line",
     "chooseShip": "Select"
   },
-  "YardDefine": {
+"YardDefine": {
     "save": "Save",
     "blockDesign": "Block Design",
     "reset": "Reset",
     "delete": "Delete",
     "capacity": "Capacity",
-    "rotate_angle": "Rotate Angle",
-    "port_code": "Port Code",
-    "handling_equipment": "Handling Equipment",
+    "rotateAngle": "Rotate Angle",
+    "portCode": "Port Code",
+    "handlingEquipment": "Handling Equipment",
     "device": "Device",
-    "device_direction": "Device Direction",
-    "bay_direction": "Bay Direction",
-    "row_direction": "Row Direction",
-    "please_enter_block": "Please enter Block code",
-    "please_enter_podCD": "Please enter port code",
-    "please_enter_bay": "Please enter Bay number",
-    "please_enter_row": "Please enter Row code",
-    "please_enter_tier": "Please enter Tier code",
-    "please_enter_handling_equipment": "Please select handling equipment",
-    "terminal_info_error": "Error getting terminal information:",
-    "please_select_block": "Please select a block!",
-    "update_yard_success": "Updated yard successfully!",
-    "create_yard_success": "Created new yard successfully!",
-    "update_yard_prefix": "Updated yard",
-    "update_yard_suffix": "successfully!",
-    "create_yard_prefix": "Created new yard",
-    "create_yard_suffix": "successfully!",
-    "delete_yard_success": "Yard deleted successfully!",
-    "save_yard_error": "Error saving yard: ",
-    "direction_left_to_right": "Left to Right",
-    "direction_right_to_left": "Right to Left",
+    "deviceDirection": "Device Direction",
+    "bayDirection": "Bay Direction",
+    "rowDirection": "Row Direction",
+    "pleaseEnterBlock": "Please enter Block code",
+    "pleaseEnterPodCD": "Please enter port code",
+    "pleaseEnterBay": "Please enter Bay number",
+    "pleaseEnterRow": "Please enter Row code",
+    "pleaseEnterTier": "Please enter Tier code",
+    "pleaseEnterHandlingEquipment": "Please select handling equipment",
+    "terminalInfoError": "Error getting terminal information:",
+    "pleaseSelectBlock": "Please select a block!",
+    "updateYardSuccess": "Updated yard successfully!",
+    "createYardSuccess": "Created new yard successfully!",
+    "updateYardPrefix": "Updated yard",
+    "updateYardSuffix": "successfully!",
+    "createYardPrefix": "Created new yard",
+    "createYardSuffix": "successfully!",
+    "deleteYardSuccess": "Yard deleted successfully!",
+    "saveYardError": "Error saving yard: ",
+    "directionLeftToRight": "Left to Right",
+    "directionRightToLeft": "Right to Left",
     "begin": "Begin",
     "end": "End",
     "both": "Both",
@@ -4315,34 +4449,33 @@
     "right": "Right"
   },
   "SubAreaDefine": {
-    "port_code": "Port Code",
+    "portCode": "Port Code",
     "area": "Area",
-    "please_equipment_code": "Please enter equipment code",
-    "please_enter_purpose_of_use": "Please enter purpose of use",
-    "equipment_code": "Equipment Code",
+    "pleaseEquipmentCode": "Please enter equipment code",
+    "pleaseEnterPurposeOfUse": "Please enter purpose of use",
+    "equipmentCode": "Equipment Code",
     "save": "Save",
     "delete": "Delete",
-    "sub_area_info": "Sub-Area Information",
-    "purpose_of_use": "Purpose of Use",
+    "subAreaInfo": "Sub-Area Information",
+    "purposeOfUse": "Purpose of Use",
     "capacity": "Capacity",
-    "rotate_angle": "Rotate Angle",
+    "rotateAngle": "Rotate Angle",
     "reset": "Reset",
-    "please_enter_area": "Please select area",
-    "please_enter_equipment_code": "Please enter equipment code",
-    "close_pull": "Close Pull",
+    "pleaseEnterArea": "Please select area",
+    "closePull": "Close Pull",
     "transshipment": "Transshipment",
     "clean": "Clean",
-    "device_door": "Device Door",
-    "dangerous_cont": "Dangerous Container",
-    "damaged_cont": "Damaged Container",
-    "empty_cont": "Empty Container",
-    "storage_cont": "Storage Container",
-    "over_cont": "Over Container",
-    "no_changes_to_update": "No changes to update!",
-    "update_sub_area_prefix": "Update sub-area",
-    "sub_area_suffix": "successfully!",
-    "create_sub_area_prefix": "Create new sub-area",
-    "save_sub_area_error": "Error saving sub-area: "
+    "deviceDoor": "Device Door",
+    "dangerousCont": "Dangerous Container",
+    "damagedCont": "Damaged Container",
+    "emptyCont": "Empty Container",
+    "storageCont": "Storage Container",
+    "overCont": "Over Container",
+    "noChangesToUpdate": "No changes to update!",
+    "updateSubAreaPrefix": "Update sub-area",
+    "subAreaSuffix": "successfully!",
+    "createSubAreaPrefix": "Create new sub-area",
+    "saveSubAreaError": "Error saving sub-area: "
   },
   "EquipmetDefine": {
     "save": "Save",
@@ -4382,7 +4515,8 @@
     "code": "Code",
     "bgColor": "Background Color",
     "foreColor": "Foreground Color",
-    "description": "Description"
+    "description": "Description",
+    "failedToFetchInitialData": "Failed to fetch initial data"
   },
   "WeightGrouping": {
     "journey": "Journey",
@@ -4402,7 +4536,8 @@
     "save_success": "Save successfully",
     "confirm_save_change": "Are you sure you want to save the changes before changing the container size?",
     "cancel": "Cancel",
-    "save_change": "Save"
+    "save_change": "Save",
+    "vessel": "Vessel"
   },
   "ContainerListByRegion": {
     "area": "Area",
@@ -4461,7 +4596,9 @@
     "typecd": "Type_CD",
     "detail": "Detail",
     "saveOrder": "Save Order",
-    "deleteOrder": "Delete Seq"
+    "deleteOrder": "Delete Seq",
+    "savingSequence": "Saving sequence...",
+    "blockLockedBy": "Không thể thao tác vì block này đã bị khóa bởi {lockBy}"
   },
   "Container": {
     "ctnNo": "Container number",
@@ -6861,10 +6998,15 @@
     "success": "Job complete"
   },
   "BayView": {
-    "selectBlock": "Please select Block!"
+    "selectBlock": "Please select Block!",
+    "pleaseLockBlockBeforeAction": "Please lock block before action",
+    "blockLockedBy": "Block is locked by {lockBy}",
+    "pleaseDesignForBlock": "Please design for Block {BLOCK} in sub area define"
   },
   "RowView": {
-    "selectBlock": "Please select Block!"
+    "selectBlock": "Please select Block!",
+    "pleaseLockBlockBeforeAction": "Please lock block before action.",
+    "blockLockedBy": "Block is locked by {lockBy}"
   },
   "PrintAllTemplates": {
     "noDataToPrint": "No data to print"
@@ -6923,5 +7065,16 @@
     "notMatchPod": "does not match the POD plan",
     "sizeNotMatch": "Invalid size!",
     "modalDisplay": "Modal Display"
+  },
+  "FullEmpty": {
+    "full": "Full",
+    "empty": "Empty"
+  },
+  "AllJob": {
+    "code": "Code",
+    "nameGate": "Name Gate",
+    "nameYard": "Name Yard",
+    "nameQuay": "Name Quay",
+    "search": "Search"
   }
 }

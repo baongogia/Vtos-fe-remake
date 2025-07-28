@@ -266,6 +266,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         if (cjModeCD) {
           searchFilter.push({
             key: "cjModeCD",
+            type: FilterOperationType.Eq,
+            value: cjModeCD,
           });
         }
         if (cntrNo) {
@@ -285,28 +287,28 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         if (cargoTypeCD) {
           searchFilter.push({
             key: "cargoTypeCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: cargoTypeCD,
           });
         }
         if (oprCD) {
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: oprCD,
           });
         }
         if (isLocal) {
           searchFilter.push({
             key: "isLocal",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: isLocal,
           });
         }
         if (status) {
           searchFilter.push({
             key: "status",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: status,
           });
         }
@@ -522,7 +524,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
               localSztp,
             });
             showWarning(
-              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              mes("noLocalSztpForOperator")
             );
             return;
           }
@@ -537,7 +539,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           // showSuccess("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+          showError(mes("error.errorSztp"));
         }
       }
 
@@ -559,7 +561,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
             updateRowDataAndTrackChanges(itemId, { isoSztp: null });
-            showWarning("Kích cỡ nội bộ không tồn tại");
+            showWarning(mes("localSztpNotFound"));
             return;
           }
 
@@ -567,7 +569,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           updateRowDataAndTrackChanges(itemId, { isoSztp });
         } catch (error) {
           console.error("Error validating localSztp:", error);
-          showError("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+          showError(mes("error.errorValidatingLocalSztp"));
         }
       }
 
@@ -1074,7 +1076,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     fetchData,
     changedValues,
     duplicateCusIDs,
-    itemErrorsFromRedux,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -1428,8 +1429,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                             width: "100%",
                             height: "36px",
                           }}
+                          allowClear
                           options={[
-                            { value: null, label: "*" },
                             { value: "GP", label: "GP:Dry" },
                             { value: "RF", label: "RF:Reefer" },
                             { value: "OT", label: "OT:Open Top" },

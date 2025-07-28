@@ -1,6 +1,7 @@
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -19,22 +20,7 @@ type MySelectProps = Pick<
   defaultValue?: string;
 };
 
-const getDomesticOrForeignOptions = () => {
-  return [
-    {
-      value: null,
-      label: "*",
-    },
-    {
-      value: "F",
-      label: "Full",
-    },
-    {
-      value: "E",
-      label: "Empty",
-    },
-  ];
-};
+
 
 const CFESelect: React.FC<MySelectProps> = ({
   value,
@@ -48,6 +34,23 @@ const CFESelect: React.FC<MySelectProps> = ({
   mode,
   label,
 }) => {
+  const t = useTranslations("FullEmpty")
+  const getDomesticOrForeignOptions = () => {
+    return [
+      {
+        value: null,
+        label: "*",
+      },
+      {
+        value: "F",
+        label: t("full"),
+      },
+      {
+        value: "E",
+        label: t("empty"),
+      },
+    ];
+  };
   const options = getDomesticOrForeignOptions();
   const [isLabelFloating, setIsLabelFloating] = useState(false);
 

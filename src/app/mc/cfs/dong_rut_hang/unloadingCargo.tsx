@@ -239,6 +239,7 @@ function UnloadingCargo() {
           <Row gutter={12}>
             <Col className="gutter-row" span={7}>
               <RangePicker
+                placeholder={[t("startDate"), t("endDate")]}
                 showTime={{ format: "HH:mm" }}
                 format="YYYY-MM-DD HH:mm"
                 onChange={onDateChange}

@@ -223,7 +223,7 @@ function ShipJob() {
         onInput={onFilterTextBoxChanged}
       /> */}
       <div style={{ display: "flex", alignItems: "center" }}>
-        <h3>Tổng số Cont:</h3>
+        <h3>{t("totalContainers")}:</h3>
         <h2 style={{ color: "red" }}>12</h2>
       </div>
     </div>
@@ -245,7 +245,7 @@ function ShipJob() {
                 border: "1px solid #5DC9EF",
               }}
             >
-              Bắt đầu
+             {t("start")}
             </Cbutton>
             <Cbutton
               origin={{
@@ -254,7 +254,7 @@ function ShipJob() {
                 border: "1px solid green",
               }}
             >
-              Hoàn tất
+              {("complete")}
             </Cbutton>
             <Cbutton
               onClick={showModal}
@@ -265,7 +265,7 @@ function ShipJob() {
                 border: "1px solid #5DC9EF",
               }}
             >
-              Điều chỉnh công việc
+              {t("adjustJob")}
             </Cbutton>
             <Cbutton
               onClick={showModalChange}
@@ -276,7 +276,7 @@ function ShipJob() {
                 border: "1px solid #5DC9EF",
               }}
             >
-              Thay đổi cẩu tàu
+              {t("changeCrane")}
             </Cbutton>
             <Cbutton
               origin={{
@@ -284,7 +284,7 @@ function ShipJob() {
                 hoverBgColor: "#e05b5b",
               }}
             >
-              Hủy công việc
+              {t("cancelJob")}
             </Cbutton>
             <Cbutton
               origin={{
@@ -292,7 +292,7 @@ function ShipJob() {
                 hoverBgColor: "#e05b5b",
               }}
             >
-              Xóa công việc
+              {t("deleteJob")}
             </Cbutton>
             <Button
               className="btn-query"
@@ -308,7 +308,7 @@ function ShipJob() {
               }}
               onClick={fetchData}
             >
-              <AiOutlineLoading3Quarters size={20} /> Truy vấn
+              <AiOutlineLoading3Quarters size={20} /> {t("query")}
             </Button>
           </div>
         }
@@ -343,7 +343,7 @@ function ShipJob() {
       <Cmodal
         className="shipJob__modal"
         open={open}
-        title={<p className="hearderModal">Điều Chỉnh Công Việc</p>}
+        title={<p className="hearderModal">{t("adjustJobTitle")}</p>}
         width={800}
         onOk={handleOk}
         onCancel={handleCancel}
@@ -375,7 +375,7 @@ function ShipJob() {
               >
                 <IoSaveOutline />
 
-                <p>Lưu</p>
+                <p>{t("save")}</p>
               </div>
             </Cbutton>
             <Cbutton
@@ -385,7 +385,7 @@ function ShipJob() {
               }}
               onClick={handleCancel}
             >
-              Hủy
+              {t("cancel")}
             </Cbutton>
           </div>
         }
@@ -396,11 +396,11 @@ function ShipJob() {
           orientation="left"
           orientationMargin="0"
         >
-          Xe kéo
+          {t("trailer")}
         </Divider>
         <div className="xekeo">
           <Cselect
-            placeholder="Thông tin xe kéo"
+            placeholder={t("trailerInfo")}
             showSearch
             style={{ width: 200 }}
             options={[
@@ -436,7 +436,7 @@ function ShipJob() {
             disabled={false} // Có thể đặt là true nếu cần vô hiệu hóa checkbox
             className="my-custom-checkbox" // CSS lớp tùy chỉnh nếu cần
           >
-            Thay đổi tất cả
+            {t("changeAll")}
           </CcheckBox>
         </div>
         <Divider
@@ -444,7 +444,7 @@ function ShipJob() {
           orientation="left"
           orientationMargin="0"
         >
-          Số Seal
+          {t("sealNo")}
         </Divider>
         <div className="xekeo">
           <CInputLabel label="Seal No" />
@@ -456,7 +456,7 @@ function ShipJob() {
           orientation="left"
           orientationMargin="0"
         >
-          Ghi Chú
+          {t("notes")}
         </Divider>
         <TextArea rows={4} style={{ color: "#999", fontSize: "16px" }} />
       </Cmodal>
@@ -464,7 +464,7 @@ function ShipJob() {
       <Cmodal
         className="shipJob__modal"
         open={openChange}
-        title={<p className="hearderModal">Thay Đổi Cẩu Tàu</p>}
+        title={<p className="hearderModal">{t("changeCrane")}</p>}
         width={800}
         onOk={handleOkChange}
         onCancel={handleCancelChange}
@@ -496,7 +496,7 @@ function ShipJob() {
               >
                 <IoSaveOutline />
 
-                <p>Lưu</p>
+                <p>{t("save")}</p>
               </div>
             </Cbutton>
             <Cbutton
@@ -506,7 +506,7 @@ function ShipJob() {
               }}
               onClick={handleCancelChange}
             >
-              Hủy
+              {t("cancel")}
             </Cbutton>
           </div>
         }
@@ -516,12 +516,12 @@ function ShipJob() {
           orientation="left"
           orientationMargin="0"
         >
-          Số Seal
+          {t("sealNo")}
         </Divider>
         <div className="xekeo">
-          <CInputLabel label="Cẩu tàu" disabled />
+          <CInputLabel label={t("crane")} disabled />
           <FaExchangeAlt size={50} style={{ color: "#5DC9EF" }} />
-          <CInputLabel label="Thay đổi cẩu tàu" />
+          <CInputLabel label={t("changeCrane")} />
         </div>
       </Cmodal>
     </div>
