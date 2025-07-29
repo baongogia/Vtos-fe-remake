@@ -33,29 +33,6 @@ interface JobTableProps {
   isLoadingJobData?: boolean; // Loading state cho job data
 }
 
-// Cột bảng trên - Memoize columns to prevent recreation
-// const header = [
-//   "slotPosition",
-//   "fe",
-//   "sz",
-//   "hcChk",
-//   "tp",
-//   "ptnrCode",
-//   "pod",
-//   "fpod",
-//   "fdest",
-//   "pol",
-//   "cargoType",
-//   "wgtGrp",
-//   "delv",
-//   "fireCode",
-//   "transType",
-//   "equNo",
-//   "equSeq",
-//   "blNo"
-//   ];
-
-
 
 // Cột bảng dưới - Memoize columns
 
@@ -84,6 +61,10 @@ const JobTable = memo(function JobTable({
   const [isTopSectionCollapsed, setIsTopSectionCollapsed] = useState(false);
   const [isBottomSectionCollapsed, setIsBottomSectionCollapsed] =
     useState(false);
+  
+  // State để lưu trữ job đang được chọn
+  const [selectedJob, setSelectedJob] = useState<dtoBlockTopBayPlan | null>(null);
+  
   const { shipData } = useSelector(selectShipData);
   // Memoize top table columns to prevent recreation
   const jobTableColumnsDef = [
@@ -196,6 +177,15 @@ const JobTable = memo(function JobTable({
     }
   }, [selectedJobIndex]);
 
+  // Đồng bộ selectedJob với selectedJobIndex
+  useEffect(() => {
+    if (selectedJobIndex !== null && selectedJobIndex !== undefined && jobList && jobList[selectedJobIndex]) {
+      setSelectedJob(jobList[selectedJobIndex]);
+    } else {
+      setSelectedJob(null);
+    }
+  }, [selectedJobIndex, jobList]);
+
   // // Memoize mode title to prevent recalculation
   // const modeTitle = useMemo(() => {
   //   const modeMap = {
@@ -210,6 +200,7 @@ const JobTable = memo(function JobTable({
   // Use useCallback for event handlers to prevent recreation
   const handleRowJobClicked = useCallback(
     (params: any) => {
+      console.log("params", params);
       if (
         typeof params.node.rowIndex === "number" &&
         typeof onSelectJob === "function"
@@ -217,11 +208,19 @@ const JobTable = memo(function JobTable({
         const realIndex = jobList?.findIndex(
           (j) => j === jobList[params.node.rowIndex]
         );
+        
+        // Lưu job được chọn vào state
+        if (realIndex !== -1 && jobList && jobList[realIndex]) {
+          setSelectedJob(jobList[realIndex]);
+        }
+        
         onSelectJob(realIndex);
       }
     },
     [onSelectJob, jobList]
   );
+  console.log("jobList", jobList);
+  
 
   const handleRowContClicked = useCallback(
     (params: any) => {
@@ -363,6 +362,8 @@ const JobTable = memo(function JobTable({
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
+  console.log("selectedJob", selectedJob);
 
   // const buttonPropsContainer = {
   //   return: (

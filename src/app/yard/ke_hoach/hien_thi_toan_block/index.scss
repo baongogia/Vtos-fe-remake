@@ -71,6 +71,33 @@ html.dark {
 .main-container {
   will-change: transform;
   position: absolute;
+  
+  // Tối ưu performance khi drag
+  &.dragging {
+    pointer-events: none; // Tắt pointer events khi drag để tăng performance
+    transform: translateZ(0); // Force GPU acceleration
+    backface-visibility: hidden; // Tối ưu rendering
+    user-select: none; // Tắt text selection khi drag
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+}
+
+// Tối ưu cho tất cả dragging elements
+.dragging {
+  pointer-events: none !important;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  
+  // Tắt tất cả transitions khi drag
+  * {
+    transition: none !important;
+  }
 }
 
 .drag-container {
@@ -117,7 +144,7 @@ html.dark {
 .fullW {
   width: 100%;
   height: 36px;
-  borderradius: 8px;
+  border-radius: 8px;
 }
 
 .fade-in {
