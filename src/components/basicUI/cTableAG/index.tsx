@@ -92,6 +92,11 @@ interface AgGridComponentProps {
   pagination?: boolean; // Thêm prop pagination để bật/tắt phân trang
   paginationPageSize?: number;
   onChangePage?: (page: number, pageSize: number) => void;
+  onQuicksearch?: (
+    searchText: string,
+    showFilterModal: any[],
+    filterValues: string
+  ) => void; // Thêm prop onQuicksearch để xử lý tìm kiếm nhanh
   total?: number; // Thêm prop total để custom tổng số dòng
 }
 
@@ -135,6 +140,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   pagination = false, // Thêm default value cho pagination
   paginationPageSize = 10,
   onChangePage,
+  onQuicksearch,
   total,
 }) => {
   const t = useTranslations("AgGridComponent");
@@ -144,14 +150,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Add state for filter modal
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedFilterColumns, setSelectedFilterColumns] = useState<string[]>(
-    []
+    columnDefs.map((col) => col.field || "")
   );
   const [filterValues, setFilterValues] = useState<string>("");
   const [originalRowData, setOriginalRowData] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [isFiltered, setIsFiltered] = useState(false);
-  // Add new state for import dropdown
   const [importDropdownOpen, setImportDropdownOpen] = useState(false);
+  const [searchText, setSearchText] = useState<string>("");
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
     // Only update original data if we're not in filtered state or if this is first load
@@ -766,6 +772,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return data;
   }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize]);
 
+  useEffect(() => {
+    if (onQuicksearch) {
+      onQuicksearch(searchText, selectedFilterColumns, filterValues);
+    }
+  }, [selectedFilterColumns, searchText, filterValues, onQuicksearch]);
+
   return (
     <div>
       {/* Add header with search and action buttons */}
@@ -794,6 +806,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
                 isFiltered={isFiltered}
                 onFilterClick={handleOpenFilterModal}
                 enableFilterButton={enableFilter}
+                onInputValueChange={(setValue: string) => {
+                  setSearchText(setValue);
+                }}
                 // onResetFilter={handleResetFilters}
                 filterCount={selectedFilterColumns.length}
               />

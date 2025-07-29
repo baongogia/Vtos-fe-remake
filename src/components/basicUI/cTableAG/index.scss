@@ -519,6 +519,9 @@
     }
   }
 }
+input[type="checkbox"]:checked {
+  accent-color: #1890ff; // Màu xanh dương, có thể đổi sang màu bạn muốn
+}
 .loading-bar:nth-child(4) {
   animation-delay: 0.3s;
 }

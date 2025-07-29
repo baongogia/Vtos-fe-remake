@@ -65,23 +65,47 @@ const AllJob: React.FC = () => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const fetchDataCus = async () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [loading, setLoading] = useState(false);
+  const [total, setTotal] = useState(0);
+  const fetchDataCus = async (
+    currentPage: number,
+    pageSize: number,
+    param?: string
+  ) => {
+    setLoading(true);
+    let offset = currentPage - 1;
+    if (offset <= 0) {
+      offset = 0;
+    } else {
+      offset = (currentPage - 1) * pageSize;
+    }
     try {
-      const res = await getAllJob();
+      const searchOwnweFilter: any = [
+        { key: "limit", type: "=", value: pageSize },
+        { key: "offset", type: "=", value: offset },
+      ];
+
+      const res = await getAllJob(searchOwnweFilter, param);
       const allData = res.data.data;
+      setTotal(res.data.count);
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
       showError(mes("error.serverInfor"));
+    } finally {
+      setLoading(false);
     }
   };
+  useEffect(() => {
+    fetchDataCus(currentPage, pageSize);
+  }, []);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
-  useEffect(() => {
-    fetchDataCus();
   }, []);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -439,7 +463,7 @@ const AllJob: React.FC = () => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchDataCus();
+        fetchDataCus(currentPage, pageSize);
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -456,6 +480,8 @@ const AllJob: React.FC = () => {
     duplicateCusIDs,
     validateRowData,
     rowData,
+    currentPage,
+    pageSize,
   ]);
   // Handler for adding rows
   const handleModalOk = useCallback(
@@ -495,7 +521,7 @@ const AllJob: React.FC = () => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deleteAllJob(data.id);
-            fetchDataCus();
+            fetchDataCus(currentPage, pageSize);
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
           const index = remainingRows.findIndex(
@@ -522,12 +548,48 @@ const AllJob: React.FC = () => {
     }
   }, [rowData, mes]);
   //tìm kiếm all col
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  // const onFilterTextBoxChanged = useCallback(() => {
+  //   gridRef.current!.api.setGridOption(
+  //     "quickFilterText",
+  //     (document.getElementById("filter-text-box") as HTMLInputElement).value
+  //   );
+  // }, []);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | ""
+    ) => {
+      console.log("Quicksearch triggered with:", searchText);
+
+      // Tách filterValues thành mảng theo dấu phẩy hoặc xuống dòng, loại bỏ khoảng trắng thừa
+      const filterArr = filterValues
+        ? filterValues
+            .split(/,|\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+      // Gộp searchText và filterArr thành mảng quicksearch
+      const quicksearchArr = [
+        ...(searchText ? [searchText] : []),
+        ...filterArr,
+      ];
+      if (selectedFilterColumns.length === 0) {
+        selectedFilterColumns = columnDefs.map((col) => col.field);
+      }
+      // Tạo query string
+      const params = [
+        ...(selectedFilterColumns || columnDefs.map((col) => col.field)).map(
+          (col) => `quicksearchCols=${encodeURIComponent(col)}`
+        ),
+        ...quicksearchArr.map(
+          (val) => `quicksearch=${encodeURIComponent(val)}`
+        ),
+      ].join("&");
+      fetchDataCus(currentPage, pageSize, params);
+    },
+    [currentPage, pageSize]
+  );
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -546,12 +608,22 @@ const AllJob: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={11.5}
               columnFlex={1}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+              loading={loading}
+              pagination={true}
+              total={total}
+              paginationPageSize={pageSize}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
+                fetchDataCus(currentPage, pageSize);
               }}
+              showSearch={true}
+              // inputSearchProps={{
+              //   // id: "filter-text-box",
+              //   placeholder: t("search"),
+              //   // onInput: onFilterTextBoxChanged,
+              // }}
+              onQuicksearch={handleQuicksearch}
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
