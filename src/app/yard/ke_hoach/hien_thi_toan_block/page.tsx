@@ -520,6 +520,7 @@ export default function DisplayEntireBlock() {
   const [showJobTable, setShowJobTable] = useState(true);
   const [isLoadingJobData, setIsLoadingJobData] = useState(false);
   
+  
   const fetchJobData = async (modeType: ModeType)=>{
     if(!shipData || !modeType) return
     setIsLoadingJobData(true);
@@ -1005,9 +1006,8 @@ export default function DisplayEntireBlock() {
 
   const handleDragArea = useCallback(
     (areaIndex: number) => (e: DraggableEvent, data: DraggableData) => {
-      requestAnimationFrame(() => {
-        tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
-      });
+      // Loại bỏ requestAnimationFrame để giảm delay
+      tempAreaPosition.current[areaIndex] = { x: data.x, y: data.y };
     },
     []
   );
@@ -1022,14 +1022,17 @@ export default function DisplayEntireBlock() {
       const absoluteX = pos.x + scrollOffsetX;
       const absoluteY = pos.y + scrollOffsetY;
 
-      // Update block position with API call
+      // Update block position with API call - bất đồng bộ để không block UI
       setDataAllBlock((prevBlocks) =>
         (prevBlocks ?? []).map((block) => {
           if (String(block.id) === blockId) {
-            blockCoordinate(String(block.id), {
-              x: absoluteX.toString(),
-              y: absoluteY.toString(),
-            }).catch(console.error); // Handle API errors gracefully
+            // Chạy API call bất đồng bộ trong background
+            setTimeout(() => {
+              blockCoordinate(String(block.id), {
+                x: absoluteX.toString(),
+                y: absoluteY.toString(),
+              }).catch(console.error);
+            }, 0);
             return { ...block, x: pos.x, y: pos.y };
           }
           return block;
@@ -1047,21 +1050,22 @@ export default function DisplayEntireBlock() {
       const updatedAreas = prevAreas.map((area, index) => {
         const pos = tempAreaPosition.current[index];
         if (pos) {
-          areaCoordinate(String(area.id), {
-            x: pos.x.toString(),
-            y: pos.y.toString(),
-          }).catch(console.error); // Handle API errors gracefully
+          // Chạy API call bất đồng bộ trong background
+          setTimeout(() => {
+            areaCoordinate(String(area.id), {
+              x: pos.x.toString(),
+              y: pos.y.toString(),
+            }).catch(console.error);
+          }, 0);
           return { ...area, x: Math.max(0, pos.x), y: Math.max(0, pos.y) };
         }
         return area;
       });
 
-      // Clean up temp positions
-      requestAnimationFrame(() => {
-        tempAreaPosition.current = {};
-        tempBlockPosition.current = {};
-        draggingBlockId.current = null;
-      });
+      // Clean up temp positions ngay lập tức thay vì dùng requestAnimationFrame
+      tempAreaPosition.current = {};
+      tempBlockPosition.current = {};
+      draggingBlockId.current = null;
 
       return updatedAreas;
     });
@@ -1443,7 +1447,7 @@ export default function DisplayEntireBlock() {
   };
 
   const handleSelectJob = (index: number) => setSelectedJobIndex(index);
-
+  
   const handleSelectContainer = (containers: any[]) => {
     setSelectedContainer(containers);
   };

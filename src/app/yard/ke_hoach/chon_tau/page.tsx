@@ -82,11 +82,11 @@ const SelectVessel: React.FC = () => {
   }, []);
   const columnDefs = useMemo<ColDef[]>(
     () => [
-      { field: "shipCD", headerName: t("shipCode") },
-      { field: "shipYear", headerName: t("shipYear") },
-      { field: "shipVoy", headerName: t("shipVoy") },
-      { field: "laneCD", headerName: t("serviceIn") },
-      { field: "oprCD", headerName: t("shippingLine") },
+      { field: "shipCD", headerName: t("shipCode"), editable:false },
+      { field: "shipYear", headerName: t("shipYear"), editable:false },
+      { field: "shipVoy", headerName: t("shipVoy"), editable:false },
+      { field: "laneCD", headerName: t("serviceIn"), editable:false },
+      { field: "oprCD", headerName: t("shippingLine"), editable:false },
       {
         field: "berthDate",
         headerName: "ATB",
@@ -94,6 +94,7 @@ const SelectVessel: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        editable:false
       },
       {
         field: "atd",
@@ -102,6 +103,7 @@ const SelectVessel: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        editable:false
       },
     ],
     [t]
