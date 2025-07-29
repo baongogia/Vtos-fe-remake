@@ -7,8 +7,11 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
-import { ModeType } from "@/services/yard/api";
+import {
+  dtoBlockTopBayPlan,
+  dtoContainerAssign,
+} from "@/model/yard/ke-hoach/DisplayBlock";
+import { getContainerData, ModeType } from "@/services/yard/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Spin } from "antd";
 import { useTranslations } from "next-intl";
@@ -17,6 +20,7 @@ import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { MdChromeReaderMode } from "react-icons/md";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { showError } from "@/hooks/useNotification";
 
 interface JobTableProps {
   mode?: ModeType;
@@ -24,135 +28,33 @@ interface JobTableProps {
   setMode?: (mode: ModeType) => void;
   onModeChange?: (mode: ModeType) => void;
   jobList: dtoBlockTopBayPlan[];
-  contList: any[];
   onSelectJob?: (job: any) => void;
   selectedJobIndex?: number | null;
   selectedContainer?: any[];
   onSelectContainer?: (container: any[]) => void;
   onClose?: () => void; // Callback để đóng từ parent
   isLoadingJobData?: boolean; // Loading state cho job data
+  setSelectedJob?: (job: dtoBlockTopBayPlan | null) => void; // Function để set selectedJob
+  selectedJob?: dtoBlockTopBayPlan | null; // Để lưu job được chọn
 }
-
-// Cột bảng trên - Memoize columns to prevent recreation
-const jobTableColumnsDef = [
-  {
-    headerName: "Size",
-    field: "sz",
-    editable: false,
-    pinned: "left",
-    width: 120,
-  },
-  { headerName: "Total", field: "qty", editable: false, width: 120 },
-  { headerName: "Plan Qty", field: "planQty", editable: false, width: 150 },
-  { headerName: "Stack Qty", field: "stackQty", editable: false, width: 150 },
-  { headerName: "Remain Qty", field: "remainQty", editable: false, width: 150 },
-  {
-    headerName: "Available Qty",
-    field: "availableQty",
-    editable: false,
-    width: 200,
-  },
-];
-// const header = [
-//   "slotPosition",
-//   "fe",
-//   "sz",
-//   "hcChk",
-//   "tp",
-//   "ptnrCode",
-//   "pod",
-//   "fpod",
-//   "fdest",
-//   "pol",
-//   "cargoType",
-//   "wgtGrp",
-//   "delv",
-//   "fireCode",
-//   "transType",
-//   "equNo",
-//   "equSeq",
-//   "blNo"
-//   ];
-
-const addColumnsByMode: Record<string, any[]> = {
-  import_full: [
-    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
-    { headerName: "G/C No", field: "equNo", editable: false },
-    { headerName: "G/C Seq", field: "equSeq", editable: false },
-    { headerName: "OPR", field: "ptnrCode", editable: false },
-    { headerName: "Destination", field: "fdest", editable: false },
-    { headerName: "Cont Type", field: "tp", editable: false },
-    { headerName: "Cargo Type", field: "cargoType", editable: false },
-    { headerName: "B/L No", field: "blNo", editable: false },
-    { headerName: "Trans Type", field: "transType", editable: false },
-    { headerName: "Slot Position", field: "slotPosition", editable: false },
-    { headerName: "F/E", field: "fe", editable: false },
-    { headerName: "Wgt Grp", field: "wgtGrp", editable: false },
-    { headerName: "Delv", field: "delv", editable: false },
-    { headerName: "Fire Code", field: "fireCode", editable: false },
-    { headerName: "POL", field: "pol", editable: false },
-    { headerName: "POD", field: "pod", editable: false },
-    { headerName: "FPOD", field: "fpod", editable: false },
-  ],
-  import_empty: [
-    { headerName: "Hi-Cubic", field: "hcChk", editable: false },
-    { headerName: "G/C No", field: "equNo", editable: false },
-    { headerName: "G/C Seq", field: "equSeq", editable: false },
-    { headerName: "OPR", field: "ptnrCode", editable: false },
-    { headerName: "Destination", field: "fdest", editable: false },
-    { headerName: "Cont Type", field: "tp", editable: false },
-    { headerName: "B/L No", field: "blNo", editable: false },
-    { headerName: "Trans Type", field: "transType", editable: false },
-  ],
-  export_full: [],
-  export_empty: [],
-};
-
-// Cột bảng dưới - Memoize columns
-const contListTableColumnsDef = [
-  {
-    headerName: "check",
-    field: "check",
-    editable: false,
-    checkboxSelection: true,
-    cellStyle: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    width: 150,
-  },
-  { headerName: "Vị trí tàu", field: "position", editable: false },
-  { headerName: "Số Container", field: "cntrNo", editable: false },
-  { headerName: "Hãng khai thác", field: "oprCd", editable: false },
-  { headerName: "Kích cỡ", field: "isoSztp", editable: false },
-  { headerName: "Kích cỡ Iso", field: "isoSztp", editable: false },
-  { headerName: "F/E", field: "fe", editable: false },
-  { headerName: "Cảng xếp", field: "portCd", editable: false },
-  { headerName: "Cảng dỡ", field: "pod", editable: false },
-  { headerName: "Cảng đích", field: "fpod", editable: false },
-  { headerName: "Vị trí trên bãi", field: "vesselInfo", editable: false },
-];
-
 // Memoized component for better performance
 const JobTable = memo(function JobTable({
   mode,
   header,
   jobList,
-  contList,
   onSelectJob,
   selectedJobIndex,
   onModeChange,
   onSelectContainer,
   isLoadingJobData,
+  setSelectedJob,
+  selectedJob,
 }: JobTableProps) {
   const topGridRef = useRef<AgGridReact>(null);
   const bottomGridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const containerRef = useRef<HTMLDivElement>(null);
-  // const [cntrNo, setCntrNo] = useState<string[]>([]);
-  // console.log("cntrNo", cntrNo);
-
+  const t = useTranslations("DisplayEntireBlock");
   const [isMinimized, setIsMinimized] = useState(false);
   // const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [isBottomSectionVisible, setIsBottomSectionVisible] = useState(false);
@@ -160,7 +62,99 @@ const JobTable = memo(function JobTable({
   const [isBottomSectionCollapsed, setIsBottomSectionCollapsed] =
     useState(false);
   const { shipData } = useSelector(selectShipData);
+  // State để lưu trữ container data từ API
+  const [containerAssignData, setContainerAssignData] = useState<
+    dtoContainerAssign[]
+  >([]);
+  const [isLoadingContainerData, setIsLoadingContainerData] = useState(false);
   // Memoize top table columns to prevent recreation
+  const jobTableColumnsDef = [
+    {
+      headerName: t("size"),
+      field: "sz",
+      editable: false,
+      pinned: "left",
+      width: 120,
+    },
+    { headerName: t("total"), field: "qty", editable: false, width: 120 },
+    { headerName: t("planQty"), field: "planQty", editable: false, width: 150 },
+    {
+      headerName: t("stackQty"),
+      field: "stackQty",
+      editable: false,
+      width: 150,
+    },
+    {
+      headerName: t("remainQty"),
+      field: "remainQty",
+      editable: false,
+      width: 150,
+    },
+    {
+      headerName: t("availableQty"),
+      field: "availableQty",
+      editable: false,
+      width: 200,
+    },
+  ];
+  const addColumnsByMode: Record<string, any[]> = {
+    import_full: [
+      { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+      { headerName: t("gcNo"), field: "equNo", editable: false },
+      { headerName: t("gcSeq"), field: "equSeq", editable: false },
+      { headerName: t("opr"), field: "ptnrCode", editable: false },
+      { headerName: t("destination"), field: "fdest", editable: false },
+      { headerName: t("contType"), field: "tp", editable: false },
+      { headerName: t("cargoType"), field: "cargoType", editable: false },
+      { headerName: t("blNo"), field: "blNo", editable: false },
+      { headerName: t("transType"), field: "transType", editable: false },
+      { headerName: t("slotPosition"), field: "slotPosition", editable: false },
+      { headerName: t("fullEmpty"), field: "fe", editable: false },
+      { headerName: t("wgtGrp"), field: "wgtGrp", editable: false },
+      { headerName: t("delv"), field: "delv", editable: false },
+      { headerName: t("fireCode"), field: "fireCode", editable: false },
+      { headerName: t("pol"), field: "pol", editable: false },
+      { headerName: t("pod"), field: "pod", editable: false },
+      { headerName: t("fPod"), field: "fpod", editable: false },
+    ],
+    import_empty: [
+      { headerName: "Hi-Cubic", field: "hcChk", editable: false },
+      { headerName: t("gcNo"), field: "equNo", editable: false },
+      { headerName: t("gcSeq"), field: "equSeq", editable: false },
+      { headerName: t("opr"), field: "ptnrCode", editable: false },
+      { headerName: t("destination"), field: "fdest", editable: false },
+      { headerName: t("contType"), field: "tp", editable: false },
+      { headerName: t("blNo"), field: "blNo", editable: false },
+      { headerName: t("transType"), field: "transType", editable: false },
+    ],
+    export_full: [],
+    export_empty: [],
+  };
+  const contListTableColumnsDef = [
+    {
+      headerName: "check",
+      field: "check",
+      editable: false,
+      checkboxSelection: true,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      width: 150,
+    },
+    { headerName: t("position"), field: "vPos", editable: false },
+    { headerName: t("cntrNo"), field: "cntrNo", editable: false },
+    { headerName: t("oprCd"), field: "oprCD", editable: false },
+    { headerName: t("isoSztp"), field: "localSztp", editable: false },
+    { headerName: t("fullEmpty"), field: "status", editable: false },
+    { headerName: t("portCd"), field: "pol", editable: false },
+    { headerName: t("pod"), field: "pod", editable: false },
+    { headerName: t("fPod"), field: "fpod", editable: false },
+    { headerName: t("vesselInfo"), field: "viTriBai", editable: false },
+  ];
+  // console.log("selectedJob:", selectedJob);
+
   const topTableColumns = useMemo(() => {
     if (mode && addColumnsByMode[mode] && header.length > 0) {
       // Lọc chỉ những cột có field tồn tại trong header
@@ -174,18 +168,7 @@ const JobTable = memo(function JobTable({
       ];
     }
     return jobTableColumnsDef;
-  }, [mode, header]); // Thêm header vào dependencies
-
-  // Debug: Log khi columns thay đổi (can be removed in production)
-  // useEffect(() => {
-  //   console.log('Columns changed:', {
-  //     mode,
-  //     headerLength: header.length,
-  //     columnsCount: topTableColumns.length,
-  //     columnFields: topTableColumns.map(col => col.field)
-  //   });
-  // }, [topTableColumns, mode, header]);
-
+  }, [mode, header, t]); // Thêm header vào dependencies
   // Reset bottom section visibility when no job is selected
   useEffect(() => {
     if (selectedJobIndex === null || selectedJobIndex === undefined) {
@@ -194,16 +177,41 @@ const JobTable = memo(function JobTable({
     }
   }, [selectedJobIndex]);
 
-  // // Memoize mode title to prevent recalculation
-  // const modeTitle = useMemo(() => {
-  //   const modeMap = {
-  //     import_full: mes("importFull"),
-  //     import_empty: mes("importEmpty"),
-  //     export_full: mes("exportFull"),
-  //     export_empty: mes("exportEmpty"),
-  //   };
-  //   return mode ? modeMap[mode as keyof typeof modeMap] : "";
-  // }, [mode, mes]);
+  const fetchContainerAssignPos = async (data: dtoBlockTopBayPlan) => {
+    console.log("Fetching container assign position for job:", data);
+    if (!data || !shipData) return;
+
+    setIsLoadingContainerData(true);
+    // Map data từ selectedJob thành query parameters
+    const paramsObj = {
+      shipKey: shipData.shipKey!,
+      modeType: mode || "",
+      ...data, // map toàn bộ key-value từ data
+    };
+
+    const queryParams = new URLSearchParams(
+      Object.entries(paramsObj).reduce((acc, [key, value]) => {
+        acc[key] = value != null ? String(value) : "";
+        return acc;
+      }, {} as Record<string, string>)
+    );
+
+    try {
+      const res = await getContainerData(queryParams.toString());
+      // Lưu container data vào state
+      if (res.data && Array.isArray(res.data)) {
+        setContainerAssignData(res.data);
+      } else {
+        setContainerAssignData([]);
+      }
+    } catch (error) {
+      console.error("Error fetching container data:", error);
+      showError(t("errorFetchingContainerData"));
+      setContainerAssignData([]);
+    } finally {
+      setIsLoadingContainerData(false);
+    }
+  };
 
   // Use useCallback for event handlers to prevent recreation
   const handleRowJobClicked = useCallback(
@@ -215,12 +223,22 @@ const JobTable = memo(function JobTable({
         const realIndex = jobList?.findIndex(
           (j) => j === jobList[params.node.rowIndex]
         );
+
+        // Lưu job được chọn vào state - Updated to safely use prop
+        if (
+          realIndex !== -1 &&
+          jobList &&
+          jobList[realIndex] &&
+          setSelectedJob
+        ) {
+          setSelectedJob(jobList[realIndex]);
+        }
+
         onSelectJob(realIndex);
       }
     },
-    [onSelectJob, jobList]
+    [onSelectJob, jobList, setSelectedJob]
   );
-
   const handleRowContClicked = useCallback(
     (params: any) => {
       if (typeof onSelectContainer === "function") {
@@ -277,27 +295,6 @@ const JobTable = memo(function JobTable({
       }, 100);
     }
   }, []);
-
-  // const handleClose = useCallback(() => {
-  //   if (containerRef.current) {
-  //     const container = containerRef.current;
-  //     container.style.transition = "opacity 0.3s ease-out";
-  //     container.style.opacity = "0";
-
-  //     setTimeout(() => {
-  //       setVisible(false);
-  //       if (onClose) {
-  //         onClose(); // Notify parent component
-  //       }
-  //     }, 300); // Wait for fade animation to complete
-  //   } else {
-  //     setVisible(false);
-  //     if (onClose) {
-  //       onClose(); // Notify parent component
-  //     }
-  //   }
-  // }, [onClose]);
-
   // Handle mode change - sync với page component
   const handleModeChange = useCallback(
     (newMode: ModeType) => {
@@ -319,11 +316,6 @@ const JobTable = memo(function JobTable({
     },
     [selectedJobIndex, jobList]
   );
-
-  // const handleSearchContainerSubmit = useCallback((data: string[]) => {
-  //   setCntrNo(data);
-  //   setIsSearchContainerOpen(false);
-  // }, []);
 
   // Toggle collapse/expand handlers
   const handleToggleTopSection = useCallback(() => {
@@ -362,43 +354,12 @@ const JobTable = memo(function JobTable({
     );
   }, []);
 
-  // const buttonPropsContainer = {
-  //   return: (
-  //     <>
-  //       <div
-  //         className="button-container"
-  //         style={{
-  //           display: "flex",
-  //           justifyContent: "flex-end",
-  //           alignItems: "center",
-  //           gap: "12px",
-  //           flexWrap: "wrap",
-  //         }}
-  //       >
-  //         <Cbutton
-  //           className="btn-add"
-  //           origin={{
-  //             bgcolor: "#FFF",
-  //             color: "#5DC9EF",
-  //             hoverBgColor: "#5DC9EF",
-  //             hoverColor: "#fff",
-  //             border: "1px solid gray",
-  //           }}
-  //           onClick={() => setIsSearchContainerOpen(true)}
-  //         >
-  //           {mes("searchCont")}
-  //         </Cbutton>
-  //         <SearchContainer
-  //           isOpen={isSearchContainerOpen}
-  //           onClose={() => setIsSearchContainerOpen(false)}
-  //           onSubmit={handleSearchContainerSubmit}
-  //         />
-
-  //         {/* Removed collapse button from here */}
-  //       </div>
-  //     </>
-  //   ),
-  // };
+  // Set selectedJob mặc định là phần tử đầu tiên khi jobList thay đổi
+  useEffect(() => {
+    if (jobList && jobList.length > 0 && !selectedJob && setSelectedJob) {
+      setSelectedJob(jobList[0]);
+    }
+  }, [jobList, selectedJob, setSelectedJob]);
 
   return (
     <>
@@ -423,7 +384,7 @@ const JobTable = memo(function JobTable({
               <MdChromeReaderMode size={30} style={{ marginTop: "30px" }} />
             </div>
           ) : (
-            <Spin spinning={isLoadingJobData} tip="Đang tải dữ liệu...">
+            <Spin spinning={isLoadingJobData} tip={t("loadingData")}>
               <>
                 <div className="window-header">
                   <div className="window-title-container">
@@ -467,7 +428,12 @@ const JobTable = memo(function JobTable({
                     </div>
                     <div>
                       <Cbutton
-                        onClick={() => setIsBottomSectionVisible(true)}
+                        onClick={() => {
+                          setIsBottomSectionVisible(true);
+                          if (selectedJob) {
+                            fetchContainerAssignPos(selectedJob);
+                          }
+                        }}
                         disabled={selectedJobIndex === null}
                         origin={{
                           bgcolor:
@@ -486,7 +452,7 @@ const JobTable = memo(function JobTable({
                           opacity: selectedJobIndex !== null ? 1 : 0.6,
                         }}
                       >
-                        Assign Port
+                        {t("assignPort")}
                       </Cbutton>
                     </div>
                   </div>
@@ -590,22 +556,27 @@ const JobTable = memo(function JobTable({
                           {/* Search section with memoized components */}
 
                           {/* Bottom table */}
-                          <AgGridComponent
-                            rowData={contList}
-                            columnDefs={contListTableColumnsDef}
-                            gridRef={bottomGridRef}
-                            columnFlex={0}
-                            maxRowsVisible={2}
-                            rowSelection="multiple"
-                            onSelectionChanged={handleSelectionChanged}
-                            onRowClicked={handleRowContClicked}
-                            showSearch
-                            inputSearchProps={{
-                              id: "filter-text-box",
-                              placeholder: mes("search"),
-                              onInput: onFilterTextBoxChanged2,
-                            }}
-                          />
+                          <Spin
+                            spinning={isLoadingContainerData}
+                            tip={t("loadingContainerData")}
+                          >
+                            <AgGridComponent
+                              rowData={containerAssignData || []}
+                              columnDefs={contListTableColumnsDef}
+                              gridRef={bottomGridRef}
+                              columnFlex={0}
+                              maxRowsVisible={2}
+                              rowSelection="multiple"
+                              onSelectionChanged={handleSelectionChanged}
+                              onRowClicked={handleRowContClicked}
+                              showSearch
+                              inputSearchProps={{
+                                id: "filter-text-box",
+                                placeholder: mes("search"),
+                                onInput: onFilterTextBoxChanged2,
+                              }}
+                            />
+                          </Spin>
                         </>
                       </div>
                     </div>

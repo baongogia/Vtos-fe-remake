@@ -87,7 +87,7 @@ function LogFollowUp() {
 
       // Nếu ATA không nằm trong khoảng thời gian
       if (ataDate < fromDateTimestamp || ataDate > toDateTimestamp) {
-        showWarning("ATA không nằm trong khoảng thời gian đã chọn!");
+        showWarning(t("ATAIsNotInTheSelectedTime"));
         return;
       }
     }

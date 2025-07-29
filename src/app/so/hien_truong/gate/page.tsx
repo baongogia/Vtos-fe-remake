@@ -724,7 +724,7 @@ export default function Page() {
             <ul>
               <li key="1">
                 <Tooltip placement="right" title="Làm mới">
-                  <Button>
+                  <Button onClick={() => showSuccess("Làm mới thành công")}>
                     <Image
                       className="action-icon"
                       preview={false}
@@ -736,7 +736,7 @@ export default function Page() {
               </li>
               <li key="2">
                 <Tooltip placement="right" title="Mở cổng">
-                  <Button>
+                  <Button onClick={() => showSuccess("Mở cổng thành công")}>
                     <Image
                       className="action-icon"
                       preview={false}
@@ -748,7 +748,19 @@ export default function Page() {
               </li>
               <li key="3">
                 <Tooltip placement="right" title="In lại">
-                  <Button onClick={() => setOpenPrintModal(true)}>
+                  <Button
+                    onClick={() => setOpenPrintModal(true)}
+                    style={{
+                      background: openPrintModal
+                        ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                        : undefined,
+                      boxShadow: openPrintModal
+                        ? "0 4px 15px rgba(78, 205, 196, 0.4)"
+                        : undefined,
+                      transform: openPrintModal ? "scale(1.05)" : undefined,
+                      transition: "all 0.3s ease",
+                    }}
+                  >
                     <Image
                       className="action-icon"
                       preview={false}
@@ -760,7 +772,19 @@ export default function Page() {
               </li>
               <li key="4">
                 <Tooltip placement="right" title="Truy vấn thông tin container">
-                  <Button onClick={() => setOpenContainerModal(true)}>
+                  <Button
+                    onClick={() => setOpenContainerModal(true)}
+                    style={{
+                      background: openContainerModal
+                        ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                        : undefined,
+                      boxShadow: openContainerModal
+                        ? "0 4px 15px rgba(69, 183, 209, 0.4)"
+                        : undefined,
+                      transform: openContainerModal ? "scale(1.05)" : undefined,
+                      transition: "all 0.3s ease",
+                    }}
+                  >
                     <Image
                       className="action-icon"
                       preview={false}
@@ -772,7 +796,19 @@ export default function Page() {
               </li>
               <li key="5">
                 <Tooltip placement="right" title="Thêm blacklist">
-                  <Button onClick={() => setOpenBlacklist(true)}>
+                  <Button
+                    onClick={() => setOpenBlacklist(true)}
+                    style={{
+                      background: openBlacklistModal
+                        ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                        : undefined,
+                      boxShadow: openBlacklistModal
+                        ? "0 4px 15px rgba(150, 206, 180, 0.4)"
+                        : undefined,
+                      transform: openBlacklistModal ? "scale(1.05)" : undefined,
+                      transition: "all 0.3s ease",
+                    }}
+                  >
                     <Image
                       className="action-icon"
                       preview={false}

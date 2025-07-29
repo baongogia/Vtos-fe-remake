@@ -8,7 +8,7 @@ import type { InputProps } from "antd";
 import { Input, Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../basicUI/Cbutton";
@@ -65,7 +65,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       setRowData(allData);
       setRowDataTab2(allData2);
     } catch (error: any) {
-      showError(error.response.data);
+      showError(error.response.data || error.message);
     } finally {
       setLoading(false); // Tắt trạng thái loading
     }
@@ -122,7 +122,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     setIsModalOpen(false);
   };
   // Dịch các cột qua i18n
-  const [columnDefs] = useState<ColDef[]>([
+  const columnDefs = useMemo<ColDef[]>(() => [
     {
       headerName: t("shipId"),
       field: "shipCD",
@@ -181,7 +181,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
         return dayjs(params.value).format("DD/MM/YYYY HH:mm:ss");
       },
     },
-  ]);
+  ],[t]);
 
   const items: TabsProps["items"] = [
     {

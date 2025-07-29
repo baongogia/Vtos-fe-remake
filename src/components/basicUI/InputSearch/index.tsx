@@ -1,5 +1,5 @@
 import { Badge, Input, Tooltip } from "antd";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { TbFilterSearch } from "react-icons/tb";
 import "./index.scss";
 
@@ -26,6 +26,7 @@ export interface InputSearchProps {
   // New props for filter information
   filterSummary?: string;
   filterCount?: number;
+  onInputValueChange?: (value: string) => void;
 }
 
 const InputSearch: React.FC<InputSearchProps> = ({
@@ -43,11 +44,26 @@ const InputSearch: React.FC<InputSearchProps> = ({
   // resetTooltip = "Clear",
   searchTooltip = "Tìm kiếm",
   filterCount = 0,
+  onInputValueChange,
 }) => {
   const [inputValue, setInputValue] = useState<string>("");
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
+    if (onInputValueChange) {
+      console.log("Input value changed:", e.target.value);
+
+      if (e.target.value === "") {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        onInputValueChange(""); // Gọi ngay nếu rỗng
+      } else {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => {
+          onInputValueChange(e.target.value);
+        }, 300); // 300ms debounce
+      }
+    }
   };
 
   const handleSearch = () => {

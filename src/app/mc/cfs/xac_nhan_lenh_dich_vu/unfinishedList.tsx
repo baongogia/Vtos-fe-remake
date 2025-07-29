@@ -142,7 +142,7 @@ function UnfinishedCommandList() {
         setRowData2(detailData);
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        showError("Unable to fetch ship schedule data.");
+        showError(mes("error.serverInfor"));
       }
     }
   };

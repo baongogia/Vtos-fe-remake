@@ -138,12 +138,12 @@ const ConfirmShipInformation: React.FC = () => {
           );
           shipArrivedStatus = !arrivedStatus;
           if (!shipArrivedStatus) {
-            showWarning("Tàu chưa cập bến");
+            showWarning(t("shipNotBerthed"));
           }
         }
       } catch (error) {
         console.error("Error checking ship arrived status:", error);
-        showError("Không thể kiểm tra trạng thái cập bến!");
+        showError(t("cannotCheckBerthStatus"));
         shipArrivedStatus = false;
       }
 
@@ -188,7 +188,7 @@ const ConfirmShipInformation: React.FC = () => {
         setVesselScheduleID(vesselScheduleID);
       } catch (error: any) {
         console.error("Lỗi khi gọi API getShipSchedule:", error);
-        showError("Không thể lấy dữ liệu lịch tàu.");
+        showError(t("cannotGetShipSchedule"));
       }
     }
   };
@@ -299,7 +299,7 @@ const ConfirmShipInformation: React.FC = () => {
   const handleBackInput = () => {
     // Kiểm tra nếu bước hiện tại là etb hoặc etd thì không cho quay lại
     if (currentStep === 1 || currentStep === 2) {
-      showWarning("Không thể quay lại bước ETB hoặc ETD.");
+      showWarning(t("cannotBackETBOrETD"));
       return;
     }
     if (currentStep > 0) {

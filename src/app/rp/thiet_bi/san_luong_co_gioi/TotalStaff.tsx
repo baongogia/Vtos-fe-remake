@@ -26,7 +26,7 @@ const TotalStaff: React.FC<TotalStaffProps> = ({ shipKey }) => {
   const gridRef = useRef<AgGridReact>(null);
   const columnDefs = [
     {
-      headerName: t("Staff"),
+      headerName: t("staff"),
       field: "staff",
       cellRendererSelector: (params: any) => {
         if (params.node.rowPinned) {
@@ -43,7 +43,7 @@ const TotalStaff: React.FC<TotalStaffProps> = ({ shipKey }) => {
       },
     }, //Nhân Viên
     {
-      headerName: t("TotalStaff1"),
+      headerName: t("totalStaff1"),
       children: [
         {
           headerName: t("importShip"), //Nhập tàu

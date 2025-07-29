@@ -64,7 +64,7 @@ function EDIFileFormat() {
   const onRowSelect = async () => {
     const selectedRows = fileFormatGridRef.current?.api.getSelectedRows();
     if (!selectedRows || selectedRows.length === 0) {
-      showWarning("No row selected.");
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
 
@@ -82,7 +82,7 @@ function EDIFileFormat() {
         setRowData2(detailData);
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        showError("Unable to fetch ship schedule data.");
+        showError(mes("error.serverInfor"));
       }
     }
   };
@@ -507,7 +507,7 @@ function EDIFileFormat() {
                   placeholder={t("customerType")}
                   options={[
                     { value: "*", label: "*" },
-                    { value: "opr", label: "Hãng tàu/Hãng khai thác" },
+                    { value: "opr", label: t("vesselCompanyOpr") },
                   ]}
                   onChange={(value) => setCustomerValue(value)}
                 />

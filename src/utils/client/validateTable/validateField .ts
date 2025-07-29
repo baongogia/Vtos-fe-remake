@@ -14,24 +14,37 @@ export const validateField = (
   required: boolean,
   cntrNo?: string | undefined,
   type: "string" | "number" | "boolean" = "string",
-  itemId?: string // Add optional itemId parameter
+  itemId?: string, 
+  getMessage?: (key: string, params?: Record<string, string | number>) => string
 ): boolean => {
   let isValid = true;
   let errorMessage = "";
   // The field name to use in redux store
   const fieldName = cntrNo || field;
 
+  const getI18nMessage = (messageType: "required" | "containerNumberFormat" | "booleanType" | "numberType") => {
+    if (getMessage) {
+      return getMessage(`validation.${messageType}`, { field });
+    }
+    // Fallback messages
+    const fallbackMessages = {
+      required: `${field} không được để trống`,
+      containerNumberFormat: `${field} phải có định dạng 4 chữ cái và 7 số`,
+      booleanType: `${field} phải là giá trị boolean`,
+      numberType: `${field} phải là số`
+    };
+    return fallbackMessages[messageType];
+  };
+
   // Check for required fields
   if (
     required &&
     (!value || (typeof value === "string" && value.trim() === ""))
   ) {
-    errorMessage = `${field} không được để trống`;
+    errorMessage = getI18nMessage("required");
     isValid = false;
 
-    // Add error to Redux store
     if (itemId) {
-      // If itemId is provided, store as item-specific error
       store.dispatch(
         addItemError({
           itemId,
@@ -42,7 +55,6 @@ export const validateField = (
         })
       );
     } else {
-      // Otherwise store as global error
       store.dispatch(
         addError({
           field: fieldName,
@@ -55,12 +67,10 @@ export const validateField = (
   // Validate container number format
   const cntrNoRegex = /^[A-Za-z]{4}\d{7}$/; // 4 letters followed by 7 digits
   if (cntrNo === "cntrNo" && value && !cntrNoRegex.test(value)) {
-    const formatErrorMsg = `${field} phải có định dạng 4 chữ cái và 7 số`;
+    const formatErrorMsg = getI18nMessage("containerNumberFormat");
     isValid = false;
 
-    // Add another error message for the same field
     if (itemId) {
-      // Item-specific error
       store.dispatch(
         addItemError({
           itemId,
@@ -71,7 +81,6 @@ export const validateField = (
         })
       );
     } else {
-      // Global error
       store.dispatch(
         addError({
           field: fieldName,
@@ -80,16 +89,14 @@ export const validateField = (
       );
     }
 
-    // Show toast for container number errors
     showError(formatErrorMsg);
   }
 
   // Validate data types
   if (type === "boolean" && typeof value !== "boolean") {
-    const typeErrorMsg = `${field} phải là giá trị boolean`;
+    const typeErrorMsg = getI18nMessage("booleanType");
     isValid = false;
 
-    // Add error to Redux store
     if (itemId) {
       store.dispatch(
         addItemError({
@@ -111,10 +118,9 @@ export const validateField = (
   }
 
   if (type === "number" && typeof value !== "number") {
-    const typeErrorMsg = `${field} phải là số`;
+    const typeErrorMsg = getI18nMessage("numberType");
     isValid = false;
 
-    // Add error to Redux store
     if (itemId) {
       store.dispatch(
         addItemError({
@@ -145,4 +151,24 @@ export const validateField = (
   }
 
   return isValid;
+};
+
+// Helper function để tạo validation message với i18n
+export const createValidationMessage = (
+  field: string,
+  messageType: "required" | "containerNumberFormat" | "booleanType" | "numberType",
+  getMessage?: (key: string, params?: Record<string, any>) => string
+): string => {
+  if (getMessage) {
+    return getMessage(`validation.${messageType}`, { field });
+  }
+  
+  const fallbackMessages = {
+    required: `${field} không được để trống`,
+    containerNumberFormat: `${field} phải có định dạng 4 chữ cái và 7 số`,
+    booleanType: `${field} phải là giá trị boolean`,
+    numberType: `${field} phải là số`
+  };
+  
+  return fallbackMessages[messageType];
 };

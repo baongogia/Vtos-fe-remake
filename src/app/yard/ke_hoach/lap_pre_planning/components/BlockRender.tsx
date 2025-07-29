@@ -2,6 +2,7 @@
 import React from "react";
 import { LayoutData } from "../MainScreen";
 import { showWarning } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 
 interface BlockRendererProps {
   blockName: string;
@@ -67,6 +68,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
   setColor,
   setIsPickingColor,
 }) => {
+  const t = useTranslations("BlockRenderer");
   const handleMouseDown = (blockName: string, row: string, tier: string) => {
     if (isProfileMode) return;
 
@@ -94,9 +96,8 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
       }
       return;
     }
-
     if (bgColor === "#ffffff") {
-      showWarning("Vui lòng chọn màu để quét vùng chọn!");
+      showWarning(t("pleaseSelectColor"));
       return;
     }
 

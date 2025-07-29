@@ -72,7 +72,7 @@ function Detail({
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
-      showWarning("Please select date");
+      showWarning(t("pleaseSelectDate"));
       return;
     } else {
       try {

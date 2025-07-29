@@ -870,7 +870,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 showSearch={true}
                 inputSearchProps={{
                   id: "filter-text-box",
-                  placeholder: t("search"),
+                  placeholder: mes("search"),
                   onInput: onFilterTextBoxChanged,
                 }}
               />

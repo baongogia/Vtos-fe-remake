@@ -6,6 +6,7 @@ import YBayDetail from "./YBayDetail";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
 import { SearchContainer } from "./page";
+import { useState } from "react";
 // Định nghĩa type cho props của BlockDraggable
 interface BlockDraggableProps {
   block: BlockData;
@@ -55,6 +56,9 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   radioFilter,
   color,
 }) => {
+  // State để track khi đang drag
+  const [isDragging, setIsDragging] = useState(false);
+
   // Khi kéo block, cập nhật vị trí tạm thời theo id
   const handleBlockDrag =
     (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
@@ -64,14 +68,25 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
         y: data.y,
       };
     };
+
+  const handleStart = (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
+    setIsDragging(true);
+    handleDragStart(blockId)(e, data);
+  };
+
+  const handleStop = () => {
+    setIsDragging(false);
+    handleDragEnd();
+  };
+
   return (
     <Draggable
       key={block.id}
       disabled={!isDraggable}
       position={{ x: block.x, y: block.y }}
       onDrag={handleBlockDrag(String(block.id))}
-      onStart={handleDragStart(String(block.id))}
-      onStop={handleDragEnd}
+      onStart={handleStart(String(block.id))}
+      onStop={handleStop}
       grid={[1, 1]}
       scale={1}
       enableUserSelectHack={false}
@@ -79,17 +94,17 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
       <div
         className={`main-container ${
           loadedBlocks[block.id] ? "fade-in" : "hidden"
-        }`}
+        } ${isDragging ? "dragging" : ""}`}
         style={{
           display: "flex",
           alignItems: "center",
-          cursor: isDraggable ? "grab" : "default",
+          cursor: isDraggable ? (isDragging ? "grabbing" : "grab") : "default",
           // width: `${
           //   block.mxbay * (block.mxrow * 10) + 50 + (block.mxrow * 2 + 3)
           // }px`,
           borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
-          transition: "opacity 0.3s ease-in-out", // Giảm từ 0.5s xuống 0.3s để responsive hơn
+          transition: isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out", // Tắt transition khi đang drag
           willChange: isDraggable ? "transform" : "auto", // Tối ưu GPU cho drag
         }}
       >

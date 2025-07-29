@@ -1,5 +1,5 @@
 export interface dtoBlockTopBayPlan {
-  uniqueKey:string;
+  uniqueKey: string;
   slotPosition: string;
   fe: string;
   hcChk: string;
@@ -23,4 +23,17 @@ export interface dtoBlockTopBayPlan {
   planQty: number;
   remainQty: number;
   availableQty: number;
+}
+
+export interface dtoContainerAssign {
+  cntrNo: string;
+  fpod: string;
+  isoSztp: string;
+  localSztp: string;
+  oprCD: string;
+  pol: string;
+  pod: string;
+  status: string;
+  vPos: string;
+  viTriBai: string;
 }

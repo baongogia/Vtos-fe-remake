@@ -29,6 +29,7 @@ export interface ContainerWarning {
 
 const ContainerWarning: React.FC = () => {
   const t = useTranslations("ContainerWarning"); // Use translations for ContainerWarning
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -71,9 +72,9 @@ const ContainerWarning: React.FC = () => {
       const data = res.data;
       setRowData(data);
       if (data.length === 0) {
-        showWarning("Không có dữ liệu");
+        showWarning(mes("nofind"));
       } else {
-        showSuccess("Lấy dữ liệu thành công");
+        showSuccess(mes("success.successLoaded"));
       }
     } catch (error: any) {
       showError(error.message);

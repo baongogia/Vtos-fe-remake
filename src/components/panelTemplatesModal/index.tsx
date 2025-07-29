@@ -105,7 +105,7 @@ export default function PanelTemplatesPopover({
           </div>
         }
       />
-      <div style={{ marginTop: 24 }} className="checkbox-wrapper-14">
+      <div className="checkbox-wrapper-14">
         <input
           id="s1-14"
           type="checkbox"

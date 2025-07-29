@@ -380,7 +380,7 @@ function OrderIssuance() {
 
     // Kiểm tra orderDate trước khi truy xuất phần tử
     if (!orderDate || !Array.isArray(orderDate) || orderDate.length < 2) {
-      showWarning("Please select order date!");
+      showWarning(mes("pleaseSelectDate"));
       return;
     }
 
@@ -469,6 +469,7 @@ function OrderIssuance() {
                         <DatePicker.RangePicker
                           showTime={{ format: "HH:mm" }}
                           format="YYYY-MM-DD HH:mm"
+                          placeholder={[t("startDate"), t("endDate")]}
                           style={{
                             width: "100%",
                             height: "36px",
