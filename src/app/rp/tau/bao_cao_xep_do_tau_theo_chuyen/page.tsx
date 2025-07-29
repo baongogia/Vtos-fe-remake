@@ -6,7 +6,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState, useEffect } from "react";
 import "./style.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getXepDoTauTheoChuyen } from "@/services/rp/api";
@@ -228,9 +228,9 @@ function VesselLoadingUnloadingReportByVoyage() {
       ],
     },
   ];
-  const [rowData, setRowData] = useState([
+  const getRowData = useCallback(() => [
     {
-      item: "DISCHARGED",
+      item: t("discharged"),
       vslCy20Ld: 10,
       vslCy20Mt: 5,
       vslCy20Dg: 2,
@@ -271,7 +271,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 240,
     },
     {
-      item: "HÀNG NỘI",
+      item: t("domestic"),
       vslCy20Ld: 5,
       vslCy20Mt: 2,
       vslCy20Dg: 1,
@@ -312,7 +312,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 120,
     },
     {
-      item: "HÀNG NGOẠI",
+      item: t("foreign"),
       vslCy20Ld: 5,
       vslCy20Mt: 3,
       vslCy20Dg: 1,
@@ -353,7 +353,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 160,
     },
     {
-      item: "TỔNG CỘNG",
+      item: t("totalSummary"),
       vslCy20Ld: 20,
       vslCy20Mt: 10,
       vslCy20Dg: 5,
@@ -394,7 +394,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 520,
     },
     {
-      item: "LOADING",
+      item: t("loading"),
       vslCy20Ld: 0,
       vslCy20Mt: 0,
       vslCy20Dg: 0,
@@ -435,7 +435,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 240,
     },
     {
-      item: "HÀNG NỘI",
+      item: t("domestic"),
       vslCy20Ld: 10,
       vslCy20Mt: 4,
       vslCy20Dg: 2,
@@ -476,7 +476,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 240,
     },
     {
-      item: "HÀNG NGOẠI",
+      item: t("foreign"),
       vslCy20Ld: 10,
       vslCy20Mt: 6,
       vslCy20Dg: 2,
@@ -517,7 +517,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 320,
     },
     {
-      item: "TỔNG CỘNG",
+      item: t("totalSummary"),
       vslCy20Ld: 40,
       vslCy20Mt: 20,
       vslCy20Dg: 10,
@@ -558,7 +558,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       total45Teus: 1040,
     },
     {
-      item: "TỔNG",
+      item: t("grandTotal"),
       vslCy20Ld: 40,
       vslCy20Mt: 20,
       vslCy20Dg: 10,
@@ -598,7 +598,14 @@ function VesselLoadingUnloadingReportByVoyage() {
       total40Box: 520,
       total45Teus: 1040,
     },
-  ]);
+  ], [t]);
+
+  const [rowData, setRowData] = useState(getRowData);
+
+  useEffect(() => {
+    setRowData(getRowData());
+  }, [getRowData]);
+
   const handleSelectedShip = (selectedShip: any) => {
     form.setFieldsValue({
       shipKey: selectedShip.shipKey,
@@ -700,7 +707,7 @@ function VesselLoadingUnloadingReportByVoyage() {
             showSearch={false}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: mes("search"),
               onInput: onFilterTextBoxChanged,
             }}
           />

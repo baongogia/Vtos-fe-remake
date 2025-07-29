@@ -44,7 +44,7 @@ import { generateExcelTemplate } from "@/utils/client/importExport/generateExcel
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
-import { validateField } from "@/utils/client/validateTable/validateField ";
+import { useValidation } from "@/hooks/useValidation";
 import {
   getItemId,
   useHasItemFieldError,
@@ -91,6 +91,7 @@ const ProductManifest: React.FC = () => {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const { validateField } = useValidation();
 
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
@@ -293,7 +294,7 @@ const ProductManifest: React.FC = () => {
         setDuplicateCusIDs([]);
         setChangedValues([]);
       } catch (error: any) {
-        showError(error.response?.data || "Failed to fetch dataaa");
+        showError(error.response.data || "Failed to fetch dataaa");
       } finally {
         setLoading(false);
       }

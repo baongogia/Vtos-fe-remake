@@ -25,18 +25,18 @@ function SealMissingDamageReport() {
   const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs = [
-    { headerName: t("Container"), field: "cntrNo" },
-    { headerName: t("Operator"), field: "hangKhaiThac" }, // thiếu trường
-    { headerName: t("Internal Size"), field: "localSztp" },
-    { headerName: t("ISO Size"), field: "isoSztp" },
-    { headerName: t("F/E"), field: "status" },
-    { headerName: t("Manifest Seal"), field: "mnf_seal" },
+    { headerName: t("containerNumber"), field: "cntrNo" },
+    { headerName: t("operator"), field: "hangKhaiThac" }, // thiếu trường
+    { headerName: t("internalSize"), field: "localSztp" },
+    { headerName: t("isoSize"), field: "isoSztp" },
+    { headerName: t("fullEmpty"), field: "status" },
+    { headerName: t("manifestSeal"), field: "mnf_seal" },
     {
-      headerName: t("QuayJob Seal"),
+      headerName: t("quayJobSeal"),
       field: "q_seal",
       cellStyle: { backgroundColor: "red" },
     },
-    { headerName: t("Yard Seal"), field: "cd_seal" },
+    { headerName: t("yardSeal"), field: "cd_seal" },
   ];
   const [rowData, setRowData] = useState([]);
   const mes = useTranslations("HandleNotion");
@@ -77,7 +77,7 @@ function SealMissingDamageReport() {
   };
   const onFinish = (values: any) => {
     if (!values.shipKey) {
-      showWarning(t("Please select ship"));
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     const shipKey = form.getFieldValue("shipKey");
@@ -141,7 +141,7 @@ function SealMissingDamageReport() {
                   }}
                   className=""
                 >
-                  {t("Seal Lost")}
+                  {t("sealLost")}
                 </div>
                 <div
                   onClick={() => setSelectedMethod("OUT")}
@@ -163,39 +163,39 @@ function SealMissingDamageReport() {
                     color: selectedMethod === "OUT" ? "#fff" : "#ccc",
                   }}
                 >
-                  {t("Seal Mismatch")}
+                  {t("sealMismatch")}
                 </div>
               </div>
             </Col>
 
             <Col span={8}>
               <Form.Item style={{ margin: 0 }} name="cntrNo">
-                <CInputLabel className="full" label={t("Container Number")} />
+                <CInputLabel className="full" label={t("containerNumber")} />
               </Form.Item>
             </Col>
 
             <Col span={6}>
               <Form.Item style={{ margin: 0 }} name="operationCode">
-                <CoperatorSelect className="full" label={t("Operator")} />
+                <CoperatorSelect className="full" label={t("operator")} />
               </Form.Item>
             </Col>
             <Col span={6}>
               <Form.Item style={{ margin: 0 }} name="fe">
                 <CFESelect
                   className="full"
-                  label={t("F/E")}
+                  label={t("fullEmpty")}
                 />
               </Form.Item>
             </Col>
 
             <Col span={6}>
               <Form.Item style={{ margin: 0 }} name="cntrClass">
-                <CntrClassSelect className="full" label={t("Direction")} />
+                <CntrClassSelect className="full" label={t("direction")} />
               </Form.Item>
             </Col>
             <Col span={4}>
               <Form.Item style={{ margin: 0 }} name="isoSztp">
-                <Cselect className="full" label={t("Size")}
+                <Cselect className="full" label={t("size")}
                   options={[
                     {
                       value: null,
@@ -248,10 +248,10 @@ function SealMissingDamageReport() {
             maxRowsVisible={12}
             columnFlex={1}
             gridRef={React.createRef()}
-            showSearch={false}
+            showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: mes("search"),
               onInput: onFilterTextBoxChanged,
             }}
           />
@@ -427,7 +427,7 @@ function SealMissingDamageReport() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTEU")}:</b></span>
+                <span><b>{t("totalTeu")}:</b></span>
                 <span>
                   <b>
                     <Form.Item name="totalTeu" initialValue={0} noStyle>

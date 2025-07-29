@@ -13,7 +13,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { gerReportContExImBarge } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
@@ -114,13 +114,13 @@ function BargeImportExportContainerReport() {
         if (allData.length === 0) {
           showWarning(mes("nofind"));
         } else {
-          showInfo(mes("successs"));
+          showSuccess(mes("successs"));
         }
       } catch (error: any) {
         showError(error.response?.data || "Error fetching worker data");
       }
     },
-    []
+    [mes]
   );
 
   const onFinish = (values: any) => {
@@ -365,11 +365,11 @@ function BargeImportExportContainerReport() {
                     },
                     {
                       value: "0",
-                      label: "Chưa hoàn tất",
+                      label: t("notCompleted"),
                     },
                     {
                       value: "1",
-                      label: "Đã hoàn tất",
+                      label: t("completed"),
                     },
                   ]}
                 />
@@ -491,10 +491,10 @@ function BargeImportExportContainerReport() {
             columnFlex={0}
             gridRef={gridRef}
             // onCellValueChanged={onCellValueChanged}
-            showSearch={false}
+            showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: mes("search"),
               onInput: onFilterTextBoxChanged,
             }}
           />

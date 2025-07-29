@@ -146,3 +146,24 @@ export const validateField = (
 
   return isValid;
 };
+
+// Helper function để tạo validation message với i18n
+export const createValidationMessage = (
+  field: string,
+  messageType: "required" | "containerNumberFormat" | "booleanType" | "numberType",
+  getMessage?: (key: string, params?: Record<string, any>) => string
+): string => {
+  if (getMessage) {
+    return getMessage(`validation.${messageType}`, { field });
+  }
+  
+  // Fallback messages
+  const fallbackMessages = {
+    required: `${field} không được để trống`,
+    containerNumberFormat: `${field} phải có định dạng 4 chữ cái và 7 số`,
+    booleanType: `${field} phải là giá trị boolean`,
+    numberType: `${field} phải là số`
+  };
+  
+  return fallbackMessages[messageType];
+};

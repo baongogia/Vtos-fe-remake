@@ -3,7 +3,6 @@ import api from "@/config/axios";
 import { filterQueryString } from "./../../utils/client/filterQueryString ";
 import { SearchFilter } from "./../search";
 import { WeightGroupData } from "@/model/yard/dinh-dang/weightGroupData";
-import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
 
 export interface ColorSetting {
   code: string;
@@ -550,4 +549,8 @@ export const handlesearchContainer = (searchFilter: SearchFilter[] = []) => {
   return api.get(
     `/v1/yard-planning/hien-thi-toan-block/container-position?${queryString}`
   );
+};
+
+export const getOperatorYard = () => {
+  return api.get(`/v1/category/cntr-sztp-map/dropdown-operator`);
 };

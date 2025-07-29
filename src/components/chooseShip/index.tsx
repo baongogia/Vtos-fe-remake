@@ -65,7 +65,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       setRowData(allData);
       setRowDataTab2(allData2);
     } catch (error: any) {
-      showError(error.response.data);
+      showError(error.response.data || error.message);
     } finally {
       setLoading(false); // Tắt trạng thái loading
     }

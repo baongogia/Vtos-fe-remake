@@ -7,7 +7,7 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import Cselect from "@/components/basicUI/Cselect";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getVesselNameBerth } from "@/services/selectTableApi";
 import { createSetting } from "@/services/yard/api";
 import { Button, Col, Form, Row } from "antd";
@@ -36,6 +36,7 @@ interface ShipDataProps {
 
 const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   const t = useTranslations("RegionalPlan");
+  const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [voyOptions, setVoyOptions] = useState<
     { value: string; label: string }[]
@@ -60,7 +61,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   const onSave = async (values: any) => {
     try {
       if (!valueSelect) {
-        showError("Vui lòng chọn tàu!");
+        showWarning(mes("warning.selectShipFirst"));
         return;
       }
 
@@ -85,7 +86,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       console.log(payload);
 
       await createSetting(payload);
-      showSuccess(`Tạo mới vùng phụ ${values.block} thành công!`);
+      showSuccess(t("createSubAreaSuccess", { block: values.block }));
 
       form.resetFields();
       await fetchVesselOptions(); // Cập nhật danh sách tàu
@@ -97,7 +98,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         error.response?.data
       );
 
-      let errorMessage = "Lỗi không xác định khi lưu vùng phụ";
+      let errorMessage = t("unknownError");
       if (error.response?.data) {
         errorMessage =
           typeof error.response.data === "string"
@@ -107,7 +108,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         errorMessage = error.message;
       }
 
-      showError("Lỗi khi lưu vùng phụ: " + errorMessage);
+      showError(t("saveError") + errorMessage);
     }
   };
 

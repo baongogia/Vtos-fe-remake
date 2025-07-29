@@ -16,6 +16,7 @@ import {
   geBlockAllData,
   geBlockDetail,
   getJobData,
+  getOperatorYard,
   getPreviewSummary,
   handlesearchContainer,
   ModeType,
@@ -402,6 +403,21 @@ export default function DisplayEntireBlock() {
   const [selectedContainer, setSelectedContainer] = useState<any[]>([]);
   const [searchContainer, setSearchContainer] = useState<SearchContainer>();
 
+  const [getOpr, setOpr] = useState<any[]>([]);
+
+  const fetchFilterData = useCallback(async () => {
+    try {
+      const resOpr = await getOperatorYard();
+      setOpr(resOpr.data);
+    } catch (error: any) {
+      showError(error.response?.data || "Error fetching data");
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchFilterData();
+  }, [fetchFilterData]);
+
   // // Memoize container search data
   // const containerSearchData = useMemo(
   //   () => ({
@@ -524,7 +540,6 @@ export default function DisplayEntireBlock() {
   const [selectedJob, setSelectedJob] = useState<dtoBlockTopBayPlan | null>(
     null
   );
-  console.log("selectedJob", selectedJob);
 
   const fetchJobData = async (modeType: ModeType) => {
     if (!shipData || !modeType) return;
@@ -1691,6 +1706,13 @@ export default function DisplayEntireBlock() {
                           style={{ borderRadius: 8 }}
                           className="fullW"
                           label={t("opr")}
+                          options={[
+                            { value: "*", label: "*" },
+                            ...getOpr.map((item) => ({
+                              value: item,
+                              label: item,
+                            })),
+                          ]}
                         />
                       </Col>
                     </Row>

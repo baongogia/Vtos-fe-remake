@@ -16,7 +16,10 @@
     "hisViewer": "His Viewer",
     "electronicDataInterchange": "Electronic Data Interchange",
     "statisticalReport": "Statistical Report",
-    "onSite": "Site Operation"
+    "onSite": "Site Operation",
+    "userIDNotFound": "User ID not found",
+    "passwordMatch": "The new password and confirmation password do not match",
+    "passwordUpdated": "Password updated successfully!"
   },
   "Profile": {
     "changepass": "Change password"
@@ -1350,7 +1353,19 @@
     "SI": "SI: Plugin for Stuffing",
     "PI": "PI: Plugin for PTI",
     "CI": "CI: Plugin for Pre-cool",
-    "BI": "BI: Plugin for PTI and Pre-cool"
+    "BI": "BI: Plugin for PTI and Pre-cool",
+    "month1": "January",
+    "month2": "February",
+    "month3": "March",
+    "month4": "April",
+    "month5": "May",
+    "month6": "June",
+    "month7": "July",
+    "month8": "August",
+    "month9": "September",
+    "month10": "October",
+    "month11": "November",
+    "month12": "December"
   },
   "QueryContainerByList": {
     "search": "Search...",
@@ -2367,7 +2382,7 @@
     "ctnInformation": "Container Information",
     "shipInformation": "Ship Information",
     "otherRelatedInfor": "Other Related Information",
-    "fillIn": "\"Vui lòng điền\"",
+    "fillIn": "Vui lòng điền",
     "loadDataSuccess": "Load data successfully for container: {cntrNo}",
     "loadDataError": "No data found for container: {cntrNo}"
   },
@@ -2486,6 +2501,12 @@
       "noRowsSelect": "No rows selected !",
       "selectOpr": "Please select operation !",
       "selectDate": "Please select date !"
+    },
+    "validation": {
+      "required": "{field} cannot be empty",
+      "containerNumberFormat": "{field} must have format 4 letters and 7 numbers",
+      "booleanType": "{field} must be a boolean value",
+      "numberType": "{field} must be a number"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -3564,7 +3585,13 @@
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
     "update": "Update",
-    "close": "Close"
+    "close": "Close",
+    "operation": "Operation",
+    "ownerCode": "Owner Code",
+    "codeType": "Code Type",
+    "portCode": "Port Code",
+    "size": "Size",
+    "operator": "Operator"
   },
   "EquipmentAllocation1": {
     "equName": "Equipment Name",
@@ -4232,7 +4259,11 @@
     "chooseDatePlaceholder": "Select Date...",
     "noValue": "No Value",
     "stepConstraint": "Invalid date values. Please ensure the order: ATA ≤ ATB ≤ ATW ≤ ATWL ≤ ATC ≤ ATCD ≤ ATD.",
-    "unknownError": "Unknown error"
+    "unknownError": "Unknown error",
+    "shipNotBerthed": "Ship not berthed",
+    "cannotCheckBerthStatus": "Can not check berth status",
+    "cannotGetShipSchedule": "Can not get ship schedule",
+    "cannotBackETBOrETD": "Cannot revert to the ETB or ETD step."
   },
   "DeclareShipAnotherPort": {
     "fillIn": "Please enter ",
@@ -4341,7 +4372,8 @@
     "toDate": "To Date",
     "terminalPort": "Handling Port",
     "note": "Notes",
-    "search": "Search"
+    "search": "Search",
+    "ATAIsNotInTheSelectedTime": "ATA is outside the selected time range!"
   },
   "searchCont": {
     "cntrNo": "Container Number",
@@ -4496,7 +4528,10 @@
     "please_enter_productivity": "Please enter the productivity!",
     "update_equipment_prefix": "Update equipment",
     "create_equipment_prefix": "Create new equipment",
-    "equipment_suffix": "successfully!"
+    "equipment_suffix": "successfully!",
+    "pleaseSelectEquipmentGroup": "Please select equipment group",
+    "pleaseEnterEquipmentCode": "Please enter equipment code",
+    "equipmentCodeExists": "Equipment code {equNo} already exists!"
   },
   "ColorDefine": {
     "vessel": "Vessel",
@@ -4741,11 +4776,6 @@
     "noData": "No data",
     "success": "Success"
   },
-  "CodeConversion": {
-    "operation": "Operation",
-    "ownerCode": "Owner Code",
-    "codeType": "Code Type"
-  },
   "PartnersList": {
     "customerCode": "Customer Code",
     "description": "Description",
@@ -4838,7 +4868,8 @@
     "beginString": "Begin String",
     "fromDateFormat": "From Date Format",
     "toDateFormat": "To Date Format",
-    "fileFormat": "File Format"
+    "fileFormat": "File Format",
+    "vesselCompanyOpr": "Vessel Company/Operator"
   },
   "EDISubmissionHistory": {
     "truyvan": "Query",
@@ -5439,7 +5470,8 @@
     "totalcont": "Total Containers",
     "totalteu": "Total TEU",
     "totalweight": "Total Weight",
-    "upVehicle": "Lifting Vehicle"
+    "upVehicle": "Lifting Vehicle",
+    "pleaseSelectDate": "Please select date"
   },
   "General": {
     "equipment": "Equipment",
@@ -5491,7 +5523,10 @@
     "areaList": "Area List",
     "settingList": "Setting List",
     "query": "Query",
-    "settingForm": "Update"
+    "settingForm": "Update",
+    "createSubAreaSuccess": "Create new sub-area {block} successfully!",
+    "saveError": "Error when saving sub-area: ",
+    "unknownError": "Unknown error when saving sub-area"
   },
   "YardInventoryStatistics_Detail": {
     "oprCD": "Operator",
@@ -5878,7 +5913,7 @@
     "shipExport": "Ship export",
     "TO:Trans-Terminal Out": "TO: Trans-Terminal Out",
     "TI:Trans-Terminal In": "TI: Trans-Terminal In",
-    "TS:Transhipment": "TS: Transhipment", 
+    "TS:Transhipment": "TS: Transhipment",
     "DT:Domestic Transist": "DT: Domestic Transit",
     "CFS:CFS": "CFS: CFS"
   },
@@ -6132,26 +6167,38 @@
     "truyvan": "Query",
     "totalcont": "Total containers",
     "totalteu": "Total TEU",
-    "totalweight": "Total weight"
+    "totalweight": "Total weight",
+    "month1": "January",
+    "month2": "February",
+    "month3": "March",
+    "month4": "April",
+    "month5": "May",
+    "month6": "June",
+    "month7": "July",
+    "month8": "August",
+    "month9": "September",
+    "month10": "October",
+    "month11": "November",
+    "month12": "December"
   },
   "SealMissingDamageReport": {
     "truyvan": "Query",
-    "Operator": "Operator",
-    "F/E": "F/E",
-    "Container Number": "Container Number",
-    "Direction": "Direction",
-    "Size": "Size",
-    "Seal Lost": "Seal Lost",
-    "Seal Mismatch": "Seal Mismatch",
-    "Container": "Container",
-    "Internal Size": "Internal Size",
-    "ISO Size": "ISO Size",
-    "Manifest Seal": "Manifest Seal",
-    "QuayJob Seal": "QuayJob Seal",
-    "Yard Seal": "Yard Seal",
-    "totalcont": "Total Containers",
-    "totalteu": "Total TEU",
-    "totalweight": "Total Weight"
+    "operator": "Operator",
+    "fullEmpty": "F/E",
+    "containerNumber": "Container Number",
+    "direction": "Direction",
+    "size": "Size",
+    "sealLost": "Seal Lost",
+    "sealMismatch": "Seal Mismatch",
+    "container": "Container",
+    "internalSize": "Internal Size",
+    "isoSize": "ISO Size",
+    "manifestSeal": "Manifest Seal",
+    "quayJobSeal": "QuayJob Seal",
+    "yardSeal": "Yard Seal",
+    "totalCont": "Total Containers",
+    "totalTeu": "Total TEU",
+    "totalƯeight": "Total Weight"
   },
   "RestowContainerReport": {
     "Operator": "Operator",
@@ -6230,7 +6277,13 @@
     "TOTAL": "TOTAL",
     "BOX": "BOX",
     "truyvan": "Query",
-    "TEUS": "TEUS"
+    "TEUS": "TEUS",
+    "discharged": "DISCHARGED",
+    "domestic": "DOMESTIC CARGO",
+    "foreign": "FOREIGN CARGO",
+    "totalSummary": "TOTAL SUMMARY",
+    "loading": "LOADING",
+    "grandTotal": "TOTAL"
   },
   "CargoHandoverReconciliationRecord": {
     "query": "Query",
@@ -6297,7 +6350,10 @@
     "chooseAll": "Choose All",
     "OOG": "OOG",
     "Reefer": "Reefer",
-    "chooseShip": "Choose Ship"
+    "chooseShip": "Choose Ship",
+    "fullEmpty": "Full/Empty",
+    "remark": "Note",
+    "all": "all"
   },
   "ContainerThroughputReportPortTotal": {
     "vessel": "Vessel",
@@ -6505,7 +6561,11 @@
     "customStatus": "Custom Status",
     "note": "Note",
     "transferPort": "Transfer Port",
-    "receivingPort": "Receiving Port"
+    "receivingPort": "Receiving Port",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "notCompleted": "Not Completed",
+    "completed": "Completed"
   },
   "ContainerLoadingUnloadingProductivityReportBarge": {
     "totalContainers": "Total Containers",
@@ -6670,7 +6730,10 @@
     "ship": "Ship",
     "year": "Year",
     "voyage": "Voyage",
-    "oprCD": "Operator"
+    "oprCD": "Operator",
+    "pleaseEnterFromToDate": "Please enter from date to date",
+    "fromDateIsGreaterThanToDate": "From date is not greater than to date",
+    "pleaseSelectEquipment": "Please select equipment"
   },
   "InformationShip": {
     "ship_infor": "Ship Information",
@@ -7093,7 +7156,8 @@
     "startSuccess": "Start success",
     "jobNotInA": "Job not in A state!",
     "jobNotInB": "Job not in B state!",
-    "success": "Job complete"
+    "success": "Job complete",
+    "jobSuccess": "Complete job!"
   },
   "BayView": {
     "selectBlock": "Please select Block!",
@@ -7221,5 +7285,50 @@
   },
   "BlockRenderer": {
     "pleaseSelectColor": "Please select a color to highlight the selected area!"
+  },
+  "CallsignByOPR": {
+    "shipCode": "Ship Code",
+    "shipName": "Ship Name",
+    "callSign": "Callsign by OPR",
+    "operator": "Operator"
+  },
+  "ImportExcel": {
+    "noDataToExportError": "No data available for error export",
+    "exportErrorFileSuccess": "Error file exported successfully.",
+    "exportErrorFileError": "Error exporting error file",
+    "duplicateInCurrentData": "Value {value} for field {field} is duplicated in imported data",
+    "duplicateInExistingData": "Value {value} for field {field} already exists in existing data",
+    "requiredField": "Field {field} is required",
+    "invalidFormat": "Value {value} has invalid format for field {field}",
+    "invalidValue": "Value {value} is invalid for field {field}",
+    "invalidForeignKey": "Value {value} is invalid for field {field}",
+    "invalidFile": "Invalid file or no file selected",
+    "cannotReadFileData": "Cannot read data from file",
+    "invalidExcelFile": "Invalid Excel file or no data",
+    "noDataInFile": "File contains no data or incorrect format",
+    "noValidData": "No valid data. Please download the Excel template!",
+    "excelParseError": "Error parsing Excel file. Please check file format.",
+    "fileReadError": "Error reading file",
+    "fileFormatError": "Error reading file. Invalid file format.",
+    "fileProcessingError": "Error processing file",
+    "noDataToImport": "No data to import",
+    "noValidDataToImport": "No valid data to import. Please fix errors first.",
+    "importError": "Error importing data",
+    "errorSummary": "Error Summary",
+    "missingRequiredData": "Missing required data",
+    "duplicateData": "Duplicate data",
+    "invalidData": "Invalid data",
+    "otherErrors": "Other errors",
+    "unknownErrors": "Unknown",
+    "errors": "errors",
+    "importExcelData": "Import data from Excel",
+    "cancel": "Cancel",
+    "exportErrors": "Export errors",
+    "importRows": "Import {valid}/{total} rows of data",
+    "selectExcelFile": "Select Excel file",
+    "foundErrors": "Found {count} rows with errors. You can export error file to fix.",
+    "previewData": "Preview data ({count} rows)",
+    "missingData": "Missing data",
+    "duplicate": "Duplicate"
   }
 }
