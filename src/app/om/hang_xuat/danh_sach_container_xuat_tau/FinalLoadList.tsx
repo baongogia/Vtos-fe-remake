@@ -9,8 +9,15 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import LayoutContent from "@/components/layoutContent";
+import SearchContainer from "@/components/SearchContainer";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -33,7 +40,6 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -54,15 +60,10 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./FinalLoadList.scss";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
+import Cbutton from "@/components/basicUI/Cbutton";
 
 interface FinalLoadListProps {
   shipKey: string;
@@ -72,7 +73,7 @@ interface FormValues {
   shipKey?: string;
   contType?: string;
   contSize?: string;
-  option?: number;
+  statusSelected?: string;
   cjModeCD?: string;
   cntrNo?: string;
   pod?: string;
@@ -94,12 +95,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const isActionRef = useRef("");
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [cntrNoFilter, setCntrNoFilter] = useState<string[]>([]);
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -141,29 +141,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const offsetRef = useRef<number>(0);
-
-  const collectErrorMessagesForItem =
-    useCollectErrorMessagesForItem(itemErrorsFromRedux);
-
-  useEffect(() => {
-    // Update the rowData to include error messages for tooltips
-    setRowData((prevRowData) =>
-      prevRowData.map((row) => {
-        const itemId = getItemId(row);
-        const errorMessages = collectErrorMessagesForItem(itemId);
-        return {
-          ...row,
-          errorMessages: errorMessages,
-        };
-      })
-    );
-  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
-
-  const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -233,14 +210,49 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   }, [ownerOptionsData]);
 
   useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
+    const fetchInitialLocalSztp = async () => {
+      try {
+        const response = await getLocalSZPT(); // Gọi API chỉ một lần
+        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      } catch (error) {
+        console.error("Error fetching initial localSztp data:", error);
+      }
     };
-  }, []);
+
+    fetchAllOptions();
+    fetchInitialLocalSztp();
+  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
+
+  const fetchFilteredLocalSZPTOptions = useCallback(
+    (oprCD: string) => {
+      if (!oprCD) return [];
+      return localSztpOptions
+        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
+        .map((item) => item.localSztp); // Trả về danh sách localSztp
+    },
+    [localSztpOptions]
+  );
+
+  useEffect(() => {
+    const loadRowOptions = () => {
+      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.oprCD) {
+          // Lọc cục bộ dựa trên dữ liệu đã tải
+          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
+          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
+        } else {
+          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
+        }
+      }
+      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
+    };
+
+    if (rowData.length > 0) {
+      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+    }
+  }, [rowData, fetchFilteredLocalSZPTOptions]);
 
   // Search function
   const fetchData = useCallback(
@@ -248,14 +260,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       shipKey: string,
       contType?: string,
       contSize?: string,
-      option?: number,
+      statusSelected?: string,
       cjModeCD?: string,
       cntrNo?: string,
       podFilter?: string,
       cargoTypeCD?: string,
       oprCD?: string,
       isLocal?: string,
-      status?: string
+      status?: string,
+      cntrNoFilter?: string[]
     ) => {
       if (!shipKey) {
         showWarning(mes("warning.selectShipFirst"));
@@ -317,7 +330,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           shipKey,
           contSize,
           contType,
-          option
+          statusSelected,
+          cntrNoFilter
         );
         const allData = res.data.data.data;
         if (isActionRef.current !== "action") {
@@ -348,13 +362,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     [mes]
   );
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
-
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = shipKey;
     isActionRef.current = "";
@@ -362,61 +369,144 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       shipKeyFromForm,
       values.contType,
       values.contSize,
-      values.option,
+      values.statusSelected,
       values.cjModeCD,
       values.cntrNo,
       values.pod,
       values.cargoTypeCD,
       values.oprCD,
       values.isLocal,
-      values.status
+      values.status,
+      cntrNoFilter
     );
     fetchAllOptions();
   };
 
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.cntrNo || "") || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
       let isValid = true;
       const newErrors: string[] = [];
+      const itemId = getItemId(data);
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
-        newErrors.push("cntrNo");
-        isValid = false;
+      const requiredFields: Array<{
+        field: keyof dtoCntrDetails;
+        label: string;
+      }> = [
+        { field: "cntrNo", label: t("containerNumber") },
+        { field: "cntrClassCD", label: t("cntrClassCD") },
+        { field: "oprCD", label: t("operator") },
+        { field: "localSztp", label: t("size") },
+        { field: "status", label: t("feType") },
+        { field: "isLocal", label: t("domesticForeign") },
+        { field: "cCangXD", label: t("portCD") },
+        { field: "pod", label: t("dischargePort") },
+        { field: "cargoTypeCD", label: t("cargoType") },
+      ];
+
+      // Validate required fields
+      requiredFields.forEach(({ field, label }) => {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
+          isValid = false;
+          const errorMsg = `${label} không được để trống`;
+          if (!newErrors.includes(errorMsg)) {
+            newErrors.push(errorMsg);
+          }
+        }
+      });
+
+      if (data.cargoTypeCD === "DR") {
+        const reeferFields: Array<{
+          field: keyof dtoCntrDetails;
+          label: string;
+        }> = [
+          { field: "class", label: "CLASS" },
+          { field: "unno", label: t("unno") },
+          { field: "temperature", label: t("temperature") },
+        ];
+
+        reeferFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!newErrors.includes(errorMsg)) {
+              newErrors.push(errorMsg);
+            }
+          }
+        });
+      }
+
+      if (data.cargoTypeCD === "OD") {
+        const odFields: Array<{ field: keyof dtoCntrDetails; label: string }> =
+          [
+            { field: "class", label: "CLASS" },
+            { field: "unno", label: t("unno") },
+          ];
+
+        odFields.forEach(({ field, label }) => {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
+            isValid = false;
+            const errorMsg = `${label} không được để trống`;
+            if (!newErrors.includes(errorMsg)) {
+              newErrors.push(errorMsg);
+            }
+          }
+        });
       }
 
       setValidationErrors(newErrors);
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo ?? "", {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getItemId(row) === itemId
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: isValid ? "" : newErrors.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t, rowStatus]
+    [t]
   );
 
   useEffect(() => {
@@ -425,29 +515,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     }
   }, [itemErrorsFromRedux]);
 
-  useEffect(() => {
-    const fetchInitialLocalSztp = async () => {
-      try {
-        const response = await getLocalSZPT(); // Gọi API chỉ một lần
-        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
-      } catch (error) {
-        console.error("Error fetching initial localSztp data:", error);
-      }
-    };
-
-    fetchAllOptions();
-    fetchInitialLocalSztp();
-  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
-
-  const fetchFilteredLocalSZPTOptions = useCallback(
-    (oprCD: string) => {
-      if (!oprCD) return [];
-      return localSztpOptions
-        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
-        .map((item) => item.localSztp); // Trả về danh sách localSztp
-    },
-    [localSztpOptions]
-  );
   const updateRowDataAndTrackChanges = useCallback(
     (
       id: string,
@@ -523,9 +590,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
               oprCD: newValue,
               localSztp,
             });
-            showWarning(
-              mes("noLocalSztpForOperator")
-            );
+            showWarning(mes("noLocalSztpForOperator"));
             return;
           }
 
@@ -620,38 +685,29 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         return updatedRows;
       });
     },
-    [fetchFilteredLocalSZPTOptions, rowData, updateRowDataAndTrackChanges]
+    [fetchFilteredLocalSZPTOptions, mes, rowData, updateRowDataAndTrackChanges]
   );
 
-  useEffect(() => {
-    const loadRowOptions = () => {
-      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
-      for (let i = 0; i < rowData.length; i++) {
-        const row = rowData[i];
-        if (row.oprCD) {
-          // Lọc cục bộ dựa trên dữ liệu đã tải
-          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
-          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
-        } else {
-          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
-        }
-      }
-      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
-    };
-
-    if (rowData.length > 0) {
-      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
-    }
-  }, [rowData, fetchFilteredLocalSZPTOptions]);
+  const editableHandler = (field: string) => (params: any) => {
+    if (["transistCD", "terminalCD"].includes(field)) return true;
+    return !params.data?.lock;
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("cancel"), field: "isCancelLKH", editable: true },
+      {
+        headerName: t("cancel"),
+        field: "isCancelLKH",
+        editable: editableHandler("isCancelLKH"),
+        cellStyle: {
+          justifyContent: "center",
+        },
+      },
       {
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        editable: true,
+        editable: editableHandler("cntrNo"),
         valueSetter: (params) => {
           if (params.newValue) {
             params.data.cntrNo = params.newValue.toUpperCase();
@@ -687,7 +743,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("operator"),
         field: "oprCD",
-        editable: true,
+        editable: editableHandler("oprCD"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
@@ -704,7 +760,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("size"),
         field: "localSztp",
-        editable: true,
+        editable: editableHandler("localSztp"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
           const rowIndex = params.node.rowIndex;
@@ -729,7 +785,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("feType"),
         field: "status",
-        editable: true,
+        editable: editableHandler("status"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
@@ -742,19 +798,30 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         field: "cViTri",
         headerName: t("yardPosition"),
-        editable: true,
+        editable: editableHandler("cViTri"),
       },
-      { headerName: t("returnStatus"), field: "bTraLai", editable: true },
+      {
+        headerName: t("returnStatus"),
+        field: "bTraLai",
+        editable: editableHandler("bTraLai"),
+        cellStyle: {
+          justifyContent: "center",
+        },
+      },
       {
         headerName: t("bookingNumber"),
         field: "bookingNo",
-        editable: true,
+        editable: editableHandler("bookingNo"),
       },
-      { headerName: t("orderNumber"), field: "eirNo", editable: true },
+      {
+        headerName: t("orderNumber"),
+        field: "eirNo",
+        editable: editableHandler("eirNo"),
+      },
       {
         headerName: t("portOfLoading"),
         field: "portCD",
-        editable: true,
+        editable: editableHandler("portCD"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
@@ -770,7 +837,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("dischargePort"),
         field: "pod",
-        editable: true,
+        editable: editableHandler("pod"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
@@ -786,7 +853,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("destinationPort"),
         field: "fpod",
-        editable: true,
+        editable: editableHandler("fpod"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
@@ -799,25 +866,41 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           },
         },
       },
-      { headerName: t("cargoWeight"), field: "cmdWeight", editable: true },
-      { headerName: t("vgm"), field: "vgm", editable: true },
-      { headerName: "CLASS", field: "class", editable: true },
-      { headerName: t("unno"), field: "unno", editable: true },
+      {
+        headerName: t("cargoWeight"),
+        field: "cmdWeight",
+        editable: editableHandler("cmdWeight"),
+      },
+      { headerName: t("vgm"), field: "vgm", editable: editableHandler("vgm") },
+      {
+        headerName: "CLASS",
+        field: "class",
+        editable: editableHandler("class"),
+      },
+      {
+        headerName: t("unno"),
+        field: "unno",
+        editable: editableHandler("unno"),
+      },
       {
         headerName: t("temperature"),
         field: "currentTemperature",
-        editable: true,
+        editable: editableHandler("currentTemperature"),
       },
-      { headerName: t("sealNumber"), field: "sealNo", editable: true },
+      {
+        headerName: t("sealNumber"),
+        field: "sealNo",
+        editable: editableHandler("sealNo"),
+      },
       {
         headerName: t("secondarySealNumber"),
         field: "sealNo1",
-        editable: true,
+        editable: editableHandler("sealNo1"),
       },
       {
         headerName: t("owner"),
         field: "cusCD",
-        editable: true,
+        editable: editableHandler("cusCD"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: ownerOptions,
@@ -835,7 +918,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("cargoType"),
         field: "cargoTypeCD",
-        editable: true,
+        editable: editableHandler("cargoTypeCD"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
@@ -850,7 +933,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("direction"),
         field: "cntrClassCD",
-        editable: true,
+        editable: editableHandler("cntrClassCD"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cntrClassOptions,
@@ -865,7 +948,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("domesticOrForeign"),
         field: "isLocal",
-        editable: true,
+        editable: editableHandler("isLocal"),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
@@ -877,11 +960,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           return found ? found.label : params.value;
         },
       },
-      { headerName: t("notes"), field: "note", editable: true },
+      {
+        headerName: t("notes"),
+        field: "note",
+        editable: editableHandler("note"),
+      },
       {
         headerName: t("customsDeclaration"),
         field: "cTLHQ",
-        editable: true,
+        editable: editableHandler("cTLHQ"),
       },
       {
         headerName: t("transitPort"),
@@ -965,9 +1052,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       }
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
-      //newRows nếu có thuộc t unique thì sẽ là hàng mới
-      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
-
       const updatedRows = editedRows.filter((row) => {
         if (row.id) {
           updatedRowIds.add(row.id);
@@ -975,14 +1059,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         }
         return false;
       });
+
       try {
         // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
         let allRowsToValidate: any[] = [];
-
-        // Kiểm tra các dòng mới thêm
-        if (newRows.length > 0) {
-          allRowsToValidate = [...allRowsToValidate, ...newRows];
-        }
 
         // Kiểm tra các dòng cập nhật
         if (updatedRows.length > 0) {
@@ -997,7 +1077,9 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
@@ -1025,21 +1107,50 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
         // Bước 6: Thực hiện cập nhật các hàng đã có
         if (changedValues.length > 0) {
-          // const changedValuesById = changedValues.map((row) => row.id);
-          await Promise.all(
-            changedValues.map(async (row: any) => {
-              const updateData: any = {
-                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
-              };
-              await updateListContTab3(row.id, updateData);
-            })
-          );
-          // setChangedValues((prev) =>
-          //   prev.filter((row) => !changedValuesById.includes(row.id))
-          // );
-          showSuccess(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
+          const updatedEntries = changedValues.map((row: any) => {
+            // Create update object with ID included
+            return {
+              finalLoadingId: row.id,
+              ...row.data,
+            };
+          });
+          const erro = await updateListContTab3(updatedEntries);
+          if (erro.data.length > 0) {
+            // Update rowData to mark rows with errors
+            setRowData((prevRowData) =>
+              prevRowData.map((row) => {
+                const errorItem = erro.data.find(
+                  (errItem: any) => errItem.mnfLdId === row.id
+                );
+                return errorItem
+                  ? {
+                      ...row,
+                      isError: true,
+                      isSaved: false,
+                      errorMessages: errorItem.message,
+                    }
+                  : row;
+              })
+            );
+
+            // Update editedRows to keep only rows with errors or with id
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter((row) => {
+                // Keep rows with id (existing records)
+                if (row.unitKey) return true;
+
+                // Keep rows mentioned in the error data
+                const isInErrorData = erro.data.some(
+                  (errItem: any) => errItem.mnfLdId === row.id
+                );
+                return isInErrorData;
+              })
+            );
+          } else {
+            showSuccess(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          }
         }
 
         // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
@@ -1078,59 +1189,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     duplicateCusIDs,
   ]);
 
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(
-    (count: number) => {
-      if (count > 0) {
-        const newRows: any[] = [];
-        for (let i = 0; i < count; i++) {
-          const yardPosition = ""; // Initialize yardPosition as an empty string or any default value
-          const [cBlock, cBay, cRow, cTier] = yardPosition.split("-");
-          newRows.push({
-            isCancelLKH: false,
-            cntrNo: "",
-            cmStatus: "",
-            oprCD: "",
-            localSztp: "",
-            isoSztp: "",
-            status: "",
-            cBlock: cBlock || "",
-            cBay: cBay || "",
-            cRow: cRow || "",
-            cTier: cTier || "",
-            bTraLai: false,
-            bookingNo: "",
-            cjModeOutCD: "",
-            portCD: "",
-            pod: "",
-            fpol: "",
-            cWeight: "",
-            vgm: false,
-            cntrClassCD: "",
-            unno: "",
-            currentTemperature: "",
-            sealNo: "",
-            sealNo1: "",
-            cusCD: "",
-            cargoTypeCD: "",
-            isLocal: "",
-            note: "",
-            cTLHQ: "",
-            transistCD: "",
-            terminalCD: "",
-          });
-        }
-        // Use unshift to add new rows to the top
-        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-
-        showSuccess(mes("success.rowsAdded", { count: count }));
-      } else {
-        showError(mes("error.invalidRowCount"));
-      }
-    },
-    [mes]
-  );
-
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -1158,14 +1216,17 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     }
   }, [rowData, mes, shipKey, fetchData]);
 
-  const handleExport = () => {
-    excelUtils.exportToExcelSimple({
-      columns: columnDefs, // Pass column definitions
-      data: rowData, // Pass table data
-      fileName: "Danh-sach-tai-xuong-cuoi-cung.xlsx",
-      decorated: true, // Enable decoration (color for table)
-    });
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
+    }
   };
+
   const buttonProps = {
     return: (
       <>
@@ -1178,30 +1239,45 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             flexWrap: "wrap",
           }}
         >
-          <Button
-            className="btn-add"
-            type="primary"
-            onClick={handleExport}
-            style={{
-              padding: "18px",
-              border: "1px solid #5DC9EF",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              backgroundColor: "white",
-              color: "#5DC9EF",
-            }}
-            onMouseEnter={(e) => {
-              const icon = e.currentTarget.querySelector("svg");
-              if (icon) icon.style.color = "white";
-            }}
-            onMouseLeave={(e) => {
-              const icon = e.currentTarget.querySelector("svg");
-              if (icon) icon.style.color = "#EFB008";
-            }}
-          >
-            <AiOutlineExport color="#EFB008" size={20} /> {t("exportExcel")}
-          </Button>
+          <div style={{ display: "flex", gap: "12px" }}>
+            <Cbutton
+              className="btn-add"
+              origin={{
+                bgcolor: "#FFF",
+                color: "#5DC9EF",
+                hoverBgColor: "#5DC9EF",
+                hoverColor: "#fff",
+                border: "1px solid gray",
+              }}
+              onClick={toggleModal}
+            >
+              {mes("searchCont")}
+            </Cbutton>
+            <SearchContainer
+              isOpen={isSearchContainerOpen}
+              onClose={() => setIsSearchContainerOpen(false)}
+              onSubmit={(data) => {
+                setCntrNoFilter(data);
+                setIsSearchContainerOpen(false);
+                form.submit();
+              }}
+            />
+            <span
+              style={{
+                paddingTop: "7px",
+                paddingLeft: "4px",
+                paddingRight: "12px",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "black",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              ({cntrNoFilter.length} cont)
+            </span>
+          </div>
           <div style={{ height: "37px" }} className="vertical-divider"></div>
 
           <Button
@@ -1272,20 +1348,27 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                   gutter={12}
                 >
                   <Col className="gutter-row" style={{ width: "20%" }}>
-                    <Form.Item name="option" style={{ margin: 0 }}>
+                    <Form.Item name="statusSelected" style={{ margin: 0 }}>
                       <Cselect
+                        allowClear
                         label={t("status")}
                         style={{
                           width: "100%",
                           height: "36px",
                         }}
                         options={[
-                          { value: "1", label: t("cancelExport") },
-                          { value: "2", label: t("reconciledList") },
-                          { value: "3", label: t("exported") },
-                          { value: "4", label: t("yetExported") },
-                          { value: "5", label: t("outsideExportList") },
-                          { value: "6", label: t("yetReturnedYard") },
+                          { value: "HUY_XUAT", label: t("cancelExport") },
+                          { value: "DA_DOI_CHIEU", label: t("reconciledList") },
+                          { value: "DA_XUAT", label: t("exported") },
+                          { value: "CHUA_XUAT", label: t("yetExported") },
+                          {
+                            value: "NGOAI_DS_XUAT",
+                            label: t("outsideExportList"),
+                          },
+                          {
+                            value: "CONTAINER_XUAT_CHUA_VE_BAI",
+                            label: t("yetReturnedYard"),
+                          },
                         ]}
                       />
                     </Form.Item>
@@ -1470,9 +1553,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                   onSave: onSave,
                   rowSelected,
                   buttonProps: buttonProps,
-                  showAddRowsModal: true,
-                  modalInitialCount: 1,
-                  onModalOk: handleModalOk,
                 }}
               />
             </div>

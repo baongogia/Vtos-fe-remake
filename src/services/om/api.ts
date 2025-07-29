@@ -429,8 +429,8 @@ export const updateCntrDetailsExport = (data: any) => {
   return api.put(`/v1/om/sbp`, data);
 };
 
-export const updateListContTab3 = (id: string, data: any) => {
-  return api.put(`/v1/om/final-loading/${id}`, data);
+export const updateListContTab3 = (data: any) => {
+  return api.put("/v1/om/final-loading-list", data);
 };
 
 export const addListCntrDetailsExport = (data: {
@@ -657,18 +657,22 @@ export const getFinalLoadingList = (
   shipKey: string,
   contSize?: string,
   contType?: string,
-  option?: number
+  statusSelected?: string,
+  cntrNoFilter?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/final-loading-list?shipKey=${shipKey}&${queryString}`;
+  let url = `/v1/om/final-loading-list${queryString}&shipKey=${shipKey}`;
   if (contSize !== undefined) {
     url += `&contSize=${contSize}`;
   }
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }
-  if (option !== undefined) {
-    url += `&option=${contType}`;
+  if (statusSelected !== undefined) {
+    url += `&statusSelected=${statusSelected}`;
+  }
+  if (cntrNoFilter && cntrNoFilter.length > 0) {
+    url += `&cntrNoFilter=${cntrNoFilter.join(",")}`;
   }
   return api.get(url);
 };
