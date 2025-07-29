@@ -94,11 +94,12 @@ ImportExcelProps<T>) {
   // Track if there are any errors in the data
   const hasErrors = previewData.some((row) => row.hasErrors);
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("ImportExcel");
   // Handle exporting errors to Excel
   const handleExportErrors = async () => {
     try {
       if (!previewData || previewData.length === 0) {
-        showError("Không có dữ liệu để xuất lỗi");
+        showError(t("noDataToExportError"));
         return;
       }
 
@@ -124,10 +125,10 @@ ImportExcelProps<T>) {
         dateColumns
       );
 
-      showSuccess("Xuất file lỗi thành công");
+      showSuccess(t("exportErrorFileSuccess"));
     } catch (error) {
       console.error("Error exporting errors:", error);
-      showError("Lỗi khi xuất file lỗi");
+      showError(t("exportErrorFileError"));
     }
   };
 
@@ -157,7 +158,7 @@ ImportExcelProps<T>) {
       return {
         row: rowIndex + 2, // +2 because row 1 is header, and we're 0-indexed
         field,
-        message: `Giá trị "${value}" cho trường "${field}" đã bị trùng lặp trong dữ liệu nhập`,
+        message: t("duplicateInCurrentData", { value, field }),
         value,
         type: "duplicate",
       };
@@ -173,7 +174,7 @@ ImportExcelProps<T>) {
         return {
           row: rowIndex + 2,
           field,
-          message: `Giá trị "${value}" cho trường "${field}" đã tồn tại trong dữ liệu hiện có`,
+          message: t("duplicateInExistingData", { value, field }),
           value,
           type: "duplicate",
         };
@@ -205,7 +206,7 @@ ImportExcelProps<T>) {
         errors.push({
           row: rowIndex + 2,
           field: rule.field,
-          message: rule.message || `Trường "${rule.field}" là bắt buộc`,
+          message: rule.message || t("requiredField", { field: rule.field }),
           type: "required",
         });
         return;
@@ -225,7 +226,7 @@ ImportExcelProps<T>) {
           field: rule.field,
           message:
             rule.message ||
-            `Giá trị "${value}" không đúng định dạng cho trường "${rule.field}"`,
+            t("invalidFormat", { value, field: rule.field }),
           value,
           type: "format",
         });
@@ -258,7 +259,7 @@ ImportExcelProps<T>) {
               typeof validationResult === "string"
                 ? validationResult
                 : rule.message ||
-                  `Giá trị "${value}" không hợp lệ cho trường "${rule.field}"`,
+                  t("invalidValue", { value, field: rule.field }),
             value,
             type: "custom",
           });
@@ -319,7 +320,7 @@ ImportExcelProps<T>) {
   const processFile = async (file: File | Blob | null) => {
     // Check if file is valid
     if (!file) {
-      setImportError("File không hợp lệ hoặc không được chọn");
+      setImportError(t("invalidFile"));
       setLoading(false);
       return;
     }
@@ -333,7 +334,7 @@ ImportExcelProps<T>) {
       reader.onload = (e) => {
         try {
           if (!e.target?.result) {
-            throw new Error("Không thể đọc dữ liệu từ file");
+            throw new Error(t("cannotReadFileData"));
           }
 
           const data = new Uint8Array(e.target.result as ArrayBuffer);
@@ -346,7 +347,7 @@ ImportExcelProps<T>) {
             !workbook.SheetNames ||
             workbook.SheetNames.length === 0
           ) {
-            throw new Error("File Excel không hợp lệ hoặc không có dữ liệu");
+            throw new Error(t("invalidExcelFile"));
           }
 
           // Get the first sheet
@@ -409,7 +410,7 @@ ImportExcelProps<T>) {
           });
           // If empty, show error
           if (!rawData || rawData.length === 0) {
-            setImportError("File không chứa dữ liệu hoặc định dạng không đúng");
+            setImportError(t("noDataInFile"));
             setLoading(false);
             return;
           }
@@ -638,7 +639,7 @@ ImportExcelProps<T>) {
                   errors.push({
                     row: rowIndex + 2,
                     field: col.key,
-                    message: `Trường "${col.title}" là bắt buộc`,
+                    message: t("requiredField", { field: col.title }),
                     type: "required",
                   });
                 }
@@ -674,7 +675,7 @@ ImportExcelProps<T>) {
                   errors.push({
                     row: rowIndex + 2,
                     field: fieldName,
-                    message: `Giá trị "${fieldValue}" không hợp lệ cho trường "${fieldName}"`,
+                    message: t("invalidForeignKey", { value: fieldValue, field: fieldName }),
                     value: fieldValue,
                     type: "foreignKey",
                   });
@@ -719,9 +720,7 @@ ImportExcelProps<T>) {
             });
 
           if (filteredData.length === 0) {
-            setImportError(
-              "Không có dữ liệu hợp lệ. Vui lòng tải File Excel mẫu!"
-            );
+            setImportError(t("noValidData"));
             setLoading(false);
             return;
           }
@@ -730,15 +729,13 @@ ImportExcelProps<T>) {
           setLoading(false);
         } catch (error) {
           console.error("Error parsing Excel file:", error);
-          setImportError(
-            "Lỗi khi phân tích file Excel. Vui lòng kiểm tra định dạng file."
-          );
+          setImportError(t("excelParseError"));
           setLoading(false);
         }
       };
 
       reader.onerror = () => {
-        setImportError("Lỗi khi đọc file");
+        setImportError(t("fileReadError"));
         setLoading(false);
       };
 
@@ -747,12 +744,12 @@ ImportExcelProps<T>) {
         reader.readAsArrayBuffer(file);
       } catch (error) {
         console.error("Error reading file as ArrayBuffer:", error);
-        setImportError("Lỗi khi đọc file. File không đúng định dạng.");
+        setImportError(t("fileFormatError"));
         setLoading(false);
       }
     } catch (error) {
       console.error("Error processing file:", error);
-      setImportError("Lỗi khi xử lý file");
+      setImportError(t("fileProcessingError"));
       setLoading(false);
     }
   };
@@ -767,7 +764,7 @@ ImportExcelProps<T>) {
     if (fileList.length > 0 && fileList[0].originFileObj) {
       processFile(fileList[0].originFileObj);
     } else {
-      setImportError("Không thể đọc file hoặc file không được chọn");
+      setImportError(t("fileReadError"));
       setLoading(false);
     }
   };
@@ -775,7 +772,7 @@ ImportExcelProps<T>) {
   // Handle import action
   const handleImport = async () => {
     if (previewData.length === 0) {
-      showError("Không có dữ liệu để nhập");
+      showError(t("noDataToImport"));
       return;
     }
 
@@ -797,7 +794,7 @@ ImportExcelProps<T>) {
         });
 
       if (validData.length === 0) {
-        showError("Không có dữ liệu hợp lệ để nhập. Vui lòng sửa lỗi trước.");
+        showError(t("noValidDataToImport"));
         setLoading(false);
         return;
       }
@@ -841,7 +838,7 @@ ImportExcelProps<T>) {
       }
     } catch (error) {
       console.error("Import error:", error);
-      showError("Lỗi khi nhập dữ liệu");
+      showError(t("importError"));
     } finally {
       setLoading(false);
     }
@@ -872,25 +869,25 @@ ImportExcelProps<T>) {
 
     return (
       <div style={{ marginBottom: 10 }}>
-        <h4 style={{ marginBottom: 5 }}>Tổng hợp lỗi:</h4>
+        <h4 style={{ marginBottom: 5 }}>{t("errorSummary")}:</h4>
         <ul style={{ margin: 0, paddingLeft: 20 }}>
           {errorCountByType.required > 0 && (
-            <li>Thiếu dữ liệu bắt buộc: {errorCountByType.required} lỗi</li>
+            <li>{t("missingRequiredData")}: {errorCountByType.required} {t("errors")}</li>
           )}
           {errorCountByType.duplicate > 0 && (
-            <li>Trùng lặp dữ liệu: {errorCountByType.duplicate} lỗi</li>
+            <li>{t("duplicateData")}: {errorCountByType.duplicate} {t("errors")}</li>
           )}
           {errorCountByType.format > 0 && (
-            <li>Sai định dạng: {errorCountByType.format} lỗi</li>
+            <li>{t("invalidFormat")}: {errorCountByType.format} {t("errors")}</li>
           )}
           {errorCountByType.foreignKey > 0 && (
-            <li>Dữ liệu không hợp lệ: {errorCountByType.foreignKey} lỗi</li>
+            <li>{t("invalidData")}: {errorCountByType.foreignKey} {t("errors")}</li>
           )}
           {errorCountByType.custom > 0 && (
-            <li>Lỗi khác: {errorCountByType.custom} lỗi</li>
+            <li>{t("otherErrors")}: {errorCountByType.custom} {t("errors")}</li>
           )}
           {errorCountByType.other > 0 && (
-            <li>Không xác định: {errorCountByType.other} lỗi</li>
+            <li>{t("unknownErrors")}: {errorCountByType.other} {t("errors")}</li>
           )}
         </ul>
       </div>
@@ -962,7 +959,7 @@ ImportExcelProps<T>) {
 
     // Add error summary column
     const errorColumn: ColDef = {
-      headerName: "Lỗi",
+      headerName: t("errors"),
       field: "errorSummary",
       width: 250,
       suppressSizeToFit: true,
@@ -988,14 +985,14 @@ ImportExcelProps<T>) {
                   <div key={idx}>
                     <strong>
                       {type === "required"
-                        ? "Thiếu dữ liệu"
+                        ? t("missingData")
                         : type === "duplicate"
-                        ? "Trùng lặp"
+                        ? t("duplicate")
                         : type === "format"
-                        ? "Sai định dạng"
+                        ? t("invalidFormat")
                         : type === "foreignKey"
-                        ? "Dữ liệu không hợp lệ"
-                        : "Lỗi khác"}
+                        ? t("invalidData")
+                        : t("otherErrors")}
                       :
                     </strong>
                     <ul style={{ margin: "0 0 8px 0", padding: "0 0 0 16px" }}>
@@ -1009,7 +1006,7 @@ ImportExcelProps<T>) {
             }
           >
             <div style={{ color: "red", cursor: "pointer" }}>
-              <ExclamationCircleOutlined /> {data.errors.length} lỗi
+              <ExclamationCircleOutlined /> {data.errors.length} {t("errors")}
             </div>
           </Tooltip>
         );
@@ -1021,6 +1018,7 @@ ImportExcelProps<T>) {
     columns,
     ErrorCellRenderer,
     // mes,
+    t,
   ]);
   // console.log("gridColumns", gridColumns);
   // console.log("previewData", previewData);
@@ -1043,14 +1041,14 @@ ImportExcelProps<T>) {
       </Button>
 
       <Modal
-        title="Nhập dữ liệu từ Excel"
+        title={t("importExcelData")}
         open={isModalVisible}
         onCancel={handleClose}
         width="90%"
         style={{ top: 20 }}
         footer={[
           <Button key="cancel" onClick={handleClose}>
-            Hủy
+            {t("cancel")}
           </Button>,
           hasErrors && (
             <Button
@@ -1059,7 +1057,7 @@ ImportExcelProps<T>) {
               icon={<DownloadOutlined />}
               type="default"
             >
-              Xuất lỗi
+              {t("exportErrors")}
             </Button>
           ),
           <Button
@@ -1073,8 +1071,10 @@ ImportExcelProps<T>) {
               previewData.every((row) => row.hasErrors)
             }
           >
-            Nhập {previewData.filter((row) => !row.hasErrors).length}/
-            {previewData.length} dòng dữ liệu
+            {t("importRows", { 
+              valid: previewData.filter((row) => !row.hasErrors).length,
+              total: previewData.length 
+            })}
           </Button>,
         ]}
       >
@@ -1085,7 +1085,7 @@ ImportExcelProps<T>) {
           beforeUpload={() => false}
           maxCount={1}
         >
-          <Button icon={<UploadOutlined />}>Chọn file Excel</Button>
+          <Button icon={<UploadOutlined />}>{t("selectExcelFile")}</Button>
         </Upload>
 
         {importError && (
@@ -1104,8 +1104,9 @@ ImportExcelProps<T>) {
             >
               <ExclamationCircleOutlined style={{ marginRight: 8 }} />
               <span>
-                Tìm thấy {previewData.filter((row) => row.hasErrors).length}{" "}
-                dòng có lỗi. Bạn có thể xuất file lỗi để sửa.
+                {t("foundErrors", { 
+                  count: previewData.filter((row) => row.hasErrors).length 
+                })}
               </span>
             </div>
             {generateErrorSummary()}
@@ -1114,7 +1115,7 @@ ImportExcelProps<T>) {
 
         {previewData.length > 0 && (
           <div style={{ marginTop: 16 }}>
-            <h3>Xem trước dữ liệu ({previewData.length} dòng)</h3>
+            <h3>{t("previewData", { count: previewData.length })}</h3>
             <div className="ag-theme-alpine" style={{ width: "100%" }}>
               <AgGridComponent
                 loading={loading}

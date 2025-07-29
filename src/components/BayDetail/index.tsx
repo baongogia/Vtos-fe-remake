@@ -390,7 +390,7 @@ function BayDetail({
           if (cMaLoaiPT2 && cMaLoaiPT2.length > 0) {
             const res = await completeJob(jobData.id || "", payload);
             if (res.status === 200) {
-              showSuccess("Hoàn thành công việc!");
+              showSuccess(t("jobSuccess"));
               setIsContainerModalVisible(false);
             }
           } else {

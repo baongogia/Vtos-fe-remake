@@ -36,6 +36,7 @@ interface Ship {
 
 function ViewDockPlan() {
   const t = useTranslations("ViewDockPlan");
+  const mes = useTranslations("HandleNotion");
   // const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [rowData, setRowData] = React.useState([]);
@@ -194,7 +195,7 @@ function ViewDockPlan() {
         }
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        showError("Unable to fetch ship schedule data.");
+        showError(mes("error.serverInfor"));
       }
     }
   };

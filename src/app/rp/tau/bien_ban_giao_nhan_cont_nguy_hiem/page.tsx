@@ -101,7 +101,7 @@ function DangerousGoodsContainerHandoverRecord() {
         showError(error?.message);
       }
     },
-    []
+    [mes]
   );
 
   const onFinish = async (values: any) => {
