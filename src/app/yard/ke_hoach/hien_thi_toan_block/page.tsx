@@ -7,7 +7,9 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { showError } from "@/hooks/useNotification";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
+import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
 import {
   areaCoordinate,
   blockCoordinate,
@@ -22,6 +24,7 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { ColorPickerProps, GetProp } from "antd";
 import { Col, ColorPicker, Row, Skeleton, Spin } from "antd";
 import { Modal, Radio } from "antd/lib";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,13 +32,10 @@ import { DraggableData, DraggableEvent } from "react-draggable";
 import { LuSquareMousePointer } from "react-icons/lu";
 import { SlSizeActual } from "react-icons/sl";
 import { TiDeleteOutline } from "react-icons/ti";
+import { useSelector } from "react-redux";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
 import "./index.scss";
-import { useSelector } from "react-redux";
-import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { dtoBlockTopBayPlan } from "@/model/yard/ke-hoach/DisplayBlock";
-import { useTranslations } from "next-intl";
 
 // Dynamic imports with loading states for better performance
 const YBayDetail = dynamic(() => import("./YBayDetail"), {
@@ -108,215 +108,215 @@ const sizeConfigs = {
   },
 };
 
-const dataDetail2: ContainerData[] = [
-  {
-    id: "3803",
-    cntrNo: "NTAU0000002",
-    cntrClass: "1",
-    cmStatus: "O",
-    block: "A3",
-    cArea: null,
-    bay: "05",
-    row: "03",
-    tier: "2",
-    position: "A3-05-03-2",
-    oprCd: "HAC",
-    isoSztp: "20DC",
-    status: "F",
-    vesselInfo: "HABL/2023/0010",
-    imExVoy: "HABL20230922043825",
-    portCd: "VNDAD",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "1.0",
-    cmdCd: "214",
-    dateIn: "2023-10-11 09:44:40.103",
-    ngayTonBai: "",
-    cusCd: "",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-    jobStatus: "A",
-  },
-  {
-    id: "912",
-    cntrNo: "HLBU3336251",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "04",
-    tier: "1",
-    position: "A3-06-04-1",
-    oprCd: "HAL",
-    isoSztp: "40HC",
-    status: "F",
-    vesselInfo: "HAWT/2023/0005",
-    imExVoy: "HAWT20230905090742",
-    portCd: "HKHKG",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "30.11",
-    cmdCd: "SOBE",
-    dateIn: "2023-09-26 21:57:29.427",
-    ngayTonBai: "",
-    cusCd: "KHL26568",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-    jobStatus: "B",
-  },
-  {
-    id: "1530",
-    cntrNo: "TCNU8709364",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "02",
-    tier: "1",
-    position: "A3-06-02-1",
-    oprCd: "HAC",
-    isoSztp: "40HC",
-    status: "F",
-    vesselInfo: "HALI/2023/0022",
-    imExVoy: "HALI20230915222950",
-    portCd: "VNSGN",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "22.32",
-    cmdCd: "THEPTICHE",
-    dateIn: "2023-09-28 21:28:53.953",
-    ngayTonBai: "",
-    cusCd: "0108111428",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-    jobStatus: "A",
-  },
-  {
-    id: "1646",
-    cntrNo: "HLBU1133548",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "01",
-    tier: "2",
-    position: "A3-06-01-2",
-    oprCd: "HAL",
-    isoSztp: "40DC",
-    status: "F",
-    vesselInfo: "HAWT/2023/0005",
-    imExVoy: "HAWT20230905090742",
-    portCd: "HKHKG",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "30.24",
-    cmdCd: "SOBE",
-    dateIn: "2023-09-26 22:00:23.130",
-    ngayTonBai: "",
-    cusCd: "KHL26568",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-  },
-  {
-    id: "2280",
-    cntrNo: "CAIU9616030",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "03",
-    tier: "1",
-    position: "A3-06-03-1",
-    oprCd: "SOC",
-    isoSztp: "40HC",
-    status: "F",
-    vesselInfo: "HALI/2023/0021",
-    imExVoy: "HALI20230905080642",
-    portCd: "VNSGN",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "28.0",
-    cmdCd: "BOGI",
-    dateIn: "2023-09-21 15:44:57.120",
-    ngayTonBai: "",
-    cusCd: "0106812107",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-  },
-  {
-    id: "2746",
-    cntrNo: "SEGU5473807",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "02",
-    tier: "2",
-    position: "A3-06-02-2",
-    oprCd: "DYS",
-    isoSztp: "40HC",
-    status: "F",
-    vesselInfo: "DYTR/2023/0017",
-    imExVoy: "DYTR20230824013330",
-    portCd: "KRKAN",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "25.3",
-    cmdCd: "SAC",
-    dateIn: "2023-09-20 01:52:29.053",
-    ngayTonBai: "",
-    cusCd: "KH20210222084849",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-  },
-  {
-    id: "2216",
-    cntrNo: "HLXU8557756",
-    cntrClass: "1",
-    cmStatus: "S",
-    block: "A3",
-    cArea: null,
-    bay: "06",
-    row: "01",
-    tier: "1",
-    position: "A3-06-01-1",
-    oprCd: "HAL",
-    isoSztp: "40HC",
-    status: "F",
-    vesselInfo: "HABL/2023/0008",
-    imExVoy: "HABL20230915221820",
-    portCd: "VNVUT",
-    pod: "",
-    fpod: "",
-    cargoType: "",
-    weight: "29.75",
-    cmdCd: "DDGWS",
-    dateIn: "2023-09-23 15:58:52.297",
-    ngayTonBai: "",
-    cusCd: "KHL156656",
-    temperature: "",
-    classUnno: "",
-    oog: "",
-    jobStatus: "A",
-  },
-];
+// const dataDetail2: ContainerData[] = [
+//   {
+//     id: "3803",
+//     cntrNo: "NTAU0000002",
+//     cntrClass: "1",
+//     cmStatus: "O",
+//     block: "A3",
+//     cArea: null,
+//     bay: "05",
+//     row: "03",
+//     tier: "2",
+//     position: "A3-05-03-2",
+//     oprCd: "HAC",
+//     isoSztp: "20DC",
+//     status: "F",
+//     vesselInfo: "HABL/2023/0010",
+//     imExVoy: "HABL20230922043825",
+//     portCd: "VNDAD",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "1.0",
+//     cmdCd: "214",
+//     dateIn: "2023-10-11 09:44:40.103",
+//     ngayTonBai: "",
+//     cusCd: "",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//     jobStatus: "A",
+//   },
+//   {
+//     id: "912",
+//     cntrNo: "HLBU3336251",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "04",
+//     tier: "1",
+//     position: "A3-06-04-1",
+//     oprCd: "HAL",
+//     isoSztp: "40HC",
+//     status: "F",
+//     vesselInfo: "HAWT/2023/0005",
+//     imExVoy: "HAWT20230905090742",
+//     portCd: "HKHKG",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "30.11",
+//     cmdCd: "SOBE",
+//     dateIn: "2023-09-26 21:57:29.427",
+//     ngayTonBai: "",
+//     cusCd: "KHL26568",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//     jobStatus: "B",
+//   },
+//   {
+//     id: "1530",
+//     cntrNo: "TCNU8709364",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "02",
+//     tier: "1",
+//     position: "A3-06-02-1",
+//     oprCd: "HAC",
+//     isoSztp: "40HC",
+//     status: "F",
+//     vesselInfo: "HALI/2023/0022",
+//     imExVoy: "HALI20230915222950",
+//     portCd: "VNSGN",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "22.32",
+//     cmdCd: "THEPTICHE",
+//     dateIn: "2023-09-28 21:28:53.953",
+//     ngayTonBai: "",
+//     cusCd: "0108111428",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//     jobStatus: "A",
+//   },
+//   {
+//     id: "1646",
+//     cntrNo: "HLBU1133548",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "01",
+//     tier: "2",
+//     position: "A3-06-01-2",
+//     oprCd: "HAL",
+//     isoSztp: "40DC",
+//     status: "F",
+//     vesselInfo: "HAWT/2023/0005",
+//     imExVoy: "HAWT20230905090742",
+//     portCd: "HKHKG",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "30.24",
+//     cmdCd: "SOBE",
+//     dateIn: "2023-09-26 22:00:23.130",
+//     ngayTonBai: "",
+//     cusCd: "KHL26568",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//   },
+//   {
+//     id: "2280",
+//     cntrNo: "CAIU9616030",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "03",
+//     tier: "1",
+//     position: "A3-06-03-1",
+//     oprCd: "SOC",
+//     isoSztp: "40HC",
+//     status: "F",
+//     vesselInfo: "HALI/2023/0021",
+//     imExVoy: "HALI20230905080642",
+//     portCd: "VNSGN",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "28.0",
+//     cmdCd: "BOGI",
+//     dateIn: "2023-09-21 15:44:57.120",
+//     ngayTonBai: "",
+//     cusCd: "0106812107",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//   },
+//   {
+//     id: "2746",
+//     cntrNo: "SEGU5473807",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "02",
+//     tier: "2",
+//     position: "A3-06-02-2",
+//     oprCd: "DYS",
+//     isoSztp: "40HC",
+//     status: "F",
+//     vesselInfo: "DYTR/2023/0017",
+//     imExVoy: "DYTR20230824013330",
+//     portCd: "KRKAN",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "25.3",
+//     cmdCd: "SAC",
+//     dateIn: "2023-09-20 01:52:29.053",
+//     ngayTonBai: "",
+//     cusCd: "KH20210222084849",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//   },
+//   {
+//     id: "2216",
+//     cntrNo: "HLXU8557756",
+//     cntrClass: "1",
+//     cmStatus: "S",
+//     block: "A3",
+//     cArea: null,
+//     bay: "06",
+//     row: "01",
+//     tier: "1",
+//     position: "A3-06-01-1",
+//     oprCd: "HAL",
+//     isoSztp: "40HC",
+//     status: "F",
+//     vesselInfo: "HABL/2023/0008",
+//     imExVoy: "HABL20230915221820",
+//     portCd: "VNVUT",
+//     pod: "",
+//     fpod: "",
+//     cargoType: "",
+//     weight: "29.75",
+//     cmdCd: "DDGWS",
+//     dateIn: "2023-09-23 15:58:52.297",
+//     ngayTonBai: "",
+//     cusCd: "KHL156656",
+//     temperature: "",
+//     classUnno: "",
+//     oog: "",
+//     jobStatus: "A",
+//   },
+// ];
 export interface SearchContainer {
   cntrNo: string;
   block: string;
@@ -340,8 +340,8 @@ const debounce = (func: (...args: any[]) => void, wait: number) => {
 };
 
 export default function DisplayEntireBlock() {
-  const mes = useTranslations("HandleNotion")
-  const t = useTranslations("DisplayEntireBlock")
+  const mes = useTranslations("HandleNotion");
+  const t = useTranslations("DisplayEntireBlock");
   // Brush colors for all blocks/bays: { [block_bay]: { [cellKey]: color } }
   const [allCellColors, setAllCellColors] = useState<{
     [blockBayKey: string]: { [cellKey: string]: any };
@@ -399,8 +399,6 @@ export default function DisplayEntireBlock() {
 
   const [selectedJobIndex, setSelectedJobIndex] = useState<number>(0);
   const [isDeleteMode, setIsDeleteMode] = useState(false);
-  // Memoize sample container data to prevent recreation
-  const [contList] = useState<ContainerData[]>(() => dataDetail2);
   const [selectedContainer, setSelectedContainer] = useState<any[]>([]);
   const [searchContainer, setSearchContainer] = useState<SearchContainer>();
 
@@ -424,15 +422,19 @@ export default function DisplayEntireBlock() {
         setSearchContainer(undefined);
         return;
       }
-      const res = await handlesearchContainer([{
-        key: "cntrNo",
-        type:FilterOperationType.Eq,
-        value: containerFilter,
-      }]);
-      const container = res.data 
+      const res = await handlesearchContainer([
+        {
+          key: "cntrNo",
+          type: FilterOperationType.Eq,
+          value: containerFilter,
+        },
+      ]);
+      const container = res.data;
       Modal.success({
         title: t("search"),
-        content: `Container "${containerFilter}" ${t("atPosition")} ${container.block}-${container.bay}-${container.row}-${container.tier} !!!`,
+        content: `Container "${containerFilter}" ${t("atPosition")} ${
+          container.block
+        }-${container.bay}-${container.row}-${container.tier} !!!`,
         onOk: () => {
           setSearchContainer(container);
         },
@@ -519,14 +521,22 @@ export default function DisplayEntireBlock() {
   const [header, setHeader] = useState<string[]>([]);
   const [showJobTable, setShowJobTable] = useState(true);
   const [isLoadingJobData, setIsLoadingJobData] = useState(false);
-  
-  
-  const fetchJobData = async (modeType: ModeType)=>{
-    if(!shipData || !modeType) return
+  const [selectedJob, setSelectedJob] = useState<dtoBlockTopBayPlan | null>(
+    null
+  );
+  console.log("selectedJob", selectedJob);
+
+  const fetchJobData = async (modeType: ModeType) => {
+    if (!shipData || !modeType) return;
     setIsLoadingJobData(true);
     try {
-      const res = await getJobData(shipData.shipCD!, shipData.shipYear!, shipData.shipVoy!, modeType);
-      setHeader(res.data.header); 
+      const res = await getJobData(
+        shipData.shipCD!,
+        shipData.shipYear!,
+        shipData.shipVoy!,
+        modeType
+      );
+      setHeader(res.data.header);
       setJobList(res.data.data);
     } catch (error) {
       console.error("Error fetching job data:", error);
@@ -534,7 +544,7 @@ export default function DisplayEntireBlock() {
     } finally {
       setIsLoadingJobData(false);
     }
-  }
+  };
 
   // Handle mode change from page.tsx - sync with JobTable
   const handleModeChange = (newMode: ModeType) => {
@@ -1446,8 +1456,16 @@ export default function DisplayEntireBlock() {
     );
   };
 
-  const handleSelectJob = (index: number) => setSelectedJobIndex(index);
-  
+  const handleSelectJob = (index: number) => {
+    setSelectedJobIndex(index);
+    // Cập nhật selectedJob khi chọn job
+    if (index !== null && index !== undefined && jobList && jobList[index]) {
+      setSelectedJob(jobList[index]);
+    } else {
+      setSelectedJob(null);
+    }
+  };
+
   const handleSelectContainer = (containers: any[]) => {
     setSelectedContainer(containers);
   };
@@ -1608,15 +1626,31 @@ export default function DisplayEntireBlock() {
                         label={t("mode")}
                         allowClear
                         showSearch
-                        options={shipData?.shipCD ? [
-                          { label: mes("importFull"), value: "import_full" },
-                          { label: mes("importEmpty"), value: "import_empty" },
-                          { label: mes("exportFull"), value: "export_full" },
-                          { label: mes("exportEmpty"), value: "export_empty" },
-                        ]:[]}
+                        options={
+                          shipData?.shipCD
+                            ? [
+                                {
+                                  label: mes("importFull"),
+                                  value: "import_full",
+                                },
+                                {
+                                  label: mes("importEmpty"),
+                                  value: "import_empty",
+                                },
+                                {
+                                  label: mes("exportFull"),
+                                  value: "export_full",
+                                },
+                                {
+                                  label: mes("exportEmpty"),
+                                  value: "export_empty",
+                                },
+                              ]
+                            : []
+                        }
                         onChange={(value) => {
-                          setMode(value)
-                          fetchJobData(value)
+                          setMode(value);
+                          fetchJobData(value);
                         }}
                       />
                     </Col>
@@ -1759,28 +1793,29 @@ export default function DisplayEntireBlock() {
         }
         content3={viewMode === "blocks" ? content3() : null}
       />
-        {mode && showJobTable && (
-         <JobTable
-           key={mode} // Force re-mount when mode changes
-           mode={mode}
-           header={header}
-           setMode={setMode}
-           onModeChange={handleModeChange}
-           onClose={() => {
-             setShowJobTable(false);
-             setMode(undefined); // Reset mode khi đóng JobTable
-             setHeader([]);
-             setJobList([]);
-           }}
-           jobList={jobList}
-           contList={contList}
-           selectedJobIndex={selectedJobIndex}
-           onSelectJob={handleSelectJob}
-           selectedContainer={selectedContainer}
-           onSelectContainer={handleSelectContainer}
-           isLoadingJobData={isLoadingJobData}
-         />
-       )}
+      {mode && showJobTable && (
+        <JobTable
+          key={mode} // Force re-mount when mode changes
+          mode={mode}
+          header={header}
+          setMode={setMode}
+          onModeChange={handleModeChange}
+          onClose={() => {
+            setShowJobTable(false);
+            setMode(undefined); // Reset mode khi đóng JobTable
+            setHeader([]);
+            setJobList([]);
+          }}
+          jobList={jobList}
+          selectedJobIndex={selectedJobIndex}
+          onSelectJob={handleSelectJob}
+          selectedContainer={selectedContainer}
+          onSelectContainer={handleSelectContainer}
+          isLoadingJobData={isLoadingJobData}
+          setSelectedJob={setSelectedJob}
+          selectedJob={selectedJob}
+        />
+      )}
     </div>
   );
 }
