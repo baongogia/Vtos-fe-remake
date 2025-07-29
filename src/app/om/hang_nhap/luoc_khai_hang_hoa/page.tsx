@@ -44,7 +44,7 @@ import { generateExcelTemplate } from "@/utils/client/importExport/generateExcel
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
-import { useValidation } from "@/hooks/useValidation";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
   useHasItemFieldError,
@@ -91,7 +91,6 @@ const ProductManifest: React.FC = () => {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const { validateField } = useValidation();
 
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
@@ -356,12 +355,8 @@ const ProductManifest: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -393,13 +388,9 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -414,13 +405,9 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -438,13 +425,9 @@ const ProductManifest: React.FC = () => {
         ];
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -462,13 +445,9 @@ const ProductManifest: React.FC = () => {
 
         odFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -586,7 +565,7 @@ const ProductManifest: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-
+          validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);

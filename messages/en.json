@@ -2503,10 +2503,10 @@
       "selectDate": "Please select date !"
     },
     "validation": {
-      "required": "{field} cannot be empty",
-      "containerNumberFormat": "{field} must have format 4 letters and 7 numbers",
-      "booleanType": "{field} must be a boolean value",
-      "numberType": "{field} must be a number"
+      "required": "The {field} field is required",
+      "containerNumberFormat": "The {field} field must have format 4 letters and 7 numbers",
+      "booleanType": "The {field} field must be a boolean value",
+      "numberType": "The {field} field must be a number"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
