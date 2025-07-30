@@ -6,7 +6,6 @@ README.md
 .vscode
 *.log
 *.md
-.env
 .env.local
 .env.production
 .env.staging
