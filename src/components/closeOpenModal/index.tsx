@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, ReactNode, useEffect, useRef } from "react";
 import "./style.scss";
@@ -28,7 +29,12 @@ export default function CloseOpenModal({
   // --- FULLSCREEN API HANDLING ---
   useEffect(() => {
     const handleFullscreenChange = () => {
-      const isFullScreen = document.fullscreenElement === document.documentElement;
+      // Check for fullscreen element with browser prefix support
+      const isFullScreen = !!(document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement);
+      
       setFullScreenMode(isFullScreen);
       if (isFullScreen) {
         document.body.classList.add("fullscreen-app");
@@ -36,9 +42,18 @@ export default function CloseOpenModal({
         document.body.classList.remove("fullscreen-app");
       }
     };
+    
+    // Add event listeners for all browser prefixes
     document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+    
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("mozfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
       document.body.classList.remove("fullscreen-app");
     };
   }, []);
@@ -111,13 +126,29 @@ export default function CloseOpenModal({
   };
 
   const handleFullScreenToggle = () => {
+    const elem = containerRef.current?.parentElement || document.documentElement;
+    
     if (!fullScreenMode) {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen();
+      // Request fullscreen with browser prefix support
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+      } else if ((elem as any).mozRequestFullscreen) { // Firefox
+        (elem as any).mozRequestFullscreen();
+      } else if ((elem as any).webkitRequestFullscreen) { // Chrome, Safari
+        (elem as any).webkitRequestFullscreen();
+      } else if ((elem as any).msRequestFullscreen) { // IE/Edge
+        (elem as any).msRequestFullscreen();
       }
     } else {
-      if (document.fullscreenElement) {
+      // Exit fullscreen with browser prefix support
+      if (document.exitFullscreen) {
         document.exitFullscreen();
+      } else if ((document as any).mozCancelFullScreen) { // Firefox
+        (document as any).mozCancelFullScreen();
+      } else if ((document as any).webkitExitFullscreen) { // Chrome, Safari
+        (document as any).webkitExitFullscreen();
+      } else if ((document as any).msExitFullscreen) { // IE/Edge
+        (document as any).msExitFullscreen();
       }
     }
   };

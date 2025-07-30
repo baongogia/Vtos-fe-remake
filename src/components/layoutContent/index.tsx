@@ -27,6 +27,9 @@ function LayoutContent({
 }: LayoutContentProps) {
   let defaultLeft = 1.8;
   let defaultRight = 8.2;
+  console.log({ option });
+  console.log(option?.hideContent === 4);
+
   //layout đơn
   if (layoutType === 1) {
     return (
@@ -518,7 +521,9 @@ function LayoutContent({
       <CloseOpenModal layoutType={10} floatButton={option?.floatButton}>
         <section>
           <section
-            className="content1"
+            className={`content1 ${
+              option?.hideContent === 1 ? "hideContent" : ""
+            }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -547,7 +552,9 @@ function LayoutContent({
               }}
             >
               <section
-                className="content2"
+                className={`content2 ${
+                  option?.hideContent === 2 ? "hideContent" : ""
+                }`}
                 style={{
                   flex: 2,
                   width: "20%",
@@ -562,7 +569,9 @@ function LayoutContent({
                 {content2}
               </section>
               <section
-                className="content3"
+                className={`content3 ${
+                  option?.hideContent === 3 ? "hideContent" : ""
+                }`}
                 style={{
                   backgroundColor: "#fff",
                   padding: "12px",
@@ -578,9 +587,11 @@ function LayoutContent({
               </section>
             </section>
           </section>
-          {content4 && (
+          {content4 && option?.hideContent !== 4 && (
             <section
-              className="content4"
+              className={`content4 ${
+                option?.hideContent === 4 ? "hideContent" : ""
+              }`}
               style={{
                 backgroundColor: "#fff",
                 padding: "12px",

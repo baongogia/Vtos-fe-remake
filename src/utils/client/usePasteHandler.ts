@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect } from "react";
-// import { toast } from "react-toastify";
 
 /**
  * Custom hook xử lý paste dữ liệu từ clipboard
@@ -33,7 +32,6 @@ const usePasteHandler = (
 
       const focusedCell = gridRef.current?.api.getFocusedCell();
       if (!focusedCell) {
-        // toast.warning("Vui lòng chọn một ô trước khi dán dữ liệu.");
         return;
       }
 
@@ -41,13 +39,11 @@ const usePasteHandler = (
       const currentColumnField = column.getColDef().field;
 
       if (!currentColumnField) {
-        // toast.error("Không xác định được cột để paste dữ liệu.");
         return;
       }
 
       const columnDefs = gridRef.current?.api.getColumnDefs();
       if (!columnDefs) {
-        // toast.error("Không thể lấy danh sách cột.");
         return;
       }
 
@@ -57,7 +53,6 @@ const usePasteHandler = (
 
       const currentColIndex = columnOrder.indexOf(currentColumnField);
       if (currentColIndex === -1) {
-        // toast.error("Không xác định được cột bắt đầu để paste dữ liệu.");
         return;
       }
 
