@@ -293,7 +293,7 @@ const ProductManifest: React.FC = () => {
         setDuplicateCusIDs([]);
         setChangedValues([]);
       } catch (error: any) {
-        showError(error.response?.data || "Failed to fetch dataaa");
+        showError(error.response.data || "Failed to fetch dataaa");
       } finally {
         setLoading(false);
       }
@@ -355,12 +355,8 @@ const ProductManifest: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -392,13 +388,9 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -413,13 +405,9 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -437,13 +425,9 @@ const ProductManifest: React.FC = () => {
         ];
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -461,13 +445,9 @@ const ProductManifest: React.FC = () => {
 
         odFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes)
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -585,7 +565,7 @@ const ProductManifest: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-
+          validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);

@@ -318,8 +318,13 @@ export const getCategoryTable = () => {
 };
 
 // All job types
-export const getAllJob = () => {
-  return api.get(`/v1/category/all-job-type`);
+export const getAllJob = (searchFiler: SearchFilter[], param?: string) => {
+  const queryString = filterQueryString(searchFiler);
+  const url = `/v1/category/all-job-type${queryString}`;
+  if (!param) {
+    return api.get(url);
+  }
+  return api.get(`/v1/category/all-job-type${queryString}&${param}`);
 };
 export const addAllJob = (data: any) => {
   return api.post("/v1/category/all-job-type", data);

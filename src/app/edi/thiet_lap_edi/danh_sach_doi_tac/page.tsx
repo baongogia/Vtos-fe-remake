@@ -95,7 +95,7 @@ function PartnersList() {
         setRowData2(detailData);
       } catch (error: any) {
         console.error("Error fetching ship schedule:", error);
-        showError("Unable to fetch ship schedule data.");
+        showError(mes("error.serverInfor"));
       }
     }
   };
@@ -499,7 +499,7 @@ function PartnersList() {
         setEditedPartnerRows([]);
         fetchData(); // Làm mới dữ liệu từ API
       } catch (error: any) {
-        showError(mes("error.saveChanges", { error: error.message }));
+        showError(mes("error.invalidData", { error: error.message }));
       }
     } else {
       showInfo(mes("info.noChanges"));

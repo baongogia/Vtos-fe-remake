@@ -138,12 +138,12 @@ export default function EquipmetDefine() {
   const onSave = async (data: any) => {
     try {
       if (!selectedGroup) {
-        showError("Vui lòng chọn nhóm thiết bị!");
+        showError(t("pleaseSelectEquipmentGroup"));
         return;
       }
 
       if (!data.equNo) {
-        showError("Vui lòng nhập mã thiết bị!");
+        showError(t("pleaseEnterEquipmentCode"));
         return;
       }
       const res = await getEquipment(selectedGroup);
@@ -156,7 +156,7 @@ export default function EquipmetDefine() {
       );
 
       if (isDuplicate) {
-        showError(`Mã thiết bị ${data.equNo} đã tồn tại!`);
+        showError(t("equipmentCodeExists", { equNo: data.equNo }));
         return;
       }
 

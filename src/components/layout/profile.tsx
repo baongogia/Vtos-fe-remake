@@ -98,11 +98,11 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
 
   const changePassword = useCallback(async () => {
     if (userId === null) {
-      showError("User ID not found");
+      showError(t("userIDNotFound"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      showError("Mật khẩu mới và xác nhận mật khẩu không khớp");
+      showError(t("passwordMatch"));
       return;
     }
     try {
@@ -114,7 +114,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
         ],
       });
       if (res.status === 200) {
-        showSuccess("Mật khẩu đã được cập nhật!");
+        showSuccess(t("passwordUpdated"));
         handleLogOut();
       }
     } catch (error: any) {

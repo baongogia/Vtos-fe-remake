@@ -16,8 +16,8 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function CodeConversion() {
-  const t = useTranslations("CodeConversion");
-  const mes = useTranslations("YardConfigure");
+  const t = useTranslations("YardConfigure");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCodeConversion[]>([]); 
@@ -265,7 +265,7 @@ function CodeConversion() {
           })
         )
       );
-      showError(mes("error.duplicateEntries"));
+      showError(mes("error.duplicateIDs"));
       return;
     }
 
@@ -290,7 +290,7 @@ function CodeConversion() {
     try {
       if (newRows.length > 0) {
         await Promise.all(newRows.map((row) => addCodeConversion(row)));
-        showSuccess(mes("success.newEntriesAdded", { count: newRows.length }));
+        showSuccess(mes("success.newCustomersAdded", { count: newRows.length }));
       }
 
       if (updatedRows.length > 0) {
@@ -302,7 +302,7 @@ function CodeConversion() {
             await updateCodeConversion(row.id, updateData);
           })
         );
-        showSuccess(mes("success.entriesUpdated", { count: changedValues.length }));
+        showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
       }
 
       setRowData((prev) =>
@@ -446,9 +446,9 @@ function CodeConversion() {
                   style={{ width: "100%", height: 36 }}
                   placeholder={t("codeType")}
                   options={[
-                    { value: "Mã cảng", label: "Mã cảng" },
-                    { value: "Kích cỡ", label: "Kích cỡ" },
-                    { value: "Hãng khai thác", label: "Hãng khai thác" },
+                    { value: "Mã cảng", label: t("portCode") },
+                    { value: "Kích cỡ", label: t("size") },
+                    { value: "Hãng khai thác", label: t("operator") },
                   ]}
                   onChange={(value) => setCodeTypeValue(value)}
                 />

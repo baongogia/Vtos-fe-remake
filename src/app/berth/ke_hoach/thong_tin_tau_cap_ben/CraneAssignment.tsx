@@ -95,10 +95,10 @@ export default function CraneAssignment({
   const fetchCraneAssignmentStatus = useCallback(
     async (fromDate: string, toDate: string, equNo: string) => {
       if (!fromDate || !toDate) {
-        showWarning("Vui lòng nhập từ ngày đến ngày");
+        showWarning(t("pleaseEnterFromToDate"));
         return;
       } else if (!equNo) {
-        showWarning("Vui lòng chọn thiết bị");
+        showWarning(t("pleaseSelectEquipment"));
         return;
       }
       try {
@@ -246,7 +246,7 @@ export default function CraneAssignment({
     const toDate = form.getFieldValue("toDate");
 
     if (dayjs(fromDate).isAfter(dayjs(toDate))) {
-      showError("Ngày bắt đầu không được lớn hơn ngày kết thúc");
+      showError(t("fromDateIsGreaterThanToDate"));
       return;
     }
 
@@ -285,7 +285,7 @@ export default function CraneAssignment({
       for (const row of updatedRows) {
         // ✅ Kiểm tra thiếu thời gian
         if (!row.dStartTime || !row.dEndTime) {
-          showError("Vui lòng nhập từ ngày đến ngày");
+          showWarning(t("pleaseEnterFromToDate"));
           return;
         }
       

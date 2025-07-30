@@ -537,10 +537,20 @@ export const getJobData = (shipCd : string,shipYear :string,shipVoy:string, mode
   );
 };
 
+export const getContainerData = (queryParams: string) => {
+  return api.get(
+    `/v1/yard-planning/hien-thi-toan-block/assign-pos?${queryParams}`
+  );
+};
+
 //Tìm kiếm container
 export const handlesearchContainer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
     `/v1/yard-planning/hien-thi-toan-block/container-position?${queryString}`
   );
+};
+
+export const getOperatorYard = () => {
+  return api.get(`/v1/category/cntr-sztp-map/dropdown-operator`);
 };

@@ -110,11 +110,11 @@ function ContainerThroughputReportPort() {
                 <Col className="gutter-row" style={{ width: "20%" }}>
                   <Form.Item name="status" style={{ margin: 0 }}>
                     <Cselect
-                      label="Full/Empty"
+                      label={t("fullEmpty")}
                       style={{ width: "100%", height: "36px" }}
                       options={[
-                        { value: "F", label: "Full" },
-                        { value: "E", label: "Empty" },
+                        { value: "F", label: t("full") },
+                        { value: "E", label: t("empty") },
                       ]}
                     />
                   </Form.Item>
@@ -172,7 +172,7 @@ function ContainerThroughputReportPort() {
                 <Col className="gutter-row col-space" style={{ width: "20%" }}>
                   <Form.Item name="note" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Remark"
+                      label={t("remark")}
                       style={{
                         width: "100%",
                       }}
@@ -185,7 +185,7 @@ function ContainerThroughputReportPort() {
                       style={{ width: "100%", height: "36px" }}
                       label={t("typeGoods")} //Loại hàng
                       options={[
-                        { value: null, label: "Chọn tất cả" },
+                        { value: null, label: t("all")},
                         { value: 1, label: "OOG" },
                         { value: 2, label: "Reefer" },
                       ]}
