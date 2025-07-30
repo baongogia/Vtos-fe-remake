@@ -14,7 +14,6 @@ COPY . .
 RUN rm -rf .next
 
 # Build with optimized settings
-ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max_old_space_size=4096"
 RUN npm run build
 
@@ -28,7 +27,6 @@ COPY --from=builder /app/.next .next
 COPY --from=builder /app/public public
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules node_modules
-COPY --from=builder /app/.env .env
 
 EXPOSE 3000
 CMD ["npm", "start"]
