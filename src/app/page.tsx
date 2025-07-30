@@ -32,7 +32,6 @@ const Login = () => {
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState("");
 
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
@@ -97,7 +96,7 @@ const Login = () => {
       setCookieOBJ("permission", res.data.permissions);
       dispatch(setPermissions(res.data.permissions));
     } catch (error: any) {
-      setLoginError(error.response?.data?.message);
+      console.log("error:", error);
       showError(t("failed"));
     } finally {
       setIsLogin(false);
@@ -191,8 +190,6 @@ const Login = () => {
                     className="modern-input"
                   />
                 </Form.Item>
-
-                {loginError && <div className="login-error">{loginError}</div>}
 
                 <Form.Item>
                   <Button

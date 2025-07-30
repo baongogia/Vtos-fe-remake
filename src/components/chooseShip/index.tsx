@@ -8,7 +8,13 @@ import type { InputProps } from "antd";
 import { Input, Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../basicUI/Cbutton";
@@ -122,66 +128,69 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     setIsModalOpen(false);
   };
   // Dịch các cột qua i18n
-  const columnDefs = useMemo<ColDef[]>(() => [
-    {
-      headerName: t("shipId"),
-      field: "shipCD",
-      width: 150,
-      editable: false,
-      sortable: true,
-    },
-    {
-      headerName: t("shipName"),
-      field: "vessel.shipName",
-      sortable: true,
-      editable: false,
-    },
-    {
-      headerName: t("year"),
-      field: "shipYear",
-      width: 110,
-      editable: false,
-      sortable: true,
-    },
-    {
-      headerName: t("trip"),
-      field: "shipVoy",
-      width: 150,
-      editable: false,
-      sortable: true,
-    },
-    {
-      headerName: t("shipBrand"),
-      field: "oprCD",
-      sortable: true,
-      editable: false,
-    },
-    {
-      headerName: t("imVoyNo"),
-      field: "imVoy",
-      width: 150,
-      sortable: true,
-      editable: false,
-    },
-    {
-      headerName: t("outVoyNo"),
-      field: "exVoy",
-      width: 150,
-      sortable: true,
-      editable: false,
-    },
-    {
-      headerName: t("serviceIn"),
-      field: "berthDate",
-      width: 200,
-      sortable: true,
-      editable: false,
-      valueFormatter: (params) => {
-        if (!params.value) return "";
-        return dayjs(params.value).format("DD/MM/YYYY HH:mm:ss");
+  const columnDefs = useMemo<ColDef[]>(
+    () => [
+      {
+        headerName: t("shipId"),
+        field: "shipCD",
+        width: 150,
+        editable: false,
+        sortable: true,
       },
-    },
-  ],[t]);
+      {
+        headerName: t("shipName"),
+        field: "vessel.shipName",
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("year"),
+        field: "shipYear",
+        width: 110,
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: t("trip"),
+        field: "shipVoy",
+        width: 150,
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: t("shipBrand"),
+        field: "oprCD",
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("imVoyNo"),
+        field: "imVoy",
+        width: 150,
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("outVoyNo"),
+        field: "exVoy",
+        width: 150,
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("serviceIn"),
+        field: "berthDate",
+        width: 200,
+        sortable: true,
+        editable: false,
+        valueFormatter: (params) => {
+          if (!params.value) return "";
+          return dayjs(params.value).format("DD/MM/YYYY HH:mm:ss");
+        },
+      },
+    ],
+    [t]
+  );
 
   const items: TabsProps["items"] = [
     {
@@ -189,17 +198,17 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       label: t("tabArriving"),
       children: (
         <>
-        {activeTabKey === "1" && (
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            gridRef={gridRef}
-            maxRowsVisible={8}
-            rowSelection="single"
-            onRowDoubleClicked={handleDoubleClick}
-            loading={loading} // Truyền trạng thái loading
-          />
-        )}
+          {activeTabKey === "1" && (
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              gridRef={gridRef}
+              maxRowsVisible={8}
+              rowSelection="single"
+              onRowDoubleClicked={handleDoubleClick}
+              loading={loading} // Truyền trạng thái loading
+            />
+          )}
         </>
       ),
     },
@@ -208,18 +217,18 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       label: t("tabDeparting"),
       children: (
         <>
-         {activeTabKey === "2" && (
-          <AgGridComponent
-            rowData={rowDataTab2}
-            columnDefs={columnDefs}
-            gridRef={gridRef}
-            maxRowsVisible={8}
-            rowSelection="single"
-            onRowDoubleClicked={handleDoubleClick}
-            loading={loading} // Truyền trạng thái loading
-            showSearch={false}
-          />
-        )}
+          {activeTabKey === "2" && (
+            <AgGridComponent
+              rowData={rowDataTab2}
+              columnDefs={columnDefs}
+              gridRef={gridRef}
+              maxRowsVisible={8}
+              rowSelection="single"
+              onRowDoubleClicked={handleDoubleClick}
+              loading={loading} // Truyền trạng thái loading
+              showSearch={false}
+            />
+          )}
         </>
       ),
     },
