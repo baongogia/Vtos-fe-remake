@@ -32,6 +32,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { showError, showSuccess } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 interface FormValues {
   isStore?: boolean;
   shipKey?: string;
@@ -62,7 +63,20 @@ function ReeferList() {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [isRFValue, setIsRFValue] = useState(false);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
   const fetchData = useCallback(
     async (
       isStore?: boolean,
@@ -115,6 +129,14 @@ function ReeferList() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback(
@@ -124,6 +146,7 @@ function ReeferList() {
       const isRF = event.data.isRF;
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       setIsRFValue(isRF);
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
@@ -243,12 +266,8 @@ function ReeferList() {
       }> = [{ field: "cntrNo", label: t("containerNo") }];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -279,6 +298,7 @@ function ReeferList() {
       {
         field: "cntrNo",
         headerName: t("containerNo"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           if (duplicateChzGroup.includes(params.value)) {

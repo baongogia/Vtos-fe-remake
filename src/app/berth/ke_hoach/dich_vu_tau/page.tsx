@@ -54,6 +54,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import { useSelector } from "react-redux";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -80,7 +81,21 @@ function TrainService() {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+  
   const fetchAllOptions = useCallback(async () => {
     try {
       const solu = await getModeTable();
@@ -189,12 +204,8 @@ function TrainService() {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -215,6 +226,14 @@ function TrainService() {
     },
     [t]
   );
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
 
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
@@ -222,7 +241,7 @@ function TrainService() {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       setChangedValues((prevChangedValues) => {
         if (!id || event.data.unitKey) {
           return prevChangedValues;

@@ -772,7 +772,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return data;
   }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize]);
 
+  const firstQuicksearchRef = useRef(0); // Thêm dòng này
+
   useEffect(() => {
+    firstQuicksearchRef.current += 1;
+    if (firstQuicksearchRef.current <= 2) {
+      return;
+    }
     if (onQuicksearch) {
       onQuicksearch(searchText, selectedFilterColumns, filterValues);
     }

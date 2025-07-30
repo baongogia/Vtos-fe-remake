@@ -35,6 +35,7 @@ import {
 import { store } from "@/lib/store";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const PortOfDelivery: React.FC = () => {
   const t = useTranslations("ContainerStatus"); // Use translations for ContainerStatus
@@ -49,7 +50,21 @@ const PortOfDelivery: React.FC = () => {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+  
   const fetchDataCus = async () => {
     try {
       const searchFilter: any = [];
@@ -93,12 +108,8 @@ const PortOfDelivery: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -124,6 +135,16 @@ const PortOfDelivery: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, []);
+
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const onCellValueChanged = useCallback(
@@ -132,6 +153,7 @@ const PortOfDelivery: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;

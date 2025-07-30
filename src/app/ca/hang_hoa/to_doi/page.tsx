@@ -34,6 +34,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");
@@ -52,6 +53,20 @@ const WorkerTeam: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const fetchDataCus = async () => {
     try {
@@ -85,7 +100,7 @@ const WorkerTeam: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
@@ -107,12 +122,8 @@ const WorkerTeam: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -134,12 +145,23 @@ const WorkerTeam: React.FC = () => {
     },
     [t]
   );
+
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       const { newValue } = event;
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) {

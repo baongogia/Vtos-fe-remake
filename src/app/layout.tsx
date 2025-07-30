@@ -5,8 +5,6 @@ import AntdThemeProvider from "./AntdThemeProvider";
 import "@/app/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ReduxProvider } from "./StoreProvider";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import Footer from "@/components/layout/footer";
 import NotificationHolder from "@/hooks/NotificationHolder";
 // import BubbleCursor from "@/components/BubbleCursor";
@@ -37,7 +35,6 @@ export default async function RootLayout({
                   <Footer />
                 </AntdRegistry>
               </AntdThemeProvider>
-              <ToastContainer />
             </ReduxProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

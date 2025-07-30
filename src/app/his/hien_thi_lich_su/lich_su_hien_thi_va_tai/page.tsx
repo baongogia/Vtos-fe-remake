@@ -90,11 +90,6 @@ const DisplaynDownloadHistory: React.FC = () => {
       );
       const data = res.data;
       setRowData(data);
-      // if (data.length === 0) {
-      //   toast.warning("Không có dữ liệu");
-      // } else {
-      //   toast.success("Lấy dữ liệu thành công");
-      // }
     } catch (error: any) {
       showError(error.message);
     }

@@ -16,3 +16,8 @@
     right: 24px;
   }
 }
+.modal-container .ant-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

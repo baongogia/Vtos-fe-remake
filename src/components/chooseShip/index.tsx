@@ -239,7 +239,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   };
 
   return (
-    <>
+    <div className="modalChooseShip">
       <Input
         placeholder={t("selectShip")}
         value={inputValue}
@@ -287,7 +287,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
           </div>
         </>
       </Modal>
-    </>
+    </div>
   );
 };
 

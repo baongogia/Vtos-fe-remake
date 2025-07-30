@@ -1,3 +1,43 @@
+.fullscreen-app {
+  overflow: hidden;
+  background-color: white; /* Đảm bảo nền trắng thay vì đen */
+}
+
+.close-open-modal {
+  &.full-screen {
+    background-color: white;
+
+    .close-open-modal__content {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      background-color: white;
+    }
+
+    .floatButton {
+      position: fixed;
+      z-index: 1100;
+      right: 20px;
+      bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    [class*="content"] {
+      transition: all 0.4s ease-in-out;
+      display: block !important;
+      opacity: 1 !important;
+      overflow: auto !important;
+      padding: 10px !important;
+      margin: 5px !important;
+      box-sizing: border-box !important;
+    }
+  }
+}
+
 // toggle panel
 .layoutType2,
 .layoutType6 {
@@ -174,7 +214,6 @@
 }
 
 // full screen
-
 .layoutType3,
 .layoutType4,
 .layoutType7 {
@@ -183,28 +222,63 @@
     position: relative;
     &.full-screen {
       .Button-full {
-        right: 0;
-        bottom: 0;
+        right: 20px;
+        bottom: 20px;
         position: fixed;
-        z-index: 1001;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
       }
-      .content2 {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw !important;
-        height: 100vh;
-        z-index: 1000;
+      .content3 {
+        position: relative; /* Thay đổi từ fixed thành relative */
+        width: calc(
+          50% - 10px
+        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
+        z-index: 10; /* Giảm z-index */
         background: white;
         transition: all 0.4s ease-in-out;
-        flex: unset !important;
+        flex: 1 1 auto !important;
+        overflow: auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        max-width: none !important;
+        margin: 5px !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
       }
-      .content1 {
-        display: none;
+      .content1,
+      .content2,
+      .content4 {
+        width: auto;
+        overflow: auto;
+        flex: 1 1 auto !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .content1,
+      .content2 {
+        height: 88vh !important;
+      }
+      .header-container {
+        display: none !important;
+      }
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
       }
     }
     &.normal {
-      .content2 {
+      .content3 {
         width: 100% !important;
       }
     }
@@ -217,24 +291,55 @@
     position: relative;
     &.full-screen {
       .Button-full {
-        right: 0;
-        bottom: 0;
+        right: 20px;
+        bottom: 20px;
         position: fixed;
-        z-index: 1001;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
       }
       .content3 {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw !important;
-        height: 100vh;
-        z-index: 1000;
+        position: relative;
         background: white;
         transition: all 0.4s ease-in-out;
-        flex: unset !important;
+        flex: 1 1 auto !important;
+        overflow: auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        max-width: none !important;
+        margin: 5px !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .content1,
+      .content2,
+      .content4 {
+        width: auto;
+        overflow: auto;
+        flex: 1 1 auto !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .content1,
+      .content2 {
+        height: 88vh !important;
       }
       .header-container {
         display: none !important;
+      }
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
       }
     }
     &.normal {
@@ -251,30 +356,63 @@
     position: relative;
     &.full-screen {
       .Button-full {
-        right: 0;
-        bottom: 0;
+        right: 20px;
+        bottom: 20px;
         position: fixed;
-        z-index: 1001;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
       }
-      .content2 {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw !important;
-        height: 100vh;
-        z-index: 1000;
+      .content3 {
+        position: relative; /* Thay đổi từ fixed thành relative */
+        width: calc(
+          50% - 10px
+        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
+        z-index: 10; /* Giảm z-index */
         background: white;
         transition: all 0.4s ease-in-out;
-        flex: unset !important;
+        flex: 1 1 auto !important;
+        overflow: auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        max-width: none !important;
+        margin: 5px !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
       }
       .content1,
-      .content3,
+      .content2,
       .content4 {
-        display: none;
+        width: auto;
+        overflow: auto;
+        flex: 1 1 auto !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .content1,
+      .content2 {
+        height: 88vh !important;
+      }
+      .header-container {
+        display: none !important;
+      }
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
       }
     }
     &.normal {
-      .content2 {
+      .content3 {
         width: 100% !important;
       }
     }
@@ -288,30 +426,63 @@
     position: relative;
     &.full-screen {
       .Button-full {
-        right: 0;
-        bottom: 0;
+        right: 20px;
+        bottom: 20px;
         position: fixed;
-        z-index: 1001;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
       }
-      .content2 {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw !important;
-        height: 100vh;
-        z-index: 1000;
+      .content3 {
+        position: relative; /* Thay đổi từ fixed thành relative */
+        width: calc(
+          50% - 10px
+        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
+        z-index: 10; /* Giảm z-index */
         background: white;
         transition: all 0.4s ease-in-out;
-        flex: unset !important;
+        flex: 1 1 auto !important;
+        overflow: auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        max-width: none !important;
+        margin: 5px !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
       }
       .content1,
-      .content3,
+      .content2,
       .content4 {
-        display: none;
+        width: auto;
+        overflow: auto;
+        flex: 1 1 auto !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .content1,
+      .content2 {
+        height: 88vh !important;
+      }
+      .header-container {
+        display: none !important;
+      }
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
       }
     }
     &.normal {
-      .content2 {
+      .content3 {
         width: 100% !important;
       }
     }
@@ -325,31 +496,59 @@
     position: relative;
     &.full-screen {
       .Button-full {
-        right: 0;
-        bottom: 0;
+        right: 20px;
+        bottom: 20px;
         position: fixed;
-        z-index: 1001;
+        z-index: 1100;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
       }
+
       .content3 {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw !important;
-        height: 100vh;
-        z-index: 1000;
+        position: relative;
+        width: 100%;
+        height: fit-content;
+        z-index: 10;
         background: white;
         transition: all 0.4s ease-in-out;
-        flex: unset !important;
+        flex: 1 1 auto !important;
+        overflow: auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        max-width: none !important;
+        margin: 5px !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
       }
       .content1,
       .content2,
       .content4 {
-        display: none;
+        width: auto;
+        overflow: auto;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
       }
-    }
-    &.normal {
+      .content2,
       .content3 {
-        width: 70% !important;
+        height: 88vh !important;
+      }
+
+      .header-container {
+        display: none !important;
+      }
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
       }
     }
   }

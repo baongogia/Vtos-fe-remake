@@ -141,6 +141,20 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const offsetRef = useRef<number>(0);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem])
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -381,10 +395,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     );
     fetchAllOptions();
   };
-
-  const collectErrorMessagesForItem =
-    useCollectErrorMessagesForItem(itemErrorsFromRedux);
-
   useEffect(() => {
     // Update the rowData to include error messages for tooltips
     setRowData((prevRowData) =>
@@ -436,12 +446,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
       // Validate required fields
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!newErrors.includes(errorMsg)) {
-            newErrors.push(errorMsg);
-          }
         }
       });
 
@@ -456,14 +462,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         ];
 
         reeferFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!newErrors.includes(errorMsg)) {
-              newErrors.push(errorMsg);
-            }
           }
         });
       }
@@ -476,14 +476,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           ];
 
         odFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!newErrors.includes(errorMsg)) {
-              newErrors.push(errorMsg);
-            }
           }
         });
       }
@@ -510,11 +504,18 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   );
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
-
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
   const updateRowDataAndTrackChanges = useCallback(
     (
       id: string,
@@ -579,7 +580,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -1034,7 +1035,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     ]
   );
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);

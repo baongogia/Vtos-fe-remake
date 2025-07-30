@@ -3,19 +3,13 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row } from "antd";
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl"; // Assuming you're using next-intl for translations
 import { AgGridReact } from "@ag-grid-community/react";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { ColDef } from "@ag-grid-community/core";
 import { getEquQuay, getEquYard, getTruck } from "@/services/mc/api";
-import { toast } from "react-toastify";
 
 function EquipmentAllocation1() {
   const t = useTranslations("EquipmentAllocation1");
@@ -37,7 +31,7 @@ function EquipmentAllocation1() {
       const equQuayData = await getEquQuay();
       setRowDataEquQuay(equQuayData.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      console.error(error.response.data);
     }
   };
 
@@ -59,7 +53,7 @@ function EquipmentAllocation1() {
 
   const tractorTruckColumnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("equName"), field: "equNo", editable: false, },
+      { headerName: t("equName"), field: "equNo", editable: false },
       { headerName: t("status"), field: "status" },
     ],
     [t]

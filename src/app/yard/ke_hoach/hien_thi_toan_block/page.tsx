@@ -1488,6 +1488,10 @@ export default function DisplayEntireBlock() {
     <div style={{ userSelect: "none" }}>
       <LayoutContent
         layoutType={viewMode === "bays" || viewMode === "bayDetail" ? 1 : 10}
+        option={{
+          floatButton: false,
+          hideContent: 4,
+        }}
         content1={
           viewMode === "blocks" ? (
             <>
