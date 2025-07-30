@@ -85,7 +85,7 @@ const Login = () => {
     } catch (error) {
       console.log("Middleware Token Error:" + error);
     }
-  }, []);
+  }, [clearTokens]);
 
   const dispatch = useDispatch();
   // Handle login
