@@ -39,6 +39,7 @@ import {
   getAllJob,
   updateAllJob,
 } from "@/services/ca/api";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 // Define a new type for this page
 interface AllJobRow {
@@ -70,6 +71,22 @@ const AllJob: React.FC = () => {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
+
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
@@ -131,12 +148,8 @@ const AllJob: React.FC = () => {
         { field: "nameQuay", label: t("nameQuay") },
       ];
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
       setRowData((prevRowData) =>
@@ -156,7 +169,7 @@ const AllJob: React.FC = () => {
     [t]
   );
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
@@ -237,7 +250,7 @@ const AllJob: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
@@ -247,6 +260,15 @@ const AllJob: React.FC = () => {
     }
   }, [duplicateCusIDs]);
 
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+  
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -259,6 +281,7 @@ const AllJob: React.FC = () => {
       const id = event.data.id;
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field;
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
         const existingItemIndex = prevChangedValues.findIndex(

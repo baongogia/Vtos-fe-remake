@@ -36,6 +36,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -52,6 +53,21 @@ const Port: React.FC = () => {
   // !! Step 2 - delete unused elements
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
   const fetchDataCus = async () => {
     try {
       const res = await getTerminal();
@@ -96,12 +112,8 @@ const Port: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -123,10 +135,14 @@ const Port: React.FC = () => {
     [t]
   );
   useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
     }
-  }, [itemErrorsFromRedux]);
+  }, [t, mes]);
+
   // !! Step 4
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -212,7 +228,7 @@ const Port: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
@@ -234,6 +250,7 @@ const Port: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;

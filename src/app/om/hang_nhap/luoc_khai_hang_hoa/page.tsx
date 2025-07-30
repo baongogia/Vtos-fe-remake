@@ -368,14 +368,8 @@ const ProductManifest: React.FC = () => {
             { field: "cmdWeight", label: t("cargoWeight") },
           ];
         requiredFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -565,7 +559,7 @@ const ProductManifest: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-          validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);

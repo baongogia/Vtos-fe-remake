@@ -44,6 +44,7 @@ import { store } from "@/lib/store";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 interface FormValues {
   shipKey: string;
   tinhTrang: string;
@@ -87,6 +88,20 @@ function PlugUnPlugReeferContainer() {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const [huongCamOptions] = useState([
     { value: "Gate In", label: "Gate In" },
@@ -166,6 +181,7 @@ function PlugUnPlugReeferContainer() {
       const fieldName: any = event.colDef.field;
       const newValue = event.newValue;
       const itemId = getItemId(event.data);
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
 
       setChangedValues((prevChangedValues) => {
         const existingIndex = prevChangedValues.findIndex(
@@ -398,12 +414,8 @@ function PlugUnPlugReeferContainer() {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -507,6 +519,15 @@ function PlugUnPlugReeferContainer() {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
+
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
 
   // Effect to initialize client-side rendering
   useEffect(() => setIsClient(true), []);

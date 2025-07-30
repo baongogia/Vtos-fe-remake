@@ -2449,7 +2449,6 @@
     "switchToAddMode": "Switch to Add Mode",
     "switchToDeleteMode": "Switch to Delete Mode",
     "switchToProfileMode": "Switch to Profile Mode",
-    "isRequired": "do not empty",
     "delete": {
       "confirm": "Are you sure you want to delete the selected rows?",
       "success": "Selected rows deleted successfully!",
@@ -2490,7 +2489,8 @@
       "saveData": "Data has been saved successfully!",
       "enterValidRowsCount": "rows added successfully!",
       "updateInfor": "Update information successfully!",
-      "dataDeleted": "Data deleted successfully!"
+      "dataDeleted": "Data deleted successfully!",
+      "addSuccess": "{count} new rows added successfully!"
     },
     "info": {
       "noChanges": "No changes to save."
@@ -2506,7 +2506,10 @@
       "required": "The {field} field is required",
       "containerNumberFormat": "The {field} field must have format 4 letters and 7 numbers",
       "booleanType": "The {field} field must be a boolean value",
-      "numberType": "The {field} field must be a number"
+      "numberType": "The {field} field must be a number",
+      "dangerousCargo": "The {field} field is required for dangerous cargo with refrigeration",
+      "overSizeCargo": "The {field} field is required for oversized cargo",
+      "specialOverSizeCargo": "The {field} field is required for special oversized cargo"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -6813,7 +6816,9 @@
     "shipRuleUpdated": "Ship rule updated",
     "processingRows": "Error while processing rows",
     "noChanges": "No changes to save",
-    "addQuestion": "The number of rows you would like to add"
+    "addQuestion": "The number of rows you would like to add",
+    "terminalCD": "Terminal code",
+    "identityCode": "Identity code"
   },
   "TrainSchedule": {
     "title": "Add New Train Schedule",

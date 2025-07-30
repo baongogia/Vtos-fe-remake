@@ -81,11 +81,6 @@ const BerthRegister: React.FC = () => {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
-    }
-  }, [itemErrorsFromRedux]);
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -194,21 +189,8 @@ const BerthRegister: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (
-          !validateField(
-            label,
-            data[field as keyof dtoBerthRegister],
-            true,
-            field,
-            "string",
-            itemId
-          )
-        ) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} ${mes("isRequired")}`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -293,12 +275,20 @@ const BerthRegister: React.FC = () => {
     },
     [t]
   );
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, []);
+  
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -590,7 +580,7 @@ const BerthRegister: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "berthNo") {
         try {
           const response = await getBitCD(newValue);
@@ -859,7 +849,7 @@ const BerthRegister: React.FC = () => {
           );
 
           showSuccess(
-            mes("success.newCustomersAdded", { count: newEntries.length })
+            mes("success.addSuccess", { count: newEntries.length })
           );
         }
 

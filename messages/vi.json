@@ -2444,7 +2444,6 @@
     "switchToAddMode": "Chuyển sang chế độ Thêm",
     "switchToDeleteMode": "Chuyển sang chế độ Xóa",
     "switchToProfileMode": "Chuyển sang chế độ Xem chi tiết",
-    "isRequired": "không được để trống",
     "delete": {
       "confirm": "Bạn có chắc chắn muốn xóa các dòng đã chọn không?",
       "success": "Đã xóa thành công các dòng đã chọn!",
@@ -2489,7 +2488,8 @@
       "saveData": "Lưu thông tin thành công!",
       "enterValidRowsCount": "Hàng đã được thêm thành công!",
       "registerVoyage": "Đã đăng ký chuyến thành công!",
-      "rowsDataAdded": "Đã thêm dữ liệu thành công!"
+      "rowsDataAdded": "Đã thêm dữ liệu thành công!",
+      "addSuccess": "Đã thêm thành công {count} dòng!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"
@@ -2505,7 +2505,10 @@
       "required": "{field} không được để trống",
       "containerNumberFormat": "{field} phải có định dạng 4 chữ cái và 7 số",
       "booleanType": "{field} phải là giá trị boolean",
-      "numberType": "{field} phải là số"
+      "numberType": "{field} phải là số",
+      "dangerousCargo": "{field} không được để trống cho hàng nguy hiểm có làm lạnh",
+      "overSizeCargo": "{field} không được để trống cho hàng quá khổ",
+      "specialOverSizeCargo": "{field} không được để trống cho hàng quá khổ đặc biệt"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
@@ -6759,7 +6762,8 @@
     "shipRuleUpdated": "Cập nhật quy luật thành công",
     "processingRows": "Lỗi khi xử lý hàng",
     "noChanges": "Không có dữ liệu bị thay đổi",
-    "addQuestion": "Số dòng bạn muốn thêm"
+    "addQuestion": "Số dòng bạn muốn thêm",
+    "terminalCD": "Mã bến"
   },
   "TrainSchedule": {
     "title": "Thêm Lịch Trình Tàu",

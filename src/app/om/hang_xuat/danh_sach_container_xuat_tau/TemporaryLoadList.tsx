@@ -455,12 +455,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       // Validate required fields
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!newErrors.includes(errorMsg)) {
-            newErrors.push(errorMsg);
-          }
         }
       });
 
@@ -472,14 +468,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         ];
 
         reeferFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!newErrors.includes(errorMsg)) {
-              newErrors.push(errorMsg);
-            }
           }
         });
       }
@@ -494,14 +484,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         ];
 
         oogFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!newErrors.includes(errorMsg)) {
-              newErrors.push(errorMsg);
-            }
           }
         });
       }
@@ -518,14 +502,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         ];
 
         odFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label} không được để trống`;
-            if (!newErrors.includes(errorMsg)) {
-              newErrors.push(errorMsg);
-            }
           }
         });
       }
@@ -551,10 +529,19 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     [t]
   );
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+
 
   const updateRowDataAndTrackChanges = useCallback(
     (

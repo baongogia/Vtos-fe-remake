@@ -433,12 +433,8 @@ const StowageBayPlan: React.FC = () => {
 
       // Kiểm tra các trường bắt buộc
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label} không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -454,13 +450,9 @@ const StowageBayPlan: React.FC = () => {
 
         drFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes, "dangerousCargo")
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống cho hàng nguy hiểm có làm lạnh`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -478,13 +470,9 @@ const StowageBayPlan: React.FC = () => {
 
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes, "overSizeCargo")
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống cho hàng quá khổ`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -505,13 +493,9 @@ const StowageBayPlan: React.FC = () => {
 
         ogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId)
+            !validateField(label, data[field], true, field, "string", itemId, mes, "specialOverSizeCargo")
           ) {
             isValid = false;
-            const errorMsg = `${label} không được để trống cho hàng quá khổ đặc biệt`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -728,6 +712,7 @@ const StowageBayPlan: React.FC = () => {
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
       const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       let checkPase = false;
       if (fieldName === "vPos") {
         if (!validateVPosLength(newValue, itemId, id, itemId)) {

@@ -59,7 +59,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import CustomInvalidCntrNoISORenderer from "../../../../components/checkContainerISO/CustomInvalidCntrISO";
 import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
-
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -75,6 +74,21 @@ const TransitContainer: React.FC = () => {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
@@ -285,10 +299,6 @@ const TransitContainer: React.FC = () => {
     setSelectedShipKey(selectedShip);
   };
 
-  // Add a function to collect all error messages for a specific item
-  const collectErrorMessagesForItem =
-    useCollectErrorMessagesForItem(itemErrorsFromRedux);
-
   useEffect(() => {
     // Update the rowData to include error messages for tooltips
     setRowData((prevRowData) =>
@@ -322,12 +332,8 @@ const TransitContainer: React.FC = () => {
         ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId)) {
+        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
           isValid = false;
-          const errorMsg = `${label}không được để trống`;
-          if (!errorMessages.includes(errorMsg)) {
-            errorMessages.push(errorMsg);
-          }
         }
       });
 
@@ -342,14 +348,8 @@ const TransitContainer: React.FC = () => {
         ];
 
         dangerousFields.forEach(({ field, label }) => {
-          if (
-            !validateField(label, data[field], true, field, "string", itemId)
-          ) {
+          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
             isValid = false;
-            const errorMsg = `${label}không được để trống`;
-            if (!errorMessages.includes(errorMsg)) {
-              errorMessages.push(errorMsg);
-            }
           }
         });
       }
@@ -543,6 +543,7 @@ const TransitContainer: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
+      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "cBlock" && newValue) {
         if (!event.data.localSztp) {
           showWarning(t("selectSizeBeforeBlock"));
@@ -1104,6 +1105,15 @@ const TransitContainer: React.FC = () => {
       gridRef.current.api.refreshHeader();
     }
   }, [t]);
+
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
