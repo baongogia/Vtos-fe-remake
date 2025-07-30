@@ -6,3 +6,10 @@ README.md
 .vscode
 *.log
 *.md
+.env
+.env.local
+.env.production
+.env.staging
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

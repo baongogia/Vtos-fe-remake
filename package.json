@@ -7,14 +7,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:debug": "cross-env NODE_OPTIONS=--inspect next dev",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 next build",
-    "build:analyze": "cross-env ANALYZE=true NODE_OPTIONS=--max-old-space-size=8192 next build",
-    "build:fast": "cross-env NODE_OPTIONS=--max-old-space-size=8192 NODE_ENV=production next build",
+    "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "clean": "rimraf .next out node_modules/.cache",
-    "clean:win": "if exist .next rmdir /s /q .next & if exist out rmdir /s /q out & if exist node_modules\\.cache rmdir /s /q node_modules\\.cache"
+    "lint": "next lint"
   },
   "dependencies": {
     "@ag-grid-community/client-side-row-model": "^32.3.0",

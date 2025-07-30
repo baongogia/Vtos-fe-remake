@@ -37,6 +37,9 @@ const nextConfig = {
   swcMinify: true,
   poweredByHeader: false,
 
+  // ✅ Output configuration for Docker
+  output: "standalone",
+
   // ✅ Basic experimental features
   experimental: {
     optimizePackageImports: [
