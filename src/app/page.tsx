@@ -55,22 +55,9 @@ const Login = () => {
     };
   }, []);
 
-  const clearTokens = () => {
-    dispatch(clearAuthData());
-    dispatch(clearShipData());
-    localStorage.removeItem("activeGroup");
-    localStorage.removeItem("hoveredItem");
-    document.cookie = "token=; Max-Age=0; path=/;";
-    document.cookie = "refreshToken=; Max-Age=0; path=/;";
-  };
-
   useEffect(() => {
     try {
       const token: any = getCookie("token");
-      if (!token) {
-        setOpenCategory(false);
-        return;
-      }
       const base64Url = token.split(".")[1];
       const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
       const payload = JSON.parse(atob(base64));
@@ -78,14 +65,14 @@ const Login = () => {
       if (!payload.exp || payload.exp < currentTime) {
         console.log("Token expired. Redirecting to login.");
         setOpenCategory(false);
-        clearTokens();
+        handleLogOut();
       } else {
         setOpenCategory(true);
       }
     } catch (error) {
       console.log("Middleware Token Error:" + error);
     }
-  }, [clearTokens]);
+  }, []);
 
   const dispatch = useDispatch();
   // Handle login
