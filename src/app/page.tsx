@@ -32,7 +32,6 @@ const Login = () => {
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState("");
 
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
@@ -56,9 +55,22 @@ const Login = () => {
     };
   }, []);
 
+  const clearTokens = () => {
+    dispatch(clearAuthData());
+    dispatch(clearShipData());
+    localStorage.removeItem("activeGroup");
+    localStorage.removeItem("hoveredItem");
+    document.cookie = "token=; Max-Age=0; path=/;";
+    document.cookie = "refreshToken=; Max-Age=0; path=/;";
+  };
+
   useEffect(() => {
     try {
       const token: any = getCookie("token");
+      if (!token) {
+        setOpenCategory(false);
+        return;
+      }
       const base64Url = token.split(".")[1];
       const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
       const payload = JSON.parse(atob(base64));
@@ -66,7 +78,7 @@ const Login = () => {
       if (!payload.exp || payload.exp < currentTime) {
         console.log("Token expired. Redirecting to login.");
         setOpenCategory(false);
-        handleLogOut();
+        clearTokens();
       } else {
         setOpenCategory(true);
       }
@@ -97,7 +109,7 @@ const Login = () => {
       setCookieOBJ("permission", res.data.permissions);
       dispatch(setPermissions(res.data.permissions));
     } catch (error: any) {
-      setLoginError(error.response?.data?.message);
+      console.log("error:", error);
       showError(t("failed"));
     } finally {
       setIsLogin(false);
@@ -191,8 +203,6 @@ const Login = () => {
                     className="modern-input"
                   />
                 </Form.Item>
-
-                {loginError && <div className="login-error">{loginError}</div>}
 
                 <Form.Item>
                   <Button
