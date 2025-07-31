@@ -470,7 +470,7 @@ const OMReconcile: React.FC = () => {
   const handleCheckAllVGM = useCallback(() => {
     if (gridRef.current) {
       gridRef.current.api.forEachNode((node) => {
-        node.setDataValue("mVGM", true);
+        node.setDataValue("mVgm", true);
       });
       showSuccess(t("allVGMsChecked"));
     }
@@ -558,18 +558,57 @@ const OMReconcile: React.FC = () => {
           );
         },
       },
-      { field: "mShipID", headerName: t("vesselCode"), editable: false },
-      { field: "mShipYear", headerName: t("year"), editable: false },
-      { field: "mShipVoy", headerName: t("voyage"), editable: false },
       {
-        field: "mOprID",
+        field: "mShipCd",
+        headerName: t("vesselCode"),
+        editable: false,
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mShipCd",
+            "cShipCd",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mShipYear",
+        headerName: t("year"),
+        editable: false,
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mShipYear",
+            "cShipYear",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mShipVoy",
+        headerName: t("voyage"),
+        editable: false,
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mShipVoy",
+            "cShipVoy",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mOprCd",
         headerName: t("operator"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mOprID",
-            "cOprID",
+            "mOprCd",
+            "cOprCd",
             matchOption,
             option
           );
@@ -580,14 +619,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mLocalSZPT",
+        field: "mLocalSzpt",
         headerName: t("size"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mLocalSZPT",
-            "cLocalSZPT",
+            "mLocalSzpt",
+            "cLocalSzpt",
             matchOption,
             option
           );
@@ -610,13 +649,13 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "misoSztp",
+        field: "mIsoSztp",
         headerName: t("isoSize"),
         editable: false,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "misoSztp",
+            "mIsoSztp",
             "cIsoSztp",
             matchOption,
             option
@@ -624,7 +663,7 @@ const OMReconcile: React.FC = () => {
         },
         valueGetter: (params: any) => {
           // Tự động cập nhật isoSztp dựa trên localSztp
-          return params.data.mLocalSZPT ? params.data.misoSztp : null;
+          return params.data.mLocalSzpt ? params.data.mIsoSztp : null;
         },
       },
       {
@@ -650,19 +689,19 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mCMDWeight",
+        field: "mCmdWeight",
         headerName: t("cargoWeight"),
         editable: true,
         valueGetter: (params) => {
           // Tự động thêm 2 chữ số sau dấu phẩy
-          const value = params.data.mCMDWeight;
+          const value = params.data.mCmdWeight;
           return value ? parseFloat(value).toFixed(2) : "";
         },
 
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCMDWeight",
+            "mCmdWeight",
             "cCmdWeight",
             matchOption,
             option
@@ -670,25 +709,25 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mVGM",
+        field: "mVgm",
         headerName: t("vgm"),
         editable: true,
         cellStyle: (params) => {
           return {
-            ...applyTextColor(params, "mVGM", "cVGM", matchOption, option),
+            ...applyTextColor(params, "mVgm", "cVgm", matchOption, option),
             justifyContent: "center",
           };
         },
       },
       {
-        field: "mcCangXD",
+        field: "mcCangXd",
         headerName: t("portOfLoading"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mcCangXD",
-            "cPortCD",
+            "mcCangXd",
+            "cPortCd",
             matchOption,
             option
           );
@@ -699,11 +738,11 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mPOD",
+        field: "mPod",
         headerName: t("dischargePort"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mPOD", "cPOD", matchOption, option);
+          return applyTextColor(params, "mPod", "cPod", matchOption, option);
         },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -711,11 +750,11 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mFPOD",
+        field: "mFpod",
         headerName: t("destinationPort"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mFPOD", "cFPOD", matchOption, option);
+          return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
         },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -747,14 +786,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mCJModeCD",
+        field: "mCjModeCd",
         headerName: t("planCode"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCJModeCD",
-            "cCJModeCD",
+            "mCjModeCd",
+            "cCjModeCd",
             matchOption,
             option
           );
@@ -769,14 +808,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mDMethodCD",
+        field: "mDMethodCd",
         headerName: t("gnMethod"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mDMethodCD",
-            "cDMethodCD",
+            "mDMethodCd",
+            "cDMethodCd",
             matchOption,
             option
           );
@@ -793,14 +832,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mCARGOType",
+        field: "mCargoType",
         headerName: t("cargoType"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCARGOType",
-            "cCARGOType",
+            "mCargoType",
+            "cCargoType",
             matchOption,
             option
           );
@@ -841,25 +880,25 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mCLASS",
+        field: "mClass",
         headerName: t("class"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCLASS",
-            "cCLASS",
+            "mClass",
+            "cClass",
             matchOption,
             option
           );
         },
       },
       {
-        field: "mUNNO",
+        field: "mUnno",
         headerName: t("unno"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mUNNO", "cUNNO", matchOption, option);
+          return applyTextColor(params, "mUnno", "cUnno", matchOption, option);
         },
       },
       {
@@ -877,14 +916,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "mTerminalCD",
+        field: "mTerminalCd",
         headerName: t("deliveryPort"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mTerminalCD",
-            "cTerminalCD",
+            "mTerminalCd",
+            "cTerminalCd",
             matchOption,
             option
           );
@@ -945,7 +984,7 @@ const OMReconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mShipID",
+            "mShipCd",
             "cShipID",
             matchOption,
             option
@@ -981,42 +1020,42 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cOprID",
+        field: "cOprCd",
         headerName: t("operator"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mOprID",
-            "cOprID",
+            "mOprCd",
+            "cOprCd",
             matchOption,
             option
           );
         },
       },
       {
-        field: "cLocalSZPT",
+        field: "cLocalSzpt",
         headerName: t("size"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mLocalSZPT",
-            "cLocalSZPT",
+            "mLocalSzpt",
+            "cLocalSzpt",
             matchOption,
             option
           );
         },
       },
       {
-        field: "cisoSztp",
+        field: "cIsoSztp",
         headerName: t("isoSize"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "misoSztp",
-            "cisoSztp",
+            "mIsoSztp",
+            "cIsoSztp",
             matchOption,
             option
           );
@@ -1037,36 +1076,36 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cCMDWeight",
+        field: "cCmdWeight",
         headerName: t("cargoWeight"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCMDWeight",
-            "cCMDWeight",
+            "mCmdWeight",
+            "cCmdWeight",
             matchOption,
             option
           );
         },
       },
       {
-        field: "cVGM",
+        field: "cVgm",
         headerName: t("vgm"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mVGM", "cVGM", matchOption, option);
+          return applyTextColor(params, "mVgm", "cVgm", matchOption, option);
         },
       },
       {
-        field: "cPortCD",
+        field: "cPortCd",
         headerName: t("portOfLoading"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mcCangXD",
-            "cPortCD",
+            "mcCangXd",
+            "cPortCd",
             matchOption,
             option
           );
@@ -1077,11 +1116,11 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cPOD",
+        field: "cPod",
         headerName: t("dischargePort"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mPOD", "cPOD", matchOption, option);
+          return applyTextColor(params, "mPod", "cPod", matchOption, option);
         },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1089,11 +1128,11 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cFPOD",
+        field: "cFpod",
         headerName: t("destinationPort"),
         editable: true,
         cellStyle: (params) => {
-          return applyTextColor(params, "mFPOD", "cFPOD", matchOption, option);
+          return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
         },
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -1131,7 +1170,7 @@ const OMReconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCJModeCD",
+            "mCjModeCd",
             "cCJMODEOUTCD",
             matchOption,
             option
@@ -1153,7 +1192,7 @@ const OMReconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mDMethodCD",
+            "mDMethodCd",
             "cDMethodOUTCD",
             matchOption,
             option
@@ -1171,14 +1210,14 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cCARGOType",
+        field: "cCargoType",
         headerName: t("cargoType"),
         editable: true,
         cellStyle: (params) => {
           return applyTextColor(
             params,
             "mCargoTypeCD",
-            "cCARGOType",
+            "cCargoType",
             matchOption,
             option
           );
@@ -1225,20 +1264,20 @@ const OMReconcile: React.FC = () => {
           }
           return true;
         },
-        field: "cCLASS",
+        field: "cClass",
         headerName: t("class"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
             "mClass",
-            "cCLASS",
+            "cClass",
             matchOption,
             option
           );
         },
       },
       {
-        field: "cUNNO",
+        field: "cUnno",
         headerName: t("unno"),
         editable: (params: any) => {
           if (!params.data.cCntrNo) {
@@ -1247,7 +1286,7 @@ const OMReconcile: React.FC = () => {
           return true;
         },
         cellStyle: (params) => {
-          return applyTextColor(params, "mUnno", "cUNNO", matchOption, option);
+          return applyTextColor(params, "mUnno", "cUnno", matchOption, option);
         },
       },
       {
@@ -1270,7 +1309,7 @@ const OMReconcile: React.FC = () => {
         },
       },
       {
-        field: "cTerminalCD",
+        field: "cTerminalCd",
         headerName: t("deliveryPort"),
         editable: (params: any) => {
           if (!params.data.cCntrNo) {
@@ -1281,8 +1320,8 @@ const OMReconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mTerminalCD",
-            "cTerminalCD",
+            "mTerminalCd",
+            "cTerminalCd",
             matchOption,
             option
           );
@@ -1324,6 +1363,11 @@ const OMReconcile: React.FC = () => {
           const found = transitMode.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
+      },
+      {
+        field: "cCmStatus",
+        headerName: t("cmstatus"),
+        editable: true,
       },
       {
         field: "ccTLHQ",
@@ -1377,27 +1421,27 @@ const OMReconcile: React.FC = () => {
     // Danh sách các cặp field cần so sánh
     const fieldPairs: [string, string][] = [
       ["mCntrNo", "cCntrNo"],
-      ["mShipID", "cShipID"],
+      ["mShipCd", "cShipID"],
       ["mShipYear", "cShipYear"],
       ["mShipVoy", "cCShipVoy"],
-      ["mOprID", "cOprID"],
+      ["mOprCd", "cOprCd"],
       ["mLocalSztp", "cLocalSztp"],
       ["mIsoSztp", "cIsoSztp"],
       ["mStatus", "cStatus"],
       ["mCmdWeight", "cCmdWeight"],
-      ["mVGM", "cVGM"],
-      ["mCCangXD", "cPortCD"],
+      ["mVgm", "cVgm"],
+      ["mcCangXd", "cPortCd"],
       ["mPod", "cPod"],
       ["mFpod", "cFpod"],
       ["mCntrClass", "cCntrClass"],
-      ["mCJModeCD", "cCJModeCD"],
-      ["mDMethodCD", "cDMethodCD"],
+      ["mCjModeCd", "cCjModeCd"],
+      ["mDMethodCd", "cDMethodCd"],
       ["mCargoTypeCD", "cCargoTypeCD"],
       ["mIsLocal", "cIsLocal"],
       ["mClass", "cClass"],
       ["mUnno", "cUnno"],
       ["mTemperature", "cTemperature"],
-      ["mTerminalCD", "cTerminalCD"],
+      ["mTerminalCd", "cTerminalCd"],
       ["mTransist", "cTransist"],
     ];
 

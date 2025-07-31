@@ -1813,7 +1813,7 @@ const ProductManifest: React.FC = () => {
         form.getFieldValue("fpod")
       );
     },
-    []
+    [selectedShipKey]
   );
 
   if (!isClient) {

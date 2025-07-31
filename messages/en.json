@@ -1877,7 +1877,8 @@
     "addrow": "rows added successfully!",
     "select": "Select",
     "allChecked": "All checked",
-    "allVGMsChecked": "All VGM checked"
+    "allVGMsChecked": "All VGM checked",
+    "cmstatus": "CmStatus"
   },
   "FastVesselTransfer": {
     "select": "Select",

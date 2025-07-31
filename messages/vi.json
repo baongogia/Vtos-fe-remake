@@ -1869,7 +1869,8 @@
     "checkall": "Kiểm tra tất cả",
     "select": "Chọn",
     "allChecked": "Tất cả đã kiểm tra",
-    "allVGMsChecked": "Tất cả VGM đã kiểm tra"
+    "allVGMsChecked": "Tất cả VGM đã kiểm tra",
+    "cmstatus": "Trạng thái containe"
   },
   "FastVesselTransfer": {
     "select": "Chọn",
