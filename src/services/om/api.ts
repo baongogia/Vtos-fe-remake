@@ -678,9 +678,13 @@ export const getFinalLoadingList = (
 };
 
 // Lược khai hàng hoá '
-export const getLkhh = (searchFilter: SearchFilter[] = []) => {
+export const getLkhh = (searchFilter: SearchFilter[] = [], params?: string) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lkhh${queryString}`);
+  let url = `/v1/om/lkhh${queryString}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
 };
 // truy van danh sach container - filter
 export const getContainerListQueryParams = (

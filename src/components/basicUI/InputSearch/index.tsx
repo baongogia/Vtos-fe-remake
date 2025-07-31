@@ -52,8 +52,6 @@ const InputSearch: React.FC<InputSearchProps> = ({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
     if (onInputValueChange) {
-      console.log("Input value changed:", e.target.value);
-
       if (e.target.value === "") {
         if (debounceRef.current) clearTimeout(debounceRef.current);
         onInputValueChange(""); // Gọi ngay nếu rỗng

@@ -78,17 +78,18 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
     toDate: string,
     cntrNo: string,
     IsChecked: string,
-    eirNo: string,
+    eirNo: string
   ) => {
     try {
-      const res = await getContainerChangeHistoryInOrder(fromDate, toDate, cntrNo, IsChecked, eirNo);
+      const res = await getContainerChangeHistoryInOrder(
+        fromDate,
+        toDate,
+        cntrNo,
+        IsChecked,
+        eirNo
+      );
       const data = res.data;
       setRowData(data);
-      // if (data.length === 0) {
-      //   toast.warning("Không có dữ liệu");
-      // } else {
-      //   toast.success("Lấy dữ liệu thành công");
-      // }
     } catch (error: any) {
       showError(error.message);
     }
@@ -102,11 +103,11 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
   };
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "oldCtnNo", headerName: t("oldCtnNo"), editable: true },  // chưa biết 
+    { field: "oldCtnNo", headerName: t("oldCtnNo"), editable: true }, // chưa biết
     { field: "cntrNo", headerName: t("ctnNo"), editable: true },
     { field: "changeDate", headerName: t("changedAt"), editable: true },
     { field: "changedBy", headerName: t("changedBy"), editable: true },
-    { field: "modifiedType", headerName: t("operation"), editable: true },  
+    { field: "modifiedType", headerName: t("operation"), editable: true },
     { field: "eirNo", headerName: t("commandNo"), editable: true },
     { field: "shipCD", headerName: t("ship"), editable: true },
     { field: "cntrClass", headerName: t("direction"), editable: true },
@@ -152,9 +153,9 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
     { field: "oogRight", headerName: t("oogRight"), editable: true },
     { field: "oogBack", headerName: t("oogBack"), editable: true },
     { field: "oogFront", headerName: t("oogFront"), editable: true },
-    { field: "payerType", headerName: t("customerType"), editable: true },  // chưa biết
+    { field: "payerType", headerName: t("customerType"), editable: true }, // chưa biết
     { field: "paymentType", headerName: t("paymentType"), editable: true },
-    { field: "note", headerName: t("orderNote"), editable: true },   // chưa biết
+    { field: "note", headerName: t("orderNote"), editable: true }, // chưa biết
     { field: "blNo", headerName: t("blNum"), editable: true },
     { field: "transist", headerName: t("transit"), editable: true },
     { field: "vent", headerName: t("ventilation"), editable: true },
@@ -231,15 +232,10 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                         className="radioGroup"
                         defaultValue="emptyReleaseOrder"
                       >
-                        <CRadio
-                          className="radioFirst"
-                          value="True"
-                        >
+                        <CRadio className="radioFirst" value="True">
                           {t("emptyReleaseOrder")}
                         </CRadio>
-                        <CRadio value="False">
-                          {t("stuffingOrder")}
-                        </CRadio>
+                        <CRadio value="False">{t("stuffingOrder")}</CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
@@ -258,7 +254,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                         backgroundColor: "white",
                         color: "#EFB008",
                         width: "100%",
-                        height: "36px"
+                        height: "36px",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -278,20 +274,19 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
-            showSearch={true}
-            inputSearchProps={{
-              id: "filter-text-box",
-              placeholder: t("search"),
-              onInput: onFilterTextBoxChanged,
-            }}
+              // columnFlex={1}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
             />
           </>
         }

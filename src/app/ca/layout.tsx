@@ -8,8 +8,6 @@ import { ConfigProvider, Layout, theme } from "antd";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import "./index.scss";
 import "@/components/layout/footer";
 
@@ -132,7 +130,6 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
           </Content>
         </Layout>
       </Layout>
-      <ToastContainer />
     </ConfigProvider>
   );
 };

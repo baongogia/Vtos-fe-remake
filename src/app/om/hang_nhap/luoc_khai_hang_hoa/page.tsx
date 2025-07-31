@@ -22,6 +22,7 @@ import {
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { MesError } from "@/model/error";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -37,9 +38,9 @@ import {
   getPORTTableByShipKey,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
@@ -53,7 +54,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Row, Upload } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -62,10 +63,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import { MesError } from "@/model/error";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -86,12 +86,14 @@ const ProductManifest: React.FC = () => {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
-  // Get item-specific validation errors from Redux store
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-  // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 10;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [total, setTotal] = useState(0);
+  const [params, setParams] = useState<string | undefined>(undefined);
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -106,7 +108,7 @@ const ProductManifest: React.FC = () => {
   ]);
   const [modeOptions] = useState([
     { value: "NTAU", label: t("inboundVoyage") },
-    { value: "NGTH", label:  t("directImport") },
+    { value: "NGTH", label: t("directImport") },
   ]);
   const [cntrClassOptions] = useState([
     { value: null, label: "" },
@@ -115,6 +117,7 @@ const ProductManifest: React.FC = () => {
   ]);
 
   interface FormValues {
+    shipKey: string;
     blNo?: string;
     fpod?: string;
   }
@@ -227,14 +230,30 @@ const ProductManifest: React.FC = () => {
   }, []);
   // Fetch data
   const fetchDataCus = useCallback(
-    async (blNo?: string, fpod?: string) => {
+    async (
+      currentPage: number,
+      pageSize: number,
+      params?: string,
+      selectedShipKey?: string,
+      blNo?: string,
+      fpod?: string
+    ) => {
       if (!selectedShipKey) {
         showWarning(mes("warning.selectShipFirst"));
         return;
       }
       setLoading(true);
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
+      }
       try {
-        const searchFilter: any = [];
+        const searchFilter: any = [
+          { key: "limit", type: "=", value: pageSize },
+          { key: "offset", type: "=", value: offset },
+        ];
         if (selectedShipKey)
           searchFilter.push({
             key: "shipKey",
@@ -253,8 +272,9 @@ const ProductManifest: React.FC = () => {
             type: FilterOperationType.IContains,
             value: fpod,
           });
-        const res = await getLkhh(searchFilter);
+        const res = await getLkhh(searchFilter, params);
         const allData = res.data.data;
+        setTotal(res.data.count);
         const oprCd = await getOPRShipKey(selectedShipKey);
         setOprOptions(oprCd.data.data);
         const portCd = await getPORTTableByShipKey(selectedShipKey, "POL", "1");
@@ -298,12 +318,19 @@ const ProductManifest: React.FC = () => {
         setLoading(false);
       }
     },
-    [mes, selectedShipKey]
+    [mes]
   );
 
   const onFinish = (values: FormValues) => {
     isActionRef.current = "";
-    fetchDataCus(values.blNo, values.fpod);
+    fetchDataCus(
+      currentPage,
+      pageSize,
+      params,
+      selectedShipKey,
+      values.blNo,
+      values.fpod
+    );
   };
 
   const handleSelectShip = (selectedShip: any) => {
@@ -355,7 +382,9 @@ const ProductManifest: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -368,7 +397,17 @@ const ProductManifest: React.FC = () => {
             { field: "cmdWeight", label: t("cargoWeight") },
           ];
         requiredFields.forEach(({ field, label }) => {
-          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
             isValid = false;
           }
         });
@@ -382,7 +421,15 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes)
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
           ) {
             isValid = false;
           }
@@ -399,7 +446,15 @@ const ProductManifest: React.FC = () => {
 
         dangerousFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes)
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
           ) {
             isValid = false;
           }
@@ -419,7 +474,15 @@ const ProductManifest: React.FC = () => {
         ];
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes)
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
           ) {
             isValid = false;
           }
@@ -439,7 +502,15 @@ const ProductManifest: React.FC = () => {
 
         odFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes)
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
           ) {
             isValid = false;
           }
@@ -559,7 +630,15 @@ const ProductManifest: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -570,9 +649,7 @@ const ProductManifest: React.FC = () => {
               oprCD: newValue,
               localSztp,
             });
-            showWarning(
-              mes("noLocalSztpForOperator")
-            );
+            showWarning(mes("noLocalSztpForOperator"));
             return;
           }
 
@@ -1340,7 +1417,8 @@ const ProductManifest: React.FC = () => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchDataCus();
+        fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        form.resetFields();
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -1355,9 +1433,10 @@ const ProductManifest: React.FC = () => {
     rowData,
     validateRowData,
     mes,
-    fetchDataCus,
     changedValues,
     duplicateCusIDs,
+    currentPage,
+    pageSize,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -1461,50 +1540,6 @@ const ProductManifest: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
-
-  const handleImportToAdd = useCallback(
-    async (file: File) => {
-      if (!file) {
-        showWarning(t("pleaseSelectFile"));
-        return;
-      }
-
-      try {
-        await excelUtils.importToAdd({
-          file, // Pass the file directly
-          columns: columnDefs, // Use columnDefs from state
-          existingData: rowData, // Use rowData from state
-          onSuccess: (newData: any[]) => {
-            setRowData((prevData) => [
-              ...prevData,
-              ...newData.map((row) => ({
-                ...row,
-                shipKey: selectedShipKey,
-              })),
-            ]); // enable to add data
-            // setRowData(newData); // enable to replace all data
-            // Append the new data to editedRows
-            setEditedRows((prevEditedRows) => [
-              ...prevEditedRows,
-              ...newData.map((row) => ({
-                ...row,
-                shipKey: selectedShipKey,
-              })),
-            ]);
-            showSuccess(`${newData.length} ${t("importSuccess")}`);
-          },
-          onError: (error: Error) => {
-            console.error("Error importing file:", error);
-            showError(t("failedImport"));
-          },
-        });
-      } catch (error) {
-        console.error("Unexpected error:", error);
-        showError(t("unexpectedErrorImport"));
-      }
-    },
-    [columnDefs, rowData, selectedShipKey]
-  );
   usePasteHandler(
     () => rowData,
     (newData) => {
@@ -1613,54 +1648,7 @@ const ProductManifest: React.FC = () => {
       document.head.removeChild(styleElement);
     };
   }, []);
-  // Need to rename buttonProp to buttonProps for type compatibility
-  const buttonProps = {
-    return: (
-      <>
-        <div
-          className="button-container"
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Upload
-            accept=".xlsx, .xls"
-            showUploadList={false}
-            beforeUpload={(file) => {
-              handleImportToAdd(file);
-              return false;
-            }}
-          >
-            <Button
-              className="btn-add"
-              type="primary"
-              style={{
-                padding: "18px",
-                border: "1px solid #5DC9EF",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                textTransform: "uppercase",
-                backgroundColor: "white",
-                color: "#5DC9EF",
-              }}
-            >
-              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
-            </Button>
-          </Upload>
 
-          <div
-            style={{
-              height: "37px",
-            }}
-            className="vertical-divider"
-          ></div>
-        </div>
-      </>
-    ),
-  };
   const foreignKeyMappings = [
     {
       field: "oprCD",
@@ -1753,15 +1741,14 @@ const ProductManifest: React.FC = () => {
         });
       }
       const count = data.length - dataMes.length;
-      console.log("Count of successfully imported records:", count);
-
       if (count > 0) {
         isActionRef.current = "action";
         // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchDataCus();
+        fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        form.resetFields();
         store.dispatch(clearAllItemErrors());
       }
     } catch (error) {
@@ -1790,6 +1777,42 @@ const ProductManifest: React.FC = () => {
         Tải mẫu Excel
       </Button>
     </div>
+  );
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | ""
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          currentPage,
+          pageSize,
+          undefined,
+          form.getFieldValue("shipKey"),
+          form.getFieldValue("blNo"),
+          form.getFieldValue("fpod")
+        );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(
+        currentPage,
+        pageSize,
+        params,
+        form.getFieldValue("shipKey"),
+        form.getFieldValue("blNo"),
+        form.getFieldValue("fpod")
+      );
+    },
+    [currentPage, pageSize]
   );
 
   if (!isClient) {
@@ -1896,18 +1919,20 @@ const ProductManifest: React.FC = () => {
               showExportExcel={true}
               exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
               importComponent={importExcelComponent}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+              pagination={true}
+              total={total}
+              paginationPageSize={pageSize}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
               }}
+              onQuicksearch={handleQuicksearch}
+              showSearch={true}
               showActionButtons={true}
               actionButtonsProps={{
                 onDelete: deleteRow,
                 onSave: onSave,
                 rowSelected,
-                buttonProps: buttonProps,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,
