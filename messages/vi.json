@@ -1816,6 +1816,11 @@
   "OMReconcile": {
     "size": "Kích cỡ nội bộ",
     "domesticOrForeign1": "Hàng nội/ngoại",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "xtau": "Xuất tàu",
+    "xgth": "Xuất giao thẳng",
+    "reconcile": "Đối chiếu",
     "containerNumber": "Số container",
     "vesselCode": "Mã tàu",
     "year": "Năm",
