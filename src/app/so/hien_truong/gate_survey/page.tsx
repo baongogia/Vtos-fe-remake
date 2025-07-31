@@ -37,13 +37,13 @@ export default function GateSurvey() {
   const columnDefs: ColDef[] = [
     {
       field: "Cntr",
-      headerName: "Container",
+      headerName: t("container"),
       editable: false,
       width: 250,
     },
     {
       field: "pinCode",
-      headerName: "Pin Code",
+      headerName: t("pinCode"),
       editable: false,
       width: 190,
     },
@@ -124,18 +124,18 @@ export default function GateSurvey() {
       <div className="gate-survey-switch">
         <div className={`switch-bg${value === "IN" ? " left" : " right"}`} />
         <button
-          className={`switch-btn${value === "IN" ? " active" : ""}`}
-          onClick={() => onChange("IN")}
-          type="button"
-        >
-          IN
+                        className={`switch-btn${value === "IN" ? " active" : ""}`}
+              onClick={() => onChange("IN")}
+              type="button"
+            >
+              {t("in")}
         </button>
         <button
-          className={`switch-btn${value === "OUT" ? " active" : ""}`}
-          onClick={() => onChange("OUT")}
-          type="button"
-        >
-          OUT
+                        className={`switch-btn${value === "OUT" ? " active" : ""}`}
+              onClick={() => onChange("OUT")}
+              type="button"
+            >
+              {t("out")}
         </button>
       </div>
     );
@@ -164,7 +164,7 @@ export default function GateSurvey() {
                 <Col span={6}>
                   <Form.Item name="pinCode" className="gate-survey-form-item">
                     <div className="gate-survey-input-wrapper">
-                      <CInputLabel label="Pin Code" />
+                      <CInputLabel label={t("pinCode")} />
                     </div>
                   </Form.Item>
                 </Col>
@@ -207,7 +207,7 @@ export default function GateSurvey() {
             </Form>
             <Button className="gate-survey-btn-list" onClick={showModal}>
               <FaList size={16} />
-              <span className="btn-text">Danh sách container giám định</span>
+                              <span className="btn-text">{t("containerInspectionList")}</span>
             </Button>
           </div>
         }
@@ -498,10 +498,10 @@ export default function GateSurvey() {
                     className="col-full"
                     options={[
                       { value: "*", label: "*" },
-                      { value: "haBai", label: "Hạ bãi" },
-                      { value: "layNguyen", label: "Lấy nguyên" },
-                      { value: "capRong", label: "Cấp rỗng" },
-                      { value: "traRong", label: "Trả rỗng" },
+                                      { value: "haBai", label: t("haBai") },
+                { value: "layNguyen", label: t("layNguyen") },
+                { value: "capRong", label: t("capRong") },
+                { value: "traRong", label: t("traRong") },
                     ]}
                   />
                 </Form.Item>
@@ -553,9 +553,9 @@ export default function GateSurvey() {
 
         <div className="gate-survey-modal-toolbar">
           <div className="gate-survey-modal-toolbar-left">
-            <Button className="gate-survey-btn-select-all">Chọn tất cả</Button>
-            <Button disabled className="gate-survey-btn-deselect">
-              Bỏ chọn
+                            <Button className="gate-survey-btn-select-all">{t("selectAll")}</Button>
+                          <Button disabled className="gate-survey-btn-deselect">
+                {t("deselect")}
             </Button>
           </div>
         </div>

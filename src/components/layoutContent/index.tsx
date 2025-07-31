@@ -27,9 +27,6 @@ function LayoutContent({
 }: LayoutContentProps) {
   let defaultLeft = 1.8;
   let defaultRight = 8.2;
-  console.log({ option });
-  console.log(option?.hideContent === 4);
-
   //layout đơn
   if (layoutType === 1) {
     return (

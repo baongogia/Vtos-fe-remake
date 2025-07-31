@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
@@ -25,7 +26,12 @@ import dayjs, { Dayjs } from "dayjs";
 import "./index.scss";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { getItemId } from "@/utils/client/validationHelpers";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 export function getItemIdGanCau(row: any): string | undefined {
   return row.id != null ? row.id : row._id;
@@ -178,7 +184,7 @@ export default function CraneAssignment({
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
         cellEditor: DatepickerCellEditor,
-  // cellEditorPopup: true,
+        // cellEditorPopup: true,
       },
       {
         field: "berthDate",
@@ -288,14 +294,14 @@ export default function CraneAssignment({
           showWarning(t("pleaseEnterFromToDate"));
           return;
         }
-      
+
         // ✅ Kiểm tra thứ tự thời gian
         if (dayjs(row.dStartTime).isAfter(dayjs(row.dEndTime))) {
           showError(t("notValid"));
           return;
         }
       }
-      
+
       try {
         if (updatedRows.length > 0) {
           await Promise.all(

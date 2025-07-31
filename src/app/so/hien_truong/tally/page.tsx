@@ -41,10 +41,12 @@ import { useDispatch } from "react-redux";
 import "./index.scss";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { showError } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }
 export default function Tally() {
+  const t = useTranslations("Tally");
   // Initialize form
   const [form] = Form.useForm();
   const dispatch = useDispatch<AppDispatch>();
@@ -107,9 +109,9 @@ export default function Tally() {
 
   // Table columns
   const shipColumns = [
-    { title: "Tên tàu", dataIndex: "shipName", key: "shipName" },
-    { title: "Mã tàu", dataIndex: "shipCD", key: "shipCD" },
-    { title: "Chuyến", dataIndex: "imExVoy", key: "imExVoy" },
+    { title: t("shipName"), dataIndex: "shipName", key: "shipName" },
+    { title: t("shipCode"), dataIndex: "shipCD", key: "shipCD" },
+    { title: t("voyage"), dataIndex: "imExVoy", key: "imExVoy" },
   ];
 
   // Open modal to show all lists
@@ -232,7 +234,7 @@ export default function Tally() {
           if (res.status === 200) {
             setContByBay(allData);
           } else {
-            showError("Không có dữ liệu container");
+            showError(t("noContainerData"));
           }
         } catch (error: any) {
           showError(error.message);
@@ -264,7 +266,7 @@ export default function Tally() {
     handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
     // Show success notification for bay selection
     api.success({
-      message: "Đã chọn Bay",
+              message: t("baySelected"),
       description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
       placement: "topRight",
       duration: 2,
@@ -307,8 +309,8 @@ export default function Tally() {
     if (!selectedBay) {
       // Show success notification
       api.success({
-        message: "Hoàn tất chọn thông tin",
-        description: "Vui lòng chọn Bay để tiếp tục.",
+        message: t("completeSelection"),
+        description: t("pleaseSelectBay"),
         placement: "topRight",
         duration: 3,
         className: "custom-notification",
@@ -316,8 +318,8 @@ export default function Tally() {
     } else {
       // Show success notification
       api.success({
-        message: "Hoàn tất chọn thông tin",
-        description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
+        message: t("completeSelection"),
+        description: t("completeSelectionDescription"),
         placement: "topRight",
         duration: 3,
         className: "custom-notification",
@@ -352,8 +354,8 @@ export default function Tally() {
       if (!isAutoGetJob) {
         if (!cBay) {
           api.warning({
-            message: "Chưa chọn Bay",
-            description: "Vui lòng chọn Bay để lấy công việc.",
+                    message: t("bayNotSelected"),
+        description: t("pleaseSelectBayForJob"),
             placement: "topRight",
             duration: 3,
           });
@@ -375,8 +377,8 @@ export default function Tally() {
       setJobData(res.data.data);
     } catch (error) {
       api.error({
-        message: "Lỗi khi lấy công việc",
-        description: error instanceof Error ? error.message : "Đã xảy ra lỗi",
+        message: t("errorGettingJob"),
+        description: error instanceof Error ? error.message : t("errorOccurred"),
         placement: "topRight",
         duration: 3,
       });
@@ -431,7 +433,7 @@ export default function Tally() {
     setTimeout(() => {
       // Here you would normally do something with the selected container
       api.info({
-        message: "Đã chọn container",
+        message: t("containerSelected"),
         description: `Container được chọn là ${jobData[index].cntrNo}`,
         placement: "topRight",
         duration: 2,
@@ -483,7 +485,7 @@ export default function Tally() {
                     <Col span={24}>
                       <Form.Item name="ship" className="tally-form-item">
                         <CInputLabel
-                          label="Tên tàu"
+                          label={t("shipName")}
                           readOnly
                           onClick={openModal}
                           activeLabelBgColor="var(--label-color)"
@@ -493,7 +495,7 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="shipVoy" className="tally-form-item">
                         <CInputLabel
-                          label="Chuyến"
+                          label={t("voyage")}
                           readOnly
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -503,7 +505,7 @@ export default function Tally() {
                       <Form.Item name="workerTeam" className="tally-form-item">
                         <CInputLabel
                           readOnly
-                          label="TĐ công nhân"
+                          label={t("workerTeam")}
                           onClick={openModal}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -512,7 +514,7 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="equipment" className="tally-form-item">
                         <CInputLabel
-                          label="Thiết bị"
+                          label={t("equipment")}
                           readOnly
                           onClick={openModal}
                           activeLabelBgColor="var(--label-color)"
@@ -526,7 +528,7 @@ export default function Tally() {
                     <Col span={24}>
                       <Form.Item name="operator" className="tally-form-item">
                         <CoperatorSelect
-                          label="Hãng khai thác"
+                          label={t("operator")}
                           isOpr
                           style={{ width: "100%", height: 36 }}
                           activeLabelBgColor="var(--label-color)"
@@ -536,12 +538,12 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="workType" className="tally-form-item">
                         <Cselect
-                          label="Loại công việc"
+                          label={t("jobType")}
                           style={{ width: "100%" }}
                           options={[
                             { value: null, label: "" },
-                            { value: "L", label: "Nhập" },
-                            { value: "F", label: "Xuất" },
+                            { value: "L", label: t("import") },
+                            { value: "F", label: t("export") },
                           ]}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -553,7 +555,7 @@ export default function Tally() {
                         className="tally-form-item"
                       >
                         <Cselect
-                          label="Kích cỡ"
+                          label={t("size")}
                           style={{ width: "100%" }}
                           options={[
                             { value: null, label: "" },
@@ -570,12 +572,12 @@ export default function Tally() {
                         className="tally-form-item"
                       >
                         <Cselect
-                          label="Hàng/Vỏ"
+                          label={t("cargoEmpty")}
                           style={{ width: "100%" }}
                           options={[
                             { value: null, label: "" },
-                            { value: "L", label: "Hàng " },
-                            { value: "F", label: "Rỗng" },
+                            { value: "L", label: t("cargo") },
+                            { value: "F", label: t("empty") },
                           ]}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -599,7 +601,7 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="port" className="tally-form-item">
                         <CPortSelect
-                          label="Cảng xếp"
+                          label={t("loadingPort")}
                           style={{ width: "100%" }}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -608,7 +610,7 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="pod" className="tally-form-item">
                         <CPodSelect
-                          label="Cảng dỡ"
+                          label={t("dischargePort")}
                           style={{ width: "100%" }}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -617,7 +619,7 @@ export default function Tally() {
                     <Col span={8}>
                       <Form.Item name="fpod" className="tally-form-item">
                         <CportFpodSelect
-                          label="Cảng đích"
+                          label={t("destinationPort")}
                           style={{ width: "100%" }}
                           activeLabelBgColor="var(--label-color)"
                         />
@@ -646,7 +648,7 @@ export default function Tally() {
               </Col>
               <Col span={24}>
                 <div className="job-toggle-section">
-                  <div className="title-main">Lấy công việc</div>
+                  <div className="title-main">{t("getJob")}</div>
                   <div className="radio-container">
                     <Radio
                       checked={isAutoGetJob}
@@ -672,7 +674,7 @@ export default function Tally() {
                     style={{ marginTop: 12, textAlign: "center" }}
                     className="tally-no-data"
                   >
-                    Không có dữ liệu container
+                    {t("noContainerData")}
                   </div>
                 )}
               </Col>
@@ -748,7 +750,7 @@ export default function Tally() {
 
           <Col span={8}>
             <div className="tally-worker-section">
-              <h3 className="tally-section-title">Chọn tổ đội công nhân</h3>
+              <h3 className="tally-section-title">{t("selectWorkerTeam")}</h3>
               <div className="tally-card-container">
                 <Row gutter={[8, 8]}>
                   {workerTeams.map((team) => (
@@ -778,7 +780,7 @@ export default function Tally() {
 
           <Col span={16}>
             <div className="tally-equipment-section">
-              <h3 className="tally-section-title">Chọn thiết bị</h3>
+              <h3 className="tally-section-title">{t("selectEquipment")}</h3>
               <div className="tally-card-container">
                 <Row gutter={[8, 8]}>
                   {equipments.map((equipment) => (
@@ -810,33 +812,33 @@ export default function Tally() {
             <div className="tally-summary">
               <Row gutter={[16, 8]}>
                 <Col span={8}>
-                  <strong className="tally-summary-label">Tàu đã chọn:</strong>{" "}
+                  <strong className="tally-summary-label">{t("selectedShip")}</strong>{" "}
                   <span className="tally-summary-value">
                     {selectedShip
                       ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
-                      : "Chưa chọn"}
+                      : t("notSelected")}
                   </span>
                 </Col>
                 <Col span={8}>
-                  <strong className="tally-summary-label">Chuyến:</strong>{" "}
+                  <strong className="tally-summary-label">{t("selectedVoyage")}</strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedShip ? selectedShip.imExVoy : "Chưa chọn"}
+                    {selectedShip ? selectedShip.imExVoy : t("notSelected")}
                   </span>
                 </Col>
                 <Col span={8}>
-                  <strong className="tally-summary-label">Tổ đã chọn:</strong>{" "}
+                  <strong className="tally-summary-label">{t("selectedTeam")}</strong>{" "}
                   <span className="tally-summary-value">
                     {selectedWorkerTeam
                       ? selectedWorkerTeam.wGroupName
-                      : "Chưa chọn"}
+                      : t("notSelected")}
                   </span>
                 </Col>
                 <Col span={8}>
                   <strong className="tally-summary-label">
-                    Thiết bị đã chọn:
+                    {t("selectedEquipment")}
                   </strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedEquipment ? selectedEquipment.equNo : "Chưa chọn"}
+                    {selectedEquipment ? selectedEquipment.equNo : t("notSelected")}
                   </span>
                 </Col>
               </Row>
@@ -846,12 +848,12 @@ export default function Tally() {
       </Modal>
       {/* Modal select bay */}
       <Modal
-        title={<div className="tally-modal-title">Chọn Bay</div>}
+        title={<div className="tally-modal-title">{t("selectBay")}</div>}
         open={isBayModalOpen}
         onCancel={() => setIsBayModalOpen(false)}
         footer={[
           <Button key="cancel" onClick={() => setIsBayModalOpen(false)}>
-            Hủy
+            {t("cancel")}
           </Button>,
         ]}
         width={450}
@@ -865,7 +867,7 @@ export default function Tally() {
               <Col span={24} key={hatchGroup.hatch}>
                 <div className="tally-hatch-row">
                   <div className="tally-hatch-label">
-                    Khoang {hatchGroup.hatch}
+                    {t("hatch")} {hatchGroup.hatch}
                   </div>
                   <div className="tally-hatch-bays">
                     {hatchGroup.bays?.map((bay: any) => (
@@ -893,10 +895,10 @@ export default function Tally() {
 
             <Col span={24}>
               <div className="tally-summary">
-                <strong className="tally-summary-label">Bay đã chọn:</strong>{" "}
-                <span className="tally-summary-value">
-                  {selectedBay ? formatBayWithPair(selectedBay) : "Chưa chọn"}
-                </span>
+                                  <strong className="tally-summary-label">{t("selectedBay")}</strong>{" "}
+                  <span className="tally-summary-value">
+                    {selectedBay ? formatBayWithPair(selectedBay) : t("notSelected")}
+                  </span>
               </div>
             </Col>
           </Row>

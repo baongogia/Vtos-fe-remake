@@ -184,3 +184,289 @@
   border-radius: 6px;
   color: white;
 }
+
+// Responsive Design for InputNumKeyboard
+// Tablet breakpoint (768px - 1024px)
+@media (max-width: 1024px) and (min-width: 769px) {
+  .calculator {
+    min-height: 320px;
+    max-width: 380px;
+    padding: 12px;
+    font-size: 20px;
+  }
+
+  .screen {
+    height: 80px;
+    margin-bottom: 16px;
+  }
+
+  .screenContent {
+    padding: 12px;
+    font-size: 24px;
+  }
+
+  #result {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .calculation {
+    font-size: 28px;
+    line-height: 28px;
+  }
+
+  .numPad {
+    grid-column-gap: 12px;
+    grid-row-gap: 12px;
+  }
+
+  .style {
+    font-size: 18px;
+  }
+
+  .zero {
+    width: 100px;
+    height: 40px;
+  }
+
+  // Number pad adjustments
+  .number-pad {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .num-button {
+    height: 45px;
+    font-size: 16px;
+  }
+
+  .action-button {
+    height: 45px;
+    font-size: 14px;
+  }
+}
+
+// Mobile breakpoint (up to 768px)
+@media (max-width: 768px) {
+  .calculator {
+    min-height: 280px;
+    max-width: 320px;
+    padding: 8px;
+    font-size: 18px;
+    width: 90vw;
+  }
+
+  .screen {
+    height: 70px;
+    margin-bottom: 12px;
+    border-radius: 16px 16px 8px 8px;
+  }
+
+  .screenContent {
+    padding: 8px;
+    font-size: 20px;
+  }
+
+  #result {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .calculation {
+    font-size: 22px;
+    line-height: 22px;
+  }
+
+  .numPad {
+    grid-column-gap: 8px;
+    grid-row-gap: 8px;
+  }
+
+  .style {
+    font-size: 16px;
+    min-height: 44px; // Touch target size
+  }
+
+  .zero {
+    width: 80px;
+    height: 44px;
+  }
+
+  // Number pad mobile adjustments
+  .number-pad {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .num-button {
+    height: 44px;
+    font-size: 16px;
+    border-radius: 6px;
+  }
+
+  .action-button {
+    height: 44px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+
+  // Modal adjustments for mobile
+  .numpad-modal {
+    .ant-modal {
+      width: 95vw !important;
+      max-width: none;
+      margin: 10px;
+    }
+
+    .ant-modal-body {
+      padding: 8px;
+    }
+  }
+}
+
+// Small mobile breakpoint (up to 480px)
+@media (max-width: 480px) {
+  .calculator {
+    min-height: 240px;
+    max-width: 280px;
+    padding: 6px;
+    font-size: 16px;
+    width: 95vw;
+  }
+
+  .screen {
+    height: 60px;
+    margin-bottom: 8px;
+    border-radius: 12px 12px 6px 6px;
+  }
+
+  .screenContent {
+    padding: 6px;
+    font-size: 18px;
+  }
+
+  #result {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .calculation {
+    font-size: 20px;
+    line-height: 20px;
+  }
+
+  .numPad {
+    grid-column-gap: 6px;
+    grid-row-gap: 6px;
+  }
+
+  .style {
+    font-size: 14px;
+    min-height: 40px;
+  }
+
+  .zero {
+    width: 70px;
+    height: 40px;
+  }
+
+  // Number pad for very small screens
+  .number-pad {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .num-button {
+    height: 40px;
+    font-size: 14px;
+    border-radius: 4px;
+  }
+
+  .action-button {
+    height: 40px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  // Modal for very small screens
+  .numpad-modal {
+    .ant-modal {
+      width: 98vw !important;
+      margin: 5px;
+    }
+
+    .ant-modal-body {
+      padding: 4px;
+    }
+  }
+}
+
+// Landscape orientation adjustments for mobile
+@media (max-width: 768px) and (orientation: landscape) {
+  .calculator {
+    min-height: 200px;
+    max-width: 400px;
+    width: 80vw;
+  }
+
+  .screen {
+    height: 50px;
+    margin-bottom: 8px;
+  }
+
+  .screenContent {
+    padding: 6px;
+    font-size: 16px;
+  }
+
+  #result {
+    font-size: 16px;
+    line-height: 18px;
+  }
+
+  .calculation {
+    font-size: 18px;
+    line-height: 18px;
+  }
+
+  .numPad {
+    grid-column-gap: 6px;
+    grid-row-gap: 6px;
+  }
+
+  .style {
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  .zero {
+    width: 60px;
+    height: 36px;
+  }
+}
+
+// Touch device optimizations
+@media (hover: none) and (pointer: coarse) {
+  .style {
+    &:active {
+      transform: scale(0.95);
+      transition: transform 0.1s ease;
+    }
+  }
+
+  .num-button,
+  .action-button {
+    &:active {
+      transform: scale(0.95);
+      transition: transform 0.1s ease;
+    }
+  }
+
+  // Ensure minimum touch target sizes
+  .style,
+  .num-button,
+  .action-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

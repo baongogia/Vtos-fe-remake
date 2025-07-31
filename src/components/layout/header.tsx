@@ -637,12 +637,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/ship/pre_planning/danh_sach_pre_plan",
         moduleName: t("shipPlanning"),
         category: ship("pre_planning"),
-        subCategoryName: ship(""),
-      },
-      {
-        menu: "/ship/pre_planning/danh_sach_pre_plan",
-        moduleName: t("shipPlanning"),
-        category: ship("pre_planning"),
         subCategoryName: ship("danh_sach_pre_plan"),
       },
       {
@@ -1311,7 +1305,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     rays.forEach((ray, i) => {
       const p0 = translate(rotate({ x: 0, y: -28 }, i * 45 * DEG), 32, 32);
       const p1 = translate(rotate({ x: 0, y: -16 }, i * 45 * DEG), 32, 32);
-      ray.removeAttribute("transform-origin");
+      ray.removeAttribute("transformOrigin");
       ray.removeAttribute("transform");
       ray.setAttribute("d", `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
     });
@@ -1499,37 +1493,37 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(45)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(90)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(135)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(180)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(225)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(270)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                       <path
                         d="M 32,4 l0,12"
                         transform="rotate(315)"
-                        transform-origin="50% 50%"
+                        style={{ transformOrigin: "50% 50%" }}
                       />
                     </g>
                   </svg>

@@ -26,6 +26,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import { IoAddCircleOutline } from "react-icons/io5";
+import { getContInforGate } from "@/services/so/api";
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -62,23 +63,6 @@ export default function Page() {
       });
     }
   };
-
-  // const handleSearchDetail = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const value = e.target.value;
-  //   setSearch(value);
-
-  //   if (value.trim() === "") {
-  //     gridRef2.current?.api.setFilterModel(null);
-  //   } else {
-  //     gridRef2.current?.api.setFilterModel({
-  //       CntrNo: {
-  //         filterType: "text",
-  //         type: "contains",
-  //         filter: value,
-  //       },
-  //     });
-  //   }
-  // };
 
   const handleSubmit = () => {
     form
@@ -497,52 +481,27 @@ export default function Page() {
 
   const columnDefs: ColDef[] = [
     {
-      headerName: "Số Lệnh",
+      headerName: t("orderNumber"),
       field: "containerNo",
       width: 150,
     },
     {
-      headerName: "Số Pin",
+      headerName: t("pinNumber"),
       field: "createAt",
       width: 120,
     },
-    { headerName: "Số Container", field: "containerNo", width: 160 },
-    { headerName: "Hãng tàu", field: "endAt", width: 140 },
-    { headerName: "Kích cỡ ISO", field: "isoSize", width: 150 },
-    { headerName: "Hướng", field: "cargoType", width: 120 },
-    { headerName: "Phương Án", field: "departurePort", width: 150 },
-    { headerName: "Vị trí", field: "arrivalPort", width: 100 },
-    { headerName: "Time In", field: "containerCount", width: 140 },
-    { headerName: "Time Out", field: "containerCount", width: 140 },
+    { headerName: t("containerNumber"), field: "containerNo", width: 160 },
+    { headerName: t("carrier"), field: "endAt", width: 140 },
+    { headerName: t("isoSize"), field: "isoSize", width: 150 },
+    { headerName: t("direction"), field: "cargoType", width: 120 },
+    { headerName: t("solution"), field: "departurePort", width: 150 },
+    { headerName: t("position"), field: "arrivalPort", width: 100 },
+    { headerName: t("timeIn"), field: "containerCount", width: 140 },
+    { headerName: t("timeOut"), field: "containerCount", width: 140 },
   ];
 
-  interface ContainerData {
-    size?: string;
-    status?: string;
-    location?: string;
-    direction?: string;
-    type?: string;
-    solution?: string;
-    vessel?: string;
-    voyage?: string;
-    dateIn?: string;
-    dateOut?: string;
-    shippingLine?: string;
-    weight?: string;
-    temperature?: string;
-    sealNumber?: string;
-    oversize?: string;
-    hazardous?: string;
-    containerCondition?: string;
-    podFpod?: string;
-    billOfLading?: string;
-    bookingNumber?: string;
-    consignee?: string;
-    notes?: string;
-  }
-
-  const [containerData] = useState<ContainerData>({});
-  // const [showSelection, setShowSelection] = useState(false);
+  const [formContainer] = Form.useForm();
+  const [containerNo, setContainerNo] = useState<string>("");
   const [containerDetailSelected, setContainerDetailSelected] =
     useState<ContainerInfoDetail>();
 
@@ -607,6 +566,45 @@ export default function Page() {
     Array<{ left: number; width: number; height: number }>
   >([]);
   const tabBarRef = useRef<HTMLDivElement | null>(null);
+  const getDetailCont = async (cntrNo: string) => {
+    try {
+      const response = await getContInforGate(cntrNo);
+      const allInfor = response.data;
+      if (!allInfor || Object.keys(allInfor).length === 0) {
+        formContainer.resetFields();
+      } else {
+        const newData = {
+          localSztp: allInfor.localSztp,
+          status: allInfor.status,
+          location: allInfor.yardPosition,
+          direction: allInfor.cntrClass,
+          type: allInfor.isLocal,
+          solution: allInfor.cjModeCD,
+          vessel: allInfor.shipValue,
+          voyage: allInfor.voy,
+          dateIn: allInfor.dateIn,
+          dateOut: allInfor.dateOut,
+          shippingLine: allInfor.oprCD,
+          weight: allInfor.cmdWeight,
+          temperature: allInfor.temperature,
+          sealNumber: allInfor.blNo,
+          oversize: allInfor.oog,
+          hazardous: allInfor.dangerous,
+          containerCondition: allInfor.contCondition,
+          podFpod: allInfor.podFpod,
+          billOfLading: allInfor.blNo,
+          bookingNumber: allInfor.bookingNo,
+          notes: allInfor.note || "",
+        };
+        formContainer.setFieldsValue(newData);
+        showSuccess(t("containerInfoFetched"));
+      }
+    } catch (error) {
+      formContainer.resetFields();
+      showError(t("errorFetchingContainerInfo"));
+      console.error("Error fetching container info:", error);
+    }
+  };
 
   // Đổi useEffect thành useLayoutEffect cho slider tab
   useLayoutEffect(() => {
@@ -723,8 +721,8 @@ export default function Page() {
           <div className="gate__sider">
             <ul>
               <li key="1">
-                <Tooltip placement="right" title="Làm mới">
-                  <Button onClick={() => showSuccess("Làm mới thành công")}>
+                <Tooltip placement="right" title={t("refresh")}>
+                  <Button onClick={() => showSuccess(t("refreshSuccess"))}>
                     <Image
                       className="action-icon"
                       preview={false}
@@ -735,8 +733,8 @@ export default function Page() {
                 </Tooltip>
               </li>
               <li key="2">
-                <Tooltip placement="right" title="Mở cổng">
-                  <Button onClick={() => showSuccess("Mở cổng thành công")}>
+                <Tooltip placement="right" title={t("openGate")}>
+                  <Button onClick={() => showSuccess(t("openGateSuccess"))}>
                     <Image
                       className="action-icon"
                       preview={false}
@@ -747,7 +745,7 @@ export default function Page() {
                 </Tooltip>
               </li>
               <li key="3">
-                <Tooltip placement="right" title="In lại">
+                <Tooltip placement="right" title={t("reprint")}>
                   <Button
                     onClick={() => setOpenPrintModal(true)}
                     style={{
@@ -771,7 +769,7 @@ export default function Page() {
                 </Tooltip>
               </li>
               <li key="4">
-                <Tooltip placement="right" title="Truy vấn thông tin container">
+                <Tooltip placement="right" title={t("queryContainerInfo")}>
                   <Button
                     onClick={() => setOpenContainerModal(true)}
                     style={{
@@ -795,7 +793,7 @@ export default function Page() {
                 </Tooltip>
               </li>
               <li key="5">
-                <Tooltip placement="right" title="Thêm blacklist">
+                <Tooltip placement="right" title={t("addBlacklist")}>
                   <Button
                     onClick={() => setOpenBlacklist(true)}
                     style={{
@@ -1429,19 +1427,19 @@ export default function Page() {
                 <Row gutter={12}>
                   <Col span={5}>
                     <CdatePicker
-                      label={"Từ ngày"}
+                      label={t("fromDate")}
                       style={{ width: "100%", height: 36 }}
                     />
                   </Col>
                   <Col span={5}>
                     <CdatePicker
-                      label={"Đến ngày"}
+                      label={t("toDate")}
                       style={{ width: "100%", height: 36 }}
                     />
                   </Col>
                   <Col span={5}>
                     <CInputLabel
-                      label={"Số lệnh"}
+                      label={t("orderNumber")}
                       name="pinNumber"
                       value={containerDetailSelected?.PinCode ?? ""}
                       disabled
@@ -1449,7 +1447,7 @@ export default function Page() {
                   </Col>
                   <Col span={5}>
                     <CInputLabel
-                      label={"Số Container"}
+                      label={t("containerNumber")}
                       name="orderNumber"
                       value={containerDetailSelected?.EIRNo ?? ""}
                       disabled
@@ -1536,216 +1534,264 @@ export default function Page() {
                 width={800}
                 centered
               >
-                <Row gutter={[12, 12]}>
-                  <Col span={24}>
-                    <Input
-                      placeholder={t("containerList.containerPlaceholder")}
-                    />
-                  </Col>
-
-                  <Col span={24}>
-                    <Card
+                <Form form={formContainer} layout="vertical">
+                  <Row gutter={[12, 12]}>
+                    <div
                       style={{
-                        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: "100%",
                       }}
                     >
-                      <Row gutter={[16, 12]}>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Kích cỡ"}
-                            name="containerNumber"
-                            value={containerData?.size}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Trạng thái"}
-                            name="status"
-                            value={containerData?.status}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Vị trí bãi"}
-                            name="location"
-                            value={containerData?.location}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Hướng"}
-                            name="direction"
-                            value={containerData?.direction}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Nội/ngoại"}
-                            name="type"
-                            value={containerData?.type}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Hàng/rỗng"}
-                            name="solution"
-                            value={containerData?.solution}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Phương án vào"}
-                            name="solution"
-                            value={containerData?.solution}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Tàu chuyến"}
-                            name="vessel"
-                            value={containerData?.vessel}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Chuyến nhập/xuất"}
-                            name="voyage"
-                            value={containerData?.voyage}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Ngày vào bãi"}
-                            name="dateIn"
-                            value={containerData?.dateIn}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Ngày ra bãi"}
-                            name="dateOut"
-                            value={containerData?.dateOut}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Hãng tàu"}
-                            name="shippingLine"
-                            value={containerData?.shippingLine}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Trọng lượng"}
-                            name="weight"
-                            value={containerData?.weight}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Nhiệt độ"}
-                            name="temperature"
-                            value={containerData?.temperature}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Số niêm chì"}
-                            name="sealNumber"
-                            value={containerData?.sealNumber}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Quá khổ"}
-                            name="oversize"
-                            value={containerData?.oversize}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Nguy hiểm"}
-                            name="hazardous"
-                            value={containerData?.hazardous}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Tình trạng Cont"}
-                            name="containerCondition"
-                            value={containerData?.containerCondition}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Tình trạng Cont"}
-                            name="containerCondition"
-                            value={containerData?.containerCondition}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"POD/FPOD"}
-                            name="podFpod"
-                            value={containerData?.podFpod}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Số vận đơn"}
-                            name="billOfLading"
-                            value={containerData?.billOfLading}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Số Booking"}
-                            name="bookingNumber"
-                            value={containerData?.bookingNumber}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={12}>
-                          <CInputLabel
-                            label={"Chủ hàng"}
-                            name="consignee"
-                            value={containerData?.consignee}
-                            disabled
-                          />
-                        </Col>
-                        <Col span={24}>
-                          <CInputLabel
-                            label={"Ghi chú"}
-                            name="notes"
-                            value={containerData?.notes}
-                            disabled
-                          />
-                        </Col>
-                      </Row>
-                    </Card>
-                  </Col>
-                </Row>
+                      {/* Search container */}
+                      <Col span={12}>
+                        <CInputLabel
+                          label={t("containerList.containerPlaceholder")}
+                          onChange={(e) => setContainerNo(e.target.value)}
+                        />
+                      </Col>
+                      <Col span={6}>
+                        <Button
+                          className="btn-query"
+                          onClick={() => getDetailCont(containerNo)}
+                          style={{
+                            padding: "17px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            textAlign: "center",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            width: "100%",
+                          }}
+                        >
+                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        </Button>
+                      </Col>
+                    </div>
+
+                    <Col span={24}>
+                      <Card
+                        style={{
+                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                        }}
+                      >
+                        <Row gutter={[16, 12]}>
+                          <Col span={12}>
+                            <Form.Item
+                              name="localSztp"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("size")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="status"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("status")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="location"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("yardPosition")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="direction"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("direction")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item name="type" style={{ marginBottom: 0 }}>
+                              <CInputLabel
+                                label={t("domesticForeign")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="solution"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("fullEmpty")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="solutionIn"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("entrySolution")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="vessel"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("vesselTrip")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="voyage"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("importExportTrip")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="dateIn"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("yardEntryDate")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="dateOut"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("yardExitDate")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="shippingLine"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("carrier")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="weight"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("weight")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="temperature"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("temperature")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="sealNumber"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("sealNumber")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="oversize"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("overSize")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="hazardous"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("dangerous")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="containerCondition"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("containerStatus")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="containerCondition2"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("containerStatus")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="podFpod"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label="POD/FPOD" disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="billOfLading"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("billOfLading")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="bookingNumber"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel
+                                label={t("bookingNumber")}
+                                disabled
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="consignee"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("shipper")} disabled />
+                            </Form.Item>
+                          </Col>
+                          <Col span={24}>
+                            <Form.Item name="notes" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("notes")} disabled />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </Card>
+                    </Col>
+                  </Row>
+                </Form>
               </Modal>
             )}
             {openBlacklistModal && (
@@ -1769,10 +1815,13 @@ export default function Page() {
                           name="containerNo"
                           style={{ marginBottom: 0 }}
                           rules={[
-                            { required: true, message: "Vui lòng nhập số xe!" },
+                            {
+                              required: true,
+                              message: t("pleaseEnterTruckNumber"),
+                            },
                           ]}
                         >
-                          <CInputLabel label="Số xe" />
+                          <CInputLabel label={t("truckNumber")} />
                         </Form.Item>
                       </Col>
                       <Col span={24}>
@@ -1780,12 +1829,12 @@ export default function Page() {
                           style={{ marginBottom: 0 }}
                           name="reason"
                           rules={[
-                            { required: true, message: "Vui lòng nhập lý do!" },
+                            { required: true, message: t("pleaseEnterReason") },
                           ]}
                         >
                           <Input.TextArea
                             style={{ minHeight: "200px" }}
-                            placeholder="Lý do"
+                            placeholder={t("reason")}
                           />
                         </Form.Item>
                       </Col>
@@ -1810,8 +1859,7 @@ export default function Page() {
                           color: "#265b8e",
                         }}
                       >
-                        <IoAddCircleOutline size={20} />{" "}
-                        {"Thêm vào danh sách đen"}
+                        <IoAddCircleOutline size={20} /> {t("addToBlacklist")}
                       </Button>
                     </div>
                   </Form>

@@ -14,3 +14,135 @@ html.dark {
 [class*="layoutType"] .content4.hideContent {
   display: none !important;
 }
+
+// Responsive Design for LayoutContent
+// Tablet breakpoint (768px - 1024px)
+@media (max-width: 1024px) and (min-width: 769px) {
+  // Layout type 15 adjustments for tablet
+  section[style*="display: flex"] {
+    gap: 8px !important;
+
+    section[style*="flex: 0.3"] {
+      flex: 0.4 !important;
+      width: 40% !important;
+    }
+
+    section[style*="flex: 1"] {
+      flex: 0.6 !important;
+      width: 60% !important;
+    }
+  }
+
+  // Layout type 16 adjustments for tablet
+  section[style*="flex: 7"] {
+    flex: 6 !important;
+    width: 60% !important;
+  }
+
+  section[style*="flex: 3"] {
+    flex: 4 !important;
+    width: 40% !important;
+  }
+}
+
+// Mobile breakpoint (up to 768px)
+@media (max-width: 768px) {
+  // Layout type 15 - stack vertically on mobile
+  section[style*="display: flex"] {
+    flex-direction: column !important;
+    gap: 8px !important;
+
+    section[style*="flex: 0.3"] {
+      flex: none !important;
+      width: 100% !important;
+      order: 1;
+    }
+
+    section[style*="flex: 1"] {
+      flex: none !important;
+      width: 100% !important;
+      order: 2;
+    }
+  }
+
+  // Layout type 16 - stack vertically on mobile
+  section[style*="flex: 7"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 3"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+  }
+
+  // Reduce padding for mobile
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    padding: 8px !important;
+  }
+
+  // Ensure proper spacing
+  section[style*="marginBottom: 12px"] {
+    margin-bottom: 8px !important;
+  }
+}
+
+// Small mobile breakpoint (up to 480px)
+@media (max-width: 480px) {
+  // Further reduce padding for very small screens
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    padding: 6px !important;
+  }
+
+  // Reduce gaps
+  section[style*="display: flex"] {
+    gap: 6px !important;
+  }
+
+  section[style*="marginBottom: 12px"] {
+    margin-bottom: 6px !important;
+  }
+}
+
+// Landscape orientation adjustments for mobile
+@media (max-width: 768px) and (orientation: landscape) {
+  // Optimize for landscape mode
+  section[style*="display: flex"] {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+
+    section[style*="flex: 0.3"] {
+      flex: 0.4 !important;
+      width: 40% !important;
+      order: 1;
+    }
+
+    section[style*="flex: 1"] {
+      flex: 0.6 !important;
+      width: 60% !important;
+      order: 2;
+    }
+  }
+
+  // Layout type 16 landscape
+  section[style*="flex: 7"] {
+    flex: 6 !important;
+    width: 60% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 3"] {
+    flex: 4 !important;
+    width: 40% !important;
+    order: 2;
+  }
+}

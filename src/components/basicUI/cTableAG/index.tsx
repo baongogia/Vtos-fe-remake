@@ -13,8 +13,6 @@ import {
   RowDoubleClickedEvent,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import "@ag-grid-community/styles/ag-grid.css";
-import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import { useTranslations } from "next-intl";
@@ -89,13 +87,15 @@ interface AgGridComponentProps {
   exportFileName?: string;
   exportDecorated?: boolean;
   importComponent?: React.ReactNode;
-  pagination?: boolean; // Thêm prop pagination để bật/tắt phân trang
+  pagination?: boolean;
   paginationPageSize?: number;
+  paginationCurrentPage?: number;
   onChangePage?: (page: number, pageSize: number) => void;
   onQuicksearch?: (
     searchText: string,
     showFilterModal: any[],
-    filterValues: string
+    filterValues: string,
+    pageSize: number
   ) => void; // Thêm prop onQuicksearch để xử lý tìm kiếm nhanh
   total?: number; // Thêm prop total để custom tổng số dòng
 }
@@ -139,6 +139,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   importComponent,
   pagination = false, // Thêm default value cho pagination
   paginationPageSize = 10,
+  paginationCurrentPage = 1,
   onChangePage,
   onQuicksearch,
   total,
@@ -712,12 +713,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   }, [loading]);
 
   const overlayLoadingTemplate = `
-  <div class="containerr">
-    <div class="loading-wave">
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
+  <div className="containerr">
+    <div className="loading-wave">
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
     </div>
   </div>
 `;
@@ -763,7 +764,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     });
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
   const [pageSize, setPageSize] = useState(paginationPageSize);
 
   // Tính toán dữ liệu hiển thị theo trang
@@ -779,10 +780,26 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     if (firstQuicksearchRef.current <= 2) {
       return;
     }
-    if (onQuicksearch) {
-      onQuicksearch(searchText, selectedFilterColumns, filterValues);
+
+    // Reset page to 1 when search parameters change
+    if (pagination && currentPage !== 1) {
+      setCurrentPage(1);
+      if (onChangePage) {
+        console.log("pageSize", pageSize);
+        onChangePage(1, pageSize);
+      }
     }
-  }, [selectedFilterColumns, searchText, filterValues, onQuicksearch]);
+
+    if (onQuicksearch) {
+      onQuicksearch(searchText, selectedFilterColumns, filterValues, pageSize);
+    }
+  }, [
+    selectedFilterColumns,
+    searchText,
+    filterValues,
+    onQuicksearch,
+    pageSize,
+  ]);
 
   return (
     <div>
@@ -989,16 +1006,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             }
             showSizeChanger
             onChange={(page, size) => {
+              console.log(`Page changed to ${page} with size ${size}`);
+
               setCurrentPage(page);
               setPageSize(size);
               if (onChangePage) {
-                // const totalCount =
-                //   typeof total === "number"
-                //     ? total
-                //     : isFiltered
-                //     ? filteredData.length
-                //     : rowData.length;
-                // const totalPage = Math.ceil(totalCount / size);
                 onChangePage(page, size);
               }
             }}
