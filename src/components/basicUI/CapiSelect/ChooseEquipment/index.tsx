@@ -172,6 +172,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       {contextHolder}
       <Input
         placeholder={t("selectEquipment")}
+        style={{
+          display: "flex",
+          alignItems: "center",
+        }}
         value={inputValue}
         className="input-container"
         onClick={showModal}

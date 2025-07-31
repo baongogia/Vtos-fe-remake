@@ -11,8 +11,6 @@ import {
   ValueGetterParams,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import "@ag-grid-community/styles/ag-grid.css";
-import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import React, { useEffect, useMemo, useState } from "react";

@@ -13,8 +13,6 @@ import {
   RowDoubleClickedEvent,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import "@ag-grid-community/styles/ag-grid.css";
-import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import { useTranslations } from "next-intl";
@@ -715,12 +713,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   }, [loading]);
 
   const overlayLoadingTemplate = `
-  <div class="containerr">
-    <div class="loading-wave">
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
-      <div class="loading-bar"></div>
+  <div className="containerr">
+    <div className="loading-wave">
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
+      <div className="loading-bar"></div>
     </div>
   </div>
 `;

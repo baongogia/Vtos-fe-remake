@@ -215,7 +215,7 @@ export default function SiderCD() {
                         height: 75,
                         borderRadius: 14,
                         background: `linear-gradient(to right, #0d47a1, #1e88e5)`,
-                        opacity: 0.85,
+                        boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.4)",
                         transform: "translateX(-2.7px)",
                         cursor: "pointer",
                       }}

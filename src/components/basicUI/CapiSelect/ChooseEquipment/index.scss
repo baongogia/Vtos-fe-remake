@@ -22,3 +22,192 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+// Responsive Design for InputEquipment
+// Tablet breakpoint (768px - 1024px)
+@media (max-width: 1024px) and (min-width: 769px) {
+  .input-container {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .equipment-modal {
+    .ant-modal {
+      width: 90vw !important;
+      max-width: 700px;
+    }
+
+    .ant-modal-body {
+      padding: 16px;
+    }
+
+    // Modal content adjustments
+    div[style*="display: flex"] {
+      gap: 8px;
+
+      > div {
+        flex: 1;
+      }
+    }
+
+    // List adjustments
+    .ant-list {
+      .ant-list-item {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+// Mobile breakpoint (up to 768px)
+@media (max-width: 768px) {
+  .input-container {
+    height: 44px;
+    font-size: 16px; // Prevent zoom on iOS
+  }
+
+  .equipment-modal {
+    .ant-modal {
+      width: 95vw !important;
+      max-width: none;
+      margin: 10px;
+    }
+
+    .ant-modal-body {
+      padding: 12px;
+    }
+
+    // Modal header adjustments
+    div[style*="position: absolute"] {
+      padding: 8px;
+
+      h2 {
+        font-size: 16px;
+        margin-bottom: 8px;
+        padding: 8px;
+      }
+    }
+
+    // Modal content - stack vertically on mobile
+    div[style*="display: flex"] {
+      flex-direction: column !important;
+      gap: 12px;
+
+      > div {
+        flex: none !important;
+        width: 100% !important;
+      }
+    }
+
+    // List adjustments for mobile
+    .ant-list {
+      max-height: 200px !important;
+
+      .ant-list-item {
+        padding: 12px;
+        font-size: 14px;
+        min-height: 44px; // Touch target size
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    // Typography adjustments
+    .ant-typography {
+      font-size: 14px !important;
+      margin-bottom: 8px !important;
+    }
+  }
+}
+
+// Small mobile breakpoint (up to 480px)
+@media (max-width: 480px) {
+  .input-container {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .equipment-modal {
+    .ant-modal {
+      width: 98vw !important;
+      margin: 5px;
+    }
+
+    .ant-modal-body {
+      padding: 8px;
+    }
+
+    // Modal header for very small screens
+    div[style*="position: absolute"] {
+      padding: 6px;
+
+      h2 {
+        font-size: 14px;
+        margin-bottom: 6px;
+        padding: 6px;
+      }
+    }
+
+    // List for very small screens
+    .ant-list {
+      max-height: 150px !important;
+
+      .ant-list-item {
+        padding: 8px;
+        font-size: 13px;
+        min-height: 40px;
+      }
+    }
+
+    // Typography for very small screens
+    .ant-typography {
+      font-size: 13px !important;
+      margin-bottom: 6px !important;
+    }
+  }
+}
+
+// Landscape orientation adjustments for mobile
+@media (max-width: 768px) and (orientation: landscape) {
+  .equipment-modal {
+    .ant-modal {
+      width: 90vw !important;
+      height: 80vh !important;
+    }
+
+    // Optimize for landscape
+    div[style*="display: flex"] {
+      flex-direction: row !important;
+      gap: 8px;
+
+      > div {
+        flex: 1 !important;
+      }
+    }
+
+    .ant-list {
+      max-height: 60vh !important;
+    }
+  }
+}
+
+// Touch device optimizations
+@media (hover: none) and (pointer: coarse) {
+  .input-container {
+    &:active {
+      transform: scale(0.98);
+      transition: transform 0.1s ease;
+    }
+  }
+
+  .equipment-modal {
+    .ant-list-item {
+      &:active {
+        background-color: rgba(255, 255, 255, 0.8) !important;
+        transform: scale(0.98);
+        transition: all 0.1s ease;
+      }
+    }
+  }
+}

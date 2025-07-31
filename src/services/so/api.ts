@@ -122,3 +122,11 @@ export const changeJobPositionDaoChuyen = (id: string, data: any) => {
 export const completeJobChe = (id: string, data: any) => {
   return api.put(`/v1/so/che/complete-yard-job/${id}`, data);
 };
+// Gate
+export const getContInforGate = (cntrNo: string) => {
+  return api.get(`/v1/so/gate/container-information?cntrNo=${cntrNo}`);
+};
+
+export const getALlGateList = () => {
+  return api.get(`/v1/dropdown-thiet-bi-cong`);
+};

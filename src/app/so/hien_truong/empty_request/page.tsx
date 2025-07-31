@@ -13,9 +13,10 @@ import LayoutContent from "./../../../../components/layoutContent/index";
 import { ColDef } from "@ag-grid-community/core";
 import "./style.scss";
 import { showError } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 
 export default function page() {
-  // const t = useTranslations();
+  const t = useTranslations("EmptyRequest");
   const [search, setSearch] = useState("");
   const [selectedValue, setSelectedValue] = useState("");
   const gridRef = useRef<AgGridReact>(null);
@@ -64,11 +65,11 @@ export default function page() {
   const rowDataContainerDetail: any[] = [];
 
   const columnDefsContainerDetail: ColDef[] = [
-    { headerName: "Số Container", field: "containerQuantity", width: 160 },
-    { headerName: "TT", field: "TT", width: 130 },
-    { headerName: "Vị trí", field: "location", width: 140 },
-    { headerName: "Tồn bãi", field: "unknow", width: 100 },
-    { headerName: "Cảng đích", field: "fpod", width: 140 },
+    { headerName: t("containerNumber"), field: "containerQuantity", width: 160 },
+    { headerName: t("status"), field: "TT", width: 130 },
+    { headerName: t("location"), field: "location", width: 140 },
+    { headerName: t("yardStock"), field: "unknow", width: 100 },
+    { headerName: t("destinationPort"), field: "fpod", width: 140 },
   ];
 
   const rowDataContainer = [
@@ -187,10 +188,10 @@ export default function page() {
   ];
 
   const columnDefsContainer: ColDef[] = [
-    { headerName: "Số lệnh", field: "EIRNo", width: 160 },
-    { headerName: "Số xe", field: "TruckNo", width: 150 },
+    { headerName: t("orderNumber"), field: "EIRNo", width: 160 },
+    { headerName: t("truckNumber"), field: "TruckNo", width: 150 },
     {
-      headerName: "Thời gian",
+      headerName: t("time"),
       field: "TimeIn",
       width: 100,
       valueFormatter: (params) =>
@@ -210,7 +211,7 @@ export default function page() {
             <Col span={16}>
               <Input
                 className="input-search"
-                placeholder="Tìm kiếm số lệnh hoặc số xe"
+                placeholder={t("searchPlaceholder")}
                 value={search}
                 onChange={handleSearch}
                 allowClear
@@ -223,8 +224,8 @@ export default function page() {
                 style={{ width: "100%" }}
                 onChange={handleChange}
                 options={[
-                  { value: "EIRNo", label: "--Số lệnh--" },
-                  { value: "TruckNo", label: "--Số xe--" },
+                  { value: "EIRNo", label: t("orderNumberLabel") },
+                  { value: "TruckNo", label: t("truckNumberLabel") },
                 ]}
               />
             </Col>
@@ -253,30 +254,30 @@ export default function page() {
             className="top card-top"
             title={
               <div className="top__title">
-                <h1>Số lệnh: {selectedContainer?.EIRNo}</h1>
+                <h1>{t("orderNumberTitle")}: {selectedContainer?.EIRNo}</h1>
               </div>
             }
           >
             <div className="top__content">
               <Row gutter={[16, 8]}>
                 <Col span={4} className="top__content--item">
-                  <span>Hãng khai thác: </span>
+                  <span>{t("operator")}: </span>
                   <span>{selectedContainer?.OprID}</span>
                 </Col>
                 <Col span={4} className="top__content--item">
-                  <span>Kích cỡ: </span>
+                  <span>{t("size")}: </span>
                   <span>{selectedContainer?.ISO_SZTP}</span>
                 </Col>
                 <Col span={6} className="top__content--item">
-                  <span>Số Booking: </span>
+                  <span>{t("bookingNumber")}: </span>
                   <span>{selectedContainer?.BookingNo}</span>
                 </Col>
                 <Col span={6} className="top__content--item">
-                  <span>Cảng dỡ/ cảng đích: </span>
+                  <span>{t("dischargePort")}: </span>
                   <span>
                     {selectedContainer?.POD
                       ? selectedContainer?.POD / selectedContainer?.FPOD
-                      : ".../..."}
+                      : t("noData")}
                   </span>
                 </Col>
               </Row>
@@ -288,7 +289,7 @@ export default function page() {
                 <Input
                   className="input-container"
                   name="containerNo"
-                  placeholder="Số Container"
+                  placeholder={t("containerNumberPlaceholder")}
                   style={{ width: "100%" }}
                 />
               </Col>
@@ -299,8 +300,8 @@ export default function page() {
                   style={{ width: "100%" }}
                   // onChange={(value) => setBlockValue(value)}
                   options={[
-                    { value: "1", label: "--Chọn block--" },
-                    { value: "A", label: "A" },
+                    { value: "1", label: t("selectBlockLabel") },
+                    { value: "A", label: t("blockA") },
                   ]}
                 />
               </Col>
@@ -311,8 +312,8 @@ export default function page() {
                   style={{ width: "100%" }}
                   // onChange={(value) => setRegionValue(value)}
                   options={[
-                    { value: "1", label: "--Chọn Vùng--" },
-                    { value: "A", label: "MR" },
+                    { value: "1", label: t("selectRegionLabel") },
+                    { value: "A", label: t("regionMR") },
                   ]}
                 />
               </Col>
@@ -322,10 +323,10 @@ export default function page() {
                   type="primary"
                   style={{ width: "100%" }}
                   onClick={() =>
-                    showError("Load fail/ Không có dữ liệu Cont stacking")
+                    showError(t("loadFailMessage"))
                   }
                 >
-                  Nạp dữ liệu
+                  {t("loadData")}
                 </Button>
               </Col>
             </Row>
@@ -351,28 +352,28 @@ export default function page() {
               <Col span={20}>
                 <Row className="row">
                   <Col span={24} className="textTitle">
-                    <span>Số Container: </span>
+                    <span>{t("containerNumber")}: </span>
                     <span>{selectedContainer?.containerNo}</span>
                   </Col>
                   <Col span={24} className="">
-                    <span>Vị trí cont: </span>
+                    <span>{t("containerPosition")}: </span>
                     <span>{selectedContainer?.location}</span>
                   </Col>
                   <Col span={24} className="">
-                    <span>Thiết bị: </span>
+                    <span>{t("equipment")}: </span>
                     <span>{selectedContainer?.device}</span>
                   </Col>
                 </Row>
                 <Row className="row">
                   <Col span={24} className="text">
-                    <span>Ghi chú: </span>
+                    <span>{t("notes")}: </span>
                   </Col>
                 </Row>
               </Col>
               <Col span={4}>
                 <Button
                   className="btn-confirm"
-                  onClick={() => showError("Vui lòng xác định số container")}
+                  onClick={() => showError(t("pleaseDefineContainer"))}
                   style={{ width: "100%", height: "100%" }}
                   type="primary"
                 >

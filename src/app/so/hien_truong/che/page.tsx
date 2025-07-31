@@ -331,7 +331,7 @@ function CHE() {
 
   const getContainerSizeReal = (isoSztp: string): number | null => {
     if (!isoSztp) return null;
-    if (isoSztp.startsWith("4") || ['L', 'M', 'N'].includes(isoSztp)) return 40;
+    if (isoSztp.startsWith("4") || ["L", "M", "N"].includes(isoSztp)) return 40;
     if (isoSztp.startsWith("2")) return 20;
     return null;
   };
@@ -459,7 +459,7 @@ function CHE() {
               c.cntrDetailCD !== selectedContainer.cntrDetailCD)
         );
         if (!below) {
-          msg = "Cont bị hổng chân";
+          msg = t("container_no_container_below");
         } else {
           const belowSize = getContainerSize(below.isoSztp);
           const newSize = getContainerSize(selectedContainer.isoSztp);

@@ -464,9 +464,8 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                 ref={selectorRef}
               ></div>
               {Object.keys(moduleData).map((groupKey, index) => (
-                <>
+                <React.Fragment key={groupKey}>
                   <a
-                    key={groupKey}
                     href={
                       categoriesData[groupKey]?.[0]?.link ||
                       moduleData[groupKey]?.link ||
@@ -519,7 +518,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                       ></canvas>
                     )}
                   </a>
-                </>
+                </React.Fragment>
               ))}
             </nav>
           </div>

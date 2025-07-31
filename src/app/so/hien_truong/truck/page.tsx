@@ -9,7 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import classNames from "classnames";
-import { FaTractor, FaDownload, FaUpload, FaSyncAlt } from "react-icons/fa";
+import { FaDownload, FaUpload, FaSyncAlt } from "react-icons/fa";
 
 const equipmentList: Equipment[] = [
   { EQU_NO: "CP1", MKR_NAME: "DK CP1" },
@@ -114,33 +114,7 @@ const dataSourceTable1 = [
   },
 ];
 
-const columnsTable1 = [
-  {
-    title: "Số Container",
-    dataIndex: "container",
-    key: "container",
-  },
-  {
-    title: "Công việc",
-    dataIndex: "job",
-    key: "job",
-  },
-  {
-    title: "Vị trí hạ",
-    dataIndex: "dropPosition",
-    key: "dropPosition",
-  },
-  {
-    title: "Cẩu bãi",
-    dataIndex: "crane",
-    key: "crane",
-  },
-  {
-    title: "Vị trí nâng",
-    dataIndex: "liftPosition",
-    key: "liftPosition",
-  },
-];
+
 
 interface RowData {
   CntrNo: string;
@@ -159,7 +133,7 @@ export default function Trucker() {
   const gridRef = useRef<AgGridReact>(null);
   const [isTractorModalOpen, setIsTractorModalOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] =
-    useState<string>("Chọn thiết bị....");
+    useState<string>(t("selectEquipment"));
   const [selectedButton, setSelectedButton] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
 
@@ -169,6 +143,34 @@ export default function Trucker() {
   const handleButtonClick = (buttonType: string) => {
     setSelectedButton(buttonType);
   };
+
+  const columnsTable1 = [
+    {
+      title: t("containerNo"),
+      dataIndex: "container",
+      key: "container",
+    },
+    {
+      title: t("job"),
+      dataIndex: "job",
+      key: "job",
+    },
+    {
+      title: t("laPo"),
+      dataIndex: "dropPosition",
+      key: "dropPosition",
+    },
+    {
+      title: t("yardCrane"),
+      dataIndex: "crane",
+      key: "crane",
+    },
+    {
+      title: t("liPo"),
+      dataIndex: "liftPosition",
+      key: "liftPosition",
+    },
+  ];
 
   const columnDefs: ColDef[] = [
     {
@@ -247,11 +249,7 @@ export default function Trucker() {
           </div>
 
           <div className="action-buttons-wrapper">
-            <Button
-              className="modern-btn equipment-btn"
-              onClick={showModal}
-              icon={<FaTractor className="anticon" />}
-            >
+            <Button className="modern-btn equipment-btn" onClick={showModal}>
               {selectedEquipment}
             </Button>
 
