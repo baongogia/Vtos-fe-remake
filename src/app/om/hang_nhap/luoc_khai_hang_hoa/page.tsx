@@ -1782,15 +1782,16 @@ const ProductManifest: React.FC = () => {
     (
       searchText: string | "",
       selectedFilterColumns: any[],
-      filterValues: string | ""
+      filterValues: string | "",
+      paginationSize: number
     ) => {
       if (!searchText && !filterValues) {
         setParams(undefined);
         fetchDataCus(
           currentPage,
-          pageSize,
+          paginationSize,
           undefined,
-          form.getFieldValue("shipKey"),
+          selectedShipKey,
           form.getFieldValue("blNo"),
           form.getFieldValue("fpod")
         );
@@ -1805,14 +1806,14 @@ const ProductManifest: React.FC = () => {
       setParams(params);
       fetchDataCus(
         currentPage,
-        pageSize,
+        paginationSize,
         params,
-        form.getFieldValue("shipKey"),
+        selectedShipKey,
         form.getFieldValue("blNo"),
         form.getFieldValue("fpod")
       );
     },
-    [currentPage, pageSize]
+    []
   );
 
   if (!isClient) {
@@ -1922,9 +1923,24 @@ const ProductManifest: React.FC = () => {
               pagination={true}
               total={total}
               paginationPageSize={pageSize}
+              paginationCurrentPage={currentPage}
               onChangePage={(currentPage, pageSize) => {
+                console.log(
+                  "Current Page:",
+                  currentPage,
+                  "Page Size:",
+                  pageSize
+                );
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
+                fetchDataCus(
+                  currentPage,
+                  pageSize,
+                  params,
+                  selectedShipKey,
+                  form.getFieldValue("blNo"),
+                  form.getFieldValue("fpod")
+                );
               }}
               onQuicksearch={handleQuicksearch}
               showSearch={true}
