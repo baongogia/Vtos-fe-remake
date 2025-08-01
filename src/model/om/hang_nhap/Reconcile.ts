@@ -10,7 +10,7 @@ export interface dtoReconcile {
   cIsoSztp?: string | null;
   cIsLocal?: string | null;
   cLocalSztp?: string | null;
-  cOprCD?: string | null;
+  cOprCd?: string | null;
   cPortCD?: string | null;
   cPod?: string | null;
   cStatus?: string | null;
@@ -19,7 +19,7 @@ export interface dtoReconcile {
   cTemperature?: string | null;
   cClass?: string | null;
   cUnno?: string | null;
-  cId?: string | null;
+  cntrDetailId?: string | null;
   hasCompared?: boolean | null;
   mBLNo?: string | null;
   mCargoTypeCD?: string | null;
@@ -35,9 +35,10 @@ export interface dtoReconcile {
   mIsoSztp?: string | null;
   mIsLocal?: string | null;
   mLocalSztp?: string | null;
-  mOprCD?: string | null;
+  mOprCd?: string | null;
   mPod?: string | null;
-  mId?: string | null;
+  mnfLdId?: string | null;
+  mOprCD?: string | null;
   mSealNo?: string | null;
   mSealNo1?: string | null;
   mSealNo2?: string | null;

@@ -759,7 +759,6 @@ export const reconcileExport = (
   searchFilter: SearchFilter[] = [],
   shipKey: string,
   params?: string,
-  oprCD?: string,
   matchOptions?: string,
   option?: string
 ) => {
@@ -767,9 +766,6 @@ export const reconcileExport = (
   let url = `/v1/om/reconcile-export${queryString}`;
   if (shipKey !== undefined) {
     url += `&shipKey=${shipKey}`;
-  }
-  if (oprCD !== undefined) {
-    url += `&oprCD=${oprCD}`;
   }
   if (params !== undefined) {
     url += `&${params}`;
