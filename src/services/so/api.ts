@@ -130,3 +130,11 @@ export const getContInforGate = (cntrNo: string) => {
 export const getALlGateList = () => {
   return api.get(`/v1/dropdown-thiet-bi-cong`);
 };
+
+export const getListContainerByGate = (cntrNo?: string) => {
+  let url = "/v1/so/gate/list-container";
+  if (cntrNo) {
+    url += `?cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};

@@ -1,6 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess } from "@/hooks/useNotification";
+import {
+  getALlGateList,
+  getContInforGate,
+  getListContainerByGate,
+} from "@/services/so/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
@@ -10,23 +18,126 @@ import {
   Col,
   Divider,
   Form,
+  Image,
   Input,
   Modal,
   Row,
-  Tooltip,
   Tabs,
-  Image,
+  Tooltip,
 } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { IoAddCircleOutline } from "react-icons/io5";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import "./style.scss";
-import { showError, showSuccess } from "@/hooks/useNotification";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CdatePicker from "@/components/basicUI/CdatePicker";
-import { IoAddCircleOutline } from "react-icons/io5";
-import { getContInforGate } from "@/services/so/api";
+
+type ContainerInOutInfo = {
+  cntrNo: string;
+  eirNo: string;
+  gatePlate: string | null;
+  isInOut: "I" | "O" | "S";
+  TruckNo: string;
+  rowguid: string | null;
+};
+
+type ContainerInfoDetail = {
+  BARGE_CALL_SEQ: string | null;
+  BARGE_CODE: string | null;
+  BARGE_YEAR: string | null;
+  BAY_IDX: string | null;
+  BLNo: string | null;
+  BerthDate: string | null;
+  BookingNo: string | null;
+  CARGO_TYPE: string | null;
+  CHZ_GROUP: string | null;
+  CJModeName: string | null;
+  CJMode_CD: string | null;
+  CLASS: string | null;
+  CMDWeight: string | null;
+  CMStatus: string | null;
+  CmdID: string | null;
+  CntrClass: string | null;
+  CntrNo: string | null;
+  CntrNo2: string | null;
+  ContCondition: string | null;
+  CusID: string | null;
+  DG_CD: string | null;
+  DG_CHK: string | null;
+  DMethod_CD: string | null;
+  Driver_PhoneNo: string | null;
+  EIRNo: string | null;
+  EIR_SEQ: string | null;
+  EQU_NO: string | null;
+  ETB: string | null;
+  ETD: string | null;
+  ExVoy: string | null;
+  ExpDate: string | null;
+  ExpPluginDate: string | null;
+  FPOD: string | null;
+  Gate_Plate: string | null;
+  ISO_SZTP: string | null;
+  ImVoy: string | null;
+  InvNo: string | null;
+  IsLocal: string | null;
+  IsTruckBarge: string | null;
+  IssueDate: string | null;
+  LocalSZPT: string | null;
+  Note: string | null;
+  OOG_BACK: string | null;
+  OOG_FRONT: string | null;
+  OOG_LEFT: string | null;
+  OOG_RIGHT: string | null;
+  OOG_TOP: string | null;
+  OprExpDate: string | null;
+  OprID: string | null;
+  PAYMENT_TYPE: string | null;
+  POD: string | null;
+  PayerType: string | null;
+  PinCode: string | null;
+  Port_CD: string | null;
+  ROW_IDX: string | null;
+  RetLocation: string | null;
+  SHIPPER_NAME: string | null;
+  SealNo: string | null;
+  SealNo1: string | null;
+  SealNo2: string | null;
+  ShipID: string | null;
+  ShipKey: string | null;
+  ShipName: string | null;
+  ShipVoy: string | null;
+  ShipYear: string | null;
+  Status: string | null;
+  Survey_CHK: string | null;
+  TERMINAL_CD: string | null;
+  Temperature: string | null;
+  Transist: string | null;
+  TruckNo: string | null;
+  UNNO: string | null;
+  VGM: string | null;
+  Vent: string | null;
+  Vent_Unit: string | null;
+  YARD_ID: string | null;
+  allowed_romooc_weight: string | null;
+  allowed_trailer_weight: string | null;
+  cArea: string | null;
+  cBay: string | null;
+  cBlock: string | null;
+  cRow: string | null;
+  cTier: string | null;
+  romooc_date: string | null;
+  romooc_weight: string | null;
+  rowguid: string | null;
+  trailer_date: string | null;
+  trailer_weight: string | null;
+  trailers_number: string | null;
+};
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -42,26 +153,57 @@ export default function Page() {
   const [openContainerModal, setOpenContainerModal] = useState(false);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [openSearchModal, setOpenSearchModal] = useState(false);
+  const [gateList, setGateList] = useState<string[]>([]);
+  const [rowDataContainerInOutInfo, setRowDataContainerInOutInfo] = useState<
+    ContainerInOutInfo[]
+  >([]);
   // const [openSelectionModal, setOpenSelectionModal] = useState(false);
   // const [selectedContainers, setSelectedContainers] = useState<ContainerInfo[]>([]);
   // const [selectedContainer, setSelectedContainer] = useState<ContainerInfo | null>(null);
   // const [selectedValue, setSelectedValue] = useState("");
 
+  const handleFetchGate = useCallback(async () => {
+    try {
+      const response = await getALlGateList();
+      const data = response.data.map((item: { value: string }) => item.value);
+      setGateList(data);
+      const responseListContByGate = await getListContainerByGate(search);
+      const listContData = responseListContByGate.data.data;
+      setRowDataContainerInOutInfo(listContData);
+    } catch (error) {
+      console.error("Error fetching gate data:", error);
+      showError(t("errorFetchingGateData"));
+    }
+  }, [t]);
+
+  // Danh sách container in/out/survey
+  const columnDefsContainerInOut: ColDef[] = [
+    {
+      headerName: t("queryInfo.containerNumber"),
+      field: "cntrNo",
+      editable: false,
+    },
+    {
+      headerName: "I/O",
+      field: "isInOut",
+      editable: false,
+    },
+    { headerName: t("vehicleInfo.truckNo"), field: "truckNo", editable: false },
+    {
+      headerName: t("vehicleInfo.gatePassNumber"),
+      field: "gatePlate",
+      editable: false,
+    },
+    {
+      headerName: t("eirNo"),
+      field: "eirNo",
+      editable: false,
+    },
+  ];
+
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearch(value);
-
-    if (value.trim() === "") {
-      gridRef2.current?.api.setFilterModel(null);
-    } else {
-      gridRef2.current?.api.setFilterModel({
-        CntrNo: {
-          filterType: "text",
-          type: "contains",
-          filter: value,
-        },
-      });
-    }
   };
 
   const handleSubmit = () => {
@@ -73,98 +215,6 @@ export default function Page() {
       .catch((error) => {
         console.log("Lỗi:", error);
       });
-  };
-
-  type ContainerInfoDetail = {
-    BARGE_CALL_SEQ: string | null;
-    BARGE_CODE: string | null;
-    BARGE_YEAR: string | null;
-    BAY_IDX: string | null;
-    BLNo: string | null;
-    BerthDate: string | null;
-    BookingNo: string | null;
-    CARGO_TYPE: string | null;
-    CHZ_GROUP: string | null;
-    CJModeName: string | null;
-    CJMode_CD: string | null;
-    CLASS: string | null;
-    CMDWeight: string | null;
-    CMStatus: string | null;
-    CmdID: string | null;
-    CntrClass: string | null;
-    CntrNo: string | null;
-    CntrNo2: string | null;
-    ContCondition: string | null;
-    CusID: string | null;
-    DG_CD: string | null;
-    DG_CHK: string | null;
-    DMethod_CD: string | null;
-    Driver_PhoneNo: string | null;
-    EIRNo: string | null;
-    EIR_SEQ: string | null;
-    EQU_NO: string | null;
-    ETB: string | null;
-    ETD: string | null;
-    ExVoy: string | null;
-    ExpDate: string | null;
-    ExpPluginDate: string | null;
-    FPOD: string | null;
-    Gate_Plate: string | null;
-    ISO_SZTP: string | null;
-    ImVoy: string | null;
-    InvNo: string | null;
-    IsLocal: string | null;
-    IsTruckBarge: string | null;
-    IssueDate: string | null;
-    LocalSZPT: string | null;
-    Note: string | null;
-    OOG_BACK: string | null;
-    OOG_FRONT: string | null;
-    OOG_LEFT: string | null;
-    OOG_RIGHT: string | null;
-    OOG_TOP: string | null;
-    OprExpDate: string | null;
-    OprID: string | null;
-    PAYMENT_TYPE: string | null;
-    POD: string | null;
-    PayerType: string | null;
-    PinCode: string | null;
-    Port_CD: string | null;
-    ROW_IDX: string | null;
-    RetLocation: string | null;
-    SHIPPER_NAME: string | null;
-    SealNo: string | null;
-    SealNo1: string | null;
-    SealNo2: string | null;
-    ShipID: string | null;
-    ShipKey: string | null;
-    ShipName: string | null;
-    ShipVoy: string | null;
-    ShipYear: string | null;
-    Status: string | null;
-    Survey_CHK: string | null;
-    TERMINAL_CD: string | null;
-    Temperature: string | null;
-    Transist: string | null;
-    TruckNo: string | null;
-    UNNO: string | null;
-    VGM: string | null;
-    Vent: string | null;
-    Vent_Unit: string | null;
-    YARD_ID: string | null;
-    allowed_romooc_weight: string | null;
-    allowed_trailer_weight: string | null;
-    cArea: string | null;
-    cBay: string | null;
-    cBlock: string | null;
-    cRow: string | null;
-    cTier: string | null;
-    romooc_date: string | null;
-    romooc_weight: string | null;
-    rowguid: string | null;
-    trailer_date: string | null;
-    trailer_weight: string | null;
-    trailers_number: string | null;
   };
 
   const rowDataContainerDetail: ContainerInfoDetail[] = [
@@ -385,86 +435,8 @@ export default function Page() {
         gridRef2.current!.api.refreshCells();
       }, 100);
     }
-  }, [openSearchModal]);
-
-  const rowDataContainer: ContainerInfo[] = [
-    {
-      IsInOut: "I",
-      CntrNo: "ALQU7005611",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "951F6DF1-36FE-4DDA-920F-D71358F5D816",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "BEAU6393256",
-      TruckNo: "51D4567",
-      Gate_Plate: null,
-      EIRNo: "2312200001",
-      rowguid: "483E0EB3-4233-4815-8484-7CD56D026E6F",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "CAIU2837493",
-      TruckNo: "51A88887",
-      Gate_Plate: null,
-      EIRNo: "2410150006",
-      rowguid: "BF077347-DC5F-410E-8515-6C098975F42F",
-    },
-    {
-      IsInOut: "O",
-      CntrNo: "VOSU1805967",
-      TruckNo: "51H7482463",
-      Gate_Plate: null,
-      EIRNo: "2501090002",
-      rowguid: "7A808E2E-0C70-471B-B002-1CD8672B735C",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8187380",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "7726DE8F-508F-49EC-B473-664C5A8F6E8C",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8187246",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "F09E5E06-4B48-4BF6-B149-C43D9DD69BF6",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8152954",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "22362788-748B-4C04-927E-32D13BC245C1",
-    },
-  ];
-
-  const columnDefsContainer: ColDef[] = [
-    { headerName: t("queryInfo.containerNumber"), field: "CntrNo", width: 160 },
-    { headerName: t("containerList.in/out"), field: "IsInOut", width: 150 },
-    { headerName: t("vehicleInfo.truckNo"), field: "TruckNo", width: 120 },
-    {
-      headerName: t("vehicleInfo.gatePassNumber"),
-      field: "Gate_Plate",
-      width: 150,
-    },
-  ];
-
-  type ContainerInfo = {
-    CntrNo: string;
-    EIRNo: string;
-    Gate_Plate: string | null;
-    IsInOut: "I" | "O" | "S";
-    TruckNo: string;
-    rowguid: string | null;
-  };
+    handleFetchGate();
+  }, [openSearchModal, handleFetchGate]);
 
   interface RowData {
     containerNo?: string;
@@ -554,14 +526,6 @@ export default function Page() {
     setSelectedGate(gate);
   };
 
-  const gateList = [
-    "TTP-OUT3",
-    "TTP-OUT2",
-    "TTP-OUT1",
-    "TTP-IN1",
-    "TTP-IN2",
-    "TTP-IN3",
-  ];
   const [tabRects, setTabRects] = useState<
     Array<{ left: number; width: number; height: number }>
   >([]);
@@ -844,7 +808,6 @@ export default function Page() {
                             label={t("commandInfo.shipName")}
                             name="shipName"
                             value={containerDetailSelected?.ShipName ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -858,7 +821,6 @@ export default function Page() {
                                 ? `${containerDetailSelected?.ImVoy} / ${containerDetailSelected?.ExVoy}`
                                 : ""
                             }
-                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
@@ -866,7 +828,6 @@ export default function Page() {
                             label={t("commandInfo.carrier")}
                             name="OprID"
                             value={containerDetailSelected?.OprID ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
@@ -874,7 +835,6 @@ export default function Page() {
                             label={t("commandInfo.cargo")}
                             name="cargo"
                             value={containerDetailSelected?.CARGO_TYPE ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -884,7 +844,6 @@ export default function Page() {
                             label={t("commandInfo.etb")}
                             name="etb"
                             value={containerDetailSelected?.ETB ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -892,7 +851,6 @@ export default function Page() {
                             label={t("commandInfo.etd")}
                             name="etd"
                             value={containerDetailSelected?.ETD ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -902,7 +860,6 @@ export default function Page() {
                             label={t("commandInfo.consignee")}
                             name="shipperName"
                             value={containerDetailSelected?.SHIPPER_NAME ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -912,7 +869,6 @@ export default function Page() {
                             label={t("commandInfo.solution")}
                             name="CJModeName"
                             value={containerDetailSelected?.CJModeName ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -920,7 +876,6 @@ export default function Page() {
                             label={t("commandInfo.method")}
                             name="DMethod_CD"
                             value={containerDetailSelected?.DMethod_CD ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -930,7 +885,6 @@ export default function Page() {
                             label={t("commandInfo.orderCreationDate")}
                             name="IssueDate"
                             value={containerDetailSelected?.IssueDate ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -938,7 +892,6 @@ export default function Page() {
                             label={t("commandInfo.orderDeadlineDate")}
                             name="orderDeadlineDate"
                             value={containerDetailSelected?.IssueDate ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -948,7 +901,6 @@ export default function Page() {
                             label={t("commandInfo.billOfLadingBookingNo")}
                             name="billOfLadingBookingNo"
                             value={containerDetailSelected?.BookingNo ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -956,7 +908,6 @@ export default function Page() {
                             label={t("commandInfo.electronicDeadlineDate")}
                             name="electronicDeadlineDate"
                             value={containerDetailSelected?.ExpDate ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -966,7 +917,6 @@ export default function Page() {
                             label={t("commandInfo.class")}
                             name="class"
                             value={containerDetailSelected?.InvNo ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
@@ -974,7 +924,6 @@ export default function Page() {
                             label={t("commandInfo.unno")}
                             name="unno"
                             value={containerDetailSelected?.Status ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
@@ -982,7 +931,6 @@ export default function Page() {
                             label={t("commandInfo.ventilation")}
                             name="ventilation"
                             value={containerDetailSelected?.CLASS ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="6" className="custom-col">
@@ -990,7 +938,6 @@ export default function Page() {
                             label={t("commandInfo.unit")}
                             name="unit"
                             value={containerDetailSelected?.UNNO ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -1000,7 +947,6 @@ export default function Page() {
                             label={t("commandInfo.cargoType")}
                             name="cargoType"
                             value={containerDetailSelected?.CARGO_TYPE ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -1008,7 +954,6 @@ export default function Page() {
                             label={t("commandInfo.podFpod")}
                             name="podFpod"
                             value={containerDetailSelected?.FPOD ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -1018,7 +963,6 @@ export default function Page() {
                             label={t("commandInfo.transitMode")}
                             name="transitMode"
                             value={containerDetailSelected?.Transist ?? ""}
-                            disabled
                           />
                         </Col>
                         <Col span="12" className="custom-col">
@@ -1026,7 +970,6 @@ export default function Page() {
                             label={t("vehicleInfo.containerReturnLocation")}
                             name="containerReturnLocation"
                             value={containerDetailSelected?.Gate_Plate ?? ""}
-                            disabled
                           />
                         </Col>
                       </Row>
@@ -1042,7 +985,6 @@ export default function Page() {
                                 label={t("queryInfo.pinNumber")}
                                 name="pinNumber"
                                 value={containerDetailSelected?.PinCode ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1050,7 +992,6 @@ export default function Page() {
                                 label={t("queryInfo.orderNumber")}
                                 name="orderNumber"
                                 value={containerDetailSelected?.EIRNo ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1060,7 +1001,6 @@ export default function Page() {
                                 label={t("queryInfo.containerNumber")}
                                 name="containerNumber"
                                 value={containerDetailSelected?.CntrClass ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1068,7 +1008,6 @@ export default function Page() {
                                 label={t("queryInfo.size")}
                                 name="size"
                                 value={containerDetailSelected?.LocalSZPT ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1076,7 +1015,6 @@ export default function Page() {
                                 label={t("queryInfo.isoSize")}
                                 name="isoSize"
                                 value={containerDetailSelected?.ISO_SZTP ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1086,7 +1024,6 @@ export default function Page() {
                                 label={t("queryInfo.block")}
                                 name="block"
                                 value={containerDetailSelected?.cBlock ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1094,7 +1031,6 @@ export default function Page() {
                                 label={t("queryInfo.bay")}
                                 name="bay"
                                 value={containerDetailSelected?.cBay ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1102,7 +1038,6 @@ export default function Page() {
                                 label={t("queryInfo.row")}
                                 name="row"
                                 value={containerDetailSelected?.cRow ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1110,7 +1045,6 @@ export default function Page() {
                                 label={t("queryInfo.tier")}
                                 name="tier"
                                 value={containerDetailSelected?.cTier ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1122,7 +1056,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.RetLocation ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1130,7 +1063,6 @@ export default function Page() {
                                 label={t("queryInfo.equipment")}
                                 name="equipment"
                                 value={containerDetailSelected?.EQU_NO ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1148,7 +1080,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.Gate_Plate ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1156,7 +1087,6 @@ export default function Page() {
                                 label={t("vehicleInfo.chassisType")}
                                 name="chassisType"
                                 value={containerDetailSelected?.EQU_NO ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1168,7 +1098,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.Driver_PhoneNo ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1178,7 +1107,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.Driver_PhoneNo ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1188,7 +1116,6 @@ export default function Page() {
                                 label={t("vehicleInfo.truckNo")}
                                 name="truckNo"
                                 value={containerDetailSelected?.TruckNo ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1198,7 +1125,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.trailer_weight ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="6" className="custom-col">
@@ -1209,7 +1135,6 @@ export default function Page() {
                                   containerDetailSelected?.allowed_trailer_weight ??
                                   ""
                                 }
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1221,7 +1146,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.trailers_number ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="8" className="custom-col">
@@ -1231,7 +1155,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.romooc_weight ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="8" className="custom-col">
@@ -1242,7 +1165,6 @@ export default function Page() {
                                   containerDetailSelected?.allowed_romooc_weight ??
                                   ""
                                 }
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1256,7 +1178,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.trailer_date ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1268,7 +1189,6 @@ export default function Page() {
                                 value={
                                   containerDetailSelected?.romooc_date ?? ""
                                 }
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1305,7 +1225,6 @@ export default function Page() {
                                 label={t("checkInfo.sealNumberHT")}
                                 name="checkInfo.sealNumberHT"
                                 value={containerDetailSelected?.SealNo ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1313,7 +1232,6 @@ export default function Page() {
                                 label={t("checkInfo.sealNumberTT")}
                                 name="sealNumberTT"
                                 value={containerDetailSelected?.SealNo1 ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1323,7 +1241,6 @@ export default function Page() {
                                 label={t("checkInfo.sealNumberKH")}
                                 name="sealNumberKH"
                                 value={containerDetailSelected?.SealNo2 ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1331,7 +1248,6 @@ export default function Page() {
                                 label={t("checkInfo.containerWeight")}
                                 name="containerWeight"
                                 value={containerDetailSelected?.CMDWeight ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1341,7 +1257,6 @@ export default function Page() {
                                 label={t("checkInfo.containerStatus")}
                                 name="containerStatus"
                                 value={containerDetailSelected?.DG_CD ?? ""}
-                                disabled
                               />
                             </Col>
                             <Col span="12" className="custom-col">
@@ -1349,7 +1264,6 @@ export default function Page() {
                                 label={t("checkInfo.containerNotInYard")}
                                 name="containerWeight"
                                 value={containerDetailSelected?.DG_CD ?? ""}
-                                disabled
                               />
                             </Col>
                           </Row>
@@ -1404,8 +1318,8 @@ export default function Page() {
                 <Row>
                   <Col span={24} style={{ marginTop: "10px" }}>
                     <AgGridComponent
-                      rowData={rowDataContainer || []}
-                      columnDefs={columnDefsContainer}
+                      rowData={rowDataContainerInOutInfo}
+                      columnDefs={columnDefsContainerInOut}
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
@@ -1442,7 +1356,6 @@ export default function Page() {
                       label={t("orderNumber")}
                       name="pinNumber"
                       value={containerDetailSelected?.PinCode ?? ""}
-                      disabled
                     />
                   </Col>
                   <Col span={5}>
@@ -1450,7 +1363,6 @@ export default function Page() {
                       label={t("containerNumber")}
                       name="orderNumber"
                       value={containerDetailSelected?.EIRNo ?? ""}
-                      disabled
                     />
                   </Col>
                   <Col span={4}>
@@ -1585,7 +1497,7 @@ export default function Page() {
                               name="localSztp"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("size")} disabled />
+                              <CInputLabel label={t("size")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1593,7 +1505,7 @@ export default function Page() {
                               name="status"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("status")} disabled />
+                              <CInputLabel label={t("status")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1601,7 +1513,7 @@ export default function Page() {
                               name="location"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("yardPosition")} disabled />
+                              <CInputLabel label={t("yardPosition")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1609,15 +1521,12 @@ export default function Page() {
                               name="direction"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("direction")} disabled />
+                              <CInputLabel label={t("direction")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
                             <Form.Item name="type" style={{ marginBottom: 0 }}>
-                              <CInputLabel
-                                label={t("domesticForeign")}
-                                disabled
-                              />
+                              <CInputLabel label={t("domesticForeign")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1625,7 +1534,7 @@ export default function Page() {
                               name="solution"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("fullEmpty")} disabled />
+                              <CInputLabel label={t("fullEmpty")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1633,10 +1542,7 @@ export default function Page() {
                               name="solutionIn"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("entrySolution")}
-                                disabled
-                              />
+                              <CInputLabel label={t("entrySolution")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1644,7 +1550,7 @@ export default function Page() {
                               name="vessel"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("vesselTrip")} disabled />
+                              <CInputLabel label={t("vesselTrip")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1652,10 +1558,7 @@ export default function Page() {
                               name="voyage"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("importExportTrip")}
-                                disabled
-                              />
+                              <CInputLabel label={t("importExportTrip")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1663,10 +1566,7 @@ export default function Page() {
                               name="dateIn"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("yardEntryDate")}
-                                disabled
-                              />
+                              <CInputLabel label={t("yardEntryDate")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1674,7 +1574,7 @@ export default function Page() {
                               name="dateOut"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("yardExitDate")} disabled />
+                              <CInputLabel label={t("yardExitDate")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1682,7 +1582,7 @@ export default function Page() {
                               name="shippingLine"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("carrier")} disabled />
+                              <CInputLabel label={t("carrier")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1690,7 +1590,7 @@ export default function Page() {
                               name="weight"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("weight")} disabled />
+                              <CInputLabel label={t("weight")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1698,7 +1598,7 @@ export default function Page() {
                               name="temperature"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("temperature")} disabled />
+                              <CInputLabel label={t("temperature")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1706,7 +1606,7 @@ export default function Page() {
                               name="sealNumber"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("sealNumber")} disabled />
+                              <CInputLabel label={t("sealNumber")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1714,7 +1614,7 @@ export default function Page() {
                               name="oversize"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("overSize")} disabled />
+                              <CInputLabel label={t("overSize")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1722,7 +1622,7 @@ export default function Page() {
                               name="hazardous"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("dangerous")} disabled />
+                              <CInputLabel label={t("dangerous")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1730,10 +1630,7 @@ export default function Page() {
                               name="containerCondition"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("containerStatus")}
-                                disabled
-                              />
+                              <CInputLabel label={t("containerStatus")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1741,10 +1638,7 @@ export default function Page() {
                               name="containerCondition2"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("containerStatus")}
-                                disabled
-                              />
+                              <CInputLabel label={t("containerStatus")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1752,7 +1646,7 @@ export default function Page() {
                               name="podFpod"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label="POD/FPOD" disabled />
+                              <CInputLabel label="POD/FPOD" />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1760,7 +1654,7 @@ export default function Page() {
                               name="billOfLading"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("billOfLading")} disabled />
+                              <CInputLabel label={t("billOfLading")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1768,10 +1662,7 @@ export default function Page() {
                               name="bookingNumber"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel
-                                label={t("bookingNumber")}
-                                disabled
-                              />
+                              <CInputLabel label={t("bookingNumber")} />
                             </Form.Item>
                           </Col>
                           <Col span={12}>
@@ -1779,12 +1670,12 @@ export default function Page() {
                               name="consignee"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("shipper")} disabled />
+                              <CInputLabel label={t("shipper")} />
                             </Form.Item>
                           </Col>
                           <Col span={24}>
                             <Form.Item name="notes" style={{ marginBottom: 0 }}>
-                              <CInputLabel label={t("notes")} disabled />
+                              <CInputLabel label={t("notes")} />
                             </Form.Item>
                           </Col>
                         </Row>
