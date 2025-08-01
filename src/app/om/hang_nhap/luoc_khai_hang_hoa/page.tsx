@@ -434,9 +434,35 @@ const ProductManifest: React.FC = () => {
             isValid = false;
           }
         });
+      }else {
+        ["class", "unno"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
+        });
       }
 
-      if (data.cargoTypeCD === "DR") {
+      if (data.cargoTypeCD === "DG") {
+        const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
+          [
+            { field: "class", label: t("class") },
+            { field: "unno", label: t("unno") },
+          ];
+
+        dangerousFields.forEach(({ field, label }) => {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
+            isValid = false;
+          }
+        });
+      } else if (data.cargoTypeCD === "DR") {
         const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
           [
             { field: "class", label: t("class") },
@@ -458,6 +484,10 @@ const ProductManifest: React.FC = () => {
           ) {
             isValid = false;
           }
+        });  
+      } else {
+        ["class", "unno", "temperature"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
         });
       }
 
@@ -487,6 +517,10 @@ const ProductManifest: React.FC = () => {
             isValid = false;
           }
         });
+      }else {
+        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
+        });
       }
 
       if (data.cargoTypeCD === "OD") {
@@ -515,6 +549,10 @@ const ProductManifest: React.FC = () => {
             isValid = false;
           }
         });
+      }else {
+        ["class, unno, oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
+        });
       }
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -535,7 +573,16 @@ const ProductManifest: React.FC = () => {
   );
 
   useEffect(() => {
-    if (gridRef.current) {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
@@ -769,6 +816,33 @@ const ProductManifest: React.FC = () => {
       loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
     }
   }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
+
+  const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
+  useEffect(() => {
+    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DR");
+    setReeferDangerousCargo(hasDangerous);
+  }, [rowData]);
+
+  const [dangerousCargo, setDangerousCargo] = useState(false);
+  useEffect(() => {
+    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DG");
+    setDangerousCargo(hasDangerous);
+  }, [rowData]);
+
+  const [oogCargo, setOogCargo] = useState(false);
+  useEffect(() => {
+    const hasOog = rowData.some(row => 
+      row.cargoTypeCD?.includes("OG") || 
+      row.cargoTypeCD?.includes("OO")
+    );
+    setOogCargo(hasOog);
+  }, [rowData]);
+
+  const [odCargo, setOdCargo] = useState(false);
+  useEffect(() => {
+    const hasOd = rowData.some(row => row.cargoTypeCD === "OD");
+    setOdCargo(hasOd);
+  }, [rowData]);
 
   // Column definitions
   const columnDefs: ColDef[] = useMemo(
@@ -1041,6 +1115,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
+        headerClass: (reeferDangerousCargo || dangerousCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1050,6 +1125,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
+        headerClass: (reeferDangerousCargo || dangerousCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1059,6 +1135,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "temperature",
         headerName: t("temperature"),
+        headerClass: reeferDangerousCargo ? "header-with-asterisk" : "",
         type: "string",
         editable: true,
         cellStyle: (params) => {
@@ -1109,6 +1186,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogTop",
         headerName: t("oogTop"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1118,6 +1196,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogLeft",
         headerName: t("oogLeft"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1127,6 +1206,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogRight",
         headerName: t("oogRight"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1136,6 +1216,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogBack",
         headerName: t("oogBack"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1145,6 +1226,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogFront",
         headerName: t("oogFront"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1207,6 +1289,10 @@ const ProductManifest: React.FC = () => {
       handleOwnerScroll,
       isLoadingOwnerOptions,
       itemErrorCellStyle,
+      reeferDangerousCargo,
+      dangerousCargo,
+      oogCargo,
+      odCargo,
     ]
   );
 

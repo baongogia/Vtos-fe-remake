@@ -37,6 +37,8 @@ import { Tooltip } from "antd/lib";
 import Dropdown from "antd/es/dropdown/dropdown";
 import { FiUpload } from "react-icons/fi";
 import { Pagination } from "antd";
+import "@ag-grid-community/styles/ag-grid.css";
+import "@ag-grid-community/styles/ag-theme-quartz.css";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
