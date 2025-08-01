@@ -1348,7 +1348,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             );
           } else {
             showSuccess(
-              mes("success.newCustomersAdded", { count: newEntries.length })
+              mes("success.rowsAdded", { count: newEntries.length })
             );
           }
         }

@@ -399,7 +399,7 @@ const Method = () => {
             })
           );
           showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdrowsAddedded", { count: newRows.length })
           );
         }
 

@@ -407,7 +407,7 @@ const TerminalsList: React.FC = () => {
           // );
 
           showSuccess(
-            mes("success.newCustomersAdded", { count: newEntries.length })
+            mes("success.rowsAdded", { count: newEntries.length })
           );
         }
 

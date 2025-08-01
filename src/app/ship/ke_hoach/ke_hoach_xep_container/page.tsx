@@ -1269,7 +1269,7 @@ export default function ContainerLoadingPlan() {
                     <Form.Item name="pod">
                       <Cselect
                         style={{ width: "100%", height: "36px" }}
-                        label="Cảng đích"
+                        label={t("destinationPort")}
                         onChange={(value) => {
                           setPodValue(value);
                         }}

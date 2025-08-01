@@ -104,7 +104,7 @@ const ContainerInforQuery = () => {
                           form.submit();
                         }
                       }}
-                      label="Số Container"
+                      label={t("cntrNo")}
                     />
                   </Form.Item>
                 </Col>

@@ -290,7 +290,7 @@ function CodeConversion() {
     try {
       if (newRows.length > 0) {
         await Promise.all(newRows.map((row) => addCodeConversion(row)));
-        showSuccess(mes("success.newCustomersAdded", { count: newRows.length }));
+        showSuccess(mes("success.rowsAdded", { count: newRows.length }));
       }
 
       if (updatedRows.length > 0) {

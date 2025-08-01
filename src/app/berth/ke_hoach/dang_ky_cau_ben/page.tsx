@@ -849,7 +849,7 @@ const BerthRegister: React.FC = () => {
           );
 
           showSuccess(
-            mes("success.addSuccess", { count: newEntries.length })
+            mes("success.rowsAdded", { count: newEntries.length })
           );
         }
 

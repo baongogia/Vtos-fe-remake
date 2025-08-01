@@ -311,7 +311,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
                   <CInputLabel
                     disabled
                     value={blockData?.equipment}
-                    label="Thiết bị"
+                    label={t("equipment")}
                     className="input_info"
                   />
                 </Col>

@@ -534,7 +534,7 @@ export default function PLAN() {
             })
           );
           showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.rowsAdded", { count: newRows.length })
           );
         }
 

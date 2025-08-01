@@ -1267,7 +1267,7 @@ const TransitContainer: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.newCustomersAdded", { count: dataNew.length })
+              mes("success.rowsAdded", { count: dataNew.length })
             );
           }
         }

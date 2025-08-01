@@ -85,7 +85,7 @@ function YardTransferOperations() {
       { headerName: t("container"), field: "container" },
       { headerName: t("operator"), field: "hangKhaiThac" },
       { headerName: t("ISO size"), field: "kichCoISO" },
-      { headerName: t("F/E"), field: "fe" },
+      { headerName: t("fullEmpty"), field: "fe" },
       { headerName: t("direction"), field: "huong" },
       { headerName: t("jobType"), field: "loaiCongViec" },
       { headerName: t("fromPosition"), field: "tuViTri" },

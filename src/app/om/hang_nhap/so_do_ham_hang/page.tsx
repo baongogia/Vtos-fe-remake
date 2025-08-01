@@ -506,12 +506,7 @@ const StowageBayPlan: React.FC = () => {
             isValid = false;
           }
         });
-      }else {
-        ["class", "unno", "oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
-        });
       }
-
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
@@ -1336,7 +1331,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
-        headerClass: (reeferDangerousCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1346,7 +1341,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
-        headerClass: (reeferDangerousCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1646,7 +1641,7 @@ const StowageBayPlan: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.newCustomersAdded", { count: newEntries.length })
+              mes("success.rowsAdded", { count: newEntries.length })
             );
           }
         }

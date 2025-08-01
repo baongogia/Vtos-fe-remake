@@ -535,7 +535,7 @@ export default function FPOD() {
             })
           );
           showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.rowsAdded", { count: newRows.length })
           );
         }
 

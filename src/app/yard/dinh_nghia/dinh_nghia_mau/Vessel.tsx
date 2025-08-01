@@ -532,7 +532,7 @@ export default function Vessel() {
             })
           );
           showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.rowsAdded", { count: newRows.length })
           );
         }
 

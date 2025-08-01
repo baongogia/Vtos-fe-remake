@@ -2739,7 +2739,7 @@ function BayDetail({
                 <Col span={12}>
                   <Form.Item name="positionNew" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Vị trí tàu"
+                      label={t("shipPosition")}
                       style={{
                         height: 36,
                         borderRadius: 6,
@@ -2755,7 +2755,7 @@ function BayDetail({
                 <Col span={12}>
                   <Form.Item name="oldPosition" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Vị trí tàu (cũ)"
+                      label={t("oldShipPosition")}
                       style={{
                         fontWeight: "bold",
                         textAlign: "center",
@@ -2770,7 +2770,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="positionYard" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Vị trí bãi"
+                      label={t("yardPosition")}
                       readOnly
                       style={{
                         fontWeight: "bold",
@@ -2786,7 +2786,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="cMaLoaiPT2" style={{ margin: 0 }}>
                     <Cselect
-                      label="Xe đầu kéo"
+                      label={t("tractor")}
                       style={{ width: "100%", height: 36 }}
                       options={tractor.map((t: any) => ({
                         label: t.tractorName,
@@ -2800,7 +2800,7 @@ function BayDetail({
                   <Form.Item name="contCondition" style={{ margin: 0 }}>
                     <Cselect
                       allowClear
-                      label="Trạng thái container"
+                      label={t("containerStatus")}
                       style={{ width: "100%", height: 36 }}
                       options={[
                         {
@@ -2827,7 +2827,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="seal" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Số seal"
+                      label={t("sealNumber")}
                       style={{
                         borderRadius: 6,
                         borderColor: "#448ef7",
@@ -2841,7 +2841,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="sealNo1" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Số niêm chì 1"
+                      label={t("sealNumber1")}
                       style={{
                         borderRadius: 6,
                         borderColor: "#448ef7",
@@ -2855,7 +2855,7 @@ function BayDetail({
                 <Col span={8}>
                   <Form.Item name="sealNo2" style={{ margin: 0 }}>
                     <CInputLabel
-                      label="Số niêm chì 2"
+                      label={t("sealNumber2")}
                       style={{
                         borderRadius: 6,
                         borderColor: "#448ef7",
@@ -2869,7 +2869,7 @@ function BayDetail({
                 <Col span={24}>
                   <Form.Item name="remark" style={{ margin: 0 }}>
                     <Input.TextArea
-                      placeholder="Ghi chú..."
+                      placeholder={t("note")}
                       style={{
                         borderRadius: 6,
                         width: "100%",
@@ -2884,11 +2884,11 @@ function BayDetail({
                   <Row justify="end" gutter={[12, 12]}>
                     <Col>
                       <Popconfirm
-                        title="Xác nhận "
-                        description="Bạn có chắc chắn muốn APRON không?"
+                        title={t("confirm")}
+                        description={t("areYouSureYouWantToAPRON")}
                         onConfirm={handleAPRON}
-                        okText="Xác nhận"
-                        cancelText="Hủy"
+                        okText={t("confirm")}
+                        cancelText={t("cancel")}
                       >
                         <Button
                           style={{
@@ -2906,10 +2906,10 @@ function BayDetail({
                     </Col>
                     <Col>
                       <Popconfirm
-                        title="Xác nhận "
-                        description="Bạn có chắc chắn muốn bắt đầu không?"
+                        title={t("confirm")}
+                        description={t("areYouSureYouWantToStart")}
                         onConfirm={handleStart}
-                        okText="Xác nhận"
+                        okText={t("confirm")}
                         cancelText="Hủy"
                       >
                         <Button
@@ -2927,11 +2927,11 @@ function BayDetail({
                     </Col>
                     <Col>
                       <Popconfirm
-                        title="Xác nhận "
-                        description="Bạn có chắc chắn muốn hoàn tất không?"
+                        title={t("confirm")}
+                        description={t("areYouSureYouWantToComplete")}
                         onConfirm={handleComplete}
-                        okText="Xác nhận"
-                        cancelText="Hủy"
+                        okText={t("confirm")}
+                        cancelText={t("cancel")}
                       >
                         <Button
                           type="primary"
@@ -2951,7 +2951,7 @@ function BayDetail({
       </Modal>
 
       <Modal
-        title="Chọn vị trí tàu (Bay - Row - Tier)"
+        title={t("chooseShipPosition")}
         open={isPositionModalVisible}
         centered
         onCancel={() => setIsPositionModalVisible(false)}

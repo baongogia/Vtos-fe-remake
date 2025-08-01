@@ -434,34 +434,6 @@ const ProductManifest: React.FC = () => {
             isValid = false;
           }
         });
-      }else {
-        ["class", "unno"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
-        });
-      }
-
-      if (data.cargoTypeCD === "DG") {
-        const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
-          [
-            { field: "class", label: t("class") },
-            { field: "unno", label: t("unno") },
-          ];
-
-        dangerousFields.forEach(({ field, label }) => {
-          if (
-            !validateField(
-              label,
-              data[field],
-              true,
-              field,
-              "string",
-              itemId,
-              mes
-            )
-          ) {
-            isValid = false;
-          }
-        });
       } else if (data.cargoTypeCD === "DR") {
         const dangerousFields: Array<{ field: keyof dtoMnfLd; label: string }> =
           [
@@ -548,10 +520,6 @@ const ProductManifest: React.FC = () => {
           ) {
             isValid = false;
           }
-        });
-      }else {
-        ["class, unno, oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
         });
       }
       setRowData((prevRowData) =>
@@ -686,6 +654,12 @@ const ProductManifest: React.FC = () => {
         itemId,
         mes
       );
+
+      if (fieldName === "cargoTypeCD" && event.oldValue !== newValue) {
+        store.dispatch(clearAllItemErrors());
+        validateRowData(event.data);
+      }
+      
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -1432,7 +1406,7 @@ const ProductManifest: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.newCustomersAdded", { count: newEntries.length })
+              mes("success.rowsAdded", { count: newEntries.length })
             );
           }
         }
