@@ -46,4 +46,23 @@ export interface dtoReconcile {
   mTerm?: string | null;
   mTransist?: string | null;
   mUnno?: string | null;
+  mShipCd?: string | null;
+  mShipYear?: string | null;
+  mShipVoy?: string | null;
+  mVgm: boolean;
+  mcCangXd?: string | null;
+  mCargoType?: string | null;
+  mTerminalCd?: string | null;
+  cShipID?: string | null;
+  cShipYear?: string | null;
+  cShipVoy?: string | null;
+  cVgm: boolean;
+  cCJMODEOUTCD?: string | null;
+  cDMethodOUTCD?: string | null;
+  cCargoType?: string | null;
+  cTerminalCd?: string | null;
+  cBooking?: string | null;
+  ccTLHQ?: string | null;
+  cSealNo?: string | null;
+  cLocalSzpt?: string | null;
 }

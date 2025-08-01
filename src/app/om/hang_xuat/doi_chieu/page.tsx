@@ -18,21 +18,17 @@ import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
 import { getCntrSztpMap } from "@/services/ca/api";
 import { reconcileExport, updateImportReconcile } from "@/services/om/api";
 import {
-  getCargoTypeTableNew,
-  getCntrClass,
-  getDeliveryMethodNew,
   getLocalSZPT,
   getOPRShipKey,
   getPORTTableByShipKey,
-  getTerminal,
-  getTransitModeN,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Radio, Row } from "antd";
-import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -50,7 +46,7 @@ interface FormValues {
   status?: string;
   cntrNo?: string[];
   matchOption?: string;
-  listOption?: string;
+  option?: string;
 }
 
 interface ChangedValue {
@@ -67,7 +63,12 @@ const OMReconcile: React.FC = () => {
   const [rowData, setRowData] = useState<dtoReconcile[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
-  const [value, setValue] = useState();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 10;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [total, setTotal] = useState(0);
+  const [params, setParams] = useState<string | undefined>(undefined);
   const isActionRef = useRef("");
   const [fe] = useState([
     { value: "F", label: "Full" },
@@ -91,36 +92,42 @@ const OMReconcile: React.FC = () => {
   const [methodOptions, setMethodOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án giao nhận
-  const [cntrClassOptions, setCntrClassOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [transitMode, setTransitModes] = useState<
+  const [cntrClassOptions] = useState([
+    { value: null, label: "" },
+    { value: "3", label: t("export") },
+    { value: "5", label: t("exportSo") },
+  ]);
+  const [transitMode, setTransitModeOptions] = useState<
     { label: string; value: string }[]
   >([]);
   const [terminalOptions, setTerminalOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [containerStatusOptions, setContainerStatusOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
 
-  const onChangeRadio = (e: RadioChangeEvent) => {
-    setValue(e.target.value);
-  };
+  const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
 
   const fetchAllOptions = useCallback(async () => {
     try {
-      const cargoType = await getCargoTypeTableNew();
-      setCargoOptions(cargoType.data);
-      const method = await getDeliveryMethodNew();
-      setMethodOptions(method.data);
-      const cntrClass = await getCntrClass();
-      const cntrClasss = cntrClass.data.data.map((item: any) => ({
-        label: item.className, // Hiển thị tên
-        value: item.classCode, // Lưu mã
-      }));
-      setCntrClassOptions(cntrClasss);
-      const transitMode = await getTransitModeN();
-      setTransitModes(transitMode.data);
-      const terminal = await getTerminal();
-      setTerminalOptions(terminal.data);
+      await fetchAllDropdownOptions(
+        {
+          setCargoOptions,
+          setMethodOptions,
+          setTransitModeOptions,
+          setTerminalOptions,
+          setContainerStatusOptions,
+        },
+        offsetRef,
+        {
+          cargo: true,
+          method: true,
+          transit: true,
+          terminal: true,
+          containerStatus: true,
+        }
+      );
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -128,23 +135,32 @@ const OMReconcile: React.FC = () => {
 
   const fetchDataCus = useCallback(
     async (
+      currentPage: number,
+      pageSize: number,
+      params?: string,
       shipKey?: string,
       opr?: string,
       status?: string,
       cntrNo?: string[],
       matchOptions?: string,
-      listOption?: string
+      option?: string
     ) => {
       if (!shipKey) {
         showWarning(mes("warning.selectShipFirst"));
         return;
       }
-      if (!opr) {
-        showWarning(mes("warning.selectOpr"));
-        return;
+      setLoading(true);
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
       }
       try {
-        const searchFilter: any = [];
+        const searchFilter: any = [
+          { key: "limit", type: "=", value: pageSize },
+          { key: "offset", type: "=", value: offset },
+        ];
         if (status)
           searchFilter.push({
             key: "status",
@@ -158,22 +174,17 @@ const OMReconcile: React.FC = () => {
             value: cntrNo,
           });
         }
-        if (matchOptions) {
-          searchFilter.push({
-            key: "matchOptions",
-            type: FilterOperationType.EqNull,
-            value: matchOptions,
-          });
-        }
-        if (listOption) {
-          searchFilter.push({
-            key: "listOption",
-            type: FilterOperationType.EqNull,
-            value: listOption,
-          });
-        }
-        const res = await reconcileExport(shipKey, opr, searchFilter);
+
+        const res = await reconcileExport(
+          searchFilter,
+          shipKey,
+          params,
+          opr,
+          matchOptions,
+          option
+        );
         const allData = res.data.data;
+        setTotal(res.data.count);
         setRowData(allData);
         const oprCd = await getOPRShipKey(shipKey);
         setOprOptions(oprCd.data.data);
@@ -183,7 +194,6 @@ const OMReconcile: React.FC = () => {
         setPodOptions(pod.data.data);
         const fpod = await getPORTTableByShipKey(shipKey, "FPOD", "2");
         setFPodOptions(fpod.data.data);
-
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
             showWarning(mes("nofind")); // Không tìm thấy
@@ -433,17 +443,20 @@ const OMReconcile: React.FC = () => {
   }, [rowData, fetchFilteredLocalSZPTOptions]);
 
   const onFinish = (values: FormValues) => {
+    isActionRef.current = "";
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const oprFromForm = form.getFieldValue("oprCD");
     fetchDataCus(
+      currentPage,
+      pageSize,
+      params,
       shipKeyFromForm,
       oprFromForm,
       values.status,
       cntrNo,
       values.matchOption,
-      values.listOption
+      values.option
     );
-    fetchAllOptions();
   };
 
   const toggleModal = () => {
@@ -507,7 +520,7 @@ const OMReconcile: React.FC = () => {
         return !isMatched ? { color: "red" } : { color: "green" };
       } else if (
         matchOption === "all_match" &&
-        (option === "manifest" || option === "spb")
+        (option === "loadingList" || option === "inYard")
       ) {
         const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
         if (hasValidCntrNo) {
@@ -516,7 +529,7 @@ const OMReconcile: React.FC = () => {
         return null;
       } else if (
         (matchOption === "matched" || matchOption === "unmatched") &&
-        (option === "manifest" || option === "spb")
+        (option === "loadingList" || option === "inYard")
       ) {
         const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
         if (hasValidCntrNo) {
@@ -605,6 +618,7 @@ const OMReconcile: React.FC = () => {
         headerName: t("operator"),
         editable: true,
         cellStyle: (params) => {
+          console.log("mOprCd", params.data.mOprCd);
           return applyTextColor(
             params,
             "mOprCd",
@@ -798,6 +812,7 @@ const OMReconcile: React.FC = () => {
             option
           );
         },
+        width: 200,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
@@ -1024,6 +1039,7 @@ const OMReconcile: React.FC = () => {
         headerName: t("operator"),
         editable: true,
         cellStyle: (params) => {
+          console.log("cOprCd", params.data.cOprCd);
           return applyTextColor(
             params,
             "mOprCd",
@@ -1068,11 +1084,19 @@ const OMReconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mStatus",
             "cStatus",
+            "mStatus",
             matchOption,
             option
           );
+        },
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: fe,
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
       {
@@ -1089,12 +1113,18 @@ const OMReconcile: React.FC = () => {
           );
         },
       },
+
       {
         field: "cVgm",
         headerName: t("vgm"),
         editable: true,
+        cellEditor: "agCheckboxCellEditor",
+        cellRenderer: "agCheckboxCellRenderer", // Hiển thị checkbox
         cellStyle: (params) => {
-          return applyTextColor(params, "mVgm", "cVgm", matchOption, option);
+          return {
+            ...applyTextColor(params, "cVgm", "mVgm", matchOption, option),
+            justifyContent: "center",
+          };
         },
       },
       {
@@ -1202,6 +1232,7 @@ const OMReconcile: React.FC = () => {
         cellEditorParams: {
           values: methodOptions,
         },
+
         valueFormatter: (params) => {
           const found = methodOptions.find(
             (item) => item.value === params.value
@@ -1367,21 +1398,50 @@ const OMReconcile: React.FC = () => {
       {
         field: "cCmStatus",
         headerName: t("cmstatus"),
-        editable: true,
+        editable: false,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: containerStatusOptions,
+        },
+        valueFormatter: (params) => {
+          const found = containerStatusOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
         field: "ccTLHQ",
         headerName: t("customsDeclaration"),
-        editable: true,
+        editable: false,
       },
-      { field: "cSealNo", headerName: t("sealNumber"), editable: true },
+      { field: "cSealNo", headerName: t("sealNumber"), editable: false },
       {
         field: "cBooking",
         headerName: t("bookingNumber"),
         editable: true,
       },
     ],
-    [t]
+    [
+      applyTextColor,
+      cargoOptions,
+      cntrClassOptions,
+      fPodOptions,
+      fe,
+      hangNoiNgoaiOptions,
+      matchOption,
+      methodOptions,
+      modeOptions,
+      oprOptions,
+      option,
+      podOptions,
+      portCDOptions,
+      rowOptions,
+      t,
+      terminalOptions,
+      transitMode,
+      containerStatusOptions,
+    ]
   );
 
   const onSave = useCallback(async () => {
@@ -1408,7 +1468,6 @@ const OMReconcile: React.FC = () => {
 
       isActionRef.current = "action";
       setChangedValues([]);
-      fetchDataCus();
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
@@ -1449,18 +1508,61 @@ const OMReconcile: React.FC = () => {
     return fieldPairs.every(([mField, cField]) => row[mField] === row[cField]);
   };
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  // const onFilterTextBoxChanged = useCallback(() => {
+  //   gridRef.current!.api.setGridOption(
+  //     "quickFilterText",
+  //     (document.getElementById("filter-text-box") as HTMLInputElement).value
+  //   );
+  // }, []);
 
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+      paginationSize: number
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          currentPage,
+          paginationSize,
+          undefined,
+          form.getFieldValue("shipKey"),
+          form.getFieldValue("oprCD"),
+          form.getFieldValue("status"),
+          cntrNo,
+          form.getFieldValue("matchOption"),
+          form.getFieldValue("option")
+        );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(
+        currentPage,
+        paginationSize,
+        params,
+        form.getFieldValue("shipKey"),
+        form.getFieldValue("oprCD"),
+        form.getFieldValue("status"),
+        cntrNo,
+        form.getFieldValue("matchOption"),
+        form.getFieldValue("option")
+      );
+    },
+    []
+  );
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -1503,7 +1605,7 @@ const OMReconcile: React.FC = () => {
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("full/empty")}`}
                       options={[
-                        { label: "*", value: null },
+                        { label: "", value: null },
                         { label: "Full", value: "F" },
                         { label: "Empty", value: "E" },
                       ]}
@@ -1511,30 +1613,28 @@ const OMReconcile: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={4}>
-                  <Form.Item name="matchOption" style={{ margin: 0 }}>
-                    <Radio.Group
-                      onChange={onChangeRadio}
-                      value={value}
-                      className="rows-gap"
-                      defaultValue={"allMatch"}
-                    >
-                      <Radio value={"allMatch"}>{t("all")}</Radio>
-                      <Radio value={"matched"}>{t("fit")}</Radio>
-                      <Radio value={"unmatched"}>{t("nofit")}</Radio>
+                  <Form.Item
+                    name="matchOption"
+                    style={{ margin: 0 }}
+                    initialValue="all_match"
+                  >
+                    <Radio.Group>
+                      <Radio value="all_match">{t("all")}</Radio>
+                      <Radio value="matched">{t("fit")}</Radio>
+                      <Radio value="unmatched">{t("nofit")}</Radio>
                     </Radio.Group>
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="listOption" style={{ margin: 0 }}>
-                    <Radio.Group
-                      onChange={onChangeRadio}
-                      value={value}
-                      className="rows-gap"
-                      defaultValue={"allList"}
-                    >
-                      <Radio value={"allList"}>{t("all")}</Radio>
-                      <Radio value={"loadingList"}>{t("exportlist")}</Radio>
-                      <Radio value={"inYard"}>{t("inyard")}</Radio>
+                  <Form.Item
+                    name="option"
+                    style={{ margin: 0 }}
+                    initialValue="all_list"
+                  >
+                    <Radio.Group>
+                      <Radio value="all_list">{t("all")}</Radio>
+                      <Radio value="loadingList">{t("exportlist")}</Radio>
+                      <Radio value="inYard">{t("inyard")}</Radio>
                     </Radio.Group>
                   </Form.Item>
                 </Col>
@@ -1662,12 +1762,33 @@ const OMReconcile: React.FC = () => {
               maxRowsVisible={10}
               columnFlex={0}
               showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+              // inputSearchProps={{
+              //   id: "filter-text-box",
+              //   placeholder: t("search"),
+              //   onInput: onFilterTextBoxChanged,
+              // }}
+              loading={loading}
+              pagination={true}
+              total={total}
+              paginationPageSize={pageSize}
+              paginationCurrentPage={currentPage}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
+                fetchDataCus(
+                  currentPage,
+                  pageSize,
+                  params,
+                  form.getFieldValue("shipKey"),
+                  form.getFieldValue("oprCD"),
+                  form.getFieldValue("status"),
+                  cntrNo,
+                  form.getFieldValue("matchOption"),
+                  form.getFieldValue("option")
+                );
               }}
-              showActionButtons={false}
+              onQuicksearch={handleQuicksearch}
+              showActionButtons={true}
               actionButtonsProps={{
                 hideAdd: true,
                 hideDelete: true,

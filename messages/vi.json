@@ -1843,7 +1843,7 @@
     "deliveryPort": "Cảng giao nhận",
     "transitPort": "Cảng chuyển",
     "full/empty": "Tình trạng",
-    "containerStatus": "Trạng thái container",
+    "containerStatus": "Hàng/rỗng",
     "customsDeclaration": "Tờ khai hải quan",
     "sealNumber": "Số seal",
     "rowadd": "Thêm dòng",
@@ -1870,7 +1870,9 @@
     "select": "Chọn",
     "allChecked": "Tất cả đã kiểm tra",
     "allVGMsChecked": "Tất cả VGM đã kiểm tra",
-    "cmstatus": "Trạng thái containe"
+    "cmstatus": "Trạng thái containe",
+    "export": "Xuất",
+    "exportSo": "Xuất kho"
   },
   "FastVesselTransfer": {
     "select": "Chọn",

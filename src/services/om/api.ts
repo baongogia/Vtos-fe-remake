@@ -756,9 +756,12 @@ export const updateEmpty = (data: dtoCntrDetails) => {
 };
 
 export const reconcileExport = (
+  searchFilter: SearchFilter[] = [],
   shipKey: string,
+  params?: string,
   oprCD?: string,
-  searchFilter: SearchFilter[] = []
+  matchOptions?: string,
+  option?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/reconcile-export${queryString}`;
@@ -767,6 +770,15 @@ export const reconcileExport = (
   }
   if (oprCD !== undefined) {
     url += `&oprCD=${oprCD}`;
+  }
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  if (matchOptions !== undefined) {
+    url += `&matchOptions=${matchOptions}`;
+  }
+  if (option !== undefined) {
+    url += `&option=${option}`;
   }
   return api.get(url);
 };

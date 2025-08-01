@@ -135,7 +135,7 @@ export const fetchAllDropdownOptions = async (
 
     // Thêm phần gọi API cho containerStatus
     if (options.containerStatus && stateSetters.setContainerStatusOptions) {
-      apiCalls.push(getStateMode());
+      apiCalls.push((await getStateMode()).data);
     }
 
     // If no API calls are needed, return empty result

@@ -1878,7 +1878,9 @@
     "select": "Select",
     "allChecked": "All checked",
     "allVGMsChecked": "All VGM checked",
-    "cmstatus": "CmStatus"
+    "cmstatus": "CmStatus",
+    "export": "Export",
+    "exportSo": "Export Storage"
   },
   "FastVesselTransfer": {
     "select": "Select",
