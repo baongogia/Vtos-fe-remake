@@ -73,14 +73,12 @@ export const createCategoriesData = (
       const groupKey = splitMenu[1]; // Lấy key của nhóm (vd: dinh_dang)
       const key = splitMenu[2]; // Lấy key của phân mục (vd: thietketau)
 
-      // Sử dụng title và icon từ groupMapping
-      const groupKeyFormatted =
-        icons[groupKey]?.title || groupKey.replace(/-/g, " ").toUpperCase();
+      const groupKeyFormatted = groupKey; 
       const categoryTitle = menuMapping[key]?.title || key?.replace(/-/g, " ");
 
       // Gán tiêu đề tiếng Việt và icon từ groupMapping
       moduleData[groupKeyFormatted] = {
-        title: icons[groupKey]?.title || groupKeyFormatted, // Gán tiêu đề tiếng Việt
+        title: icons[groupKey]?.title || groupKey.replace(/-/g, " ").toUpperCase(), 
         icon: icons[groupKey]?.icon || icons["default"]?.icon, // Gán icon
         order: icons[groupKey]?.order || 999, // Gán thứ tự, mặc định là 999 nếu không có
         link: `/${menu}`,
@@ -108,9 +106,9 @@ export const createCategoriesData = (
 
         // Điều chỉnh link dựa trên số lượng phân mục
         if (categoriesData[groupKeyFormatted].length === 1) {
-          moduleData[groupKeyFormatted].link = `/${groupKey}`;
+          moduleData[groupKey].link = `/${groupKey}`;
         } else if (categoriesData[groupKeyFormatted].length >= 0) {
-          moduleData[groupKeyFormatted].link = null;
+          moduleData[groupKey].link = null;
         }
       }
     }
