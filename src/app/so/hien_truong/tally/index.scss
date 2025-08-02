@@ -84,6 +84,24 @@ html.dark {
   }
 }
 
+// Enable scrolling for the entire page - only for mobile
+@media (max-width: 768px) {
+  body {
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+
+  html {
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+
+  #__next {
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+}
+
 // Modal styling
 .tally-modal {
   .ant-modal-content {
@@ -1443,4 +1461,536 @@ html.dark {
 
 .ant-radio-checked .ant-radio-inner {
   animation: radioPulse 1s ease-out;
+}
+
+// Responsive styles for tally page
+@media (max-width: 1200px) {
+  .tally-content {
+    padding: 8px;
+
+    .ant-form-item {
+      margin-bottom: 8px;
+    }
+  }
+
+  .tally-modal {
+    .ant-modal-content {
+      width: 90vw;
+      max-width: 900px;
+    }
+  }
+
+  .tally-table {
+    .ant-table-thead > tr > th {
+      font-size: 14px;
+      padding: 10px 6px;
+    }
+
+    .ant-table-tbody > tr > td {
+      font-size: 13px;
+      padding: 8px 6px;
+    }
+  }
+
+  .tally-card-container {
+    height: 120px;
+  }
+
+  .tally-card {
+    .tally-card-title {
+      font-size: 14px;
+    }
+
+    .tally-card-subtitle {
+      font-size: 12px;
+    }
+  }
+
+  .tally-section-title {
+    font-size: 16px;
+    padding: 6px 10px;
+  }
+
+  .tally-modal-title {
+    font-size: 20px;
+  }
+
+  .tally-summary {
+    padding: 16px;
+
+    .tally-summary-label,
+    .tally-summary-value {
+      font-size: 14px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .tally-content {
+    padding: 6px;
+
+    .ant-row {
+      margin: 0 !important;
+    }
+
+    .ant-col {
+      padding: 0 4px !important;
+    }
+  }
+
+  .tally-form {
+    .ant-form-item-label > label {
+      font-size: 13px;
+    }
+
+    // Responsive form layout for tablet
+    .ant-row > .ant-col:nth-child(1) {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 10px;
+    }
+
+    .ant-row > .ant-col:nth-child(2) {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 10px;
+    }
+
+    .ant-row > .ant-col:nth-child(3) {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+  }
+
+  .tally-modal {
+    .ant-modal-content {
+      width: 95vw;
+      max-width: none;
+    }
+
+    .ant-modal-body {
+      padding: 15px;
+    }
+  }
+
+  .tally-table-section {
+    margin-bottom: 15px;
+  }
+
+  .tally-table {
+    .ant-table-thead > tr > th {
+      font-size: 13px;
+      padding: 8px 4px;
+    }
+
+    .ant-table-tbody > tr > td {
+      font-size: 12px;
+      padding: 6px 4px;
+    }
+  }
+
+  .tally-card-container {
+    height: 100px;
+    padding: 3px 8px;
+  }
+
+  .tally-card {
+    margin-bottom: 6px;
+
+    .tally-card-title {
+      font-size: 13px;
+    }
+
+    .tally-card-subtitle {
+      font-size: 11px;
+    }
+  }
+
+  .tally-section-title {
+    font-size: 15px;
+    padding: 5px 8px;
+  }
+
+  .tally-modal-title {
+    font-size: 18px;
+  }
+
+  .tally-summary {
+    padding: 12px;
+    margin-top: 12px;
+
+    .tally-summary-label,
+    .tally-summary-value {
+      font-size: 13px;
+    }
+  }
+
+  .tally-save-btn {
+    font-size: 14px;
+    padding: 4px 16px;
+  }
+
+  .job-toggle-section {
+    padding: 10px 12px;
+
+    .title-main {
+      font-size: 16px;
+    }
+  }
+
+  .tally-container-list {
+    height: 50vh;
+  }
+
+  .tally-container-card {
+    margin-bottom: 8px;
+
+    .container-number {
+      flex: 0 0 80px;
+
+      .prefix {
+        font-size: 16px;
+      }
+
+      .suffix {
+        font-size: 12px;
+      }
+    }
+
+    .container-details {
+      .detail-value {
+        font-size: 10px;
+        padding: 1px 4px;
+        max-width: 80px;
+      }
+    }
+  }
+
+  .tally-bay-container {
+    padding: 10px;
+  }
+
+  .tally-hatch-row {
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
+  .tally-hatch-label {
+    font-size: 14px;
+    min-width: 80px;
+    padding-right: 10px;
+    margin-right: 10px;
+  }
+
+  .tally-bay-card {
+    min-width: 60px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tally-content {
+    padding: 4px;
+  }
+
+  .tally-form {
+    .ant-form-item-label > label {
+      font-size: 12px;
+    }
+
+    // Responsive form layout for mobile
+    .ant-row > .ant-col {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 8px;
+    }
+
+    .ant-row .ant-row > .ant-col {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 6px;
+    }
+
+    // Reduce gutter for mobile
+    .ant-row {
+      margin: 0 -3px !important;
+    }
+
+    .ant-row .ant-row {
+      margin: 0 -3px !important;
+    }
+  }
+
+  .tally-modal {
+    .ant-modal-content {
+      width: 98vw;
+    }
+
+    .ant-modal-body {
+      padding: 10px;
+    }
+  }
+
+  .tally-table {
+    .ant-table-thead > tr > th {
+      font-size: 12px;
+      padding: 6px 3px;
+    }
+
+    .ant-table-tbody > tr > td {
+      font-size: 11px;
+      padding: 4px 3px;
+    }
+  }
+
+  .tally-card-container {
+    height: 80px;
+    padding: 2px 6px;
+  }
+
+  .tally-card {
+    margin-bottom: 4px;
+
+    .tally-card-title {
+      font-size: 12px;
+    }
+
+    .tally-card-subtitle {
+      font-size: 10px;
+    }
+  }
+
+  .tally-section-title {
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+
+  .tally-modal-title {
+    font-size: 16px;
+  }
+
+  .tally-summary {
+    padding: 8px;
+    margin-top: 8px;
+
+    .tally-summary-label,
+    .tally-summary-value {
+      font-size: 12px;
+    }
+  }
+
+  .tally-save-btn {
+    font-size: 13px;
+    padding: 3px 12px;
+  }
+
+  .job-toggle-section {
+    padding: 8px 10px;
+
+    .title-main {
+      font-size: 14px;
+    }
+  }
+
+  .tally-container-list {
+    height: 45vh;
+  }
+
+  .tally-container-card {
+    margin-bottom: 6px;
+
+    .container-number {
+      flex: 0 0 70px;
+
+      .prefix {
+        font-size: 14px;
+      }
+
+      .suffix {
+        font-size: 11px;
+      }
+    }
+
+    .container-details {
+      .detail-value {
+        font-size: 9px;
+        padding: 1px 3px;
+        max-width: 70px;
+      }
+    }
+  }
+
+  .tally-bay-container {
+    padding: 8px;
+  }
+
+  .tally-hatch-row {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .tally-hatch-label {
+    font-size: 13px;
+    min-width: 70px;
+    padding-right: 8px;
+    margin-right: 8px;
+  }
+
+  .tally-bay-card {
+    min-width: 50px;
+    height: 28px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tally-content {
+    padding: 3px;
+  }
+
+  .tally-form {
+    .ant-form-item-label > label {
+      font-size: 11px;
+    }
+
+    // Responsive form layout for small mobile
+    .ant-row > .ant-col {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 6px;
+    }
+
+    .ant-row .ant-row > .ant-col {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 4px;
+    }
+
+    // Reduce gutter for small mobile
+    .ant-row {
+      margin: 0 -2px !important;
+    }
+
+    .ant-row .ant-row {
+      margin: 0 -2px !important;
+    }
+  }
+
+  .tally-modal {
+    .ant-modal-body {
+      padding: 8px;
+    }
+  }
+
+  .tally-table {
+    .ant-table-thead > tr > th {
+      font-size: 11px;
+      padding: 4px 2px;
+    }
+
+    .ant-table-tbody > tr > td {
+      font-size: 10px;
+      padding: 3px 2px;
+    }
+  }
+
+  .tally-card-container {
+    height: 70px;
+    padding: 1px 4px;
+  }
+
+  .tally-card {
+    margin-bottom: 3px;
+
+    .tally-card-title {
+      font-size: 11px;
+    }
+
+    .tally-card-subtitle {
+      font-size: 9px;
+    }
+  }
+
+  .tally-section-title {
+    font-size: 13px;
+    padding: 3px 5px;
+  }
+
+  .tally-modal-title {
+    font-size: 15px;
+  }
+
+  .tally-summary {
+    padding: 6px;
+    margin-top: 6px;
+
+    .tally-summary-label,
+    .tally-summary-value {
+      font-size: 11px;
+    }
+  }
+
+  .tally-save-btn {
+    font-size: 12px;
+    padding: 2px 10px;
+  }
+
+  .job-toggle-section {
+    padding: 6px 8px;
+
+    .title-main {
+      font-size: 13px;
+    }
+  }
+
+  .tally-container-list {
+    height: 40vh;
+  }
+
+  .tally-container-card {
+    margin-bottom: 4px;
+
+    .container-number {
+      flex: 0 0 60px;
+
+      .prefix {
+        font-size: 12px;
+      }
+
+      .suffix {
+        font-size: 10px;
+      }
+    }
+
+    .container-details {
+      .detail-value {
+        font-size: 8px;
+        padding: 1px 2px;
+        max-width: 60px;
+      }
+    }
+  }
+
+  .tally-bay-container {
+    padding: 6px;
+  }
+
+  .tally-hatch-row {
+    padding: 4px 6px;
+    margin-bottom: 4px;
+  }
+
+  .tally-hatch-label {
+    font-size: 12px;
+    min-width: 60px;
+    padding-right: 6px;
+    margin-right: 6px;
+  }
+
+  .tally-bay-card {
+    min-width: 45px;
+    height: 24px;
+    font-size: 11px;
+  }
 }

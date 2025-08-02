@@ -174,7 +174,7 @@ export default function Page() {
       console.error("Error fetching gate data:", error);
       showError(t("errorFetchingGateData"));
     }
-  }, [t]);
+  }, [t, search]);
 
   // Danh sách container in/out/survey
   const columnDefsContainerInOut: ColDef[] = [
@@ -438,6 +438,105 @@ export default function Page() {
     handleFetchGate();
   }, [openSearchModal, handleFetchGate]);
 
+  const rowDataContainer: ContainerInfo[] = [
+    {
+      IsInOut: "I",
+      CntrNo: "ALQU7005611",
+      TruckNo: "50H12121",
+      Gate_Plate: null,
+      EIRNo: "2405220002",
+      rowguid: "951F6DF1-36FE-4DDA-920F-D71358F5D816",
+    },
+    {
+      IsInOut: "I",
+      CntrNo: "BEAU6393256",
+      TruckNo: "51D4567",
+      Gate_Plate: null,
+      EIRNo: "2312200001",
+      rowguid: "483E0EB3-4233-4815-8484-7CD56D026E6F",
+    },
+    {
+      IsInOut: "I",
+      CntrNo: "CAIU2837493",
+      TruckNo: "51A88887",
+      Gate_Plate: null,
+      EIRNo: "2410150006",
+      rowguid: "BF077347-DC5F-410E-8515-6C098975F42F",
+    },
+    {
+      IsInOut: "O",
+      CntrNo: "VOSU1805967",
+      TruckNo: "51H7482463",
+      Gate_Plate: null,
+      EIRNo: "2501090002",
+      rowguid: "7A808E2E-0C70-471B-B002-1CD8672B735C",
+    },
+    {
+      IsInOut: "I",
+      CntrNo: "GMDU8187380",
+      TruckNo: "50H12121",
+      Gate_Plate: null,
+      EIRNo: "2405220002",
+      rowguid: "7726DE8F-508F-49EC-B473-664C5A8F6E8C",
+    },
+    {
+      IsInOut: "I",
+      CntrNo: "GMDU8187246",
+      TruckNo: "50H12121",
+      Gate_Plate: null,
+      EIRNo: "2405220002",
+      rowguid: "F09E5E06-4B48-4BF6-B149-C43D9DD69BF6",
+    },
+    {
+      IsInOut: "I",
+      CntrNo: "GMDU8152954",
+      TruckNo: "50H12121",
+      Gate_Plate: null,
+      EIRNo: "2405220002",
+      rowguid: "22362788-748B-4C04-927E-32D13BC245C1",
+    },
+  ];
+
+  const columnDefsContainer: ColDef[] = [
+    {
+      headerName: t("queryInfo.containerNumber"),
+      field: "CntrNo",
+      width: 160,
+      minWidth: 120,
+      flex: 1,
+    },
+    {
+      headerName: t("containerList.in/out"),
+      field: "IsInOut",
+      width: 150,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("vehicleInfo.truckNo"),
+      field: "TruckNo",
+      width: 120,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("vehicleInfo.gatePassNumber"),
+      field: "Gate_Plate",
+      width: 150,
+      minWidth: 120,
+      flex: 1,
+    },
+  ];
+
+  type ContainerInfo = {
+    CntrNo: string;
+    EIRNo: string;
+    Gate_Plate: string | null;
+    IsInOut: "I" | "O" | "S";
+    TruckNo: string;
+    rowguid: string | null;
+  };
+
   interface RowData {
     containerNo?: string;
     createAt?: string;
@@ -456,20 +555,72 @@ export default function Page() {
       headerName: t("orderNumber"),
       field: "containerNo",
       width: 150,
+      minWidth: 100,
+      flex: 1,
     },
     {
       headerName: t("pinNumber"),
       field: "createAt",
       width: 120,
+      minWidth: 80,
+      flex: 1,
     },
-    { headerName: t("containerNumber"), field: "containerNo", width: 160 },
-    { headerName: t("carrier"), field: "endAt", width: 140 },
-    { headerName: t("isoSize"), field: "isoSize", width: 150 },
-    { headerName: t("direction"), field: "cargoType", width: 120 },
-    { headerName: t("solution"), field: "departurePort", width: 150 },
-    { headerName: t("position"), field: "arrivalPort", width: 100 },
-    { headerName: t("timeIn"), field: "containerCount", width: 140 },
-    { headerName: t("timeOut"), field: "containerCount", width: 140 },
+    {
+      headerName: t("containerNumber"),
+      field: "containerNo",
+      width: 160,
+      minWidth: 120,
+      flex: 1,
+    },
+    {
+      headerName: t("carrier"),
+      field: "endAt",
+      width: 140,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("isoSize"),
+      field: "isoSize",
+      width: 150,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("direction"),
+      field: "cargoType",
+      width: 120,
+      minWidth: 80,
+      flex: 1,
+    },
+    {
+      headerName: t("solution"),
+      field: "departurePort",
+      width: 150,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("position"),
+      field: "arrivalPort",
+      width: 100,
+      minWidth: 80,
+      flex: 1,
+    },
+    {
+      headerName: t("timeIn"),
+      field: "containerCount",
+      width: 140,
+      minWidth: 100,
+      flex: 1,
+    },
+    {
+      headerName: t("timeOut"),
+      field: "containerCount",
+      width: 140,
+      minWidth: 100,
+      flex: 1,
+    },
   ];
 
   const [formContainer] = Form.useForm();
@@ -799,11 +950,17 @@ export default function Page() {
                 />
               </div>
               {selectedGate ? (
-                <div style={{ display: "flex", justifyContent: "center" }}>
+                <div className="gate-content-wrapper">
                   <div className="left">
                     <Card className="card" title={t("commandInfo.commandInfo")}>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="24" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={24}
+                          md={24}
+                          lg={24}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.shipName")}
                             name="shipName"
@@ -812,7 +969,13 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.importExportTrip")}
                             name="importExportTrip"
@@ -823,14 +986,26 @@ export default function Page() {
                             }
                           />
                         </Col>
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.carrier")}
                             name="OprID"
                             value={containerDetailSelected?.OprID ?? ""}
                           />
                         </Col>
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.cargo")}
                             name="cargo"
@@ -839,14 +1014,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.etb")}
                             name="etb"
                             value={containerDetailSelected?.ETB ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.etd")}
                             name="etd"
@@ -855,7 +1042,13 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="24" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={24}
+                          md={24}
+                          lg={24}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.consignee")}
                             name="shipperName"
@@ -864,14 +1057,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.solution")}
                             name="CJModeName"
                             value={containerDetailSelected?.CJModeName ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.method")}
                             name="DMethod_CD"
@@ -880,14 +1085,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.orderCreationDate")}
                             name="IssueDate"
                             value={containerDetailSelected?.IssueDate ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.orderDeadlineDate")}
                             name="orderDeadlineDate"
@@ -896,14 +1113,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.billOfLadingBookingNo")}
                             name="billOfLadingBookingNo"
                             value={containerDetailSelected?.BookingNo ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.electronicDeadlineDate")}
                             name="electronicDeadlineDate"
@@ -912,28 +1141,52 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.class")}
                             name="class"
                             value={containerDetailSelected?.InvNo ?? ""}
                           />
                         </Col>
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.unno")}
                             name="unno"
                             value={containerDetailSelected?.Status ?? ""}
                           />
                         </Col>
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.ventilation")}
                             name="ventilation"
                             value={containerDetailSelected?.CLASS ?? ""}
                           />
                         </Col>
-                        <Col span="6" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={6}
+                          md={6}
+                          lg={6}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.unit")}
                             name="unit"
@@ -942,14 +1195,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.cargoType")}
                             name="cargoType"
                             value={containerDetailSelected?.CARGO_TYPE ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.podFpod")}
                             name="podFpod"
@@ -958,14 +1223,26 @@ export default function Page() {
                         </Col>
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("commandInfo.transitMode")}
                             name="transitMode"
                             value={containerDetailSelected?.Transist ?? ""}
                           />
                         </Col>
-                        <Col span="12" className="custom-col">
+                        <Col
+                          xs={24}
+                          sm={12}
+                          md={12}
+                          lg={12}
+                          className="custom-col"
+                        >
                           <CInputLabel
                             label={t("vehicleInfo.containerReturnLocation")}
                             name="containerReturnLocation"
@@ -980,14 +1257,26 @@ export default function Page() {
                       <div className="left">
                         <Card className="card" title={t("queryInfo.queryInfo")}>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.pinNumber")}
                                 name="pinNumber"
                                 value={containerDetailSelected?.PinCode ?? ""}
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.orderNumber")}
                                 name="orderNumber"
@@ -996,21 +1285,39 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.containerNumber")}
                                 name="containerNumber"
                                 value={containerDetailSelected?.CntrClass ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.size")}
                                 name="size"
                                 value={containerDetailSelected?.LocalSZPT ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.isoSize")}
                                 name="isoSize"
@@ -1019,28 +1326,52 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.block")}
                                 name="block"
                                 value={containerDetailSelected?.cBlock ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.bay")}
                                 name="bay"
                                 value={containerDetailSelected?.cBay ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.row")}
                                 name="row"
                                 value={containerDetailSelected?.cRow ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.tier")}
                                 name="tier"
@@ -1049,7 +1380,13 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.region")}
                                 name="region"
@@ -1058,7 +1395,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("queryInfo.equipment")}
                                 name="equipment"
@@ -1073,7 +1416,13 @@ export default function Page() {
                           title={t("vehicleInfo.vehicleInformation")}
                         >
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.gatePassNumber")}
                                 name={t("vehicleInfo.gatePassNumber")}
@@ -1082,7 +1431,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.chassisType")}
                                 name="chassisType"
@@ -1091,7 +1446,13 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.driverInformation")}
                                 name="driverInformation"
@@ -1100,7 +1461,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.phoneNumber")}
                                 name="phoneNumber"
@@ -1111,14 +1478,26 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.truckNo")}
                                 name="truckNo"
                                 value={containerDetailSelected?.TruckNo ?? ""}
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.tldk")}
                                 name="tldk"
@@ -1127,7 +1506,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="6" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.ttcpDk")}
                                 name="ttcpDk"
@@ -1139,7 +1524,13 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="8" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={8}
+                              md={8}
+                              lg={8}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.remoocNumber")}
                                 name="remoocNumber"
@@ -1148,7 +1539,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="8" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={8}
+                              md={8}
+                              lg={8}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.remoocWeight")}
                                 name="remoocWeight"
@@ -1157,7 +1554,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="8" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={8}
+                              md={8}
+                              lg={8}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("vehicleInfo.ttcpRemooc")}
                                 name="ttcpRemooc"
@@ -1169,7 +1572,13 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row gutter={[12, 12]} className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t(
                                   "vehicleInfo.tractorRegistrationDeadline"
@@ -1180,7 +1589,13 @@ export default function Page() {
                                 }
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t(
                                   "vehicleInfo.remoocRegistrationDeadline"
@@ -1201,7 +1616,13 @@ export default function Page() {
                           title={t("containerList.containerList")}
                         >
                           <Row className="custom-row">
-                            <Col span="24" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
                               <Button
                                 style={{
                                   width: "80%",
@@ -1220,14 +1641,26 @@ export default function Page() {
                         </Card>
                         <Card className="card" title={t("checkInfo.checkInfo")}>
                           <Row className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.sealNumberHT")}
                                 name="checkInfo.sealNumberHT"
                                 value={containerDetailSelected?.SealNo ?? ""}
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.sealNumberTT")}
                                 name="sealNumberTT"
@@ -1236,14 +1669,26 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.sealNumberKH")}
                                 name="sealNumberKH"
                                 value={containerDetailSelected?.SealNo2 ?? ""}
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.containerWeight")}
                                 name="containerWeight"
@@ -1252,14 +1697,26 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row className="custom-row">
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.containerStatus")}
                                 name="containerStatus"
                                 value={containerDetailSelected?.DG_CD ?? ""}
                               />
                             </Col>
-                            <Col span="12" className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.containerNotInYard")}
                                 name="containerWeight"
@@ -1268,19 +1725,43 @@ export default function Page() {
                             </Col>
                           </Row>
                           <Row className="custom-row">
-                            <Col span={24} className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
                               <CInputLabel
                                 label={t("checkInfo.notes")}
                                 name="notes"
                               />
                             </Col>
-                            <Col span={12} className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <Checkbox>{t("checkInfo.vgm")}</Checkbox>
                             </Col>
-                            <Col span={12} className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
                               <Checkbox>{t("checkInfo.inspection")}</Checkbox>
                             </Col>
-                            <Col span={24} className="custom-col">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
                               <Input.TextArea
                                 autoSize={{ minRows: 8, maxRows: 8 }}
                                 placeholder=""
@@ -1298,15 +1779,16 @@ export default function Page() {
             </Col>
             {openSearchModal && (
               <Modal
-                width={1000}
+                width="95%"
+                style={{ maxWidth: 1000 }}
                 title={t("containerList.containerList")}
                 open={openSearchModal}
                 onCancel={() => setOpenSearchModal(false)}
                 footer={null}
                 centered
               >
-                <Row gutter={12}>
-                  <Col span={24}>
+                <Row gutter={[12, 12]}>
+                  <Col xs={24} sm={24} md={24} lg={24}>
                     <Input
                       placeholder={t("containerList.placeholder")}
                       value={search}
@@ -1325,47 +1807,58 @@ export default function Page() {
                       columnFlex={1}
                       onRowSelected={() => handleRowClick()}
                     />
+                    <div className="gate-grid-container">
+                      <AgGridComponent
+                        rowData={rowDataContainer || []}
+                        columnDefs={columnDefsContainer}
+                        gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
+                        rowSelection="single"
+                        columnFlex={1}
+                        onRowSelected={() => handleRowClick()}
+                      />
+                    </div>
                   </Col>
                 </Row>
               </Modal>
             )}
             {openPrintModal && (
               <Modal
-                width={1000}
+                width="95%"
+                style={{ maxWidth: 1000 }}
                 title={t("print")}
                 open={openPrintModal}
                 onCancel={() => setOpenPrintModal(false)}
                 footer={null}
                 centered
               >
-                <Row gutter={12}>
-                  <Col span={5}>
+                <Row gutter={[12, 12]}>
+                  <Col xs={24} sm={12} md={6} lg={4}>
                     <CdatePicker
                       label={t("fromDate")}
                       style={{ width: "100%", height: 36 }}
                     />
                   </Col>
-                  <Col span={5}>
+                  <Col xs={24} sm={12} md={6} lg={4}>
                     <CdatePicker
                       label={t("toDate")}
                       style={{ width: "100%", height: 36 }}
                     />
                   </Col>
-                  <Col span={5}>
+                  <Col xs={24} sm={12} md={6} lg={4}>
                     <CInputLabel
                       label={t("orderNumber")}
                       name="pinNumber"
                       value={containerDetailSelected?.PinCode ?? ""}
                     />
                   </Col>
-                  <Col span={5}>
+                  <Col xs={24} sm={12} md={6} lg={4}>
                     <CInputLabel
                       label={t("containerNumber")}
                       name="orderNumber"
                       value={containerDetailSelected?.EIRNo ?? ""}
                     />
                   </Col>
-                  <Col span={4}>
+                  <Col xs={24} sm={24} md={12} lg={8}>
                     <Button
                       className="btn-query"
                       htmlType="submit"
@@ -1391,25 +1884,19 @@ export default function Page() {
 
                 <Row>
                   <Col span={24}>
-                    <AgGridComponent
-                      rowData={rowData || []}
-                      columnDefs={columnDefs}
-                      gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                      maxRowsVisible={10}
-                      onSelectionChanged={handleSelectionChanged}
-                    />
+                    <div className="gate-grid-container">
+                      <AgGridComponent
+                        rowData={rowData || []}
+                        columnDefs={columnDefs}
+                        gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                        maxRowsVisible={10}
+                        onSelectionChanged={handleSelectionChanged}
+                      />
+                    </div>
                   </Col>
                 </Row>
 
-                <div
-                  style={{
-                    marginTop: 12,
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
-                    alignItems: "center",
-                  }}
-                >
+                <div className="gate-print-buttons">
                   <Button
                     style={{
                       padding: "10px 20px",
@@ -1443,27 +1930,21 @@ export default function Page() {
                 open={openContainerModal}
                 onCancel={() => setOpenContainerModal(false)}
                 footer={null}
-                width={800}
+                width="95%"
+                style={{ maxWidth: 800 }}
                 centered
               >
                 <Form form={formContainer} layout="vertical">
                   <Row gutter={[12, 12]}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                      }}
-                    >
+                    <Row gutter={[12, 12]} className="gate-search-row">
                       {/* Search container */}
-                      <Col span={12}>
+                      <Col xs={24} sm={16} md={16} lg={16}>
                         <CInputLabel
                           label={t("containerList.containerPlaceholder")}
                           onChange={(e) => setContainerNo(e.target.value)}
                         />
                       </Col>
-                      <Col span={6}>
+                      <Col xs={24} sm={8} md={8} lg={8}>
                         <Button
                           className="btn-query"
                           onClick={() => getDetailCont(containerNo)}
@@ -1483,7 +1964,7 @@ export default function Page() {
                           <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                         </Button>
                       </Col>
-                    </div>
+                    </Row>
 
                     <Col span={24}>
                       <Card
@@ -1691,7 +2172,8 @@ export default function Page() {
                 open={openBlacklistModal}
                 onCancel={() => setOpenBlacklist(false)}
                 footer={null}
-                width={800}
+                width="95%"
+                style={{ maxWidth: 800 }}
                 centered
               >
                 <Card

@@ -23,6 +23,7 @@ $section-header-bg: linear-gradient(
 :root {
   --label-color: linear-gradient(180deg, #f0f9ff 0%, white 100%);
 }
+
 .cheArea {
   width: 100%;
   height: 100%;
@@ -68,6 +69,85 @@ $section-header-bg: linear-gradient(
       opacity: 0.6;
     }
   }
+
+  // Equipment info container styling
+  .equipment-info-container {
+    display: flex;
+    align-items: center;
+    color: white;
+    padding: 5px 10px;
+    border-left: 1px solid #fff;
+    border-right: 1px solid #fff;
+    width: 100%;
+    height: 36px;
+    background: #0056b3;
+    border-radius: 8px;
+
+    .equipment-info-row {
+      width: 100%;
+      align-items: center;
+    }
+
+    .nav-buttons-col {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      button {
+        background: transparent;
+        border: 1px solid #fff;
+        color: white;
+        padding: 5px;
+        height: 36px;
+        width: 36px;
+        font-weight: bold;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.1);
+        }
+      }
+    }
+
+    .input-fields-col {
+      .input-fields-row {
+        margin-bottom: 4px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      .equipment-form-item {
+        margin: 0;
+
+        .equipment-input {
+          width: 100%;
+          height: 36px;
+          text-align: center;
+          font-style: italic;
+          border-radius: 4px;
+          background-color: rgba(255, 255, 255, 0.1);
+          font-weight: bold;
+          color: white;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          transition: all 0.3s ease;
+
+          &::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+          }
+
+          &:focus {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+          }
+        }
+      }
+    }
+  }
+
   // Job toggle section styling
   .job-toggle-section {
     display: flex;
@@ -77,7 +157,6 @@ $section-header-bg: linear-gradient(
     padding: 12px 16px;
     border-radius: 6px;
     border: 1px solid $border-color;
-    // margin-bottom: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
     .title-main {
@@ -196,7 +275,6 @@ $section-header-bg: linear-gradient(
     border-radius: 6px;
     border-left: 4px solid #1890ff;
     background: linear-gradient(to right, #f0f9ff, #e6f7ff);
-    // padding-top: 10px; // Add padding for badges at top
 
     &:hover {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -318,12 +396,10 @@ $section-header-bg: linear-gradient(
 
     .container-card-content {
       display: flex;
-      // padding: 5px;
-      // margin-top: 10px;
     }
 
     .container-number {
-      flex: 0 0 120px; // Make this narrower
+      flex: 0 0 120px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -338,7 +414,7 @@ $section-header-bg: linear-gradient(
       border-radius: 4px;
 
       .prefix {
-        font-size: 22px; // Slightly smaller
+        font-size: 22px;
         font-weight: 800;
         color: #0050b3;
         letter-spacing: 2px;
@@ -346,7 +422,7 @@ $section-header-bg: linear-gradient(
       }
 
       .suffix {
-        font-size: 16px; // Slightly smaller
+        font-size: 16px;
         font-weight: 600;
         color: #1890ff;
         letter-spacing: 1px;
@@ -381,7 +457,7 @@ $section-header-bg: linear-gradient(
         width: 100%;
 
         .detail-value {
-          font-size: 12px; // Make smaller
+          font-size: 12px;
           font-weight: 500;
           color: #262626;
           position: relative;
@@ -423,134 +499,6 @@ $section-header-bg: linear-gradient(
           }
         }
       }
-    }
-  }
-
-  // Responsive container cards for different screen sizes
-  @media (max-width: 1199px) {
-    .tally-container-card {
-      .container-number {
-        flex: 0 0 100px;
-
-        .prefix {
-          font-size: 20px;
-        }
-
-        .suffix {
-          font-size: 14px;
-        }
-      }
-
-      .container-details {
-        .detail-value {
-          font-size: 11px;
-          padding: 2px 5px;
-          max-width: 90px;
-        }
-      }
-    }
-  }
-
-  @media (max-width: 991px) {
-    .tally-container-card {
-      .container-card-content {
-        flex-direction: column;
-      }
-
-      .container-number {
-        flex: 0 0 auto;
-        width: 100%;
-        border-right: none;
-        border-bottom: 2px solid #91d5ff;
-        margin-bottom: 8px;
-        flex-direction: row;
-        justify-content: center;
-        padding: 4px;
-
-        .prefix {
-          font-size: 18px;
-          margin-right: 5px;
-        }
-
-        .suffix {
-          font-size: 16px;
-        }
-      }
-
-      .container-details {
-        margin-left: 0;
-        margin-top: 5px;
-      }
-    }
-
-    .sequence-badges {
-      top: 5px !important;
-      right: 5px !important;
-    }
-
-    .job-type-badge {
-      bottom: -5px !important;
-      right: -5px !important;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .tally-container-card {
-      .detail-row {
-        flex-direction: column;
-
-        &:first-child {
-          border-bottom: 1px solid rgba(24, 144, 255, 0.3);
-          padding-bottom: 6px;
-          margin-bottom: 6px;
-        }
-      }
-
-      .detail-item {
-        .detail-value {
-          max-width: none;
-          width: 100%;
-          margin-bottom: 4px;
-
-          &::after {
-            content: none;
-          }
-        }
-      }
-    }
-  }
-
-  // Tooltip styling for container details
-  .container-tooltip {
-    max-width: 250px !important;
-
-    .ant-tooltip-inner {
-      background-color: #003a8c;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    .ant-tooltip-arrow-content {
-      background-color: #003a8c;
-    }
-  }
-
-  // Add badge rotation animations
-  @keyframes badgeSpin {
-    0% {
-      transform: rotate(0deg);
-    }
-
-    25% {
-      transform: rotate(10deg);
-    }
-
-    75% {
-      transform: rotate(-10deg);
-    }
-
-    100% {
-      transform: rotate(0deg);
     }
   }
 
@@ -606,31 +554,61 @@ $section-header-bg: linear-gradient(
     }
   }
 
+  // Add badge rotation animations
+  @keyframes badgeSpin {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    25% {
+      transform: rotate(10deg);
+    }
+
+    75% {
+      transform: rotate(-10deg);
+    }
+
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  // Tooltip styling for container details
+  .container-tooltip {
+    max-width: 250px !important;
+
+    .ant-tooltip-inner {
+      background-color: #003a8c;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .ant-tooltip-arrow-content {
+      background-color: #003a8c;
+    }
+  }
+
   // Responsive Design for Tablet and Mobile
   // Tablet breakpoint (768px - 1024px)
   @media (max-width: 1024px) and (min-width: 769px) {
-    // Header section adjustments
+    // Header section adjustments for content1
     .ant-row {
       .ant-col {
         // Equipment selection
         &:nth-child(1) {
-          span: 6 {
-            width: 100% !important;
-          }
+          width: 100% !important;
+          margin-bottom: 8px;
         }
 
         // Equipment info section
         &:nth-child(2) {
-          span: 9 {
-            width: 100% !important;
-          }
+          width: 100% !important;
+          margin-bottom: 8px;
         }
 
         // Segmented controls
         &:nth-child(3) {
-          span: 9 {
-            width: 100% !important;
-          }
+          width: 100% !important;
         }
       }
     }
@@ -725,7 +703,7 @@ $section-header-bg: linear-gradient(
 
   // Mobile breakpoint (up to 768px)
   @media (max-width: 768px) {
-    // Header section - stack vertically
+    // Header section - stack vertically for content1
     .ant-row {
       flex-direction: column;
       gap: 12px;
@@ -738,11 +716,13 @@ $section-header-bg: linear-gradient(
         // Equipment selection
         &:nth-child(1) {
           order: 1;
+          margin-bottom: 8px;
         }
 
         // Equipment info section
         &:nth-child(2) {
           order: 2;
+          margin-bottom: 8px;
 
           .ant-form-item {
             margin-bottom: 8px;
@@ -758,18 +738,51 @@ $section-header-bg: linear-gradient(
 
     // Equipment info section mobile layout
     .ant-col:nth-child(2) {
-      .ant-form-item {
-        .ant-input {
-          height: 40px;
-          font-size: 14px;
-        }
-      }
+      .equipment-info-container {
+        height: auto !important;
+        padding: 8px !important;
 
-      // Navigation buttons
-      button {
-        height: 40px;
-        width: 40px;
-        font-size: 16px;
+        .equipment-info-row {
+          // Let Row/Col handle the layout naturally
+          gap: 8px !important;
+
+          // Ensure proper mobile layout
+          .ant-col {
+            margin-bottom: 8px;
+
+            &:last-child {
+              margin-bottom: 0;
+            }
+          }
+        }
+
+        .nav-buttons-col {
+          // Navigation buttons styling only
+          button {
+            height: 40px;
+            width: 40px;
+            font-size: 16px;
+            margin: 0 4px;
+          }
+        }
+
+        .input-fields-col {
+          // Input fields styling only
+          .input-fields-row {
+            margin-bottom: 8px;
+
+            &:last-child {
+              margin-bottom: 0;
+            }
+          }
+
+          .equipment-form-item {
+            .equipment-input {
+              height: 40px;
+              font-size: 14px;
+            }
+          }
+        }
       }
     }
 
@@ -1028,6 +1041,21 @@ $section-header-bg: linear-gradient(
 
   // Small mobile breakpoint (up to 480px)
   @media (max-width: 480px) {
+    // Content1 adjustments for very small screens
+    .ant-row {
+      gap: 8px;
+
+      .ant-col {
+        &:nth-child(1) {
+          margin-bottom: 6px;
+        }
+
+        &:nth-child(2) {
+          margin-bottom: 6px;
+        }
+      }
+    }
+
     // Further reduce sizes for very small screens
     .tally-container-card {
       .container-card-content {
@@ -1065,6 +1093,37 @@ $section-header-bg: linear-gradient(
             height: 36px;
             width: 36px;
             font-size: 14px;
+          }
+
+          // Equipment info container for small mobile
+          .equipment-info-container {
+            padding: 6px !important;
+
+            .equipment-info-row {
+              gap: 6px !important;
+            }
+
+            .nav-buttons-col {
+              button {
+                height: 36px;
+                width: 36px;
+                font-size: 14px;
+                margin: 0 2px;
+              }
+            }
+
+            .input-fields-col {
+              .input-fields-row {
+                margin-bottom: 6px;
+              }
+
+              .equipment-form-item {
+                .equipment-input {
+                  height: 32px;
+                  font-size: 12px;
+                }
+              }
+            }
           }
         }
       }
@@ -1149,7 +1208,7 @@ $section-header-bg: linear-gradient(
 
   // Landscape orientation adjustments for mobile
   @media (max-width: 768px) and (orientation: landscape) {
-    // Optimize for landscape mode
+    // Optimize for landscape mode - content1
     .ant-row {
       flex-direction: row;
       flex-wrap: wrap;
@@ -1157,17 +1216,17 @@ $section-header-bg: linear-gradient(
 
       .ant-col {
         &:nth-child(1) {
-          width: 48% !important;
+          width: 32% !important;
           order: 1;
         }
 
         &:nth-child(2) {
-          width: 48% !important;
+          width: 40% !important;
           order: 2;
         }
 
         &:nth-child(3) {
-          width: 100% !important;
+          width: 28% !important;
           order: 3;
         }
       }
@@ -1207,6 +1266,33 @@ $section-header-bg: linear-gradient(
           .detail-value {
             padding: 6px 10px;
             font-size: 12px;
+          }
+        }
+      }
+    }
+
+    // Equipment info landscape optimization
+    .ant-col:nth-child(2) {
+      > div {
+        flex-direction: row !important;
+        gap: 6px !important;
+        height: 40px !important;
+        padding: 4px !important;
+
+        > div {
+          flex-direction: row !important;
+          gap: 6px !important;
+          flex-wrap: wrap;
+
+          .ant-form-item {
+            width: auto !important;
+            min-width: 60px;
+            margin-bottom: 0;
+
+            .ant-input {
+              font-size: 11px;
+              height: 28px;
+            }
           }
         }
       }

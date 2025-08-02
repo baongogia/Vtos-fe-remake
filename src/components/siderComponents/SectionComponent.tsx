@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./index.scss";
 import Link from "antd/es/typography/Link";
 
@@ -52,8 +52,35 @@ const SiderComponents2: React.FC<SectionProps> = ({
     onCategoryClick(category);
   };
 
+  // Tính toán số cột dựa trên số lượng items và kích thước màn hình
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkIsMobile();
+    window.addEventListener("resize", checkIsMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIsMobile);
+    };
+  }, []);
+
+  const getGridColumns = () => {
+    return categories.length <= 6 ? 3 : 4;
+  };
+
   return (
-    <div className="section-card">
+    <div
+      className="section-card"
+      style={{
+        gridTemplateColumns: isMobile
+          ? `repeat(${getGridColumns()}, 1fr)`
+          : `repeat(auto-fill, minmax(160px, 1fr))`,
+      }}
+    >
       {/* Hiển thị danh sách các mục */}
       {categories.map((category, index) => {
         const isActive = window.location.pathname === category.link;

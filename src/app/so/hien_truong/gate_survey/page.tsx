@@ -40,60 +40,80 @@ export default function GateSurvey() {
       headerName: t("container"),
       editable: false,
       width: 250,
+      minWidth: 120,
+      flex: 1,
     },
     {
       field: "pinCode",
       headerName: t("pinCode"),
       editable: false,
       width: 190,
+      minWidth: 100,
+      flex: 1,
     },
     {
       field: "orderNo",
       headerName: t("orderNo"),
       editable: false,
       width: 190,
+      minWidth: 100,
+      flex: 1,
     },
     {
       field: "shippingLine",
       headerName: t("shippingLine"),
       editable: false,
       width: 200,
+      minWidth: 120,
+      flex: 1,
     },
     {
       field: "size",
       headerName: t("size"),
       editable: false,
       width: 190,
+      minWidth: 80,
+      flex: 1,
     },
     {
       field: "plan",
       headerName: t("plan"),
       editable: false,
       width: 190,
+      minWidth: 100,
+      flex: 1,
     },
     {
       field: "executor",
       headerName: t("executor"),
       editable: false,
       width: 200,
+      minWidth: 120,
+      flex: 1,
     },
     {
       field: "inspectionDate",
       headerName: t("inspectionDate"),
       editable: false,
       width: 200,
+      minWidth: 120,
+      flex: 1,
     },
     {
       field: "shellCondition",
       headerName: t("shellCondition"),
       editable: false,
       width: 200,
+      minWidth: 120,
+      flex: 1,
     },
     {
       field: "containerCondition",
       headerName: t("containerCondition"),
       editable: false,
       width: 230,
+      minWidth: 150,
+      flex: 1,
     },
   ];
 
@@ -124,18 +144,18 @@ export default function GateSurvey() {
       <div className="gate-survey-switch">
         <div className={`switch-bg${value === "IN" ? " left" : " right"}`} />
         <button
-                        className={`switch-btn${value === "IN" ? " active" : ""}`}
-              onClick={() => onChange("IN")}
-              type="button"
-            >
-              {t("in")}
+          className={`switch-btn${value === "IN" ? " active" : ""}`}
+          onClick={() => onChange("IN")}
+          type="button"
+        >
+          {t("in")}
         </button>
         <button
-                        className={`switch-btn${value === "OUT" ? " active" : ""}`}
-              onClick={() => onChange("OUT")}
-              type="button"
-            >
-              {t("out")}
+          className={`switch-btn${value === "OUT" ? " active" : ""}`}
+          onClick={() => onChange("OUT")}
+          type="button"
+        >
+          {t("out")}
         </button>
       </div>
     );
@@ -147,13 +167,19 @@ export default function GateSurvey() {
         layoutType={14}
         content1={
           <div className="gate-survey-content1">
-            <Form form={form} layout="inline" onFinish={handleSubmit}>
-              <Row gutter={28}>
-                <Col span={6}>
+            <Form
+              form={form}
+              layout="inline"
+              onFinish={handleSubmit}
+              className="gate-survey-form-responsive"
+            >
+              <Row gutter={[0, 12]} className="gate-survey-form-row">
+                <Col xs={24} sm={12} md={4} lg={4}>
                   <Form.Item
                     name="direction"
                     initialValue={selectedValue}
                     className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
                   >
                     <SwitchWithSlide
                       value={selectedValue}
@@ -161,30 +187,35 @@ export default function GateSurvey() {
                     />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
-                  <Form.Item name="pinCode" className="gate-survey-form-item">
+                <Col xs={24} sm={12} md={4} lg={4}>
+                  <Form.Item
+                    name="pinCode"
+                    className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
+                  >
                     <div className="gate-survey-input-wrapper">
                       <CInputLabel label={t("pinCode")} />
                     </div>
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={4} lg={4}>
                   <Form.Item
                     name="containerNo"
                     className="gate-survey-form-item"
+                    style={{ marginBottom: 0 }}
                   >
                     <div className="gate-survey-input-wrapper">
                       <CInputLabel label={t("containerNo")} />
                     </div>
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={4} lg={4}>
                   <Form.Item
                     className="gate-survey-form-item"
                     style={{ marginBottom: 0 }}
                   >
                     <Button
-                      className="btn-query"
+                      className="btn-query gate-survey-query-btn"
                       htmlType="submit"
                       style={{
                         padding: "17px",
@@ -199,15 +230,24 @@ export default function GateSurvey() {
                         width: "100%",
                       }}
                     >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                      <AiOutlineLoading3Quarters size={20} />
+                      <span className="query-text">{t("truyvan")}</span>
                     </Button>
                   </Form.Item>
                 </Col>
               </Row>
             </Form>
-            <Button className="gate-survey-btn-list" onClick={showModal}>
+            <Button
+              style={{
+                height: 36,
+                borderRadius: 4,
+                backgroundColor: "#1770cc",
+                color: "white",
+              }}
+              onClick={showModal}
+            >
               <FaList size={16} />
-                              <span className="btn-text">{t("containerInspectionList")}</span>
+              <span className="btn-text">{t("containerInspectionList")}</span>
             </Button>
           </div>
         }
@@ -228,85 +268,85 @@ export default function GateSurvey() {
               form={form}
             >
               <Row gutter={[16, 12]}>
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="shippingLine">
                     <CInputLabel label={t("shippingLine")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={6}>
+                <Col xs={24} sm={12} md={6} lg={6}>
                   <Form.Item name="size">
                     <CInputLabel label={t("size")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={6}>
+                <Col xs={24} sm={12} md={6} lg={6}>
                   <Form.Item name="iso">
                     <CInputLabel label={t("iso")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="f/e">
                     <CInputLabel label={t("fe")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="weight">
                     <CInputLabel label={t("weight")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="cargoType">
                     <CInputLabel label={t("cargoType")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="yardLocation">
                     <CInputLabel label={t("yardLocation")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="seal">
                     <CInputLabel label={t("seal")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="seal1">
                     <CInputLabel label={t("seal1")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="temperature">
                     <CInputLabel label={t("temperature")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="vent">
                     <CInputLabel label={t("vent")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={6}>
+                <Col xs={24} sm={12} md={6} lg={6}>
                   <Form.Item name="class">
                     <CInputLabel label={t("class")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={6}>
+                <Col xs={24} sm={12} md={6} lg={6}>
                   <Form.Item name="unno">
                     <CInputLabel label={t("unno")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="oog">
                     <CInputLabel label={t("oog")} />
                   </Form.Item>
@@ -332,49 +372,49 @@ export default function GateSurvey() {
               form={form}
             >
               <Row gutter={[16, 12]}>
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="plan">
                     <CInputLabel label={t("plan")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="orderDeadline">
                     <CInputLabel label={t("orderDeadline")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="bkBl">
                     <CInputLabel label={t("bkBl")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="electricityDeadline">
                     <CInputLabel label={t("electricityDeadline")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="truckNo">
                     <CInputLabel label={t("truckNo")} />
                   </Form.Item>
                 </Col>
 
-                <Col xs={24} sm={12} md={12}>
+                <Col xs={24} sm={12} md={12} lg={12}>
                   <Form.Item name="remoocNo">
                     <CInputLabel label={t("remoocNo")} />
                   </Form.Item>
                 </Col>
 
-                <Col span={24}>
+                <Col xs={24} sm={24} md={24} lg={24}>
                   <Form.Item name="vesselVoyage">
                     <CInputLabel label={t("vesselVoyage")} />
                   </Form.Item>
                 </Col>
 
-                <Col span={24}>
+                <Col xs={24} sm={24} md={24} lg={24}>
                   <Form.Item name="note">
                     <CInputLabel label={t("note")} />
                   </Form.Item>
@@ -400,7 +440,7 @@ export default function GateSurvey() {
               form={form}
             >
               <Row gutter={[16, 12]}>
-                <Col span={24}>
+                <Col xs={24} sm={24} md={24} lg={24}>
                   <Form.Item name="shellCondition">
                     <Cselect
                       label={t("shellCondition")}
@@ -416,7 +456,7 @@ export default function GateSurvey() {
                   </Form.Item>
                 </Col>
 
-                <Col span={24}>
+                <Col xs={24} sm={24} md={24} lg={24}>
                   <Form.Item name="containerCondition">
                     <CTextAreaLabel
                       label={t("containerCondition")}
@@ -429,7 +469,7 @@ export default function GateSurvey() {
                   </Form.Item>
                 </Col>
 
-                <Col span={24}>
+                <Col xs={24} sm={24} md={24} lg={24}>
                   <Form.Item
                     name="containerCondition"
                     className="gate-survey-confirm-container"
@@ -457,7 +497,8 @@ export default function GateSurvey() {
         onOk={handleOk}
         onCancel={handleCancel}
         footer={null}
-        width={1300}
+        width="95%"
+        style={{ maxWidth: 1300 }}
         maskClosable={false}
         keyboard={false}
       >
@@ -498,16 +539,16 @@ export default function GateSurvey() {
                     className="col-full"
                     options={[
                       { value: "*", label: "*" },
-                                      { value: "haBai", label: t("haBai") },
-                { value: "layNguyen", label: t("layNguyen") },
-                { value: "capRong", label: t("capRong") },
-                { value: "traRong", label: t("traRong") },
+                      { value: "haBai", label: t("haBai") },
+                      { value: "layNguyen", label: t("layNguyen") },
+                      { value: "capRong", label: t("capRong") },
+                      { value: "traRong", label: t("traRong") },
                     ]}
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={2} lg={6}>
-                <div style={{ display: "flex", gap: "12px" }}>
+              <Col xs={24} sm={24} md={2} lg={6}>
+                <div className="gate-survey-modal-buttons">
                   <Form.Item
                     className="gate-survey-form-item"
                     style={{ marginBottom: 0 }}
@@ -539,34 +580,37 @@ export default function GateSurvey() {
                       className="gate-survey-btn-excel"
                       icon={<FaFileExcel size={16} />}
                     >
-                      {t("exportExcel")}
+                      <span className="excel-text">{t("exportExcel")}</span>
                     </Button>
                   </Form.Item>
                 </div>
               </Col>
             </Row>
           </Form>
-          {/* Export Excel Button */}
         </div>
 
         <Divider style={{ margin: "16px 0" }} />
 
         <div className="gate-survey-modal-toolbar">
           <div className="gate-survey-modal-toolbar-left">
-                            <Button className="gate-survey-btn-select-all">{t("selectAll")}</Button>
-                          <Button disabled className="gate-survey-btn-deselect">
-                {t("deselect")}
+            <Button className="gate-survey-btn-select-all">
+              {t("selectAll")}
+            </Button>
+            <Button disabled className="gate-survey-btn-deselect">
+              {t("deselect")}
             </Button>
           </div>
         </div>
-        <AgGridComponent
-          rowData={rowData}
-          columnDefs={columnDefs}
-          gridRef={gridRef}
-          maxRowsVisible={12}
-          columnFlex={0}
-          showSearch={true}
-        />
+        <div className="gate-survey-grid-container">
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            maxRowsVisible={12}
+            columnFlex={0}
+            showSearch={true}
+          />
+        </div>
       </Modal>
     </>
   );

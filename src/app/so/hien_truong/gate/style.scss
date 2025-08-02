@@ -3,15 +3,21 @@
   font-family: "Inter", "Roboto", "Geist", Arial, sans-serif;
   background: #fff;
   min-height: 100vh;
+
   &__sider {
     background: linear-gradient(135deg, #015c92, #00c4ff) !important;
     border-radius: 18px;
     box-shadow: 0 8px 32px 0 rgba(59, 170, 247, 0.1);
     height: 89vh;
     max-height: 926px;
+
     ul {
       height: calc(100vh - 40px);
       padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
       li {
         height: 80px;
         list-style: none;
@@ -20,6 +26,7 @@
         align-items: center;
         padding: 0 5px;
         transition: background 0.3s, box-shadow 0.3s;
+
         button {
           height: 90%;
           width: 85%;
@@ -34,12 +41,14 @@
           display: flex;
           align-items: center;
           justify-content: center;
+
           &:hover {
             background: #bbdefb;
             color: #1565c0;
             transform: scale(1.06);
             box-shadow: 0 4px 16px rgba(59, 170, 247, 0.13);
           }
+
           &.selected {
             background: #2196f3;
             color: #fff;
@@ -52,54 +61,67 @@
         }
       }
     }
+
     .action-icon {
       width: 80px;
       height: 80px;
     }
   }
+
   &__sider button {
     transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1),
       box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1), background 0.18s,
       color 0.18s;
   }
+
   &__sider button:hover {
     transform: scale(1.08);
     box-shadow: 0 6px 18px rgba(33, 150, 243, 0.18);
     z-index: 2;
   }
+
   &__sider button:active {
     transform: scale(0.96);
     box-shadow: 0 2px 8px rgba(33, 150, 243, 0.1);
   }
+
   &__sider button img {
     transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     display: block;
     margin: 0 auto;
   }
+
   &__sider button:hover img {
     transform: scale(1.12) rotate(-6deg);
   }
+
   &__sider button:active img {
     transform: scale(0.95) rotate(0deg);
   }
+
   &__content {
     height: 89vh;
+
     .choose-gate {
       width: 100%;
       height: 60px;
       margin-bottom: 18px;
+
       span {
         display: flex;
         justify-content: space-around;
         align-items: center;
+
         .gate-list {
           display: flex;
           justify-content: flex-end;
           align-items: center;
           gap: 18px;
+
           li:first-child {
             width: 150px;
           }
+
           li {
             width: 90px;
             gap: 10px;
@@ -108,6 +130,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+
             h3 {
               text-align: center;
               width: 200px;
@@ -116,6 +139,7 @@
               color: #1976d2;
               letter-spacing: 1px;
             }
+
             button {
               border-radius: 999px;
               padding: 0 32px;
@@ -135,6 +159,7 @@
               display: inline-flex;
               align-items: center;
               justify-content: center;
+
               &:hover {
                 background: #e3f2fd;
                 color: #1565c0 !important;
@@ -142,6 +167,7 @@
                 box-shadow: 0 4px 16px rgba(33, 150, 243, 0.13);
                 transform: translateY(-2px) scale(1.04);
               }
+
               &.selected {
                 background: #2196f3;
                 color: #fff !important;
@@ -154,6 +180,12 @@
         }
       }
     }
+
+    .gate-content-wrapper {
+      display: flex;
+      gap: 16px;
+    }
+
     .card {
       width: 98%;
       margin-left: 5px;
@@ -161,6 +193,7 @@
       box-shadow: 0 4px 24px 0 rgba(59, 170, 247, 0.08);
       overflow: hidden;
       background: #f5faff;
+
       .ant-card-head {
         background: #e3f2fd;
         color: #1976d2;
@@ -170,6 +203,7 @@
         padding: 12px 18px;
         animation: fadeInDown 0.5s;
       }
+
       .ant-card-body {
         padding: 18px 16px 12px 16px;
         background: #f5faff;
@@ -177,14 +211,17 @@
         animation: fadeIn 0.7s;
         color: #222;
       }
+
       .custom-row {
         margin-bottom: 10px;
+
         .custom-col {
           padding: 0 8px;
           display: flex;
           justify-content: center;
           align-items: flex-start;
           flex-direction: column;
+
           .ant-select {
             width: 100%;
             border-radius: 8px;
@@ -192,11 +229,13 @@
             color: #1976d2;
             border: 1px solid #bbdefb;
             transition: box-shadow 0.2s;
+
             &:focus,
             &:hover {
               box-shadow: 0 0 0 2px #2196f333;
             }
           }
+
           .ant-input,
           .ant-input-disabled {
             border-radius: 8px;
@@ -204,6 +243,7 @@
             border: 1px solid #bbdefb;
             color: #1976d2;
             transition: box-shadow 0.2s;
+
             &:focus,
             &:hover {
               box-shadow: 0 0 0 2px #2196f333;
@@ -212,40 +252,53 @@
         }
       }
     }
+
     .left {
-      width: 40%;
+      width: 35%;
       height: 100%;
+      min-width: 350px;
     }
+
     .right {
       height: 100%;
-      width: 60%;
+      width: 65%;
       display: flex;
       justify-content: center;
       align-items: center;
       flex-direction: column;
+      min-width: 500px;
+
       .wrapper {
         display: flex;
         justify-content: center;
         align-items: flex-start;
         flex-direction: row;
         height: 100%;
+        width: 100%;
+        gap: 16px;
+
         .left {
-          flex: 5;
+          flex: 1;
           height: 100%;
+          min-width: 0;
         }
+
         .right {
-          flex: 5;
+          flex: 1;
           height: 100%;
           justify-content: center;
           align-items: flex-start;
           flex-direction: column;
           gap: 35px;
+          min-width: 0;
         }
       }
     }
+
     // Modal animation
     .ant-modal {
       animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
       .ant-modal-content {
         border-radius: 12px;
         box-shadow: 0 8px 32px 0 rgba(59, 170, 247, 0.13);
@@ -254,6 +307,7 @@
         animation: fadeIn 0.7s;
       }
     }
+
     // Button animation
     .ant-btn {
       border-radius: 12px !important;
@@ -265,6 +319,7 @@
       background: #2196f3;
       color: #fff;
       border: none;
+
       &:hover,
       &:focus {
         background: #1976d2 !important;
@@ -273,17 +328,20 @@
         box-shadow: 0 4px 16px rgba(59, 170, 247, 0.13);
       }
     }
+
     // Checkbox animation
     .ant-checkbox-inner {
       border-radius: 4px;
       background: #fff;
       border: 1px solid #bbdefb;
       transition: box-shadow 0.2s;
+
       &:hover,
       &:focus {
         box-shadow: 0 0 0 2px #2196f333;
       }
     }
+
     // Fade/slide animation keyframes
     @keyframes fadeIn {
       from {
@@ -295,6 +353,7 @@
         transform: none;
       }
     }
+
     @keyframes fadeInUp {
       from {
         opacity: 0;
@@ -305,6 +364,7 @@
         transform: none;
       }
     }
+
     @keyframes fadeInDown {
       from {
         opacity: 0;
@@ -313,6 +373,369 @@
       to {
         opacity: 1;
         transform: none;
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .gate {
+    &__content {
+      .gate-content-wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .left {
+        width: 100%;
+        max-width: 800px;
+      }
+
+      .right {
+        width: 100%;
+        max-width: 800px;
+
+        .wrapper {
+          flex-direction: column;
+          gap: 20px;
+
+          .left,
+          .right {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .gate {
+    &__sider {
+      height: auto;
+      min-height: 100px;
+
+      ul {
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        gap: 8px;
+        padding: 8px;
+
+        li {
+          height: 50px;
+          width: 50px;
+
+          button {
+            height: 100%;
+            width: 100%;
+            font-size: 28px;
+            border-radius: 12px;
+          }
+        }
+      }
+
+      .action-icon {
+        width: 50px;
+        height: 50px;
+      }
+    }
+
+    &__content {
+      .choose-gate {
+        height: auto;
+        min-height: 50px;
+        margin-bottom: 10px;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .gate {
+    &__sider {
+      border-radius: 12px;
+      min-height: 100px;
+
+      ul {
+        padding: 6px;
+        gap: 6px;
+        justify-content: space-between;
+
+        li {
+          height: 45px;
+          width: 45px;
+
+          button {
+            font-size: 22px;
+            border-radius: 10px;
+          }
+        }
+      }
+
+      .action-icon {
+        width: 35px;
+        height: 35px;
+      }
+    }
+
+    &__content {
+      .choose-gate {
+        margin-bottom: 6px;
+
+        .ant-tabs-tab {
+          padding: 6px 8px !important;
+          font-size: 0.8rem !important;
+          min-width: 70px;
+        }
+
+        // Tab slider mobile fixes
+        .tab-slider-bg {
+          transition: all 0.3s ease !important;
+          display: none;
+        }
+
+        .custom-tab {
+          transition: all 0.2s ease;
+        }
+      }
+
+      .card {
+        width: 100%;
+        margin-left: 0;
+        margin-bottom: 8px;
+
+        .ant-card-head {
+          padding: 6px 8px;
+          font-size: 0.9rem;
+        }
+
+        .ant-card-body {
+          padding: 8px;
+        }
+
+        .custom-row {
+          margin-bottom: 6px;
+
+          .custom-col {
+            padding: 0 3px;
+          }
+        }
+      }
+
+      .gate-content-wrapper {
+        gap: 6px;
+      }
+
+      .left,
+      .right {
+        width: 100%;
+        min-width: auto;
+      }
+
+      .right {
+        .wrapper {
+          gap: 8px;
+
+          .right {
+            gap: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .gate {
+    &__sider {
+      min-height: 80px;
+
+      ul {
+        padding: 4px;
+        gap: 4px;
+        justify-content: space-between;
+
+        li {
+          height: 72px;
+          width: 72px;
+
+          button {
+            font-size: 18px;
+            border-radius: 8px;
+          }
+        }
+      }
+
+      .action-icon {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    &__content {
+      .choose-gate {
+        margin-bottom: 4px;
+
+        .ant-tabs-tab {
+          padding: 4px 6px !important;
+          font-size: 0.7rem !important;
+          min-width: 60px;
+        }
+      }
+
+      .card {
+        margin-bottom: 6px;
+
+        .ant-card-head {
+          padding: 4px 6px;
+          font-size: 0.8rem;
+        }
+
+        .ant-card-body {
+          padding: 6px;
+        }
+
+        .custom-row {
+          margin-bottom: 4px;
+
+          .custom-col {
+            padding: 0 2px;
+          }
+        }
+      }
+
+      .gate-content-wrapper {
+        gap: 4px;
+      }
+
+      .right {
+        .wrapper {
+          gap: 6px;
+
+          .right {
+            gap: 8px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Modal responsive styles
+@media (max-width: 768px) {
+  .ant-modal {
+    width: 95% !important;
+    max-width: 500px !important;
+
+    .ant-modal-content {
+      .ant-modal-body {
+        padding: 16px;
+      }
+    }
+  }
+
+  .gate-print-buttons {
+    justify-content: center;
+    gap: 8px;
+
+    .ant-btn {
+      flex: 1;
+      min-width: 120px;
+    }
+  }
+
+  .gate-grid-container {
+    .ag-grid-component {
+      min-width: 500px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .ant-modal {
+    width: 98% !important;
+    margin: 8px;
+
+    .ant-modal-content {
+      .ant-modal-body {
+        padding: 12px;
+      }
+    }
+  }
+
+  .gate-print-buttons {
+    flex-direction: column;
+    gap: 8px;
+
+    .ant-btn {
+      width: 100%;
+    }
+  }
+
+  .gate-grid-container {
+    .ag-grid-component {
+      min-width: 400px;
+    }
+  }
+
+  .gate-search-row {
+    margin-bottom: 12px;
+  }
+}
+
+// Additional responsive classes
+.gate-grid-container {
+  width: 100%;
+  overflow-x: auto;
+
+  .ag-grid-component {
+    min-width: 600px;
+  }
+}
+
+// Tab slider styles
+.tab-slider-bg {
+  will-change: transform, width;
+  transform: translateZ(0);
+}
+
+.custom-tab {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.gate-print-buttons {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.gate-search-row {
+  margin-bottom: 16px;
+}
+
+// Print styles
+@media print {
+  .gate {
+    &__sider {
+      display: none !important;
+    }
+
+    &__content {
+      .choose-gate {
+        display: none !important;
+      }
+
+      .card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
       }
     }
   }

@@ -3,6 +3,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gate-survey-form-responsive {
+  flex: 1;
+  min-width: 0;
+}
+
+.gate-survey-form-row {
+  width: 100%;
 }
 
 .gate-survey-section-card {
@@ -29,6 +39,7 @@
   margin-bottom: 16px;
   padding-bottom: 10px;
   border-bottom: 2px solid #f0f6ff;
+  flex-wrap: wrap;
 
   .section-icon {
     display: flex;
@@ -40,6 +51,7 @@
     border-radius: 12px;
     color: white;
     box-shadow: 0 4px 12px rgba(23, 112, 204, 0.3);
+    flex-shrink: 0;
   }
 
   .section-title {
@@ -47,6 +59,8 @@
     color: #1770cc !important;
     font-weight: 600 !important;
     font-size: 1.25rem !important;
+    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -54,6 +68,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .gate-survey-form-item {
@@ -68,6 +83,18 @@
 
 .gate-survey-input-wrapper {
   width: 200px;
+  max-width: 100%;
+}
+
+.gate-survey-query-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .query-text {
+    white-space: nowrap;
+  }
 }
 
 .gate-survey-btn-primary {
@@ -99,9 +126,11 @@
   border: none;
   font-weight: 500;
   font-size: 0.875rem;
+  flex-shrink: 0;
 
   .btn-text {
     display: inline;
+    white-space: nowrap;
   }
 
   &:hover {
@@ -120,6 +149,13 @@
   height: 36px;
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 176, 80, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .excel-text {
+    white-space: nowrap;
+  }
 
   &:hover {
     background: linear-gradient(135deg, #008c3a 0%, #45a049 100%) !important;
@@ -223,6 +259,17 @@
   margin-bottom: 20px;
 }
 
+.gate-survey-modal-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .ant-form-item {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
 .gate-survey-modal-toolbar {
   display: flex;
   justify-content: space-between;
@@ -232,11 +279,14 @@
   background: #f8faff;
   border-radius: 8px;
   border: 1px solid #e8f2ff;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .gate-survey-modal-toolbar-left {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 
   .ant-btn {
     border-radius: 6px;
@@ -273,6 +323,15 @@
   }
 }
 
+.gate-survey-grid-container {
+  width: 100%;
+  overflow-x: auto;
+
+  .ag-grid-component {
+    min-width: 800px;
+  }
+}
+
 // Switch Component Styles
 .gate-survey-switch {
   position: relative;
@@ -288,6 +347,7 @@
   transition: all 0.3s ease;
   overflow: hidden;
   will-change: transform;
+  max-width: 100%;
 
   &:hover {
     box-shadow: 0 4px 12px rgba(23, 112, 204, 0.15);
@@ -340,6 +400,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  padding: 0 4px;
 
   &:hover {
     color: #1770cc;
@@ -406,11 +468,70 @@ textarea {
 }
 
 // Responsive Design
+@media (max-width: 1200px) {
+  .gate-survey-content1 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .gate-survey-form-responsive {
+    width: 100%;
+  }
+
+  .gate-survey-btn-list {
+    align-self: flex-end;
+  }
+}
+
 @media (max-width: 768px) {
-  .gate-survey-search-header {
+  .gate-survey-content1 {
     flex-direction: column;
     gap: 16px;
+    align-items: stretch;
+  }
+
+  .gate-survey-form-responsive {
+    width: 100%;
+  }
+
+  .gate-survey-input-wrapper {
+    width: 100%;
+  }
+
+  .gate-survey-switch {
+    width: 120px;
+    height: 32px;
+    margin-right: 0;
+
+    .switch-bg {
+      width: 56px;
+      height: 24px;
+    }
+
+    .switch-btn {
+      height: 24px;
+      font-size: 0.875rem;
+    }
+  }
+
+  .gate-survey-switch .switch-bg.right {
+    transform: translateX(60px) !important;
+  }
+
+  .gate-survey-section-header {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .section-title {
+      font-size: 1.1rem !important;
+    }
   }
 
   .gate-survey-modal-header {
@@ -428,15 +549,106 @@ textarea {
     justify-content: center;
   }
 
+  .gate-survey-modal-buttons {
+    flex-direction: column;
+    gap: 8px;
+
+    .ant-form-item {
+      min-width: auto;
+    }
+  }
+
   .gate-survey-btn-list {
     border-radius: 50%;
     width: 45px;
     height: 45px;
     padding: 0;
     justify-content: center;
+    align-self: center;
 
     .btn-text {
       display: none;
+    }
+  }
+
+  .gate-survey-btn-excel {
+    .excel-text {
+      display: none;
+    }
+
+    padding: 12px;
+    width: 45px;
+    height: 45px;
+    justify-content: center;
+  }
+
+  .gate-survey-query-btn {
+    padding: 12px;
+    width: 45px;
+    height: 45px;
+    justify-content: center;
+  }
+
+  .gate-survey-confirm-container {
+    justify-content: center;
+  }
+
+  .gate-survey-btn-confirm {
+    width: 100%;
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gate-survey-section-card {
+    .ant-card-body {
+      padding: 12px;
+    }
+  }
+
+  .gate-survey-modal-list {
+    .ant-modal-body {
+      padding: 16px;
+    }
+
+    .ant-modal-header {
+      padding: 16px 20px;
+    }
+  }
+
+  .gate-survey-switch {
+    width: 100px;
+    height: 28px;
+
+    .switch-bg {
+      width: 48px;
+      height: 20px;
+    }
+
+    .switch-btn {
+      height: 20px;
+      font-size: 0.75rem;
+    }
+  }
+
+  .gate-survey-switch .switch-bg.right {
+    transform: translateX(48px) !important;
+  }
+
+  .gate-survey-section-header {
+    .section-icon {
+      width: 36px;
+      height: 36px;
+    }
+
+    .section-title {
+      font-size: 1rem !important;
+    }
+  }
+
+  .gate-survey-grid-container {
+    .ag-grid-component {
+      min-width: 600px;
     }
   }
 }
@@ -464,5 +676,21 @@ textarea {
   }
   &:nth-child(3) {
     animation-delay: 0.3s;
+  }
+}
+
+// Print styles
+@media print {
+  .gate-survey-btn-list,
+  .gate-survey-btn-confirm,
+  .gate-survey-btn-excel,
+  .gate-survey-query-btn {
+    display: none !important;
+  }
+
+  .gate-survey-section-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
   }
 }

@@ -9,6 +9,7 @@ import { RiExchangeLine } from "react-icons/ri";
 import SiderComponents2 from "@/components/siderComponents/sider";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { FaTruckLoading } from "react-icons/fa";
 interface GroupMapping {
   [key: string]: {
     title: string;
@@ -64,6 +65,10 @@ export default function SiderSite() {
     truck: {
       icon: <AiOutlineBarChart />,
       title: t("truck"),
+    },
+    lenh_ha_cont_hang: {
+      icon: <FaTruckLoading />,
+      title: t("lenh_ha_cont_hang"),
     },
   };
   const groupMapping: GroupMapping = {
@@ -164,7 +169,7 @@ export default function SiderSite() {
                     <div
                       style={{
                         width: 90,
-                        height: 75,
+                        height: 80,
                         borderRadius: 14,
                         background: `linear-gradient(to right, #0d47a1, #1e88e5)`,
                         boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.4)",

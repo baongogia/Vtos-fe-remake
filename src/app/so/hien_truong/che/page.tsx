@@ -1099,7 +1099,7 @@ function CHE() {
                 gutter={[12, 12]}
               >
                 {/* Chọn thiết bị */}
-                <Col span={6}>
+                <Col xs={24} sm={12} md={8} lg={6} xl={6}>
                   <Form.Item
                     name="equipment"
                     style={{ margin: 0, width: "100% !important" }}
@@ -1116,158 +1116,125 @@ function CHE() {
                 </Col>
 
                 {/* Thông tin thiết bị */}
-                <Col span={9}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      color: "white",
-                      padding: "5px 10px",
-                      borderLeft: "1px solid #fff",
-                      borderRight: "1px solid #fff",
-                      width: "100%",
-                      height: "36px",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <button
-                      onClick={() => {
-                        const currentBayIndex = bayList.findIndex(
-                          (b) => `${b}` === bay
-                        );
-                        const prevIndex =
-                          (currentBayIndex - 1 + bayList.length) %
-                          bayList.length;
-                        const newBay = `${bayList[prevIndex]}`;
-                        setBay(newBay);
-                        form.setFieldsValue({ bay: newBay });
-                      }}
-                      style={{
-                        background: "transparent",
-                        border: "1px solid #fff",
-                        color: "white",
-                        padding: "5px",
-                        height: 36,
-                        cursor: "pointer",
-                        width: 36,
-                        fontWeight: "bold",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      {"<"}
-                    </button>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexGrow: 1,
-                        justifyContent: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      <Form.Item
-                        name="block"
-                        style={{ margin: 0, width: "30%" }}
+                <Col xs={24} sm={12} md={10} lg={9} xl={9}>
+                  <div className="equipment-info-container">
+                    <Row gutter={[8, 8]} className="equipment-info-row">
+                      {/* Navigation buttons */}
+                      <Col
+                        xs={24}
+                        sm={24}
+                        md={2}
+                        lg={2}
+                        xl={2}
+                        className="nav-buttons-col"
                       >
-                        <Input
-                          defaultValue="Block"
-                          style={{
-                            width: "100%",
-                            height: 36,
-                            textAlign: "center",
-                            fontStyle: "italic",
-                            borderRadius: "4px",
-                            backgroundColor: "rgba(255,255,255,0.1)",
-                            fontWeight: "bold",
-                            color: "white",
+                        <button
+                          className="nav-btn-prev"
+                          onClick={() => {
+                            const currentBayIndex = bayList.findIndex(
+                              (b) => `${b}` === bay
+                            );
+                            const prevIndex =
+                              (currentBayIndex - 1 + bayList.length) %
+                              bayList.length;
+                            const newBay = `${bayList[prevIndex]}`;
+                            setBay(newBay);
+                            form.setFieldsValue({ bay: newBay });
                           }}
-                        />
-                      </Form.Item>
-                      <Form.Item
-                        name={"bay"}
-                        style={{ margin: 0, width: "30%" }}
+                        >
+                          {"<"}
+                        </button>
+                      </Col>
+
+                      {/* Input fields */}
+                      <Col
+                        xs={24}
+                        sm={24}
+                        md={20}
+                        lg={20}
+                        xl={20}
+                        className="input-fields-col"
                       >
-                        <Input
-                          defaultValue="Bay"
-                          style={{
-                            width: "100%",
-                            height: 36,
-                            textAlign: "center",
-                            fontStyle: "italic",
-                            borderRadius: "4px",
-                            backgroundColor: "rgba(255,255,255,0.1)",
-                            fontWeight: "bold",
-                            color: "white",
-                          }}
-                        />
-                      </Form.Item>
-                      <Form.Item
-                        name="area"
-                        style={{ margin: 0, width: "30%" }}
+                        <Row gutter={0} className="input-fields-row">
+                          <Col xs={8} sm={8} md={6} lg={6} xl={6}>
+                            <Form.Item
+                              name="block"
+                              className="equipment-form-item"
+                            >
+                              <Input
+                                defaultValue="Block"
+                                className="equipment-input"
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={8} sm={8} md={6} lg={6} xl={6}>
+                            <Form.Item
+                              name="bay"
+                              className="equipment-form-item"
+                            >
+                              <Input
+                                defaultValue="Bay"
+                                className="equipment-input"
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={8} sm={8} md={6} lg={6} xl={6}>
+                            <Form.Item
+                              name="area"
+                              className="equipment-form-item"
+                            >
+                              <Input
+                                defaultValue="Area"
+                                className="equipment-input"
+                              />
+                            </Form.Item>
+                          </Col>
+
+                          <Col xs={24} sm={24} md={6} lg={6} xl={6}>
+                            <Form.Item
+                              name="cntrNo"
+                              className="equipment-form-item"
+                            >
+                              <Input
+                                defaultValue="Container No"
+                                className="equipment-input"
+                              />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </Col>
+
+                      {/* Navigation buttons */}
+                      <Col
+                        xs={24}
+                        sm={24}
+                        md={2}
+                        lg={2}
+                        xl={2}
+                        className="nav-buttons-col"
                       >
-                        <Input
-                          defaultValue="Area"
-                          style={{
-                            width: "100%",
-                            height: 36,
-                            textAlign: "center",
-                            fontStyle: "italic",
-                            borderRadius: "4px",
-                            backgroundColor: "rgba(255,255,255,0.1)",
-                            fontWeight: "bold",
-                            color: "white",
+                        <button
+                          className="nav-btn-next"
+                          onClick={() => {
+                            const currentBayIndex = bayList.findIndex(
+                              (b) => `${b}` === bay
+                            );
+                            const nextIndex =
+                              (currentBayIndex + 1) % bayList.length;
+                            const newBay = `${bayList[nextIndex]}`;
+                            setBay(newBay);
+                            form.setFieldsValue({ bay: newBay });
                           }}
-                        />
-                      </Form.Item>
-                      <Form.Item
-                        name="cntrNo"
-                        style={{ margin: 0, flexGrow: 1 }}
-                      >
-                        <Input
-                          defaultValue="Container No"
-                          style={{
-                            width: "100%",
-                            height: 36,
-                            textAlign: "center",
-                            fontStyle: "italic",
-                            borderRadius: "4px",
-                            backgroundColor: "rgba(255,255,255,0.1)",
-                            fontWeight: "bold",
-                            color: "white",
-                          }}
-                        />
-                      </Form.Item>
-                    </div>
-                    <button
-                      onClick={() => {
-                        const currentBayIndex = bayList.findIndex(
-                          (b) => `${b}` === bay
-                        );
-                        const nextIndex =
-                          (currentBayIndex + 1) % bayList.length;
-                        const newBay = `${bayList[nextIndex]}`;
-                        setBay(newBay);
-                        form.setFieldsValue({ bay: newBay });
-                      }}
-                      style={{
-                        background: "transparent",
-                        border: "1px solid #fff",
-                        color: "white",
-                        padding: "5px",
-                        height: 36,
-                        width: 36,
-                        fontWeight: "bold",
-                        cursor: "pointer",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      {">"}
-                    </button>
+                        >
+                          {">"}
+                        </button>
+                      </Col>
+                    </Row>
                   </div>
                 </Col>
 
                 {/* Chọn thao tác bằng Segmented */}
-                <Col span={9}>
+                <Col xs={24} sm={24} md={6} lg={9} xl={9}>
                   <Form.Item name="selection" style={{ margin: 0 }}>
                     <Segmented
                       options={[

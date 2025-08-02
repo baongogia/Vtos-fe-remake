@@ -5328,7 +5328,8 @@
     "gate": "Gate",
     "gate_survey": "Gate Survey",
     "tally": "Tally",
-    "truck": "Truck"
+    "truck": "Truck",
+    "lenh_ha_cont_hang": "Container Handling Order"
   },
   "ContainerServices": {
     "truyvan": "Query",
@@ -7549,5 +7550,86 @@
     "blockA": "A",
     "regionMR": "MR",
     "noData": ".../..."
+  },
+  "UnloadCont": {
+    "pageTitle": "CONTAINER UNLOADING ORDER",
+    "orderInfo": "Order Information",
+    "orderDate": "Order Date",
+    "vesselVoyage": "Vessel/Voyage",
+    "attachService": "Attach Service",
+    "method": "Method",
+    "shipper": "Shipper",
+    "representative": "Representative",
+    "representativeTitle": "Representative",
+    "idPhone": "ID Card No. / Phone No.",
+    "representativeName": "Representative Name",
+    "email": "Email Address",
+    "barge": "Barge",
+    "codeYearVoyage": "Code/Year/Voyage",
+    "note": "Note",
+    "paymentObject": "Payment Object",
+    "paymentMethod": "Payment Method",
+    "paymentObjectName": "[Payment object name]",
+    "address": "[Address]",
+    "addRow": "+ Add Row",
+    "delete": "Delete",
+    "importFile": "Import File",
+    "downloadTemplate": "Download Sample File",
+    "containerList": "Container List",
+    "calculateFee": "Calculate Fee",
+    "payment": "Payment",
+    "stt": "No.",
+    "containerNo": "Container Number",
+    "bookingNo": "Booking Number",
+    "operatingCarrier": "Operating Carrier",
+    "internalSize": "Internal Size",
+    "isoSize": "ISO Size",
+    "fullEmpty": "Full/Empty (F/E)",
+    "portOfDischarge": "Port of Discharge",
+    "portOfDestination": "Port of Destination",
+    "cargoType": "Cargo Type",
+    "goods": "Goods",
+    "position": "V",
+    "noDataToDisplay": "No data to display",
+    "methodOptions": {
+      "unloadYard": "Unload at export yard",
+      "directUnload": "Direct unload",
+      "otherYard": "Unload at other yard"
+    },
+    "paymentMethodOptions": {
+      "collectImmediately": "COLLECT IMMEDIATELY",
+      "payLater": "PAY LATER",
+      "bankTransfer": "BANK TRANSFER"
+    },
+    "actions": {
+      "addRowSuccess": "Row added successfully",
+      "deleteSuccess": "Deleted successfully",
+      "importSuccess": "File imported successfully",
+      "downloadSuccess": "Template downloaded successfully",
+      "saveSuccess": "Saved successfully",
+      "error": "An error occurred",
+      "confirmDelete": "Are you sure you want to delete the selected rows?",
+      "noRowsSelected": "No rows selected"
+    },
+    "validation": {
+      "required": "This field is required",
+      "invalidEmail": "Invalid email address",
+      "invalidPhone": "Invalid phone number",
+      "invalidIdCard": "Invalid ID card number"
+    },
+    "search": {
+      "placeholder": "Search...",
+      "noResults": "No results found",
+      "searching": "Searching..."
+    },
+    "table": {
+      "totalRows": "Total rows",
+      "selectedRows": "Selected rows",
+      "loading": "Loading data...",
+      "noData": "No data",
+      "refresh": "Refresh",
+      "export": "Export Excel",
+      "import": "Import Excel"
+    }
   }
 }
