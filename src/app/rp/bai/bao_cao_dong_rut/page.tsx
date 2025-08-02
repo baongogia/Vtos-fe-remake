@@ -160,7 +160,7 @@ function StuffingUnstuffingReport() {
     { headerName: t("size"), field: "kichCo" },
     { headerName: t("direction"), field: "huong" },
     { headerName: t("shipSchedule"), field: "lichTrinhTau" },
-    { headerName: t("F/E"), field: "fe" },
+    { headerName: t("fullEmpty"), field: "fe" },
     { headerName: t("weight"), field: "trongLuong" },
     { headerName: t("cargo"), field: "hangHoa" },
     { headerName: t("cargoType"), field: "loaiHang" },

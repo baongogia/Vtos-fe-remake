@@ -467,7 +467,7 @@ const AllJob: React.FC = () => {
             })
           );
           showSuccess(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.rowsAdded", { count: newRows.length })
           );
         }
 

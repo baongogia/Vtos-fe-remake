@@ -103,8 +103,8 @@ function ShipPlan() {
               <Col span={17}>
                 <Radio.Group onChange={onChangeRadio} value={value}>
                   <Space direction="horizontal">
-                    <Radio value={1}>Trước khi tàu cập bến</Radio>
-                    <Radio value={2}>Sau khi tàu cập bến</Radio>
+                    <Radio value={1}>{t("beforeShipBerth")}</Radio>
+                    <Radio value={2}>{t("afterShipBerth")}</Radio>
                   </Space>
                 </Radio.Group>
               </Col>
@@ -112,7 +112,7 @@ function ShipPlan() {
               <Col span={6}>
                 <Cselect
                   showSearch
-                  label="Năm"
+                  label={t("year")}
                   style={{ width: "100%", height: 36 }}
                   options={[
                     { value: "1", label: "2024" },

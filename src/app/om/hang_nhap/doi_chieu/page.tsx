@@ -5,7 +5,12 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -269,14 +274,10 @@ const Reconcile: React.FC = () => {
 
             // Thêm "localSztp" vào danh sách lỗi
             if (!mLocalSztp) {
-              showWarning(
-                mes("noLocalSztpForOperator")
-              );
+              showWarning(mes("noLocalSztpForOperator"));
               return;
             }
-            showWarning(
-              mes("noLocalSztpForOperator")
-            );
+            showWarning(mes("noLocalSztpForOperator"));
             return;
           }
           const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
@@ -1518,4 +1519,3 @@ const Reconcile: React.FC = () => {
 };
 
 export default Reconcile;
-  

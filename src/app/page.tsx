@@ -163,14 +163,14 @@ const Login = () => {
               >
                 <Form.Item
                   name="username"
-                  label="Tên đăng nhập"
+                  label={t("username")}
                   rules={[
-                    { required: true, message: "Vui lòng nhập tên đăng nhập" },
+                    { required: true, message: t("pleaseEnterUsername") },
                   ]}
                 >
                   <Input
                     prefix={<IoPersonSharp className="form-icon" />}
-                    placeholder="Nhập tên đăng nhập"
+                    placeholder={t("enterUsername")}
                     size="large"
                     className="modern-input"
                   />
@@ -178,14 +178,14 @@ const Login = () => {
 
                 <Form.Item
                   name="password"
-                  label="Mật khẩu"
+                  label={t("password")}
                   rules={[
-                    { required: true, message: "Vui lòng nhập mật khẩu" },
+                    { required: true, message: t("pleaseEnterPassword") },
                   ]}
                 >
                   <Input.Password
                     prefix={<RiLockPasswordFill className="form-icon" />}
-                    placeholder="Nhập mật khẩu"
+                    placeholder={t("enterPassword")}
                     size="large"
                     className="modern-input"
                   />
@@ -200,7 +200,7 @@ const Login = () => {
                     className="modern-login-btn"
                     block
                   >
-                    {isLogin ? "Đang đăng nhập..." : "Đăng nhập"}
+                    {isLogin ? t("loggingIn") : t("login")}
                   </Button>
                 </Form.Item>
               </Form>
@@ -218,7 +218,7 @@ const Login = () => {
               <div className="antd-box__header-icon">
                 <div className="logout-button" onClick={handleLogOut}>
                   <RiLogoutCircleLine size={24} />
-                  <span className="logout-text">Đăng xuất</span>
+                  <span className="logout-text">{t("logout")}</span>
                 </div>
               </div>
               <div className="antd-box__title">
@@ -256,9 +256,9 @@ const Login = () => {
                     </div>
                   </div>
                   <div className="title-content">
-                    <h2 className="antd-box__text">Chọn phân hệ</h2>
+                    <h2 className="antd-box__text">{t("chooseCategory")}</h2>
                     <p className="antd-box__text-sub">
-                      Vui lòng chọn phân hệ để tiếp tục
+                      {t("pleaseSelectCategory")}
                     </p>
                   </div>
                 </div>
@@ -266,7 +266,7 @@ const Login = () => {
               <div className="antd-box__header-flex">
                 <div className="header-logout-btn" onClick={handleLogOut}>
                   <RiLogoutCircleLine size={20} />
-                  <span className="logout-text">Đăng xuất</span>
+                  <span className="logout-text">{t("logout")}</span>
                 </div>
                 <div className="title-container">
                   <div className="title-icon">
@@ -302,9 +302,9 @@ const Login = () => {
                     </div>
                   </div>
                   <div className="title-content">
-                    <h2 className="antd-box__text">Chọn phân hệ</h2>
+                    <h2 className="antd-box__text">{t("chooseCategory")}</h2>
                     <p className="antd-box__text-sub">
-                      Vui lòng chọn phân hệ để tiếp tục
+                      {t("pleaseSelectCategory")}
                     </p>
                   </div>
                 </div>

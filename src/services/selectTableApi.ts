@@ -75,7 +75,11 @@ export const getBitCD = (
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/find-bitt-cd${queryString}&berthCD=${encodeURIComponent(berthCD)}`);
+  return api.get(
+    `/v1/category/find-bitt-cd${queryString}&berthCD=${encodeURIComponent(
+      berthCD
+    )}`
+  );
 };
 // Hướng (cntr class)
 export const getCntrClass = (searchFilter: SearchFilter[] = []) => {
@@ -90,7 +94,7 @@ export const getContainerStatus = (searchFilter: SearchFilter[] = []) => {
 //Trạng thái container
 export const getStateMode = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/dropdown-statemode${queryString}`);
+  return api.get(`/v1/dropdown-statemode${queryString}`);
 };
 
 //Trạng thái container - Đảo chuyển tại bãi

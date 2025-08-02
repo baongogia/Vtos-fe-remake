@@ -76,7 +76,7 @@ function RestowContainerReport() {
     { headerName: "Container", field: "container" },
     { headerName: t("Size"), field: "kichCo" },
     { headerName: t("ISO Size"), field: "kichCoISO" },
-    { headerName: "F/E", field: "fe" },
+    { headerName: t("fullEmpty"), field: "fe" },
     { headerName: t("Cargo Type"), field: "loaiHang" },
     { headerName: t("Weight"), field: "trongLuong" },
     { headerName: t("Loading Port"), field: "cangXep" },

@@ -269,7 +269,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     style={{ fontWeight: "bold" }}
                     className="flip-btn"
                   >
-                    Thay đổi mật khẩu
+                    {t("changePassword")}
                   </button>
                 </div>
               </div>
@@ -285,7 +285,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     <Col span={24}>
                       <CInputLabel
                         style={{ height: 40 }}
-                        label="Mật khẩu mới"
+                        label= {t("newPassword")}
                         value={newPassword}
                         type="password"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -296,7 +296,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     <Col span={24}>
                       <CInputLabel
                         style={{ height: 40 }}
-                        label="Xác nhận mật khẩu mới"
+                        label={t("confirmNewPassword")}
                         value={confirmPassword}
                         type="password"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -314,7 +314,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                           setConfirmPassword("");
                         }}
                       >
-                        Quay lại
+                        {t("back")}
                       </button>
                     </Col>
                     <Col span={12}>
@@ -328,7 +328,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                           setConfirmPassword("");
                         }}
                       >
-                        Cập nhật
+                        {t("update")}
                       </button>
                     </Col>
                   </Row>

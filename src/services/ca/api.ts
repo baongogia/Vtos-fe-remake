@@ -20,7 +20,7 @@ import { dtoClassMode } from "@/model/ca/container/classMode";
 //Khách hàng
 export const getCustomer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/customer?${queryString}`);
+  return api.get(`/v1/category/customer${queryString}`);
 };
 
 export const addCustomer = (data: dtoCustomer) => {

@@ -455,6 +455,10 @@ const StowageBayPlan: React.FC = () => {
             isValid = false;
           }
         });
+      }else {
+        ["class", "unno", "temperature"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
+        });
       }
 
       // Kiểm tra trường hợp OOG (Out of gauge) - hàng quá khổ
@@ -474,6 +478,10 @@ const StowageBayPlan: React.FC = () => {
           ) {
             isValid = false;
           }
+        });
+      }else {
+        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
+          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
         });
       }
 
@@ -499,7 +507,6 @@ const StowageBayPlan: React.FC = () => {
           }
         });
       }
-
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
@@ -1047,6 +1054,25 @@ const StowageBayPlan: React.FC = () => {
       loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
     }
   }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
+
+  const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
+  useEffect(() => {
+    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DR");
+    setReeferDangerousCargo(hasDangerous);
+  }, [rowData]);
+
+  const [oogCargo, setOogCargo] = useState(false);
+  useEffect(() => {
+    const hasOog = rowData.some(row => row.cargoTypeCD === "OG");
+    setOogCargo(hasOog);
+  }, [rowData]);
+
+  const [odCargo, setOdCargo] = useState(false);
+  useEffect(() => {
+    const hasOd = rowData.some(row => row.cargoTypeCD === "OD");
+    setOdCargo(hasOd);
+  }, [rowData]);
+
   // Column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -1305,6 +1331,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
+        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1314,6 +1341,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
+        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1323,6 +1351,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "temperature",
         headerName: t("temperature"),
+        headerClass: reeferDangerousCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1332,6 +1361,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogTop",
         headerName: t("oogTop"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1341,6 +1371,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogLeft",
         headerName: t("oogLeft"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1350,6 +1381,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogRight",
         headerName: t("oogRight"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1359,6 +1391,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogBack",
         headerName: t("oogBack"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1368,6 +1401,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogFront",
         headerName: t("oogFront"),
+        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1448,6 +1482,9 @@ const StowageBayPlan: React.FC = () => {
       stateMode,
       duplicateVPos,
       itemErrorCellStyle,
+      reeferDangerousCargo,
+      oogCargo,
+      odCargo,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -1604,7 +1641,7 @@ const StowageBayPlan: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.newCustomersAdded", { count: newEntries.length })
+              mes("success.rowsAdded", { count: newEntries.length })
             );
           }
         }

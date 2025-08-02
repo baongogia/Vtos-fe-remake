@@ -164,7 +164,7 @@ function CallsignByOPR() {
               await addCallsignByOPR(filteredRow);
             })
           );
-          showSuccess(mes("success.newCustomersAdded", { count: newRows.length }));
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         if (updatedRows.length > 0) {

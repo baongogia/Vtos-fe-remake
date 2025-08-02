@@ -186,7 +186,7 @@ function TrainSchedule() {
   // Table data
   const columnDefs = [
     {
-      headerName: "Chọn",
+      headerName: t("select"),
       field: "select",
       sortable: true,
 
@@ -200,7 +200,7 @@ function TrainSchedule() {
       editable: false,
     },
     {
-      headerName: "Name",
+      headerName: t("name"),
       field: "cusName",
       sortable: true,
       filter: true,
@@ -659,7 +659,7 @@ function TrainSchedule() {
               <Col span={5}>
                 <CSelectLaneCode
                   style={{ width: "100%", height: 36 }}
-                  label="Service Code"
+                  label={t("serviceCode")}
                   value={laneCD}
                   onChange={(val) => {
                     setLaneCD(val); // Update the raw value
@@ -671,7 +671,7 @@ function TrainSchedule() {
 
               <Col span={5}>
                 <CInputLabel
-                  label="Service Name"
+                  label={t("serviceName")}
                   value={serviceName}
                   onChange={(e) => handleServiceNameChange(e.target.value)}
                 />
@@ -694,7 +694,7 @@ function TrainSchedule() {
                   onClick={handleClear}
                 >
                   <BiTrash size={20} />
-                  CLear
+                  {t("clear")}
                 </Button>
                 <ActionButtons
                   hideAdd
@@ -892,7 +892,7 @@ function TrainSchedule() {
               value={searchTerm}
               onChange={(e) => handleSearch(e.target.value)}
               style={{ width: "100%", height: 36 }}
-              label="Cảng đích"
+              label={t("destinationPort")}
             />
             <div
               style={{

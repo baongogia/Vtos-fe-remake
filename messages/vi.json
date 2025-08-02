@@ -19,7 +19,12 @@
     "onSite": "Hiện trường",
     "userIDNotFound": "User ID không tìm thấy",
     "passwordMatch": "Mật khẩu mới và xác nhận mật khẩu không khớp",
-    "passwordUpdated": "Mật khẩu đã được cập nhật!"
+    "passwordUpdated": "Mật khẩu đã được cập nhật!",
+    "newPassword": "Mật khẩu mới",
+    "confirmNewPassword": "Xác nhận mật khẩu mới",
+    "back": "Quay lại",
+    "update": "Cập nhật",
+    "changePassword": "Thay đổi mật khẩu"
   },
   "Profile": {
     "changepass": "Thay đổi mật khẩu"
@@ -132,7 +137,9 @@
     "rowsAdded": "{count} hàng đã được thêm",
     "invalidRowCount": "Số lượng dòng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
-    "noRowsSelected": "Không có dòng nào được chọn để xóa."
+    "noRowsSelected": "Không có dòng nào được chọn để xóa.",
+    "isExport": "Xuất",
+    "isImport": "Nhập"
   },
   "MapSize": {
     "operator": "Hãng khai thác",
@@ -1843,7 +1850,7 @@
     "deliveryPort": "Cảng giao nhận",
     "transitPort": "Cảng chuyển",
     "full/empty": "Tình trạng",
-    "containerStatus": "Trạng thái container",
+    "containerStatus": "Hàng/rỗng",
     "customsDeclaration": "Tờ khai hải quan",
     "sealNumber": "Số seal",
     "rowadd": "Thêm dòng",
@@ -1870,7 +1877,9 @@
     "select": "Chọn",
     "allChecked": "Tất cả đã kiểm tra",
     "allVGMsChecked": "Tất cả VGM đã kiểm tra",
-    "cmstatus": "Trạng thái containe"
+    "cmstatus": "Trạng thái containe",
+    "export": "Xuất",
+    "exportSo": "Xuất kho"
   },
   "FastVesselTransfer": {
     "select": "Chọn",
@@ -2383,7 +2392,8 @@
     "shipInformation": "Thông tin tàu",
     "otherRelatedInfor": "Các thông tin liên quan khác",
     "loadDataSuccess": "Load dữ liệu thành công cho container: {cntrNo}",
-    "loadDataError": "Không tìm thấy dữ liệu cho container: {cntrNo}"
+    "loadDataError": "Không tìm thấy dữ liệu cho container: {cntrNo}",
+    "cntrNo": "Số Container"
   },
   "SiderCD": {
     "gateOperationChange": "Thay đổi công việc tại cổng",
@@ -2494,8 +2504,7 @@
       "saveData": "Lưu thông tin thành công!",
       "enterValidRowsCount": "Hàng đã được thêm thành công!",
       "registerVoyage": "Đã đăng ký chuyến thành công!",
-      "rowsDataAdded": "Đã thêm dữ liệu thành công!",
-      "addSuccess": "Đã thêm thành công {count} dòng!"
+      "rowsDataAdded": "Đã thêm dữ liệu thành công!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"
@@ -2528,7 +2537,13 @@
     "rowadd": "Thêm dòng",
     "rownumber": "Số dòng",
     "searchCont": "Tìm kiếm cont",
-    "exitDeleteMode": "Đang ở ở chế độ xóa"
+    "exitDeleteMode": "Đang ở ở chế độ xóa",
+    "selectMonth": "Chọn tháng",
+    "toDate": "Đến ngày",
+    "fromDate": "Từ ngày",
+    "selectYear": "Chọn năm",
+    "year": "Năm",
+    "quarter": "Quý"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
@@ -3897,7 +3912,8 @@
     "search": "Tìm kiếm",
     "truyvan": "Truy Vấn",
     "pod": "Vui lòng chọn cảng đích",
-    "containerAssigned": "Container đã được xếp !!"
+    "containerAssigned": "Container đã được xếp !!",
+    "destinationPort": "Cảng đích"
   },
   "TerminalInformation": {
     "plsinput": "Vui lòng nhập thông tin",
@@ -3935,7 +3951,10 @@
     "imVoy": "Chuyến nhập",
     "exVoy": "Chuyến xuất",
     "laneCD": "Dịch vụ nhập cảng",
-    "oprCD": "Hãng khai thác"
+    "oprCD": "Hãng khai thác",
+    "year": "Năm",
+    "beforeShipBerth": "Trước khi tàu cập bến",
+    "afterShipBerth": "Sau khi tàu cập bến"
   },
   "SiderSystemAdmin": {
     "system_administrator": "Quản trị hệ thống",
@@ -5032,7 +5051,18 @@
   },
   "Login": {
     "success": "Đăng nhập thành công!",
-    "failed": "Tên đăng nhập hoặc tài khoản không đúng!"
+    "failed": "Tên đăng nhập hoặc tài khoản không đúng!",
+    "username": "Tên đăng nhập",
+    "pleaseEnterUsername": "Vui lòng nhập tên đăng nhập",
+    "enterUsername": "Nhập tên đăng nhập",
+    "password": "Mật khẩu",
+    "pleaseEnterPassword": "Vui lòng nhập mật khẩu",
+    "enterPassword": "Nhập mật khẩu",
+    "loggingIn": "Đang đang nhập ...",
+    "login": "Đăng nhập",
+    "logout": "Đăng xuất",
+    "chooseCategory": "Chọn phân hệ",
+    "pleaseSelectCategory": "Vui lòng chọn phân hệ để tiếp tục"
   },
   "CreatePrePlanning": {
     "mainScreen": "Màn hình chính",
@@ -5220,7 +5250,7 @@
     "toDate": "Đến ngày",
     "operator": "Hãng khai thác",
     "size": "Kích thước",
-    "F/E": "F/E",
+    "fullEmpty": "Hàng/Rỗng",
     "transferType": "Loại đảo chuyển",
     "sameBAY": "Cùng BAY",
     "differentBAY": "Khác BAY",
@@ -5726,7 +5756,7 @@
     "size": "Kích cỡ",
     "direction": "Hướng",
     "shipSchedule": "Lịch trình tàu",
-    "F/E": "F/E",
+    "fullEmpty": "Hàng/Rỗng",
     "weight": "Trọng lượng (Tấn)",
     "cargo": "Hàng hóa",
     "cargoType": "Loại hàng",
@@ -5973,7 +6003,24 @@
     "selectDateRange": "Chọn khoảng thời gian",
     "selectShiftDate": "Chọn ca và ngày",
     "selectMonth": "Chọn tháng",
-    "selectYear": "Chọn năm"
+    "selectYear": "Chọn năm",
+    "shift": "Ca",
+    "shift1": "Ca 1",
+    "shift2": "Ca 2",
+    "shift3": "Ca 3",
+    "plan": "Phương án",
+    "month1": "Tháng 1",
+    "month2": "Tháng 2",
+    "month3": "Tháng 3",
+    "month4": "Tháng 4",
+    "month5": "Tháng 5",
+    "month6": "Tháng 6",
+    "month7": "Tháng 7",
+    "month8": "Tháng 8",
+    "month9": "Tháng 9",
+    "month10": "Tháng 10",
+    "month11": "Tháng 11",
+    "month12": "Tháng 12"
   },
   "YardInventoryStatistics": {
     "detail": "Chi tiết",
@@ -6104,7 +6151,8 @@
     "New Position": "Vị trí mới",
     "Shift Time": "SHIFT TIME",
     "Completion Date": "Ngày hoàn tất",
-    "Note": "Ghi chú"
+    "Note": "Ghi chú",
+    "fullEmpty": "Hàng/Rỗng"
   },
   "DamagedContainerHandoverRecord": {
     "totalContainers": "Tổng số container",
@@ -6509,7 +6557,20 @@
     "owner": "Chủ Sở Hữu",
     "customsStatus": "Trạng Thái Hải Quan",
     "transferPort": "Cảng Chuyển",
-    "deliveryPort": "Cảng Giao Nhận"
+    "deliveryPort": "Cảng Giao Nhận",
+    "selectMonth": "Chọn tháng",
+    "month1": "Tháng 1",
+    "month2": "Tháng 2",
+    "month3": "Tháng 3",
+    "month4": "Tháng 4",
+    "month5": "Tháng 5",
+    "month6": "Tháng 6",
+    "month7": "Tháng 7",
+    "month8": "Tháng 8",
+    "month9": "Tháng 9",
+    "month10": "Tháng 10",
+    "month11": "Tháng 11",
+    "month12": "Tháng 12"
   },
   "CTransferPortSelect": {
     "TO": "TO: Đầu - cuối xuất",
@@ -6713,7 +6774,10 @@
     "destinationPort": "Cảng đích",
     "select": "Chọn",
     "name": "Tên",
-    "search": "Tìm kiếm ...."
+    "search": "Tìm kiếm ....",
+    "serviceCode": "Mã dịch vụ",
+    "serviceName": "Tên dịch vụ",
+    "clear": "Làm mới"
   },
   "Direction": {
     "code": "Mã",
@@ -7094,7 +7158,8 @@
   "yardDesign": {
     "luu": "Lưu",
     "saveSuccess": "Lưu dữ liệu thành công!!",
-    "saveError": "Lưu dữ liệu thất bại!"
+    "saveError": "Lưu dữ liệu thất bại!",
+    "equipment": "Thiết bị"
   },
   "CHE": {
     "equipment_not_selected": "Chưa chọn thiết bị",
@@ -7150,7 +7215,22 @@
     "jobNotInA": "Công việc không ở trạng thái A!",
     "jobNotInB": "Công việc không ở trạng thái B!",
     "success": "Hoàn thành công việc!",
-    "jobSuccess": "Hoàn thành công việc !"
+    "jobSuccess": "Hoàn thành công việc !",
+    "shipPosition": "Vị trí tàu",
+    "oldShipPosition": "Vị trí tàu (cũ)",
+    "yardPosition": "Vị trí bãi",
+    "tractor": "Xe đầu kéo",
+    "containerStatus": "Trạng thái container",
+    "sealNumber": "Số seal",
+    "sealNumber1": "Số niêm chì 1",
+    "sealNumber2": "Số niêm chì 2",
+    "note": "Ghi chú ...",
+    "confirm": "Xác nhận",
+    "areYouSureYouWantToAPRON": "Bạn có chắc chắn muốn APRON không?",
+    "cancel": "Hủy",
+    "areYouSureYouWantToStart": "Bạn có chắc chắn muốn bắt đầu không?",
+    "areYouSureYouWantToComplete": "Bạn có chắc chắn muốn hoàn tất không?",
+    "chooseShipPosition": "Chọn vị trí tàu (Bay - Row - Tier)"
   },
   "BayView": {
     "selectBlock": "Vui lòng chọn block!",

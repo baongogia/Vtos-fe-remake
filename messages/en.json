@@ -19,7 +19,12 @@
     "onSite": "Site Operation",
     "userIDNotFound": "User ID not found",
     "passwordMatch": "The new password and confirmation password do not match",
-    "passwordUpdated": "Password updated successfully!"
+    "passwordUpdated": "Password updated successfully!",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm new password",
+    "back": "Back",
+    "update": "Update",
+    "changePassword": "Change password"
   },
   "Profile": {
     "changepass": "Change password"
@@ -132,7 +137,9 @@
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
     "rowsDeleted": "Selected rows deleted successfully!",
-    "noRowsSelected": "No rows selected to delete."
+    "noRowsSelected": "No rows selected to delete.",
+    "isExport": "Export",
+    "isImport": "Import"
   },
   "MapSize": {
     "operator": "Operator",
@@ -1878,7 +1885,9 @@
     "select": "Select",
     "allChecked": "All checked",
     "allVGMsChecked": "All VGM checked",
-    "cmstatus": "CmStatus"
+    "cmstatus": "CmStatus",
+    "export": "Export",
+    "exportSo": "Export Storage"
   },
   "FastVesselTransfer": {
     "select": "Select",
@@ -2390,7 +2399,8 @@
     "otherRelatedInfor": "Other Related Information",
     "fillIn": "Vui lòng điền",
     "loadDataSuccess": "Load data successfully for container: {cntrNo}",
-    "loadDataError": "No data found for container: {cntrNo}"
+    "loadDataError": "No data found for container: {cntrNo}",
+    "cntrNo": "Container number"
   },
   "SiderCD": {
     "gateOperationChange": "Gate Operation Change",
@@ -2495,8 +2505,7 @@
       "saveData": "Data has been saved successfully!",
       "enterValidRowsCount": "rows added successfully!",
       "updateInfor": "Update information successfully!",
-      "dataDeleted": "Data deleted successfully!",
-      "addSuccess": "{count} new rows added successfully!"
+      "dataDeleted": "Data deleted successfully!"
     },
     "info": {
       "noChanges": "No changes to save."
@@ -2526,7 +2535,13 @@
     "plsvalid": "Please enter valid number of row",
     "rowadd": "Add new row",
     "rownumber": "Number of rows",
-    "searchCont": "Search containers"
+    "searchCont": "Search containers",
+    "selectMonth": "Select month",
+    "toDate": "To date",
+    "fromDate": "From date",
+    "selectYear": "Select year",
+    "year": "Year",
+    "quarter": "Quarter"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -4015,7 +4030,8 @@
     "search": "Search",
     "truyvan": "Query",
     "pod": "Please choose POD",
-    "containerAssigned": "Container assigned !!"
+    "containerAssigned": "Container assigned !!",
+    "destinationPort": "Destination port"
   },
   "TerminalInformation": {
     "plsinput": "Please input the",
@@ -4052,7 +4068,10 @@
     "imVoy": "Import Voyage",
     "exVoy": "Export Voyage",
     "laneCD": "Service In",
-    "oprCD": "Operator"
+    "oprCD": "Operator",
+    "year": "Year",
+    "beforeShipBerth": "Before ship berth",
+    "afterShipBerth": "After shift berth"
   },
   "SiderSystemAdmin": {
     "system_administrator": "System Administrator",
@@ -5160,7 +5179,18 @@
   },
   "Login": {
     "success": "Login successfully!",
-    "failed": "Username or password is not correct!"
+    "failed": "Username or password is not correct!",
+    "username": "Username",
+    "pleaseEnterUsername": "Please enter username",
+    "enterUsername": "Enter username",
+    "password": "Password",
+    "pleaseEnterPassword": "Please enter password",
+    "enterPassword": "Enter password",
+    "loggingIn": "Logging in...",
+    "login": "Login",
+    "logout": "Logout",
+    "chooseCategory": "Choose module",
+    "pleaseSelectCategory": "Please select a module to continue"
   },
   "CreatePrePlanning": {
     "mainScreen": "Main Screen",
@@ -5345,7 +5375,7 @@
     "toDate": "To date",
     "operator": "Operator",
     "size": "Size",
-    "F/E": "F/E",
+    "fullEmpty": "F/E",
     "transferType": "Transfer Type",
     "sameBAY": "Same BAY",
     "differentBAY": "Different BAY",
@@ -5609,7 +5639,7 @@
     "size": "Size",
     "direction": "Direction",
     "shipSchedule": "Ship Schedule",
-    "F/E": "F/E",
+    "fullEmpty": "F/E",
     "weight": "Weight",
     "cargo": "Cargo",
     "cargoType": "Cargo Type",
@@ -5856,7 +5886,24 @@
     "selectDateRange": "Select date range",
     "selectShiftDate": "Select shift and date",
     "selectMonth": "Select month",
-    "selectYear": "Select year"
+    "selectYear": "Select year",
+    "shift": "Shift",
+    "shift1": "Shift 1",
+    "shift2": "Shift 2",
+    "shift3": "Shift 3",
+    "plan": "Plan",
+    "month1": "January",
+    "month2": "February",
+    "month3": "March",
+    "month4": "April",
+    "month5": "May",
+    "month6": "June",
+    "month7": "July",
+    "month8": "August",
+    "month9": "September",
+    "month10": "October",
+    "month11": "November",
+    "month12": "December"
   },
   "YardInventoryStatistics": {
     "detail": "Detail",
@@ -6228,7 +6275,8 @@
     "New Position": "New Position",
     "Shift Time": "Shift Time",
     "Completion Date": "Completion Date",
-    "Note": "Note"
+    "Note": "Note",
+    "fullEmpty": "Full/Empty"
   },
   "DamagedContainerHandoverRecord": {
     "totalContainers": "Total Containers",
@@ -6632,7 +6680,19 @@
     "owner": "Owner",
     "customsStatus": "Customs Status",
     "transferPort": "Transfer Port",
-    "deliveryPort": "Delivery Port"
+    "deliveryPort": "Delivery Port",
+    "month1": "January",
+    "month2": "February",
+    "month3": "March",
+    "month4": "April",
+    "month5": "May",
+    "month6": "June",
+    "month7": "July",
+    "month8": "August",
+    "month9": "September",
+    "month10": "October",
+    "month11": "November",
+    "month12": "December"
   },
   "CTransferPortSelect": {
     "TO": "TO:Trans-Terminal Out",
@@ -6835,7 +6895,10 @@
     "destinationPort": "Destination Port",
     "select": "Select",
     "name": "Name",
-    "search": "Search ...."
+    "search": "Search ....",
+    "serviceCode": "Service Code",
+    "serviceName": "Service name",
+    "clear": "Clear"
   },
   "Direction": {
     "code": "Code",
@@ -7210,7 +7273,8 @@
   "yardDesign": {
     "luu": "Save",
     "saveSuccess": "Data saved successfully",
-    "saveError": "Failed to save data"
+    "saveError": "Failed to save data",
+    "equipment": "Equipment"
   },
   "CHE": {
     "equipment_not_selected": "No equipment selected",
@@ -7266,7 +7330,22 @@
     "jobNotInA": "Job not in A state!",
     "jobNotInB": "Job not in B state!",
     "success": "Job complete",
-    "jobSuccess": "Complete job!"
+    "jobSuccess": "Complete job!",
+    "shipPosition": "Ship position",
+    "oldShipPosition": "Ship position (old)",
+    "yardPosition": "Yard position",
+    "tractor": "Tractor",
+    "containerStatus": "Container status",
+    "sealNumber": "Seal number",
+    "sealNumber1": "Seal number 1",
+    "sealNumber2": "Seal number 2",
+    "note": "Note ...",
+    "confirm": "Confirm",
+    "areYouSureYouWantToAPRON": "Are you sure you want to APRON?",
+    "cancel": "Cancel",
+    "areYouSureYouWantToStart": "Are you sure you want to start?",
+    "areYouSureYouWantToComplete": "Are you sure you want to complete?",
+    "chooseShipPosition": "Choose ship position (Bay - Row - Tier)"
   },
   "BayView": {
     "selectBlock": "Please select Block!",
