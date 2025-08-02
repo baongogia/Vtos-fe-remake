@@ -5203,7 +5203,8 @@
     "gate": "Gate",
     "gate_survey": "Giám định container",
     "tally": "Tally",
-    "truck": "Truck"
+    "truck": "Truck",
+    "lenh_ha_cont_hang": "Lệnh hạ container hàng"
   },
   "ContainerServices": {
     "truyvan": "Truy Vấn",
@@ -7397,5 +7398,86 @@
     "previewData": "Xem trước dữ liệu ({count} dòng)",
     "missingData": "Thiếu dữ liệu",
     "duplicate": "Trùng lặp"
+  },
+  "UnloadCont": {
+    "pageTitle": "LỆNH HẠ CONTAINER HÀNG",
+    "orderInfo": "Thông tin lệnh",
+    "orderDate": "Ngày lệnh",
+    "vesselVoyage": "Tàu/chuyến",
+    "attachService": "Đính kèm dịch vụ",
+    "method": "Phương án",
+    "shipper": "Chủ hàng",
+    "representative": "Đại diện",
+    "representativeTitle": "Đại diện",
+    "idPhone": "Số CMND /SỐ ĐT",
+    "representativeName": "Tên người đại diện",
+    "email": "Địa chỉ Email",
+    "barge": "Sà lan",
+    "codeYearVoyage": "Mã/Năm/Chuyến",
+    "note": "Ghi chú",
+    "paymentObject": "ĐTTT",
+    "paymentMethod": "HTTT",
+    "paymentObjectName": "[Tên đối tượng thanh toán]",
+    "address": "[Địa chỉ]",
+    "addRow": "+ Thêm dòng",
+    "delete": "Xóa",
+    "importFile": "Import File",
+    "downloadTemplate": "Tải tệp mẫu",
+    "containerList": "Danh sách container",
+    "calculateFee": "Tính cước",
+    "payment": "Thanh toán",
+    "stt": "STT",
+    "containerNo": "Số Container",
+    "bookingNo": "Số Booking",
+    "operatingCarrier": "Hãng Khai Thác",
+    "internalSize": "Kích cỡ nội bộ",
+    "isoSize": "Kích cỡ ISO",
+    "fullEmpty": "Hàng/Rỗng (F/E)",
+    "portOfDischarge": "Cảng dỡ",
+    "portOfDestination": "Cảng đích",
+    "cargoType": "Loại hàng",
+    "goods": "Hàng hóa",
+    "position": "V",
+    "noDataToDisplay": "Không có dữ liệu hiển thị",
+    "methodOptions": {
+      "unloadYard": "Hạ bãi xuất tàu",
+      "directUnload": "Hạ trực tiếp",
+      "otherYard": "Hạ bãi khác"
+    },
+    "paymentMethodOptions": {
+      "collectImmediately": "THU NGAY",
+      "payLater": "TRẢ SAU",
+      "bankTransfer": "CHUYỂN KHOẢN"
+    },
+    "actions": {
+      "addRowSuccess": "Thêm dòng thành công",
+      "deleteSuccess": "Xóa thành công",
+      "importSuccess": "Import file thành công",
+      "downloadSuccess": "Tải tệp mẫu thành công",
+      "saveSuccess": "Lưu thành công",
+      "error": "Có lỗi xảy ra",
+      "confirmDelete": "Bạn có chắc chắn muốn xóa các dòng đã chọn?",
+      "noRowsSelected": "Không có dòng nào được chọn"
+    },
+    "validation": {
+      "required": "Trường này là bắt buộc",
+      "invalidEmail": "Email không hợp lệ",
+      "invalidPhone": "Số điện thoại không hợp lệ",
+      "invalidIdCard": "Số CMND không hợp lệ"
+    },
+    "search": {
+      "placeholder": "Tìm kiếm...",
+      "noResults": "Không tìm thấy kết quả",
+      "searching": "Đang tìm kiếm..."
+    },
+    "table": {
+      "totalRows": "Tổng số dòng",
+      "selectedRows": "Dòng đã chọn",
+      "loading": "Đang tải dữ liệu...",
+      "noData": "Không có dữ liệu",
+      "refresh": "Làm mới",
+      "export": "Xuất Excel",
+      "import": "Nhập Excel"
+    }
   }
 }

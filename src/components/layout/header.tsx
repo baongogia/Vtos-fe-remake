@@ -1180,6 +1180,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         category: os("title_group_1"),
         subCategoryName: os("truck"),
       },
+      {
+        menu: "/so/hien_truong/lenh_ha_cont_hang",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: os("lenh_ha_cont_hang"),
+      },
     ],
     [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os]
   ); // Thêm sys làm dependency
@@ -1213,15 +1219,16 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   // Kiểm tra để hiển thị Breadcrumb chỉ với giá trị hợp lệ
   const breadcrumbItems = [
     submoduleName && {
-      title: <span style={{ fontSize: "0.83vw" }}>{submoduleName}</span>,
+      title: <span className="breadcrumb-item">{submoduleName}</span>,
     },
     category && {
-      title: <span style={{ fontSize: "0.83vw" }}>{category}</span>,
+      title: <span className="breadcrumb-item">{category}</span>,
     },
     subCategoryName && {
       title: (
         <span
-          style={{ color: "#DDDDDD", fontSize: "0.83vw", fontWeight: "500" }}
+          className="breadcrumb-item breadcrumb-item-active"
+          style={{ color: "#DDDDDD", fontWeight: "500" }}
         >
           {subCategoryName}
         </span>
@@ -1381,6 +1388,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
           <div className="headerS__title-left">
             <div className="breadcrumb"></div>
             <p
+              className="header-title"
               style={{
                 zIndex: 20,
                 textShadow: `1px 1px 0px #d5d5d5,
@@ -1390,6 +1398,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
               VTOS
             </p>
             <span
+              className="header-breadcrumb"
               style={{
                 zIndex: 20,
                 fontWeight: 600,
@@ -1407,12 +1416,14 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
           </div>
           {shipData ? (
             <div
+              className="header-ship-info"
               style={{
                 zIndex: 1000,
               }}
               onClick={handleOpenShipModal}
             >
               <div
+                className="ship-info-text"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -1442,7 +1453,9 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
             {/* User email */}
             <div className="user">
               <FaRegUser size={20} />
-              <span style={{ fontSize: 16 }}>{userProfile?.userName}</span>
+              <span className="user-name" style={{ fontSize: 16 }}>
+                {userProfile?.userName}
+              </span>
             </div>
             {/* Language */}
             <LocaleSwitcher />
@@ -1538,18 +1551,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                   cursor: "pointer",
                 }}
               />
-
-              {/* <canvas
-               style={{
-                 position: "absolute",
-                 bottom: 0,
-                 left: 0,
-                 width: "100%",
-                 zIndex: -1,
-               }}
-               ref={canvasRef}
-               id="bubbles"
-             ></canvas> */}
             </div>
           </div>
         </Header>

@@ -208,7 +208,7 @@ export default function page() {
       content1={
         <div className="left left-panel">
           <Row gutter={[12, 12]}>
-            <Col span={16}>
+            <Col xs={24} sm={16} md={16} lg={16} xl={16}>
               <Input
                 className="input-search"
                 placeholder={t("searchPlaceholder")}
@@ -217,7 +217,7 @@ export default function page() {
                 allowClear
               />
             </Col>
-            <Col span={8} style={{ display: "flex", justifyContent: "end" }}>
+            <Col xs={24} sm={8} md={8} lg={8} xl={8} style={{ display: "flex", justifyContent: "end" }}>
               <Select
                 className="select-search"
                 defaultValue="EIRNo"
@@ -260,19 +260,19 @@ export default function page() {
           >
             <div className="top__content">
               <Row gutter={[16, 8]}>
-                <Col span={4} className="top__content--item">
+                <Col xs={12} sm={6} md={4} lg={4} xl={4} className="top__content--item">
                   <span>{t("operator")}: </span>
                   <span>{selectedContainer?.OprID}</span>
                 </Col>
-                <Col span={4} className="top__content--item">
+                <Col xs={12} sm={6} md={4} lg={4} xl={4} className="top__content--item">
                   <span>{t("size")}: </span>
                   <span>{selectedContainer?.ISO_SZTP}</span>
                 </Col>
-                <Col span={6} className="top__content--item">
+                <Col xs={12} sm={12} md={6} lg={6} xl={6} className="top__content--item">
                   <span>{t("bookingNumber")}: </span>
                   <span>{selectedContainer?.BookingNo}</span>
                 </Col>
-                <Col span={6} className="top__content--item">
+                <Col xs={12} sm={12} md={6} lg={6} xl={6} className="top__content--item">
                   <span>{t("dischargePort")}: </span>
                   <span>
                     {selectedContainer?.POD
@@ -285,7 +285,7 @@ export default function page() {
           </Card>
           <Card className="mid card-mid">
             <Row gutter={[16, 12]}>
-              <Col span={6}>
+              <Col xs={24} sm={12} md={6} lg={6} xl={6}>
                 <Input
                   className="input-container"
                   name="containerNo"
@@ -293,7 +293,7 @@ export default function page() {
                   style={{ width: "100%" }}
                 />
               </Col>
-              <Col span={6}>
+              <Col xs={24} sm={12} md={6} lg={6} xl={6}>
                 <Select
                   className="select-block"
                   defaultValue="1"
@@ -305,7 +305,7 @@ export default function page() {
                   ]}
                 />
               </Col>
-              <Col span={6}>
+              <Col xs={24} sm={12} md={6} lg={6} xl={6}>
                 <Select
                   className="select-region"
                   defaultValue="EIRNo"
@@ -317,7 +317,7 @@ export default function page() {
                   ]}
                 />
               </Col>
-              <Col span={6}>
+              <Col xs={24} sm={12} md={6} lg={6} xl={6}>
                 <Button
                   className="btn-load"
                   type="primary"
@@ -349,7 +349,7 @@ export default function page() {
           </Card>
           <Card className="bot card-bot">
             <Row style={{ height: "100%" }} gutter={[0, 12]}>
-              <Col span={20}>
+              <Col xs={20} sm={20} md={20} lg={20} xl={20}>
                 <Row className="row">
                   <Col span={24} className="textTitle">
                     <span>{t("containerNumber")}: </span>
@@ -370,7 +370,7 @@ export default function page() {
                   </Col>
                 </Row>
               </Col>
-              <Col span={4}>
+              <Col xs={4} sm={4} md={4} lg={4} xl={4}>
                 <Button
                   className="btn-confirm"
                   onClick={() => showError(t("pleaseDefineContainer"))}

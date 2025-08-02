@@ -206,7 +206,12 @@ const ChooseCategory = () => {
 
   return (
     <div className="category">
-      <Row gutter={[12, 12]}>
+      <Row
+        style={{
+          gap: 0,
+        }}
+        gutter={[6, 6]}
+      >
         {listModule?.map((module: Module, index: number) => (
           <Col
             key={index}

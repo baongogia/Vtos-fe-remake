@@ -18,22 +18,72 @@ html.dark {
 // Responsive Design for LayoutContent
 // Tablet breakpoint (768px - 1024px)
 @media (max-width: 1024px) and (min-width: 769px) {
-  // Layout type 15 adjustments for tablet
+  // Layout type 1 - single content
+  .content1 {
+    padding: 10px !important;
+    border-radius: 8px !important;
+  }
+
+  // Layout type 2 - left right
   section[style*="display: flex"] {
     gap: 8px !important;
 
-    section[style*="flex: 0.3"] {
-      flex: 0.4 !important;
-      width: 40% !important;
+    section[style*="flex: 6.5"] {
+      flex: 6 !important;
+      width: 60% !important;
     }
 
-    section[style*="flex: 1"] {
-      flex: 0.6 !important;
-      width: 60% !important;
+    section[style*="flex: 3.5"] {
+      flex: 4 !important;
+      width: 40% !important;
     }
   }
 
-  // Layout type 16 adjustments for tablet
+  // Layout type 3 - top bottom
+  div[style*="flexDirection: column"] {
+    gap: 8px !important;
+
+    div[style*="flex: 2"] {
+      flex: 1.5 !important;
+    }
+
+    div[style*="flex: 8"] {
+      flex: 6.5 !important;
+    }
+  }
+
+  // Layout type 4 - top bottom reversed
+  div[style*="flexDirection: column"] {
+    div[style*="flex: 7"] {
+      flex: 6 !important;
+    }
+
+    div[style*="flex: 3"] {
+      flex: 2 !important;
+    }
+  }
+
+  // Layout type 5 - adjustable left right
+  div[style*="display: flex"] {
+    gap: 8px !important;
+  }
+
+  // Layout type 6 - complex layout
+  section[style*="display: flex"] {
+    gap: 8px !important;
+
+    section[style*="flex: 6.5"] {
+      flex: 6 !important;
+      width: 60% !important;
+    }
+
+    section[style*="flex: 3.5"] {
+      flex: 4 !important;
+      width: 40% !important;
+    }
+  }
+
+  // Layout type 7 - left column with right sidebar
   section[style*="flex: 7"] {
     flex: 6 !important;
     width: 60% !important;
@@ -43,26 +93,279 @@ html.dark {
     flex: 4 !important;
     width: 40% !important;
   }
+
+  // Layout type 8 - top with left column and right sidebar
+  section[style*="flex: 7"] {
+    flex: 6 !important;
+    width: 60% !important;
+  }
+
+  section[style*="flex: 3"] {
+    flex: 4 !important;
+    width: 40% !important;
+  }
+
+  // Layout type 9 - top with left column
+  section[style*="flex: 7"] {
+    flex: 6 !important;
+    width: 60% !important;
+  }
+
+  // Layout type 10 - top with left sidebar and main content
+  section[style*="flex: 2"] {
+    flex: 1.5 !important;
+    width: 15% !important;
+  }
+
+  section[style*="flex: 8"] {
+    flex: 6.5 !important;
+    width: 85% !important;
+  }
+
+  // Layout type 11 - top with left sidebar and main content
+  section[style*="flex: 6.5"] {
+    flex: 5 !important;
+    width: 25% !important;
+  }
+
+  section[style*="flex: 3.5"] {
+    flex: 5 !important;
+    width: 75% !important;
+  }
+
+  // Layout type 12 - top with equal columns
+  section[style*="flex: 5"] {
+    flex: 4 !important;
+    width: 50% !important;
+  }
+
+  // Layout type 13 - top with adjustable left right
+  section[style*="flex: 2"] {
+    flex: 1.5 !important;
+    width: 25% !important;
+  }
+
+  section[style*="flex: 8"] {
+    flex: 6.5 !important;
+    width: 75% !important;
+  }
+
+  // Layout type 14 - top with three equal columns
+  section[style*="flex: 3"] {
+    flex: 2.5 !important;
+    width: 33.33% !important;
+  }
+
+  // Layout type 15 - top with left sidebar and main content
+  section[style*="flex: 0.3"] {
+    flex: 0.4 !important;
+    width: 40% !important;
+  }
+
+  section[style*="flex: 1"] {
+    flex: 0.6 !important;
+    width: 60% !important;
+  }
+
+  // Layout type 16 - top with left column and right sidebar
+  section[style*="flex: 7"] {
+    flex: 6 !important;
+    width: 60% !important;
+  }
+
+  section[style*="flex: 3"] {
+    flex: 4 !important;
+    width: 40% !important;
+  }
+
+  // Reduce padding for tablet
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    padding: 10px !important;
+    border-radius: 8px !important;
+  }
 }
 
 // Mobile breakpoint (up to 768px)
 @media (max-width: 768px) {
-  // Layout type 15 - stack vertically on mobile
+  // Layout type 1 - single content
+  .content1 {
+    padding: 8px !important;
+    border-radius: 6px !important;
+  }
+
+  // Layout type 2 - stack vertically on mobile
   section[style*="display: flex"] {
     flex-direction: column !important;
     gap: 8px !important;
 
-    section[style*="flex: 0.3"] {
+    section[style*="flex: 6.5"] {
       flex: none !important;
       width: 100% !important;
       order: 1;
     }
 
-    section[style*="flex: 1"] {
+    section[style*="flex: 3.5"] {
       flex: none !important;
       width: 100% !important;
       order: 2;
     }
+  }
+
+  // Layout type 3 - adjust flex ratios
+  div[style*="flexDirection: column"] {
+    gap: 8px !important;
+
+    div[style*="flex: 2"] {
+      flex: 1 !important;
+    }
+
+    div[style*="flex: 8"] {
+      flex: 3 !important;
+    }
+  }
+
+  // Layout type 4 - adjust flex ratios
+  div[style*="flexDirection: column"] {
+    div[style*="flex: 7"] {
+      flex: 4 !important;
+    }
+
+    div[style*="flex: 3"] {
+      flex: 2 !important;
+    }
+  }
+
+  // Layout type 5 - stack vertically on mobile
+  div[style*="display: flex"] {
+    flex-direction: column !important;
+    gap: 8px !important;
+
+    div[style*="flex"] {
+      flex: none !important;
+      width: 100% !important;
+    }
+  }
+
+  // Layout type 6 - stack vertically on mobile
+  section[style*="display: flex"] {
+    flex-direction: column !important;
+    gap: 8px !important;
+
+    section[style*="flex: 6.5"] {
+      flex: none !important;
+      width: 100% !important;
+      order: 1;
+      height: auto !important;
+    }
+
+    section[style*="flex: 3.5"] {
+      flex: none !important;
+      width: 100% !important;
+      order: 2;
+      height: auto !important;
+    }
+  }
+
+  // Layout type 7 - stack vertically on mobile
+  section[style*="flex: 7"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 3"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+  }
+
+  // Layout type 8 - stack vertically on mobile
+  section[style*="flex: 7"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 3"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+  }
+
+  // Layout type 9 - stack vertically on mobile
+  section[style*="flex: 7"] {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  // Layout type 10 - stack vertically on mobile
+  section[style*="flex: 2"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+    height: auto !important;
+  }
+
+  section[style*="flex: 8"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+    height: auto !important;
+  }
+
+  // Layout type 11 - stack vertically on mobile
+  section[style*="flex: 6.5"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 3.5"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+  }
+
+  // Layout type 12 - stack vertically on mobile
+  section[style*="flex: 5"] {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  // Layout type 13 - stack vertically on mobile
+  section[style*="flex: 2"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 8"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
+    height: auto !important;
+  }
+
+  // Layout type 14 - stack vertically on mobile
+  section[style*="flex: 3"] {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  // Layout type 15 - stack vertically on mobile
+  section[style*="flex: 0.3"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 1;
+  }
+
+  section[style*="flex: 1"] {
+    flex: none !important;
+    width: 100% !important;
+    order: 2;
   }
 
   // Layout type 16 - stack vertically on mobile
@@ -84,11 +387,21 @@ html.dark {
   .content3,
   .content4 {
     padding: 8px !important;
+    border-radius: 6px !important;
   }
 
   // Ensure proper spacing
   section[style*="marginBottom: 12px"] {
     margin-bottom: 8px !important;
+  }
+
+  // Adjust gaps for mobile
+  section[style*="gap: 12px"] {
+    gap: 8px !important;
+  }
+
+  div[style*="gap: 12px"] {
+    gap: 8px !important;
   }
 }
 
@@ -100,6 +413,7 @@ html.dark {
   .content3,
   .content4 {
     padding: 6px !important;
+    border-radius: 4px !important;
   }
 
   // Reduce gaps
@@ -110,15 +424,57 @@ html.dark {
   section[style*="marginBottom: 12px"] {
     margin-bottom: 6px !important;
   }
+
+  // Adjust gaps for small mobile
+  section[style*="gap: 12px"] {
+    gap: 6px !important;
+  }
+
+  div[style*="gap: 12px"] {
+    gap: 6px !important;
+  }
+
+  // Reduce margins
+  section[style*="marginTop: 12px"] {
+    margin-top: 6px !important;
+  }
+
+  section[style*="marginRight: 12px"] {
+    margin-right: 6px !important;
+  }
 }
 
 // Landscape orientation adjustments for mobile
 @media (max-width: 768px) and (orientation: landscape) {
-  // Optimize for landscape mode
+  // Optimize for landscape mode - keep some horizontal layouts
   section[style*="display: flex"] {
     flex-direction: row !important;
     flex-wrap: wrap;
     gap: 6px !important;
+
+    section[style*="flex: 6.5"] {
+      flex: 5 !important;
+      width: 50% !important;
+      order: 1;
+    }
+
+    section[style*="flex: 3.5"] {
+      flex: 5 !important;
+      width: 50% !important;
+      order: 2;
+    }
+
+    section[style*="flex: 7"] {
+      flex: 6 !important;
+      width: 60% !important;
+      order: 1;
+    }
+
+    section[style*="flex: 3"] {
+      flex: 4 !important;
+      width: 40% !important;
+      order: 2;
+    }
 
     section[style*="flex: 0.3"] {
       flex: 0.4 !important;
@@ -133,16 +489,53 @@ html.dark {
     }
   }
 
-  // Layout type 16 landscape
-  section[style*="flex: 7"] {
-    flex: 6 !important;
-    width: 60% !important;
-    order: 1;
+  // Reduce vertical spacing in landscape
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    padding: 6px !important;
   }
 
-  section[style*="flex: 3"] {
-    flex: 4 !important;
-    width: 40% !important;
-    order: 2;
+  section[style*="marginBottom: 12px"] {
+    margin-bottom: 4px !important;
+  }
+}
+
+// High DPI displays
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    border-width: 0.5px;
+  }
+}
+
+// Focus states for accessibility
+.content1:focus,
+.content2:focus,
+.content3:focus,
+.content4:focus {
+  outline: 2px solid #265b8e;
+  outline-offset: 2px;
+}
+
+// Touch-friendly improvements for mobile
+@media (max-width: 768px) {
+  // Ensure minimum touch target size
+  button,
+  input,
+  select,
+  .ant-btn {
+    min-height: 44px !important;
+  }
+
+  // Improve scrolling
+  .content1,
+  .content2,
+  .content3,
+  .content4 {
+    -webkit-overflow-scrolling: touch;
   }
 }

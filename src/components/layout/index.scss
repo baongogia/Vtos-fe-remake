@@ -1,5 +1,6 @@
 .header-container {
   display: flex;
+  padding-bottom: 0 !important;
 }
 .ship-dragger {
   position: absolute;
@@ -113,6 +114,8 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     gap: 5px;
     padding-left: 12px;
     margin-bottom: 20px;
+    min-width: 0;
+    flex: 1;
 
     li.ant-breadcrumb-separator {
       color: white !important;
@@ -130,6 +133,22 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     span {
       font-size: 16px;
       color: white;
+
+      .ant-breadcrumb {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow: hidden;
+
+        .ant-breadcrumb-link {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .ant-breadcrumb-separator {
+          flex-shrink: 0;
+        }
+      }
     }
   }
   &__title-right {
@@ -647,4 +666,140 @@ $blueQueen: rgba(69, 105, 144, 1);
   font-size: 1.7vmin;
   width: 100%;
   transition: background-color 0.3s ease;
+}
+
+// Breadcrumb responsive styles
+.breadcrumb-item {
+  font-size: 16px;
+
+  &.breadcrumb-item-active {
+    color: #dddddd !important;
+  }
+}
+
+// Responsive Header Styles
+@media (max-width: 1200px) {
+  .breadcrumb-item {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .breadcrumb-item {
+    font-size: 12px;
+  }
+
+  .header-container {
+    padding-bottom: 1vh !important;
+  }
+
+  .header-ship-info {
+    .ship-info-text {
+      font-size: 12px;
+    }
+  }
+
+  .stripe {
+    width: 35vw;
+    left: -5%;
+  }
+
+  .stripe-light {
+    left: 30vw;
+    width: 40px;
+  }
+
+  .stripe-light-2 {
+    left: 29vw;
+    width: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .breadcrumb-item {
+    font-size: 10px;
+  }
+
+  .headerS {
+    &__title-left {
+      span {
+        font-size: 10px;
+        overflow: hidden;
+
+        .ant-breadcrumb {
+          display: flex;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          .ant-breadcrumb-link {
+            font-size: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+          }
+
+          .ant-breadcrumb-separator {
+            font-size: 15px;
+            flex-shrink: 0;
+          }
+        }
+      }
+    }
+
+    &__title-right {
+      gap: 6px;
+      padding-right: 6px;
+
+      .user {
+        gap: 2px;
+
+        .user-name {
+          font-size: 10px;
+        }
+      }
+
+      .icon {
+        gap: 4px;
+      }
+    }
+  }
+
+  .header-ship-info {
+    .ship-info-text {
+      font-size: 10px;
+    }
+  }
+
+  .stripe {
+    width: 60vw;
+    left: -8%;
+  }
+
+  .stripe-light {
+    left: 47vw;
+    width: 30px;
+  }
+
+  .stripe-light-2 {
+    left: 49vw;
+    width: 30px;
+  }
+
+  .user {
+    display: none !important;
+  }
+  .language-text {
+    display: none !important;
+  }
+
+  .darkmode-icon {
+    width: 28px;
+    height: 28px;
+  }
 }

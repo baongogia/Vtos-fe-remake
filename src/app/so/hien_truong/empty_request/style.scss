@@ -157,24 +157,245 @@
   margin-bottom: 8px;
 }
 
-@media (max-width: 900px) {
+// Tablet styles (768px - 1024px)
+@media (max-width: 1024px) and (min-width: 769px) {
   .left-panel,
   .right-panel {
-    padding: 10px 4px;
+    padding: 16px 12px;
   }
+
   .card-top,
   .card-mid,
   .card-bot {
-    padding: 8px 4px;
+    margin-bottom: 12px;
   }
+
+  .top__title h1 {
+    font-size: 22px;
+    height: 48px;
+  }
+
+  .top__content {
+    font-size: 16px;
+  }
+
   .input-search,
   .input-container,
   .select-search,
   .select-block,
   .select-region {
     font-size: 14px;
-    min-height: 32px;
+    min-height: 36px;
   }
+
+  .btn-load,
+  .btn-confirm {
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  .textTitle {
+    font-size: 14px;
+  }
+
+  .text {
+    font-size: 14px;
+  }
+}
+
+// Mobile styles (up to 768px)
+@media (max-width: 768px) {
+  .left-panel,
+  .right-panel {
+    padding: 12px 8px;
+    border-radius: 12px;
+  }
+
+  .card-top,
+  .card-mid,
+  .card-bot {
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+
+  .top__title h1 {
+    font-size: 18px;
+    height: 44px;
+    padding: 0 8px;
+  }
+
+  .top__content {
+    font-size: 14px;
+
+    &--item {
+      margin-bottom: 8px;
+    }
+  }
+
+  .input-search,
+  .input-container,
+  .select-search,
+  .select-block,
+  .select-region {
+    font-size: 14px;
+    min-height: 40px;
+    border-radius: 6px !important;
+  }
+
+  .btn-load,
+  .btn-confirm {
+    font-size: 14px;
+    min-height: 40px;
+    border-radius: 6px !important;
+  }
+
+  .textTitle {
+    font-size: 14px;
+  }
+
+  .text {
+    font-size: 13px;
+  }
+
+  .aggrid-modern {
+    border-radius: 6px;
+  }
+
+  // Adjust grid column widths for mobile
+  .aggrid-modern .ag-header-cell {
+    font-size: 12px;
+  }
+
+  .aggrid-modern .ag-cell {
+    font-size: 12px;
+  }
+
+  // Touch-friendly improvements
+  .btn-load,
+  .btn-confirm {
+    min-height: 44px; // Better touch target
+    padding: 8px 16px;
+  }
+
+  // Improve spacing for mobile
+  .ant-row {
+    margin-bottom: 8px;
+  }
+
+  .ant-col {
+    margin-bottom: 8px;
+  }
+}
+
+// Small mobile styles (up to 480px)
+@media (max-width: 480px) {
+  .left-panel,
+  .right-panel {
+    padding: 8px 6px;
+  }
+
+  .top__title h1 {
+    font-size: 16px;
+    height: 40px;
+    padding: 0 6px;
+  }
+
+  .top__content {
+    font-size: 12px;
+
+    &--item {
+      margin-bottom: 6px;
+    }
+  }
+
+  .input-search,
+  .input-container,
+  .select-search,
+  .select-block,
+  .select-region {
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .btn-load,
+  .btn-confirm {
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .textTitle {
+    font-size: 13px;
+  }
+
+  .text {
+    font-size: 12px;
+  }
+
+  .aggrid-modern .ag-header-cell {
+    font-size: 11px;
+  }
+
+  .aggrid-modern .ag-cell {
+    font-size: 11px;
+  }
+
+  // Stack form elements vertically on very small screens
+  .ant-col {
+    margin-bottom: 12px;
+  }
+
+  // Adjust button size for better touch
+  .btn-confirm {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+}
+
+// Landscape mobile styles
+@media (max-width: 768px) and (orientation: landscape) {
+  .top__title h1 {
+    font-size: 16px;
+    height: 36px;
+  }
+
+  .top__content {
+    font-size: 12px;
+  }
+
+  .card-top,
+  .card-mid,
+  .card-bot {
+    margin-bottom: 6px;
+  }
+
+  // Reduce vertical spacing in landscape
+  .ant-row {
+    margin-bottom: 4px;
+  }
+
+  .ant-col {
+    margin-bottom: 4px;
+  }
+}
+
+// High DPI displays
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .btn-load,
+  .btn-confirm {
+    border-width: 0.5px;
+  }
+}
+
+// Focus states for accessibility
+.btn-load:focus,
+.btn-confirm:focus,
+.input-search:focus,
+.input-container:focus,
+.select-search:focus,
+.select-block:focus,
+.select-region:focus {
+  outline: 2px solid #265b8e;
+  outline-offset: 2px;
 }
 
 html,

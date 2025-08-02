@@ -83,6 +83,7 @@ export default function LocaleSwitcher() {
                   style={{
                     padding: "0px 5px",
                   }}
+                  className="language-text"
                 >
                   Vie
                 </span>

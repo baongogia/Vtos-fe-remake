@@ -2,7 +2,7 @@
 import LayoutContent from "@/components/layoutContent";
 import { Button, Modal, Table } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import "./index.scss";
 import { Equipment } from "@/model/so/truck/dtoTrucker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -114,8 +114,6 @@ const dataSourceTable1 = [
   },
 ];
 
-
-
 interface RowData {
   CntrNo: string;
   ctractor: string;
@@ -132,14 +130,30 @@ export default function Trucker() {
   const t = useTranslations("Trucker");
   const gridRef = useRef<AgGridReact>(null);
   const [isTractorModalOpen, setIsTractorModalOpen] = useState(false);
-  const [selectedEquipment, setSelectedEquipment] =
-    useState<string>(t("selectEquipment"));
+  const [selectedEquipment, setSelectedEquipment] = useState<string>(
+    t("selectEquipment")
+  );
   const [selectedButton, setSelectedButton] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const [selectedEquipmentId, setSelectedEquipmentId] = useState<string | null>(
     null
   );
+
+  // Kiểm tra kích thước màn hình
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkIsMobile();
+    window.addEventListener("resize", checkIsMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIsMobile);
+    };
+  }, []);
   const handleButtonClick = (buttonType: string) => {
     setSelectedButton(buttonType);
   };
@@ -338,7 +352,7 @@ export default function Trucker() {
           rowData={rowData}
           columnDefs={columnDefs}
           gridRef={gridRef}
-          columnFlex={1}
+          columnFlex={isMobile ? 0 : 1}
           maxRowsVisible={12}
         />
       }

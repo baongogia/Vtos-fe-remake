@@ -59,21 +59,25 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
   // console.log({ categoriesData });
   // console.log({ moduleData });
 
-  // Default state
   const [activeGroup, setActiveGroup] = useState<string>(() => {
     const storedActiveGroup = localStorage.getItem("activeGroup");
     const defaultGroupKey = Object.keys(groupMapping)[0] || "";
-    const defaultGroupTitle = groupMapping[defaultGroupKey]?.title || "";
 
-    if (
-      storedActiveGroup &&
-      Object.values(groupMapping).some(
-        (group) => group.title === storedActiveGroup
-      )
-    ) {
+    if (storedActiveGroup && Object.keys(groupMapping).includes(storedActiveGroup)) {
       return storedActiveGroup;
     }
-    return defaultGroupTitle;
+    
+    // Nếu storedActiveGroup là title, tìm key tương ứng
+    if (storedActiveGroup) {
+      const keyByTitle = Object.keys(groupMapping).find(
+        key => groupMapping[key].title === storedActiveGroup
+      );
+      if (keyByTitle) {
+        return keyByTitle;
+      }
+    }
+    
+    return defaultGroupKey;
   });
 
   const getDefaultCategoryKey = () => {
@@ -122,44 +126,17 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
   // console.log(Object.keys(categoriesData)[0]);
 
   useEffect(() => {
-    const activeGroupKey = Object.keys(groupMapping).find(
-      (key) => groupMapping[key].title === activeGroup
-    );
-
-    if (
-      activeGroupKey &&
-      categoriesData[activeGroupKey] &&
-      hoveredItem !== activeGroupKey
-    ) {
-      // console.log("Syncing hoveredItem with activeGroup:", activeGroupKey);
-      setHoveredItem(activeGroupKey); // Đồng bộ hoveredItem với activeGroup
+    if (activeGroup && categoriesData[activeGroup] && hoveredItem !== activeGroup) {
+      setHoveredItem(activeGroup);
     }
-  }, [activeGroup, groupMapping, categoriesData, hoveredItem]);
+  }, [activeGroup, categoriesData, hoveredItem]);
 
   useEffect(() => {
-    const defaultGroupKey =
-      groupMapping[Object.keys(groupMapping)[0]]?.title || "";
-    const isValidActiveGroup = Object.values(groupMapping).some(
-      (group) => group.title === activeGroup
-    );
-    if (!isValidActiveGroup) {
-      // console.log("Resetting activeGroup to default:", defaultGroupKey);
-      setActiveGroup(defaultGroupKey);
-    }
-  }, [groupMapping, activeGroup]); // Chỉ chạy khi groupMapping thay đổi
-
-  useEffect(() => {
-    const storedActiveGroup = localStorage.getItem("activeGroup");
-    if (activeGroup && storedActiveGroup !== activeGroup) {
-      localStorage.setItem("activeGroup", activeGroup);
-    }
+    localStorage.setItem("activeGroup", activeGroup);
   }, [activeGroup]);
 
   useEffect(() => {
-    const storedHoveredItem = localStorage.getItem("hoveredItem");
-    if (hoveredItem && storedHoveredItem !== hoveredItem) {
-      localStorage.setItem("hoveredItem", hoveredItem);
-    }
+    localStorage.setItem("hoveredItem", hoveredItem || "");
   }, [hoveredItem]);
 
   const tabsRef = useRef<HTMLDivElement | null>(null);
