@@ -6985,7 +6985,8 @@
       "remoocWeight": "TL Remooc",
       "ttcpRemooc": "TTCP Remooc",
       "tractorRegistrationDeadline": "Hạn ĐK Đầu kéo",
-      "remoocRegistrationDeadline": "Hạn ĐK Remooc"
+      "remoocRegistrationDeadline": "Hạn ĐK Remooc",
+      "containerReturnLocation": "Nơi trả vỏ"
     },
     "checkInfo": {
       "checkInfo": "Thông Tin Kiểm Tra",
@@ -7013,6 +7014,7 @@
     "truyvan": "Truy vấn",
     "errorFetchingContainerInfo": "Lỗi khi lấy thông tin container",
     "containerInfoFetched": "Thông tin container đã được lấy thành công",
+    "containerNumberInvalidFormat": "Nhập sai định dạng số cont",
     "blacklist": {
       "title": "Danh sách đen"
     },
@@ -7058,7 +7060,14 @@
     "truckNumber": "Số xe",
     "pleaseEnterReason": "Vui lòng nhập lý do!",
     "reason": "Lý do",
-    "addToBlacklist": "Thêm vào danh sách đen"
+    "addToBlacklist": "Thêm vào danh sách đen",
+    "errorFetchingGateData": "Lỗi khi lấy dữ liệu cổng",
+    "success": {
+      "containerInfoLoaded": "Lấy vị trí thành công"
+    },
+    "noData": "Không có dữ liệu",
+    "pleaseSelectRow": "Vui lòng chọn dòng",
+    "selectGate": "Chọn cổng"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",

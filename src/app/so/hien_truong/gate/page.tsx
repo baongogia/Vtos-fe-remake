@@ -4,10 +4,12 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess } from "@/hooks/useNotification";
+// import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import {
   getALlGateList,
   getContInforGate,
   getListContainerByGate,
+  getGateInOutInformation,
 } from "@/services/so/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -37,117 +39,25 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoAddCircleOutline } from "react-icons/io5";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import "./style.scss";
+import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 
 type ContainerInOutInfo = {
+  id: string;
   cntrNo: string;
   eirNo: string;
   gatePlate: string | null;
   isInOut: "I" | "O" | "S";
-  TruckNo: string;
-  rowguid: string | null;
-};
-
-type ContainerInfoDetail = {
-  BARGE_CALL_SEQ: string | null;
-  BARGE_CODE: string | null;
-  BARGE_YEAR: string | null;
-  BAY_IDX: string | null;
-  BLNo: string | null;
-  BerthDate: string | null;
-  BookingNo: string | null;
-  CARGO_TYPE: string | null;
-  CHZ_GROUP: string | null;
-  CJModeName: string | null;
-  CJMode_CD: string | null;
-  CLASS: string | null;
-  CMDWeight: string | null;
-  CMStatus: string | null;
-  CmdID: string | null;
-  CntrClass: string | null;
-  CntrNo: string | null;
-  CntrNo2: string | null;
-  ContCondition: string | null;
-  CusID: string | null;
-  DG_CD: string | null;
-  DG_CHK: string | null;
-  DMethod_CD: string | null;
-  Driver_PhoneNo: string | null;
-  EIRNo: string | null;
-  EIR_SEQ: string | null;
-  EQU_NO: string | null;
-  ETB: string | null;
-  ETD: string | null;
-  ExVoy: string | null;
-  ExpDate: string | null;
-  ExpPluginDate: string | null;
-  FPOD: string | null;
-  Gate_Plate: string | null;
-  ISO_SZTP: string | null;
-  ImVoy: string | null;
-  InvNo: string | null;
-  IsLocal: string | null;
-  IsTruckBarge: string | null;
-  IssueDate: string | null;
-  LocalSZPT: string | null;
-  Note: string | null;
-  OOG_BACK: string | null;
-  OOG_FRONT: string | null;
-  OOG_LEFT: string | null;
-  OOG_RIGHT: string | null;
-  OOG_TOP: string | null;
-  OprExpDate: string | null;
-  OprID: string | null;
-  PAYMENT_TYPE: string | null;
-  POD: string | null;
-  PayerType: string | null;
-  PinCode: string | null;
-  Port_CD: string | null;
-  ROW_IDX: string | null;
-  RetLocation: string | null;
-  SHIPPER_NAME: string | null;
-  SealNo: string | null;
-  SealNo1: string | null;
-  SealNo2: string | null;
-  ShipID: string | null;
-  ShipKey: string | null;
-  ShipName: string | null;
-  ShipVoy: string | null;
-  ShipYear: string | null;
-  Status: string | null;
-  Survey_CHK: string | null;
-  TERMINAL_CD: string | null;
-  Temperature: string | null;
-  Transist: string | null;
-  TruckNo: string | null;
-  UNNO: string | null;
-  VGM: string | null;
-  Vent: string | null;
-  Vent_Unit: string | null;
-  YARD_ID: string | null;
-  allowed_romooc_weight: string | null;
-  allowed_trailer_weight: string | null;
-  cArea: string | null;
-  cBay: string | null;
-  cBlock: string | null;
-  cRow: string | null;
-  cTier: string | null;
-  romooc_date: string | null;
-  romooc_weight: string | null;
-  rowguid: string | null;
-  trailer_date: string | null;
-  trailer_weight: string | null;
-  trailers_number: string | null;
+  truckNo: string;
 };
 
 export default function Page() {
   const [form] = Form.useForm();
   const t = useTranslations("Gate");
+  const mes = useTranslations("HandleNotion");
   const [selectedGate, setSelectedGate] = useState("");
   const [search, setSearch] = useState("");
-  // const [searchDetail, setSearchDetail] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const gridRef2 = useRef<AgGridReact>(null);
-  // const gridRef3 = useRef<AgGridReact>(null);
   const [openBlacklistModal, setOpenBlacklist] = useState(false);
   const [openPrintModal, setOpenPrintModal] = useState(false);
   const [openContainerModal, setOpenContainerModal] = useState(false);
@@ -195,16 +105,11 @@ export default function Page() {
       editable: false,
     },
     {
-      headerName: t("eirNo"),
+      headerName: "EIR",
       field: "eirNo",
       editable: false,
     },
   ];
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearch(value);
-  };
 
   const handleSubmit = () => {
     form
@@ -216,192 +121,6 @@ export default function Page() {
         console.log("Lỗi:", error);
       });
   };
-
-  const rowDataContainerDetail: ContainerInfoDetail[] = [
-    {
-      ShipName: null,
-      ETB: null,
-      ETD: null,
-      CMStatus: "S",
-      SHIPPER_NAME: "DFDF",
-      CJModeName: "Hạ bãi",
-      ShipKey: "NIN20230609100214",
-      CntrClass: "3",
-      CntrNo: "KMTC4444444",
-      EIRNo: "240524011014",
-      ShipID: "NIN",
-      BerthDate: null,
-      ImVoy: "199X",
-      ExVoy: "199N",
-      IssueDate: "2024-05-24 16:22:22.000",
-      ExpDate: null,
-      InvNo: null,
-      BLNo: null,
-      BookingNo: "23123",
-      OprID: "COS",
-      CusID: "ESL",
-      CJMode_CD: "HBAI",
-      Status: "F",
-      Temperature: null,
-      SealNo: "234234",
-      SealNo1: null,
-      SealNo2: null,
-      cBlock: "K",
-      cBay: "01",
-      cRow: "03",
-      cTier: "3",
-      cArea: null,
-      BAY_IDX: "1",
-      ROW_IDX: "3",
-      LocalSZPT: "20GP",
-      ISO_SZTP: "22G0",
-      DG_CD: null,
-      CMDWeight: "18.00",
-      DMethod_CD: "BAI-XE",
-      CmdID: "234234",
-      RetLocation: null,
-      Note: " ",
-      FPOD: "CNSHK",
-      POD: "SGSIN",
-      Port_CD: "VNTTS",
-      CARGO_TYPE: "GP",
-      PAYMENT_TYPE: "C",
-      UNNO: null,
-      CLASS: null,
-      DG_CHK: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      OOG_TOP: null,
-      OOG_LEFT: null,
-      OOG_RIGHT: null,
-      OOG_BACK: null,
-      OOG_FRONT: null,
-      IsLocal: "F",
-      EIR_SEQ: "1",
-      rowguid: "223AE360-B92F-432F-A260-225E75DEC9EC",
-      EQU_NO: "KM04",
-      Vent: null,
-      Vent_Unit: null,
-      Transist: null,
-      ExpPluginDate: null,
-      TERMINAL_CD: null,
-      ShipYear: null,
-      ShipVoy: null,
-      IsTruckBarge: "T",
-      trailers_number: "51R94722",
-      Gate_Plate: null,
-      Driver_PhoneNo: null,
-      TruckNo: "5144H51",
-      PayerType: null,
-      CHZ_GROUP: null,
-      ContCondition: null,
-      trailer_weight: "5000.00",
-      allowed_trailer_weight: "32000.00",
-      romooc_weight: "4000.00",
-      allowed_romooc_weight: "32000.00",
-      PinCode: "TTP24052436755-001",
-      YARD_ID: "TTS",
-      VGM: "1",
-      CntrNo2: null,
-      Survey_CHK: null,
-      OprExpDate: null,
-      trailer_date: null,
-      romooc_date: null,
-    },
-    {
-      ShipName: "STORAGE",
-      ETB: "2022-11-08 16:27:23.230",
-      ETD: "2022-11-08 16:27:23.230",
-      CMStatus: "S",
-      SHIPPER_NAME: "A",
-      CJModeName: "Trả rỗng",
-      ShipKey: "STORE",
-      CntrClass: "2",
-      CntrNo: "CAIU2837493",
-      EIRNo: "2410150006",
-      ShipID: "STORAGE",
-      BerthDate: null,
-      ImVoy: null,
-      ExVoy: null,
-      IssueDate: "2024-10-15 11:24:38.000",
-      ExpDate: "2024-10-15 23:59:59.000",
-      InvNo: null,
-      BLNo: null,
-      BookingNo: null,
-      OprID: "MSC",
-      CusID: "0301484227",
-      CJMode_CD: "TRAR",
-      Status: "E",
-      Temperature: null,
-      SealNo: null,
-      SealNo1: null,
-      SealNo2: null,
-      cBlock: "A",
-      cBay: "02",
-      cRow: "06",
-      cTier: "1",
-      cArea: null,
-      BAY_IDX: "1",
-      ROW_IDX: "6",
-      LocalSZPT: "40HC",
-      ISO_SZTP: "45G0",
-      DG_CD: null,
-      CMDWeight: "4.00",
-      DMethod_CD: "BAI-XE",
-      CmdID: null,
-      RetLocation: null,
-      Note: " ",
-      FPOD: null,
-      POD: null,
-      Port_CD: null,
-      CARGO_TYPE: "MT",
-      PAYMENT_TYPE: "C",
-      UNNO: null,
-      CLASS: null,
-      DG_CHK: null,
-      BARGE_CODE: null,
-      BARGE_YEAR: null,
-      BARGE_CALL_SEQ: null,
-      OOG_TOP: null,
-      OOG_LEFT: null,
-      OOG_RIGHT: null,
-      OOG_BACK: null,
-      OOG_FRONT: null,
-      IsLocal: "L",
-      EIR_SEQ: "1",
-      rowguid: "65BE14D7-5A35-4404-8E6F-54872CD56315",
-      EQU_NO: "KM02",
-      Vent: null,
-      Vent_Unit: null,
-      Transist: null,
-      ExpPluginDate: null,
-      TERMINAL_CD: null,
-      ShipYear: "0000",
-      ShipVoy: "0000",
-      IsTruckBarge: "T",
-      trailers_number: "51R88299",
-      Gate_Plate: null,
-      Driver_PhoneNo: null,
-      TruckNo: "51A88887",
-      PayerType: "CNS",
-      CHZ_GROUP: "40-40",
-      ContCondition: "B",
-      trailer_weight: "1000.00",
-      allowed_trailer_weight: "1000.00",
-      romooc_weight: "1000.00",
-      allowed_romooc_weight: "1000.00",
-      PinCode: "TOS24101587402-001",
-      YARD_ID: "TTS",
-      VGM: null,
-      CntrNo2: null,
-      Survey_CHK: null,
-      OprExpDate: null,
-      trailer_date: null,
-      romooc_date: null,
-    },
-  ];
-
   // const columnDefsContainerDetail: ColDef[] = [
   //   {
   //     headerName: "Số Container", field: "CntrNo", width: 160
@@ -430,122 +149,56 @@ export default function Page() {
   // ]
 
   useEffect(() => {
-    if (openSearchModal && gridRef2.current) {
+    if (openSearchModal && gridRef2.current?.api) {
       setTimeout(() => {
-        gridRef2.current!.api.refreshCells();
+        if (gridRef2.current?.api) {
+          gridRef2.current.api.refreshCells();
+        }
       }, 100);
     }
     handleFetchGate();
   }, [openSearchModal, handleFetchGate]);
-
-  const rowDataContainer: ContainerInfo[] = [
-    {
-      IsInOut: "I",
-      CntrNo: "ALQU7005611",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "951F6DF1-36FE-4DDA-920F-D71358F5D816",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "BEAU6393256",
-      TruckNo: "51D4567",
-      Gate_Plate: null,
-      EIRNo: "2312200001",
-      rowguid: "483E0EB3-4233-4815-8484-7CD56D026E6F",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "CAIU2837493",
-      TruckNo: "51A88887",
-      Gate_Plate: null,
-      EIRNo: "2410150006",
-      rowguid: "BF077347-DC5F-410E-8515-6C098975F42F",
-    },
-    {
-      IsInOut: "O",
-      CntrNo: "VOSU1805967",
-      TruckNo: "51H7482463",
-      Gate_Plate: null,
-      EIRNo: "2501090002",
-      rowguid: "7A808E2E-0C70-471B-B002-1CD8672B735C",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8187380",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "7726DE8F-508F-49EC-B473-664C5A8F6E8C",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8187246",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "F09E5E06-4B48-4BF6-B149-C43D9DD69BF6",
-    },
-    {
-      IsInOut: "I",
-      CntrNo: "GMDU8152954",
-      TruckNo: "50H12121",
-      Gate_Plate: null,
-      EIRNo: "2405220002",
-      rowguid: "22362788-748B-4C04-927E-32D13BC245C1",
-    },
-  ];
-
-  const columnDefsContainer: ColDef[] = [
-    {
-      headerName: t("queryInfo.containerNumber"),
-      field: "CntrNo",
-      width: 160,
-      minWidth: 120,
-      flex: 1,
-    },
-    {
-      headerName: t("containerList.in/out"),
-      field: "IsInOut",
-      width: 150,
-      minWidth: 100,
-      flex: 1,
-    },
-    {
-      headerName: t("vehicleInfo.truckNo"),
-      field: "TruckNo",
-      width: 120,
-      minWidth: 100,
-      flex: 1,
-    },
-    {
-      headerName: t("vehicleInfo.gatePassNumber"),
-      field: "Gate_Plate",
-      width: 150,
-      minWidth: 120,
-      flex: 1,
-    },
-  ];
-
-  type ContainerInfo = {
-    CntrNo: string;
-    EIRNo: string;
-    Gate_Plate: string | null;
-    IsInOut: "I" | "O" | "S";
-    TruckNo: string;
-    rowguid: string | null;
-  };
-
+  // const columnDefsContainer: ColDef[] = [
+  //   {
+  //     headerName: t("queryInfo.containerNumber"),
+  //     field: "cntrNo",
+  //     width: 160,
+  //     minWidth: 120,
+  //     flex: 1,
+  //   },
+  //   {
+  //     headerName: t("containerList.in/out"),
+  //     field: "isInOut",
+  //     width: 150,
+  //     minWidth: 100,
+  //     flex: 1,
+  //   },
+  //   {
+  //     headerName: t("vehicleInfo.truckNo"),
+  //     field: "truckNo",
+  //     width: 120,
+  //     minWidth: 100,
+  //     flex: 1,
+  //   },
+  //   {
+  //     headerName: t("vehicleInfo.gatePassNumber"),
+  //     field: "gatePlate",
+  //     width: 150,
+  //     minWidth: 120,
+  //     flex: 1,
+  //   },
+  // ];
   interface RowData {
-    containerNo?: string;
-    createAt?: string;
-    endAt?: string;
-    isoSize?: string;
+    eirNo?: string;
+    pinCd?: string;
+    cntrNo?: string;
+    shipName?: string;
+    isoSztp?: string;
     cargoType?: string;
-    departurePort?: string;
-    arrivalPort?: string;
-    containerCount?: string;
+    dMethodCd?: string;
+    status?: string;
+    etb?: string;
+    etd?: string;
   }
 
   const rowData: RowData[] = [];
@@ -554,34 +207,34 @@ export default function Page() {
     {
       headerName: t("orderNumber"),
       field: "containerNo",
-      width: 150,
+      width: 200,
       minWidth: 100,
       flex: 1,
     },
     {
       headerName: t("pinNumber"),
-      field: "createAt",
-      width: 120,
+      field: "pinCd",
+      width: 200,
       minWidth: 80,
       flex: 1,
     },
     {
-      headerName: t("containerNumber"),
-      field: "containerNo",
+      headerName: t("queryInfo.containerNumber"),
+      field: "cntrNo",
       width: 160,
       minWidth: 120,
       flex: 1,
     },
     {
       headerName: t("carrier"),
-      field: "endAt",
+      field: "shipName",
       width: 140,
       minWidth: 100,
       flex: 1,
     },
     {
       headerName: t("isoSize"),
-      field: "isoSize",
+      field: "isoSztp",
       width: 150,
       minWidth: 100,
       flex: 1,
@@ -595,28 +248,28 @@ export default function Page() {
     },
     {
       headerName: t("solution"),
-      field: "departurePort",
+      field: "dMethodCd",
       width: 150,
       minWidth: 100,
       flex: 1,
     },
     {
       headerName: t("position"),
-      field: "arrivalPort",
+      field: "status",
       width: 100,
       minWidth: 80,
       flex: 1,
     },
     {
       headerName: t("timeIn"),
-      field: "containerCount",
+      field: "etb",
       width: 140,
       minWidth: 100,
       flex: 1,
     },
     {
       headerName: t("timeOut"),
-      field: "containerCount",
+      field: "etd",
       width: 140,
       minWidth: 100,
       flex: 1,
@@ -628,28 +281,49 @@ export default function Page() {
   const [containerDetailSelected, setContainerDetailSelected] =
     useState<ContainerInfoDetail>();
 
-  const handleSelectionChanged = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  const handleSelectionChanged = (gridRefToUse?: React.RefObject<AgGridReact>) => {
+    const refToUse = gridRefToUse || gridRef;
+    const selectedNodes = refToUse.current?.api.getSelectedNodes();
     const selectedData = selectedNodes?.map((node) => node.data);
     setSelectedRows(selectedData || []);
   };
 
-  const handleRowClick = () => {
-    // const selectedRow = event.data;
-    // const truckNo = selectedRow.TruckNo;
-    // setSelectedContainer(selectedRow);
-    setContainerDetailSelected(rowDataContainerDetail[0]);
-    setOpenSearchModal(false);
+  const handleRowClick = (event?: any) => {
+    let selectedData: any[] = [];
+    if (event && event.node && event.node.data) {
+      selectedData = [event.node.data];
+    } else {
+      const selectedNodes1 = gridRef2.current?.api.getSelectedNodes();
+      if (selectedNodes1 && selectedNodes1.length > 0) {
+        selectedData = selectedNodes1.map((node) => node.data);
+      }
+    }
 
-    // const filteredContainers = rowDataContainer.filter((item) => item.TruckNo === truckNo);
-
-    // if (filteredContainers.length > 1) {
-    //   setSelectedContainers(filteredContainers);
-    //   setOpenSelectionModal(true);
-    // } else {
-    //   setSelectedContainer(selectedRow);
-    //   setOpenSelectionModal(false);
-    // }
+    if (selectedData && selectedData.length > 0) {
+      const selectedRow = selectedData[0];
+      if (selectedRow.cntrNo) {
+        const typeGate = selectedGate.includes("IN") ? "I" : "O";
+        getGateInOutInformation(typeGate, selectedRow.cntrNo)
+          .then((response) => {
+            if (response.data.data && response.data.data.length > 0) {
+              const containerDetail = response.data.data[0];
+              setContainerDetailSelected(containerDetail);
+              setContainerNo(selectedRow.cntrNo);
+              showSuccess(t("success.containerInfoLoaded"));
+              setOpenSearchModal(false);
+            } else {
+              showError(t("noData"));
+            }
+          })
+          .catch(() => {
+            showError(t("errorFetchingGateData"));
+          });
+      } else {
+        showError(t("noData"));
+      }
+    } else {
+      showError(t("pleaseSelectRow"));
+    }
   };
 
   // const handleRowClickDetail = () => {
@@ -702,7 +376,7 @@ export default function Page() {
           shippingLine: allInfor.oprCD,
           weight: allInfor.cmdWeight,
           temperature: allInfor.temperature,
-          sealNumber: allInfor.blNo,
+          sealNumber: allInfor.sealNo,
           oversize: allInfor.oog,
           hazardous: allInfor.dangerous,
           containerCondition: allInfor.contCondition,
@@ -720,6 +394,14 @@ export default function Page() {
       console.error("Error fetching container info:", error);
     }
   };
+  const onFilterTextBoxChanged = useCallback(() => {
+    if (gridRef2.current?.api) {
+      gridRef2.current.api.setGridOption(
+        "quickFilterText",
+        (document.getElementById("filter-text-box") as HTMLInputElement).value
+      );
+    }
+  }, []);
 
   // Đổi useEffect thành useLayoutEffect cho slider tab
   useLayoutEffect(() => {
@@ -770,7 +452,7 @@ export default function Page() {
             boxShadow: "0 2px 8px rgba(25, 118, 210, 0.10)",
           }}
         >
-          Chọn cổng
+          {t("selectGate")}
         </div>
         {gateList.map((gate) => (
           <div
@@ -837,7 +519,13 @@ export default function Page() {
             <ul>
               <li key="1">
                 <Tooltip placement="right" title={t("refresh")}>
-                  <Button onClick={() => showSuccess(t("refreshSuccess"))}>
+                  <Button onClick={() => {
+                    setRowDataContainerInOutInfo([]);
+                    setContainerDetailSelected(undefined);
+                    setContainerNo("");
+                    setSearch("");
+                    showSuccess(t("refreshSuccess"));
+                  }}>
                     <Image
                       className="action-icon"
                       preview={false}
@@ -964,7 +652,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.shipName")}
                             name="shipName"
-                            value={containerDetailSelected?.ShipName ?? ""}
+                            value={containerDetailSelected?.shipName ?? ""}
                           />
                         </Col>
                       </Row>
@@ -980,8 +668,8 @@ export default function Page() {
                             label={t("commandInfo.importExportTrip")}
                             name="importExportTrip"
                             value={
-                              containerDetailSelected?.ImVoy
-                                ? `${containerDetailSelected?.ImVoy} / ${containerDetailSelected?.ExVoy}`
+                              containerDetailSelected?.imVoy
+                                ? `${containerDetailSelected?.imVoy} / ${containerDetailSelected?.exVoy}`
                                 : ""
                             }
                           />
@@ -996,7 +684,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.carrier")}
                             name="OprID"
-                            value={containerDetailSelected?.OprID ?? ""}
+                            value={containerDetailSelected?.oprCd ?? ""}
                           />
                         </Col>
                         <Col
@@ -1009,7 +697,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.cargo")}
                             name="cargo"
-                            value={containerDetailSelected?.CARGO_TYPE ?? ""}
+                            value={containerDetailSelected?.cargoType ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1024,7 +712,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.etb")}
                             name="etb"
-                            value={containerDetailSelected?.ETB ?? ""}
+                            value={containerDetailSelected?.etb ?? ""}
                           />
                         </Col>
                         <Col
@@ -1037,7 +725,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.etd")}
                             name="etd"
-                            value={containerDetailSelected?.ETD ?? ""}
+                            value={containerDetailSelected?.etd ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1052,7 +740,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.consignee")}
                             name="shipperName"
-                            value={containerDetailSelected?.SHIPPER_NAME ?? ""}
+                            value={containerDetailSelected?.shipperName ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1067,7 +755,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.solution")}
                             name="CJModeName"
-                            value={containerDetailSelected?.CJModeName ?? ""}
+                            value={containerDetailSelected?.cjModeCd ?? ""}
                           />
                         </Col>
                         <Col
@@ -1080,7 +768,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.method")}
                             name="DMethod_CD"
-                            value={containerDetailSelected?.DMethod_CD ?? ""}
+                            value={containerDetailSelected?.dMethodCd ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1095,7 +783,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.orderCreationDate")}
                             name="IssueDate"
-                            value={containerDetailSelected?.IssueDate ?? ""}
+                            value={containerDetailSelected?.issueDate ?? ""}
                           />
                         </Col>
                         <Col
@@ -1108,7 +796,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.orderDeadlineDate")}
                             name="orderDeadlineDate"
-                            value={containerDetailSelected?.IssueDate ?? ""}
+                            value={containerDetailSelected?.issueDate ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1123,7 +811,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.billOfLadingBookingNo")}
                             name="billOfLadingBookingNo"
-                            value={containerDetailSelected?.BookingNo ?? ""}
+                            value={containerDetailSelected?.bookingNo ?? ""}
                           />
                         </Col>
                         <Col
@@ -1136,7 +824,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.electronicDeadlineDate")}
                             name="electronicDeadlineDate"
-                            value={containerDetailSelected?.ExpDate ?? ""}
+                            value={containerDetailSelected?.expDate ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1151,7 +839,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.class")}
                             name="class"
-                            value={containerDetailSelected?.InvNo ?? ""}
+                            value={containerDetailSelected?.class ?? ""}
                           />
                         </Col>
                         <Col
@@ -1164,7 +852,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.unno")}
                             name="unno"
-                            value={containerDetailSelected?.Status ?? ""}
+                            value={containerDetailSelected?.unno ?? ""}
                           />
                         </Col>
                         <Col
@@ -1177,7 +865,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.ventilation")}
                             name="ventilation"
-                            value={containerDetailSelected?.CLASS ?? ""}
+                            value={containerDetailSelected?.vent ?? ""}
                           />
                         </Col>
                         <Col
@@ -1190,7 +878,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.unit")}
                             name="unit"
-                            value={containerDetailSelected?.UNNO ?? ""}
+                            value={containerDetailSelected?.ventUnit ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1205,7 +893,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.cargoType")}
                             name="cargoType"
-                            value={containerDetailSelected?.CARGO_TYPE ?? ""}
+                            value={containerDetailSelected?.cargoType ?? ""}
                           />
                         </Col>
                         <Col
@@ -1218,7 +906,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.podFpod")}
                             name="podFpod"
-                            value={containerDetailSelected?.FPOD ?? ""}
+                            value={containerDetailSelected?.fpod ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1233,7 +921,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.transitMode")}
                             name="transitMode"
-                            value={containerDetailSelected?.Transist ?? ""}
+                            value={containerDetailSelected?.transist ?? ""}
                           />
                         </Col>
                         <Col
@@ -1246,7 +934,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("vehicleInfo.containerReturnLocation")}
                             name="containerReturnLocation"
-                            value={containerDetailSelected?.Gate_Plate ?? ""}
+                            value={containerDetailSelected?.gatePlate ?? ""}
                           />
                         </Col>
                       </Row>
@@ -1267,7 +955,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.pinNumber")}
                                 name="pinNumber"
-                                value={containerDetailSelected?.PinCode ?? ""}
+                                value={containerDetailSelected?.pinCd ?? ""}
                               />
                             </Col>
                             <Col
@@ -1280,7 +968,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.orderNumber")}
                                 name="orderNumber"
-                                value={containerDetailSelected?.EIRNo ?? ""}
+                                value={containerDetailSelected?.eirNo ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1295,7 +983,33 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.containerNumber")}
                                 name="containerNumber"
-                                value={containerDetailSelected?.CntrClass ?? ""}
+                                value={containerNo}
+                                onChange={(e) => setContainerNo(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    if (containerNo) {
+                                      // if (!isValidISOContainerNo(containerNo)) {
+                                      //   showError(t("containerNumberInvalidFormat"));
+                                      //   return;
+                                      // }
+                                      const typeGate = selectedGate.includes("IN") ? "I" : "O";
+                                      getGateInOutInformation(typeGate, containerNo)
+                                        .then((response) => {
+                                          if (response.data.data && response.data.data.length > 0) {
+                                            const containerDetail = response.data.data[0];
+                                            setContainerDetailSelected(containerDetail);
+                                            showSuccess(t("success.containerInfoLoaded"));
+                                          } else {
+                                            showError(t("noData"));
+                                          }
+                                        })
+                                        .catch((error) => {
+                                          console.error("Error fetching container info:", error);
+                                          showError(t("errorFetchingGateData"));
+                                        });
+                                    }
+                                  }
+                                }}
                               />
                             </Col>
                             <Col
@@ -1308,7 +1022,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.size")}
                                 name="size"
-                                value={containerDetailSelected?.LocalSZPT ?? ""}
+                                value={containerDetailSelected?.localSztp ?? ""}
                               />
                             </Col>
                             <Col
@@ -1321,7 +1035,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.isoSize")}
                                 name="isoSize"
-                                value={containerDetailSelected?.ISO_SZTP ?? ""}
+                                value={containerDetailSelected?.isoSztp ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1391,7 +1105,7 @@ export default function Page() {
                                 label={t("queryInfo.region")}
                                 name="region"
                                 value={
-                                  containerDetailSelected?.RetLocation ?? ""
+                                  containerDetailSelected?.retLocation ?? ""
                                 }
                               />
                             </Col>
@@ -1405,7 +1119,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("queryInfo.equipment")}
                                 name="equipment"
-                                value={containerDetailSelected?.EQU_NO ?? ""}
+                                value={containerDetailSelected?.equNo ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1427,7 +1141,7 @@ export default function Page() {
                                 label={t("vehicleInfo.gatePassNumber")}
                                 name={t("vehicleInfo.gatePassNumber")}
                                 value={
-                                  containerDetailSelected?.Gate_Plate ?? ""
+                                  containerDetailSelected?.gatePlate ?? ""
                                 }
                               />
                             </Col>
@@ -1441,7 +1155,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("vehicleInfo.chassisType")}
                                 name="chassisType"
-                                value={containerDetailSelected?.EQU_NO ?? ""}
+                                value={containerDetailSelected?.equNo ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1457,7 +1171,7 @@ export default function Page() {
                                 label={t("vehicleInfo.driverInformation")}
                                 name="driverInformation"
                                 value={
-                                  containerDetailSelected?.Driver_PhoneNo ?? ""
+                                  containerDetailSelected?.driverPhoneNo ?? ""
                                 }
                               />
                             </Col>
@@ -1472,7 +1186,7 @@ export default function Page() {
                                 label={t("vehicleInfo.phoneNumber")}
                                 name="phoneNumber"
                                 value={
-                                  containerDetailSelected?.Driver_PhoneNo ?? ""
+                                  containerDetailSelected?.driverPhoneNo ?? ""
                                 }
                               />
                             </Col>
@@ -1488,7 +1202,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("vehicleInfo.truckNo")}
                                 name="truckNo"
-                                value={containerDetailSelected?.TruckNo ?? ""}
+                                value={containerDetailSelected?.truckNo ?? ""}
                               />
                             </Col>
                             <Col
@@ -1502,7 +1216,7 @@ export default function Page() {
                                 label={t("vehicleInfo.tldk")}
                                 name="tldk"
                                 value={
-                                  containerDetailSelected?.trailer_weight ?? ""
+                                  containerDetailSelected?.trailerWeight ?? ""
                                 }
                               />
                             </Col>
@@ -1517,7 +1231,7 @@ export default function Page() {
                                 label={t("vehicleInfo.ttcpDk")}
                                 name="ttcpDk"
                                 value={
-                                  containerDetailSelected?.allowed_trailer_weight ??
+                                  containerDetailSelected?.allowedTrailerWeight ??
                                   ""
                                 }
                               />
@@ -1535,7 +1249,7 @@ export default function Page() {
                                 label={t("vehicleInfo.remoocNumber")}
                                 name="remoocNumber"
                                 value={
-                                  containerDetailSelected?.trailers_number ?? ""
+                                  containerDetailSelected?.trailersNumber ?? ""
                                 }
                               />
                             </Col>
@@ -1550,7 +1264,7 @@ export default function Page() {
                                 label={t("vehicleInfo.remoocWeight")}
                                 name="remoocWeight"
                                 value={
-                                  containerDetailSelected?.romooc_weight ?? ""
+                                  containerDetailSelected?.romoocWeight ?? ""
                                 }
                               />
                             </Col>
@@ -1565,7 +1279,7 @@ export default function Page() {
                                 label={t("vehicleInfo.ttcpRemooc")}
                                 name="ttcpRemooc"
                                 value={
-                                  containerDetailSelected?.allowed_romooc_weight ??
+                                  containerDetailSelected?.allowedRomoocWeight ??
                                   ""
                                 }
                               />
@@ -1585,7 +1299,7 @@ export default function Page() {
                                 )}
                                 name="tractorRegistrationDeadline"
                                 value={
-                                  containerDetailSelected?.trailer_date ?? ""
+                                  containerDetailSelected?.trailerDate ?? ""
                                 }
                               />
                             </Col>
@@ -1602,7 +1316,7 @@ export default function Page() {
                                 )}
                                 name="remoocRegistrationDeadline"
                                 value={
-                                  containerDetailSelected?.romooc_date ?? ""
+                                  containerDetailSelected?.romoocDate ?? ""
                                 }
                               />
                             </Col>
@@ -1651,7 +1365,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.sealNumberHT")}
                                 name="checkInfo.sealNumberHT"
-                                value={containerDetailSelected?.SealNo ?? ""}
+                                value={containerDetailSelected?.sealNo ?? ""}
                               />
                             </Col>
                             <Col
@@ -1664,7 +1378,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.sealNumberTT")}
                                 name="sealNumberTT"
-                                value={containerDetailSelected?.SealNo1 ?? ""}
+                                value={containerDetailSelected?.sealNo1 ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1679,7 +1393,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.sealNumberKH")}
                                 name="sealNumberKH"
-                                value={containerDetailSelected?.SealNo2 ?? ""}
+                                value={containerDetailSelected?.sealNo2 ?? ""}
                               />
                             </Col>
                             <Col
@@ -1692,7 +1406,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.containerWeight")}
                                 name="containerWeight"
-                                value={containerDetailSelected?.CMDWeight ?? ""}
+                                value={containerDetailSelected?.cmdWeight ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1707,7 +1421,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.containerStatus")}
                                 name="containerStatus"
-                                value={containerDetailSelected?.DG_CD ?? ""}
+                                value={containerDetailSelected?.cmStatus ?? ""}
                               />
                             </Col>
                             <Col
@@ -1720,7 +1434,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("checkInfo.containerNotInYard")}
                                 name="containerWeight"
-                                value={containerDetailSelected?.DG_CD ?? ""}
+                                value={containerDetailSelected?.cmdWeight ?? ""}
                               />
                             </Col>
                           </Row>
@@ -1788,35 +1502,24 @@ export default function Page() {
                 centered
               >
                 <Row gutter={[12, 12]}>
-                  <Col xs={24} sm={24} md={24} lg={24}>
-                    <Input
-                      placeholder={t("containerList.placeholder")}
-                      value={search}
-                      onChange={handleSearch}
-                      allowClear
-                    />
-                  </Col>
                 </Row>
                 <Row>
                   <Col span={24} style={{ marginTop: "10px" }}>
                     <AgGridComponent
                       rowData={rowDataContainerInOutInfo}
                       columnDefs={columnDefsContainerInOut}
+                      showSearch={true}
+                      inputSearchProps={{
+                        id: "filter-text-box",
+                        placeholder: mes("search"),
+                        onInput: onFilterTextBoxChanged,
+                      }}
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
-                      onRowSelected={() => handleRowClick()}
+                      onSelectionChanged={() => handleSelectionChanged(gridRef2)}
+                      onRowSelected={(event) => handleRowClick(event)}
                     />
-                    <div className="gate-grid-container">
-                      <AgGridComponent
-                        rowData={rowDataContainer || []}
-                        columnDefs={columnDefsContainer}
-                        gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
-                        rowSelection="single"
-                        columnFlex={1}
-                        onRowSelected={() => handleRowClick()}
-                      />
-                    </div>
                   </Col>
                 </Row>
               </Modal>
@@ -1824,7 +1527,7 @@ export default function Page() {
             {openPrintModal && (
               <Modal
                 width="95%"
-                style={{ maxWidth: 1000 }}
+                style={{ maxWidth: 1300 }}
                 title={t("print")}
                 open={openPrintModal}
                 onCancel={() => setOpenPrintModal(false)}
@@ -1846,16 +1549,16 @@ export default function Page() {
                   </Col>
                   <Col xs={24} sm={12} md={6} lg={4}>
                     <CInputLabel
-                      label={t("orderNumber")}
+                      label={t("pinNumber")}
                       name="pinNumber"
-                      value={containerDetailSelected?.PinCode ?? ""}
+                      value={containerDetailSelected?.pinCd ?? ""}
                     />
                   </Col>
                   <Col xs={24} sm={12} md={6} lg={4}>
                     <CInputLabel
-                      label={t("containerNumber")}
+                      label={t("orderNumber")}
                       name="orderNumber"
-                      value={containerDetailSelected?.EIRNo ?? ""}
+                      value={containerDetailSelected?.eirNo ?? ""}
                     />
                   </Col>
                   <Col xs={24} sm={24} md={12} lg={8}>
@@ -1890,7 +1593,7 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                        onSelectionChanged={handleSelectionChanged}
+                        onSelectionChanged={() => handleSelectionChanged(gridRef)}
                       />
                     </div>
                   </Col>
@@ -1931,7 +1634,7 @@ export default function Page() {
                 onCancel={() => setOpenContainerModal(false)}
                 footer={null}
                 width="95%"
-                style={{ maxWidth: 800 }}
+                style={{ maxWidth: 800, margin: 30 }}
                 centered
               >
                 <Form form={formContainer} layout="vertical">
@@ -1947,7 +1650,15 @@ export default function Page() {
                       <Col xs={24} sm={8} md={8} lg={8}>
                         <Button
                           className="btn-query"
-                          onClick={() => getDetailCont(containerNo)}
+                          onClick={() => {
+                            if (containerNo
+                              // && !isValidISOContainerNo(containerNo)
+                            ) {
+                              // showError(t("containerNumberInvalidFormat"));
+                              return;
+                            }
+                            getDetailCont(containerNo);
+                          }}
                           style={{
                             padding: "17px",
                             border: "1px solid #EFB008",
