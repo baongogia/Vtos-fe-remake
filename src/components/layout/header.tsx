@@ -1340,10 +1340,11 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       }
     } else {
       setShipModalType("");
-    }
+    } 
     if (
       shipData === null &&
-      !currentPath.includes("/ship/dinh_dang/thong_tin_tau")
+      !currentPath.includes("/ship/dinh_dang/thong_tin_tau") &&
+      !currentPath.includes("/yard/ke_hoach")
     ) {
       setIsShipModalOpen(true);
     }
@@ -1575,6 +1576,13 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         />
       )}
       {isShipModalOpen && shipModalType === "ChooseShip" && (
+        <ChooseShip
+          hasSelected={!!shipData?.shipCD}
+          onClose={() => setIsShipModalOpen(false)}
+          onSelectShip={handleSelectShip}
+        />
+      )}
+      {isShipModalOpen && shipModalType === "ChooseShipYard" && (
         <ChooseShip
           hasSelected={!!shipData?.shipCD}
           onClose={() => setIsShipModalOpen(false)}

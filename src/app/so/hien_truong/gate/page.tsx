@@ -3,7 +3,7 @@
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 // import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import {
   getALlGateList,
@@ -312,17 +312,17 @@ export default function Page() {
               showSuccess(t("success.containerInfoLoaded"));
               setOpenSearchModal(false);
             } else {
-              showError(t("noData"));
+              showWarning(t("noData"));
             }
           })
           .catch(() => {
             showError(t("errorFetchingGateData"));
           });
       } else {
-        showError(t("noData"));
+        showWarning(t("noData"));
       }
     } else {
-      showError(t("pleaseSelectRow"));
+      showWarning(t("pleaseSelectRow"));
     }
   };
 
@@ -1000,7 +1000,7 @@ export default function Page() {
                                             setContainerDetailSelected(containerDetail);
                                             showSuccess(t("success.containerInfoLoaded"));
                                           } else {
-                                            showError(t("noData"));
+                                            showWarning(t("noData"));
                                           }
                                         })
                                         .catch((error) => {

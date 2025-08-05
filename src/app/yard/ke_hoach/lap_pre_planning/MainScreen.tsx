@@ -9,7 +9,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import {
   createPrePlanning,
   deletePrePlanning,
-  getBlNo,
+  // getBlNo,
   getBlockName,
   getBlockPreplan,
   getColorBlock,
@@ -319,8 +319,8 @@ const MainScreen: React.FC = () => {
         setSoundGrade(resSoundGrade.data);
         const resVesselBlockPreplan = await getPreBlockVessel();
         setVesselBlockPreplanSelect(resVesselBlockPreplan.data);
-        const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
-        setBlNo(resBlNo.data);
+        // const resBlNo = await getBlNo(bargeCD, bargeYear, bargeVoy);
+        // setBlNo(resBlNo.data);
       } catch (error: any) {
         showError(error.response?.data || "Error fetching data");
       }
@@ -702,7 +702,7 @@ const MainScreen: React.FC = () => {
           top: "60%",
           left: `${isSidebarVisible ? "21%" : "1%"}`,
           transform: "translateY(-50%)",
-          zIndex: 100,
+          zIndex: 0,
           transition: "left 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
@@ -1016,19 +1016,18 @@ const MainScreen: React.FC = () => {
                 </div>
                 <div className="row-group">
                   <Form.Item name="blNo" style={{ width: "50%" }}>
-                    <Cselect
+                    <CInputLabel
                       label={t("blNo")}
                       style={{ height: "36px" }}
-                      showSearch
                       allowClear
-                      options={[
-                        { key: "0", value: null, label: "*" },
-                        ...blNo.map((blNo, index) => ({
-                          key: `${blNo}-${index}`,
-                          value: blNo,
-                          label: blNo,
-                        })),
-                      ]}
+                      // options={[
+                      //   { key: "0", value: null, label: "*" },
+                      //   ...blNo.map((blNo, index) => ({
+                      //     key: `${blNo}-${index}`,
+                      //     value: blNo,
+                      //     label: blNo,
+                      //   })),
+                      // ]}
                       disabled={Boolean(lockField.isLockBl)}
                     />
                   </Form.Item>
