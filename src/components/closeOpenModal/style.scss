@@ -6,6 +6,13 @@
 .close-open-modal {
   &.full-screen {
     background-color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1000;
+    overflow: hidden;
 
     .close-open-modal__content {
       height: 100vh;
@@ -16,6 +23,8 @@
       justify-content: space-between;
       align-items: flex-start;
       background-color: white;
+      transition: all 0.4s ease-in-out;
+      overflow: hidden;
     }
 
     .floatButton {
@@ -27,20 +36,53 @@
     }
 
     [class*="content"] {
-      transition: all 0.4s ease-in-out;
+      transition: all 0.4s ease-in-out !important;
       display: block !important;
       opacity: 1 !important;
       overflow: auto !important;
-      padding: 10px !important;
+      padding: 12px !important;
       margin: 5px !important;
       box-sizing: border-box !important;
+      box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3) !important;
+      border-radius: 4px;
+    }
+
+    // Ẩn header khi full-screen
+    .header-container {
+      display: none !important;
+    }
+
+    // Nút thoát full-screen
+    .exit-fullscreen-button {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 1100;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.9);
+      }
     }
   }
 }
 
-// toggle panel
+// toggle panel - Right Panel (content2) - LayoutType 2, 6, 7, 8, 9, 11, 12, 14, 16
 .layoutType2,
-.layoutType6 {
+.layoutType6,
+.layoutType7,
+.layoutType8,
+.layoutType9,
+.layoutType11,
+.layoutType12,
+.layoutType14,
+.layoutType16 {
   .close-open-modal {
     position: relative;
     .content2 {
@@ -83,6 +125,65 @@
   }
 }
 
+// Đặc biệt cho layoutType 15: khi content2 bị ẩn thì content3 full width
+.layoutType15 {
+  .close-open-modal {
+    position: relative;
+    .content2 {
+      opacity: 1;
+      display: block;
+    }
+    .content3 {
+      opacity: 1;
+      display: block;
+    }
+    &.open {
+      .content2 {
+        flex: 0.3;
+        width: 30%;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+      .content3 {
+        flex: 1;
+        width: 70%;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content2 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content3 {
+        flex: 1 !important;
+        width: 100% !important;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+
+    // Khi content2 bị ẩn bởi toggle panel thì content3 full width
+    .content2.hide + .content3,
+    .content2.hide ~ .content3 {
+      width: 100% !important;
+      flex: 1 !important;
+      transition: all 0.4s ease-in-out;
+    }
+  }
+}
+
+// toggle panel - Left Panel (content1) - LayoutType 5
 .layoutType5 {
   .close-open-modal {
     position: relative;
@@ -106,6 +207,37 @@
   }
 }
 
+// toggle panel - Left Panel (content1) - LayoutType 1 (layout đơn)
+.layoutType1 {
+  .close-open-modal {
+    position: relative;
+    .content1 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content1 {
+        opacity: 1;
+        width: 100%;
+        animation: LeftShow 0.5s;
+      }
+    }
+    &.close {
+      .content1 {
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: LeftHide 0.4s;
+      }
+    }
+  }
+}
+
+// toggle panel - Right Panel (content4) - LayoutType 7
 .layoutType7 {
   .close-open-modal {
     position: relative;
@@ -129,62 +261,181 @@
   }
 }
 
+// toggle panel - Right Panel (content2) - LayoutType 3, 4 (layout trên dưới)
+.layoutType3,
+.layoutType4 {
+  .close-open-modal {
+    position: relative;
+    .content2 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content2 {
+        flex: 1;
+        opacity: 1;
+        animation: RightShow 0.5s;
+      }
+      .content1 {
+        flex: 1;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content2 {
+        flex: 0 !important;
+        height: 0 !important;
+        min-height: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content1 {
+        flex: 1 !important;
+        height: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
+
+// toggle panel - Right Panel (content4) - LayoutType 8
 .layoutType8 {
   .close-open-modal {
     position: relative;
     .content4 {
       opacity: 1;
       display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
     }
     &.open {
       .content4 {
-        display: block;
+        flex: 0 0 30%;
+        width: 30%;
         opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
         animation: RightShow 0.5s;
+      }
+      .content3 {
+        flex: 0 0 70%;
+        width: 70%;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
     }
     &.close {
       .content4 {
-        display: none;
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
         opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
         animation: RightHide 0.4s;
       }
       .content3 {
-        width: 100%;
+        flex: 1 !important;
+        width: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
     }
   }
 }
 
+// toggle panel - Right Panel (content3) - LayoutType 11
 .layoutType11 {
   .close-open-modal {
     position: relative;
     .content3 {
       opacity: 1;
       display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
     }
     &.open {
       .content3 {
-        display: block;
+        flex: 0 0 80%;
+        width: 80%;
         opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
         animation: RightShow 0.5s;
+      }
+      .content2 {
+        flex: 0 0 20%;
+        width: 20%;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
     }
     &.close {
       .content3 {
-        display: none;
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
         opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
         animation: RightHide 0.4s;
       }
       .content2 {
-        width: 100%;
+        flex: 1 !important;
+        width: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
     }
   }
 }
 
-.layoutType13,
+// toggle panel - Left Panel (content2) - LayoutType 10 (hiển thị toàn block)
 .layoutType10 {
+  .close-open-modal {
+    position: relative;
+    .content2 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content2 {
+        flex: 0 0 20%;
+        width: 20%;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: LeftShow 0.5s;
+      }
+      .content3 {
+        flex: 0 0 80%;
+        width: 80%;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content2 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: LeftHide 0.4s;
+      }
+      .content3 {
+        flex: 1 !important;
+        width: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
+
+// toggle panel - Left Panel (content2) - LayoutType 13
+.layoutType13 {
   .close-open-modal {
     &.close {
       .content2 {
@@ -194,8 +445,9 @@
       }
 
       .content3 {
-        width: 100%;
-        transition: width 1s ease;
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
     }
 
@@ -208,352 +460,14 @@
 
       .content3 {
         width: auto;
+        flex: auto;
       }
     }
   }
 }
 
-// full screen
-.layoutType3,
-.layoutType4,
-.layoutType7 {
-  position: relative;
-  .close-open-modal {
-    position: relative;
-    &.full-screen {
-      .Button-full {
-        right: 20px;
-        bottom: 20px;
-        position: fixed;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-      }
-      .content3 {
-        position: relative; /* Thay đổi từ fixed thành relative */
-        width: calc(
-          50% - 10px
-        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
-        z-index: 10; /* Giảm z-index */
-        background: white;
-        transition: all 0.4s ease-in-out;
-        flex: 1 1 auto !important;
-        overflow: auto !important;
-        padding: 15px !important;
-        box-sizing: border-box !important;
-        max-width: none !important;
-        margin: 5px !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2,
-      .content4 {
-        width: auto;
-        overflow: auto;
-        flex: 1 1 auto !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2 {
-        height: 88vh !important;
-      }
-      .header-container {
-        display: none !important;
-      }
-      .exit-fullscreen-button {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
-        color: white;
-        padding: 8px 15px;
-        border-radius: 4px;
-        cursor: pointer;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        font-size: 14px;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.9);
-        }
-      }
-    }
-    &.normal {
-      .content3 {
-        width: 100% !important;
-      }
-    }
-  }
-}
-
-.layoutType6 {
-  position: relative;
-  .close-open-modal {
-    position: relative;
-    &.full-screen {
-      .Button-full {
-        right: 20px;
-        bottom: 20px;
-        position: fixed;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-      }
-      .content3 {
-        position: relative;
-        background: white;
-        transition: all 0.4s ease-in-out;
-        flex: 1 1 auto !important;
-        overflow: auto !important;
-        padding: 15px !important;
-        box-sizing: border-box !important;
-        max-width: none !important;
-        margin: 5px !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2,
-      .content4 {
-        width: auto;
-        overflow: auto;
-        flex: 1 1 auto !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2 {
-        height: 88vh !important;
-      }
-      .header-container {
-        display: none !important;
-      }
-      .exit-fullscreen-button {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
-        color: white;
-        padding: 8px 15px;
-        border-radius: 4px;
-        cursor: pointer;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        font-size: 14px;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.9);
-        }
-      }
-    }
-    &.normal {
-      .content3 {
-        width: 100% !important;
-      }
-    }
-  }
-}
-
-.layoutType9 {
-  position: relative;
-  .close-open-modal {
-    position: relative;
-    &.full-screen {
-      .Button-full {
-        right: 20px;
-        bottom: 20px;
-        position: fixed;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-      }
-      .content3 {
-        position: relative; /* Thay đổi từ fixed thành relative */
-        width: calc(
-          50% - 10px
-        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
-        z-index: 10; /* Giảm z-index */
-        background: white;
-        transition: all 0.4s ease-in-out;
-        flex: 1 1 auto !important;
-        overflow: auto !important;
-        padding: 15px !important;
-        box-sizing: border-box !important;
-        max-width: none !important;
-        margin: 5px !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2,
-      .content4 {
-        width: auto;
-        overflow: auto;
-        flex: 1 1 auto !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2 {
-        height: 88vh !important;
-      }
-      .header-container {
-        display: none !important;
-      }
-      .exit-fullscreen-button {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
-        color: white;
-        padding: 8px 15px;
-        border-radius: 4px;
-        cursor: pointer;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        font-size: 14px;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.9);
-        }
-      }
-    }
-    &.normal {
-      .content3 {
-        width: 100% !important;
-      }
-    }
-  }
-}
-
-.layoutType8,
-.layoutType11 {
-  position: relative;
-  .close-open-modal {
-    position: relative;
-    &.full-screen {
-      .Button-full {
-        right: 20px;
-        bottom: 20px;
-        position: fixed;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-      }
-      .content3 {
-        position: relative; /* Thay đổi từ fixed thành relative */
-        width: calc(
-          50% - 10px
-        ) !important; /* Chiếm 50% chiều rộng trừ đi margin */
-        z-index: 10; /* Giảm z-index */
-        background: white;
-        transition: all 0.4s ease-in-out;
-        flex: 1 1 auto !important;
-        overflow: auto !important;
-        padding: 15px !important;
-        box-sizing: border-box !important;
-        max-width: none !important;
-        margin: 5px !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2,
-      .content4 {
-        width: auto;
-        overflow: auto;
-        flex: 1 1 auto !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2 {
-        height: 88vh !important;
-      }
-      .header-container {
-        display: none !important;
-      }
-      .exit-fullscreen-button {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
-        color: white;
-        padding: 8px 15px;
-        border-radius: 4px;
-        cursor: pointer;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        font-size: 14px;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.9);
-        }
-      }
-    }
-    &.normal {
-      .content3 {
-        width: 100% !important;
-      }
-    }
-  }
-}
-
-.layoutType13,
-.layoutType10 {
-  position: relative;
-  .close-open-modal {
-    position: relative;
-    &.full-screen {
-      .Button-full {
-        right: 20px;
-        bottom: 20px;
-        position: fixed;
-        z-index: 1100;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-      }
-
-      .content3 {
-        position: relative;
-        width: 100%;
-        height: fit-content;
-        z-index: 10;
-        background: white;
-        transition: all 0.4s ease-in-out;
-        flex: 1 1 auto !important;
-        overflow: auto !important;
-        padding: 15px !important;
-        box-sizing: border-box !important;
-        max-width: none !important;
-        margin: 5px !important;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content1,
-      .content2,
-      .content4 {
-        width: auto;
-        overflow: auto;
-        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .content2,
-      .content3 {
-        height: 88vh !important;
-      }
-
-      .header-container {
-        display: none !important;
-      }
-      .exit-fullscreen-button {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background-color: rgba(0, 0, 0, 0.7); /* Tăng độ đậm của nền */
-        color: white;
-        padding: 8px 15px;
-        border-radius: 4px;
-        cursor: pointer;
-        z-index: 1100; /* Tăng z-index để đảm bảo hiển thị trên cùng */
-        font-size: 14px;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Thêm bóng đổ */
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.9);
-        }
-      }
-    }
-  }
-}
-
+// full screen - General styles for all layoutTypes
+.layoutType1,
 .layoutType2,
 .layoutType3,
 .layoutType4,
@@ -566,24 +480,96 @@
 .layoutType11,
 .layoutType12,
 .layoutType13,
-.layoutType14 {
+.layoutType14,
+.layoutType15,
+.layoutType16 {
+  position: relative;
+  .close-open-modal {
+    position: relative;
+    &.full-screen {
+      .Button-full {
+        right: 20px;
+        bottom: 20px;
+        position: fixed;
+        z-index: 1100;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      [class*="content"] {
+        overflow: auto !important;
+        box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3) !important;
+        transition: all 0.4s ease-in-out !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+        margin: 5px !important;
+        border-radius: 4px;
+      }
+
+      .header-container {
+        display: none !important;
+      }
+
+      .exit-fullscreen-button {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        z-index: 1100;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.9);
+        }
+      }
+    }
+  }
+}
+
+// Content hide/show animations for all layoutTypes
+.layoutType1,
+.layoutType2,
+.layoutType3,
+.layoutType4,
+.layoutType5,
+.layoutType6,
+.layoutType7,
+.layoutType8,
+.layoutType9,
+.layoutType10,
+.layoutType11,
+.layoutType12,
+.layoutType13,
+.layoutType14,
+.layoutType15,
+.layoutType16 {
   .content1 {
     display: block !important;
     opacity: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     animation: LeftShow 0.5s;
     &.hide {
-      display: none !important;
-      opacity: 0;
+      opacity: 0 !important;
+      transform: scale(0.95) !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
       animation: LeftHide 0.4s;
     }
   }
   .content2 {
     display: block !important;
     opacity: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     animation: RightShow 0.5s;
     &.hide {
-      display: none !important;
-      opacity: 0;
+      opacity: 0 !important;
+      transform: scale(0.95) !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
       animation: RightHide 0.4s;
     }
   }
@@ -591,10 +577,13 @@
   .content3 {
     display: block !important;
     opacity: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     animation: LeftShow 0.5s;
     &.hide {
-      display: none !important;
-      opacity: 0;
+      opacity: 0 !important;
+      transform: scale(0.95) !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
       animation: LeftHide 0.4s;
     }
   }
@@ -602,44 +591,14 @@
   .content4 {
     display: block !important;
     opacity: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     animation: RightShow 0.5s;
     &.hide {
-      display: none !important;
-      opacity: 0;
+      opacity: 0 !important;
+      transform: scale(0.95) !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
       animation: RightHide 0.4s;
-    }
-  }
-}
-
-.layoutType8,
-.layoutType10,
-.layoutType11,
-.layoutType12,
-.layoutType13,
-.layoutType14 {
-  .content2 {
-    animation: LeftShow 0.5s;
-    &.hide {
-      animation: LeftHide 0.4s;
-    }
-  }
-}
-.layoutType10,
-.layoutType12,
-.layoutType13 {
-  .content3 {
-    animation: RightShow 0.5s;
-    &.hide {
-      animation: RightHide 0.4s;
-    }
-  }
-}
-
-.layoutType14 {
-  .content3 {
-    animation: DownShow 0.5s;
-    &.hide {
-      animation: DownHide 0.4s;
     }
   }
 }
@@ -647,48 +606,44 @@
 @keyframes LeftHide {
   0% {
     opacity: 1;
-    display: block;
-    transform: translateX(0);
+    transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(-100%);
-    display: none;
+    transform: scale(0.95);
   }
 }
 
 @keyframes LeftShow {
   0% {
     opacity: 0;
-    transform: translateX(-100%);
+    transform: scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: scale(1);
   }
 }
 
 @keyframes RightHide {
   0% {
     opacity: 1;
-    transform: translateX(0);
-    display: block;
+    transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(100%);
-    display: none;
+    transform: scale(0.95);
   }
 }
 
 @keyframes RightShow {
   0% {
     opacity: 0;
-    transform: translateX(100%);
+    transform: scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: scale(1);
   }
 }
 
@@ -711,5 +666,522 @@
   100% {
     opacity: 0;
     transform: translateY(100%);
+  }
+}
+
+// toggle panel - Right Panel (content3) - LayoutType 12
+.layoutType12 {
+  .close-open-modal {
+    position: relative;
+    .content3 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content3 {
+        flex: 0 0 80%;
+        width: 80%;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightShow 0.5s;
+      }
+      .content2 {
+        flex: 0 0 20%;
+        width: 20%;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content3 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content2 {
+        flex: 1 !important;
+        width: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
+
+// toggle panel - Right Panel (content3) - LayoutType 14
+.layoutType14 {
+  .close-open-modal {
+    position: relative;
+    .content3 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content3 {
+        flex: 1;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightShow 0.5s;
+      }
+      .content2 {
+        flex: 1;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+      .content4 {
+        flex: 1;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content3 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content2 {
+        flex: 1 !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+      .content4 {
+        flex: 1 !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
+
+// toggle panel - Right Panel (content3) - LayoutType 15, 16
+.layoutType15,
+.layoutType16 {
+  .close-open-modal {
+    position: relative;
+    .content3 {
+      opacity: 1;
+      display: block;
+      transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+    }
+    &.open {
+      .content3 {
+        flex: 0 0 70%;
+        width: 70%;
+        opacity: 1;
+        pointer-events: auto;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightShow 0.5s;
+      }
+      .content2 {
+        flex: 0 0 30%;
+        width: 30%;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+    &.close {
+      .content3 {
+        flex: 0 !important;
+        width: 0 !important;
+        min-width: 0;
+        padding: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+        animation: RightHide 0.4s;
+      }
+      .content2 {
+        flex: 1 !important;
+        width: 100% !important;
+        transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
+      }
+    }
+  }
+}
+
+// Smooth transitions for all layoutTypes
+.layoutType1,
+.layoutType2,
+.layoutType3,
+.layoutType4,
+.layoutType5,
+.layoutType6,
+.layoutType7,
+.layoutType8,
+.layoutType9,
+.layoutType10,
+.layoutType11,
+.layoutType12,
+.layoutType13,
+.layoutType14,
+.layoutType15,
+.layoutType16 {
+  .close-open-modal {
+    transition: all 0.4s ease-in-out;
+
+    [class*="content"] {
+      transition: all 0.4s ease-in-out;
+    }
+  }
+}
+
+// CSS cho việc ẩn/hiện panel dựa trên layout type và tỉ lệ
+[class*="layoutType"] {
+  .close-open-modal {
+    position: relative;
+
+    // Xử lý ẩn/hiện panel dựa trên class .hide với animation mượt mà
+    [class*="content"] {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      overflow: auto;
+      will-change: opacity, transform, width, height, flex;
+
+      &.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+        // Ẩn hoàn toàn panel để panel còn lại chiếm full không gian
+        width: 0 !important;
+        height: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        flex: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        // KHÔNG sử dụng display: none để giữ animation
+      }
+    }
+
+    // Layout Type 2: Left-Right (6.5:3.5)
+    &.layoutType2 {
+      .content1.hide + .content2,
+      .content1.hide ~ .content2 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content1,
+      .content2.hide ~ .content1 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi một panel bị ẩn, panel còn lại sẽ chiếm full không gian
+      .content1.hide ~ .content2,
+      .content2.hide ~ .content1 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 3: Top-Bottom (2:8)
+    &.layoutType3 {
+      .content1.hide + .content2,
+      .content1.hide ~ .content2 {
+        height: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content1,
+      .content2.hide ~ .content1 {
+        height: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 4: Top-Bottom (7:3)
+    &.layoutType4 {
+      .content1.hide + .content2,
+      .content1.hide ~ .content2 {
+        height: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content1,
+      .content2.hide ~ .content1 {
+        height: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 5: Left-Right (1.8:8.2) - Adjustable
+    &.layoutType5 {
+      .content1.hide + .content2,
+      .content1.hide ~ .content2 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content1,
+      .content2.hide ~ .content1 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 6: Complex (6.5:3.5 + bottom panels)
+    &.layoutType6 {
+      .content1.hide + .content2,
+      .content1.hide ~ .content2 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content1,
+      .content2.hide ~ .content1 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi một panel bị ẩn, panel còn lại sẽ chiếm full không gian
+      .content1.hide ~ .content2,
+      .content2.hide ~ .content1 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Bottom panels sẽ ẩn với animation
+      .content3.hide,
+      .content4.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        flex: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+
+    // Layout Type 7: Left column with right sidebar
+    &.layoutType7 {
+      .content4.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
+      .content1.hide + .content2,
+      .content1.hide ~ .content2,
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 8: Top with left column and right sidebar
+    &.layoutType8 {
+      .content3.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 9: Top with left column
+    &.layoutType9 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi content2 bị ẩn, content3 sẽ chiếm full không gian
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 10: Top with sidebar (2:8)
+    &.layoutType10 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi sidebar bị ẩn, main content sẽ chiếm full không gian
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content4.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        flex: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+
+    // Layout Type 11: Top with sidebar (6.5:3.5)
+    &.layoutType11 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi sidebar bị ẩn, main content sẽ chiếm full không gian
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 12: Top with equal columns (5:5)
+    &.layoutType12 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content3.hide + .content2,
+      .content3.hide ~ .content2 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 13: Top with adjustable sidebar (2:8)
+    &.layoutType13 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi sidebar bị ẩn, main content sẽ chiếm full không gian
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content4.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        flex: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+
+    // Layout Type 14: Top with three equal columns (3:3:3)
+    &.layoutType14 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3,
+      .content3.hide + .content4,
+      .content3.hide ~ .content4 {
+        width: 50% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .content2.hide + .content3.hide + .content4,
+      .content2.hide ~ .content3.hide ~ .content4 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 15: Top with sidebar (0.3:1)
+    &.layoutType15 {
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      // Khi sidebar bị ẩn, main content sẽ chiếm full không gian
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    // Layout Type 16: Top with left column and right sidebar (7:3)
+    &.layoutType16 {
+      .content3.hide {
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
+      .content2.hide + .content3,
+      .content2.hide ~ .content3 {
+        width: 100% !important;
+        flex: 1 !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
   }
 }

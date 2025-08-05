@@ -1086,6 +1086,9 @@ function CHE() {
       <div className="cheArea">
         <LayoutContent
           layoutType={15}
+          option={{
+            floatButton: true,
+          }}
           content1={
             <Form form={form}>
               <Row
@@ -1155,7 +1158,7 @@ function CHE() {
                         xl={20}
                         className="input-fields-col"
                       >
-                        <Row gutter={0} className="input-fields-row">
+                        <Row gutter={12} className="input-fields-row">
                           <Col xs={8} sm={8} md={6} lg={6} xl={6}>
                             <Form.Item
                               name="block"

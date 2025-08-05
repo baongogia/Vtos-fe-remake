@@ -53,7 +53,11 @@ function LayoutContent({
       defaultRight = option.sizeAdjust[1];
     }
     return (
-      <CloseOpenModal layoutType={2} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={2}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section
           style={{
             display: "flex",
@@ -94,7 +98,11 @@ function LayoutContent({
     //layout trên dưới
   } else if (layoutType === 3) {
     return (
-      <CloseOpenModal layoutType={3} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={3}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <div
           style={{
             display: "flex",
@@ -132,7 +140,11 @@ function LayoutContent({
     );
   } else if (layoutType === 4) {
     return (
-      <CloseOpenModal layoutType={4} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={4}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <div
           style={{
             display: "flex",
@@ -175,7 +187,11 @@ function LayoutContent({
       defaultRight = option.sizeAdjust[1];
     }
     return (
-      <CloseOpenModal layoutType={5} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={5}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <div
           style={{
             display: "flex",
@@ -215,7 +231,11 @@ function LayoutContent({
     );
   } else if (layoutType === 6) {
     return (
-      <CloseOpenModal layoutType={6} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={6}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section
           style={{
             display: "flex",
@@ -301,7 +321,11 @@ function LayoutContent({
     );
   } else if (layoutType === 7) {
     return (
-      <CloseOpenModal layoutType={7} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={7}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section
           style={{
             display: "flex",
@@ -376,7 +400,11 @@ function LayoutContent({
     );
   } else if (layoutType === 8) {
     return (
-      <CloseOpenModal layoutType={8} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={8}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -453,7 +481,11 @@ function LayoutContent({
     );
   } else if (layoutType === 9) {
     return (
-      <CloseOpenModal layoutType={9} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={9}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -515,7 +547,11 @@ function LayoutContent({
     );
   } else if (layoutType === 10) {
     return (
-      <CloseOpenModal layoutType={10} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={10}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className={`content1 ${
@@ -606,7 +642,11 @@ function LayoutContent({
     );
   } else if (layoutType === 11) {
     return (
-      <CloseOpenModal layoutType={11} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={11}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -670,7 +710,11 @@ function LayoutContent({
     );
   } else if (layoutType === 12) {
     return (
-      <CloseOpenModal layoutType={12} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={12}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -740,7 +784,11 @@ function LayoutContent({
       defaultRight = option.sizeAdjust[1];
     }
     return (
-      <CloseOpenModal layoutType={13} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={13}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -821,7 +869,11 @@ function LayoutContent({
     );
   } else if (layoutType === 14) {
     return (
-      <CloseOpenModal layoutType={14} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={14}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -899,7 +951,11 @@ function LayoutContent({
     );
   } else if (layoutType === 15) {
     return (
-      <CloseOpenModal layoutType={15} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={15}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
@@ -962,7 +1018,11 @@ function LayoutContent({
     );
   } else if (layoutType === 16) {
     return (
-      <CloseOpenModal layoutType={16} floatButton={option?.floatButton}>
+      <CloseOpenModal
+        layoutType={16}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
         <section>
           <section
             className="content1"
