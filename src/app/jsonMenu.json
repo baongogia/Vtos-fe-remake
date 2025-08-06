@@ -3,74 +3,74 @@
     {
       "props": {
         "rsname": "ca/danh_muc_chung/khach_hang",
-        "scopes": ["update", "create", "Delete"]
+        "scopes": ["update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/danh_muc_chung/chassis",
-        "scopes": ["View", "update"]
+        "scopes": ["view", "update"]
       }
     },
     {
       "props": {
         "rsname": "ca/danh_muc_chung/cang",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/danh_muc_chung/thong_tin_cang",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
 
     {
       "props": {
         "rsname": "ca/container/phuong_tien",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/container/phuong_thuc",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/container/phuong_an",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/container/kich_co",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/container/danh_muc_dung_chung",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/hang_hoa/loai_hang",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/hang_hoa/hang_hoa",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
     {
       "props": {
         "rsname": "ca/hang_hoa/to_doi",
-        "scopes": ["View", "update", "create", "Delete"]
+        "scopes": ["view", "update", "create", "delete"]
       }
     },
 
