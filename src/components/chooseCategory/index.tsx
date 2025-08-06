@@ -18,6 +18,7 @@ import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { HiOutlineDocumentText } from "react-icons/hi2";
 
 interface Module {
   moduleCode: string;
@@ -34,6 +35,7 @@ const ChooseCategory = () => {
   const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
   const dispatch = useDispatch();
   const { listModule } = useSelector(selectAuthLogin);
+  console.log("🚀 ~ ChooseCategory ~ listModule:", listModule);
 
   const detectCurrentModule = useCallback(() => {
     const pathname = window.location.pathname;
@@ -49,6 +51,7 @@ const ChooseCategory = () => {
     if (pathname.startsWith("/edi")) return "EDI";
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
+    if (pathname.startsWith("/bl")) return "BILLING";
     return null;
   }, []);
 
@@ -135,6 +138,7 @@ const ChooseCategory = () => {
       case "SA":
         navigate("/sa");
         break;
+
       default:
         console.log("No matching module");
         setLoadingModule(null);
@@ -168,6 +172,8 @@ const ChooseCategory = () => {
         return <FaClipboard size={48} />;
       case "SA":
         return <MdManageAccounts size={48} />;
+      case "BILLING":
+        return <HiOutlineDocumentText size={48} />;
       default:
         return "";
     }
@@ -199,6 +205,8 @@ const ChooseCategory = () => {
         return <FaClipboard size={40} />;
       case "SA":
         return <MdManageAccounts size={40} />;
+      case "BILLING":
+        return <HiOutlineDocumentText size={40} />;
       default:
         return <BiSolidCategory size={40} />;
     }

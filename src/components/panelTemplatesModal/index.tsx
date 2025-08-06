@@ -9,6 +9,7 @@ export interface IPanelTemplatesPopoverProps {
   toggleInput: boolean[];
   setToggleInput: React.Dispatch<React.SetStateAction<boolean[]>>;
   closePopover: () => void;
+  hideContent?: number;
 }
 
 export default function PanelTemplatesPopover({
@@ -16,6 +17,7 @@ export default function PanelTemplatesPopover({
   toggleInput,
   setToggleInput,
   closePopover,
+  hideContent,
 }: IPanelTemplatesPopoverProps) {
   const [checkAll, setCheckAll] = useState(false);
 
@@ -55,12 +57,19 @@ export default function PanelTemplatesPopover({
     ? 200
     : [3, 4, 14, 11, 12].includes(layoutType)
     ? 150
+    : layoutType === 15
+    ? 120
     : 80;
 
   return (
     <div
       className="template-card"
-      style={{ width: 240, height: heightSetting, overflow: "hidden" }}
+      style={{
+        width: 240,
+        height: heightSetting,
+        overflow: "auto",
+        maxHeight: "300px",
+      }}
     >
       <LayoutContent
         layoutType={layoutType}
@@ -95,14 +104,19 @@ export default function PanelTemplatesPopover({
           </div>
         }
         content4={
-          <div onClick={() => handleToggleInput(3)} className="content conten4">
-            <input
-              className="checkbox"
-              type="checkbox"
-              checked={toggleInput[3]}
-              readOnly
-            />
-          </div>
+          hideContent === 4 ? null : (
+            <div
+              onClick={() => handleToggleInput(3)}
+              className="content conten4"
+            >
+              <input
+                className="checkbox"
+                type="checkbox"
+                checked={toggleInput[3]}
+                readOnly
+              />
+            </div>
+          )
         }
       />
       <div className="checkbox-wrapper-14">

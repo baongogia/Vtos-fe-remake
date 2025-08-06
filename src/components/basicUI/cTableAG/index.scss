@@ -540,8 +540,9 @@ input[type="checkbox"]:checked {
   }
 }
 
-// @media (max-width: 1000px) {
-//   .filter-array-modal {
-//     scale: 0.5;
-//   }
-// }
+.small-container .filter-array-modal,
+.job-table-container .filter-array-modal,
+.popup-modal .filter-array-modal {
+  scale: 0.76 !important;
+}
+

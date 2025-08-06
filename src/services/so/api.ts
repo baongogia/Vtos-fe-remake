@@ -138,3 +138,19 @@ export const getListContainerByGate = (cntrNo?: string) => {
   }
   return api.get(url);
 };
+
+export const getGateInOutInformation = (
+  typeGate: string,
+  cntrNo: string,
+  pinCode?: string,
+  eirNo?: string
+) => {
+  let url = (`/v1/so/gate/gate-in-out-information?typeGate=${typeGate}&cntrNo=${cntrNo}`);
+  if (pinCode !== undefined) {
+    url += `&pinCode=${pinCode}`;
+  }
+  if (eirNo !== undefined) {
+    url += `&eirNo=${eirNo}`;
+  }
+  return api.get(url);
+};

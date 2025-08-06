@@ -8,7 +8,7 @@ import {
   updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
 import { getSelectVessel } from "@/services/yard/api";
-import { ColDef } from "@ag-grid-community/core";
+import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
 import dayjs from "dayjs";
@@ -54,6 +54,17 @@ const SelectVessel: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+    const handleDoubleClick = (event: RowDoubleClickedEvent) => {
+    const selectedData = event.data;
+    if (selectedData) {
+      const shipKeyData = selectedData.shipCD;
+      localStorage.setItem("shipCD", shipKeyData);
+      localStorage.setItem("selectedData", JSON.stringify(selectedData));
+      form.setFieldsValue({ shipCode: selectedData.shipCD });
+      dispatch(updateShipData(selectedData));
+      showSuccess(mes("succes"));
+    }
+  };
 
   const fetchDataCus = useCallback(async () => {
     // ✅ Tránh gọi API nhiều lần
@@ -118,6 +129,7 @@ const SelectVessel: React.FC = () => {
       form.setFieldsValue({ shipCode: selectedData.shipCD });
       dispatch(updateShipData(selectedNode.data));
       localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
+      showSuccess(mes("succes"));
     }
   };
   //tìm kiếm all col
@@ -211,6 +223,7 @@ const SelectVessel: React.FC = () => {
                 hideDivider: true,
                 buttonProps: buttonProps,
               }}
+              onRowDoubleClicked={handleDoubleClick}
             />
           </>
         }

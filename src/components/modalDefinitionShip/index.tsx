@@ -13,7 +13,6 @@ import { IoWarning } from "react-icons/io5";
 import { useDispatch } from "react-redux";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
-import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
 
 interface InputShipProps extends InputProps {
@@ -149,29 +148,32 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
         isFlipped
           ? null
           : [
-              <Cbutton key="submit" onClick={handleOk}>
-                {t("choose")}
-              </Cbutton>,
-              <Cbutton
-                onClick={handleCancel}
-                origin={{ color: "white", bgcolor: "#D83232" }}
-                key="back"
+              <div
+                key="footer-container"
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 4,
+                  width: "100%",
+                }}
               >
-                {t("cancel")}
-              </Cbutton>,
+                <Cbutton key="submit" onClick={handleOk}>
+                  {t("choose")}
+                </Cbutton>
+                <Cbutton
+                  onClick={handleCancel}
+                  origin={{ color: "white", bgcolor: "#D83232" }}
+                  key="back"
+                >
+                  {t("cancel")}
+                </Cbutton>
+              </div>,
             ]
       }
     >
       <div className="modal-content">
         {!isFlipped ? (
           <div className="modal-front">
-            <div className="modal-container__searchDefinition">
-              <InputSearch
-                placeholder={t("search")}
-                id="filter-text-boxsss"
-                onInput={onFilterTextBoxChanged}
-              />
-            </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -180,6 +182,12 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
               columnFlex={1}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-boxsss",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
               loading={loading}
             />
           </div>

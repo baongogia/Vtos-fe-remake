@@ -1489,7 +1489,7 @@ export default function DisplayEntireBlock() {
       <LayoutContent
         layoutType={viewMode === "bays" || viewMode === "bayDetail" ? 1 : 10}
         option={{
-          floatButton: false,
+          floatButton: true,
           hideContent: 4,
         }}
         content1={

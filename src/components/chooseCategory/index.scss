@@ -503,11 +503,15 @@
       animation: textGlow 2s ease-in-out infinite;
     }
   }
-  // Antd modal styles
-  .ant-modal.category-modal {
+  // Antd modal styles - High specificity to override Ant Design
+  .ant-modal.category-modal,
+  .ant-modal.category-modal.ant-modal,
+  body .ant-modal.category-modal {
     // Đảm bảo modal luôn cao hơn waves animation
     z-index: 9999 !important;
 
+    .ant-modal-content,
+    .ant-modal-content.ant-modal-content,
     .ant-modal-content {
       width: 90vw !important;
       max-width: 1200px !important;
@@ -525,50 +529,52 @@
         }
       }
 
+      .ant-modal-body,
+      .ant-modal-body.ant-modal-body,
       .ant-modal-body {
-        padding: clamp(16px, 2vw, 24px);
-        max-height: 75vh;
-        overflow-y: auto;
+        padding: clamp(16px, 2vw, 24px) !important;
+        max-height: 75vh !important;
+        overflow-y: auto !important;
 
         .category {
           &__name {
-            height: clamp(100px, 15vh, 140px);
-            margin: 0;
-            border: 2px solid rgba(30, 144, 255, 0.2);
+            height: clamp(100px, 11vh, 100px) !important;
+            margin: 0 !important;
+            border: 2px solid rgba(30, 144, 255, 0.2) !important;
 
             @media (max-width: 1400px) {
-              height: clamp(95px, 14vh, 130px);
+              height: clamp(95px, 14vh, 130px) !important;
             }
 
             @media (max-width: 1200px) {
-              height: clamp(90px, 13vh, 120px);
+              height: clamp(90px, 13vh, 120px) !important;
             }
 
             @media (max-width: 768px) {
-              height: clamp(85px, 12vh, 110px);
+              height: clamp(85px, 12vh, 110px) !important;
             }
 
             @media (max-width: 480px) {
-              height: clamp(80px, 11vh, 100px);
+              height: clamp(80px, 11vh, 100px) !important;
             }
 
             // Enhanced hover effect in modal
             &:hover {
-              transform: translateY(-4px) scale(1.01);
+              transform: translateY(-4px) scale(1.01) !important;
               background: linear-gradient(
                 135deg,
                 rgba(255, 255, 255, 0.4) 0%,
                 rgba(255, 255, 255, 0.25) 50%,
                 rgba(30, 144, 255, 0.08) 100%
-              );
-              border: 3px solid rgba(30, 144, 255, 0.6);
+              ) !important;
+              border: 3px solid rgba(30, 144, 255, 0.6) !important;
               box-shadow: 0 12px 35px rgba(30, 144, 255, 0.3),
                 0 6px 20px rgba(30, 144, 255, 0.2),
                 0 3px 12px rgba(30, 144, 255, 0.15),
-                0 0 20px rgba(30, 144, 255, 0.1);
-              backdrop-filter: blur(20px);
-              -webkit-backdrop-filter: blur(20px);
-              transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                0 0 20px rgba(30, 144, 255, 0.1) !important;
+              backdrop-filter: blur(20px) !important;
+              -webkit-backdrop-filter: blur(20px) !important;
+              transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
 
               // Add subtle floating effect
               &::before {
@@ -1094,5 +1100,60 @@
   50% {
     text-shadow: 0 3px 10px rgba(30, 144, 255, 0.4),
       0 2px 6px rgba(0, 0, 0, 0.2), 0 0 15px rgba(30, 144, 255, 0.2);
+  }
+}
+
+html
+  body
+  .ant-modal.category-modal
+  .ant-modal-content
+  .ant-modal-body
+  .category
+  .category__name {
+  height: clamp(100px, 11vh, 100px) !important;
+  margin: 4px !important;
+  border: 2px solid rgba(30, 144, 255, 0.2) !important;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 !important;
+  aspect-ratio: unset !important;
+  min-height: unset !important;
+  max-height: unset !important;
+  width: 100% !important;
+  font-weight: 600 !important;
+  border-radius: clamp(8px, 1.5vw, 12px) !important;
+  text-align: left !important;
+
+  @media (max-width: 1400px) {
+    height: clamp(95px, 14vh, 130px) !important;
+  }
+
+  @media (max-width: 1200px) {
+    height: clamp(90px, 13vh, 120px) !important;
+  }
+
+  @media (max-width: 768px) {
+    height: clamp(85px, 12vh, 110px) !important;
+  }
+
+  @media (max-width: 480px) {
+    height: clamp(80px, 11vh, 100px) !important;
+  }
+
+  &:hover {
+    transform: translateY(-4px) scale(1.01) !important;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.25) 50%,
+      rgba(30, 144, 255, 0.08) 100%
+    ) !important;
+    border: 3px solid rgba(30, 144, 255, 0.6) !important;
+    box-shadow: 0 12px 35px rgba(30, 144, 255, 0.3),
+      0 6px 20px rgba(30, 144, 255, 0.2), 0 3px 12px rgba(30, 144, 255, 0.15),
+      0 0 20px rgba(30, 144, 255, 0.1) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
   }
 }
