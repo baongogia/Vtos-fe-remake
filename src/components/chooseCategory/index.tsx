@@ -51,7 +51,7 @@ const ChooseCategory = () => {
     if (pathname.startsWith("/edi")) return "EDI";
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
-    if (pathname.startsWith("/bl")) return "BILLING";
+    if (pathname.startsWith("/billing")) return "BILLING";
     return null;
   }, []);
 
@@ -138,7 +138,9 @@ const ChooseCategory = () => {
       case "SA":
         navigate("/sa");
         break;
-
+      case "BILLING":
+        navigate("/billing");
+        break;
       default:
         console.log("No matching module");
         setLoadingModule(null);

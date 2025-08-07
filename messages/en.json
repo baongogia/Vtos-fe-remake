@@ -7643,5 +7643,13 @@
     "cmdWeight": "Cmd Weight",
     "isLocal": "IsLocal",
     "terminalCD": "TerminalCD"
+  },
+  "SiderBilling": {
+    "billing": "Billing",
+    "title_group_1": "Billing Management",
+    "lenh_ha_cont_rong": "Empty Container Unloading Order",
+    "lenh_ha_cont_hang": "Full Container Unloading Order",
+    "lenh_cap_cont_rong": "Empty Container Release Order",
+    "lenh_giao_cont_hang": "Full Container Delivery Order"
   }
 }

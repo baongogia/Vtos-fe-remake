@@ -7491,5 +7491,13 @@
     "cmdWeight": "Trọng lượng (tấn)",
     "isLocal": "Hàng nội/ngoại",
     "terminalCD": "Cảng giao nhận"
+  },
+  "SiderBilling": {
+    "billing": "Thanh toán",
+    "title_group_1": "Thủ tục",
+    "lenh_ha_cont_rong": "Lệnh hạ container rỗng",
+    "lenh_ha_cont_hang": "Lệnh hạ container hàng",
+    "lenh_cap_cont_rong": "Lệnh cấp container rỗng",
+    "lenh_giao_cont_hang": "Lệnh giao container hàng"
   }
 }

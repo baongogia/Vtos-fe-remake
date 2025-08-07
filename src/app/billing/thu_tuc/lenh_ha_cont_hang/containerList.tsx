@@ -62,7 +62,11 @@ interface ContainerListProps {
   selectedShipKey?: string;
 }
 
-export default function ContainerList({ showRadioButtons, radioButtonsProps, selectedShipKey }: ContainerListProps) {
+export default function ContainerList({
+  showRadioButtons,
+  radioButtonsProps,
+  selectedShipKey,
+}: ContainerListProps) {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UnloadCont");
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
@@ -76,11 +80,11 @@ export default function ContainerList({ showRadioButtons, radioButtonsProps, sel
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  
+
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  
+
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -645,20 +649,22 @@ export default function ContainerList({ showRadioButtons, radioButtonsProps, sel
           if (erro.data.length > 0) {
             console.log("Errors from AddCreditLenhHaContHang:", erro.data);
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: newEntries.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
           }
         } catch (error: any) {
           console.log("Error from AddCreditLenhHaContHang:", error);
-          showError(mes("error.processingRows", { error: error.response?.data?.message || "Lỗi khi lưu dữ liệu", count: newRows.length }));
+          showError(
+            mes("error.processingRows", {
+              error: error.response?.data?.message || "Lỗi khi lưu dữ liệu",
+              count: newRows.length,
+            })
+          );
         }
 
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
-
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -667,13 +673,8 @@ export default function ContainerList({ showRadioButtons, radioButtonsProps, sel
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [
-    editedRows,
-    mes,
-    duplicateCusIDs,
-    selectedShipKey,
-  ]);
-  
+  }, [editedRows, mes, duplicateCusIDs, selectedShipKey]);
+
   const handleModalOk = useCallback(
     (count: number) => {
       if (count > 0) {
@@ -684,7 +685,7 @@ export default function ContainerList({ showRadioButtons, radioButtonsProps, sel
             cntrNo: "",
             bookingNo: "",
             oprCD: "",
-            localSztp: "",  
+            localSztp: "",
             isoSztp: "",
             status: "",
             pod: "",

@@ -47,6 +47,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const edi = useTranslations("SiderEDI");
   const rp = useTranslations("SiderReport");
   const os = useTranslations("SiderSite");
+  const billing = useTranslations("SiderBilling");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
@@ -1181,13 +1182,31 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: os("truck"),
       },
       {
-        menu: "/so/hien_truong/lenh_ha_cont_hang",
-        moduleName: t("onSite"),
-        category: os("title_group_1"),
-        subCategoryName: os("lenh_ha_cont_hang"),
+        menu: "billing/thu_tuc/lenh_cap_cont_rong",
+        moduleName: t("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_cap_cont_rong"),
+      },
+      {
+        menu: "billing/thu_tuc/lenh_giao_cont_hang",
+        moduleName: t("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_giao_cont_hang"),
+      },
+      {
+        menu: "billing/thu_tuc/lenh_ha_cont_hang",
+        moduleName: t("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_ha_cont_hang"),
+      },
+      {
+        menu: "billing/thu_tuc/lenh_ha_cont_rong",
+        moduleName: t("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_ha_cont_rong"),
       },
     ],
-    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os]
+    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing]
   ); // Thêm sys làm dependency
   const findBreadcrumbItem = (path: string) => {
     return menuBreadcrumbMap.find((item) => item.menu === path);
@@ -1340,7 +1359,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       }
     } else {
       setShipModalType("");
-    } 
+    }
     if (
       shipData === null &&
       !currentPath.includes("/ship/dinh_dang/thong_tin_tau") &&
