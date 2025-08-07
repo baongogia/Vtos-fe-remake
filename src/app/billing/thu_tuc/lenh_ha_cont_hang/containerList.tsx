@@ -31,32 +31,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-
-interface ContainerData {
-  id: string;
-  cntrNo: string;
-  bookingNo: string;
-  oprCD: string;
-  localSztp: string;
-  isoSztp: string;
-  status: string;
-  pod: string;
-  fpod: string;
-  cargoTypeCD: string;
-  goods?: string;
-  vgm?: number;
-  cmdWeight?: number | null;
-  sealNo?: string;
-  sealNo1?: string;
-  isLocal: string;
-  terminalCD?: string;
+import { ContainerData } from "@/model/billing/containerData";
+interface ContainerListProps {
+  selectedShipKey: string;
+  rowData: ContainerData[];
+  setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
 }
-export default function ContainerList({ selectedShipKey }: any) {
+export default function ContainerList({ selectedShipKey, rowData, setRowData }: ContainerListProps) {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UnloadCont");
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [editedRows, setEditedRows] = useState<any[]>([]);
-  const [rowData, setRowData] = useState<ContainerData[]>([]);
+  // const [rowData, setRowData] = useState<ContainerData[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
@@ -66,7 +52,7 @@ export default function ContainerList({ selectedShipKey }: any) {
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-
+  const isActionRef = useRef("");
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -820,6 +806,41 @@ export default function ContainerList({ selectedShipKey }: any) {
     duplicateCusIDs,
     selectedShipKey,
   ]);
+  const deleteRow = useCallback(async () => {
+    // setLoading(true);
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            // await delete(data.id);
+          }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        showSuccess(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        showError(error.response?.data?.message);
+      }
+    } else {
+      showWarning(mes("warning.noRowsSelected"));
+    }
+    // setLoading(false);
+  }, [rowData, mes]);
 
   const handleModalOk = useCallback(
     (count: number) => {
@@ -877,6 +898,7 @@ export default function ContainerList({ selectedShipKey }: any) {
         showActionButtons={true}
         actionButtonsProps={{
           onSave: onSave,
+          onDelete: deleteRow,
           showAddRowsModal: true,
           modalInitialCount: 1,
           onModalOk: handleModalOk,

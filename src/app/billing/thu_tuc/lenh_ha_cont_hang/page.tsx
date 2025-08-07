@@ -6,11 +6,14 @@ import Filter from "./filter";
 import ContainerList from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import { Radio } from "antd";
+import { ContainerData } from "@/model/billing/containerData";
+import type { FeeData } from "./feeCalculation";
 
 export default function UnloadCont() {
   const [selectedView, setSelectedView] = useState<string>("containerList");
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
-  const [containerListData, setContainerListData] = useState<any[]>([]);
+  const [containerListData, setContainerListData] = useState<ContainerData[]>([]);
+  const [feeCalculationData] = useState<FeeData[]>([]);
   return (
     <LayoutContent
       layoutType={3}
@@ -40,7 +43,7 @@ export default function UnloadCont() {
            setRowData={setContainerListData}
          />
           ) : (
-            <FeeCalculation selectedShipKey={selectedShipKey} />
+            <FeeCalculation rowData={feeCalculationData} onAddFeeRow={setContainerListData} />
           )}
         </div>
       }

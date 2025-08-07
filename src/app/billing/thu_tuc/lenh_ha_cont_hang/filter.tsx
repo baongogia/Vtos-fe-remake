@@ -4,15 +4,18 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import InputPayer from "@/components/choosePayer";
 import InputShip from "@/components/chooseShip";
+import InputBarge from "@/components/chooseBarge";
 import {
   FileTextOutlined,
   HomeOutlined,
-  SearchOutlined,
 } from "@ant-design/icons";
 import { Card, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
+import React, { useState } from "react";
+import type { CheckboxChangeEvent } from "antd/es/checkbox";
 
 interface FilterProps {
   setSelectedShipKey: (key: string) => void;
@@ -21,6 +24,9 @@ interface FilterProps {
 export default function Filter({ setSelectedShipKey }: FilterProps) {
   const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
+  const [payerName, setPayerName] = useState("");
+  const [showBargeInput, setShowBargeInput] = useState(false);
+  const [bargeName, setBargeName] = useState("");
   
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },
@@ -36,6 +42,40 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip.shipKey);
+  };
+
+  const handleSelectPayer = (payer: any) => {
+    form.setFieldsValue({ 
+      paymentObject: payer?.code,
+      paymentObjectName: payer?.name,
+      address: payer?.address
+    });
+    setPayerName(payer?.name || "");
+  };
+
+  const handleSelectBarge = (barge: any) => {
+    form.setFieldsValue({ 
+      bargeCode: barge?.code,
+      bargeName: barge?.name,
+      bargeYear: barge?.year,
+      bargeTrip: barge?.trip
+    });
+    setBargeName(barge?.name || "");
+  };
+
+  const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
+    const checked = e.target.checked;
+    setShowBargeInput(checked);
+    if (!checked) {
+      // Reset barge data when uncheck
+      form.setFieldsValue({ 
+        bargeCode: "",
+        bargeName: "",
+        bargeYear: "",
+        bargeTrip: ""
+      });
+      setBargeName("");
+    }
   };
 
   return (
@@ -119,16 +159,12 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
             <Row gutter={[16, 16]}>
               <Col xs={24} sm={12} md={6} lg={6}>
                 <Form.Item name="barge" valuePropName="checked">
-                  <CcheckBox>{t("barge")}</CcheckBox>
+                  <CcheckBox onChange={handleBargeCheckboxChange}>{t("barge")}</CcheckBox>
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={18} lg={18}>
-                <Form.Item name="codeYearVoyage">
-                  <CInputLabel
-                    suffix={<SearchOutlined />}
-                    label={t("codeYearVoyage")}
-                    style={{ width: "100%" }}
-                  />
+                <Form.Item name="bargeCode">
+                  <InputBarge onSelectBarge={handleSelectBarge} value={bargeName} disabled={!showBargeInput} />
                 </Form.Item>
               </Col>
             </Row>
@@ -139,19 +175,7 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
         <Row gutter={[16, 16]}>
           <Col xs={24} sm={12} md={6} lg={6}>
             <Form.Item name="paymentObject">
-              <div style={{ position: "relative" }}>
-                <CInputLabel label={t("paymentObject")} />
-                <SearchOutlined
-                  style={{
-                    position: "absolute",
-                    right: "12px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#999",
-                    cursor: "pointer",
-                  }}
-                />
-              </div>
+              <InputPayer onSelectPayer={handleSelectPayer} value={payerName} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12} md={6} lg={6}>
