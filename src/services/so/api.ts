@@ -154,3 +154,7 @@ export const getGateInOutInformation = (
   }
   return api.get(url);
 };
+
+export const AddCreditLenhHaContHang = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
+};
