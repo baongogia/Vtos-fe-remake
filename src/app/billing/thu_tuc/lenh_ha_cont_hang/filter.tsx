@@ -5,52 +5,22 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
-import { showError, showWarning, showSuccess, showInfo } from "@/hooks/useNotification";
-import { store } from "@/lib/store";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import { ChangedValue } from "@/model/dtoUpdate";
-import { getCntrSztpMap } from "@/services/ca/api";
-import {
-  getLocalSZPT,
-  getOPRShipKey,
-  getPORTTableByShipKey,
-} from "@/services/selectTableApi";
-import { AddCreditLenhHaContHang } from "@/services/so/api";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
 import {
   FileTextOutlined,
   HomeOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Card, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import "./style.scss";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 interface FilterProps {
-  selectedShipKey: string;
   setSelectedShipKey: (key: string) => void;
 }
 
-export default function Filter({ selectedShipKey, setSelectedShipKey }: FilterProps) {
-  const mes = useTranslations("HandleNotion");
+export default function Filter({ setSelectedShipKey }: FilterProps) {
   const t = useTranslations("UnloadCont");
+  const [form] = Form.useForm();
   
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },

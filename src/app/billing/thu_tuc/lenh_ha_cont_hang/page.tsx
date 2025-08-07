@@ -3,48 +3,44 @@
 import LayoutContent from "@/components/layoutContent";
 import { useState } from "react";
 import Filter from "./filter";
-import TinhPhi from "./tinhPhi";
-import ContainerList from "./ContainerList";
+import ContainerList from "./containerList";
+import FeeCalculation from "./feeCalculation";
+import { Radio } from "antd";
 
 export default function UnloadCont() {
-  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [selectedView, setSelectedView] = useState<string>("containerList");
-
-  const radioOptions = [
-    { label: "Danh sách container", value: "containerList" },
-    { label: "Tính cước", value: "tinhPhi" },
-  ];
-
+  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
+  const [containerListData, setContainerListData] = useState<any[]>([]);
   return (
     <LayoutContent
-      layoutType={1}
+      layoutType={3}
       content1={
-        <div className="unload-cont-page">
-          {/* Filter Section */}
-          <Filter 
-            selectedShipKey={selectedShipKey}
-            setSelectedShipKey={setSelectedShipKey}
-          />
-
-          {/* Table Section */}
-          {selectedView === "containerList" ? (
-            <ContainerList
-              showRadioButtons={true}
-              radioButtonsProps={{
-                options: radioOptions,
-                value: selectedView,
-                onChange: setSelectedView,
-              }}
-            />
+        <div className="unload-cont-page" >
+          <Filter setSelectedShipKey={setSelectedShipKey} />
+        </div>
+      }
+      content2={
+        <div style={{
+          position:"relative"
+        }}>
+          <div style={{position:"absolute", top:"30px", left:"25px", zIndex:"1000"}}><Radio.Group
+        options={[
+          { label: "Danh sách container", value: "containerList" },
+          { label: "Tính cước", value: "feeCalculation" },
+        ]}
+        onChange={e => setSelectedView(e.target.value)}
+        value={selectedView}
+        optionType="button"
+        buttonStyle="solid"
+      /></div>
+           {selectedView === "containerList" ? (
+           <ContainerList
+           selectedShipKey={selectedShipKey}
+           rowData={containerListData}
+           setRowData={setContainerListData}
+         />
           ) : (
-            <TinhPhi
-              showRadioButtons={true}
-              radioButtonsProps={{
-                options: radioOptions,
-                value: selectedView,
-                onChange: setSelectedView,
-              }}
-            />
+            <FeeCalculation selectedShipKey={selectedShipKey} />
           )}
         </div>
       }
