@@ -7490,7 +7490,11 @@
     },
     "cmdWeight": "Trọng lượng (tấn)",
     "isLocal": "Hàng nội/ngoại",
-    "terminalCD": "Cảng giao nhận"
+    "terminalCD": "Cảng giao nhận",
+    "cntrClass": "Hướng",
+    "sealNo": "Số chì",
+    "temperature": "Nhiệt độ",
+    "dangerousCode": "Mã nguy hiểm"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7498,6 +7502,32 @@
     "lenh_ha_cont_rong": "Lệnh hạ container rỗng",
     "lenh_ha_cont_hang": "Lệnh hạ container hàng",
     "lenh_cap_cont_rong": "Lệnh cấp container rỗng",
-    "lenh_giao_cont_hang": "Lệnh giao container hàng"
+    "lenh_giao_cont_hang": "Lệnh giao container hàng",
+    "title_group_2": "Danh mục",
+    "cau_hinh_dich_vu_dinh_kem": "Cấu hình dịch vụ đính kèm"
+  },
+  "FeeCalculationDeliveryOrder": {
+    "FreightChargeNote": "Số phiếu tính cước",
+    "FreightChargeNotee": "Ghi chú cước phí",
+    "OrderNumber": "Số lệnh",
+    "ChargeCode": "Mã biểu cước",
+    "ChargeName": "Tên biểu cước",
+    "Unit": "ĐVT",
+    "JobType": "Loại công việc",
+    "PTGN": "PTGN",
+    "CargoType": "Loại hàng",
+    "ISOSize": "Kích cỡ ISO",
+    "FullEmpty": "Hàng/rỗng",
+    "DomesticForeign": "Nội/Ngoại",
+    "Quantity": "Số lượng",
+    "UnitPrice": "Đơn giá",
+    "DiscountPercent": "CK (%)",
+    "DiscountUnitPrice": "Đơn giá CK",
+    "UnitPriceAfterDiscount": "Đơn giá sau CK",
+    "Amount": "Thành tiền",
+    "VATPercent": "VAT (%)",
+    "VATAmount": "Tiền VAT",
+    "TotalAmount": "Tổng tiền",
+    "Currency": "Loại tiền"
   }
 }

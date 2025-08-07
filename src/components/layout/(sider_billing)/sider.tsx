@@ -64,12 +64,21 @@ export default function SiderBilling() {
       icon: <AiOutlineSetting />,
       title: t("lenh_cap_cont_rong"),
     },
+    cau_hinh_dich_vu_dinh_kem: {
+      icon: <AiOutlineSetting />,
+      title: t("cau_hinh_dich_vu_dinh_kem"),
+    },
   };
   const groupMapping: GroupMapping = {
+    danh_muc: {
+      title: t("title_group_2"),
+      icon: <AiOutlineUsergroupAdd />,
+      order: 1,
+    },
     thu_tuc: {
       title: t("title_group_1"),
       icon: <AiOutlineUser />,
-      order: 1,
+      order: 2,
     },
   };
 

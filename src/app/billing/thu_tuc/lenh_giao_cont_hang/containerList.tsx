@@ -1,0 +1,207 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Card } from "antd";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ContainerListProps } from "./indexProp";
+
+export default function ContainerList({
+  selectedShipKey,
+  rowData,
+}: ContainerListProps) {
+  const t = useTranslations("UnloadCont");
+  const [loading] = useState<boolean>(false);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+
+  console.log("selectedShipKey", selectedShipKey);
+
+  const offsetRef = useRef<number>(0);
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      await fetchAllDropdownOptions(
+        {
+          setCargoOptions,
+        },
+        offsetRef,
+        {
+          terminal: true,
+          cargo: true,
+        }
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchAllOptions();
+  }, []);
+
+  const gridRef = useRef<AgGridReact>(null);
+  const [fe] = useState([
+    { label: "Full", value: "F" },
+    { label: "Empty", value: "E" },
+  ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: t("domestic") },
+    { value: "F", label: t("foreign") },
+  ]);
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "cntrNo",
+        headerClass: "header-with-asterisk",
+        headerName: t("containerNo"),
+        editable: false,
+        filter: true,
+      },
+      {
+        field: "bookingNo",
+        headerName: t("bookingNo"),
+        sortable: true,
+      },
+      {
+        field: "cntrClass",
+        headerName: t("cntrClass"),
+        sortable: true,
+      },
+      {
+        field: "oprCD",
+        headerClass: "header-with-asterisk",
+        headerName: t("operatingCarrier"),
+        editable: false,
+      },
+      {
+        field: "localSztp",
+        headerClass: "header-with-asterisk",
+        headerName: t("internalSize"),
+        editable: false,
+      },
+      {
+        field: "isoSztp",
+        headerName: t("isoSize"),
+        editable: false,
+      },
+      {
+        field: "status",
+        headerName: t("fullEmpty"),
+        editable: false,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: fe,
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "sealNo",
+        headerName: t("sealNo"),
+        editable: false,
+        filter: true,
+      },
+      {
+        field: "isLocal",
+        headerClass: "header-with-asterisk",
+        headerName: t("isLocal"),
+        editable: false,
+        filter: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions,
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "cmdWeight",
+        headerClass: "header-with-asterisk",
+        headerName: t("cmdWeight"),
+        editable: false,
+        filter: true,
+        valueGetter: (params) => {
+          const value = params.data.cmdWeight;
+          return value ? parseFloat(value).toFixed(2) : "";
+        },
+      },
+      {
+        field: "cargoTypeCD",
+        headerClass: "header-with-asterisk",
+        headerName: t("cargoType"),
+        editable: false,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: cargoOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "temperature",
+        headerName: t("temperature"),
+        editable: false,
+        filter: true,
+      },
+      {
+        field: "classUnno",
+        headerName: t("dangerousCode"),
+        editable: false,
+        filter: true,
+      },
+      {
+        field: "note",
+        headerName: t("note"),
+        editable: false,
+        filter: true,
+      },
+      {
+        field: "tlhq",
+        headerName: "TLHQ",
+        editable: false,
+        filter: true,
+      },
+    ],
+    [cargoOptions, fe, hangNoiNgoaiOptions, t]
+  );
+
+  return (
+    <Card className="table-card">
+      <AgGridComponent
+        loading={loading}
+        rowData={rowData}
+        columnDefs={columnDefs}
+        gridRef={gridRef}
+        maxRowsVisible={10}
+        columnFlex={0}
+        rowSelection="multiple"
+        headerHeight={40}
+        defaultColDef={{
+          resizable: true,
+          sortable: true,
+          filter: true,
+          flex: 1,
+          minWidth: 100,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onSave: async () => {},
+        }}
+      />
+    </Card>
+  );
+}

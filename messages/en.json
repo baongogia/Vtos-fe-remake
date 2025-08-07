@@ -7642,7 +7642,11 @@
     },
     "cmdWeight": "Cmd Weight",
     "isLocal": "IsLocal",
-    "terminalCD": "TerminalCD"
+    "terminalCD": "TerminalCD",
+    "cntrClass": "CntrClass",
+    "sealNo": "Seal",
+    "temperature": "Temperature",
+    "dangerousCode": "Dangerous Code"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7650,6 +7654,32 @@
     "lenh_ha_cont_rong": "Empty Container Unloading Order",
     "lenh_ha_cont_hang": "Full Container Unloading Order",
     "lenh_cap_cont_rong": "Empty Container Release Order",
-    "lenh_giao_cont_hang": "Full Container Delivery Order"
+    "lenh_giao_cont_hang": "Full Container Delivery Order",
+    "cau_hinh_dich_vu_dinh_kem": "Configure the attached service",
+    "title_group_2": "Category"
+  },
+  "FeeCalculationDeliveryOrder": {
+    "FreightChargeNote": "Freight Charge Note",
+    "FreightChargeNotee": "Freight Charge Note",
+    "OrderNumber": "Order Number",
+    "ChargeCode": "Charge Code",
+    "ChargeName": "Charge Name",
+    "Unit": "Unit",
+    "JobType": "Job Type",
+    "PTGN": "PTGN",
+    "CargoType": "Cargo Type",
+    "ISOSize": "ISO Size",
+    "FullEmpty": "Full/Empty",
+    "DomesticForeign": "Domestic/Foreign",
+    "Quantity": "Quantity",
+    "UnitPrice": "Unit Price",
+    "DiscountPercent": "Discount (%)",
+    "DiscountUnitPrice": "Discount Unit Price",
+    "UnitPriceAfterDiscount": "Unit Price After Discount",
+    "Amount": "Amount",
+    "VATPercent": "VAT (%)",
+    "VATAmount": "VAT Amount",
+    "TotalAmount": "Total Amount",
+    "Currency": "Currency"
   }
 }
