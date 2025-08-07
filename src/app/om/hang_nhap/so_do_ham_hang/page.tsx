@@ -11,6 +11,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   addItemError,
@@ -41,11 +47,12 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import { validateVPosAndLocalSztpBatch } from "@/utils/client/validateVPosAndLocalSztp";
 import {
   getItemId,
   useHasItemFieldError,
@@ -63,20 +70,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { validateVPosAndLocalSztpBatch } from "@/utils/client/validateVPosAndLocalSztp";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -121,7 +117,7 @@ const StowageBayPlan: React.FC = () => {
     { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: t("domestic" )},
+    { value: "L", label: t("domestic") },
     { value: "F", label: t("foreign") },
   ]);
   const [modeOptions] = useState([
@@ -433,7 +429,9 @@ const StowageBayPlan: React.FC = () => {
 
       // Kiểm tra các trường bắt buộc
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -450,14 +448,31 @@ const StowageBayPlan: React.FC = () => {
 
         drFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "dangerousCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "dangerousCargo"
+            )
           ) {
             isValid = false;
           }
         });
-      }else {
+      } else {
         ["class", "unno", "temperature"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
+          validateField(
+            t(field),
+            data[field as keyof dtoCntrDetails],
+            false,
+            field,
+            "string",
+            itemId,
+            mes
+          );
         });
       }
 
@@ -474,15 +489,34 @@ const StowageBayPlan: React.FC = () => {
 
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "overSizeCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "overSizeCargo"
+            )
           ) {
             isValid = false;
           }
         });
-      }else {
-        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
-        });
+      } else {
+        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach(
+          (field) => {
+            validateField(
+              t(field),
+              data[field as keyof dtoCntrDetails],
+              false,
+              field,
+              "string",
+              itemId,
+              mes
+            );
+          }
+        );
       }
 
       // Kiểm tra trường hợp OG (hàng quá khổ đặc biệt)
@@ -501,7 +535,16 @@ const StowageBayPlan: React.FC = () => {
 
         ogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "specialOverSizeCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "specialOverSizeCargo"
+            )
           ) {
             isValid = false;
           }
@@ -719,7 +762,15 @@ const StowageBayPlan: React.FC = () => {
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
       const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       let checkPase = false;
       if (fieldName === "vPos") {
         if (!validateVPosLength(newValue, itemId, id, itemId)) {
@@ -1057,19 +1108,19 @@ const StowageBayPlan: React.FC = () => {
 
   const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
   useEffect(() => {
-    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DR");
+    const hasDangerous = rowData.some((row) => row.cargoTypeCD === "DR");
     setReeferDangerousCargo(hasDangerous);
   }, [rowData]);
 
   const [oogCargo, setOogCargo] = useState(false);
   useEffect(() => {
-    const hasOog = rowData.some(row => row.cargoTypeCD === "OG");
+    const hasOog = rowData.some((row) => row.cargoTypeCD === "OG");
     setOogCargo(hasOog);
   }, [rowData]);
 
   const [odCargo, setOdCargo] = useState(false);
   useEffect(() => {
-    const hasOd = rowData.some(row => row.cargoTypeCD === "OD");
+    const hasOd = rowData.some((row) => row.cargoTypeCD === "OD");
     setOdCargo(hasOd);
   }, [rowData]);
 
@@ -1331,7 +1382,8 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
-        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || oogCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1341,7 +1393,8 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
-        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || oogCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1361,7 +1414,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogTop",
         headerName: t("oogTop"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1371,7 +1424,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogLeft",
         headerName: t("oogLeft"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1381,7 +1434,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogRight",
         headerName: t("oogRight"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1391,7 +1444,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogBack",
         headerName: t("oogBack"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1401,7 +1454,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogFront",
         headerName: t("oogFront"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1640,9 +1693,7 @@ const StowageBayPlan: React.FC = () => {
               })
             );
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: newEntries.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
           }
         }
 
@@ -1776,7 +1827,7 @@ const StowageBayPlan: React.FC = () => {
           onSuccess: (newData: any[]) => {
             setRowData((prevData) => [...prevData, ...newData]); // enable to add data
             // setRowData(newData); // enable to replace all data
-            showSuccess(t("importSuccess", { count: newData.length }))
+            showSuccess(t("importSuccess", { count: newData.length }));
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
@@ -1968,7 +2019,7 @@ const StowageBayPlan: React.FC = () => {
           };
         }
       });
-      setRowData(processedDataWithError); 
+      setRowData(processedDataWithError);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 

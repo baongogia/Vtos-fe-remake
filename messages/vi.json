@@ -7487,6 +7487,9 @@
       "refresh": "Làm mới",
       "export": "Xuất Excel",
       "import": "Nhập Excel"
-    }
+    },
+    "cmdWeight": "Trọng lượng (tấn)",
+    "isLocal": "Hàng nội/ngoại",
+    "terminalCD": "Cảng giao nhận"
   }
 }

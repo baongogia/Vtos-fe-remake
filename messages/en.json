@@ -7639,6 +7639,9 @@
       "refresh": "Refresh",
       "export": "Export Excel",
       "import": "Import Excel"
-    }
+    },
+    "cmdWeight": "Cmd Weight",
+    "isLocal": "IsLocal",
+    "terminalCD": "TerminalCD"
   }
 }
