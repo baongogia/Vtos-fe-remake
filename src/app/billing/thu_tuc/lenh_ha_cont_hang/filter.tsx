@@ -12,7 +12,7 @@ import {
   FileTextOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
-import { Card, Col, Form, Row } from "antd";
+import { Col, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
@@ -92,7 +92,6 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
 
   return (
     <>
-      <Card className="order-info-card" title={t("orderInfo")}>
         <Form form={form} layout="vertical" className="order-form">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6} lg={6}>
@@ -217,7 +216,6 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
           </Col>
         </Row>
       )}
-      </Card>
     </>
   );
 }

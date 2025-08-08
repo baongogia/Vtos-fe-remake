@@ -109,7 +109,8 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
         <div className="modalChooseShip">
             <CInputLabel
                 style={{ width: "100%", height: 36 }}
-                label="Chọn sà lan"
+                label="Sà lan"
+                placeholder="Chọn sà lan"
                 value={value}
                 className="input-container"
                 onClick={handleOpenModal}
