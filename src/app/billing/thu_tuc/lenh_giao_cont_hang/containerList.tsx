@@ -13,9 +13,11 @@ import { ContainerListProps } from "./indexProp";
 export default function ContainerList({
   selectedShipKey,
   rowData,
+  setRowData,
 }: ContainerListProps) {
   const t = useTranslations("UnloadCont");
   const [loading] = useState<boolean>(false);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
@@ -178,6 +180,27 @@ export default function ContainerList({
     ],
     [cargoOptions, fe, hangNoiNgoaiOptions, t]
   );
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  // Handle delete selected rows
+  const handleDelete = useCallback(async () => {
+    if (gridRef.current?.api) {
+      const selectedRows = gridRef.current.api.getSelectedRows();
+      if (selectedRows.length > 0) {
+        // Remove selected rows from rowData
+        const remainingData = rowData.filter(
+          (item) => !selectedRows.some((selected) => selected.id === item.id)
+        );
+        setRowData(remainingData);
+        setRowSelected(0);
+      }
+    }
+  }, [rowData, setRowData]);
 
   return (
     <Card className="table-card">
@@ -189,6 +212,7 @@ export default function ContainerList({
         maxRowsVisible={10}
         columnFlex={0}
         rowSelection="multiple"
+        onSelectionChanged={onSelectionChanged}
         headerHeight={40}
         defaultColDef={{
           resizable: true,
@@ -199,6 +223,9 @@ export default function ContainerList({
         }}
         showActionButtons={true}
         actionButtonsProps={{
+          hideAdd: true,
+          rowSelected,
+          onDelete: handleDelete,
           onSave: async () => {},
         }}
       />

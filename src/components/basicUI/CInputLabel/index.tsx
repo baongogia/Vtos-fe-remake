@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, ReactNode } from "react";
 import { Input, InputProps } from "antd";
 import "./index.scss";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 interface InputWithLabelProps extends InputProps {
-  label: string;
+  label: any;
   defaultValue?: string;
   value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
@@ -29,7 +30,9 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     value || defaultValue
   );
   const [showPassword, setShowPassword] = useState(false);
-  const shouldForceActive = Boolean(suffix || inputProps.onClick || inputProps.readOnly);
+  const shouldForceActive = Boolean(
+    suffix || inputProps.onClick || inputProps.readOnly
+  );
 
   useEffect(() => {
     // Cập nhật inputValue khi value thay đổi
