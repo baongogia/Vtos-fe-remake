@@ -19,30 +19,85 @@
   justify-content: space-between;
 }
 
-.tabSwitcher {
-  display: flex;
-  position: relative;
-  background: #f5f6fa;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  border-radius: 24px;
-  overflow: hidden;
-  min-width: 340px;
-  height: 44px;
-}
 
-.tabButton {
-  flex: 1;
-  background: none;
-  border: none;
-  outline: none;
+
+.tabSwitcher {
   font-size: 15px;
   color: #2d3a4a;
-  padding: 0 12px;
-  height: 44px;
+  // padding: 0 12px;
+  height: 36px;
   cursor: pointer;
   z-index: 2;
   transition: color 0.2s;
   font-weight: 500;
+
+  .ant-radio-group {
+    border-radius: 24px !important;
+    height: 36px;
+    position: relative;
+    background: #f5f6fa;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    display: flex;
+    width: max-content;
+  }
+
+  .ant-radio-button-wrapper {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    color: #2d3a4a;
+    padding: 0 12px;
+    height: 36px;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.2s;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    border-radius: 24px;
+    width: max-content;
+
+  }
+
+  .ant-radio-button-wrapper-checked {
+    background: rgba(1, 86, 176, 0.5) !important;
+    border: none !important;
+    display: flex;
+  }
+
+  :where(.css-dev-only-do-not-override-15ynnpj).ant-radio-button-wrapper:not(:first-child)::before {
+    background-color: transparent !important;
+  }
+
+  .ant-radio-button {
+    border: none;
+    height: 36px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ant-radio-button-checked {
+    color: #0a378c;
+    background: rgba(1, 86, 176, 0.5) !important;
+    border: none !important;
+    border-radius: 24px;
+  }
+
+  .ant-radio-button-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+  }
+
+  .tabButton {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+  }
 }
 
 .tabButton.active {
@@ -74,9 +129,11 @@
   cursor: pointer;
   transition: background 0.2s;
 }
+
 .payButton:hover {
   background: #fb8c00;
 }
+
 .payIcon {
   margin-right: 8px;
   font-size: 20px;

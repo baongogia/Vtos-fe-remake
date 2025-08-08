@@ -32,7 +32,7 @@ export default function FeeCalc() {
   return (
     <Card
       style={{
-        marginTop: 12,
+        // marginTop: 12,
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
         borderRadius: 8,
       }}
@@ -41,9 +41,9 @@ export default function FeeCalc() {
         gridRef={gridRef}
         rowData={rowData}
         columnDefs={columnDefs}
-        showSearch={true}
-        showActionButtons={false}
-        showExportExcel={false}
+        showSearch={false}
+        showActionButtons={true}
+        showExportExcel={true}
       />
     </Card>
   );
