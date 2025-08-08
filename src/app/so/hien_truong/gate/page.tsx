@@ -10,6 +10,7 @@ import {
   getContInforGate,
   getListContainerByGate,
   getGateInOutInformation,
+  getEquPosition,
 } from "@/services/so/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -67,10 +68,10 @@ export default function Page() {
   const [rowDataContainerInOutInfo, setRowDataContainerInOutInfo] = useState<
     ContainerInOutInfo[]
   >([]);
-  // const [openSelectionModal, setOpenSelectionModal] = useState(false);
-  // const [selectedContainers, setSelectedContainers] = useState<ContainerInfo[]>([]);
-  // const [selectedContainer, setSelectedContainer] = useState<ContainerInfo | null>(null);
-  // const [selectedValue, setSelectedValue] = useState("");
+  const [formContainer] = Form.useForm();
+  const [containerNo, setContainerNo] = useState<string>("");
+  const [containerDetailSelected, setContainerDetailSelected] =
+    useState<ContainerInfoDetail>();
 
   const handleFetchGate = useCallback(async () => {
     try {
@@ -121,32 +122,6 @@ export default function Page() {
         console.log("Lỗi:", error);
       });
   };
-  // const columnDefsContainerDetail: ColDef[] = [
-  //   {
-  //     headerName: "Số Container", field: "CntrNo", width: 160
-  //   },
-  //   {
-  //     headerName: "Hãng tàu", field: "OprID", width: 160
-  //   },
-  //   {
-  //     headerName: "Kích cỡ ISO", field: "LocalSZPT", width: 140
-  //   },
-  //   {
-  //     headerName: "Block", field: "cBlock", width: 110
-  //   },
-  //   {
-  //     headerName: "Bay", field: "cBay", width: 110
-  //   },
-  //   {
-  //     headerName: "Row", field: "cRow", width: 110
-  //   },
-  //   {
-  //     headerName: "Row", field: "cTier", width: 110
-  //   },
-  //   {
-  //     headerName: "Vùng", field: "RetLocation", width: 110
-  //   }
-  // ]
 
   useEffect(() => {
     if (openSearchModal && gridRef2.current?.api) {
@@ -158,36 +133,7 @@ export default function Page() {
     }
     handleFetchGate();
   }, [openSearchModal, handleFetchGate]);
-  // const columnDefsContainer: ColDef[] = [
-  //   {
-  //     headerName: t("queryInfo.containerNumber"),
-  //     field: "cntrNo",
-  //     width: 160,
-  //     minWidth: 120,
-  //     flex: 1,
-  //   },
-  //   {
-  //     headerName: t("containerList.in/out"),
-  //     field: "isInOut",
-  //     width: 150,
-  //     minWidth: 100,
-  //     flex: 1,
-  //   },
-  //   {
-  //     headerName: t("vehicleInfo.truckNo"),
-  //     field: "truckNo",
-  //     width: 120,
-  //     minWidth: 100,
-  //     flex: 1,
-  //   },
-  //   {
-  //     headerName: t("vehicleInfo.gatePassNumber"),
-  //     field: "gatePlate",
-  //     width: 150,
-  //     minWidth: 120,
-  //     flex: 1,
-  //   },
-  // ];
+
   interface RowData {
     eirNo?: string;
     pinCd?: string;
@@ -276,12 +222,9 @@ export default function Page() {
     },
   ];
 
-  const [formContainer] = Form.useForm();
-  const [containerNo, setContainerNo] = useState<string>("");
-  const [containerDetailSelected, setContainerDetailSelected] =
-    useState<ContainerInfoDetail>();
-
-  const handleSelectionChanged = (gridRefToUse?: React.RefObject<AgGridReact>) => {
+  const handleSelectionChanged = (
+    gridRefToUse?: React.RefObject<AgGridReact>
+  ) => {
     const refToUse = gridRefToUse || gridRef;
     const selectedNodes = refToUse.current?.api.getSelectedNodes();
     const selectedData = selectedNodes?.map((node) => node.data);
@@ -326,10 +269,6 @@ export default function Page() {
     }
   };
 
-  // const handleRowClickDetail = () => {
-  //   setSelectedContainer(selectedRow);
-  // }
-
   const handlePrintLocation = () => {
     if (selectedRows.length === 0) {
       showError(t("pleaseSelectRow"));
@@ -349,6 +288,52 @@ export default function Page() {
   const handleSelectGate = (gate: string) => {
     console.log("gate", gate);
     setSelectedGate(gate);
+  };
+
+  const getEPosition = async (containerDetail: any) => {
+    try {
+      const res = await getEquPosition(
+        containerDetail.shipCD,
+        containerDetail.shipYear,
+        containerDetail.shipVoy
+      );
+      const allData = res.data;
+      if (allData) {
+        setContainerDetailSelected((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            cBlock: allData.block ?? "",
+            cBay: allData.bay ?? "",
+            cRow: allData.row ?? "",
+            cTier: allData.tier ?? "",
+          };
+        });
+      }
+    } catch (error) {
+      showError(t("errorFetchingEquipmentPosition"));
+      console.error("Error fetching equipment position:", error);
+    }
+  };
+
+  const handleKeyDown = async () => {
+    try {
+      if (containerNo) {
+        const typeGate = selectedGate.includes("IN") ? "I" : "O";
+        const res = await getGateInOutInformation(typeGate, containerNo);
+        if (res.data.data && res.data.data.length > 0) {
+          const containerDetail = res.data.data[0];
+          setContainerDetailSelected(containerDetail);
+          getEPosition(containerDetail);
+          showSuccess(t("success.containerInfoLoaded"));
+        } else {
+          showWarning(t("noData"));
+        }
+      }
+    } catch (error: any) {
+      showError(t("errorFetchingGateData"));
+      console.error("Error fetching gate data:", error);
+    }
   };
 
   const [tabRects, setTabRects] = useState<
@@ -519,13 +504,15 @@ export default function Page() {
             <ul>
               <li key="1">
                 <Tooltip placement="right" title={t("refresh")}>
-                  <Button onClick={() => {
-                    setRowDataContainerInOutInfo([]);
-                    setContainerDetailSelected(undefined);
-                    setContainerNo("");
-                    setSearch("");
-                    showSuccess(t("refreshSuccess"));
-                  }}>
+                  <Button
+                    onClick={() => {
+                      setRowDataContainerInOutInfo([]);
+                      setContainerDetailSelected(undefined);
+                      setContainerNo("");
+                      setSearch("");
+                      showSuccess(t("refreshSuccess"));
+                    }}
+                  >
                     <Image
                       className="action-icon"
                       preview={false}
@@ -987,27 +974,7 @@ export default function Page() {
                                 onChange={(e) => setContainerNo(e.target.value)}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
-                                    if (containerNo) {
-                                      // if (!isValidISOContainerNo(containerNo)) {
-                                      //   showError(t("containerNumberInvalidFormat"));
-                                      //   return;
-                                      // }
-                                      const typeGate = selectedGate.includes("IN") ? "I" : "O";
-                                      getGateInOutInformation(typeGate, containerNo)
-                                        .then((response) => {
-                                          if (response.data.data && response.data.data.length > 0) {
-                                            const containerDetail = response.data.data[0];
-                                            setContainerDetailSelected(containerDetail);
-                                            showSuccess(t("success.containerInfoLoaded"));
-                                          } else {
-                                            showWarning(t("noData"));
-                                          }
-                                        })
-                                        .catch((error) => {
-                                          console.error("Error fetching container info:", error);
-                                          showError(t("errorFetchingGateData"));
-                                        });
-                                    }
+                                    handleKeyDown();
                                   }
                                 }}
                               />
@@ -1140,9 +1107,7 @@ export default function Page() {
                               <CInputLabel
                                 label={t("vehicleInfo.gatePassNumber")}
                                 name={t("vehicleInfo.gatePassNumber")}
-                                value={
-                                  containerDetailSelected?.gatePlate ?? ""
-                                }
+                                value={containerDetailSelected?.gatePlate ?? ""}
                               />
                             </Col>
                             <Col
@@ -1501,8 +1466,7 @@ export default function Page() {
                 footer={null}
                 centered
               >
-                <Row gutter={[12, 12]}>
-                </Row>
+                <Row gutter={[12, 12]}></Row>
                 <Row>
                   <Col span={24} style={{ marginTop: "10px" }}>
                     <AgGridComponent
@@ -1517,7 +1481,9 @@ export default function Page() {
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
-                      onSelectionChanged={() => handleSelectionChanged(gridRef2)}
+                      onSelectionChanged={() =>
+                        handleSelectionChanged(gridRef2)
+                      }
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   </Col>
@@ -1593,7 +1559,9 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                        onSelectionChanged={() => handleSelectionChanged(gridRef)}
+                        onSelectionChanged={() =>
+                          handleSelectionChanged(gridRef)
+                        }
                       />
                     </div>
                   </Col>
@@ -1651,12 +1619,6 @@ export default function Page() {
                         <Button
                           className="btn-query"
                           onClick={() => {
-                            if (containerNo
-                              // && !isValidISOContainerNo(containerNo)
-                            ) {
-                              // showError(t("containerNumberInvalidFormat"));
-                              return;
-                            }
                             getDetailCont(containerNo);
                           }}
                           style={{
