@@ -676,6 +676,40 @@ $blueQueen: rgba(69, 105, 144, 1);
   }
 }
 
+// Header breadcrumb styles to prevent wrapping
+.header-breadcrumb {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+
+  .ant-breadcrumb {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    width: 100%;
+
+    .ant-breadcrumb-link {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .ant-breadcrumb-separator {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Hide language option in dropdown on large screens
+@media (min-width: 769px) {
+  .language-divider,
+  .language-menu-item {
+    display: none !important;
+  }
+}
+
 // Responsive Header Styles
 @media (max-width: 1200px) {
   .breadcrumb-item {
@@ -695,6 +729,15 @@ $blueQueen: rgba(69, 105, 144, 1);
   .header-ship-info {
     .ship-info-text {
       font-size: 12px;
+    }
+  }
+
+  // Hide LocaleSwitcher on tablet and mobile
+  .headerS {
+    &__title-right {
+      .select {
+        display: none;
+      }
     }
   }
 

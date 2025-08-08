@@ -70,9 +70,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineImport, AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
+import { MesError } from "@/model/error";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -2103,53 +2106,141 @@ const StowageBayPlan: React.FC = () => {
     };
   }, []);
 
-  const buttonProps = {
-    return: (
-      <>
-        <div
-          className="button-container"
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Upload
-            accept=".xlsx, .xls"
-            showUploadList={false}
-            beforeUpload={(file) => {
-              handleImportToAdd(file);
-              return false;
-            }}
-          >
-            <Button
-              className="btn-add"
-              type="primary"
-              style={{
-                padding: "18px",
-                border: "1px solid #5DC9EF",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                textTransform: "uppercase",
-                backgroundColor: "white",
-                color: "#5DC9EF",
-              }}
-            >
-              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
-            </Button>
-          </Upload>
-
-          <div
-            style={{
-              height: "37px",
-            }}
-            className="vertical-divider"
-          ></div>
-        </div>
-      </>
-    ),
+  const handleGenerateTemplate = () => {
+    generateExcelTemplate(
+      columnDefs,
+      "so-do-ham-hang-template",
+      foreignKeyMappings
+    );
   };
+
+  const foreignKeyMappings = [
+    {
+      field: "oprCD",
+      options: oprOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "localSztp",
+      options: localSztpOptions.map((item) => ({
+        label: item.localSztp,
+        value: item.localSztp,
+      })),
+    },
+    {
+      field: "cmStatus",
+      options: stateMode,
+    },
+    {
+      field: "status",
+      options: fe,
+    },
+    {
+      field: "cCangXD",
+      options: portCDOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "pod",
+      options: podOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "fpod",
+      options: fPodOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "cjModeCD",
+      options: modeOptions,
+    },
+    {
+      field: "dMethodCD",
+      options: methodOptions,
+    },
+    {
+      field: "cargoTypeCD",
+      options: cargoOptions,
+    },
+    {
+      field: "cusCD",
+      options: ownerOptions,
+    },
+    {
+      field: "isLocal",
+      options: hangNoiNgoaiOptions,
+    },
+    {
+      field: "transistCD",
+      options: transitMode,
+    },
+  ];
+
+  const handleImportData = async (data: Partial<dtoAddSoDoHamHang>[]) => {
+    setLoading(true);
+    let dataMes: MesError[] = [];
+    try {
+      console.log("Importing data:", data);
+      const dataWithShipKey = data.map((item) => ({
+        vPos: item.vPos,
+        localSztp: item.localSztp ?? undefined,
+        unitKey: item.unitKey,
+      }));
+      const res = validateVPosAndLocalSztpBatch(dataWithShipKey);
+      if (res.length > 0) {
+        dataMes = res.map((erro: any) => {
+          const mesError = {
+            unitKey: erro.unitKey,
+            field: "vPos",
+            mes: erro.message,
+          };
+          return mesError;
+        });
+      }
+      const count = data.length - dataMes.length;
+      if (count > 0) {
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        // fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        form.resetFields();
+        store.dispatch(clearAllItemErrors());
+      }
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+    return dataMes; // Trả về true để thông báo đã hoàn thành
+  };
+
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<dtoAddSoDoHamHang>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        uniqueFields={["cntrNo"]}
+        foreignKeyMappings={foreignKeyMappings}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
+
   if (!isClient) {
     return null;
   }
@@ -2258,6 +2349,10 @@ const StowageBayPlan: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={14}
               showSearch={true}
+              showExportExcel={true}
+              exportFileName="Mẫu-sơ-đồ-hầm-hàng.xlsx"
+              importComponent={importExcelComponent}
+              pagination={true}
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: t("search"),
@@ -2268,7 +2363,6 @@ const StowageBayPlan: React.FC = () => {
                 onDelete: deleteRow,
                 onSave: onSave,
                 rowSelected,
-                buttonProps: buttonProps,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,

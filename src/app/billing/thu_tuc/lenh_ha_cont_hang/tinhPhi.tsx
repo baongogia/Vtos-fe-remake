@@ -59,7 +59,10 @@ interface TinhPhiProps {
   };
 }
 
-export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhiProps) {
+export default function TinhPhi({
+  showRadioButtons,
+  radioButtonsProps,
+}: TinhPhiProps) {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UnloadCont");
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
@@ -72,11 +75,11 @@ export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhi
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  
+
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  
+
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -104,7 +107,7 @@ export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhi
       tienThue: 31680,
       tongTien: 427680,
       loaiTien: "VND",
-    }
+    },
   ]);
 
   const gridRef = useRef<AgGridReact>(null);
@@ -489,10 +492,7 @@ export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhi
         },
       },
     ],
-    [
-      duplicateCusIDs,
-      itemErrorCellStyle,
-    ]
+    [duplicateCusIDs, itemErrorCellStyle]
   );
 
   const onSave = useCallback(async () => {
@@ -519,20 +519,22 @@ export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhi
           if (erro.data.length > 0) {
             console.log("Errors from AddCreditLenhHaContHang:", erro.data);
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: newEntries.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
           }
         } catch (error: any) {
           console.log("Error from AddCreditLenhHaContHang:", error);
-          showError(mes("error.processingRows", { error: error.response?.data?.message || "Lỗi khi lưu dữ liệu", count: newRows.length }));
+          showError(
+            mes("error.processingRows", {
+              error: error.response?.data?.message || "Lỗi khi lưu dữ liệu",
+              count: newRows.length,
+            })
+          );
         }
 
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
-
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -541,12 +543,8 @@ export default function TinhPhi({ showRadioButtons, radioButtonsProps }: TinhPhi
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [
-    editedRows,
-    mes,
-    duplicateCusIDs,
-  ]);
-  
+  }, [editedRows, mes, duplicateCusIDs]);
+
   const handleModalOk = useCallback(
     (count: number) => {
       if (count > 0) {

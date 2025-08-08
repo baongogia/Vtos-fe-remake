@@ -38,23 +38,23 @@
     z-index: 1;
 
     @media (max-width: 768px) {
-      background-image: linear-gradient(
-          to bottom,
-          rgba(30, 144, 255, 0.3),
-          rgba(255, 255, 255, 0.7)
-        ),
-        url("/assets/image/image.png");
+      // background-image: linear-gradient(
+      //     to bottom,
+      //     rgba(30, 144, 255, 0.3),
+      //     rgba(255, 255, 255, 0.7)
+      //   ),
+      // url("/assets/image/image.png");
       background-size: cover;
       background-position: center;
     }
 
     @media (max-width: 480px) {
       opacity: 0.8;
-      background-image: linear-gradient(
-        135deg,
-        rgba(30, 144, 255, 0.2),
-        rgba(255, 255, 255, 0.8)
-      );
+      // background-image: linear-gradient(
+      //   135deg,
+      //   rgba(30, 144, 255, 0.2),
+      //   rgba(255, 255, 255, 0.8)
+      // );
     }
   }
   // Background image for the ship
@@ -465,6 +465,8 @@
     @media (max-width: 480px) {
       .modern-login-card {
         padding: 24px 16px;
+        height: 37vh;
+        width: 75vw;
 
         &__title {
           font-size: 20px;
@@ -1108,7 +1110,7 @@
       border-radius: clamp(12px, 1.5vw, 16px);
 
       &__title {
-        font-size: clamp(14px, 3vw, 18px);
+        font-size: clamp(24px, 3vw, 18px);
       }
 
       &__subtitle {
