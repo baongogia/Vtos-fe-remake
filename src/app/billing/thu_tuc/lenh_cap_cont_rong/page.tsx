@@ -1,7 +1,16 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
+import Filter from "./filter";
+import ContainerList from "./containerList";
+import FeeCalc from "./feeCalc";
 
-function EmptyContReleaseOrder() {
-  return <div>EmptyContReleaseOrder</div>;
+export default function EmptyContReleaseOrder() {
+  const [selectedTab, setSelectedTab] = useState("containerList");
+
+  return (
+    <div className="empty-cont-release-order-page">
+      <Filter selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
+      {selectedTab === "containerList" ? <ContainerList /> : <FeeCalc />}
+    </div>
+  );
 }
-
-export default EmptyContReleaseOrder;

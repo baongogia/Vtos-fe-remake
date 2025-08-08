@@ -192,7 +192,7 @@ export default function NewSiderRP() {
     }, // Báo cáo sản lượng xếp dỡ container theo sà lan
     thiet_ke_mau_bao_cao: {
       icon: <MdOutlineDesignServices />,
-      title: t("container_loading_unloading_productivity_report_barge"),
+      title: t("report_template_design"),
     },
   };
   const groupMapping: GroupMapping = {

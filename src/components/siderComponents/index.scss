@@ -13,6 +13,8 @@
   width: 100%;
   display: flex;
   position: relative;
+  gap: 8px;
+
   // Thêm animation cho container
   &::before {
     content: "";
@@ -42,6 +44,30 @@
     z-index: -1;
     background: transparent;
     will-change: transform, opacity;
+  }
+
+  // Responsive cho tablet lớn và iPad
+  @media (max-width: 1024px) {
+    margin-top: 30px;
+    gap: 6px;
+  }
+
+  // Responsive cho tablet
+  @media (max-width: 768px) {
+    margin-top: 25px;
+    gap: 4px;
+  }
+
+  // Responsive cho mobile
+  @media (max-width: 480px) {
+    margin-top: 20px;
+    gap: 3px;
+  }
+
+  // Responsive cho mobile nhỏ
+  @media (max-width: 360px) {
+    margin-top: 15px;
+    gap: 2px;
   }
 }
 
@@ -74,6 +100,26 @@
     transform: scale(1);
     will-change: transform, opacity;
     box-sizing: border-box;
+
+    // Responsive cho tablet lớn và iPad
+    @media (max-width: 1024px) {
+      padding: 8px 16px;
+    }
+
+    // Responsive cho tablet
+    @media (max-width: 768px) {
+      padding: 6px 12px;
+    }
+
+    // Responsive cho mobile
+    @media (max-width: 480px) {
+      padding: 5px 8px;
+    }
+
+    // Responsive cho mobile nhỏ
+    @media (max-width: 360px) {
+      padding: 4px 6px;
+    }
 
     // Giới hạn canvas bubbles chặt chẽ
     .tabs-bubbles {
@@ -208,6 +254,62 @@
 .tabs-icon {
   font-size: 25px;
   text-align: center;
+  transition: all 0.3s ease;
+
+  // Responsive cho tablet lớn và iPad
+  @media (max-width: 1024px) {
+    font-size: 22px;
+  }
+
+  // Responsive cho tablet
+  @media (max-width: 768px) {
+    font-size: 20px;
+  }
+
+  // Responsive cho mobile
+  @media (max-width: 480px) {
+    font-size: 18px;
+  }
+
+  // Responsive cho mobile nhỏ
+  @media (max-width: 360px) {
+    font-size: 16px;
+  }
+}
+
+// Responsive styles for tabs-title
+.tabs-title {
+  // Base styles for desktop
+  font-size: 18px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.3s ease;
+
+  // Responsive cho tablet lớn và iPad
+  @media (max-width: 1024px) {
+    font-size: 16px;
+    letter-spacing: 1.5px;
+  }
+
+  // Responsive cho tablet
+  @media (max-width: 768px) {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  // Responsive cho mobile
+  @media (max-width: 480px) {
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  // Responsive cho mobile nhỏ
+  @media (max-width: 360px) {
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
 }
 
 // Item Cards
