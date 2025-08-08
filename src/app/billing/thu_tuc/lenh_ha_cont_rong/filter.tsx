@@ -1,188 +1,250 @@
-import CInputLabel from "@/components/basicUI/CInputLabel";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import AttachedServicesGrid from "@/components/AttachedServicesGrid";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
-import { Card, Col, Form, Row, Checkbox, Button } from "antd";
+import InputBarge from "@/components/chooseBarge";
+import InputPayer from "@/components/choosePayer";
+import { Card, Col, Form, Row } from "antd";
+import { CheckboxChangeEvent } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import ActionButtons from "@/components/action-button";
-import "./index.scss";
-import { FaAddressCard, FaPrint } from "react-icons/fa";
-
-interface FilterProps {
-  selectedTab: string;
-  setSelectedTab: (tab: string) => void;
-}
-
-export default function Filter({ selectedTab, setSelectedTab }: FilterProps) {
-  const t = useTranslations("EmptyContReleaseOrder");
+import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
+export default function Filter() {
+  const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
-  const [isSaLan, setIsSaLan] = useState(false);
-
-  const tabOptions = [
-    { label: t("containerList"), value: "containerList" },
-    { label: t("feeCalc"), value: "feeCalc" },
+  const [showBargeInput, setShowBargeInput] = useState(false);
+  const [hasAttachedService, setHasAttachedService] = useState(false);
+  const [payerName, setPayerName] = useState();
+  const [payerAddress, setPayerAddress] = useState("");
+  const paymentMethodOptions = [
+    { value: "THU_NGAY", label: t("paymentMethodOptions.collectImmediately") },
+    { value: "TRA_SAU", label: t("paymentMethodOptions.payLater") },
   ];
+  const handleSelectPayer = (payer: any) => {
+    form.setFieldsValue({
+      paymentObject: payer?.code,
+      paymentObjectName: payer?.name,
+      address: payer?.address,
+    });
+    setPayerName(payer?.name || "");
+    setPayerAddress(payer?.address || "");
+  };
+  const handleSelectBarge = (barge: any) => {
+    form.setFieldsValue({
+      bargeInfo: barge?.name
+        ? `${barge?.name}/${barge?.year}/${barge?.trip}`
+        : "",
+      bargeCode: barge?.code,
+      bargeName: barge?.name,
+      bargeYear: barge?.year,
+      bargeTrip: barge?.trip,
+    });
+  };
+
+  const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
+    const checked = e.target.checked;
+    setShowBargeInput(checked);
+    if (!checked) {
+      // Reset barge data when uncheck
+      form.setFieldsValue({
+        bargeInfo: "",
+        bargeCode: "",
+        bargeName: "",
+        bargeYear: "",
+        bargeTrip: "",
+      });
+    }
+  };
+
+  const handleAttachedServiceChange = (e: CheckboxChangeEvent) => {
+    const checked = e.target.checked;
+    setHasAttachedService(checked);
+  };
+  const displayPayerName = payerName ? payerName : `${t("paymentObjectName")}`;
+  const displayPayerAddress = payerAddress?.trim()
+    ? payerAddress
+    : `${t("address")}`;
 
   return (
-    <div className="">
-      <Card
-        style={{
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-          borderRadius: 8,
-          marginTop: 12,
-        }}
-        title={t("orderInfo")}
-      >
-        <Form form={form} layout="vertical" className="order-form">
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="ngayLenh" style={{ marginBottom: 0 }}>
-                <CdatePicker
-                  label={t("ngayLenh")}
-                  style={{ width: "100%", height: 36 }}
-                  showTime
-                  format="DD/MM/YYYY HH:mm:ss"
-                />
-              </Form.Item>
+    <>
+      <Form form={form} layout="vertical" className="order-form">
+        <Card className="order-info-card">
+          {/* Layout */}
+          <Row gutter={16} className="order-form-row">
+            <Col span={24}>
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Form.Item name="orderDate">
+                    <CdatePicker
+                      label={t("orderDate")}
+                      style={{ width: "100%", height: 36 }}
+                      defaultValue={dayjs("2025-08-01 11:29:12")}
+                      showTime
+                      format="DD/MM/YYYY HH:mm:ss"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                <Form.Item name="deliveryOrder">
+                    <CInputLabel label="D/O" />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="hasAttachedService" valuePropName="checked">
+                    <CcheckBox onChange={handleAttachedServiceChange}>
+                      {" "}
+                      Đính kèm dịch vụ
+                    </CcheckBox>
+                  </Form.Item>
+                </Col>
+              </Row>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="hanLenh" required style={{ marginBottom: 0 }}>
-                <CdatePicker
-                  label={t("hanLenh")}
-                  style={{ width: "100%", height: 36 }}
-                  showTime
-                  format="DD/MM/YYYY HH:mm:ss"
-                />
-              </Form.Item>
+            {/* Col 1 */}
+            <Col span={8}>
+              <Row>
+                <Col span={24}>
+                  <Form.Item
+                    name="cutoffTime"
+                    rules={[
+                      { required: true, message: t("cutoffTimeRequired") },
+                    ]}
+                  >
+                    <CdatePicker
+                      allowClear
+                      label={t("Cutofftime")}
+                      style={{ width: "100%", height: 36 }}
+                      defaultValue={dayjs("2025-08-01 11:29:12")}
+                      showTime
+                      format="DD/MM/YYYY HH:mm:ss"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="barge" valuePropName="checked">
+                    <CcheckBox onChange={handleBargeCheckboxChange}>
+                      {t("barge")}
+                    </CcheckBox>
+                  </Form.Item>
+                </Col>
+                <Col span={18}>
+                  <Form.Item name="bargeInfo">
+                    <InputBarge
+                      onSelectBarge={handleSelectBarge}
+                      disabled={!showBargeInput}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
             </Col>
-            <Col
-              xs={24}
-              sm={12}
-              md={6}
-              lg={6}
-              style={{ display: "flex", alignItems: "center" }}
-            >
-              <Checkbox
-                checked={isSaLan}
-                onChange={(e) => setIsSaLan(e.target.checked)}
-                style={{ marginRight: 8 }}
-              >
-                {t("saLan")}
-              </Checkbox>
-              <Form.Item name="saLanDate" style={{ flex: 1, marginBottom: 0 }}>
-                <CInputLabel label={t("maNamChuyen")} disabled={!isSaLan} />
-              </Form.Item>
+            <Col span={8}>
+              {/* Col 2 */}
+              <Row gutter={16}>
+                  <Col span={24}>
+                    <Form.Item name="billOfLading">
+                      <CInputLabel label="Số vận đơn" />
+                    </Form.Item>
+                  </Col>
+                <Col span={24}>
+                  <Form.Item name="cargoOwner">
+                    <CInputLabel label="Chủ hàng" />
+                  </Form.Item>
+                </Col>
+              </Row>
             </Col>
 
-            <Col xs={24} sm={12} md={6} lg={3}>
-              <Form.Item name="do" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("do")} />
-              </Form.Item>
+            <Col span={8}>
+              {/* Col 3 */}
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Form.Item name="idNumber">
+                    <CInputLabel label="Số CMND" />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="representativeName">
+                    <CInputLabel label="Tên người đại diện" />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="email">
+                    <CInputLabel label="Địa chỉ Email" />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item name="note">
+                    <CInputLabel label="Ghi chú" />
+                  </Form.Item>
+                </Col>
+              </Row>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={3}>
-              <Form.Item name="soVanDon" required style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("soVanDon")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="chuHang" required style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("chuHang")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="soCMND" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("soCMND")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="nguoiDaiDien" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("nguoiDaiDien")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="email" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("email")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="ghiChu" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("ghiChu")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="dttt" required style={{ marginBottom: 0 }}>
-                <CInputLabel
-                  label={t("dttt")}
-                  suffix={<FaAddressCard size={20} />}
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="httt" required style={{ marginBottom: 0 }}>
-                <Cselect
-                  style={{ width: "100%" }}
-                  label={t("httt")}
-                  options={[{ value: "THU_NGAY", label: t("httt") }]}
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="dkdv" required style={{ marginBottom: 0 }}>
-                <Checkbox>{t("dkdv")}</Checkbox>
-              </Form.Item>
-            </Col>
+            {hasAttachedService && (
+              <Col span={24}>
+                <AttachedServicesGrid isVisible={hasAttachedService} />
+              </Col>
+            )}
           </Row>
-        </Form>
-      </Card>
-      {/* Button và Tab Switcher */}
-      <Card
-        style={{
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-          borderRadius: 8,
-          marginTop: 12,
-        }}
-      >
-        <Col span={24}>
-          <Row justify="space-between" align="middle">
-            <Col>
-              <div className="tabSwitcherWrapper">
-                <div className="tabSwitcher">
-                  {tabOptions.map((tab) => (
-                    <button
-                      key={tab.value}
-                      className={
-                        "tabButton" +
-                        (selectedTab === tab.value ? " active" : "")
-                      }
-                      onClick={() => setSelectedTab(tab.value)}
-                      type="button"
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                  <div
-                    className="tabSlider"
-                    style={{
-                      transform: `translateX(${
-                        tabOptions.findIndex((t) => t.value === selectedTab) *
-                        100
-                      }%)`,
-                    }}
+        </Card>
+        <Card
+          style={{
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+            borderRadius: 8,
+            marginTop: 12,
+          }}
+        >
+          <Col span={24}>
+            <Row gutter={16} className="order-form-row">
+              <Col xs={24} sm={12} md={12} lg={12}>
+                <Form.Item name="paymentObject">
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={payerName}
                   />
-                </div>
-              </div>
-            </Col>
-            <Col>
-              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                <ActionButtons hideSave style={{ margin: 0 }} />
-                <Button icon={<FaPrint size={18} />} className="payButton">
-                  {t("pay")}
-                </Button>
-              </div>
-            </Col>
-          </Row>
-        </Col>
-      </Card>
-    </div>
+                </Form.Item>
+                <Form.Item name="paymentMethod" required>
+                  <Cselect
+                    label="HTTT"
+                    options={paymentMethodOptions}
+                    defaultValue="THU_NGAY"
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} sm={12} md={12} lg={12}>
+                <Form.Item>
+                  <div
+                    className="info-text-container"
+                    style={{
+                      minHeight: 36,
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <FileTextOutlined style={{ color: "#1890ff" }} />
+                    <span>{displayPayerName}</span>
+                  </div>
+                </Form.Item>
+                <Form.Item>
+                  <div
+                    className="info-text-container"
+                    style={{
+                      minHeight: 36,
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <HomeOutlined style={{ color: "#1890ff" }} />
+                    <span>{displayPayerAddress}</span>
+                  </div>
+                </Form.Item>
+              </Col>
+            </Row>
+          </Col>
+        </Card>
+      </Form>
+    </>
   );
 }

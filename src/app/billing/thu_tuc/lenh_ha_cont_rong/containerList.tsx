@@ -52,7 +52,7 @@ export default function ContainerList() {
   return (
     <Card
       style={{
-        marginTop: 12,
+        // marginTop: 12,
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
         borderRadius: 8,
       }}
@@ -61,11 +61,11 @@ export default function ContainerList() {
         gridRef={gridRef}
         rowData={rowData}
         columnDefs={columnDefs}
-        showSearch={true}
-        showActionButtons={false}
+        showSearch={false}
+        showActionButtons={true}
         exportFileName="Mẫu-lệnh-hạ-công-rỗng.xlsx"
         importComponent={importExcelComponent}
-        showExportExcel={false}
+        showExportExcel={true}
       />
     </Card>
   );
