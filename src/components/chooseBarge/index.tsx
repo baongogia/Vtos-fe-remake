@@ -113,11 +113,13 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
                 value={value}
                 className="input-container"
                 onClick={handleOpenModal}
+                allowClear
                 suffix={
                     <IoSearchOutline
                         size={20}
                         style={{ color: disabled ? "#bfbfbf" : "#EFB008", cursor: disabled ? "not-allowed" : "pointer" }}
                         onClick={handleOpenModal}
+                        
                     />
                 }
                 disabled={disabled}

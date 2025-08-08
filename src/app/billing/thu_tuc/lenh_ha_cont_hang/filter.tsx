@@ -7,6 +7,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import InputPayer from "@/components/choosePayer";
 import InputShip from "@/components/chooseShip";
 import InputBarge from "@/components/chooseBarge";
+import AttachedServicesGrid from "@/components/AttachedServicesGrid";
 import {
   FileTextOutlined,
   HomeOutlined,
@@ -27,6 +28,7 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
   const [payerName, setPayerName] = useState("");
   const [payerAddress, setPayerAddress] = useState("");
   const [showBargeInput, setShowBargeInput] = useState(false);
+  const [showAttachedServices, setShowAttachedServices] = useState(false);
   
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },
@@ -82,8 +84,7 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
 
   const handleAttachedServiceChange = (e: CheckboxChangeEvent) => {
     const checked = e.target.checked;
-    if (!checked) {
-    }
+    setShowAttachedServices(checked);
   };
 
   const displayPayerName = payerName?.trim() ? payerName : `${t("paymentObjectName")}`;
@@ -157,7 +158,6 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
               </div>
             </Col>
           </Row>
-
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={12} lg={12}>
               <Form.Item name="note">
@@ -210,10 +210,14 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
             </Col>
           </Row>
         </Form>
+        {showAttachedServices && (
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12} md={12} lg={12}>
+            <AttachedServicesGrid isVisible={showAttachedServices} />
+          </Col>
+        </Row>
+      )}
       </Card>
-      
-      {/* Attached Services Component */}
-      
     </>
   );
 }
