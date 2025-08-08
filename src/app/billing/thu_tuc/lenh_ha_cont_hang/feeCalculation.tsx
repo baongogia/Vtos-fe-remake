@@ -80,6 +80,7 @@ export default function FeeCalculation({ onAddFeeRow }: FeeCalculationProps) {
         newContainerRows.push({
           id,
           cntrNo: "",
+          cntrClass: "",
           bookingNo: "",
           oprCD: "",
           localSztp: "",
@@ -90,7 +91,7 @@ export default function FeeCalculation({ onAddFeeRow }: FeeCalculationProps) {
           cargoTypeCD: "",
           goods: "",
           vgm: 0,
-          cmdWeight: 0,
+          cmdWeight: "0",
           sealNo: "",
           sealNo1: "",
           isLocal: "",

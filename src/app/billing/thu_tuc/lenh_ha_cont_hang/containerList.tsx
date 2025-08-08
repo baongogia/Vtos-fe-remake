@@ -859,6 +859,7 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
           newRows.push({
             id: `${Date.now()}_${i}`,
             cntrNo: "",
+            cntrClass: "",
             bookingNo: "",
             oprCD: "",
             localSztp: "",
@@ -869,7 +870,7 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
             cargoTypeCD: "",
             goods: "",
             vgm: 0,
-            cmdWeight: 0,
+            cmdWeight: "0",
             sealNo: "",
             sealNo1: "",
             isLocal: "",

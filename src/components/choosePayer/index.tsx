@@ -93,11 +93,12 @@ const mockData: Payer[] = [
 
 type InputPayerProps = {
   onSelectPayer?: (payer: Payer) => void;
+  onClear?: () => void;
   value?: string | undefined;
   disabled?: boolean;
 };
 
-const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value }) => {
+const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, onClear, value }) => {
   const gridRef = useRef<AgGridReact>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState<Payer | null>(null);
@@ -182,6 +183,7 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value }) => {
         placeholder={t("choosePayer")}
         value={value}
         allowClear
+        onClear={onClear}
         onClick={() => setIsModalOpen(true)}
         suffix={
           <IoSearchOutline

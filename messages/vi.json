@@ -7179,6 +7179,10 @@
       "local": "Nội",
       "foreign": "Ngoại"
     },
+    "Filter": {
+    "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
+    "shipperRequired": "Vui lòng nhập chủ hàng"
+  },
     "containerData": {
       "exportContainer": "Container hàng xuất khẩu",
       "importContainer": "Container hàng nhập khẩu",

@@ -26,11 +26,12 @@ const mockData: Barge[] = [
 
 type InputBargeProps = {
     onSelectBarge?: (barge: Barge) => void;
+    onClear?: () => void;
     value?: string;
     disabled?: boolean;
 };
 
-const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled }) => {
+const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, onClear, value, disabled }) => {
     const gridRef = useRef<AgGridReact>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState<Barge | null>(null);
@@ -95,6 +96,7 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
                 className="input-container"
                 onClick={handleOpenModal}
                 allowClear
+                onClear={onClear}
                 suffix={
                     <IoSearchOutline
                         size={20}

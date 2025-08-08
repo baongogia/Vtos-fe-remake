@@ -7604,6 +7604,10 @@
       "local": "Local",
       "foreign": "Foreign"
     },
+    "Filter":{
+      "validationError": "Please check the information before switching to fee calculation",
+      "shipperRequired": "Please enter shipper"
+    },
     "containerData": {
       "exportContainer": "Export container",
       "importContainer": "Import container",
@@ -7776,5 +7780,9 @@
     "payerPaymentType": "Payment type",
     "payer": "Payment Object",
     "choosePayer": "Choose payment object"
+  },
+  "Filter": {
+    "validationError": "Please check the information before switching to fee calculation",
+    "shipperRequired": "Please enter shipper"
   }
 }
