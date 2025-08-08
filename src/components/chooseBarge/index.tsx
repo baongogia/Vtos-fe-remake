@@ -1,11 +1,12 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Modal, Button, Input } from "antd";
+import { Modal, Button } from "antd";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { IoSearchOutline } from "react-icons/io5";
+import CInputLabel from "../basicUI/CInputLabel";
 
 export type Barge = {
     code: string;
@@ -35,10 +36,10 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
     const mes = useTranslations("HandleNotion");
     const columnDefs = useMemo<ColDef[]>(
         () => [
-            { headerName: "Mã sà lan", field: "code", width: 120, editable: false },
+            { headerName: "Mã sà lan", field: "code", width: 160, editable: false },
             { headerName: "Tên sà lan", field: "name", flex: 1, editable: false },
-            { headerName: "Năm", field: "year", width: 100, editable: false },
-            { headerName: "Chuyến", field: "trip", width: 100, editable: false },
+            { headerName: "Năm", field: "year", width: 160, editable: false },
+            { headerName: "Chuyến", field: "trip", width: 160, editable: false },
         ],
         []
     );
@@ -81,7 +82,7 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
 
     const handleModalOk = (count: number) => {
         const newBarges: Barge[] = [];
-        
+
         for (let i = 0; i < count; i++) {
             const newBarge: Barge = {
                 code: `NEW${Date.now()}_${i}`, // Tạo mã tạm thời
@@ -99,18 +100,24 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
         }
     };
 
+    const handleOpenModal = () => {
+        if (disabled) return;
+        setIsModalOpen(true);
+    };
+
     return (
         <div className="modalChooseShip">
-            <Input
-                placeholder="Chọn sà lan"
+            <CInputLabel
+                style={{ width: "100%", height: 36 }}
+                label="Chọn sà lan"
                 value={value}
                 className="input-container"
-                onClick={() => setIsModalOpen(true)}
+                onClick={handleOpenModal}
                 suffix={
                     <IoSearchOutline
                         size={20}
-                        style={{ color: "#EFB008" }}
-                        onClick={() => setIsModalOpen(true)}
+                        style={{ color: disabled ? "#bfbfbf" : "#EFB008", cursor: disabled ? "not-allowed" : "pointer" }}
+                        onClick={handleOpenModal}
                     />
                 }
                 disabled={disabled}
@@ -151,6 +158,7 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
                     showActionButtons={true}
                     actionButtonsProps={{
                         hideDelete: true,
+                        hideAdd: true,
                         showAddRowsModal: true,
                         modalInitialCount: 1,
                         onModalOk: handleModalOk,

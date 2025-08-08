@@ -1,11 +1,12 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Modal, Button, Input } from "antd";
+import { Modal, Button } from "antd";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { IoSearchOutline } from "react-icons/io5";
+import CInputLabel from "../basicUI/CInputLabel";
 
 export type Payer = {
     code: string;
@@ -34,18 +35,18 @@ type InputPayerProps = {
     disabled?: boolean;
 };
 
-const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value, disabled }) => {
+const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value }) => {
     const gridRef = useRef<AgGridReact>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState<Payer | null>(null);
     const mes = useTranslations("HandleNotion");
     const columnDefs = useMemo<ColDef[]>(
         () => [
-            { headerName: "Mã ĐT", field: "code", width: 120 , editable:false},
-            { headerName: "MST", field: "taxCode", width: 120},
+            { headerName: "Mã ĐT", field: "code", width: 140, editable: false },
+            { headerName: "MST", field: "taxCode", width: 140 },
             { headerName: "Tên", field: "name", flex: 1 },
             { headerName: "Địa chỉ", field: "address", flex: 1 },
-            { headerName: "HTTT", field: "paymentType", width: 120, editable:false  },
+            { headerName: "HTTT", field: "paymentType", width: 140, editable: false },
         ],
         []
     );
@@ -78,24 +79,24 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value, disabled 
 
     const handleRowClicked = (event: { data: Payer; column?: { getColId: () => string } }) => {
         const payer = event.data;
-            if (payer.code && !payer.code.startsWith('NEW')) {
-                if (onSelectPayer) {
-                    onSelectPayer(payer);
-                }
-                setIsModalOpen(false);
+        if (payer.code && !payer.code.startsWith('NEW')) {
+            if (onSelectPayer) {
+                onSelectPayer(payer);
             }
+            setIsModalOpen(false);
+        }
     };
 
     const handleModalOk = (count: number) => {
         const newPayers: Payer[] = [];
-        
+
         for (let i = 0; i < count; i++) {
             const newPayer: Payer = {
                 code: `NEW${Date.now()}_${i}`, // Tạo mã tạm thời
                 taxCode: "", // MST
                 name: "", // Tên
                 address: "", // Địa chỉ
-                paymentType: "Thu ngay" 
+                paymentType: "Thu ngay"
             };
             newPayers.push(newPayer);
         }
@@ -109,10 +110,10 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value, disabled 
 
     return (
         <div className="modalChooseShip">
-            <Input
-                placeholder="Chọn đối tượng thanh toán"
+            <CInputLabel
+                style={{width:"100%", height: 36}}
+                label="ĐTTT"
                 value={value}
-                className="input-container"
                 onClick={() => setIsModalOpen(true)}
                 suffix={
                     <IoSearchOutline
@@ -121,8 +122,6 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value, disabled 
                         onClick={() => setIsModalOpen(true)}
                     />
                 }
-                disabled={disabled}
-                readOnly
             />
             <Modal
                 title="Chọn đối tượng thanh toán"

@@ -25,8 +25,8 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
   const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
   const [payerName, setPayerName] = useState("");
+  const [payerAddress, setPayerAddress] = useState("");
   const [showBargeInput, setShowBargeInput] = useState(false);
-  const [bargeName, setBargeName] = useState("");
   
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },
@@ -51,16 +51,18 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
       address: payer?.address
     });
     setPayerName(payer?.name || "");
+    setPayerAddress(payer?.address || "");
   };
 
   const handleSelectBarge = (barge: any) => {
-    form.setFieldsValue({ 
+    const info = barge?.name ? `${barge?.code}/${barge?.year}/${barge?.trip}` : "";
+    form.setFieldsValue({
+      bargeInfo: info,
       bargeCode: barge?.code,
       bargeName: barge?.name,
       bargeYear: barge?.year,
-      bargeTrip: barge?.trip
+      bargeTrip: barge?.trip,
     });
-    setBargeName(barge?.name || "");
   };
 
   const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
@@ -69,137 +71,149 @@ export default function Filter({ setSelectedShipKey }: FilterProps) {
     if (!checked) {
       // Reset barge data when uncheck
       form.setFieldsValue({ 
+        bargeInfo: "",
         bargeCode: "",
         bargeName: "",
         bargeYear: "",
         bargeTrip: ""
       });
-      setBargeName("");
     }
   };
 
-  return (
-    <Card className="order-info-card" title={t("orderInfo")}>
-      <Form form={form} layout="vertical" className="order-form">
-        {/* Row 1 */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="orderDate">
-              <CdatePicker
-                label={t("orderDate")}
-                style={{ width: "100%", height: 36 }}
-                defaultValue={dayjs("2025-08-01 11:29:12")}
-                showTime
-                format="DD/MM/YYYY HH:mm:ss"
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="shipKey" required>
-              <InputShip
-                style={{ width: "100%", height: 36 }}
-                onSelectShip={handleSelectShip}
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="attachService" valuePropName="checked">
-              <CcheckBox>{t("attachService")}</CcheckBox>
-            </Form.Item>
-          </Col>
-        </Row>
+  const handleAttachedServiceChange = (e: CheckboxChangeEvent) => {
+    const checked = e.target.checked;
+    if (!checked) {
+    }
+  };
 
-        {/* Row 2 */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="method">
-              <Cselect
-                options={methodOptions}
-                label={t("method")}
-                defaultValue="HA_BAI_XUAT_TAU"
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="shipper" required>
-              <CInputLabel label={t("shipper")} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <div className="representative-section">
-              <Row gutter={[8, 8]}>
-                <Col xs={24} sm={8} md={8} lg={8}>
-                  <Form.Item name="idPhone">
-                    <CInputLabel label={t("idPhone")} />
+  const displayPayerName = payerName?.trim() ? payerName : `${t("paymentObjectName")}`;
+  const displayPayerAddress = payerAddress?.trim() ? payerAddress : `${t("address")}`;
+
+  return (
+    <>
+      <Card className="order-info-card" title={t("orderInfo")}>
+        <Form form={form} layout="vertical" className="order-form">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={6} lg={6}>
+              <Form.Item name="orderDate">
+                <CdatePicker
+                  label={t("orderDate")}
+                  style={{ width: "100%", height: 36 }}
+                  defaultValue={dayjs("2025-08-01 11:29:12")}
+                  showTime
+                  format="DD/MM/YYYY HH:mm:ss"
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={6}>
+              <Form.Item name="shipKey" required>
+                <InputShip
+                  style={{ width: "100%", height: 36 }}
+                  onSelectShip={handleSelectShip}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={6}>
+              <Form.Item name="attachService" valuePropName="checked">
+                <CcheckBox onChange={handleAttachedServiceChange}>{t("attachService")}</CcheckBox>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={6} lg={6}>
+              <Form.Item name="method">
+                <Cselect
+                  options={methodOptions}
+                  label={t("method")}
+                  defaultValue="HA_BAI_XUAT_TAU"
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={6}>
+              <Form.Item name="shipper" required>
+                <CInputLabel label={t("shipper")} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <div className="representative-section">
+                <Row gutter={[8, 8]}>
+                  <Col xs={24} sm={8} md={8} lg={8}>
+                    <Form.Item name="idPhone">
+                      <CInputLabel label={t("idPhone")} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={8} md={8} lg={8}>
+                    <Form.Item name="representativeName">
+                      <CInputLabel label={t("representativeName")} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={8} md={8} lg={8}>
+                    <Form.Item name="email">
+                      <CInputLabel label={t("email")} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </div>
+            </Col>
+          </Row>
+
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item name="note">
+                <CInputLabel label={t("note")} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Row gutter={[16, 16]}>
+                <Col xs={24} sm={12} md={6} lg={6}>
+                  <Form.Item name="barge" valuePropName="checked">
+                    <CcheckBox onChange={handleBargeCheckboxChange}>{t("barge")}</CcheckBox>
                   </Form.Item>
                 </Col>
-                <Col xs={24} sm={8} md={8} lg={8}>
-                  <Form.Item name="representativeName">
-                    <CInputLabel label={t("representativeName")} />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={8} md={8} lg={8}>
-                  <Form.Item name="email">
-                    <CInputLabel label={t("email")} />
+                <Col xs={24} sm={12} md={18} lg={18}>
+                  <Form.Item name="bargeInfo">
+                    <InputBarge onSelectBarge={handleSelectBarge} disabled={!showBargeInput} />
                   </Form.Item>
                 </Col>
               </Row>
-            </div>
-          </Col>
-        </Row>
+            </Col>
+          </Row>
 
-        {/* Row 3 */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Form.Item name="note">
-              <CInputLabel label={t("note")} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={12} lg={12}>
-            <Row gutter={[16, 16]}>
-              <Col xs={24} sm={12} md={6} lg={6}>
-                <Form.Item name="barge" valuePropName="checked">
-                  <CcheckBox onChange={handleBargeCheckboxChange}>{t("barge")}</CcheckBox>
-                </Form.Item>
-              </Col>
-              <Col xs={24} sm={12} md={18} lg={18}>
-                <Form.Item name="bargeCode">
-                  <InputBarge onSelectBarge={handleSelectBarge} value={bargeName} disabled={!showBargeInput} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item name="paymentObject">
+                <InputPayer onSelectPayer={handleSelectPayer} value={payerName} />
+              </Form.Item>
+              <Form.Item name="paymentMethod" required>
+                <Cselect
+                  label="HTTT"
+                  options={paymentMethodOptions}
+                  defaultValue="THU_NGAY"
+                />
+              </Form.Item>
+            </Col>
 
-        {/* Row 4 */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="paymentObject">
-              <InputPayer onSelectPayer={handleSelectPayer} value={payerName} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <div className="info-text-container">
-              <FileTextOutlined style={{ color: "#1890ff" }} />
-              <span>{t("paymentObjectName")}</span>
-            </div>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <Form.Item name="paymentMethod" required>
-              <Cselect
-                options={paymentMethodOptions}
-                defaultValue="THU_NGAY"
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} sm={12} md={6} lg={6}>
-            <div className="info-text-container">
-              <HomeOutlined style={{ color: "#1890ff" }} />
-              <span>{t("address")}</span>
-            </div>
-          </Col>
-        </Row>
-      </Form>
-    </Card>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Form.Item>
+                <div className="info-text-container" style={{ minHeight: 36, display: "flex", alignItems: "center" }}>
+                  <FileTextOutlined style={{ color: "#1890ff" }} />
+                  <span>{displayPayerName}</span>
+                </div>
+              </Form.Item>
+              <Form.Item>
+                <div className="info-text-container" style={{ minHeight: 36, display: "flex", alignItems: "center" }}>
+                  <HomeOutlined style={{ color: "#1890ff" }} />
+                  <span>{displayPayerAddress}</span>
+                </div>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Card>
+      
+      {/* Attached Services Component */}
+      
+    </>
   );
 }
