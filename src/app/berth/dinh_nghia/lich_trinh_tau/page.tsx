@@ -153,7 +153,7 @@ function TrainSchedule() {
       // Convert port data format
       const formattedPorts = resTerminal?.data.data.map(
         (port: any) =>
-          `${port.nationCode} : ${port.terminalCode} : ${port.terminalVi}`
+          `${port.nationCode} : ${port.terminalCode} : ${port.terminalName}`
       );
       setOriginalPorts(formattedPorts); // Lưu danh sách gốc
       setAvailablePorts(formattedPorts);

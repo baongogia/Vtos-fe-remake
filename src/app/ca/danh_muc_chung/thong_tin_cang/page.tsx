@@ -238,8 +238,8 @@ function TerminalInformation() {
           </Col>
         </Row>
 
-        {createFormItem("terminalVi", t("PortName"), true)}
-        {createFormItem("terminalEng", t("EnName"))}
+        {createFormItem("terminalName", t("PortName"), true)}
+        {createFormItem("terminalEnglishName", t("EnName"))}
 
         {/* Thông tin liên hệ */}
         <div
@@ -268,9 +268,9 @@ function TerminalInformation() {
         </div>
 
         <Row gutter={12}>
-          <Col span={12}>{createFormItem("vatCD", t("taxCode"), true)}</Col>
+          <Col span={12}>{createFormItem("vatCode", t("taxCode"), true)}</Col>
           <Col span={12}>
-            {createFormItem("regName", t("registrationName"), true)}
+            {createFormItem("registerName", t("registrationName"), true)}
           </Col>
         </Row>
 
