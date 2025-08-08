@@ -1,12 +1,13 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Modal, Button } from "antd";
-import { ColDef } from "@ag-grid-community/core";
+import { Modal } from "antd";
+import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { IoSearchOutline } from "react-icons/io5";
 import CInputLabel from "../basicUI/CInputLabel";
+import Cbutton from "../basicUI/Cbutton";
 
 export type Barge = {
     code: string;
@@ -34,12 +35,13 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState<Barge | null>(null);
     const mes = useTranslations("HandleNotion");
+    const t = useTranslations("InputBarge")
     const columnDefs = useMemo<ColDef[]>(
         () => [
-            { headerName: "Mã sà lan", field: "code", width: 160, editable: false },
-            { headerName: "Tên sà lan", field: "name", flex: 1, editable: false },
-            { headerName: "Năm", field: "year", width: 160, editable: false },
-            { headerName: "Chuyến", field: "trip", width: 160, editable: false },
+            { headerName: t("bargeCode"), field: "code", width: 160, editable: false },
+            { headerName: t("bargeName"), field: "name", flex: 1, editable: false },
+            { headerName: t("bargeYear"), field: "year", width: 160, editable: false },
+            { headerName: t("bargeVoy"), field: "voy", width: 160, editable: false },
         ],
         []
     );
@@ -70,34 +72,12 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
         setIsModalOpen(false);
     };
 
-    const handleRowClicked = (event: { data: Barge; column?: { getColId: () => string } }) => {
+    const handleRowDoubleClicked = (event: RowDoubleClickedEvent) => {
         const barge = event.data;
-        if (barge.code && !barge.code.startsWith('NEW')) {
             if (onSelectBarge) {
                 onSelectBarge(barge);
             }
             setIsModalOpen(false);
-        }
-    };
-
-    const handleModalOk = (count: number) => {
-        const newBarges: Barge[] = [];
-
-        for (let i = 0; i < count; i++) {
-            const newBarge: Barge = {
-                code: `NEW${Date.now()}_${i}`, // Tạo mã tạm thời
-                name: "", // Tên sà lan
-                year: "", // Năm
-                trip: "", // Chuyến
-            };
-            newBarges.push(newBarge);
-        }
-
-        mockData.unshift(...newBarges);
-
-        if (gridRef.current?.api) {
-            gridRef.current.api.applyTransaction({ add: newBarges });
-        }
     };
 
     const handleOpenModal = () => {
@@ -106,11 +86,11 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
     };
 
     return (
-        <div className="modalChooseShip">
+        <div className="modalChooseBarge">
             <CInputLabel
                 style={{ width: "100%", height: 36 }}
-                label="Sà lan"
-                placeholder="Chọn sà lan"
+                label={t("barge")}
+                placeholder={t("chooseBarge")}
                 value={value}
                 className="input-container"
                 onClick={handleOpenModal}
@@ -120,26 +100,29 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
                         size={20}
                         style={{ color: disabled ? "#bfbfbf" : "#EFB008", cursor: disabled ? "not-allowed" : "pointer" }}
                         onClick={handleOpenModal}
-                        
                     />
                 }
                 disabled={disabled}
                 readOnly
             />
             <Modal
-                title="Chọn sà lan"
+                title={t("chooseBarge")}
                 open={isModalOpen}
-                width={1200}
+                width={1000}
                 onCancel={handleCancel}
                 onOk={handleOk}
-                className="modal-barge-container"
+                className="modal-barge"
                 footer={[
-                    <Button key="submit" type="primary" onClick={handleOk} disabled={!selectedRow}>
-                        Chọn
-                    </Button>,
-                    <Button onClick={handleCancel} danger key="back">
-                        Đóng
-                    </Button>,
+                    <Cbutton key="submit" onClick={handleOk}>
+                        {t("choose")}
+                    </Cbutton>,
+                    <Cbutton
+                        onClick={handleCancel}
+                        origin={{ color: "white", bgcolor: "#D83232" }}
+                        key="back"
+                    >
+                        {t("cancel")}
+                    </Cbutton>,
                 ]}
             >
                 <AgGridComponent
@@ -149,24 +132,9 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, value, disabled 
                     maxRowsVisible={10}
                     rowSelection="single"
                     onRowSelected={handleRowSelected}
-                    onRowClicked={handleRowClicked}
-                    gridOptions={{
-                        suppressRowClickSelection: true,
-                        suppressCellFocus: false,
-                        allowRowSelectionWithKeyboard: false,
-                        suppressRowDeselection: false
-                    }}
+                    onRowDoubleClicked={handleRowDoubleClicked}
                     loading={false}
                     showSearch={true}
-                    showActionButtons={true}
-                    actionButtonsProps={{
-                        hideDelete: true,
-                        hideAdd: true,
-                        showAddRowsModal: true,
-                        modalInitialCount: 1,
-                        onModalOk: handleModalOk,
-                    }}
-
                     inputSearchProps={{
                         id: "filter-text-box",
                         placeholder: mes("search"),

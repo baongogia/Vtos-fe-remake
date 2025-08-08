@@ -8,7 +8,7 @@
   }
 }
 
-.modal-container {
+.modal-barge {
   position: relative;
   &__search {
     position: absolute;
@@ -16,8 +16,9 @@
     right: 24px;
   }
 }
-.modal-container .ant-modal-footer {
+.modal-barge .ant-modal-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 8px;
 }
+

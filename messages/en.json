@@ -2542,7 +2542,8 @@
     "fromDate": "From date",
     "selectYear": "Select year",
     "year": "Year",
-    "quarter": "Quarter"
+    "quarter": "Quarter",
+    "payerCode": "PayerCode"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -7638,7 +7639,7 @@
       "otherYard": "Unload at other yard"
     },
     "paymentMethodOptions": {
-      "collectImmediately": "COLLECT IMMEDIATELY",
+      "collectImmediately": "PAY NOW",
       "payLater": "PAY LATER",
       "bankTransfer": "BANK TRANSFER"
     },
@@ -7690,5 +7691,30 @@
     "lenh_ha_cont_hang": "Full Container Unloading Order",
     "lenh_cap_cont_rong": "Empty Container Release Order",
     "lenh_giao_cont_hang": "Full Container Delivery Order"
+  },
+  "InputBarge": {
+    "barge": "Barge",
+    "chooseBarge": "Choose barge",
+    "choose": "Choose",
+    "cancel": "Cancel",
+    "bargeCode": "Barge Code",
+    "bargeName": "Barge Name",
+    "bargeYear": "Year",
+    "bargeVoy": "Voyage"
+  },
+  "AttachedServicesGrid": {
+    "Check": "Check",
+    "planCode": "Plan code",
+    "planName": "Plan name",
+    "containerQuantity": "Container quantity"
+  },
+  "InputPayer": {
+    "payerCode": "Payer code",
+    "payerTaxCode": "Tax code",
+    "payerName": "Name",
+    "payerAddress": "Address",
+    "payerPaymentType": "Payment type",
+    "payer": "Payment Object",
+    "choosePayer": "Choose payment object"
   }
 }

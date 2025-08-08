@@ -1332,7 +1332,6 @@ const ProductManifest: React.FC = () => {
             )
           );
 
-          // Cuộn đến dòng lỗi đầu tiên nếu có thể
           if (
             gridRef.current &&
             gridRef.current.api &&

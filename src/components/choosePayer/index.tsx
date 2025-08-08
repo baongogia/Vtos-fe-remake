@@ -102,13 +102,14 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState<Payer | null>(null);
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("InputPayer")
   const columnDefs = useMemo<ColDef[]>(
     () => [
-      { headerName: "Mã ĐT", field: "code", width: 140, editable: false },
-      { headerName: "MST", field: "taxCode", width: 140 },
-      { headerName: "Tên", field: "name", flex: 1 },
-      { headerName: "Địa chỉ", field: "address", flex: 1 },
-      { headerName: "HTTT", field: "paymentType", width: 140, editable: false },
+      { headerName: t("payerCode"), field: "code", flex: 1, editable: false },
+      { headerName: t("payerTaxCode"), field: "taxCode", flex: 1 },
+      { headerName: t("payerName"), field: "name", flex: 1 },
+      { headerName: t("payerAddress"), field: "address", flex: 1 },
+      { headerName: t("payerPaymentType"), field: "paymentType", flex:1, editable: false },
     ],
     []
   );
@@ -177,8 +178,8 @@ const InputPayer: React.FC<InputPayerProps> = ({ onSelectPayer, value }) => {
     <div className="modalChooseShip">
       <CInputLabel
         style={{ width: "100%", height: 36 }}
-        label="ĐTTT"
-        placeholder="Chọn đối tượng thanh toán"
+        label={t("payer")}
+        placeholder={t("choosePayer")}
         value={value}
         allowClear
         onClick={() => setIsModalOpen(true)}

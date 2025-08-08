@@ -7348,5 +7348,39 @@
     "dvt": "ĐVT",
     "loaiCongViec": "Loại công việc",
     "ptgn": "PTGN"
+  },
+  "InputBarge": {
+    "barge": "Sà lan",
+    "chooseBarge": "Chọn sà lan",
+    "choose": "Chọn",
+    "cancel": "Hủy",
+    "bargeCode": "Mã sà lan",
+    "bargeName": "Tên sà lan",
+    "bargeYear": "Năm",
+    "bargeVoy": "Chuyến"
+  },
+  "AttachedServicesGrid": {
+    "Check": "Chọn",
+    "planCode": "Mã phương án",
+    "planName": "Tên phương án",
+    "containerQuantity": "Số lượng container"
+  },
+  "InputPayer": {
+    "payerCode": "Mã ĐT",
+    "payerTaxCode": "Mã số thuế",
+    "payerName": "Tên",
+    "payerAddress": "Địa chỉ",
+    "payerPaymentType": "HTTT",
+    "payer": "ĐTTT",
+    "choosePayer": "Chọn ĐTTT"
+  },
+  "TrainSchedule": {
+    "clear": "Xóa",
+    "serviceCode": "Mã dịch vụ",
+    "serviceName": "Tên dịch vụ",
+    "destinationPort": "Cảng đích",
+    "name": "Tên",
+    "select": "Chọn",
+    "selectServiceCode": "Vui lòng nhập mã dịch vụ"
   }
 }
