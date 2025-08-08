@@ -7254,7 +7254,10 @@
     "cntrClass": "Hướng",
     "sealNo": "Số chì",
     "temperature": "Nhiệt độ",
-    "dangerousCode": "Mã nguy hiểm"
+    "dangerousCode": "Mã nguy hiểm",
+    "Cutofftime": "Hạn lệnh *",
+    "FreetimeforContainer": "Hạn lưu cont *",
+    "cutoffTimeRequired": "Vui lòng không được để trống!!"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

@@ -6,6 +6,7 @@ import Filter from "./filter";
 import ContainerList from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import { Radio } from "antd";
+import "./index.scss";
 
 export default function DeliveryOrderContainer() {
   const [selectedView, setSelectedView] = useState<string>("containerList");
@@ -14,6 +15,9 @@ export default function DeliveryOrderContainer() {
   return (
     <LayoutContent
       layoutType={3}
+      option={{
+        floatButton: true,
+      }}
       content1={
         <div className="delivery-order-page">
           <Filter />
