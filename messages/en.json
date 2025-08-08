@@ -7678,7 +7678,10 @@
     "cntrClass": "CntrClass",
     "sealNo": "Seal",
     "temperature": "Temperature",
-    "dangerousCode": "Dangerous Code"
+    "dangerousCode": "Dangerous Code",
+    "Cutofftime": "Cut-off time",
+    "FreetimeforContainer": "Free time for container",
+    "cutoffTimeRequired": "Please do not leave blank!"
   },
   "SiderBilling": {
     "billing": "Billing",

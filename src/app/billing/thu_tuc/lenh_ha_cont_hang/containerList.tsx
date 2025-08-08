@@ -102,18 +102,18 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
         label: string;
       }> = [
           { field: "cntrNo", label: t("containerNo") },
-          { field: "bookingNo", label: t("bookingNo") },
+          // { field: "bookingNo", label: t("bookingNo") },
           { field: "localSztp", label: t("internalSize") },
           { field: "oprCD", label: t("operatingCarrier") },
-          { field: "isoSztp", label: t("isoSize") },
+          // { field: "isoSztp", label: t("isoSize") },
           { field: "pod", label: t("portOfDischarge") },
           { field: "fpod", label: t("portOfDestination") },
           { field: "cargoTypeCD", label: t("cargoType") },
           { field: "cmdWeight", label: t("cmdWeight") },
           { field: "isLocal", label: t("isLocal") },
-          { field: "sealNo", label: "Seal H/Tàu" },
-          { field: "sealNo1", label: "Seal H/Quan" },
-          { field: "terminalCD", label: t("terminalCD") },
+          // { field: "sealNo", label: "Seal H/Tàu" },
+          // { field: "sealNo1", label: "Seal H/Quan" },
+          // { field: "terminalCD", label: t("terminalCD") },
         ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -149,6 +149,20 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
     },
     [t, mes]
   );
+  useEffect(() => {
+    store.dispatch(clearAllItemErrors());
+    if (rowData.length > 0) {
+      rowData.forEach(row => {
+        validateRowData(row);
+      });
+    }
+  }, [t, mes]);
+
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.refreshHeader(); 
+    }
+  }, [itemErrorsFromRedux]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -675,14 +689,10 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      if (duplicateCusIDs.length > 0) {
-        showError(mes("error.duplicateIDs"));
-        return;
-      }
-
       const newRows = editedRows.filter((row) => !row.id);
       try {
-        const invalidRows = newRows.filter((row) => !validateRowData(row));
+        const rowsToValidate = editedRows;
+        const invalidRows = rowsToValidate.filter((row) => !validateRowData(row));
         if (invalidRows.length > 0) {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -767,7 +777,6 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
           } catch (error: any) {
             hasAddErrors = true;
             addErrorCount = newRows.length;
-            console.log("Error from AddCreditLenhHaContHang:", error);
             showError(mes("error.processingRows", { error: error.response?.data?.message || "Lỗi khi lưu dữ liệu", count: addErrorCount }));
           }
         }
@@ -885,16 +894,7 @@ export default function ContainerList({ selectedShipKey, rowData, setRowData }: 
         onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
-        columnFlex={0}
         rowSelection="multiple"
-        headerHeight={40}
-        defaultColDef={{
-          resizable: true,
-          sortable: true,
-          filter: true,
-          flex: 1,
-          minWidth: 100,
-        }}
         showActionButtons={true}
         actionButtonsProps={{
           onSave: onSave,

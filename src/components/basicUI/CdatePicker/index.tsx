@@ -16,6 +16,7 @@ type MyDatePickerProps = Pick<
   | "className"
   | "picker"
   | "defaultValue"
+  | "allowClear"
 > & {
   label?: string; // Label hiển thị
 };
