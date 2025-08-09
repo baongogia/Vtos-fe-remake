@@ -1,23 +1,16 @@
 .unload-cont-page {
   .header-card {
-    margin-bottom: 16px;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
     .page-title {
-      margin: 0;
       color: #1890ff;
       font-weight: 600;
       text-align: center;
     }
-
-    .order-info-card .order-form .ant-checkbox-wrapper {
-      margin-top: 0 !important;
-    }
   }
 
   .order-info-card {
-    margin-bottom: 16px;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
@@ -33,8 +26,6 @@
 
     .order-form {
       .ant-form-item {
-        margin-bottom: 16px;
-
         .ant-form-item-label {
           label {
             font-weight: 500;
@@ -43,7 +34,6 @@
             &::after {
               content: " *";
               color: #ff4d4f;
-              margin-left: 4px;
             }
 
             &:not(.ant-form-item-required)::after {
@@ -54,7 +44,6 @@
       }
 
       .ant-checkbox-wrapper {
-        margin-top: 0;
         font-weight: 500;
         display: flex;
         align-items: center;
@@ -65,7 +54,6 @@
         display: flex;
         align-items: center;
         height: 36px;
-        margin-top: 0;
         gap: 8px;
         color: #666;
         font-size: 14px;
@@ -74,7 +62,6 @@
       .section-title {
         font-weight: 600;
         color: #262626;
-        margin-bottom: 8px;
         font-size: 14px;
         height: 36px;
         display: flex;
@@ -85,7 +72,6 @@
         .section-title {
           font-weight: 600;
           color: #262626;
-          margin-bottom: 8px;
           font-size: 14px;
         }
       }
@@ -93,7 +79,6 @@
   }
 
   .action-buttons-card {
-    margin-bottom: 16px;
     border-radius: 8px;
 
     .action-buttons-container {
@@ -214,6 +199,10 @@
       }
     }
   }
+
+  .ant-card-body {  
+    padding: 18px !important;
+  }
 }
 
 // Responsive design
@@ -245,19 +234,6 @@
     }
   }
 }
-
-@media (max-width: 576px) {
-  .unload-cont-page {
-    .order-info-card {
-      .order-form {
-        .ant-row {
-          .ant-col {
-            margin-bottom: 8px;
-          }
-        }
-      }
-    }
-
     .action-buttons-card {
       .action-buttons-container {
         .left-buttons {
@@ -272,5 +248,3 @@
         }
       }
     }
-  }
-}

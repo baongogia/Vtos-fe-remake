@@ -75,10 +75,10 @@ const InputBarge: React.FC<InputBargeProps> = ({ onSelectBarge, onClear, value, 
 
     const handleRowDoubleClicked = (event: RowDoubleClickedEvent) => {
         const barge = event.data;
-            if (onSelectBarge) {
-                onSelectBarge(barge);
-            }
-            setIsModalOpen(false);
+        if (onSelectBarge) {
+            onSelectBarge(barge);
+        }
+        setIsModalOpen(false);
     };
 
     const handleOpenModal = () => {

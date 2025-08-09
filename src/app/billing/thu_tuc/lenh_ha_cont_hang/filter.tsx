@@ -54,8 +54,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
     setSelectedShipKey(selectedShip.shipKey);
   };
 
-    const handleSelectPayer = (payer: any) => {
-    form.setFieldsValue({ 
+  const handleSelectPayer = (payer: any) => {
+    form.setFieldsValue({
       paymentObject: payer?.code,
       paymentObjectName: payer?.name,
       address: payer?.address
@@ -65,7 +65,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
   };
 
   const handleClearPayer = () => {
-    form.setFieldsValue({ 
+    form.setFieldsValue({
       paymentObject: "",
       paymentObjectName: "",
       address: ""
@@ -142,98 +142,91 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
               />
             </Form.Item>
           </Col>
-                                <Col xs={24} sm={12} md={6} lg={6}>
-                        <Form.Item 
-                          name="shipKey" 
-                          rules={[{ required: true, message: mes("warning.selectShipFirst") }]}
-                        >
-                          <InputShip
-                            style={{ width: "100%", height: 36 }}
-                            onSelectShip={handleSelectShip}
-                          />
-                        </Form.Item>
-                      </Col>
+          <Col xs={24} sm={12} md={6} lg={6}>
+            <Form.Item
+              name="shipKey"
+              rules={[{ required: true, message: mes("warning.selectShipFirst") }]}
+            >
+              <InputShip
+                style={{ width: "100%", height: 36 }}
+                onSelectShip={handleSelectShip}
+              />
+            </Form.Item>
+          </Col>
           <Col xs={24} sm={12} md={6} lg={6}>
             <Form.Item name="attachService" valuePropName="checked">
               <CcheckBox onChange={handleAttachedServiceChange}>{t("attachService")}</CcheckBox>
             </Form.Item>
           </Col>
         </Row>
-                  {showAttachedServices ? (
-            <Row gutter={[16, 16]}>
+        {showAttachedServices ? (
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <Row gutter={[16, 16]}>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item name="method">
+                    <Cselect
+                      options={methodOptions}
+                      label={t("method")}
+                      defaultValue="HA_BAI_XUAT_TAU"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item
+                    name="shipper"
+                    rules={[{ required: true, message: t("Filter.shipperRequired") }]}
+                  >
+                    <CInputLabel label={t("shipper")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={[16, 16]}>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item name="idPhone">
+                    <CInputLabel label={t("idPhone")} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item name="representativeName">
+                    <CInputLabel label={t("representativeName")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={[16, 16]}>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item name="email">
+                    <CInputLabel label={t("email")} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item name="note">
+                    <CInputLabel label={t("note")} />
+                  </Form.Item>
+                </Col>
+              </Row>
               <Col xs={24} sm={12} md={12} lg={12}>
-                <div 
-                  style={{
-                    transition: 'all 0.3s ease-in-out',
-                    transform: showAttachedServices ? 'translateX(0)' : 'translateX(-100%)',
-                    opacity: showAttachedServices ? 1 : 0
-                  }}
-                >
-                  <Row gutter={[16, 16]}>
-                    <Col xs={24} sm={12} md={12} lg={12}>
-                      <Form.Item name="method">
-                        <Cselect
-                          options={methodOptions}
-                          label={t("method")}
-                          defaultValue="HA_BAI_XUAT_TAU"
-                        />
-                      </Form.Item>
-                    </Col>
-                                                  <Col xs={24} sm={12} md={12} lg={12}>
-                                <Form.Item 
-                                  name="shipper" 
-                                  rules={[{ required: true, message: t("Filter.shipperRequired") }]}
-                                >
-                                  <CInputLabel label={t("shipper")} />
-                                </Form.Item>
-                              </Col>
-                  </Row>
-                  <Row gutter={[16, 16]}>
-                    <Col xs={24} sm={12} md={12} lg={12}>
-                      <Form.Item name="idPhone">
-                        <CInputLabel label={t("idPhone")} />
-                      </Form.Item>
-                    </Col>
-                    <Col xs={24} sm={12} md={12} lg={12}>
-                      <Form.Item name="representativeName">
-                        <CInputLabel label={t("representativeName")} />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  <Row gutter={[16, 16]}>
-                    <Col xs={24} sm={12} md={12} lg={12}>
-                      <Form.Item name="email">
-                        <CInputLabel label={t("email")} />
-                      </Form.Item>
-                    </Col>
-                    <Col xs={24} sm={12} md={12} lg={12}>
-                      <Form.Item name="note">
-                        <CInputLabel label={t("note")} />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </div>
-                              <Row gutter={[16, 16]} style={{ marginBottom: 0 }}>
-                  <Col xs={24} sm={12} md={6} lg={6}>
-                    <Form.Item name="barge" valuePropName="checked" style={{ marginBottom: 8 }}>
+                <Row gutter={[0, 0]}>
+                  <Col xs={24} sm={6} md={6} lg={6}>
+                    <Form.Item name="barge" valuePropName="checked">
                       <CcheckBox onChange={handleBargeCheckboxChange}>{t("barge")}</CcheckBox>
                     </Form.Item>
                   </Col>
-                  <Col xs={24} sm={12} md={18} lg={18}>
-                    <Form.Item name="bargeInfo" style={{ marginBottom: 8 }}>
+                  <Col xs={24} sm={18} md={18} lg={18}>
+                    <Form.Item name="bargeInfo">
                       <InputBarge onSelectBarge={handleSelectBarge} disabled={!showBargeInput} />
                     </Form.Item>
                   </Col>
                 </Row>
+              </Col>
               <Card
                 style={{
                   boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
                   borderRadius: 8,
-                  marginTop: 12,
                 }}
               >
                 <Row gutter={16}>
-                  <Col xs={24} sm={24} md={24} lg={24}>
+                  <Col xs={24} sm={12} md={12} lg={12}>
                     <Form.Item
                       name="paymentObject"
                       rules={[
@@ -253,6 +246,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                         defaultValue="THU_NGAY"
                       />
                     </Form.Item>
+                  </Col>
+
+                  <Col xs={24} sm={12} md={12} lg={12}>
                     <Form.Item>
                       <div
                         className="info-text-container"
@@ -283,17 +279,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                 </Row>
               </Card>
             </Col>
-                          <Col xs={24} sm={12} md={12} lg={12}>
-                <div 
-                  style={{
-                    transition: 'all 0.3s ease-in-out',
-                    transform: showAttachedServices ? 'translateX(0)' : 'translateX(100%)',
-                    opacity: showAttachedServices ? 1 : 0
-                  }}
-                >
-                  <AttachedServicesGrid isVisible={showAttachedServices} />
-                </div>
-              </Col>
+            <Col xs={24} sm={12} md={12} lg={12}>
+              <AttachedServicesGrid
+                isVisible={showAttachedServices}
+              />
+            </Col>
           </Row>
         ) : (
           <>
@@ -307,14 +297,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                   />
                 </Form.Item>
               </Col>
-                                        <Col xs={24} sm={12} md={6} lg={6}>
-                            <Form.Item 
-                              name="shipper" 
-                              rules={[{ required: true, message: t("Filter.shipperRequired") }]}
-                            >
-                              <CInputLabel label={t("shipper")} />
-                            </Form.Item>
-                          </Col>
+              <Col xs={24} sm={12} md={6} lg={6}>
+                <Form.Item
+                  name="shipper"
+                  rules={[{ required: true, message: t("Filter.shipperRequired") }]}
+                >
+                  <CInputLabel label={t("shipper")} />
+                </Form.Item>
+              </Col>
               <Col xs={24} sm={12} md={12} lg={12}>
                 <div className="representative-section">
                   <Row gutter={[8, 8]}>
@@ -344,14 +334,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={12} lg={12}>
-                <Row gutter={[16, 16]} style={{ marginBottom: 0 }}>
-                  <Col xs={24} sm={12} md={6} lg={6}>
-                    <Form.Item name="barge" valuePropName="checked" style={{ marginBottom: 0 }}>
+                <Row gutter={[0, 0]}>
+                  <Col xs={24} sm={4} md={4} lg={3}>
+                    <Form.Item name="barge" valuePropName="checked">
                       <CcheckBox onChange={handleBargeCheckboxChange}>{t("barge")}</CcheckBox>
                     </Form.Item>
                   </Col>
-                  <Col xs={24} sm={12} md={18} lg={18}>
-                    <Form.Item name="bargeInfo" style={{ marginBottom: 0 }}>
+                  <Col xs={24} sm={18} md={18} lg={13}>
+                    <Form.Item name="bargeInfo">
                       <InputBarge onSelectBarge={handleSelectBarge} disabled={!showBargeInput} />
                     </Form.Item>
                   </Col>
@@ -359,73 +349,72 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
               </Col>
             </Row>
           </>
-                  )}
-          
-          {/* Card cho trường hợp chưa tick attachService */}
-          {!showAttachedServices && (
-            <Card
-              style={{
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-                borderRadius: 8,
-                marginTop: 12,
-              }}
-            >
-              <Col span={24}>
-                <Row gutter={16} className="order-form-row">
-                  <Col xs={24} sm={12} md={12} lg={12}>
-                    <Form.Item
-                      name="paymentObject"
-                      rules={[
-                        { required: true, message: t("paymentObjectRequired") },
-                      ]}
-                    >
-                      <InputPayer
-                        onSelectPayer={handleSelectPayer}
-                        onClear={handleClearPayer}
-                        value={payerName}
-                      />
-                    </Form.Item>
-                    <Form.Item name="paymentMethod" required>
-                      <Cselect
-                        label={t("paymentMethod")}
-                        options={paymentMethodOptions}
-                        defaultValue="THU_NGAY"
-                      />
-                    </Form.Item>
-                  </Col>
+        )}
 
-                  <Col xs={24} sm={12} md={12} lg={12}>
-                    <Form.Item>
-                      <div
-                        className="info-text-container"
-                        style={{
-                          minHeight: 36,
-                          display: "flex",
-                          alignItems: "center",
-                        }}
-                      >
-                        <FileTextOutlined style={{ color: "#1890ff" }} />
-                        <span>{displayPayerName}</span>
-                      </div>
-                    </Form.Item>
-                    <Form.Item>
-                      <div
-                        className="info-text-container"
-                        style={{
-                          minHeight: 36,
-                          display: "flex",
-                          alignItems: "center",
-                        }}
-                      >
-                        <HomeOutlined style={{ color: "#1890ff" }} />
-                        <span>{displayPayerAddress}</span>
-                      </div>
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Col>
-            </Card>
-          )}
+        {/* Card cho trường hợp chưa tick attachService */}
+        {!showAttachedServices && (
+          <Card
+            style={{
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+              borderRadius: 8,
+            }}
+          >
+            <Col span={24}>
+              <Row gutter={16} className="order-form-row">
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item
+                    name="paymentObject"
+                    rules={[
+                      { required: true, message: t("paymentObjectRequired") },
+                    ]}
+                  >
+                    <InputPayer
+                      onSelectPayer={handleSelectPayer}
+                      onClear={handleClearPayer}
+                      value={payerName}
+                    />
+                  </Form.Item>
+                  <Form.Item name="paymentMethod" required>
+                    <Cselect
+                      label={t("paymentMethod")}
+                      options={paymentMethodOptions}
+                      defaultValue="THU_NGAY"
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12} md={12} lg={12}>
+                  <Form.Item>
+                    <div
+                      className="info-text-container"
+                      style={{
+                        minHeight: 36,
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <FileTextOutlined style={{ color: "#1890ff" }} />
+                      <span>{displayPayerName}</span>
+                    </div>
+                  </Form.Item>
+                  <Form.Item>
+                    <div
+                      className="info-text-container"
+                      style={{
+                        minHeight: 36,
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <HomeOutlined style={{ color: "#1890ff" }} />
+                      <span>{displayPayerAddress}</span>
+                    </div>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Col>
+          </Card>
+        )}
       </Form>
     </>
   );
@@ -433,3 +422,4 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
 
 Filter.displayName = "Filter";
 export default Filter;
+

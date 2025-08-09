@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
+import "./style.scss";
 import { useState, useRef } from "react";
 import Filter, { FilterRef } from "./filter";
 import ContainerList from "./containerList";
@@ -53,10 +54,10 @@ export default function UnloadCont() {
         <div style={{
           position:"relative"
         }}>
-          <div style={{position:"absolute", top:"30px", left:"25px", zIndex:"1000"}}><Radio.Group
+          <div style={{position:"absolute", top:"30px", left:"25px", zIndex:"1"}}><Radio.Group
         options={[
-          { label: "Danh sách container", value: "containerList" },
-          { label: "Tính cước", value: "feeCalculation" },
+          { label: t("containerList"), value: "containerList" },
+          { label: t("feeCalculation"), value: "feeCalculation" },
         ]}
         onChange={handleViewChange}
         value={selectedView}

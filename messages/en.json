@@ -7604,7 +7604,7 @@
       "local": "Local",
       "foreign": "Foreign"
     },
-    "Filter":{
+    "Filter": {
       "validationError": "Please check the information before switching to fee calculation",
       "shipperRequired": "Please enter shipper"
     },
@@ -7746,7 +7746,8 @@
     "foreign": "Foreign",
     "domestic": "Domestic",
     "hantra": "Payment Term",
-    "shiperCD": "ShiperCD"
+    "shiperCD": "ShiperCD",
+    "feeCalculation": "Fee Calculation"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7770,7 +7771,9 @@
     "Check": "Check",
     "planCode": "Plan code",
     "planName": "Plan name",
-    "containerQuantity": "Container quantity"
+    "containerQuantity": "Container quantity",
+    "cjModeCode": "CJ Mode Code",
+    "cjModeName": "CJ Mode Name"
   },
   "InputPayer": {
     "payerCode": "Payer code",

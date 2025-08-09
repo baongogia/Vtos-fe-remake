@@ -7180,9 +7180,9 @@
       "foreign": "Ngoại"
     },
     "Filter": {
-    "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
-    "shipperRequired": "Vui lòng nhập chủ hàng"
-  },
+      "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
+      "shipperRequired": "Vui lòng nhập chủ hàng"
+    },
     "containerData": {
       "exportContainer": "Container hàng xuất khẩu",
       "importContainer": "Container hàng nhập khẩu",
@@ -7321,7 +7321,8 @@
     "foreign": "Hàng Ngoại",
     "domestic": "Hàng Nội",
     "hantra": "Hạn trả",
-    "shiperCD": "Chủ Hàng"
+    "shiperCD": "Chủ Hàng",
+    "feeCalculation": "Tính cước"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7427,7 +7428,9 @@
     "Check": "Chọn",
     "planCode": "Mã phương án",
     "planName": "Tên phương án",
-    "containerQuantity": "Số lượng container"
+    "containerQuantity": "Số lượng container",
+    "cjModeCode": "Mã phương án",
+    "cjModeName": "Tên phương án"
   },
   "InputPayer": {
     "payerCode": "Mã ĐT",

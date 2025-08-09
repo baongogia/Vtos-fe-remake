@@ -1,14 +1,15 @@
 "use client";
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback, useEffect } from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { useTranslations } from "next-intl";
+import { getFindAttachServices } from "@/services/ca/api";
 
 export interface AttachedServiceItem {
-  planCode: string;
-  planName: string;
-  containerQuantity: number;
+  id: string;
+  cjModeCode: string;
+  cjModeName: string;
 }
 
 interface AttachedServicesGridProps {
@@ -22,11 +23,25 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
 }) => {
   const t = useTranslations("AttachedServicesGrid")
   const gridRef = useRef<AgGridReact>(null);
-  const [services] = useState<AttachedServiceItem[]>([
-    {planCode: "CAN", planName: "Cân container", containerQuantity: 1 },
-    {planCode: "DC", planName: "Đảo chuyển container nội bộ Cảng", containerQuantity: 2 },
-    {planCode: "HH", planName: "", containerQuantity: 0 },
-  ]);
+  const [services, setServices] = useState<AttachedServiceItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      setLoading(true);
+      try {
+        const response = await getFindAttachServices();
+        setServices(response.data?.data || []);
+      } catch (error) {
+        console.error("Error fetching attach services:", error);
+        setServices([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
   const handleSelectionChanged = useCallback(() => {
     if (gridRef.current && typeof onServicesChange === "function") {
       const gridApi = gridRef.current.api;
@@ -48,13 +63,8 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
       },
       width: 130,
     },
-    { headerName: t("planCode"), field: "planCode", editable: false },
-    { headerName: t("planName"), field: "planName", editable: false, flex: 1 },
-    {
-      headerName: t("containerQuantity"),
-      field: "containerQuantity",
-      editable: false
-    },
+    { headerName: t("cjModeCode"), field: "cjModeCode", editable: false },
+    { headerName: t("cjModeName"), field: "cjModeName", editable: false, flex: 1 },
   ];
 
   if (!isVisible) return null;
@@ -62,11 +72,13 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
   return (
     <AgGridComponent
       gridRef={gridRef}
-      loading={false}
+      loading={loading}
+      showSearch={true}
+      showActionButtons={false}
+      showExportExcel={false}
       rowData={services}
       columnDefs={columnDefs}
       rowSelection="multiple"
-      showActionButtons={false}
       onSelectionChanged={handleSelectionChanged}
     />
   );
