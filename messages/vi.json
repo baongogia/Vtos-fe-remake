@@ -7180,9 +7180,9 @@
       "foreign": "Ngoại"
     },
     "Filter": {
-    "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
-    "shipperRequired": "Vui lòng nhập chủ hàng"
-  },
+      "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
+      "shipperRequired": "Vui lòng nhập chủ hàng"
+    },
     "containerData": {
       "exportContainer": "Container hàng xuất khẩu",
       "importContainer": "Container hàng nhập khẩu",
@@ -7446,5 +7446,20 @@
     "name": "Tên",
     "select": "Chọn",
     "selectServiceCode": "Vui lòng nhập mã dịch vụ"
+  },
+  "AttachmentService": {
+    "search":"Tìm kiếm...",
+    "code": "Mã",
+    "serviceCd": "Mã dịch vụ",
+    "description": "Diễn giải",
+    "serviceName": "Tên dịch vụ",
+    "print": "In",
+    "commandType": "Loại lệnh",
+    "all": "Tất cả",
+    "liftingLowering": "Nâng hạ",
+    "stuffingCont": "Đóng container",
+    "unstuffingCont": "Rút container",
+    "transferCont": "Sang container",
+    "yardServices": "Dịch vụ bãi"
   }
 }
