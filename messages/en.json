@@ -7784,5 +7784,20 @@
   "Filter": {
     "validationError": "Please check the information before switching to fee calculation",
     "shipperRequired": "Please enter shipper"
+  },
+  "AttachmentService": {
+    "search":"Search...",
+    "code": "Code",
+    "serviceCd": "Service Code",
+    "description": "Description",
+    "serviceName": "Service Name",
+    "print": "Print",
+    "commandType": "Command Type",
+    "all": "All",
+    "liftingLowering": "Lifting/Lowering",
+    "stuffingCont": "Container stuffing",
+    "unstuffingCont": "Container unstuffing",
+    "transferCont": "Container transfer",
+    "yardServices": "Yard services"
   }
 }
