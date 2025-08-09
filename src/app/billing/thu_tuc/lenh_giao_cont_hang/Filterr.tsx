@@ -6,16 +6,16 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
-import InputPayer from "@/components/choosePayer";
-import { Card, Col, Form, Row, Modal, Button } from "antd";
+import InputPayer, { Payer } from "@/components/choosePayer";
+import { ContainerData } from "@/model/billing/containerData";
+import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Form, Modal, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useState, useImperativeHandle, forwardRef } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
 import ContainerGrid from "./ContainerInFo";
-import { ContainerData } from "@/model/billing/containerData";
 import { FilterProps } from "./indexProp";
 
 // Add ref type
@@ -33,13 +33,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const [showEmptyReturnFields, setShowEmptyReturnFields] = useState(false);
     const [isExportContainer, setIsExportContainer] = useState(false);
     const [hasAttachedService, setHasAttachedService] = useState(false);
-    const [payerName, setPayerName] = useState();
+    const [payerName, setPayerName] = useState<string>("");
     const [payerAddress, setPayerAddress] = useState("");
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
     const [selectedContainers, setSelectedContainers] = useState<
       ContainerData[]
     >([]);
+    const [containerLoading, setContainerLoading] = useState(false);
+
     const paymentMethodOptions = [
       {
         value: "THU_NGAY",
@@ -47,13 +49,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
       { value: "TRA_SAU", label: t("paymentMethodOptions.payLater") },
     ];
-    const handleSelectPayer = (payer: any) => {
+    const handleSelectPayer = (payer: Payer) => {
       form.setFieldsValue({
-        paymentObject: payer?.code,
-        paymentObjectName: payer?.name,
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
         address: payer?.address,
       });
-      setPayerName(payer?.name || "");
+      setPayerName(payer?.cusName || "");
       setPayerAddress(payer?.address || "");
     };
     const handleSelectBarge = (barge: any) => {
@@ -122,18 +124,32 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       setIsContainerModalVisible(true);
     };
 
+    const handleBillOfLadingEnter = () => {
+      const billOfLading = form.getFieldValue("billOfLading");
+      if (billOfLading?.trim()) {
+        setIsContainerModalVisible(true);
+      }
+    };
+
     const handleContainerModalClose = () => {
       setIsContainerModalVisible(false);
+      setSelectedContainers([]); // Reset selected containers when closing
+      setContainerLoading(false); // Reset loading state when closing modal
     };
 
     const handleContainerModalOk = () => {
       console.log("Selected containers:", selectedContainers);
       setContainerListData(selectedContainers);
       setIsContainerModalVisible(false);
+      setContainerLoading(false); // Reset loading state when closing modal
     };
 
     const handleContainerSelection = (containers: ContainerData[]) => {
       setSelectedContainers(containers);
+    };
+
+    const handleContainerLoadingChange = (loading: boolean) => {
+      setContainerLoading(loading);
     };
 
     // Expose form methods through ref
@@ -325,7 +341,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   {!isExportContainer && (
                     <Col span={24}>
                       <Form.Item name="billOfLading">
-                        <CInputLabel label={t("billOfLading")} />
+                        <CInputLabel
+                          label={t("billOfLading")}
+                          onPressEnter={handleBillOfLadingEnter}
+                        />
                       </Form.Item>
                     </Col>
                   )}
@@ -537,15 +556,23 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               <Button key="cancel" onClick={handleContainerModalClose}>
                 {t("cancel")}
               </Button>
-              <Button key="ok" type="primary" onClick={handleContainerModalOk}>
+              <Button
+                key="ok"
+                type="primary"
+                onClick={handleContainerModalOk}
+                loading={containerLoading}
+                disabled={containerLoading || selectedContainers.length === 0}
+              >
                 {t("ok")} ({selectedContainers.length} {t("containerSelected")})
               </Button>
             </>,
           ]}
         >
           <ContainerGrid
+            soVanDon={form.getFieldValue("billOfLading")}
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
+            onLoadingChange={handleContainerLoadingChange}
           />
         </Modal>
       </>

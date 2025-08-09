@@ -712,18 +712,62 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         gridRef.current.api.hideOverlay();
       }
     }
-  }, [loading]);
+  }, [loading, gridRef]);
 
   const overlayLoadingTemplate = `
-  <div className="containerr">
-    <div className="loading-wave">
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
+    <div style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.95);
+      z-index: 1000;
+    ">
+      <div style="
+        display: flex;
+        gap: 4px;
+        margin-bottom: 20px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: bold;
+        font-size: 32px;
+        color: #1890ff;
+      ">
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0s;">V</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.1s;">T</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.2s;">O</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.3s;">S</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.4s;">-</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.5s;">P</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.6s;">R</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.7s;">O</span>
+      </div>
+      <div style="
+        font-size: 16px;
+        color: #666;
+        font-weight: 500;
+        font-family: 'Roboto', sans-serif;
+      ">Đang tải dữ liệu...</div>
     </div>
-  </div>
-`;
+    <style>
+      @keyframes letter-bounce {
+        0%, 20%, 50%, 80%, 100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-20px);
+        }
+        60% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  `;
+
   const rowHeight = 36; // Maintained this height but content will be centered
 
   const gridHeight = useMemo(() => {
@@ -921,7 +965,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
             // Apply loading overlay immediately if needed
             if (loading) {
-              params.api.showLoadingOverlay();
+              // Small delay to ensure grid is ready
+              setTimeout(() => {
+                params.api.showLoadingOverlay();
+              }, 50);
             } else {
               params.api.hideOverlay();
             }

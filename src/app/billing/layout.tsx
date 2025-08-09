@@ -68,12 +68,12 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   }
   const rsnames = permissions.permission.map((perm) => perm.props.rsname);
   // Kiểm tra nếu URL có tồn tại trong permissions không
-  // const hasPermission =
-  //   rsnames.some((rsname) => url.startsWith(`/${rsname}`)) ||
-  //   (savedSubmodule && url === savedSubmodule);
-  // if (!hasPermission) {
-  //   router.push("/403");
-  // }
+  const hasPermission =
+    rsnames.some((rsname) => url.startsWith(`/${rsname}`)) ||
+    (savedSubmodule && url === savedSubmodule);
+  if (!hasPermission) {
+    router.push("/403");
+  }
   // Sử dụng useEffect để lưu trạng thái collapsed vào localStorage
   useEffect(() => {
     const storedCollapsed = localStorage.getItem("siderCollapsed");

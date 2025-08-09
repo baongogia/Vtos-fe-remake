@@ -7,17 +7,14 @@ import {
   clearAllItemErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
-import { ChangedValue } from "@/model/dtoUpdate";
 import { AddCreditLenhHaContHang } from "@/services/so/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Card } from "antd";
 import { useTranslations } from "next-intl";
@@ -58,22 +55,10 @@ interface TinhPhiProps {
   };
 }
 
-export default function TinhPhi({
-  showRadioButtons,
-  radioButtonsProps,
-}: TinhPhiProps) {
+export default function TinhPhi({}: TinhPhiProps) {
   const mes = useTranslations("HandleNotion");
-  const t = useTranslations("UnloadCont");
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [editedRows, setEditedRows] = useState<any[]>([]);
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
-  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
-  const [localSztpOptions, setLocalSztpOptions] = useState<
-    { oprCD: string; localSztp: string }[]
-  >([]);
-  const [cargoOptions, setCargoOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
 
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -110,10 +95,6 @@ export default function TinhPhi({
   ]);
 
   const gridRef = useRef<AgGridReact>(null);
-  const [terminalptions, setTerminalOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const offsetRef = useRef<number>(0);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -127,122 +108,6 @@ export default function TinhPhi({
       })
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
-
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      await fetchAllDropdownOptions(
-        {
-          setTerminalOptions,
-          setCargoOptions,
-        },
-        offsetRef,
-        {
-          terminal: true,
-          cargo: true,
-        }
-      );
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchAllOptions();
-  }, [fetchAllOptions]);
-
-  const fetchFilteredLocalSZPTOptions = useCallback(
-    (oprCD: string) => {
-      if (!oprCD) return [];
-      return localSztpOptions
-        .filter((item) => item.oprCD === oprCD)
-        .map((item) => item.localSztp);
-    },
-    [localSztpOptions]
-  );
-
-  const onCellValueChanged = useCallback(
-    async (event: CellValueChangedEvent) => {
-      const id = event.data.id;
-      const itemId = getItemId(event.data);
-      const { newValue } = event;
-      const fieldName: any = event.colDef.field;
-      validateField(
-        fieldName,
-        newValue,
-        true,
-        fieldName,
-        "string",
-        itemId,
-        mes
-      );
-
-      setChangedValues((prevChangedValues) => {
-        if (!id) return prevChangedValues;
-
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === id
-        );
-
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
-          ];
-        }
-      });
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
-        const allCusIDs = rowData
-          .map((row) => row.maBieuCuoc)
-          .filter((id) => id && id.trim() !== "");
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
-        if (gridRef.current && gridRef.current.api) {
-          gridRef.current.api.refreshCells({
-            force: true,
-            rowNodes: [event.node],
-          });
-        }
-
-        return updatedRows;
-      });
-    },
-    [rowData, mes]
-  );
-
-  useEffect(() => {
-    const loadRowOptions = () => {
-      const newRowOptions: Record<number, string[]> = {};
-      for (let i = 0; i < rowData.length; i++) {
-        const row = rowData[i];
-        if (row.maBieuCuoc) {
-          const options = fetchFilteredLocalSZPTOptions(row.maBieuCuoc);
-          newRowOptions[i] = options;
-        } else {
-          newRowOptions[i] = [];
-        }
-      }
-      setRowOptions(newRowOptions);
-    };
-
-    if (rowData.length > 0) {
-      loadRowOptions();
-    }
-  }, [rowData, fetchFilteredLocalSZPTOptions]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -532,7 +397,6 @@ export default function TinhPhi({
 
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        setChangedValues([]);
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -589,7 +453,6 @@ export default function TinhPhi({
         loading={false}
         rowData={rowData}
         columnDefs={columnDefs}
-        onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
         columnFlex={0}
@@ -609,8 +472,6 @@ export default function TinhPhi({
           modalInitialCount: 1,
           onModalOk: handleModalOk,
         }}
-        showRadioButtons={showRadioButtons}
-        radioButtonsProps={radioButtonsProps}
       />
     </Card>
   );

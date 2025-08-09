@@ -64,7 +64,7 @@ export default function ContainerList({
         filter: true,
       },
       {
-        field: "bookingNo",
+        field: "blNo",
         headerName: t("bookingNo"),
         sortable: true,
       },
@@ -74,7 +74,7 @@ export default function ContainerList({
         sortable: true,
       },
       {
-        field: "oprCD",
+        field: "oprCd",
         headerClass: "header-with-asterisk",
         headerName: t("operatingCarrier"),
         editable: false,
@@ -138,7 +138,7 @@ export default function ContainerList({
         },
       },
       {
-        field: "cargoTypeCD",
+        field: "cargoType",
         headerClass: "header-with-asterisk",
         headerName: t("cargoType"),
         editable: false,
@@ -172,7 +172,7 @@ export default function ContainerList({
         filter: true,
       },
       {
-        field: "tlhq",
+        field: "cTlhq",
         headerName: "TLHQ",
         editable: false,
         filter: true,
