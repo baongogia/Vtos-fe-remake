@@ -115,7 +115,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: sys("title_group_3"),
       },
       {
-        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
+        menu: "/sa/quan_tri_he_thong/thao_tac",
         moduleName: t("systemAdministrators"),
         category: "",
         subCategoryName: sys("title_group_4"),

@@ -55,6 +55,77 @@ interface ColumnDef extends ColDef {
   cellRenderer?: (params: CellRendererParams) => JSX.Element | string;
 }
 
+const scopeKeyMapping: Record<string, string> = {
+  view: "view",
+  delete: "delete",
+  create: "create",
+  update: "update",
+};
+
+// Hàm convert dữ liệu permission
+function transformPermissions(data: any[]) {
+  const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
+    const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
+    if (!acc[parentName]) {
+      acc[parentName] = [];
+    }
+    acc[parentName].push(item);
+    return acc;
+  }, {});
+
+  // Chuyển thành cấu trúc parent - child
+  return Object.entries(groupedByParent).map(([parentName, items]) => {
+    const children = items.map((item) => {
+      const scopes = item.scopes.reduce(
+        (acc: any, scope: any) => {
+          const lowerCaseName = scope.name.toLowerCase();
+          const key = scopeKeyMapping[lowerCaseName];
+          if (key) {
+            // Ưu tiên phiên bản viết thường hoặc nếu chưa có giá trị
+            if (!acc.hasOwnProperty(key) || scope.name === lowerCaseName) {
+              acc[key] = scope.enabled;
+            }
+          }
+          return acc;
+        },
+        { view: false, create: false, update: false, delete: false }
+      );
+      const id = item._id;
+
+      return {
+        type: "child",
+        menu: item.name,
+        function: item.displayName,
+        id: id,
+        resourceID: id,
+        all: Object.values(scopes).every((perm) => perm),
+        ...scopes,
+        isExpanded: false,
+      };
+    });
+    const parentId = items[0]?._id || "Unknown Parent ID";
+    const parentAll = children.every((child) => child.all);
+    const parentView = children.every((child) => child.view);
+    const parentCreate = children.every((child) => child.create);
+    const parentUpdate = children.every((child) => child.update);
+    const parentDelete = children.every((child) => child.delete);
+    return {
+      type: "parent",
+      menu: parentName,
+      function: "",
+      id: parentId,
+      resourceID: parentId,
+      all: parentAll,
+      view: parentView,
+      create: parentCreate,
+      update: parentUpdate,
+      delete: parentDelete,
+      isExpanded: false,
+      children,
+    };
+  });
+}
+
 function Permission() {
   const mes = useTranslations("HandleNotion");
   const [loading, setLoading] = useState(false);
@@ -108,6 +179,9 @@ function Permission() {
   const [editedRows, setEditedRows] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
+  const [scopeMappings, setScopeMappings] = useState<Record<string, string>>(
+    {}
+  );
   const gridRefPermission = useRef<AgGridReact>(null);
   const onFilterTextBoxChangedPer = useCallback(() => {
     gridRefPermission.current!.api.setGridOption(
@@ -131,6 +205,26 @@ function Permission() {
         } else {
           showSuccess(mes("successs"));
         }
+        const scopeMapping: Record<string, string> = {};
+        data.forEach((item: any) => {
+          if (item.scopes && Array.isArray(item.scopes)) {
+            item.scopes.forEach((scope: any) => {
+              if (scope.id && scope.name) {
+                const lowerCaseName = scope.name.toLowerCase();
+                // Ưu tiên phiên bản viết thường nếu chưa có trong mapping
+                // hoặc nếu scope hiện tại là viết thường
+                if (
+                  !scopeMapping[lowerCaseName] ||
+                  scope.name === lowerCaseName
+                ) {
+                  scopeMapping[lowerCaseName] = scope.id;
+                }
+              }
+            });
+          }
+        });
+        setScopeMappings(scopeMapping);
+
         const transformedData = transformPermissions(data);
         setGridData(transformedData);
         setIsAllPermissions(true);
@@ -138,7 +232,7 @@ function Permission() {
         showError(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [t, mes]
   );
 
   const handleSelectRole = (selectedRole: any) => {
@@ -159,7 +253,6 @@ function Permission() {
         headerName: t("menu"),
         field: "menu",
         editable: false,
-        width: 200,
         cellStyle: (params) => {
           if (params.data.type === "child") {
             return { display: "none" };
@@ -203,7 +296,6 @@ function Permission() {
         headerName: t("function"),
         field: "function",
         editable: false,
-        width: 200,
       },
       {
         headerName: t("all"),
@@ -213,7 +305,6 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -232,7 +323,6 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -251,7 +341,6 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -265,7 +354,6 @@ function Permission() {
       {
         headerName: t("edit"),
         field: "update",
-        width: 150,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -284,7 +372,6 @@ function Permission() {
       {
         headerName: t("delete"),
         field: "delete",
-        width: 150,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -301,9 +388,10 @@ function Permission() {
         ),
       },
     ],
-    [t, gridData]
+    [t]
   );
 
+  // Kiểm tra check box thay đổi
   const handleCheckboxChange = (
     field: string,
     value: boolean,
@@ -311,7 +399,7 @@ function Permission() {
   ) => {
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
-        // Case 1: Updating a parent row
+        // Case 1: Update 1 hàng parent
         if (item.id === row.id && item.type === "parent") {
           const updatedItem = {
             ...item,
@@ -335,7 +423,7 @@ function Permission() {
               })) || [],
           };
 
-          // Add the updated parent and children to editedRows, ensuring no duplicates
+          // Thêm updatedItem và children vào editedRows, đảm bảo không bị lặp
           setEditedRows((prevEditedRows) => {
             const childIds = (updatedItem.children || []).map(
               (child) => child.id
@@ -359,7 +447,7 @@ function Permission() {
           return updatedItem;
         }
 
-        // Case 2: Updating a child row (update parent's children array)
+        // Case 2: Thay đổi 1 hàng children (update parent's children array)
         if (item.children?.some((child) => child.id === row.id)) {
           const updatedChildren = item.children.map((child) =>
             child.id === row.id
@@ -376,7 +464,7 @@ function Permission() {
               : child
           );
 
-          // Update parent permissions based on children
+          // Thay đổi permissions parent dựa trên children
           const parentAll = updatedChildren.every(
             (child) =>
               child.view && child.create && child.update && child.delete
@@ -392,7 +480,7 @@ function Permission() {
             children: updatedChildren,
           };
 
-          // Add the updated parent and child to editedRows, ensuring no duplicates
+          // Thêm updated parent và children vào editedRows, đảm bảo không bị lặp
           setEditedRows((prevEditedRows) => {
             const editedChild = updatedChildren.find(
               (child) => child.id === row.id
@@ -444,7 +532,7 @@ function Permission() {
           };
         }
 
-        // Case 4: Update the child row directly in gridData
+        // Case 4: Update hàng children trong gridData
         if (item.id === row.id && item.type === "child") {
           return {
             ...item,
@@ -464,71 +552,6 @@ function Permission() {
       return updatedData;
     });
   };
-
-  const scopeKeyMapping: Record<string, string> = {
-    view: "view",
-    delete: "delete",
-    create: "create",
-    update: "update",
-  };
-
-  function transformPermissions(data: any[]) {
-    const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
-      const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
-      if (!acc[parentName]) {
-        acc[parentName] = [];
-      }
-      acc[parentName].push(item);
-      return acc;
-    }, {});
-
-    return Object.entries(groupedByParent).map(([parentName, items]) => {
-      const children = items.map((item) => {
-        const scopes = item.scopes.reduce(
-          (acc: any, scope: any) => {
-            const key = scopeKeyMapping[scope.name.toLowerCase()];
-            if (key) {
-              acc[key] = scope.enabled;
-            }
-            return acc;
-          },
-          { view: false, create: false, update: false, delete: false }
-        );
-        const id = item._id;
-
-        return {
-          type: "child",
-          menu: item.name,
-          function: item.displayName,
-          id: id,
-          resourceID: id,
-          all: Object.values(scopes).every((perm) => perm),
-          ...scopes,
-          isExpanded: false,
-        };
-      });
-      const parentId = items[0]?._id || "Unknown Parent ID";
-      const parentAll = children.every((child) => child.all);
-      const parentView = children.every((child) => child.view);
-      const parentCreate = children.every((child) => child.create);
-      const parentUpdate = children.every((child) => child.update);
-      const parentDelete = children.every((child) => child.delete);
-      return {
-        type: "parent",
-        menu: parentName,
-        function: "",
-        id: parentId,
-        resourceID: parentId,
-        all: parentAll,
-        view: parentView,
-        create: parentCreate,
-        update: parentUpdate,
-        delete: parentDelete,
-        isExpanded: false,
-        children,
-      };
-    });
-  }
 
   const handleRowClick = (
     row: dtoPermission & { type: string; isExpanded: boolean }
@@ -563,7 +586,7 @@ function Permission() {
     }
   };
 
-  const handleSelectAll = () => {
+  const handleSelectAll = useCallback(() => {
     setGridData((prevData) =>
       prevData.map((row) => {
         const updatedRow = {
@@ -606,19 +629,12 @@ function Permission() {
         return updatedRow;
       })
     );
-  };
+  }, [isAllPermissions]);
 
   const toggleAllPermissions = useCallback(() => {
     setIsAllPermissions((prev) => !prev);
     handleSelectAll();
-  }, [isAllPermissions]);
-
-  const scopeMapping = {
-    delete: "3f2c6a69-806a-4395-9511-37c81362dd51",
-    update: "b9c18f89-d49c-457a-a474-bf89971ce391",
-    view: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
-    create: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
-  };
+  }, [handleSelectAll]);
 
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
@@ -643,10 +659,10 @@ function Permission() {
           roleName: form.getFieldValue("roleName"),
         };
 
-        if (row.view) resourceData.scopeIds.push(scopeMapping.view);
-        if (row.create) resourceData.scopeIds.push(scopeMapping.create);
-        if (row.update) resourceData.scopeIds.push(scopeMapping.update);
-        if (row.delete) resourceData.scopeIds.push(scopeMapping.delete);
+        if (row.view) resourceData.scopeIds.push(scopeMappings.view);
+        if (row.create) resourceData.scopeIds.push(scopeMappings.create);
+        if (row.update) resourceData.scopeIds.push(scopeMappings.update);
+        if (row.delete) resourceData.scopeIds.push(scopeMappings.delete);
 
         resourcesToUpdateMap.set(resourceData.resourceId, resourceData);
       }
@@ -662,10 +678,10 @@ function Permission() {
           roleName: form.getFieldValue("roleName"),
         };
 
-        if (child.view) childResourceData.scopeIds.push(scopeMapping.view);
-        if (child.create) childResourceData.scopeIds.push(scopeMapping.create);
-        if (child.update) childResourceData.scopeIds.push(scopeMapping.update);
-        if (child.delete) childResourceData.scopeIds.push(scopeMapping.delete);
+        if (child.view) childResourceData.scopeIds.push(scopeMappings.view);
+        if (child.create) childResourceData.scopeIds.push(scopeMappings.create);
+        if (child.update) childResourceData.scopeIds.push(scopeMappings.update);
+        if (child.delete) childResourceData.scopeIds.push(scopeMappings.delete);
 
         resourcesToUpdateMap.set(
           childResourceData.resourceId,
@@ -688,7 +704,7 @@ function Permission() {
     } finally {
       setLoading(false);
     }
-  }, [editedRows]);
+  }, [editedRows, t, form, scopeMappings, fetchData]);
 
   useEffect(() => {
     if (gridRefPermission.current) {
@@ -795,7 +811,6 @@ function Permission() {
               columnDefs={columnDefs}
               gridRef={gridRefPermission}
               maxRowsVisible={12}
-              columnFlex={0}
               // gridHeight={800}
               showSearch={true}
               inputSearchProps={{
@@ -823,7 +838,6 @@ function Permission() {
                 columnDefs={columnDefsUserList}
                 gridRef={gridRefUserList}
                 maxRowsVisible={12}
-                columnFlex={1}
                 // gridHeight={800}
                 showSearch={true}
                 inputSearchProps={{
