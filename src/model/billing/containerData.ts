@@ -1,5 +1,7 @@
 export interface ContainerData {
-  id: string;
+  id?: string;
+  unitKey: string;
+  shipKey?: string;
   createdAt?: string;
   updatedAt?: string;
   cntrNo: string;
@@ -23,8 +25,26 @@ export interface ContainerData {
   note?: string;
   tlhq?: string;
   terminalCD?: string;
-  // New fields from the data
   viTriBai?: string;
   cTlhq?: string;
-  blNo?: string;
+  blNo?: string; // changed from blNo
+  berthDate?: Date | null;
+  issueDate?: Date | null;
+  nameDd?: string;
+  isTruckBarge?: string;
+  bargeCD?: string;
+  bargeYear?: string;
+  bargeCallSeq?: string;
+  dMethodCd?: string;
+  personalCd?: string;
+  shipperName?: string;
+  mail?: string;
+  payerType?: string;
+  cusCd?: string;
+  paymentType?: string;
+  cjModeCd?: string;
+  cjModeName?: string;
+  cmdCd?: string;
+  transist?: string;
+  terminalCd?: string;
 }

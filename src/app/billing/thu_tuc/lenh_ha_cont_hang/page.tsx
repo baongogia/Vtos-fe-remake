@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import "./style.scss";
+import "./index.scss";
 import { useState, useRef } from "react";
 import Filter, { FilterRef } from "./filter";
-import ContainerList from "./containerList";
+import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import { Radio} from "antd";
 import { ContainerData } from "@/model/billing/containerData";
@@ -16,23 +16,25 @@ export default function UnloadCont() {
   const t = useTranslations("UnloadCont");
   const [selectedView, setSelectedView] = useState<string>("containerList");
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
+  const [selectedPayer, setSelectedPayer] = useState<string>("");
+  const [selectedShipper, setSelectedShipper] = useState<string>("");
   const [containerListData, setContainerListData] = useState<ContainerData[]>([]);
   const [feeCalculationData] = useState<FeeData[]>([]);
   const filterRef = useRef<FilterRef>(null);
+  const listRef = useRef<ContainerListRef>(null);
 
   const handleViewChange = async (e: any) => {
     const newView = e.target.value;
 
-    if (newView === "feeCalculation" && filterRef.current) {
+    if (newView === "feeCalculation") {
       try {
-        const isValid = await filterRef.current.validateForm();
-
-        if (isValid) {
-          filterRef.current.submitForm();
-          setSelectedView(newView);
-        } else {
+        // Validate ngay trên danh sách container thay vì filter
+        const ok = listRef.current?.validateRows() ?? false;
+        if (!ok) {
           showError(t("Filter.validationError"));
+          return;
         }
+        setSelectedView(newView);
       } catch (error) {
         showError(t("Filter.validationError"));
         console.error("Form validation error:", error);
@@ -47,7 +49,12 @@ export default function UnloadCont() {
       layoutType={3}
       content1={
         <div className="unload-cont-page" >
-          <Filter ref={filterRef} setSelectedShipKey={setSelectedShipKey} />
+          <Filter 
+            ref={filterRef} 
+            setSelectedShipKey={setSelectedShipKey}
+            setSelectedPayer={setSelectedPayer}
+            setSelectedShipper={setSelectedShipper}
+          />
         </div>
       }
       content2={
@@ -66,12 +73,21 @@ export default function UnloadCont() {
       /></div>
            {selectedView === "containerList" ? (
            <ContainerList
+           ref={listRef}
            selectedShipKey={selectedShipKey}
            rowData={containerListData}
            setRowData={setContainerListData}
+           selectedPayer={selectedPayer}
+           selectedShipper={selectedShipper}
          />
           ) : (
-            <FeeCalculation rowData={feeCalculationData} onAddFeeRow={setContainerListData} />
+            <FeeCalculation
+              selectedShipKey={selectedShipKey}
+              selectedPayer={selectedPayer}
+              selectedShipper={selectedShipper}
+              rowData={feeCalculationData}
+              onAddFeeRow={setContainerListData}
+            />
           )}
         </div>
       }

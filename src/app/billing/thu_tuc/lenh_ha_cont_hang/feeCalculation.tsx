@@ -6,7 +6,8 @@ import { useMemo, useRef, useState } from "react";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ContainerData } from "@/model/billing/containerData";
-import { showSuccess } from "@/hooks/useNotification";
+import { showSuccess, showWarning } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 
 export interface FeeData {
   id: string;
@@ -35,14 +36,18 @@ export interface FeeData {
 }
 
 interface FeeCalculationProps {
+  selectedShipKey: string;
+  selectedPayer?: string;
+  selectedShipper?: string;
   rowData: FeeData[];
   onAddFeeRow?: React.Dispatch<React.SetStateAction<ContainerData[]>>;
 }
 
-export default function FeeCalculation({ onAddFeeRow }: FeeCalculationProps) {
+export default function FeeCalculation({ selectedShipKey, selectedPayer, selectedShipper, onAddFeeRow }: FeeCalculationProps) {
   const gridRef = useRef<AgGridReact>(null);
   const [showMock, setShowMock] = useState(true);
-
+  const mes = useTranslations("HandleNotion");
+  // const t = useTranslations("UnloadCont");
   const mockFeeData: FeeData[] = showMock
     ? [
         {
@@ -74,14 +79,27 @@ export default function FeeCalculation({ onAddFeeRow }: FeeCalculationProps) {
     : [];
 
   const handleModalOk = (count: number) => {
+    if (!selectedShipKey) {
+      showWarning(mes("warning.selectShipFirst"));
+      return;
+    }
+    if (!selectedPayer) {
+      showWarning(mes("warning.selectPayerFirst"));
+      return;
+    }
+    if (!selectedShipper) {
+      showWarning(mes("warning.selectShipperFirst"));
+      return;
+    }
+
     if (count > 0 && onAddFeeRow) {
       const newContainerRows: ContainerData[] = [];
       for (let i = 0; i < count; i++) {
-        const id = `${Date.now()}_${i}`;
         newContainerRows.push({
-          id,
+          unitKey: `${Date.now()}_${i}`,
+          shipKey: selectedShipKey,
           cntrNo: "",
-          cntrClass: "",
+          cntrClass: "0",
           bookingNo: "",
           oprCd: "",
           localSztp: "",
@@ -92,11 +110,16 @@ export default function FeeCalculation({ onAddFeeRow }: FeeCalculationProps) {
           cargoType: "",
           goods: "",
           vgm: 0,
-          cmdWeight: "0",
+          cmdWeight: "",
           sealNo: "",
           sealNo1: "",
           isLocal: "",
-          terminalCD: "",
+          berthDate: new Date(),
+          issueDate: new Date(),
+          payerType: "",
+          paymentType: "",
+          cusCd: selectedPayer,
+          shipperName: selectedShipper,
         });
       }
       onAddFeeRow((prev) => [...newContainerRows, ...prev]);

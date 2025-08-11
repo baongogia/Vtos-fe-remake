@@ -15,11 +15,13 @@ import {
 import { Card, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, { useState, useImperativeHandle, forwardRef } from "react";
+import React, { useState, useImperativeHandle, forwardRef, useEffect } from "react";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
 
 interface FilterProps {
   setSelectedShipKey: (key: string) => void;
+  setSelectedPayer: (payer: string) => void;
+  setSelectedShipper: (shipper: string) => void;
 }
 
 // Add ref type
@@ -29,14 +31,24 @@ export interface FilterRef {
   validateForm: () => Promise<boolean>;
 }
 
-const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) => {
+const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSelectedPayer, setSelectedShipper }, ref) => {
   const t = useTranslations("UnloadCont");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
-  const [payerName, setPayerName] = useState("");
-  const [payerAddress, setPayerAddress] = useState("");
+  const [cusName, setCusName] = useState("");
+  const [address, setAddress] = useState("");
   const [showBargeInput, setShowBargeInput] = useState(false);
   const [showAttachedServices, setShowAttachedServices] = useState(false);
+  const [shipperValue, setShipperValue] = useState("");
+
+  // Đồng bộ giá trị shipper từ form với state
+  useEffect(() => {
+    const shipperFieldValue = form.getFieldValue('shipper');
+    if (shipperFieldValue && shipperFieldValue !== shipperValue) {
+      setShipperValue(shipperFieldValue);
+      setSelectedShipper(shipperFieldValue);
+    }
+  }, [form, setSelectedShipper]);
 
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },
@@ -56,12 +68,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
 
   const handleSelectPayer = (payer: any) => {
     form.setFieldsValue({
-      paymentObject: payer?.code,
-      paymentObjectName: payer?.name,
+      paymentObject: payer?.cusCD,
+      paymentObjectName: payer?.cusName,
       address: payer?.address
     });
-    setPayerName(payer?.name || "");
-    setPayerAddress(payer?.address || "");
+    setCusName(payer?.cusName || "");
+    setAddress(payer?.address || "");
+    setSelectedPayer(payer?.cusCD || "");
   };
 
   const handleClearPayer = () => {
@@ -70,18 +83,19 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
       paymentObjectName: "",
       address: ""
     });
-    setPayerName("");
-    setPayerAddress("");
+    setCusName("");
+    setAddress("");
+    setSelectedPayer("");
   };
 
   const handleSelectBarge = (barge: any) => {
-    const info = barge?.name ? `${barge?.code}/${barge?.year}/${barge?.trip}` : "";
+    const info = barge?.bargeName ? `${barge?.bargeCd}/${barge?.bargeYear}/${barge?.bargeVoy}` : "";
     form.setFieldsValue({
       bargeInfo: info,
-      bargeCode: barge?.code,
-      bargeName: barge?.name,
-      bargeYear: barge?.year,
-      bargeTrip: barge?.trip,
+      bargeCode: barge?.bargeCd,
+      bargeName: barge?.bargeName,
+      bargeYear: barge?.bargeYear,
+      bargeTrip: barge?.bargeVoy,
     });
   };
 
@@ -105,8 +119,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
     setShowAttachedServices(checked);
   };
 
-  const displayPayerName = payerName?.trim() ? payerName : `${t("paymentObjectName")}`;
-  const displayPayerAddress = payerAddress?.trim() ? payerAddress : `${t("address")}`;
+  const handleShipperChange = (e: any) => {
+    const shipperValue = e.target.value;
+    setShipperValue(shipperValue);
+    setSelectedShipper(shipperValue);
+  };
+
+  const displaycusName = cusName?.trim() ? cusName : `${t("paymentObjectName")}`;
+  const displayaddress = address?.trim() ? address : `${t("address")}`;
 
   // Expose form methods through ref
   useImperativeHandle(ref, () => ({
@@ -177,7 +197,19 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                     name="shipper"
                     rules={[{ required: true, message: t("Filter.shipperRequired") }]}
                   >
-                    <CInputLabel label={t("shipper")} />
+                    <CInputLabel
+                      allowClear
+                      label={
+                        <>
+                          {t("shipper")}
+                          <span style={{ color: "red", marginLeft: "4px" }}>
+                            *
+                          </span>
+                        </>
+                      }
+                      value={shipperValue}
+                      onChange={handleShipperChange}
+                    />
                   </Form.Item>
                 </Col>
               </Row>
@@ -236,7 +268,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                       <InputPayer
                         onSelectPayer={handleSelectPayer}
                         onClear={handleClearPayer}
-                        value={payerName}
+                        value={cusName}
                       />
                     </Form.Item>
                     <Form.Item name="paymentMethod" required>
@@ -259,7 +291,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                         }}
                       >
                         <FileTextOutlined style={{ color: "#1890ff" }} />
-                        <span>{displayPayerName}</span>
+                        <span>{displaycusName}</span>
                       </div>
                     </Form.Item>
                     <Form.Item>
@@ -272,7 +304,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                         }}
                       >
                         <HomeOutlined style={{ color: "#1890ff" }} />
-                        <span>{displayPayerAddress}</span>
+                        <span>{displayaddress}</span>
                       </div>
                     </Form.Item>
                   </Col>
@@ -302,7 +334,18 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                   name="shipper"
                   rules={[{ required: true, message: t("Filter.shipperRequired") }]}
                 >
-                  <CInputLabel label={t("shipper")} />
+                  <CInputLabel
+                    label={
+                      <>
+                        {t("shipper")}
+                        <span style={{ color: "red", marginLeft: "4px" }}>
+                          *
+                        </span>
+                      </>
+                    }
+                    value={shipperValue}
+                    onChange={handleShipperChange}
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={12} lg={12}>
@@ -371,7 +414,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                     <InputPayer
                       onSelectPayer={handleSelectPayer}
                       onClear={handleClearPayer}
-                      value={payerName}
+                      value={cusName}
                     />
                   </Form.Item>
                   <Form.Item name="paymentMethod" required>
@@ -394,7 +437,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                       }}
                     >
                       <FileTextOutlined style={{ color: "#1890ff" }} />
-                      <span>{displayPayerName}</span>
+                      <span>{displaycusName}</span>
                     </div>
                   </Form.Item>
                   <Form.Item>
@@ -407,7 +450,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey }, ref) 
                       }}
                     >
                       <HomeOutlined style={{ color: "#1890ff" }} />
-                      <span>{displayPayerAddress}</span>
+                      <span>{displayaddress}</span>
                     </div>
                   </Form.Item>
                 </Col>

@@ -7747,7 +7747,9 @@
     "domestic": "Domestic",
     "hantra": "Payment Term",
     "shiperCD": "ShiperCD",
-    "feeCalculation": "Fee Calculation"
+    "feeCalculation": "Fee Calculation",
+    "selectPayerFirst": "Please select payer first !!",
+    "selectShipperFirst": "Please select shipper first !!"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7782,14 +7784,16 @@
     "payerAddress": "Address",
     "payerPaymentType": "Payment type",
     "payer": "Payment Object",
-    "choosePayer": "Choose payment object"
+    "choosePayer": "Choose payment object",
+    "choose": "Choose",
+    "close": "Close"
   },
   "Filter": {
     "validationError": "Please check the information before switching to fee calculation",
     "shipperRequired": "Please enter shipper"
   },
   "AttachmentService": {
-    "search":"Search...",
+    "search": "Search...",
     "code": "Code",
     "serviceCd": "Service Code",
     "description": "Description",

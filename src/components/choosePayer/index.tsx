@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { showError } from "@/hooks/useNotification";
-import { getDTTT } from "@/services/billing/apti";
+import { showError, showSuccess, showInfo } from "@/hooks/useNotification";
+import { getDTTT, createPayers } from "@/services/billing/apti";
+import { CreatePayerRequest, PayerData } from "@/model/billing/payerData";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -18,14 +19,7 @@ import CInputLabel from "../basicUI/CInputLabel";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
 
-export type Payer = {
-  unitKey: string;
-  cusCD: string;
-  cusName: string;
-  vatCode: string;
-  address: string;
-  paymentType: string;
-};
+export type Payer = PayerData;
 
 type InputPayerProps = {
   onSelectPayer?: (payer: Payer) => void;
@@ -49,6 +43,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
   const [params, setParams] = useState<string | undefined>(undefined);
   const [selectedRow, setSelectedRow] = useState<Payer | null>(null);
   const [rowData, setRowData] = useState<Payer[]>([]);
+  const [editedRows, setEditedRows] = useState<Payer[]>([]);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("InputPayer");
   const fetchDataCus = useCallback(
@@ -76,18 +71,18 @@ const InputPayer: React.FC<InputPayerProps> = ({
         setLoading(false);
       }
     },
-    [mes]
+    []
   );
   useEffect(() => {
     fetchDataCus(currentPage, defaultPageSize, params);
-  }, []);
+  }, [fetchDataCus, currentPage, params]);
 
   const columnDefs = useMemo<ColDef[]>(
     () => [
       { headerName: t("payerCode"), field: "cusCD", flex: 1, editable: false },
-      { headerName: t("payerTaxCode"), field: "vatCode", flex: 1 },
-      { headerName: t("payerName"), field: "cusName", flex: 1 },
-      { headerName: t("payerAddress"), field: "address", flex: 1 },
+      { headerName: t("payerTaxCode"), field: "vatCode", flex: 1, editable: true },
+      { headerName: t("payerName"), field: "cusName", flex: 1, editable: true },
+      { headerName: t("payerAddress"), field: "address", flex: 1, editable: true },
       {
         headerName: t("payerPaymentType"),
         field: "paymentType",
@@ -137,25 +132,116 @@ const InputPayer: React.FC<InputPayerProps> = ({
     }
   };
 
-  const handleModalOk = (count: number) => {
-    const newPayers: Payer[] = [];
-
-    for (let i = 0; i < count; i++) {
-      const newPayer: Payer = {
-        unitKey: `${Date.now()}_${i}`,
-        cusCD: "", // Tạo mã tạm thời,
-        vatCode: "", // MST
-        cusName: "", // Tên
-        address: "", // Địa chỉ
-        paymentType: "Thu ngay",
-      };
-      newPayers.push(newPayer);
+  const handleModalOk = useCallback(
+    (count: number) => {
+    if (count > 0) {
+      const newPayers: Payer[] = [];
+      for (let i = 0; i < count; i++) {
+        const newPayer: Payer = {
+          unitKey: `${Date.now()}_${i}`,
+          cusCD: "",
+          vatCode: "", 
+          cusName: "", 
+          address: "", 
+          paymentType: "",
+        };
+        newPayers.push(newPayer);
+      }
+      
+      // Thêm dòng mới lên đầu danh sách
+      setRowData((prev) => [...newPayers, ...prev]);
+      showSuccess(mes("success.rowsAdded", { count: count }));
+    } else {
+      showError(mes("error.invalidRowCount"));
     }
+  }, [mes]);
 
-    if (gridRef.current?.api) {
-      gridRef.current.api.applyTransaction({ add: newPayers });
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
+      try {
+        if (newRows.length > 0) {
+          // Lọc ra các row có đủ thông tin bắt buộc
+          const validPayers: CreatePayerRequest[] = newRows
+            .filter(payer => 
+              payer.cusName?.trim() && 
+              payer.vatCode?.trim() && 
+              payer.address?.trim()
+            )
+            .map(payer => ({
+              cusName: payer.cusName!.trim(),
+              vatCode: payer.vatCode!.trim(), 
+              address: payer.address!.trim()
+            }));
+
+          if (validPayers.length === 0) {
+            showError(mes("error.noValidData"));
+            return;
+          }
+
+          // Gọi API tạo payers
+          await createPayers({ payers: validPayers });
+          
+          showSuccess(mes("success.rowsAdded", { count: validPayers.length }));
+        }
+
+        // Sau khi lưu thành công, cập nhật trạng thái rowData
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => editedRow.unitKey === row.unitKey
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        
+        // Xóa các bản ghi đã chỉnh sửa
+        setEditedRows([]);
+        
+        // Refresh data để lấy dữ liệu mới từ server
+        fetchDataCus(currentPage, pageSize, params);
+        
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        showError(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      showInfo(mes("info.noChanges"));
     }
-  };
+  }, [editedRows, setRowData, mes, currentPage, pageSize, params, fetchDataCus]);
+
+  const onCellValueChanged = useCallback((event: any) => {
+    const { data, newValue, oldValue, colDef } = event;
+    if (newValue !== oldValue) {
+      const fieldName = colDef.field;
+      
+      setEditedRows((prev) => {
+        const existingRowIndex = prev.findIndex((row) => row.unitKey === data.unitKey);
+        
+        if (existingRowIndex !== -1) {
+          const updatedRows = [...prev];
+          updatedRows[existingRowIndex] = {
+            ...updatedRows[existingRowIndex],
+            [fieldName]: newValue,
+          };
+          return updatedRows;
+        }
+        
+        // Nếu chưa có trong editedRows, thêm mới
+        return [...prev, { ...data, [fieldName]: newValue }];
+      });
+      
+      // Cập nhật rowData
+      setRowData((prev) =>
+        prev.map((row) =>
+          row.unitKey === data.unitKey ? { ...row, [fieldName]: newValue } : row
+        )
+      );
+    }
+  }, []);
+
   const handleQuicksearch = useCallback(
     (
       searchText: string | "",
@@ -177,14 +263,19 @@ const InputPayer: React.FC<InputPayerProps> = ({
       setParams(params);
       fetchDataCus(currentPage, paginationSize, params);
     },
-    []
+    [columnDefs, currentPage, fetchDataCus]
   );
 
   return (
     <div className="modalChooseShip">
       <CInputLabel
         style={{ width: "100%", height: 36 }}
-        label={t("payer")}
+        label={
+          <>
+            {t("payer")}
+            <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+          </>
+        }
         placeholder={t("choosePayer")}
         value={value}
         allowClear
@@ -199,7 +290,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
         }
       />
       <Modal
-        title="Chọn đối tượng thanh toán"
+        title={t("choosePayer")}
         open={isModalOpen}
         width={1200}
         onCancel={handleCancel}
@@ -212,10 +303,10 @@ const InputPayer: React.FC<InputPayerProps> = ({
             onClick={handleOk}
             disabled={!selectedRow}
           >
-            Chọn
+            {t("choose")}
           </Button>,
           <Button onClick={handleCancel} danger key="back">
-            Đóng
+            {t("close")}
           </Button>,
         ]}
       >
@@ -228,6 +319,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
           rowSelection="single"
           onRowSelected={handleRowSelected}
           onRowClicked={handleRowClicked}
+          onCellValueChanged={onCellValueChanged}
           gridOptions={{
             suppressRowClickSelection: true,
             suppressCellFocus: false,
@@ -251,12 +343,13 @@ const InputPayer: React.FC<InputPayerProps> = ({
             showAddRowsModal: true,
             modalInitialCount: 1,
             onModalOk: handleModalOk,
+            onSave: onSave,
           }}
-          // inputSearchProps={{
-          //   id: "filter-text-box",
-          //   placeholder: mes("search"),
-          //   onInput: onFilterTextBoxChanged,
-          // }}
+        // inputSearchProps={{
+        //   id: "filter-text-box",
+        //   placeholder: mes("search"),
+        //   onInput: onFilterTextBoxChanged,
+        // }}
         />
       </Modal>
     </div>

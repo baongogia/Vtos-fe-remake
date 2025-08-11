@@ -32,7 +32,7 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Card } from "antd";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -41,22 +41,30 @@ interface ContainerListProps {
   selectedShipKey: string;
   rowData: ContainerData[];
   setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
+  selectedPayer?: string;
+  selectedShipper?: string;
 }
-export default function ContainerList({
+export interface ContainerListRef {
+  validateRows: () => boolean;
+}
+
+const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function ContainerList({
   selectedShipKey,
   rowData,
   setRowData,
-}: ContainerListProps) {
+  selectedPayer,
+  selectedShipper,
+}: ContainerListProps, ref) {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UnloadCont");
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [editedRows, setEditedRows] = useState<any[]>([]);
+  const [editedRows, setEditedRows] = useState<ContainerData[]>([]);
   // const [rowData, setRowData] = useState<ContainerData[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
   const [localSztpOptions, setLocalSztpOptions] = useState<
-    { oprCd: string; localSztp: string }[]
+    { oprCD: string; localSztp: string }[]
   >([]);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
@@ -110,20 +118,22 @@ export default function ContainerList({
         field: keyof ContainerData;
         label: string;
       }> = [
-        { field: "cntrNo", label: t("containerNo") },
-        // { field: "bookingNo", label: t("bookingNo") },
-        { field: "localSztp", label: t("internalSize") },
-        { field: "oprCd", label: t("operatingCarrier") },
-        // { field: "isoSztp", label: t("isoSize") },
-        { field: "pod", label: t("portOfDischarge") },
-        { field: "fpod", label: t("portOfDestination") },
-        { field: "cargoType", label: t("cargoType") },
-        { field: "cmdWeight", label: t("cmdWeight") },
-        { field: "isLocal", label: t("isLocal") },
-        // { field: "sealNo", label: "Seal H/Tàu" },
-        // { field: "sealNo1", label: "Seal H/Quan" },
-        // { field: "terminalCD", label: t("terminalCD") },
-      ];
+          { field: "cntrNo", label: t("containerNo") },
+          { field: "bookingNo", label: t("bookingNo") },
+          { field: "localSztp", label: t("internalSize") },
+          { field: "oprCd", label: t("operatingCarrier") },
+          // { field: "isoSztp", label: t("isoSize") },
+          { field: "status", label: t("fullEmpty") },
+          { field: "pod", label: t("portOfDischarge") },
+          { field: "fpod", label: t("portOfDestination") },
+          { field: "cargoType", label: t("cargoType") },
+          { field: "cmdWeight", label: t("cmdWeight") },
+          { field: "isLocal", label: t("isLocal") },
+          { field: "goods", label: t("goods") },
+          // { field: "sealNo", label: "Seal H/Tàu" },
+          // { field: "sealNo1", label: "Seal H/Quan" },
+          // { field: "terminalCD", label: t("terminalCD") },
+        ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -145,11 +155,11 @@ export default function ContainerList({
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -190,8 +200,8 @@ export default function ContainerList({
       console.error("Error fetching data:", error);
     }
   }, []);
-
-  useCallback(async () => {
+  // Fetch data
+  const fetchShipData = useCallback(async () => {
     if (!selectedShipKey) {
       showWarning(mes("warning.selectShipFirst"));
       setLoading(false);
@@ -201,7 +211,11 @@ export default function ContainerList({
       setLoading(true);
       const oprCd = await getOPRShipKey(selectedShipKey);
       setOprOptions(oprCd.data.data);
-      const pod = await getPORTTableByShipKey(selectedShipKey, "POD", "1");
+      const pod = await getPORTTableByShipKey(
+        selectedShipKey,
+        "POD",
+        "1"
+      );
       setPodOptions(pod.data.data);
       const fpod = await getPORTTableByShipKey(selectedShipKey, "FPOD", "1");
       setFPodOptions(fpod.data.data);
@@ -215,6 +229,12 @@ export default function ContainerList({
       setLoading(false);
     }
   }, [selectedShipKey, mes]);
+
+  useEffect(() => {
+    if (selectedShipKey) {
+      fetchShipData();
+    }
+  }, [selectedShipKey, fetchShipData]);
 
   useEffect(() => {
     const fetchInitialLocalSztp = async () => {
@@ -234,7 +254,7 @@ export default function ContainerList({
     (oprCd: string) => {
       if (!oprCd) return [];
       return localSztpOptions
-        .filter((item) => item.oprCd === oprCd)
+        .filter((item) => item.oprCD === oprCd)
         .map((item) => item.localSztp);
     },
     [localSztpOptions]
@@ -355,7 +375,7 @@ export default function ContainerList({
       if (fieldName === "localSztp" && newValue) {
         const searchFilter = [
           {
-            key: "oprCd",
+            key: "oprCD",
             type: FilterOperationType.IContains,
             value: event.data.oprCd,
           },
@@ -478,7 +498,12 @@ export default function ContainerList({
       {
         field: "bookingNo",
         headerName: t("bookingNo"),
+        headerClass: "header-with-asterisk",
         sortable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "bookingNo", params);
+        },
       },
       {
         field: "oprCd",
@@ -522,6 +547,7 @@ export default function ContainerList({
       {
         field: "status",
         headerName: t("fullEmpty"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
@@ -530,6 +556,10 @@ export default function ContainerList({
         valueFormatter: (params) => {
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "status", params);
         },
       },
       {
@@ -585,7 +615,12 @@ export default function ContainerList({
       {
         field: "goods",
         headerName: t("goods"),
+        headerClass: "header-with-asterisk",
         sortable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "goods", params);
+        },
       },
       {
         field: "vgm",
@@ -697,13 +732,30 @@ export default function ContainerList({
   }, []);
 
   const onSave = useCallback(async () => {
+    if (!selectedShipKey) {
+      showWarning(mes("warning.selectShipFirst"));
+      return;
+    }
+    if (!selectedPayer) {
+      showWarning(t("selectPayerFirst"));
+      return;
+    }
+    if (!selectedShipper) {
+      showWarning(t("selectShipperFirst"));
+      return;
+    }
     if (editedRows.length > 0) {
-      const newRows = editedRows.filter((row) => !row.id);
+      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
       try {
-        const rowsToValidate = editedRows;
-        const invalidRows = rowsToValidate.filter(
+        let allRowsToValidate: any[] = [];
+
+        if (newRows.length > 0) {
+          allRowsToValidate = [...allRowsToValidate, ...newRows];
+        }
+        const invalidRows = allRowsToValidate.filter(
           (row) => !validateRowData(row)
         );
+
         if (invalidRows.length > 0) {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -731,88 +783,40 @@ export default function ContainerList({
             }
           }
 
-          return;
+          return; // Dừng lại nếu có lỗi
         }
-
-        let hasAddErrors = false;
-        let addErrorCount = 0;
 
         if (newRows.length > 0) {
-          const newEntries = newRows.map((row) => {
+          const dataNew = newRows.map((row) => {
             const filteredRow = Object.fromEntries(
-              Object.entries(row).filter(([, value]) => value !== null)
-            );
-            return {
-              ...filteredRow,
-              shipKey: selectedShipKey,
-            };
+              Object.entries(row).filter(
+                ([, value]) => value !== null && value !== ""
+              )
+            ) as ContainerData;
+
+            return filteredRow;
           });
 
-          try {
-            const erro = await AddCreditLenhHaContHang(newEntries);
-            if (erro.data.length > 0) {
-              hasAddErrors = true;
-              addErrorCount = erro.data.length;
-              console.log("Errors from AddCreditLenhHaContHang:", erro.data);
-              setRowData((prevRowData) =>
-                prevRowData.map((row) => {
-                  const errorItem = erro.data.find(
-                    (errItem: any) => errItem.cntrNo === row.cntrNo
-                  );
-                  return errorItem
-                    ? {
-                        ...row,
-                        isError: true,
-                        isSaved: false,
-                        errorMessages: errorItem.message,
-                      }
-                    : row;
-                })
-              );
-
-              setEditedRows((prevEditedRows) =>
-                prevEditedRows.filter((row) => {
-                  if (row.id) return true;
-
-                  const isInErrorData = erro.data.some(
-                    (errItem: any) => errItem.cntrNo === row.cntrNo
-                  );
-                  return isInErrorData;
-                })
-              );
-            } else {
-              showSuccess(
-                mes("success.rowsAdded", { count: newEntries.length })
-              );
-            }
-          } catch (error: any) {
-            hasAddErrors = true;
-            addErrorCount = newRows.length;
-            showError(
-              mes("error.processingRows", {
-                error: error.response?.data?.message || "Lỗi khi lưu dữ liệu",
-                count: addErrorCount,
-              })
-            );
-          }
-        }
-
-        if (!hasAddErrors) {
-          setRowData((prevRowData) =>
-            prevRowData.map((row) =>
-              editedRows.some(
-                (editedRow) => getItemId(editedRow) === getItemId(row)
-              )
-                ? { ...row, isError: false, isSaved: true }
-                : row
-            )
+          await AddCreditLenhHaContHang(dataNew);
+          showSuccess(mes("success.rowsAdded", { count: dataNew.length })
           );
-
-          setEditedRows([]);
-          setDuplicateCusIDs([]);
-          setChangedValues([]);
-          store.dispatch(clearAllItemErrors());
         }
+
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        fetchAllOptions();
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -821,15 +825,8 @@ export default function ContainerList({
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [
-    editedRows,
-    rowData,
-    validateRowData,
-    mes,
-    changedValues,
-    duplicateCusIDs,
-    selectedShipKey,
-  ]);
+  }, [editedRows, setRowData, fetchAllOptions, validateRowData, rowData, mes, changedValues, selectedShipKey, selectedPayer, selectedShipper]);
+
   const deleteRow = useCallback(async () => {
     // setLoading(true);
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -868,13 +865,26 @@ export default function ContainerList({
 
   const handleModalOk = useCallback(
     (count: number) => {
+      if (!selectedShipKey) {
+        showWarning(mes("warning.selectShipFirst"));
+        return;
+      }
+      if (!selectedPayer) {
+        showWarning(t("selectPayerFirst"));
+        return;
+      }
+      if (!selectedShipper) {
+        showWarning(t("selectShipperFirst"));
+        return;
+      }
       if (count > 0) {
         const newRows: ContainerData[] = [];
         for (let i = 0; i < count; i++) {
           newRows.push({
-            id: `${Date.now()}_${i}`,
+            unitKey: `${Date.now()}_${i}`,
+            shipKey: selectedShipKey,
             cntrNo: "",
-            cntrClass: "",
+            cntrClass: "0",
             bookingNo: "",
             oprCd: "",
             localSztp: "",
@@ -885,11 +895,16 @@ export default function ContainerList({
             cargoType: "",
             goods: "",
             vgm: 0,
-            cmdWeight: "0",
+            cmdWeight: "",
             sealNo: "",
             sealNo1: "",
             isLocal: "",
-            terminalCD: "",
+            berthDate: new Date(),
+            issueDate: new Date(),
+            payerType: "",
+            paymentType: "",
+            cusCd: selectedPayer,
+            shipperName: selectedShipper,
           });
         }
         setRowData((prev) => [...newRows, ...prev]);
@@ -898,8 +913,27 @@ export default function ContainerList({
         showError(mes("error.invalidRowCount"));
       }
     },
-    [mes]
+    [mes, selectedShipKey, selectedPayer, selectedShipper, t]
   );
+
+  useImperativeHandle(ref, () => ({
+    validateRows: () => {
+      if (!rowData || rowData.length === 0) {
+        return false;
+      }
+      const invalid = rowData.filter((row) => !validateRowData(row));
+      if (invalid.length > 0) {
+        if (gridRef.current && gridRef.current.api) {
+          const firstIndex = rowData.findIndex((r) => getItemId(r) === getItemId(invalid[0]));
+          if (firstIndex >= 0) {
+            gridRef.current.api.ensureIndexVisible(firstIndex, "middle");
+          }
+        }
+        return false;
+      }
+      return true;
+    },
+  }));
 
   return (
     <Card className="table-card">
@@ -922,4 +956,6 @@ export default function ContainerList({
       />
     </Card>
   );
-}
+});
+
+export default ContainerList;

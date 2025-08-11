@@ -73,7 +73,7 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
     <AgGridComponent
       gridRef={gridRef}
       loading={loading}
-      showSearch={true}
+      showSearch={false}
       showActionButtons={false}
       showExportExcel={false}
       rowData={services}

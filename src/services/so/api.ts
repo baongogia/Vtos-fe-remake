@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { ContainerData } from "@/model/billing/containerData";
 
 // Tally
 export const getTauChuyen = () => {
@@ -253,6 +254,6 @@ export const saveGateOut = (data: any) => {
 };
 
 // Lenh ha cont hang
-export const AddCreditLenhHaContHang = (data: any) => {
+export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
 };

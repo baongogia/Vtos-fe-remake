@@ -7322,7 +7322,9 @@
     "domestic": "Hàng Nội",
     "hantra": "Hạn trả",
     "shiperCD": "Chủ Hàng",
-    "feeCalculation": "Tính cước"
+    "feeCalculation": "Tính cước",
+    "selectPayerFirst": "Vui lòng chọn đối tượng thanh toán !!",
+    "selectShipperFirst": "Vui lòng nhập chủ hàng !!"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7439,7 +7441,9 @@
     "payerAddress": "Địa chỉ",
     "payerPaymentType": "HTTT",
     "payer": "ĐTTT",
-    "choosePayer": "Chọn ĐTTT"
+    "choosePayer": "Chọn ĐTTT",
+    "choose": "Chọn",
+    "close": "Đóng"
   },
   "TrainSchedule": {
     "clear": "Xóa",
