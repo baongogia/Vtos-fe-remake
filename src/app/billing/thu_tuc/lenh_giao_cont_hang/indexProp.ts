@@ -8,6 +8,8 @@ export interface ContainerListProps {
 }
 export interface FilterProps {
   setContainerListData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
+  onPaymentTypeChange?: (type: string) => void; // renamed from onPaymentMethodChange
+  excludedIds?: string[];
 }
 
 export interface FeeCalculationProps {

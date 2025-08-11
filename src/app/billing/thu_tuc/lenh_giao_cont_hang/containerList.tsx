@@ -8,22 +8,21 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Card } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GiMoneyStack } from "react-icons/gi";
 import { ContainerListProps } from "./indexProp";
 
+// Add prop: onUpdateExcludedIds
 export default function ContainerList({
-  selectedShipKey,
   rowData,
   setRowData,
-}: ContainerListProps) {
+  onUpdateExcludedIds, // <-- Add this prop
+}: ContainerListProps & { onUpdateExcludedIds?: (ids: string[]) => void }) {
   const t = useTranslations("UnloadCont");
   const [loading] = useState<boolean>(false);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-
-  console.log("selectedShipKey", selectedShipKey);
-
   const offsetRef = useRef<number>(0);
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -198,9 +197,15 @@ export default function ContainerList({
         );
         setRowData(remainingData);
         setRowSelected(0);
+
+        // NEW: Update excludedIds for ContainerInfo to uncheck deleted rows
+        if (onUpdateExcludedIds) {
+          const deletedIds = selectedRows.map((item) => item.id);
+          onUpdateExcludedIds(deletedIds);
+        }
       }
     }
-  }, [rowData, setRowData]);
+  }, [rowData, setRowData, onUpdateExcludedIds]);
 
   return (
     <Card className="table-card">
@@ -227,6 +232,11 @@ export default function ContainerList({
           rowSelected,
           onDelete: handleDelete,
           onSave: async () => {},
+          saveButtonContent: (
+            <>
+              <GiMoneyStack size={20} /> Thanh toán
+            </>
+          ),
         }}
       />
     </Card>

@@ -18,6 +18,8 @@ export default function DeliveryOrderContainer() {
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
     []
   );
+  const [excludedIds, setExcludedIds] = useState<string[]>([]);
+  const [paymentType, setPaymentType] = useState<string>(""); // Add payment type state
   const filterRef = useRef<FilterRef>(null);
 
   // Handle view change and trigger form submit when switching to fee calculation
@@ -57,7 +59,12 @@ export default function DeliveryOrderContainer() {
       }}
       content1={
         <div className="delivery-order-page">
-          <Filter ref={filterRef} setContainerListData={setContainerListData} />
+          <Filter
+            ref={filterRef}
+            excludedIds={excludedIds}
+            setContainerListData={setContainerListData}
+            onPaymentTypeChange={setPaymentType}
+          />
         </div>
       }
       content2={
@@ -77,7 +84,11 @@ export default function DeliveryOrderContainer() {
             <Radio.Group
               options={[
                 { label: t("page.containerList"), value: "containerList" },
-                { label: t("page.feeCalculation"), value: "feeCalculation" },
+                {
+                  label: t("page.feeCalculation"),
+                  value: "feeCalculation",
+                  disabled: paymentType === "THU_SAU", // disable only this option
+                },
               ]}
               onChange={handleViewChange}
               value={selectedView}
@@ -85,11 +96,23 @@ export default function DeliveryOrderContainer() {
               buttonStyle="solid"
             />
           </div>
-          {selectedView === "containerList" ? (
+          {paymentType === "THU_SAU" ? (
             <ContainerList
               selectedShipKey={selectedShipKey}
               rowData={containerListData}
               setRowData={setContainerListData}
+              onUpdateExcludedIds={(ids) =>
+                setExcludedIds((prev) => [...prev, ...ids])
+              }
+            />
+          ) : selectedView === "containerList" ? (
+            <ContainerList
+              selectedShipKey={selectedShipKey}
+              rowData={containerListData}
+              setRowData={setContainerListData}
+              onUpdateExcludedIds={(ids) =>
+                setExcludedIds((prev) => [...prev, ...ids])
+              }
             />
           ) : (
             <FeeCalculation selectedShipKey={selectedShipKey} />

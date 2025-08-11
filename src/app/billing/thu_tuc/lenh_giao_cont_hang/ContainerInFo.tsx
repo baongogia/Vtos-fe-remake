@@ -15,6 +15,7 @@ interface ContainerGridProps {
   excludedIds?: string[];
   soVanDon?: string | null | undefined;
   onLoadingChange?: (loading: boolean) => void;
+  containerItems?: ContainerData;
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -23,6 +24,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   excludedIds = [],
   soVanDon,
   onLoadingChange,
+  containerItems,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -128,16 +130,13 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         field: "isLocal",
         width: 160,
         editable: false,
-        valueSetter: (params) => {
-          const value = params.newValue.toUpperCase();
-          if (value === "L") {
-            params.data.isLocal = t("containerGrid.local");
-          } else if (value === "F") {
-            params.data.isLocal = t("containerGrid.foreign");
-          } else {
-            params.data.isLocal = "";
+        valueFormatter: (params) => {
+          if (params.value === "L") {
+            return t("containerGrid.local");
+          } else if (params.value === "F") {
+            return t("containerGrid.foreign");
           }
-          return true;
+          return "";
         },
       },
     ],
@@ -158,6 +157,44 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       }
     }
   }, [excludedIds, isVisible, onSelectRows]);
+
+  // Khi containerItems thay đổi, nếu chưa có thì thêm vào, nếu có thì chỉ check lên (và luôn check)
+  useEffect(() => {
+    if (isVisible && containerItems) {
+      setServices((prev) => {
+        // Nếu đã có trong services thì không thêm nữa
+        if (prev.some((item) => item.id === containerItems.id)) return prev;
+        // Thêm vào đầu danh sách để dễ thấy, trạng thái check sẽ được xử lý ở useEffect dưới
+        return [{ ...containerItems, checked: true }, ...prev];
+      });
+    }
+  }, [containerItems, isVisible]);
+
+  // Khi containerItems thay đổi hoặc services thay đổi, check dòng tương ứng (luôn check nếu có)
+  useEffect(() => {
+    if (
+      isVisible &&
+      gridRef.current?.api &&
+      containerItems &&
+      services.length > 0
+    ) {
+      gridRef.current.api.forEachNode((node) => {
+        if (node.data.id === containerItems.id) {
+          node.setSelected(true);
+        }
+      });
+      // Gọi onSelectRows để cập nhật selectedContainers ở Filter
+      if (onSelectRows) {
+        const selectedRows = gridRef.current.api.getSelectedRows();
+        // Đảm bảo containerItems nằm trong selectedRows
+        if (!selectedRows.some((item) => item.id === containerItems.id)) {
+          onSelectRows([...selectedRows, containerItems]);
+        } else {
+          onSelectRows(selectedRows);
+        }
+      }
+    }
+  }, [containerItems, isVisible, services, onSelectRows]);
 
   if (!isVisible) return null;
 

@@ -7176,8 +7176,8 @@
       "yardPosition": "Vị trí bãi",
       "customsSettlement": "Thanh lý HQ",
       "localForeign": "Nội/Ngoại",
-      "local": "Nội",
-      "foreign": "Ngoại"
+      "local": "Hàng Nội",
+      "foreign": "Hàng Ngoại"
     },
     "Filter": {
       "validationError": "Vui lòng kiểm tra lại thông tin trước khi chuyển sang tính cước",
@@ -7275,7 +7275,7 @@
     },
     "paymentMethodOptions": {
       "collectImmediately": "THU NGAY",
-      "payLater": "TRẢ SAU",
+      "payLater": "THU SAU",
       "bankTransfer": "CHUYỂN KHOẢN"
     },
     "actions": {
@@ -7451,7 +7451,7 @@
     "selectServiceCode": "Vui lòng nhập mã dịch vụ"
   },
   "AttachmentService": {
-    "search":"Tìm kiếm...",
+    "search": "Tìm kiếm...",
     "code": "Mã",
     "serviceCd": "Mã dịch vụ",
     "description": "Diễn giải",

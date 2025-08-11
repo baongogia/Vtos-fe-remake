@@ -8,12 +8,14 @@ import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
 import InputPayer, { Payer } from "@/components/choosePayer";
 import { ContainerData } from "@/model/billing/containerData";
+import { getContainerData } from "@/services/billing/apti";
 import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Card, Col, Form, Modal, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
@@ -26,7 +28,7 @@ export interface FilterRef {
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ setContainerListData }, ref) => {
+  ({ setContainerListData, excludedIds, onPaymentTypeChange }, ref) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -41,13 +43,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       ContainerData[]
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
+    const [containerItems, setContainerItems] = useState<ContainerData>();
 
     const paymentMethodOptions = [
       {
         value: "THU_NGAY",
         label: t("paymentMethodOptions.collectImmediately"),
       },
-      { value: "TRA_SAU", label: t("paymentMethodOptions.payLater") },
+      { value: "THU_SAU", label: t("paymentMethodOptions.payLater") },
     ];
     const handleSelectPayer = (payer: Payer) => {
       form.setFieldsValue({
@@ -176,6 +179,48 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const handleFormSubmit = (values: any) => {
       console.log("Form submitted with values:", values);
       // Handle form submission logic here
+    };
+
+    const handleAddContainer = async () => {
+      try {
+        const cntrNo = form.getFieldValue("containerNumber");
+        if (!cntrNo?.trim()) {
+          return;
+        }
+        const searchFilter: any = [];
+        searchFilter.push({
+          key: "cntrNo",
+          type: FilterOperationType.Eq,
+          value: cntrNo.trim(),
+        });
+        const res = await getContainerData(searchFilter);
+        setContainerItems(res.data.data?.[0]);
+      } catch (error) {
+        console.error("Error fetching container data:", error);
+      }
+    };
+
+    // Khi containerItems thay đổi, tự động thêm vào selectedContainers, ContainerList và check dòng
+    useEffect(() => {
+      if (containerItems) {
+        setSelectedContainers((prev) => {
+          // Nếu đã có thì không thêm lại
+          if (prev.some((item) => item.id === containerItems.id)) return prev;
+          return [...prev, containerItems];
+        });
+        // Thêm vào ContainerList (danh sách ngoài modal) nếu chưa có
+        setContainerListData((prev) => {
+          if (prev.some((item) => item.id === containerItems.id)) return prev;
+          return [...prev, containerItems];
+        });
+      }
+    }, [containerItems, setContainerListData]);
+
+    // Add handler for payment method change
+    const handlePaymentMethodChange = (value: string) => {
+      if (onPaymentTypeChange) {
+        onPaymentTypeChange(value);
+      }
     };
 
     return (
@@ -361,6 +406,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         label={t("containerNumber")}
                         placeholder={t("containerNumberPlaceholder")}
                         allowClear
+                        onPressEnter={handleAddContainer}
                         suffix={
                           <IoSearchOutline
                             size={20}
@@ -507,6 +553,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       label={t("paymentMethod")}
                       options={paymentMethodOptions}
                       defaultValue="THU_NGAY"
+                      onChange={handlePaymentMethodChange}
                     />
                   </Form.Item>
                 </Col>
@@ -569,10 +616,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           ]}
         >
           <ContainerGrid
+            excludedIds={excludedIds}
             soVanDon={form.getFieldValue("billOfLading")}
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
             onLoadingChange={handleContainerLoadingChange}
+            containerItems={containerItems} // truyền containerItems vào
           />
         </Modal>
       </>

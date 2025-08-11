@@ -34,6 +34,7 @@ export type ActionButtonsProps = {
   onModalCancel?: () => void;
   // Updated type to accept both ReactNode and objects with return property
   buttonProps?: React.ReactNode | { return: React.ReactNode } | any;
+  saveButtonContent?: React.ReactNode; // add this line
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
@@ -53,6 +54,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     onModalOk,
     onModalCancel,
     buttonProps, // Add buttonProps to destructuring
+    saveButtonContent, // add this line
   }) => {
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
@@ -175,7 +177,13 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               display: hideSave ? "none" : "",
             }}
           >
-            <TbCloudDownload size={20} /> {t("save")}
+            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {saveButtonContent ?? (
+                <>
+                  <TbCloudDownload size={20} /> {t("save")}
+                </>
+              )}
+            </span>
           </Button>
 
           <div

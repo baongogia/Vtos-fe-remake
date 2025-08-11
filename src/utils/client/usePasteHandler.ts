@@ -2,7 +2,7 @@
 import { useCallback, useEffect } from "react";
 
 /**
- * Custom hook xử lý paste dữ liệu từ clipboard
+ * Custom hook xử lý paste dữ liệu từ clipboard và fill operation
  * @param {Function} getRowData - Hàm lấy dữ liệu hiện tại của bảng
  * @param {Function} setRowData - Hàm cập nhật dữ liệu cho bảng
  * @param {React.RefObject} gridRef - Tham chiếu tới bảng AgGrid
@@ -95,6 +95,23 @@ const usePasteHandler = (
     });
   }, [getRowData, setRowData, gridRef, onValuesChanged]);
 
+  // Hàm xử lý fill operation (được gọi từ AgGridComponent)
+  const handleFillChanges = useCallback((changes: { id: string; data: Record<string, any> }[]) => {
+    const updatedRowData = [...getRowData()];
+    
+    changes.forEach(({ id, data }) => {
+      const rowIndex = updatedRowData.findIndex(row => row.id === id);
+      if (rowIndex !== -1) {
+        Object.keys(data).forEach(field => {
+          updatedRowData[rowIndex][field] = data[field];
+        });
+      }
+    });
+
+    setRowData(updatedRowData);
+    onValuesChanged(changes);
+  }, [getRowData, setRowData, onValuesChanged]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.key === "v") {
@@ -106,7 +123,10 @@ const usePasteHandler = (
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handlePasteData]);
+  }, [handlePasteData, handleFillChanges]);
+
+  // Return handleFillChanges để có thể sử dụng trực tiếp nếu cần
+  return { handleFillChanges };
 };
 
 export default usePasteHandler;
