@@ -1232,6 +1232,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         category: billing("title_group_1"),
         subCategoryName: billing("cau_hinh_dich_vu_dinh_kem"),
       },
+      {
+        menu: "/billing/thu_tuc/dang_ky_booking",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("dang_ky_booking"),
+      },
     ],
     [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing]
   ); // Thêm sys làm dependency

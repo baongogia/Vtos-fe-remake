@@ -10,6 +10,7 @@ import {
 } from "react-icons/ai";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { IoBookmarksOutline } from "react-icons/io5";
 
 interface GroupMapping {
   [key: string]: {
@@ -67,6 +68,10 @@ export default function SiderBilling() {
     cau_hinh_dich_vu_dinh_kem: {
       icon: <AiOutlineSetting />,
       title: t("cau_hinh_dich_vu_dinh_kem"),
+    },
+    dang_ky_booking: {
+      icon: <IoBookmarksOutline />,
+      title: t("dang_ky_booking"),
     },
   };
   const groupMapping: GroupMapping = {
