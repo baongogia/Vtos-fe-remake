@@ -3,16 +3,15 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+  background: #ffffff;
+  padding: 12px;
 }
 
 .complete-content {
   background: white;
-  border-radius: 20px;
-  padding: 40px;
+  padding: 12px;
   text-align: center;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
   max-width: 500px;
   width: 100%;
 }
@@ -131,7 +130,7 @@
   }
   
   .complete-content {
-    padding: 30px 20px;
+    padding: 12px;
   }
   
   .complete-title {
