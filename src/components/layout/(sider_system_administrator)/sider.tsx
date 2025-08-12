@@ -54,7 +54,7 @@ export default function SiderSA() {
       title: t("title_group_2"),
     },
     phan_quyen: { icon: <AiOutlineLock />, title: t("title_group_3") },
-    cau_hinh_menu: {
+    thao_tac: {
       icon: <AiOutlineSetting />,
       title: t("title_group_4"),
     },

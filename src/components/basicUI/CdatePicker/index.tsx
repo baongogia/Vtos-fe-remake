@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { DatePicker } from "antd";
 import type { DatePickerProps } from "antd";
@@ -16,8 +17,9 @@ type MyDatePickerProps = Pick<
   | "className"
   | "picker"
   | "defaultValue"
+  | "allowClear"
 > & {
-  label?: string; // Label hiển thị
+  label?: any; // Label hiển thị
 };
 
 const CdatePicker: React.FC<MyDatePickerProps> = ({

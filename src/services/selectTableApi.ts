@@ -392,3 +392,19 @@ export const getTierByShipCD = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/so/tally/ctier${queryString}`);
 };
+
+//Nơi trả rỗng
+export const getEmptyReturnLocation = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/billing/thu-tuc/lenh-giao-cont-hang/relocation${queryString}`
+  );
+};
+
+//Chuyển tải
+export const getTransshipment = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/billing/thu-tuc/lenh-giao-cont-hang/transit${queryString}`
+  );
+};

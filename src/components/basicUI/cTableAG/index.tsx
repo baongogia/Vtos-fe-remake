@@ -100,6 +100,7 @@ interface AgGridComponentProps {
     pageSize: number
   ) => void; // Thêm prop onQuicksearch để xử lý tìm kiếm nhanh
   total?: number; // Thêm prop total để custom tổng số dòng
+  onFillChanges?: (changes: { id: string; data: Record<string, any> }[]) => void; // Prop để xử lý fill operation
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -145,6 +146,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onChangePage,
   onQuicksearch,
   total,
+  onFillChanges,
 }) => {
   const t = useTranslations("AgGridComponent");
   const gridWrapperRef = useRef<HTMLDivElement>(null);
@@ -161,6 +163,32 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [isFiltered, setIsFiltered] = useState(false);
   const [importDropdownOpen, setImportDropdownOpen] = useState(false);
   const [searchText, setSearchText] = useState<string>("");
+  
+  // Fill handle states
+  const [fillHandleVisible, setFillHandleVisible] = useState(false);
+  const [fillHandlePosition, setFillHandlePosition] = useState({ top: 0, left: 0 });
+  const [fillSourceCell, setFillSourceCell] = useState<{
+    rowIndex: number;
+    colField: string;
+    value: any;
+  } | null>(null);
+  const [isDraggingFill, setIsDraggingFill] = useState(false);
+  const [fillTargetCells, setFillTargetCells] = useState<Set<string>>(new Set());
+  // Multi-selection fill support
+  const [multiSelectionBounds, setMultiSelectionBounds] = useState<{
+    startRow: number;
+    endRow: number;
+    startColIndex: number;
+    endColIndex: number;
+  } | null>(null);
+  const [multiSelectionPattern, setMultiSelectionPattern] = useState<any[][] | null>(null);
+
+  const getColumnOrder = useCallback(() => {
+    return columnDefs
+      .map((col) => col.field)
+      .filter((field): field is string => !!field);
+  }, [columnDefs]);
+  
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
     // Only update original data if we're not in filtered state or if this is first load
@@ -315,11 +343,24 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
       // Bật trạng thái đang chọn (isSelecting = true)
       setIsSelecting(true);
+
+      // Hiển thị fill handle cho cell được chọn
+      showFillHandle(event);
+
+      // Reset multi-fill helpers at new selection start
+      setMultiSelectionPattern(null);
+      setMultiSelectionBounds(null);
     }
   };
 
   // Hàm xử lý khi chuột di chuyển qua các ô trong khi đang chọn
   const handleMouseOver = (event: any) => {
+    // Nếu đang drag fill handle
+    if (isDraggingFill) {
+      handleFillDrag(event);
+      return;
+    }
+
     // Nếu đang chọn và sự kiện có rowIndex và colField
     if (isSelecting && event.rowIndex != null && event.colDef?.field) {
       // Lấy thông tin về ô bắt đầu và ô hiện tại (ô cuối cùng trong quá trình di chuyển chuột)
@@ -361,11 +402,32 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
       // Cập nhật danh sách các ô đã chọn
       setSelectedCells(selectedCellsSet);
+
+      // Cập nhật bounds cho multi-selection để hỗ trợ drag-fill nhiều ô
+      const minRow = Math.min(startRowIndex, endRowIndex);
+      const maxRow = Math.max(startRowIndex, endRowIndex);
+      const minCol = Math.min(startColIndex, endColIndex);
+      const maxCol = Math.max(startColIndex, endColIndex);
+      setMultiSelectionBounds({
+        startRow: minRow,
+        endRow: maxRow,
+        startColIndex: minCol,
+        endColIndex: maxCol,
+      });
+
+      // Hiển thị fill handle cả khi chọn nhiều ô (đặt theo vị trí ô hiện tại)
+      showFillHandle(event);
     }
   };
 
   // Hàm xử lý khi chuột được thả
   const handleMouseUp = () => {
+    // Xử lý fill handle mouse up
+    if (isDraggingFill) {
+      handleFillMouseUp();
+      return;
+    }
+
     // Tắt trạng thái đang chọn (isSelecting = false)
     setIsSelecting(false);
 
@@ -382,7 +444,220 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     ) {
       // Xóa tất cả các ô đã chọn
       setSelectedCells(new Set());
+      // Ẩn fill handle
+      setFillHandleVisible(false);
+      setFillSourceCell(null);
     }
+  };
+
+  // Hàm hiển thị fill handle khi có ô được chọn
+  const showFillHandle = (event: any) => {
+    if (selectedCells.size >= 1 && event.rowIndex != null && event.colDef?.field) {
+      // Sử dụng setTimeout để đảm bảo DOM đã được render
+      setTimeout(() => {
+        const cellElement = event.event?.target?.closest('.ag-cell');
+        if (cellElement && gridWrapperRef.current) {
+          const rect = cellElement.getBoundingClientRect();
+          const gridRect = gridWrapperRef.current.getBoundingClientRect();
+          
+          // Tính vị trí absolute trong grid wrapper
+          const scrollTop = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollTop || 0;
+          const scrollLeft = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollLeft || 0;
+          
+          // Vị trí góc dưới bên phải của cell
+          setFillHandlePosition({
+            top: rect.bottom - gridRect.top - scrollTop - 5,
+            left: rect.right - gridRect.left - scrollLeft - 5
+          });
+          
+          setFillSourceCell({
+            rowIndex: event.rowIndex,
+            colField: event.colDef.field,
+            value: event.data[event.colDef.field]
+          });
+          
+          setFillHandleVisible(true);
+        }
+      }, 10);
+    } else {
+      setFillHandleVisible(false);
+      setFillSourceCell(null);
+    }
+  };
+
+  // Hàm xử lý khi bắt đầu drag fill handle
+  const handleFillMouseDown = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsDraggingFill(true);
+    setFillTargetCells(new Set());
+
+    // Nếu đang chọn nhiều ô, chuẩn bị pattern để fill
+    if (selectedCells.size > 1) {
+      const bounds = multiSelectionBounds;
+      if (!bounds) return;
+      const dataSource = isFiltered ? filteredData : rowData;
+      const columnOrder = getColumnOrder();
+      const pattern: any[][] = [];
+      for (let r = bounds.startRow; r <= bounds.endRow; r++) {
+        const rowArr: any[] = [];
+        for (let c = bounds.startColIndex; c <= bounds.endColIndex; c++) {
+          const field = columnOrder[c];
+          rowArr.push(dataSource?.[r]?.[field]);
+        }
+        pattern.push(rowArr);
+      }
+      setMultiSelectionPattern(pattern);
+    }
+  };
+
+  // Hàm xử lý khi drag fill handle qua các cell
+  const handleFillDrag = (event: any) => {
+    if (!isDraggingFill) return;
+
+    if (event.rowIndex != null && event.colDef?.field) {
+      const targetRowIndex = event.rowIndex;
+      const targetColField = event.colDef.field;
+      const columnOrder = getColumnOrder();
+      const targetColIndex = columnOrder.indexOf(targetColField);
+
+      const fillCells = new Set<string>();
+
+      // Trường hợp chọn nhiều ô: kéo để fill cả block theo pattern
+      if (selectedCells.size > 1 && multiSelectionBounds && multiSelectionPattern) {
+        const startRow = Math.min(multiSelectionBounds.startRow, targetRowIndex);
+        const endRow = Math.max(multiSelectionBounds.endRow, targetRowIndex);
+        const startCol = Math.min(multiSelectionBounds.startColIndex, targetColIndex);
+        const endCol = Math.max(multiSelectionBounds.endColIndex, targetColIndex);
+
+        for (let r = startRow; r <= endRow; r++) {
+          for (let c = startCol; c <= endCol; c++) {
+            if (c >= 0 && c < columnOrder.length) {
+              fillCells.add(`${r}-${columnOrder[c]}`);
+            }
+          }
+        }
+      } else if (fillSourceCell) {
+        // Trường hợp 1 ô như cũ
+        const sourceRowIndex = fillSourceCell.rowIndex;
+        const sourceColField = fillSourceCell.colField;
+        const sourceColIndex = columnOrder.indexOf(sourceColField);
+
+        if (sourceColIndex !== -1 && targetColIndex !== -1) {
+          const startRow = Math.min(sourceRowIndex, targetRowIndex);
+          const endRow = Math.max(sourceRowIndex, targetRowIndex);
+          const startCol = Math.min(sourceColIndex, targetColIndex);
+          const endCol = Math.max(sourceColIndex, targetColIndex);
+          for (let rowIndex = startRow; rowIndex <= endRow; rowIndex++) {
+            for (let colIndex = startCol; colIndex <= endCol; colIndex++) {
+              fillCells.add(`${rowIndex}-${columnOrder[colIndex]}`);
+            }
+          }
+        }
+      }
+
+      setFillTargetCells(fillCells);
+      setSelectedCells(fillCells);
+    }
+  };
+
+  // Hàm xử lý khi kết thúc drag fill handle
+  const handleFillMouseUp = () => {
+    if (isDraggingFill && fillTargetCells.size > 0) {
+      const newRowData = [...(isFiltered ? filteredData : rowData)];
+      const changes: { id: string; data: Record<string, any> }[] = [];
+      const columnOrder = getColumnOrder();
+
+      if (selectedCells.size > 1 && multiSelectionBounds && multiSelectionPattern) {
+        // Tính bounds của vùng đích từ fillTargetCells
+        let minRow = Number.POSITIVE_INFINITY;
+        let maxRow = Number.NEGATIVE_INFINITY;
+        let minColIdx = Number.POSITIVE_INFINITY;
+        let maxColIdx = Number.NEGATIVE_INFINITY;
+
+        fillTargetCells.forEach((cellId) => {
+          const [rowStr, field] = cellId.split("-");
+          const r = parseInt(rowStr, 10);
+          const c = columnOrder.indexOf(field);
+          if (!isNaN(r) && c !== -1) {
+            minRow = Math.min(minRow, r);
+            maxRow = Math.max(maxRow, r);
+            minColIdx = Math.min(minColIdx, c);
+            maxColIdx = Math.max(maxColIdx, c);
+          }
+        });
+
+        const patternH = multiSelectionPattern.length;
+        const patternW = multiSelectionPattern[0]?.length || 0;
+
+        for (let r = minRow; r <= maxRow; r++) {
+          for (let c = minColIdx; c <= maxColIdx; c++) {
+            const field = columnOrder[c];
+            if (!field) continue;
+            const relRow = ((r - multiSelectionBounds.startRow) % patternH + patternH) % patternH;
+            const relCol = ((c - multiSelectionBounds.startColIndex) % patternW + patternW) % patternW;
+            const newValue = multiSelectionPattern[relRow]?.[relCol];
+
+            if (r < newRowData.length && newRowData[r]) {
+              const oldValue = newRowData[r][field];
+              if (oldValue !== newValue) {
+                newRowData[r][field] = newValue;
+                const rowId = newRowData[r].id;
+                if (rowId) {
+                  const existing = changes.find((ch) => ch.id === rowId);
+                  if (existing) {
+                    existing.data[field] = newValue;
+                  } else {
+                    changes.push({ id: rowId, data: { [field]: newValue } });
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (fillSourceCell && fillTargetCells.size > 1) {
+        // Trường hợp 1 ô nguồn: giữ nguyên hành vi cũ
+        fillTargetCells.forEach((cellId) => {
+          const [rowIndexStr, colField] = cellId.split('-');
+          const rowIndex = parseInt(rowIndexStr, 10);
+          if (rowIndex < newRowData.length && newRowData[rowIndex]) {
+            const oldValue = newRowData[rowIndex][colField];
+            const newValue = fillSourceCell.value;
+            if (oldValue !== newValue) {
+              newRowData[rowIndex][colField] = newValue;
+              const rowId = newRowData[rowIndex].id;
+              if (rowId) {
+                const existing = changes.find((ch) => ch.id === rowId);
+                if (existing) {
+                  existing.data[colField] = newValue;
+                } else {
+                  changes.push({ id: rowId, data: { [colField]: newValue } });
+                }
+              }
+            }
+          }
+        });
+      }
+
+      if (isFiltered) {
+        setFilteredData(newRowData);
+      }
+
+      if (onFillChanges && changes.length > 0) {
+        onFillChanges(changes);
+      }
+
+      if (gridRef.current?.api) {
+        gridRef.current.api.refreshCells({ force: true });
+      }
+    }
+
+    setIsDraggingFill(false);
+    setFillTargetCells(new Set());
+    setFillHandleVisible(false);
+    setFillSourceCell(null);
+    setMultiSelectionPattern(null);
+    setMultiSelectionBounds(null);
   };
 
   // Hàm xử lý sự kiện nhấn phím (Ctrl+C để sao chép các ô đã chọn)
@@ -517,14 +792,37 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     }, 300);
   };
 
+  // Hàm xử lý khi scroll để cập nhật vị trí fill handle
+  const handleScroll = useCallback(() => {
+    if (fillHandleVisible) {
+      setFillHandleVisible(false);
+      setFillSourceCell(null);
+    }
+  }, [fillHandleVisible]);
+
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mouseup", handleMouseUp);
+    
+    // Thêm scroll listener
+    const gridElement = gridWrapperRef.current;
+    if (gridElement) {
+      gridElement.addEventListener("scroll", handleScroll);
+    }
+    
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mouseup", handleMouseUp);
+      
+      if (gridElement) {
+        gridElement.removeEventListener("scroll", handleScroll);
+      }
     };
-  }, [selectedCells, handleKeyDown]);
+  }, [selectedCells, handleKeyDown, isDraggingFill, fillSourceCell, fillTargetCells, handleScroll]);
+
+  const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
   const defaultColDef = useMemo<ColDef>(
     () => ({
@@ -546,6 +844,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             alignItems: "center", // Ensures vertical centering
           };
         }
+        // Nếu ô là target của fill operation
+        if (fillTargetCells.has(cellId)) {
+          return {
+            backgroundColor: "rgba(0, 120, 215, 0.2)",
+            border: "1px dashed #0078d7",
+            fontWeight: "normal",
+            display: "flex",
+            alignItems: "center",
+          };
+        }
         // Style mặc định
         return {
           backgroundColor:
@@ -558,10 +866,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       },
       cellClass: (params: any) => {
         const cellId = `${params.rowIndex}-${params.colDef.field}`;
-        return selectedCells.has(cellId) ? "selected-cell" : "";
+        if (selectedCells.has(cellId)) return "selected-cell";
+        if (fillTargetCells.has(cellId)) return "fill-target";
+        return "";
       },
     }),
-    [selectedCells, columnFlex, enableFilter]
+    [selectedCells, fillTargetCells, columnFlex, enableFilter, theme]
   );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
@@ -712,18 +1022,62 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         gridRef.current.api.hideOverlay();
       }
     }
-  }, [loading]);
+  }, [loading, gridRef]);
 
   const overlayLoadingTemplate = `
-  <div className="containerr">
-    <div className="loading-wave">
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
-      <div className="loading-bar"></div>
+    <div style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.95);
+      z-index: 1000;
+    ">
+      <div style="
+        display: flex;
+        gap: 4px;
+        margin-bottom: 20px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: bold;
+        font-size: 32px;
+        color: #1890ff;
+      ">
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0s;">V</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.1s;">T</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.2s;">O</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.3s;">S</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.4s;">-</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.5s;">P</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.6s;">R</span>
+        <span style="animation: letter-bounce 1.4s ease-in-out infinite 0.7s;">O</span>
+      </div>
+      <div style="
+        font-size: 16px;
+        color: #666;
+        font-weight: 500;
+        font-family: 'Roboto', sans-serif;
+      ">Đang tải dữ liệu...</div>
     </div>
-  </div>
-`;
+    <style>
+      @keyframes letter-bounce {
+        0%, 20%, 50%, 80%, 100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-20px);
+        }
+        60% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  `;
+
   const rowHeight = 36; // Maintained this height but content will be centered
 
   const gridHeight = useMemo(() => {
@@ -735,8 +1089,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     const minHeight = rowHeight * 3;
     return Math.max(calculatedHeight, minHeight);
   }, [rowData.length, maxRowsVisible, rowHeight]);
-
-  const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
   // Function to handle Excel export
   const handleExportExcel = () => {
@@ -876,6 +1228,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         ref={gridWrapperRef}
         onMouseUp={handleMouseUp}
         style={{
+          position: "relative",
           height: `${gridHeight + 240}px`,
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
@@ -921,7 +1274,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
             // Apply loading overlay immediately if needed
             if (loading) {
-              params.api.showLoadingOverlay();
+              // Small delay to ensure grid is ready
+              setTimeout(() => {
+                params.api.showLoadingOverlay();
+              }, 50);
             } else {
               params.api.hideOverlay();
             }
@@ -941,6 +1297,20 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           )}</span>`} // Thêm nội dung khi không có dữ liệu
           // BỎ các prop liên quan đến pagination của AgGrid
         />
+
+        {/* Fill Handle */}
+        {fillHandleVisible && (
+          <div
+            className="fill-handle"
+            style={{
+              position: 'absolute',
+              top: `${fillHandlePosition.top}px`,
+              left: `${fillHandlePosition.left}px`,
+              zIndex: 1001,
+            }}
+            onMouseDown={handleFillMouseDown}
+          />
+        )}
       </div>
 
       {/* Footer area with export button and row count */}

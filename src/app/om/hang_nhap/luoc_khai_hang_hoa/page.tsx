@@ -1332,7 +1332,6 @@ const ProductManifest: React.FC = () => {
             )
           );
 
-          // Cuộn đến dòng lỗi đầu tiên nếu có thể
           if (
             gridRef.current &&
             gridRef.current.api &&
@@ -1593,14 +1592,7 @@ const ProductManifest: React.FC = () => {
     }
     // setLoading(false);
   }, [rowData, mes]);
-  //tìm kiếm all col
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
-  usePasteHandler(
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
       // Convert string boolean values to actual booleans
@@ -2003,6 +1995,7 @@ const ProductManifest: React.FC = () => {
                 );
               }}
               onQuicksearch={handleQuicksearch}
+              onFillChanges={fillChangesHandler}
               showSearch={true}
               showActionButtons={true}
               actionButtonsProps={{

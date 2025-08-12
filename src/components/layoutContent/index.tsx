@@ -108,7 +108,8 @@ function LayoutContent({
             display: "flex",
             flexDirection: "column",
             borderRadius: "10px",
-            gap: "12px",
+            // Use margin on content2 instead of gap so we can collapse space when content1 is hidden
+            gap: "0px",
           }}
         >
           <div
@@ -131,6 +132,7 @@ function LayoutContent({
               backgroundColor: "#fff",
               padding: "12px",
               borderRadius: "10px",
+              marginTop: "12px",
             }}
           >
             {content2}

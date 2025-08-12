@@ -10,6 +10,8 @@
   display: flex;
   flex-direction: column;
   contain: layout style;
+  flex: 1;
+  min-height: 200px;
 
   &__name {
     display: flex;
@@ -22,6 +24,8 @@
     max-height: unset;
     width: 100%;
     height: clamp(80px, 12vh, 140px);
+    min-width: 280px;
+    max-width: 100%;
     font-weight: 600;
     border-radius: clamp(8px, 1.5vw, 12px);
     text-align: left;
@@ -57,6 +61,7 @@
 
     // Rectangle in left side
     .category__name-quarter-circle {
+      position: relative;
       width: clamp(45px, 8vw, 90px);
       height: 100%;
       border-radius: clamp(8px, 1.5vw, 12px) 0 0 clamp(8px, 1.5vw, 12px);
@@ -260,20 +265,6 @@
         padding-left: clamp(4px, 0.5vw, 8px);
         justify-content: center;
       }
-
-      .ant-modal.category-modal & {
-        @media (max-width: 1200px) {
-          padding-left: clamp(40px, 5vw, 50px);
-        }
-
-        @media (max-width: 768px) {
-          padding-left: clamp(38px, 4.5vw, 45px);
-        }
-
-        @media (max-width: 480px) {
-          padding-left: clamp(35px, 4vw, 42px);
-        }
-      }
     }
 
     .category__name-text {
@@ -313,7 +304,7 @@
       }
 
       @media (max-width: 480px) {
-        font-size: clamp(10px, 1.3vw, 14px);
+        font-size: clamp(14px, 2vw, 16px);
         font-weight: 800;
         letter-spacing: clamp(0.1px, 0.3vw, 0.4px);
       }
@@ -510,11 +501,19 @@
     // Đảm bảo modal luôn cao hơn waves animation
     z-index: 9999 !important;
 
+    // Đảm bảo modal không ảnh hưởng đến header
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+
     .ant-modal-content,
     .ant-modal-content.ant-modal-content,
     .ant-modal-content {
       width: 90vw !important;
       max-width: 1200px !important;
+      min-width: 800px !important; // Đảm bảo minimum width
+      min-height: 400px !important; // Đảm bảo minimum height
       z-index: 10000 !important;
 
       .ant-modal-header {
@@ -534,260 +533,8 @@
       .ant-modal-body {
         padding: clamp(16px, 2vw, 24px) !important;
         max-height: 75vh !important;
+        min-height: 300px !important; // Đảm bảo minimum height
         overflow-y: auto !important;
-
-        .category {
-          &__name {
-            height: clamp(100px, 11vh, 100px) !important;
-            margin: 0 !important;
-            border: 2px solid rgba(30, 144, 255, 0.2) !important;
-
-            @media (max-width: 1400px) {
-              height: clamp(95px, 14vh, 130px) !important;
-            }
-
-            @media (max-width: 1200px) {
-              height: clamp(90px, 13vh, 120px) !important;
-            }
-
-            @media (max-width: 768px) {
-              height: clamp(85px, 12vh, 110px) !important;
-            }
-
-            @media (max-width: 480px) {
-              height: clamp(80px, 11vh, 100px) !important;
-            }
-
-            // Enhanced hover effect in modal
-            &:hover {
-              transform: translateY(-4px) scale(1.01) !important;
-              background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.4) 0%,
-                rgba(255, 255, 255, 0.25) 50%,
-                rgba(30, 144, 255, 0.08) 100%
-              ) !important;
-              border: 3px solid rgba(30, 144, 255, 0.6) !important;
-              box-shadow: 0 12px 35px rgba(30, 144, 255, 0.3),
-                0 6px 20px rgba(30, 144, 255, 0.2),
-                0 3px 12px rgba(30, 144, 255, 0.15),
-                0 0 20px rgba(30, 144, 255, 0.1) !important;
-              backdrop-filter: blur(20px) !important;
-              -webkit-backdrop-filter: blur(20px) !important;
-              transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
-
-              // Add subtle floating effect
-              &::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: radial-gradient(
-                    circle at 25% 25%,
-                    rgba(30, 144, 255, 0.08) 0%,
-                    transparent 50%
-                  ),
-                  radial-gradient(
-                    circle at 75% 75%,
-                    rgba(30, 144, 255, 0.06) 0%,
-                    transparent 50%
-                  );
-                pointer-events: none;
-                z-index: 1;
-                animation: modalFloating 2.5s ease-in-out infinite;
-              }
-
-              .category__name-quarter-circle {
-                transform: scale(1.03);
-                box-shadow: 0 10px 28px rgba(30, 144, 255, 0.4),
-                  0 5px 15px rgba(30, 144, 255, 0.3),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.4),
-                  0 0 20px rgba(30, 144, 255, 0.35);
-                transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-                &::before {
-                  animation: modalGradientShift 2s ease-in-out infinite;
-                }
-              }
-
-              .category__name-icon {
-                transform: translate(-50%, -50%) scale(1.08) rotate(-2deg) !important;
-                transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-                svg {
-                  color: #ffffff;
-                  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
-                  animation: modalIconFloat 2s ease-in-out infinite;
-                }
-              }
-
-              .category__name-text {
-                text-shadow: 0 2px 8px rgba(30, 144, 255, 0.3),
-                  0 1px 4px rgba(0, 0, 0, 0.15);
-                transform: scale(1.01);
-                transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-                animation: modalTextGlow 2s ease-in-out infinite;
-              }
-            }
-
-            .category__name-quarter-circle {
-              width: clamp(90px, 12vw, 110px);
-              height: 100%;
-              background: linear-gradient(
-                135deg,
-                rgba(30, 144, 255, 0.25) 0%,
-                rgba(64, 169, 255, 0.18) 40%,
-                rgba(135, 206, 250, 0.12) 80%,
-                rgba(173, 216, 230, 0.08) 100%
-              );
-              transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-              box-shadow: 0 5px 18px rgba(30, 144, 255, 0.3),
-                0 2px 7px rgba(30, 144, 255, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3);
-              border: 1px solid rgba(30, 144, 255, 0.2);
-
-              &::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: linear-gradient(135deg, #0f3460 0%, #1e90ff 100%);
-                border-radius: clamp(8px, 1.5vw, 12px) 0 0
-                  clamp(8px, 1.5vw, 12px);
-                pointer-events: none;
-              }
-
-              @media (max-width: 1400px) {
-                width: clamp(40px, 5vw, 50px);
-              }
-
-              @media (max-width: 1200px) {
-                width: clamp(38px, 4.5vw, 45px);
-              }
-
-              @media (max-width: 768px) {
-                width: clamp(35px, 4vw, 42px);
-              }
-
-              @media (max-width: 480px) {
-                width: clamp(32px, 3.5vw, 38px);
-              }
-            }
-
-            .category__name-bg-icon svg {
-              width: clamp(24px, 3.5vw, 36px);
-              height: clamp(24px, 3.5vw, 36px);
-            }
-
-            .category__name-icon {
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              width: clamp(20px, 3vw, 28px);
-              height: clamp(20px, 3vw, 28px);
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              border-radius: 50%;
-              transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-
-              @media (max-width: 1400px) {
-                width: clamp(18px, 2.8vw, 24px);
-                height: clamp(18px, 2.8vw, 24px);
-              }
-
-              @media (max-width: 1200px) {
-                width: clamp(16px, 2.5vw, 22px);
-                height: clamp(16px, 2.5vw, 22px);
-              }
-
-              @media (max-width: 768px) {
-                width: 28px;
-                height: 28px;
-              }
-
-              @media (max-width: 480px) {
-                width: 24px;
-                height: 24px;
-              }
-
-              svg {
-                color: #ffffff;
-                font-size: clamp(16px, 2.2vw, 22px) !important;
-
-                @media (max-width: 1400px) {
-                  font-size: clamp(14px, 2vw, 20px) !important;
-                }
-
-                @media (max-width: 1200px) {
-                  font-size: clamp(12px, 1.8vw, 18px) !important;
-                }
-
-                @media (max-width: 768px) {
-                  font-size: clamp(11px, 1.5vw, 16px) !important;
-                }
-
-                @media (max-width: 480px) {
-                  font-size: clamp(10px, 1.3vw, 14px) !important;
-                }
-              }
-            }
-
-            .category__name-content {
-              padding: clamp(8px, 1.5vw, 12px);
-              padding-top: clamp(18px, 2.5vw, 25px);
-
-              @media (max-width: 1400px) {
-                padding-left: clamp(45px, 6vw, 60px);
-              }
-
-              @media (max-width: 1200px) {
-                padding-left: clamp(43px, 5.5vw, 55px);
-              }
-
-              @media (max-width: 768px) {
-                padding-left: clamp(40px, 5vw, 52px);
-              }
-
-              @media (max-width: 480px) {
-                padding-left: clamp(37px, 4.5vw, 48px);
-              }
-            }
-
-            .category__name-text {
-              font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto",
-                "Helvetica Neue", sans-serif;
-              font-size: clamp(10px, 1.3vw, 14px) !important;
-              font-weight: 900 !important;
-              color: #0f3460 !important;
-              line-height: 1.2;
-              letter-spacing: clamp(0.2px, 0.4vw, 0.5px) !important;
-              text-shadow: 0 2px 6px rgba(15, 52, 96, 0.25),
-                0 1px 3px rgba(15, 52, 96, 0.15) !important;
-
-              @media (max-width: 1400px) {
-                font-size: clamp(9px, 1.2vw, 12px) !important;
-              }
-
-              @media (max-width: 1200px) {
-                font-size: clamp(8px, 1.1vw, 11px) !important;
-              }
-
-              @media (max-width: 768px) {
-                font-size: clamp(7px, 1vw, 10px) !important;
-              }
-
-              @media (max-width: 480px) {
-                font-size: clamp(6px, 0.9vw, 9px) !important;
-              }
-            }
-          }
-        }
       }
     }
     .ant-modal-close {
@@ -848,6 +595,11 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 9998 !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
   }
 }
 // Active category styles
@@ -1138,7 +890,7 @@ html
   }
 
   @media (max-width: 480px) {
-    height: clamp(80px, 11vh, 100px) !important;
+    height: clamp(70px, 10vh, 80px) !important;
   }
 
   &:hover {

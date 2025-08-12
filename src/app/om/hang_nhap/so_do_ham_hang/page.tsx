@@ -11,6 +11,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   addItemError,
@@ -41,11 +47,12 @@ import {
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import { validateVPosAndLocalSztpBatch } from "@/utils/client/validateVPosAndLocalSztp";
 import {
   getItemId,
   useHasItemFieldError,
@@ -63,20 +70,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { validateVPosAndLocalSztpBatch } from "@/utils/client/validateVPosAndLocalSztp";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
+import { MesError } from "@/model/error";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -121,7 +120,7 @@ const StowageBayPlan: React.FC = () => {
     { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: t("domestic" )},
+    { value: "L", label: t("domestic") },
     { value: "F", label: t("foreign") },
   ]);
   const [modeOptions] = useState([
@@ -433,7 +432,9 @@ const StowageBayPlan: React.FC = () => {
 
       // Kiểm tra các trường bắt buộc
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -450,14 +451,31 @@ const StowageBayPlan: React.FC = () => {
 
         drFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "dangerousCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "dangerousCargo"
+            )
           ) {
             isValid = false;
           }
         });
-      }else {
+      } else {
         ["class", "unno", "temperature"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
+          validateField(
+            t(field),
+            data[field as keyof dtoCntrDetails],
+            false,
+            field,
+            "string",
+            itemId,
+            mes
+          );
         });
       }
 
@@ -474,15 +492,34 @@ const StowageBayPlan: React.FC = () => {
 
         oogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "overSizeCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "overSizeCargo"
+            )
           ) {
             isValid = false;
           }
         });
-      }else {
-        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoCntrDetails], false, field, "string", itemId, mes);
-        });
+      } else {
+        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach(
+          (field) => {
+            validateField(
+              t(field),
+              data[field as keyof dtoCntrDetails],
+              false,
+              field,
+              "string",
+              itemId,
+              mes
+            );
+          }
+        );
       }
 
       // Kiểm tra trường hợp OG (hàng quá khổ đặc biệt)
@@ -501,7 +538,16 @@ const StowageBayPlan: React.FC = () => {
 
         ogFields.forEach(({ field, label }) => {
           if (
-            !validateField(label, data[field], true, field, "string", itemId, mes, "specialOverSizeCargo")
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes,
+              "specialOverSizeCargo"
+            )
           ) {
             isValid = false;
           }
@@ -719,7 +765,15 @@ const StowageBayPlan: React.FC = () => {
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
       const unitKey = event.data.unitKey; // Lấy unitKey của dòng để xác định dòng update
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       let checkPase = false;
       if (fieldName === "vPos") {
         if (!validateVPosLength(newValue, itemId, id, itemId)) {
@@ -1057,19 +1111,19 @@ const StowageBayPlan: React.FC = () => {
 
   const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
   useEffect(() => {
-    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DR");
+    const hasDangerous = rowData.some((row) => row.cargoTypeCD === "DR");
     setReeferDangerousCargo(hasDangerous);
   }, [rowData]);
 
   const [oogCargo, setOogCargo] = useState(false);
   useEffect(() => {
-    const hasOog = rowData.some(row => row.cargoTypeCD === "OG");
+    const hasOog = rowData.some((row) => row.cargoTypeCD === "OG");
     setOogCargo(hasOog);
   }, [rowData]);
 
   const [odCargo, setOdCargo] = useState(false);
   useEffect(() => {
-    const hasOd = rowData.some(row => row.cargoTypeCD === "OD");
+    const hasOd = rowData.some((row) => row.cargoTypeCD === "OD");
     setOdCargo(hasOd);
   }, [rowData]);
 
@@ -1331,7 +1385,8 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
-        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || oogCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1341,7 +1396,8 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
-        headerClass: (reeferDangerousCargo || oogCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || oogCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1361,7 +1417,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogTop",
         headerName: t("oogTop"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1371,7 +1427,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogLeft",
         headerName: t("oogLeft"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1381,7 +1437,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogRight",
         headerName: t("oogRight"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1391,7 +1447,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogBack",
         headerName: t("oogBack"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1401,7 +1457,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "oogFront",
         headerName: t("oogFront"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1640,9 +1696,7 @@ const StowageBayPlan: React.FC = () => {
               })
             );
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: newEntries.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
           }
         }
 
@@ -1776,7 +1830,7 @@ const StowageBayPlan: React.FC = () => {
           onSuccess: (newData: any[]) => {
             setRowData((prevData) => [...prevData, ...newData]); // enable to add data
             // setRowData(newData); // enable to replace all data
-            showSuccess(t("importSuccess", { count: newData.length }))
+            showSuccess(t("importSuccess", { count: newData.length }));
           },
           onError: (error: Error) => {
             console.error("Error importing file:", error);
@@ -1968,7 +2022,7 @@ const StowageBayPlan: React.FC = () => {
           };
         }
       });
-      setRowData(processedDataWithError); 
+      setRowData(processedDataWithError);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 
@@ -2052,53 +2106,141 @@ const StowageBayPlan: React.FC = () => {
     };
   }, []);
 
-  const buttonProps = {
-    return: (
-      <>
-        <div
-          className="button-container"
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Upload
-            accept=".xlsx, .xls"
-            showUploadList={false}
-            beforeUpload={(file) => {
-              handleImportToAdd(file);
-              return false;
-            }}
-          >
-            <Button
-              className="btn-add"
-              type="primary"
-              style={{
-                padding: "18px",
-                border: "1px solid #5DC9EF",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                textTransform: "uppercase",
-                backgroundColor: "white",
-                color: "#5DC9EF",
-              }}
-            >
-              <AiOutlineImport color="#39BF2D" size={20} /> {t("importExcel")}
-            </Button>
-          </Upload>
-
-          <div
-            style={{
-              height: "37px",
-            }}
-            className="vertical-divider"
-          ></div>
-        </div>
-      </>
-    ),
+  const handleGenerateTemplate = () => {
+    generateExcelTemplate(
+      columnDefs,
+      "so-do-ham-hang-template",
+      foreignKeyMappings
+    );
   };
+
+  const foreignKeyMappings = [
+    {
+      field: "oprCD",
+      options: oprOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "localSztp",
+      options: localSztpOptions.map((item) => ({
+        label: item.localSztp,
+        value: item.localSztp,
+      })),
+    },
+    {
+      field: "cmStatus",
+      options: stateMode,
+    },
+    {
+      field: "status",
+      options: fe,
+    },
+    {
+      field: "cCangXD",
+      options: portCDOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "pod",
+      options: podOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "fpod",
+      options: fPodOptions.map((value) =>
+        typeof value === "string" ? { label: value, value: value } : value
+      ),
+    },
+    {
+      field: "cjModeCD",
+      options: modeOptions,
+    },
+    {
+      field: "dMethodCD",
+      options: methodOptions,
+    },
+    {
+      field: "cargoTypeCD",
+      options: cargoOptions,
+    },
+    {
+      field: "cusCD",
+      options: ownerOptions,
+    },
+    {
+      field: "isLocal",
+      options: hangNoiNgoaiOptions,
+    },
+    {
+      field: "transistCD",
+      options: transitMode,
+    },
+  ];
+
+  const handleImportData = async (data: Partial<dtoAddSoDoHamHang>[]) => {
+    setLoading(true);
+    let dataMes: MesError[] = [];
+    try {
+      console.log("Importing data:", data);
+      const dataWithShipKey = data.map((item) => ({
+        vPos: item.vPos,
+        localSztp: item.localSztp ?? undefined,
+        unitKey: item.unitKey,
+      }));
+      const res = validateVPosAndLocalSztpBatch(dataWithShipKey);
+      if (res.length > 0) {
+        dataMes = res.map((erro: any) => {
+          const mesError = {
+            unitKey: erro.unitKey,
+            field: "vPos",
+            mes: erro.message,
+          };
+          return mesError;
+        });
+      }
+      const count = data.length - dataMes.length;
+      if (count > 0) {
+        isActionRef.current = "action";
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        // fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        form.resetFields();
+        store.dispatch(clearAllItemErrors());
+      }
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+    return dataMes; // Trả về true để thông báo đã hoàn thành
+  };
+
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<dtoAddSoDoHamHang>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        uniqueFields={["cntrNo"]}
+        foreignKeyMappings={foreignKeyMappings}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
+
   if (!isClient) {
     return null;
   }
@@ -2207,6 +2349,10 @@ const StowageBayPlan: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={14}
               showSearch={true}
+              showExportExcel={true}
+              exportFileName="Mẫu-sơ-đồ-hầm-hàng.xlsx"
+              importComponent={importExcelComponent}
+              pagination={true}
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: t("search"),
@@ -2217,7 +2363,6 @@ const StowageBayPlan: React.FC = () => {
                 onDelete: deleteRow,
                 onSave: onSave,
                 rowSelected,
-                buttonProps: buttonProps,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,

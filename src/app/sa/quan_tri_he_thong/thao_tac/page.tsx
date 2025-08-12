@@ -75,6 +75,21 @@ function MenuConfiguration() {
     { label: string; value: string }[]
   >([]);
   const [selectedResourceName, setSelectedResourceName] = useState("");
+  // Tạo record mapping cho scope name -> id
+  const [scopeMappings, setScopeMappings] = useState<Record<string, string>>(
+    {}
+  );
+
+  // recorde để kiểm tra trạng thái true/false cho từng permission
+  const scopeKeyMapping: Record<string, string> = useMemo(
+    () => ({
+      view: "view",
+      delete: "delete",
+      create: "create",
+      update: "update",
+    }),
+    []
+  );
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -82,16 +97,101 @@ function MenuConfiguration() {
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
+  // Hàm convert dữ liệu permission
+  const transformPermissions = useCallback(
+    (data: any[]) => {
+      const groupedByParent: Record<string, any[]> = data.reduce(
+        (acc, item) => {
+          const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
+          if (!acc[parentName]) {
+            acc[parentName] = [];
+          }
+          acc[parentName].push(item);
+          return acc;
+        },
+        {}
+      );
+
+      // Chuyển thành cấu trúc parent - child
+      return Object.entries(groupedByParent).map(([parentName, items]) => {
+        const children = items.map((item) => {
+          const scopesRaw = Array.isArray(item.scopes) ? item.scopes : [];
+          const scopes = scopesRaw.reduce(
+            (acc: any, scope: any) => {
+              const key = scopeKeyMapping[scope.name.toLowerCase()];
+              if (key) {
+                acc[key] = true;
+              }
+              return acc;
+            },
+            { view: false, create: false, update: false, delete: false }
+          );
+          const id = item.id;
+
+          return {
+            type: "child",
+            menu: item.name,
+            screenName: item.name,
+            resourceId: id,
+            function: item.displayName,
+            id: id,
+            all: Object.values(scopes).every((perm) => perm),
+            parent: parentName,
+            ...scopes,
+            isExpanded: false,
+          };
+        });
+
+        const parentId = items[0]?.id || `parent-${parentName}`;
+        const parentAll = children.every((child) => child.all);
+        const parentView = children.every((child) => child.view);
+        const parentCreate = children.every((child) => child.create);
+        const parentUpdate = children.every((child) => child.update);
+        const parentDelete = children.every((child) => child.delete);
+
+        return {
+          type: "parent",
+          menu: parentName,
+          screenName: "",
+          function: "",
+          id: parentId,
+          all: parentAll,
+          view: parentView,
+          create: parentCreate,
+          update: parentUpdate,
+          delete: parentDelete,
+          isExpanded: false,
+          children,
+        };
+      });
+    },
+    [scopeKeyMapping]
+  );
+
   const fetchData = useCallback(async () => {
     try {
       const res = await getMenu();
       const data = res.data;
+
+      // Mapping từng id của từng resource với scope name
+      const scopeMapping: Record<string, string> = {};
+      data.forEach((item: any) => {
+        if (item.scopes && Array.isArray(item.scopes)) {
+          item.scopes.forEach((scope: any) => {
+            if (scope.id && scope.name) {
+              scopeMapping[scope.name.toLowerCase()] = scope.id;
+            }
+          });
+        }
+      });
+      setScopeMappings(scopeMapping);
+
       const transformedData = transformPermissions(data);
       setGridData(transformedData);
     } catch (error: any) {
       showError(error.response?.data || "Error fetching data");
     }
-  }, []);
+  }, [transformPermissions]);
 
   const fetchListParentName = async () => {
     try {
@@ -266,6 +366,7 @@ function MenuConfiguration() {
     [t]
   );
 
+  // Thay đổi khi bấm checkbox
   const handleCheckboxChange = (
     field: string,
     value: boolean,
@@ -496,87 +597,20 @@ function MenuConfiguration() {
     });
   }, []);
 
-  const scopeKeyMapping: Record<string, string> = {
-    view: "view",
-    delete: "delete",
-    create: "create",
-    update: "update",
-  };
-
-  function transformPermissions(data: any[]) {
-    const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
-      const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
-      if (!acc[parentName]) {
-        acc[parentName] = [];
-      }
-      acc[parentName].push(item);
-      return acc;
-    }, {});
-
-    return Object.entries(groupedByParent).map(([parentName, items]) => {
-      const children = items.map((item) => {
-        const scopesRaw = Array.isArray(item.scopes) ? item.scopes : [];
-        const scopes = scopesRaw.reduce(
-          (acc: any, scope: any) => {
-            const key = scopeKeyMapping[scope.name.toLowerCase()];
-            if (key) {
-              acc[key] = scope.enabled || true;
-            }
-            return acc;
-          },
-          { view: false, create: false, update: false, delete: false }
-        );
-        const id = item.id;
-
-        return {
-          type: "child",
-          menu: item.name,
-          screenName: item.name,
-          resourceId: id,
-          function: item.displayName,
-          id: id,
-          all: Object.values(scopes).every((perm) => perm),
-          parent: parentName,
-          ...scopes,
-          isExpanded: false,
-        };
-      });
-
-      const parentId = items[0]?.id || `parent-${parentName}`;
-      const parentAll = children.every((child) => child.all);
-      const parentView = children.every((child) => child.view);
-      const parentCreate = children.every((child) => child.create);
-      const parentUpdate = children.every((child) => child.update);
-      const parentDelete = children.every((child) => child.delete);
-
-      return {
-        type: "parent",
-        menu: parentName,
-        screenName: "",
-        function: "",
-        id: parentId,
-        all: parentAll,
-        view: parentView,
-        create: parentCreate,
-        update: parentUpdate,
-        delete: parentDelete,
-        isExpanded: false,
-        children,
-      };
-    });
-  }
-
+  // Xử lý expand/collapse
   const handleRowClick = (
     row: dtoMenuConfiguration & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
       setGridData((prevData) => {
+        // Nếu là parent thì isExpanded
         const updatedData = prevData.map((item) =>
           item.id === row.id && item.type === "parent"
             ? { ...item, isExpanded: !item.isExpanded }
             : item
         );
 
+        // re-render lại grid
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
             acc.push(item);
@@ -596,23 +630,6 @@ function MenuConfiguration() {
         return flattenedData;
       });
     }
-  };
-
-  const viewMapping = {
-    id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
-    name: "View",
-  };
-  const updateMapping = {
-    id: "b9c18f89-d49c-457a-a474-bf89971ce391",
-    name: "Update",
-  };
-  const deleteMapping = {
-    id: "3f2c6a69-806a-4395-9511-37c81362dd51",
-    name: "Delete",
-  };
-  const createMapping = {
-    id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
-    name: "Create",
   };
 
   const validateRowData = (row: dtoMenuConfiguration) => {
@@ -675,10 +692,10 @@ function MenuConfiguration() {
             parent: [row.parent || "Default Parent"],
           },
           scopes: [
-            ...(row.view ? [viewMapping] : []),
-            ...(row.create ? [createMapping] : []),
-            ...(row.update ? [updateMapping] : []),
-            ...(row.delete ? [deleteMapping] : []),
+            ...(row.view ? [{ name: "view" }] : []),
+            ...(row.create ? [{ name: "create" }] : []),
+            ...(row.update ? [{ name: "update" }] : []),
+            ...(row.delete ? [{ name: "delete" }] : []),
           ],
         }));
         await addMenu(newPayload);
@@ -698,10 +715,18 @@ function MenuConfiguration() {
               parent: [row.parent || "Default Parent"],
             },
             scopes: [
-              ...(changedData.view ?? row.view ? [viewMapping] : []),
-              ...(changedData.create ?? row.create ? [createMapping] : []),
-              ...(changedData.update ?? row.update ? [updateMapping] : []),
-              ...(changedData.delete ?? row.delete ? [deleteMapping] : []),
+              ...(changedData.view ?? row.view
+                ? [{ id: scopeMappings.view, name: "view" }]
+                : []),
+              ...(changedData.create ?? row.create
+                ? [{ id: scopeMappings.create, name: "create" }]
+                : []),
+              ...(changedData.update ?? row.update
+                ? [{ id: scopeMappings.update, name: "update" }]
+                : []),
+              ...(changedData.delete ?? row.delete
+                ? [{ id: scopeMappings.delete, name: "delete" }]
+                : []),
             ],
           };
         });
@@ -720,10 +745,16 @@ function MenuConfiguration() {
             parent: [],
           },
           scopes: [
-            ...(row.view ? [viewMapping] : []),
-            ...(row.create ? [createMapping] : []),
-            ...(row.update ? [updateMapping] : []),
-            ...(row.delete ? [deleteMapping] : []),
+            ...(row.view ? [{ id: scopeMappings.view, name: "view" }] : []),
+            ...(row.create
+              ? [{ id: scopeMappings.create, name: "create" }]
+              : []),
+            ...(row.update
+              ? [{ id: scopeMappings.update, name: "update" }]
+              : []),
+            ...(row.delete
+              ? [{ id: scopeMappings.delete, name: "delete" }]
+              : []),
           ],
         }));
 
@@ -740,7 +771,7 @@ function MenuConfiguration() {
     } finally {
       setLoading(false);
     }
-  }, [editedRows, changedValues, t, fetchData]);
+  }, [editedRows, changedValues, t, fetchData, mes, scopeMappings]);
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -766,7 +797,7 @@ function MenuConfiguration() {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [gridData, mes]);
+  }, [gridData, mes, fetchData]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
@@ -856,7 +887,7 @@ function MenuConfiguration() {
 
     setIsModalVisible(false);
     showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
-  }, [newRowsCount, selectedResourceName]);
+  }, [newRowsCount, selectedResourceName, mes]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);

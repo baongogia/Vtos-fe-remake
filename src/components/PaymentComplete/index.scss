@@ -1,0 +1,163 @@
+.payment-complete-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.complete-content {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  width: 100%;
+}
+
+.complete-icon {
+  margin-bottom: 20px;
+  
+  .anticon {
+    font-size: 80px;
+    color: #52c41a;
+  }
+}
+
+.complete-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 10px 0;
+}
+
+.complete-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin: 0 0 30px 0;
+  line-height: 1.5;
+}
+
+.order-code-section {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 30px;
+  
+  .order-code-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  
+  .order-code-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    font-family: 'Courier New', monospace;
+  }
+}
+
+.qr-section {
+  margin-bottom: 30px;
+  
+  .qr-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+  }
+  
+  .qr-placeholder {
+    display: flex;
+    justify-content: center;
+    
+    .qr-box {
+      width: 100px;
+      height: 100px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      
+      .qr-pattern {
+        width: 60px;
+        height: 60px;
+        background: 
+          linear-gradient(45deg, #000 25%, transparent 25%), 
+          linear-gradient(-45deg, #000 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #000 75%), 
+          linear-gradient(-45deg, transparent 75%, #000 75%);
+        background-size: 8px 8px;
+        background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+      }
+    }
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  
+  .new-order-btn {
+    min-width: 140px;
+    height: 48px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  
+  .print-btn {
+    min-width: 140px;
+    height: 48px;
+    border-radius: 8px;
+    font-weight: 500;
+    background: #1890ff;
+    border-color: #1890ff;
+    
+    &:hover {
+      background: #40a9ff;
+      border-color: #40a9ff;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .payment-complete-container {
+    padding: 10px;
+  }
+  
+  .complete-content {
+    padding: 30px 20px;
+  }
+  
+  .complete-title {
+    font-size: 28px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    
+    .new-order-btn,
+    .print-btn {
+      width: 100%;
+    }
+  }
+}
+
+@media print {
+  .payment-complete-container {
+    background: white;
+  }
+  
+  .complete-content {
+    box-shadow: none;
+  }
+  
+  .action-buttons {
+    display: none;
+  }
+}

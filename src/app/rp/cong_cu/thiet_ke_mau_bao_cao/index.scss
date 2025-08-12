@@ -1,0 +1,161 @@
+.template-page {
+  width: 100%;
+  padding: 12px;
+  height: 100vh;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  margin-left: 4px;
+  box-shadow: 0 0 5px #ccc;
+  border: 1px solid #ddd;
+  height: 100vh !important;
+  border-radius: 4px;
+  gap: 20px;
+}
+
+.left-section {
+  width: 300px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  height: 200px;
+}
+
+.ant-upload-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ant-upload {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.title-section {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.right-section {
+  width: 70%;
+  padding: 10px;
+}
+
+.react-grid-item {
+  width: auto;
+  border: rgba(0, 0, 0, 0.3) 1.2px dashed;
+}
+
+.card {
+  margin-bottom: 20px;
+}
+
+.text-box {
+  border: 1px solid #ddd;
+  padding: 10px;
+  resize: both;
+  overflow: auto;
+}
+
+.text-box input {
+  width: 100%;
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+}
+
+.react-grid-layout {
+  overflow: hidden;
+}
+
+.left-section .ant-upload {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.quill {
+  width: 100%;
+  height: 100%;
+}
+
+.ql-editor {
+  width: 100% !important;
+  padding: 6px !important;
+  height: 95% !important;
+  border-top: #ddd 1px solid;
+  float: left;
+}
+
+.ql-container {
+  display: flex;
+  width: 100%;
+  height: 95% !important;
+  justify-content: center;
+  align-items: center;
+}
+
+.editing-container-defaultTextBox {
+  height: 94% !important;
+}
+
+.ql-tooltip {
+  display: none !important;
+}
+
+.editing-container-agGridTable {
+  height: 95% !important;
+  overflow: hidden;
+}
+
+.ag-theme-alpine {
+  overflow: hidden;
+}
+
+.ql-align-center {
+  text-align: center;
+}
+.ql-align-right {
+  text-align: right;
+}
+.ql-align-left {
+  text-align: left;
+}
+
+.selected-column {
+  background-color: rgb(12, 180, 214) !important;
+}
+
+.react-grid-item {
+  height: 100%;
+}
+
+.ql-toolbar.ql-snow {
+  display: none !important;
+}
+
+.toolbar_button {
+  color: rgba(12, 166, 218);
+  border: 1px solid rgba(12, 166, 218);
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.toolbar_button:hover {
+  cursor: pointer;
+}
+
+:where(.css-dev-only-do-not-override-15ynnpj).ant-layout {
+  background-color: #fff !important;
+}

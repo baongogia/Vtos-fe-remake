@@ -24,6 +24,8 @@ import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
 import Profile from "./profile";
 import { showError } from "@/hooks/useNotification";
+import setLanguageValue from "@/utils/servers/set-language-action";
+import Image from "next/image";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -47,6 +49,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const edi = useTranslations("SiderEDI");
   const rp = useTranslations("SiderReport");
   const os = useTranslations("SiderSite");
+  const billing = useTranslations("SiderBilling");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
@@ -57,13 +60,32 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [shipModalType, setShipModalType] = useState<string>("");
+  const [locale, setLocale] = useState<string>("vi");
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // Get current locale from cookie
+  useEffect(() => {
+    const storedLocale = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("language="))
+      ?.split("=")[1];
+
+    if (storedLocale) {
+      setLocale(storedLocale);
+    }
+  }, []);
+
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
+  };
+
+  const handleLanguageChange = (value: string) => {
+    setLanguageValue(value);
+    setLocale(value);
+    document.cookie = `language=${value}; path=/`;
   };
   // console.log(collapsed);
   const menuBreadcrumbMap = useMemo(
@@ -93,7 +115,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: sys("title_group_3"),
       },
       {
-        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
+        menu: "/sa/quan_tri_he_thong/thao_tac",
         moduleName: t("systemAdministrators"),
         category: "",
         subCategoryName: sys("title_group_4"),
@@ -1181,13 +1203,37 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: os("truck"),
       },
       {
-        menu: "/so/hien_truong/lenh_ha_cont_hang",
-        moduleName: t("onSite"),
-        category: os("title_group_1"),
-        subCategoryName: os("lenh_ha_cont_hang"),
+        menu: "/billing/thu_tuc/lenh_cap_cont_rong",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_cap_cont_rong"),
+      },
+      {
+        menu: "/billing/thu_tuc/lenh_giao_cont_hang",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_giao_cont_hang"),
+      },
+      {
+        menu: "/billing/thu_tuc/lenh_ha_cont_hang",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_ha_cont_hang"),
+      },
+      {
+        menu: "/billing/thu_tuc/lenh_ha_cont_rong",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_ha_cont_rong"),
+      },
+      {
+        menu: "/billing/danh_muc/cau_hinh_dich_vu_dinh_kem",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("cau_hinh_dich_vu_dinh_kem"),
       },
     ],
-    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os]
+    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing]
   ); // Thêm sys làm dependency
   const findBreadcrumbItem = (path: string) => {
     return menuBreadcrumbMap.find((item) => item.menu === path);
@@ -1259,6 +1305,68 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         </p>
       ),
       key: "2",
+    },
+    {
+      type: "divider",
+      key: "divider-1",
+      className: "language-divider",
+    },
+    {
+      label: (
+        <div style={{ padding: "4px 0" }} className="language-option">
+          <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "#666" }}>
+            {t("language")}
+          </p>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <div
+              onClick={() => handleLanguageChange("en")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "4px",
+                padding: "4px 8px",
+                borderRadius: "4px",
+                cursor: "pointer",
+                backgroundColor: locale === "en" ? "#e6f7ff" : "transparent",
+                border:
+                  locale === "en" ? "1px solid #1890ff" : "1px solid #d9d9d9",
+              }}
+            >
+              <Image
+                src="/assets/image/FlagsE.png"
+                alt="En"
+                width={20}
+                height={15}
+              />
+              <span style={{ fontSize: "12px" }}>Eng</span>
+            </div>
+            <div
+              onClick={() => handleLanguageChange("vi")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "4px",
+                padding: "4px 8px",
+                borderRadius: "4px",
+                cursor: "pointer",
+                backgroundColor: locale === "vi" ? "#e6f7ff" : "transparent",
+                border:
+                  locale === "vi" ? "1px solid #1890ff" : "1px solid #d9d9d9",
+              }}
+            >
+              <Image
+                src="/assets/image/Flags.png"
+                alt="Vi"
+                width={20}
+                height={15}
+              />
+              <span style={{ fontSize: "12px" }}>Vie</span>
+            </div>
+          </div>
+        </div>
+      ),
+      key: "3",
+      className: "language-menu-item",
     },
   ];
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -1340,7 +1448,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       }
     } else {
       setShipModalType("");
-    } 
+    }
     if (
       shipData === null &&
       !currentPath.includes("/ship/dinh_dang/thong_tin_tau") &&
@@ -1403,6 +1511,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
               style={{
                 zIndex: 20,
                 fontWeight: 600,
+                width: "80vw",
               }}
             >
               {window.location.pathname !== "/profile" ? (

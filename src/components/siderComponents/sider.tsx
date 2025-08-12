@@ -63,20 +63,23 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     const storedActiveGroup = localStorage.getItem("activeGroup");
     const defaultGroupKey = Object.keys(groupMapping)[0] || "";
 
-    if (storedActiveGroup && Object.keys(groupMapping).includes(storedActiveGroup)) {
+    if (
+      storedActiveGroup &&
+      Object.keys(groupMapping).includes(storedActiveGroup)
+    ) {
       return storedActiveGroup;
     }
-    
+
     // Nếu storedActiveGroup là title, tìm key tương ứng
     if (storedActiveGroup) {
       const keyByTitle = Object.keys(groupMapping).find(
-        key => groupMapping[key].title === storedActiveGroup
+        (key) => groupMapping[key].title === storedActiveGroup
       );
       if (keyByTitle) {
         return keyByTitle;
       }
     }
-    
+
     return defaultGroupKey;
   });
 
@@ -126,7 +129,11 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
   // console.log(Object.keys(categoriesData)[0]);
 
   useEffect(() => {
-    if (activeGroup && categoriesData[activeGroup] && hoveredItem !== activeGroup) {
+    if (
+      activeGroup &&
+      categoriesData[activeGroup] &&
+      hoveredItem !== activeGroup
+    ) {
       setHoveredItem(activeGroup);
     }
   }, [activeGroup, categoriesData, hoveredItem]);
@@ -466,10 +473,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                     }}
                   >
                     <div className="tabs-icon">{moduleData[groupKey].icon}</div>
-                    <span
-                      className="tabs-title"
-                      style={{ fontSize: 18, letterSpacing: 2 }}
-                    >
+                    <span className="tabs-title">
                       {moduleData[groupKey].title}
                     </span>
                     {activeGroup !== groupKey && (

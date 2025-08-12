@@ -338,3 +338,11 @@ export const deleteAllJob = (id: string) => {
 export const getAllJobById = (id: string) => {
   return api.get(`/v1/category/all-job-type/${id}`);
 };
+
+// export const getFindAttachServices = (orderType: string) => {
+//   return api.get(`/v1/category/find-attach-services/${orderType}`);
+// };
+
+export const getFindAttachServices = () => {
+  return api.get(`/v1/category/find-attach-services`);
+};

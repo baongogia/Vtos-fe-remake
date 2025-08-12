@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { ContainerData } from "@/model/billing/containerData";
 
 // Tally
 export const getTauChuyen = () => {
@@ -145,7 +146,7 @@ export const getGateInOutInformation = (
   pinCode?: string,
   eirNo?: string
 ) => {
-  let url = (`/v1/so/gate/gate-in-out-information?typeGate=${typeGate}&cntrNo=${cntrNo}`);
+  let url = `/v1/so/gate/gate-in-out-information?typeGate=${typeGate}&cntrNo=${cntrNo}`;
   if (pinCode !== undefined) {
     url += `&pinCode=${pinCode}`;
   }
@@ -153,4 +154,133 @@ export const getGateInOutInformation = (
     url += `&eirNo=${eirNo}`;
   }
   return api.get(url);
+};
+
+export const getEquPosition = (
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  prntCode?: string,
+  ixCD?: string,
+  fe?: string,
+  sztp?: string,
+  hcChk?: string,
+  pol?: string,
+  pod?: string,
+  fdest?: string,
+  weight?: string,
+  delv?: string,
+  gway?: string,
+  cargoType?: string,
+  blNo?: string,
+  equNo?: string,
+  equSeq?: string,
+  transType?: string,
+  fpod?: string,
+  laneCd?: string,
+  cntrCond?: string,
+  cntrNo?: string
+) => {
+  let url = `/v1/so/gate/equ-position?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`;
+  if (prntCode) {
+    url += `&prntCode=${prntCode}`;
+  }
+  if (ixCD) {
+    url += `&ixCD=${ixCD}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (sztp) {
+    url += `&sztp=${sztp}`;
+  }
+  if (hcChk) {
+    url += `&hcChk=${hcChk}`;
+  }
+  if (pol) {
+    url += `&pol=${pol}`;
+  }
+  if (pod) {
+    url += `&pod=${pod}`;
+  }
+  if (fdest) {
+    url += `&fdest=${fdest}`;
+  }
+  if (weight) {
+    url += `&weight=${weight}`;
+  }
+  if (delv) {
+    url += `&delv=${delv}`;
+  }
+  if (gway) {
+    url += `&gway=${gway}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (blNo) {
+    url += `&blNo=${blNo}`;
+  }
+  if (equNo) {
+    url += `&equNo=${equNo}`;
+  }
+  if (equSeq) {
+    url += `&equSeq=${equSeq}`;
+  }
+  if (transType) {
+    url += `&transType=${transType}`;
+  }
+  if (fpod) {
+    url += `&fpod=${fpod}`;
+  }
+  if (laneCd) {
+    url += `&laneCd=${laneCd}`;
+  }
+  if (cntrCond) {
+    url += `&cntrCond=${cntrCond}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};
+
+export const saveGateIn = (data: any) => {
+  return api.post("/v1/so/gate/save-gate-in", data);
+};
+
+export const saveGateOut = (id: string, data: any) => {
+  return api.put(`/v1/so/gate/save-gate-out/${id}`, data);
+};
+
+export const getWeightTraffic = (truckNo?: string, romoocNo?: string) => {
+  let url = `/v1/so/gate/weight-traffic`;
+  if (truckNo) {
+    url += `&truckNo=${truckNo}`;
+  }
+  if (romoocNo) {
+    url += `&romoocNo=${romoocNo}`;
+  }
+  return api.get(url);
+};
+
+export const getGateWeightTraffic = (truckNo?: string, romoocNo?: string) => {
+  let url = `/v1/category/gate-weight-traffic`;
+  const params = new URLSearchParams();
+  if (truckNo) {
+    params.append("truckNo", truckNo);
+  }
+  if (romoocNo) {
+    params.append("romoocNo", romoocNo);
+  }
+  const queryString = params.toString();
+  if (queryString) {
+    url += `?${queryString}`;
+  }
+  return api.get(url);
+};
+
+// Lenh ha cont hang
+export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
 };

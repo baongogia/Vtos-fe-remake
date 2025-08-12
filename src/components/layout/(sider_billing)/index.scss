@@ -1,0 +1,106 @@
+:root {
+  --size: 200px;
+  --th: 5px;
+}
+#container {
+  position: relative;
+  transform: translate(calc(-1 / 2 * var(--size)), calc(-1 / 2 * var(--size)));
+}
+.square {
+  position: absolute;
+  top: 43px;
+  left: 46px;
+  border: solid white var(--th);
+  width: var(--size);
+  height: var(--size);
+  scale: 0.2;
+  box-shadow: rgba(255, 255, 255, 0.5) 0 0 calc(var(--size) / 10) inset,
+    rgba(255, 255, 255, 0.5) 0 0 calc(var(--size) / 20);
+  animation: bounce 1.5s cubic-bezier(0.46, 0.03, 0.52, 0.96) infinite alternate;
+  transform: rotate(45deg)
+    translate(calc(-1 * var(--size) / 5), calc(-1 * var(--size) / 5));
+}
+.square:nth-of-type(2) {
+  animation-delay: 200ms;
+}
+.square:nth-of-type(3) {
+  animation-delay: 400ms;
+}
+
+.object {
+  // animation: sway 2.4s infinite;
+  transform: rotate(8deg);
+  transition: transform 0.3s ease;
+  animation-timing-function: ease-in-out;
+  -webkit-transform-origin: top;
+  -moz-transform-origin: top;
+  transform-origin: top;
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  top: -50px;
+  left: 50%;
+}
+
+.object.active {
+  animation: sway 2.4s infinite ease-in-out;
+}
+
+.object-shape {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  display: block;
+  transform: translateX(-20%);
+  margin: 0 auto;
+  position: relative;
+}
+
+.object-rope {
+  height: 60px;
+  width: 2px;
+  background-color: #2a3663;
+  content: "";
+  display: block;
+  margin-left: 50%;
+  bottom: 54px;
+}
+
+.object-rope::after {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #2a3663;
+  position: absolute;
+  top: 0;
+  left: 40%;
+}
+
+@keyframes bounce {
+  from {
+    transform: rotate(45deg)
+      translate(calc(-1 * var(--size) / 5), calc(-1 * var(--size) / 5));
+  }
+  to {
+    transform: rotate(45deg)
+      translate(calc(var(--size) / 5), calc(var(--size) / 5));
+  }
+}
+@keyframes sway {
+  0% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+  100% {
+    transform: rotate(8deg);
+  }
+}
+@media (max-width: 1024px) {
+  .menu-slide.open > div > div:first-child {
+    overflow-y: auto;
+  }
+}

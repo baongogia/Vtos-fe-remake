@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React, { useState, useEffect, ReactNode } from "react";
 import { Input, InputProps } from "antd";
 import "./index.scss";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 interface InputWithLabelProps extends InputProps {
-  label: string;
+  label: any;
   defaultValue?: string;
   value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
   type?: "text" | "number" | "password";
   activeLabelBgColor?: string; // New prop for label background color
+  suffix?: ReactNode;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 }
 
 const CInputLabel: React.FC<InputWithLabelProps> = ({
@@ -17,9 +20,11 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
   defaultValue,
   value,
   onChange,
+  onBlur,
   disabled,
   type = "text",
   activeLabelBgColor = "#fff", // Default white background
+  suffix,
   ...inputProps
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
@@ -27,6 +32,9 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     value || defaultValue
   );
   const [showPassword, setShowPassword] = useState(false);
+  const shouldForceActive = Boolean(
+    suffix || inputProps.onClick || inputProps.readOnly
+  );
 
   useEffect(() => {
     // Cập nhật inputValue khi value thay đổi
@@ -49,6 +57,13 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     }
   };
 
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setHasFocus(false);
+    if (onBlur) {
+      onBlur(e);
+    }
+  };
+
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
@@ -58,11 +73,12 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
       <div className="input-wrapper" style={{ position: "relative" }}>
         <Input
           {...inputProps}
+          suffix={suffix}
           value={inputValue}
           disabled={disabled}
           onChange={handleInputChange}
           onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
+          onBlur={handleBlur}
           type={
             type === "password" ? (showPassword ? "text" : "password") : type
           }
@@ -85,6 +101,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
         <div
           className={`label
     ${
+      shouldForceActive ||
       hasFocus ||
       (inputValue !== undefined && inputValue !== "") ||
       (defaultValue !== undefined && defaultValue !== "") ||
@@ -95,7 +112,8 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     ${disabled ? "disabled" : ""}`}
           style={{
             // Add inline style to override background color when active
-            ...(hasFocus ||
+            ...(shouldForceActive ||
+            hasFocus ||
             (inputValue !== undefined && inputValue !== "") ||
             (defaultValue !== undefined && defaultValue !== "") ||
             disabled

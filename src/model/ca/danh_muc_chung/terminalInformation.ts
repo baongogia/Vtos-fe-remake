@@ -2,8 +2,7 @@ export interface dtoTerminalInformation {
   id: string;
   terminalCode: string;
   shortName: string;
-  terminalVi: string;
-  terminalEng: string | null;
+  terminalEnglishName: string | null;
   tel: string | null;
   fax: string | null;
   address: string | null;
@@ -24,4 +23,5 @@ export interface dtoTerminalInformation {
   staffCD: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  terminalName?: string | null;
 }

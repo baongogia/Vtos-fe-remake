@@ -539,3 +539,33 @@ html.dark {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Fix: layoutType 3 (top-bottom) spacing when toggling content1
+   - Use margin on content2 instead of container gap so we can collapse it when content1 is hidden
+   - Responsive rules above may force gap via !important; override for this layout */
+.layoutType3 {
+  .close-open-modal__content > div[style*="flexDirection: column"] {
+    gap: 0 !important;
+  }
+
+  .close-open-modal {
+    .content1 + .content2 {
+      margin-top: 12px;
+    }
+
+    // Đảm bảo content1 collapse hoàn toàn khi bị ẩn
+    .content1.hide {
+      height: 0 !important;
+      min-height: 0 !important;
+      flex: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .content1.hide + .content2 {
+      margin-top: 0 !important;
+    }
+  }
+}

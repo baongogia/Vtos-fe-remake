@@ -261,7 +261,7 @@
   }
 }
 
-// toggle panel - Right Panel (content2) - LayoutType 3, 4 (layout trên dưới)
+// toggle panel - Top Panel (content2) - LayoutType 3, 4 (layout trên dưới)
 .layoutType3,
 .layoutType4 {
   .close-open-modal {
@@ -275,7 +275,7 @@
       .content2 {
         flex: 1;
         opacity: 1;
-        animation: RightShow 0.5s;
+        animation: TopShow 0.5s;
       }
       .content1 {
         flex: 1;
@@ -291,13 +291,26 @@
         opacity: 0;
         pointer-events: none;
         transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
-        animation: RightHide 0.4s;
+        animation: topHide 0.4s;
       }
       .content1 {
         flex: 1 !important;
         height: 100% !important;
         transition: all 0.6s cubic-bezier(0.4, 1, 0.5, 1);
       }
+    }
+    .content1.hide {
+      height: 0 !important;
+      min-height: 0 !important;
+      flex: 0 !important;
+
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+    .content1.hide + .content2 {
+      margin-top: 0 !important;
+      animation: none !important;
     }
   }
 }
@@ -647,6 +660,28 @@
   }
 }
 
+@keyframes TopHide {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes TopShow {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes DownShow {
   0% {
     opacity: 0;
@@ -666,6 +701,25 @@
   100% {
     opacity: 0;
     transform: translateY(100%);
+  }
+}
+
+// Animation để ẩn element với delay display: none
+@keyframes hideWithDelay {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    display: block;
+  }
+  99% {
+    opacity: 0;
+    transform: scale(0.95);
+    display: block;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+    display: none;
   }
 }
 
@@ -844,24 +898,26 @@
       opacity: 1;
       transform: scale(1);
       pointer-events: auto;
-      overflow: auto;
       will-change: opacity, transform, width, height, flex;
 
-      &.hide {
+      // Trạng thái đang ẩn với animation
+      &.hiding {
         opacity: 0 !important;
         transform: scale(0.95) !important;
         pointer-events: none !important;
         overflow: hidden !important;
-        // Ẩn hoàn toàn panel để panel còn lại chiếm full không gian
-        width: 0 !important;
-        height: 0 !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        flex: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-        // KHÔNG sử dụng display: none để giữ animation
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      }
+
+      // Trạng thái đã ẩn hoàn toàn
+      &.hide {
+        // Với flexbox, chỉ có display: none mới thực sự loại bỏ element khỏi layout
+        display: none !important;
+        // Backup styles cho transition smooth khi show lại
+        opacity: 0;
+        transform: scale(0.95);
+        pointer-events: none;
+        overflow: hidden;
       }
     }
 
@@ -892,10 +948,25 @@
 
     // Layout Type 3: Top-Bottom (2:8)
     &.layoutType3 {
+      // Đảm bảo content1 bị ẩn hoàn toàn khi có class hide
+      .content1.hide {
+        height: 0 !important;
+        min-height: 0 !important;
+        flex: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        opacity: 0 !important;
+        transform: scale(0.95) !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+
       .content1.hide + .content2,
       .content1.hide ~ .content2 {
         height: 100% !important;
         flex: 1 !important;
+        margin-top: 0 !important;
         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
