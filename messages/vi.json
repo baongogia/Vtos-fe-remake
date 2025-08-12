@@ -1181,6 +1181,8 @@
     "directImport": "Nhập giao thẳng"
   },
   "TransitContainer": {
+    "vPosError": "Vị trí trùng hoặc không tồn tại!!!",
+    "vPosErrorRepeat": "Vị trí không tồn tại, vui lòng thử lại sau.",
     "size": "Kích cỡ nội bộ",
     "stt": "Số thứ tự",
     "position": "Vị trí",

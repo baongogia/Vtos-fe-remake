@@ -22,6 +22,7 @@ import {
   deleteCntrThru,
   getCntrThru,
   updateCntrThru,
+  checkVpos,
 } from "@/services/om/api";
 import {
   getBayByBlock,
@@ -58,7 +59,12 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import CustomInvalidCntrNoISORenderer from "../../../../components/checkContainerISO/CustomInvalidCntrISO";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -74,7 +80,8 @@ const TransitContainer: React.FC = () => {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -332,7 +339,9 @@ const TransitContainer: React.FC = () => {
         ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -348,7 +357,17 @@ const TransitContainer: React.FC = () => {
         ];
 
         dangerousFields.forEach(({ field, label }) => {
-          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
             isValid = false;
           }
         });
@@ -543,7 +562,17 @@ const TransitContainer: React.FC = () => {
       const itemId = getItemId(event.data);
       const { newValue, node } = event;
       const fieldName: any = event.colDef.field;
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      const unitKey = event.data.unitKey;
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
+
       if (fieldName === "cBlock" && newValue) {
         if (!event.data.localSztp) {
           showWarning(t("selectSizeBeforeBlock"));
@@ -576,6 +605,43 @@ const TransitContainer: React.FC = () => {
           return;
         }
 
+        // Add checkVpos validation
+        if (selectedShipKey?.shipCD) {
+          const data: [{ unitKey: string; vpos: string }] = [
+            {
+              unitKey: String(unitKey),
+              vpos: String(newValue),
+            },
+          ];
+          const resError = await checkVpos(selectedShipKey?.shipCD, data);
+
+          if (resError.data.length > 0) {
+            store.dispatch(
+              addItemError({
+                itemId,
+                error: {
+                  field: "vPos",
+                  message: t("vPosError"),
+                },
+              })
+            );
+            updateRowDataAndTrackChanges(
+              itemId,
+              { isError: true, isSaved: false },
+              undefined
+            );
+
+            if (gridRef.current && gridRef.current.api) {
+              gridRef.current.api.refreshCells({
+                rowNodes: [node],
+                columns: ["vPos"],
+              });
+            }
+            showError(t("vPosErrorRepeat"));
+            return false;
+          }
+        }
+
         store.dispatch(removeItemError({ itemId, field: "vPos" }));
       }
 
@@ -589,9 +655,7 @@ const TransitContainer: React.FC = () => {
               oprCD: newValue,
               localSztp,
             });
-            showWarning(
-              mes("noLocalSztpForOperator")
-            );
+            showWarning(mes("noLocalSztpForOperator"));
             return;
           }
 
@@ -706,6 +770,9 @@ const TransitContainer: React.FC = () => {
       validateBayNumberAndSize,
       validateVPosLength,
       updateRowDataAndTrackChanges,
+      selectedShipKey?.shipCD,
+      mes,
+      t,
     ]
   );
 
@@ -1109,7 +1176,7 @@ const TransitContainer: React.FC = () => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -1139,9 +1206,7 @@ const TransitContainer: React.FC = () => {
           row.vPos !== null && row.vPos !== undefined && row.vPos.length !== 6
       );
       if (invalidVPosLength) {
-        showError(
-          t("errorInvalidVposLength")
-        );
+        showError(t("errorInvalidVposLength"));
         return;
       }
 
@@ -1266,9 +1331,7 @@ const TransitContainer: React.FC = () => {
               })
             );
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: dataNew.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: dataNew.length }));
           }
         }
         if (updatedRows.length > 0) {
@@ -1340,9 +1403,7 @@ const TransitContainer: React.FC = () => {
               )
             );
           }
-          showError(
-            t("totalRowsError", { count: totalErrors })
-          );
+          showError(t("totalRowsError", { count: totalErrors }));
           return;
         }
         setRowData((prevRowData) =>
@@ -1599,12 +1660,12 @@ const TransitContainer: React.FC = () => {
               gutter={12}
             >
               <Col className="gutter-row" span={7}>
-                <Form.Item >
+                <Form.Item>
                   <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
               </Col>
 
-              <div style={{ display: "flex", gap: "12px" }} >
+              <div style={{ display: "flex", gap: "12px" }}>
                 <Button
                   htmlType="submit"
                   className="button-query"

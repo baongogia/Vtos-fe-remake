@@ -1176,6 +1176,8 @@
     "localSztpNotExist": "The internal size does not exist."
   },
   "TransitContainer": {
+    "vPosError": "Duplicate or non-existent location!!!",
+    "vPosErrorRepeat": "Location does not exist, please try again later.",
     "stt": "Number",
     "position": "Position",
     "print": "Print report",
