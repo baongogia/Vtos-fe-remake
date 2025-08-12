@@ -28,4 +28,13 @@
   .savebutton {
     font-size: 13px !important;
   }
+  .deletebutton {
+    font-size: 13px !important;
+  }
+}
+
+.deletebutton {
+  &:hover {
+    color: #ff7875 !important;
+  }
 }
