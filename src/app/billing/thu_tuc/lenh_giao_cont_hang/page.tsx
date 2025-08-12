@@ -6,10 +6,10 @@ import { message } from "antd";
 import { useTranslations } from "next-intl";
 import { Radio } from "antd";
 import "./index.scss";
-import FeeCalculation from "./FeeCalculation";
+import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./Filterr";
 import { ContainerData } from "@/model/billing/containerData";
-import ContainerList from "./ContainerList";
+import ContainerList from "./containerList";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");
@@ -96,7 +96,7 @@ export default function DeliveryOrderContainer() {
               buttonStyle="solid"
             />
           </div>
-            {paymentType === "THU_SAU" ? (
+          {paymentType === "THU_SAU" ? (
             <ContainerList
               selectedShipKey={selectedShipKey}
               rowData={containerListData}
