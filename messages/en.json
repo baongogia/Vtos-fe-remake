@@ -7749,7 +7749,8 @@
     "shiperCD": "ShiperCD",
     "feeCalculation": "Fee Calculation",
     "selectPayerFirst": "Please select payer first !!",
-    "selectShipperFirst": "Please select shipper first !!"
+    "selectShipperFirst": "Please select shipper first !!",
+    "nothingToPay": "Nothing to pay !!"
   },
   "SiderBilling": {
     "billing": "Billing",

@@ -19,8 +19,8 @@ export type Barge = {
     bargeName: string;
     bargeYear: string;
     bargeVoy: string;
-    createdAt: Date;
-    updatedAt: Date;
+    createdAt?: Date;
+    updatedAt?: Date;
 };
 
 type InputBargeProps = {

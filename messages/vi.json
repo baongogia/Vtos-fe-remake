@@ -7324,7 +7324,8 @@
     "shiperCD": "Chủ Hàng",
     "feeCalculation": "Tính cước",
     "selectPayerFirst": "Vui lòng chọn đối tượng thanh toán !!",
-    "selectShipperFirst": "Vui lòng nhập chủ hàng !!"
+    "selectShipperFirst": "Vui lòng nhập chủ hàng !!",
+    "nothingToPay": "Không có gì để thanh toán !!"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

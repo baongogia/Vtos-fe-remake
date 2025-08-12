@@ -18,6 +18,9 @@ import { IoSearchOutline } from "react-icons/io5";
 import CInputLabel from "../basicUI/CInputLabel";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
+import { getItemId } from "@/utils/client/validationHelpers";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 export type Payer = PayerData;
 
@@ -46,6 +49,8 @@ const InputPayer: React.FC<InputPayerProps> = ({
   const [editedRows, setEditedRows] = useState<Payer[]>([]);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("InputPayer");
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const fetchDataCus = useCallback(
     async (currentPage: number, pageSize: number, params?: string) => {
       setLoading(true);
@@ -265,6 +270,96 @@ const InputPayer: React.FC<InputPayerProps> = ({
     },
     [columnDefs, currentPage, fetchDataCus]
   );
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
+    () => rowData,
+    (newData) => {
+      // Convert string boolean values to actual booleans
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
+
+        // Check for boolean fields based on columnDefs
+        columnDefs.forEach((col) => {
+          const field = col.field as string;
+          if (field && processedItem[field] !== undefined) {
+            // Handle known boolean fields explicitly
+            // if (field === "vgm") {
+            //   if (typeof processedItem[field] === "string") {
+            //     processedItem[field] =
+            //       processedItem[field]?.toString().toLowerCase() === "true" ||
+            //       processedItem[field] === "1";
+            //   }
+            // }
+          }
+        });
+
+        return processedItem;
+      });
+
+      setRowData(processedData);
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        processedData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => getItemId(editedItem) === getItemId(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        return updatedEditedRows;
+      });
+    },
+    gridRef,
+    (changes) => {
+      // Apply the same boolean conversion to changes
+      const processedChanges = changes.map((change) => {
+        if (!change.id || !change.data) return change;
+
+        const processedData = { ...change.data };
+        // Handle known boolean fields
+        // if ("vgm" in processedData && typeof processedData.vgm === "string") {
+        //   processedData.vgm =
+        //     processedData.vgm?.toString().toLowerCase() === "true" ||
+        //     processedData.vgm === "1";
+        // }
+
+        return { ...change, data: processedData };
+      });
+
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        processedChanges.forEach((newChange) => {
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
 
   return (
     <div className="modalChooseShip">
@@ -326,6 +421,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
             allowRowSelectionWithKeyboard: false,
             suppressRowDeselection: false,
           }}
+          onFillChanges={fillChangesHandler}
           pagination={true}
           total={total}
           paginationPageSize={pageSize}

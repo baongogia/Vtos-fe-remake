@@ -13,7 +13,6 @@ import {
   HomeOutlined,
 } from "@ant-design/icons";
 import { Card, Col, Form, Row } from "antd";
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from "react";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
@@ -22,6 +21,7 @@ interface FilterProps {
   setSelectedShipKey: (key: string) => void;
   setSelectedPayer: (payer: string) => void;
   setSelectedShipper: (shipper: string) => void;
+  onPaymentTypeChange: (paymentType: string) => void;
 }
 
 // Add ref type
@@ -31,7 +31,7 @@ export interface FilterRef {
   validateForm: () => Promise<boolean>;
 }
 
-const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSelectedPayer, setSelectedShipper }, ref) => {
+const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSelectedPayer, setSelectedShipper, onPaymentTypeChange }, ref) => {
   const t = useTranslations("UnloadCont");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
@@ -50,6 +50,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
     }
   }, [form, setSelectedShipper]);
 
+  // Tự động set paymentType khi payment method thay đổi
+  useEffect(() => {
+    const paymentMethodValue = form.getFieldValue('paymentMethod');
+    if (paymentMethodValue === "TRA_SAU") {
+      onPaymentTypeChange("THU_SAU");
+    } else {
+      onPaymentTypeChange("");
+    }
+  }, [form, onPaymentTypeChange]);
+
   const methodOptions = [
     { value: "HA_BAI_XUAT_TAU", label: t("methodOptions.unloadYard") },
     { value: "HA_TRUC_TIEP", label: t("methodOptions.directUnload") },
@@ -67,14 +77,21 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
   };
 
   const handleSelectPayer = (payer: any) => {
+    const paymentMethodValue = payer?.paymentType === "Thu sau" ? "TRA_SAU" : "THU_NGAY";
+
     form.setFieldsValue({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
-      address: payer?.address
+      address: payer?.address,
+      paymentMethod: paymentMethodValue
     });
     setCusName(payer?.cusName || "");
     setAddress(payer?.address || "");
     setSelectedPayer(payer?.cusCD || "");
+
+    if (onPaymentTypeChange) {
+      onPaymentTypeChange(paymentMethodValue === "TRA_SAU" ? "THU_SAU" : "");
+    }
   };
 
   const handleClearPayer = () => {
@@ -125,6 +142,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
     setSelectedShipper(shipperValue);
   };
 
+  // Add handler for payment method change
+  const handlePaymentMethodChange = (value: string) => {
+    if (onPaymentTypeChange) {
+      onPaymentTypeChange(value);
+    }
+  };
+
   const displaycusName = cusName?.trim() ? cusName : `${t("paymentObjectName")}`;
   const displayaddress = address?.trim() ? address : `${t("address")}`;
 
@@ -156,7 +180,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
               <CdatePicker
                 label={t("orderDate")}
                 style={{ width: "100%", height: 36 }}
-                defaultValue={dayjs("2025-08-01 11:29:12")}
                 showTime
                 format="DD/MM/YYYY HH:mm:ss"
               />
@@ -271,11 +294,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
                         value={cusName}
                       />
                     </Form.Item>
-                    <Form.Item name="paymentMethod" required>
+                    <Form.Item name="paymentMethod">
                       <Cselect
                         label={t("paymentMethod")}
                         options={paymentMethodOptions}
                         defaultValue="THU_NGAY"
+                        onChange={handlePaymentMethodChange}
                       />
                     </Form.Item>
                   </Col>
@@ -417,11 +441,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedShipKey, setSele
                       value={cusName}
                     />
                   </Form.Item>
-                  <Form.Item name="paymentMethod" required>
+                  <Form.Item name="paymentMethod">
                     <Cselect
                       label={t("paymentMethod")}
                       options={paymentMethodOptions}
                       defaultValue="THU_NGAY"
+                      onChange={handlePaymentMethodChange}
                     />
                   </Form.Item>
                 </Col>

@@ -37,12 +37,15 @@ import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ContainerData } from "@/model/billing/containerData";
+import { GiMoneyStack } from "react-icons/gi";
 interface ContainerListProps {
   selectedShipKey: string;
   rowData: ContainerData[];
   setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
   selectedPayer?: string;
   selectedShipper?: string;
+  paymentType?: string;
+  onPaymentComplete?: (orderCode: string) => void;
 }
 export interface ContainerListRef {
   validateRows: () => boolean;
@@ -54,6 +57,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   setRowData,
   selectedPayer,
   selectedShipper,
+  paymentType,
+  onPaymentComplete,
 }: ContainerListProps, ref) {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UnloadCont");
@@ -63,6 +68,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]);
@@ -706,6 +712,23 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
       terminalptions,
     ]
   );
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  const handleDelete = useCallback(async () => {
+    if (gridRef.current?.api) {
+      const selectedRows = gridRef.current.api.getSelectedRows();
+      if (selectedRows.length > 0) {
+        const remainingData = rowData.filter(
+          (item) => !selectedRows.some((selected) => selected.id === item.id)
+        );
+        setRowData(remainingData);
+        setRowSelected(0);
+      }
+    }
+  }, [rowData, setRowData]);
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
@@ -797,9 +820,15 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
             return filteredRow;
           });
 
-          await AddCreditLenhHaContHang(dataNew);
-          showSuccess(mes("success.rowsAdded", { count: dataNew.length })
-          );
+          const response = await AddCreditLenhHaContHang(dataNew);
+          showSuccess(mes("success.rowsAdded", { count: dataNew.length }));
+          
+          // Nếu là trả sau và có callback, gọi trang hoàn thành
+          if (paymentType === "THU_SAU" && onPaymentComplete) {
+            const generatedOrderCode = response?.data?.orderCode || `HA${Date.now()}`;
+            onPaymentComplete(generatedOrderCode);
+            return;
+          }
         }
 
         // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
@@ -826,42 +855,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
       showInfo(mes("info.noChanges"));
     }
   }, [editedRows, setRowData, fetchAllOptions, validateRowData, rowData, mes, changedValues, selectedShipKey, selectedPayer, selectedShipper]);
-
-  const deleteRow = useCallback(async () => {
-    // setLoading(true);
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = [...rowData];
-      try {
-        for (const data of selectedData) {
-          if (data.id) {
-            // Xóa thông qua API nếu có id
-            // await delete(data.id);
-          }
-          const index = remainingRows.findIndex(
-            (row) => getItemId(row) === getItemId(data)
-          );
-          if (index !== -1) {
-            remainingRows.splice(index, 1);
-          }
-
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
-          );
-        }
-        isActionRef.current = "action";
-        setRowData(remainingRows);
-        showSuccess(mes("success.rowsDeleted"));
-      } catch (error: any) {
-        showError(error.response?.data?.message);
-      }
-    } else {
-      showWarning(mes("warning.noRowsSelected"));
-    }
-    // setLoading(false);
-  }, [rowData, mes]);
 
   const handleModalOk = useCallback(
     (count: number) => {
@@ -945,13 +938,20 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         gridRef={gridRef}
         maxRowsVisible={10}
         rowSelection="multiple"
+        onSelectionChanged={onSelectionChanged}
         showActionButtons={true}
         actionButtonsProps={{
-          onSave: onSave,
-          onDelete: deleteRow,
+          rowSelected,
           showAddRowsModal: true,
-          modalInitialCount: 1,
           onModalOk: handleModalOk,
+          onDelete: handleDelete,
+          modalInitialCount: 1,
+          onSave: onSave, 
+          saveButtonContent: (
+            <>
+              <GiMoneyStack size={20} /> {paymentType === "THU_SAU" ? "Lưu thu sau" : "Thanh toán"}
+            </>
+          ),
         }}
       />
     </Card>

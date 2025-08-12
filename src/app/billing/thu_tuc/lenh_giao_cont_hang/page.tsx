@@ -96,7 +96,7 @@ export default function DeliveryOrderContainer() {
               buttonStyle="solid"
             />
           </div>
-          {paymentType === "THU_SAU" ? (
+            {paymentType === "THU_SAU" ? (
             <ContainerList
               selectedShipKey={selectedShipKey}
               rowData={containerListData}
