@@ -64,7 +64,7 @@ export default function ContainerList({
       },
       {
         field: "blNo",
-        headerName: t("bookingNo"),
+        headerName: "BL/ BK",
         sortable: true,
       },
       {

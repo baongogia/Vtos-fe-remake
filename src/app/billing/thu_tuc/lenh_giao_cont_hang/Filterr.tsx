@@ -19,6 +19,10 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
+import {
+  getEmptyReturnLocation,
+  getTransshipment,
+} from "@/services/selectTableApi";
 
 // Add ref type
 export interface FilterRef {
@@ -44,6 +48,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
     const [containerItems, setContainerItems] = useState<ContainerData>();
+    const [selectTransitOptions, setSelectTransitOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
+    const [selectRelocationOptions, setSelectRelocationOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
 
     const paymentMethodOptions = [
       {
@@ -52,6 +62,21 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
       { value: "THU_SAU", label: t("paymentMethodOptions.payLater") },
     ];
+    const fetchFiter = async () => {
+      try {
+        const searchFilter: any = [];
+        const resRelocation = await getEmptyReturnLocation(searchFilter);
+        setSelectRelocationOptions(resRelocation.data.data);
+        const resTRransit = await getTransshipment(searchFilter);
+        setSelectTransitOptions(resTRransit.data.data);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    };
+    useEffect(() => {
+      fetchFiter();
+    }, []);
+
     const handleSelectPayer = (payer: Payer) => {
       form.setFieldsValue({
         paymentObject: payer?.cusCD,
@@ -336,18 +361,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={18}>
                     <Form.Item name="emptyReturnLocation">
                       <Cselect
+                        showSearch
                         label={t("emptyReturnLocation")}
-                        disabled={!showEmptyReturnFields}
-                        options={[
-                          {
-                            value: "option1",
-                            label: "1",
-                          },
-                          {
-                            value: "option2",
-                            label: "2",
-                          },
-                        ]}
+                        options={selectRelocationOptions}
                       />
                     </Form.Item>
                   </Col>
@@ -494,34 +510,18 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={12}>
                     <Form.Item name="transshipment">
                       <Cselect
+                        showSearch
                         label={t("transshipment")}
-                        options={[
-                          {
-                            value: "option1",
-                            label: "Option 1",
-                          },
-                          {
-                            value: "option2",
-                            label: "Option 2",
-                          },
-                        ]}
+                        options={selectTransitOptions}
                       />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="port">
                       <Cselect
+                        showSearch
                         label={t("port")}
-                        options={[
-                          {
-                            value: "option1",
-                            label: "Option 1",
-                          },
-                          {
-                            value: "option2",
-                            label: "Option 2",
-                          },
-                        ]}
+                        options={selectRelocationOptions}
                       />
                     </Form.Item>
                   </Col>
@@ -557,6 +557,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Form.Item>
                   <Form.Item name="paymentMethod" required>
                     <Cselect
+                      showSearch
                       label={t("paymentMethod")}
                       options={paymentMethodOptions}
                       defaultValue="THU_NGAY"
