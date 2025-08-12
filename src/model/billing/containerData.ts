@@ -27,7 +27,7 @@ export interface ContainerData {
   terminalCD?: string;
   viTriBai?: string;
   cTlhq?: string;
-  blNo?: string; // changed from blNo
+  blNo?: string;
   berthDate?: Date | null;
   issueDate?: Date | null;
   nameDd?: string;
@@ -37,7 +37,7 @@ export interface ContainerData {
   bargeCallSeq?: string;
   dMethodCd?: string;
   personalCd?: string;
-  shipperName?: string;
+  shipperName?: string | null;
   mail?: string;
   payerType?: string;
   cusCd?: string;

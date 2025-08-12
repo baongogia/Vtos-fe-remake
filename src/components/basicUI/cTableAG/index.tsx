@@ -460,13 +460,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           const rect = cellElement.getBoundingClientRect();
           const gridRect = gridWrapperRef.current.getBoundingClientRect();
           
-          // Tính vị trí relative với grid container
-          const scrollTop = gridWrapperRef.current.scrollTop || 0;
-          const scrollLeft = gridWrapperRef.current.scrollLeft || 0;
+          // Tính vị trí absolute trong grid wrapper
+          const scrollTop = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollTop || 0;
+          const scrollLeft = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollLeft || 0;
           
+          // Vị trí góc dưới bên phải của cell
           setFillHandlePosition({
-            top: rect.bottom - gridRect.top + scrollTop - 6 + 215,
-            left: rect.right - gridRect.left + scrollLeft - 6 +15
+            top: rect.bottom - gridRect.top - scrollTop - 5,
+            left: rect.right - gridRect.left - scrollLeft - 5
           });
           
           setFillSourceCell({
@@ -1227,6 +1228,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         ref={gridWrapperRef}
         onMouseUp={handleMouseUp}
         style={{
+          position: "relative",
           height: `${gridHeight + 240}px`,
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
@@ -1301,8 +1303,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           <div
             className="fill-handle"
             style={{
+              position: 'absolute',
               top: `${fillHandlePosition.top}px`,
               left: `${fillHandlePosition.left}px`,
+              zIndex: 1001,
             }}
             onMouseDown={handleFillMouseDown}
           />

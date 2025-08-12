@@ -149,6 +149,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
 
     const handleContainerSelection = (containers: ContainerData[]) => {
       setSelectedContainers(containers);
+      if (containers && containers.length > 0) {
+        const lastItem = containers[containers.length - 1];
+        if (lastItem && lastItem.shipperName) {
+          form.setFieldsValue({ cargoOwner: lastItem.shipperName });
+        }
+      }
     };
 
     const handleContainerLoadingChange = (loading: boolean) => {
@@ -195,6 +201,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         });
         const res = await getContainerData(searchFilter);
         setContainerItems(res.data.data?.[0]);
+        form.setFieldsValue({ billOfLading: res.data.data?.[0].blNo });
       } catch (error) {
         console.error("Error fetching container data:", error);
       }
