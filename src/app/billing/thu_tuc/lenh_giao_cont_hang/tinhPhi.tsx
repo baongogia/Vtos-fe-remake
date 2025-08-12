@@ -368,15 +368,33 @@ export default function TinhPhi({}: TinhPhiProps) {
 
       const newRows = editedRows.filter((row) => !row.id);
       try {
-        const newEntries = newRows.map((row) => {
-          const filteredRow = Object.fromEntries(
-            Object.entries(row).filter(([, value]) => value !== null)
-          );
-          return {
-            ...filteredRow,
-            shipKey: "selectedShipKey", // This should be passed as prop
-          };
-        });
+        // Map FeeData to ContainerData structure
+        const newEntries = newRows.map((row, idx) => ({
+          unitKey: `${Date.now()}_${idx}`,
+          shipKey: "selectedShipKey", // Replace with actual shipKey if available
+          cntrNo: row.cntrNo || "",
+          cntrClass: row.cntrClass || "",
+          bookingNo: row.bookingNo || "",
+          oprCd: row.oprCd || "",
+          localSztp: row.localSztp || "",
+          isoSztp: row.isoSztp || "",
+          status: row.status || "",
+          pod: row.pod || "",
+          fpod: row.fpod || "",
+          cargoType: row.cargoType || "",
+          goods: row.goods || "",
+          vgm: row.vgm || 0,
+          cmdWeight: row.cmdWeight || "",
+          sealNo: row.sealNo || "",
+          sealNo1: row.sealNo1 || "",
+          isLocal: row.isLocal || "",
+          berthDate: row.berthDate || new Date(),
+          issueDate: row.issueDate || new Date(),
+          payerType: row.payerType || "",
+          paymentType: row.paymentType || "",
+          cusCd: row.cusCd || "",
+          shipperName: row.shipperName || "",
+        }));
 
         try {
           const erro = await AddCreditLenhHaContHang(newEntries);
