@@ -7697,15 +7697,6 @@
     "choose": "Chọn",
     "close": "Đóng"
   },
-  "TrainSchedule": {
-    "clear": "Xóa",
-    "serviceCode": "Mã dịch vụ",
-    "serviceName": "Tên dịch vụ",
-    "destinationPort": "Cảng đích",
-    "name": "Tên",
-    "select": "Chọn",
-    "selectServiceCode": "Vui lòng nhập mã dịch vụ"
-  },
   "AttachmentService": {
     "search": "Tìm kiếm...",
     "code": "Mã",
