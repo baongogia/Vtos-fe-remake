@@ -206,9 +206,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
               >
                 {userProfile?.fullName || "Không có"}
               </span>
-              <span className="card-role">
-                {userProfile?.group?.join(", ") || ""}
-              </span>
+              <span className="card-role">{userProfile?.group || ""}</span>
               <div className="profile-fields">
                 {["email", "phone", "birthDay", "group", "userName"].map(
                   (field) => {
@@ -232,7 +230,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                       case "group":
                         icon = <FaUsers />;
                         label = "Nhóm";
-                        value = userProfile?.group?.join(", ") || "Không có";
+                        value = userProfile?.group || "Không có";
                         break;
                       case "userName":
                         icon = <FaUser />;
@@ -285,7 +283,7 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
                     <Col span={24}>
                       <CInputLabel
                         style={{ height: 40 }}
-                        label= {t("newPassword")}
+                        label={t("newPassword")}
                         value={newPassword}
                         type="password"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

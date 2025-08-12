@@ -6822,8 +6822,11 @@
     "reason": "Lý do",
     "addToBlacklist": "Thêm vào danh sách đen",
     "errorFetchingGateData": "Lỗi khi lấy dữ liệu cổng",
+    "errorFetchingWeightData": "Lỗi khi lấy dữ liệu trọng lượng",
+    "errorSavingGateData": "Lỗi khi lưu dữ liệu cổng",
     "success": {
-      "containerInfoLoaded": "Lấy vị trí thành công"
+      "containerInfoLoaded": "Lấy vị trí thành công",
+      "weightDataLoaded": "Tải dữ liệu trọng lượng thành công"
     },
     "noData": "Không có dữ liệu",
     "pleaseSelectRow": "Vui lòng chọn dòng",

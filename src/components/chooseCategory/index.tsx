@@ -13,7 +13,7 @@ import {
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
@@ -34,8 +34,14 @@ const ChooseCategory = () => {
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
   const dispatch = useDispatch();
-  const { listModule } = useSelector(selectAuthLogin);
-  console.log("🚀 ~ ChooseCategory ~ listModule:", listModule);
+  const { listModule } = useSelector(selectAuthLogin) as {
+    listModule: Module[];
+  };
+
+  const modulesToDisplay = useMemo(() => {
+    if (!listModule || listModule.length === 0) return [];
+    return listModule;
+  }, [listModule]);
 
   const detectCurrentModule = useCallback(() => {
     const pathname = window.location.pathname;
@@ -61,23 +67,26 @@ const ChooseCategory = () => {
     setActiveModule(currentModule);
 
     // Trigger animations with staggered timing for smoother performance
-    if (listModule && listModule.length > 0) {
+    if (modulesToDisplay && modulesToDisplay.length > 0) {
       setAnimatedItems(new Set());
 
-      // Use setTimeout with minimal delay to allow DOM to settle
+      // Giữ nguyên delay animation
       const timer = setTimeout(() => {
-        const allIndexes = listModule.map((_, index) => index);
+        const allIndexes = modulesToDisplay.map((_, index) => index);
         setAnimatedItems(new Set(allIndexes));
       }, 100);
 
       return () => clearTimeout(timer);
     }
-  }, [detectCurrentModule, listModule]);
+  }, [detectCurrentModule, modulesToDisplay]);
 
-  const getAnimationClass = (index: number) => {
-    if (!animatedItems.has(index)) return "";
-    return `slide-from-bottom slide-delay-${Math.min(index, 7)}`;
-  };
+  const getAnimationClass = useCallback(
+    (index: number) => {
+      if (!animatedItems.has(index)) return "";
+      return `slide-from-bottom slide-delay-${Math.min(index, 7)}`;
+    },
+    [animatedItems]
+  );
 
   const handleClick = async (module: string) => {
     setLoadingModule(module);
@@ -214,23 +223,34 @@ const ChooseCategory = () => {
     }
   };
 
+  const getColSpans = (count?: number) => {
+    if (!count || count >= 4) {
+      return { xs: 12, sm: 8, md: 8, lg: 8, xl: 6, xxl: 6 } as const;
+    }
+    if (count === 1) {
+      return { xs: 24, sm: 24, md: 24, lg: 24, xl: 24, xxl: 24 } as const;
+    }
+    if (count === 2) {
+      return { xs: 12, sm: 12, md: 12, lg: 12, xl: 12, xxl: 12 } as const;
+    }
+    return { xs: 12, sm: 12, md: 8, lg: 8, xl: 8, xxl: 8 } as const;
+  };
+
+  const colSpans = getColSpans(modulesToDisplay?.length);
+
   return (
     <div className="category">
       <Row
+        justify={(modulesToDisplay?.length ?? 0) < 4 ? "center" : "start"}
         style={{
           gap: 0,
         }}
         gutter={[6, 6]}
       >
-        {listModule?.map((module: Module, index: number) => (
+        {modulesToDisplay?.map((module: Module, index: number) => (
           <Col
             key={index}
-            xs={12}
-            sm={8}
-            md={8}
-            lg={8}
-            xl={6}
-            xxl={6}
+            {...colSpans}
             onClick={() => handleClick(module?.moduleCode)}
           >
             <div

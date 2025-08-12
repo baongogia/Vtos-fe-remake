@@ -7215,8 +7215,11 @@
     "reason": "Reason",
     "addToBlacklist": "Add to Blacklist",
     "errorFetchingGateData": "Error fetching gate data",
+    "errorFetchingWeightData": "Error fetching weight data",
+    "errorSavingGateData": "Error saving gate data",
     "success": {
-      "containerInfoLoaded": "Successfully retrieved location"
+      "containerInfoLoaded": "Successfully retrieved location",
+      "weightDataLoaded": "Weight data loaded successfully"
     },
     "containerNumberInvalidFormat": "Incorrect container number format",
     "noData": "No data",

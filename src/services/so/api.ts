@@ -249,8 +249,35 @@ export const saveGateIn = (data: any) => {
   return api.post("/v1/so/gate/save-gate-in", data);
 };
 
-export const saveGateOut = (data: any) => {
-  return api.post("/v1/so/gate/save-gate-out", data);
+export const saveGateOut = (id: string, data: any) => {
+  return api.put(`/v1/so/gate/save-gate-out/${id}`, data);
+};
+
+export const getWeightTraffic = (truckNo?: string, romoocNo?: string) => {
+  let url = `/v1/so/gate/weight-traffic`;
+  if (truckNo) {
+    url += `&truckNo=${truckNo}`;
+  }
+  if (romoocNo) {
+    url += `&romoocNo=${romoocNo}`;
+  }
+  return api.get(url);
+};
+
+export const getGateWeightTraffic = (truckNo?: string, romoocNo?: string) => {
+  let url = `/v1/category/gate-weight-traffic`;
+  const params = new URLSearchParams();
+  if (truckNo) {
+    params.append("truckNo", truckNo);
+  }
+  if (romoocNo) {
+    params.append("romoocNo", romoocNo);
+  }
+  const queryString = params.toString();
+  if (queryString) {
+    url += `?${queryString}`;
+  }
+  return api.get(url);
 };
 
 // Lenh ha cont hang

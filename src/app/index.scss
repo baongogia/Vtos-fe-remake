@@ -179,10 +179,12 @@
     border-radius: 10px;
     transition: all 0.7s ease;
     z-index: 1000;
+    min-height: 400px; // Đảm bảo minimum height
 
     @media (max-width: 1024px) {
-      height: 70vh;
-      top: 12%;
+      height: 80vh; // Tăng từ 70vh lên 80vh
+      top: 10%; // Giảm từ 12% xuống 10%
+      min-height: 500px; // Đảm bảo minimum height
     }
 
     @media (max-width: 768px) {
@@ -190,12 +192,14 @@
       top: 8%;
       padding: clamp(12px, 3vw, 20px);
       width: 100%;
+      min-height: 600px; // Đảm bảo minimum height
     }
 
     @media (max-width: 480px) {
       height: 90vh;
       top: 5%;
       padding: clamp(8px, 2vw, 16px);
+      min-height: 650px; // Đảm bảo minimum height
     }
 
     &.open {
@@ -707,6 +711,12 @@
   }
 
   .antd-box {
+    width: 100%;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
     &__header-flex {
       display: none; // Ẩn trên desktop/tablet
     }

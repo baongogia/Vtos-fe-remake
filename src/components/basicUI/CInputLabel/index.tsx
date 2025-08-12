@@ -12,6 +12,7 @@ interface InputWithLabelProps extends InputProps {
   type?: "text" | "number" | "password";
   activeLabelBgColor?: string; // New prop for label background color
   suffix?: ReactNode;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 }
 
 const CInputLabel: React.FC<InputWithLabelProps> = ({
@@ -19,6 +20,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
   defaultValue,
   value,
   onChange,
+  onBlur,
   disabled,
   type = "text",
   activeLabelBgColor = "#fff", // Default white background
@@ -55,6 +57,13 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     }
   };
 
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setHasFocus(false);
+    if (onBlur) {
+      onBlur(e);
+    }
+  };
+
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
@@ -69,7 +78,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
           disabled={disabled}
           onChange={handleInputChange}
           onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
+          onBlur={handleBlur}
           type={
             type === "password" ? (showPassword ? "text" : "password") : type
           }
