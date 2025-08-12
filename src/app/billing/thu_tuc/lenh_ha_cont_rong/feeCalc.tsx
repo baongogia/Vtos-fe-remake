@@ -27,6 +27,16 @@ export default function FeeCalc() {
     { headerName: t("kichCoISO"), field: "kichCoISO", sortable: true },
     { headerName: t("hangRong"), field: "hangRong", sortable: true },
     { headerName: t("noiNgoai"), field: "noiNgoai", sortable: true },
+    { headerName: t("soLuong"), field: "soLuong", sortable: true },
+    { headerName: t("donGia"), field: "donGia", sortable: true },
+    { headerName: t("chietKhau"), field: "chietKhau", sortable: true },
+    { headerName: t("donGiaCK"), field: "donGiaCK", sortable: true },
+    { headerName: t("donGiaSauCK"), field: "donGiaSauCK", sortable: true },
+    { headerName: t("thanhTien"), field: "thanhTien", sortable: true },
+    { headerName: t("thue"), field: "thue", sortable: true },
+    { headerName: t("tienThue"), field: "tienThue", sortable: true },
+    { headerName: t("tongTien"), field: "tongTien", sortable: true },
+    { headerName: t("loaiTien"), field: "loaiTien", sortable: true },
   ];
 
   return (

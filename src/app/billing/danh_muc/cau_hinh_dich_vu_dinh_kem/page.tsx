@@ -298,6 +298,9 @@ export default function DichVuDinhKem() {
             showActionButtons={true}
             showExportExcel={false}
             actionButtonsProps={{
+              hideAdd: true,
+              hideDelete: true,
+              hideDivider: true,
               onSave: onSave,
               // rowSelected,
               showAddRowsModal: false,

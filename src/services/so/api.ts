@@ -284,3 +284,9 @@ export const getGateWeightTraffic = (truckNo?: string, romoocNo?: string) => {
 export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
 };
+
+
+// Lenh ha cont rong
+export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong/save-credit", data);
+};
