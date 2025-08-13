@@ -266,7 +266,7 @@ export default function Tally() {
     handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
     // Show success notification for bay selection
     api.success({
-              message: t("baySelected"),
+      message: t("baySelected"),
       description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
       placement: "topRight",
       duration: 2,
@@ -354,8 +354,8 @@ export default function Tally() {
       if (!isAutoGetJob) {
         if (!cBay) {
           api.warning({
-                    message: t("bayNotSelected"),
-        description: t("pleaseSelectBayForJob"),
+            message: t("bayNotSelected"),
+            description: t("pleaseSelectBayForJob"),
             placement: "topRight",
             duration: 3,
           });
@@ -378,7 +378,8 @@ export default function Tally() {
     } catch (error) {
       api.error({
         message: t("errorGettingJob"),
-        description: error instanceof Error ? error.message : t("errorOccurred"),
+        description:
+          error instanceof Error ? error.message : t("errorOccurred"),
         placement: "topRight",
         duration: 3,
       });
@@ -724,6 +725,7 @@ export default function Tally() {
         className="tally-modal fade-in-modal"
         destroyOnClose={true}
         maskClosable={false}
+        centered
       >
         <Row gutter={[16, 16]}>
           <Col span={24}>
@@ -812,7 +814,9 @@ export default function Tally() {
             <div className="tally-summary">
               <Row gutter={[16, 8]}>
                 <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedShip")}</strong>{" "}
+                  <strong className="tally-summary-label">
+                    {t("selectedShip")}
+                  </strong>{" "}
                   <span className="tally-summary-value">
                     {selectedShip
                       ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
@@ -820,13 +824,17 @@ export default function Tally() {
                   </span>
                 </Col>
                 <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedVoyage")}</strong>{" "}
+                  <strong className="tally-summary-label">
+                    {t("selectedVoyage")}
+                  </strong>{" "}
                   <span className="tally-summary-value">
                     {selectedShip ? selectedShip.imExVoy : t("notSelected")}
                   </span>
                 </Col>
                 <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedTeam")}</strong>{" "}
+                  <strong className="tally-summary-label">
+                    {t("selectedTeam")}
+                  </strong>{" "}
                   <span className="tally-summary-value">
                     {selectedWorkerTeam
                       ? selectedWorkerTeam.wGroupName
@@ -838,7 +846,9 @@ export default function Tally() {
                     {t("selectedEquipment")}
                   </strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedEquipment ? selectedEquipment.equNo : t("notSelected")}
+                    {selectedEquipment
+                      ? selectedEquipment.equNo
+                      : t("notSelected")}
                   </span>
                 </Col>
               </Row>
@@ -856,9 +866,10 @@ export default function Tally() {
             {t("cancel")}
           </Button>,
         ]}
-        width={450}
+        width={"auto"}
         className="tally-modal bay-select-modal slide-up-modal"
         destroyOnClose={true}
+        centered
         maskClosable={false}
       >
         <div className="tally-bay-container">
@@ -895,10 +906,14 @@ export default function Tally() {
 
             <Col span={24}>
               <div className="tally-summary">
-                                  <strong className="tally-summary-label">{t("selectedBay")}</strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedBay ? formatBayWithPair(selectedBay) : t("notSelected")}
-                  </span>
+                <strong className="tally-summary-label">
+                  {t("selectedBay")}
+                </strong>{" "}
+                <span className="tally-summary-value">
+                  {selectedBay
+                    ? formatBayWithPair(selectedBay)
+                    : t("notSelected")}
+                </span>
               </div>
             </Col>
           </Row>

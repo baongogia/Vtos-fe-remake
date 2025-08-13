@@ -569,3 +569,162 @@ html.dark {
     }
   }
 }
+
+// Tablet-specific optimizations for LayoutContent
+@media (min-width: 768px) and (max-width: 1024px) {
+  // Optimize layout type 13 for tablet (used in tally page)
+  .content1 {
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .content2 {
+    padding: 8px !important;
+    flex: 0 0 35% !important;
+    width: 35% !important;
+  }
+
+  .content3 {
+    padding: 8px !important;
+    flex: 0 0 65% !important;
+    width: 65% !important;
+    height: 75vh !important;
+    overflow: auto !important;
+  }
+
+  // Ensure content3 maintains its functionality on tablet
+  .content3::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .content3::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .content3::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+
+  .content3::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+}
+
+// iPad Mini specific optimizations (768px - 820px)
+@media (min-width: 768px) and (max-width: 819px) {
+  .content1 {
+    padding: 6px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .content2 {
+    padding: 6px !important;
+    flex: 0 0 40% !important;
+    width: 40% !important;
+  }
+
+  .content3 {
+    padding: 6px !important;
+    flex: 0 0 60% !important;
+    width: 60% !important;
+    height: 70vh !important;
+    overflow: auto !important;
+  }
+
+  // More compact scrollbar for iPad mini
+  .content3::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .content3::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 2px;
+  }
+
+  .content3::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 2px;
+  }
+
+  .content3::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+}
+
+// iPad Air and larger tablet optimizations (820px - 1180px)
+@media (min-width: 820px) and (max-width: 1180px) {
+  .content1 {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+    border-radius: 10px !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .content2 {
+    padding: 12px !important;
+    flex: 0 0 30% !important;
+    width: 30% !important;
+    border-radius: 10px !important;
+    background-color: #f8f9fa !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .content3 {
+    padding: 12px !important;
+    flex: 0 0 70% !important;
+    width: 70% !important;
+    height: 78vh !important;
+    overflow: auto !important;
+    border-radius: 10px !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  // Better scrollbar for iPad Air
+  .content3::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .content3::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  .content3::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+
+  .content3::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+
+  // Additional optimizations for iPad Air layout
+  section[style*="display: flex"] {
+    gap: 12px !important;
+  }
+
+  div[style*="flexDirection: column"] {
+    gap: 12px !important;
+  }
+
+  // Ensure proper spacing for form elements in content1
+  .content1 .ant-form-item {
+    margin-bottom: 12px !important;
+  }
+
+  .content1 .ant-form-item-label > label {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+  }
+
+  // Better button styling for iPad Air
+  .content1 .ant-btn {
+    height: 40px !important;
+    font-size: 15px !important;
+    border-radius: 6px !important;
+  }
+}

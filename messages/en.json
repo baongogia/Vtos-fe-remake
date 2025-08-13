@@ -41,7 +41,8 @@
     "ok": "OK",
     "cancel": "Cancel",
     "rowadd": "Add Row",
-    "rownumber": "Row Number"
+    "rownumber": "Row Number",
+    "noRowsSelected": "No rows selected to delete."
   },
   "SetTing": {
     "terminal": "Terminal",
@@ -7479,6 +7480,16 @@
     "nameQuay": "Name Quay",
     "search": "Search"
   },
+  "RateCode": {
+    "maBieuCuoc": "Rate Code",
+    "dienGiai": "Description",
+    "donViHoaDon": "Invoice Unit",
+    "tkDoanhThu": "Revenue Account",
+    "mappingHTKT": "Mapping HTKT",
+    "vat": "VAT",
+    "giamGia": "Discount",
+    "search": "Search"
+  },
   "DisplayEntireBlock": {
     "cntrNo": "Container no",
     "mode": "Mode",
@@ -7768,7 +7779,13 @@
     "lenh_ha_cont_hang": "Full Container Unloading Order",
     "lenh_cap_cont_rong": "Empty Container Release Order",
     "lenh_giao_cont_hang": "Full Container Delivery Order",
-    "dang_ky_booking": "Booking Registration"
+    "dang_ky_booking": "Booking Registration",
+    "title_group_2": "Categories",
+    "cau_hinh_dich_vu_dinh_kem": "Attached service configuration",
+    "title_group_3": "Contract-Tariff",
+    "mau_bieu_cuoc": "Tariff Template",
+    "ma_bieu_cuoc": "Tariff Code",
+    "bieu_cuoc_chuan": "Standard Tariff"
   },
   "InputBarge": {
     "barge": "Barge",
@@ -7817,5 +7834,81 @@
     "unstuffingCont": "Container unstuffing",
     "transferCont": "Container transfer",
     "yardServices": "Yard services"
+  },
+  "mauBieuCuoc": {
+    "loaiBieuCuoc": "Tariff Type",
+    "search": "Search",
+    "maBieuCuoc": "Tariff Code",
+    "dienGiai": "Description",
+    "huongCont": "Container Direction",
+    "loaiHang": "Cargo Type",
+    "loaiCV": "Job Type",
+    "phuongAn": "Plan/Option",
+    "ptgn": "PTGN",
+    "loaiHinh": "Type/Category",
+    "noiNgoai": "Domestic/International",
+    "loaiTien": "Currency Type",
+    "tien20Full": "20 Full Amount",
+    "tien40Full": "40 Full Amount",
+    "tien45Full": "45 Full Amount",
+    "tien20Empty": "20 Empty Amount",
+    "tien40Empty": "40 Empty Amount",
+    "tien45Empty": "45 Empty Amount",
+    "tienNonCont": "Non-Cont Amount",
+    "baoGomThue": "Include Tax",
+    "vat": "VAT (%)",
+    "title": "Standard Tariff Management",
+    "mauBieuCuocLabel": "Tariff Template",
+    "ngayBatDau": "Start Date",
+    "ngayKetThuc": "End Date",
+    "thamChieu": "Reference",
+    "truyVan": "Query",
+    "huongContOptions": {
+      "nhap": "Import",
+      "xuat": "Export",
+      "noiDia": "Domestic"
+    },
+    "loaiHangOptions": {
+      "hangThuong": "General Cargo",
+      "hangNguyHiem": "Dangerous Cargo",
+      "hangDongLanh": "Refrigerated Cargo",
+      "hangQuaKho": "Over-sized Cargo"
+    },
+    "loaiCVOptions": {
+      "nangHa": "Lifting/Lowering",
+      "vanChuyen": "Transportation",
+      "luuBai": "Yard Storage",
+      "thuTuc": "Procedures"
+    },
+    "phuongAnOptions": {
+      "tau": "Vessel",
+      "saLan": "Barge",
+      "xe": "Truck",
+      "tauSaLan": "Vessel + Barge"
+    },
+    "ptgnOptions": {
+      "cang": "Port",
+      "cfs": "CFS",
+      "door": "Door",
+      "rail": "Rail"
+    },
+    "loaiHinhOptions": {
+      "container": "Container",
+      "hangRoi": "Bulk Cargo",
+      "hangBachHoa": "General Merchandise"
+    },
+    "noiNgoaiOptions": {
+      "noi": "Domestic",
+      "ngoai": "International"
+    },
+    "loaiTienOptions": {
+      "vnd": "VND",
+      "usd": "USD",
+      "eur": "EUR"
+    },
+    "templateLoaded": "Tariff template loaded successfully",
+    "selectTemplate": "Please select a tariff template before querying",
+    "dataLoaded": "Data loaded successfully",
+    "noDataFound": "No data found"
   }
 }

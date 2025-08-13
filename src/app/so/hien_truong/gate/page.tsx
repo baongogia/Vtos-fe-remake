@@ -81,6 +81,21 @@ export default function Page() {
   const lastRemoocNoRef = useRef<string>("");
   const { userProfile } = useSelector((state: RootState) => state.auth);
 
+  // Add responsive state
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Handle window resize for responsive design
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   const handleFetchGate = useCallback(async () => {
     try {
       const response = await getALlGateList();
@@ -507,6 +522,91 @@ export default function Page() {
   }, [selectedGate]);
 
   const renderTabBar = () => {
+    if (isMobile) {
+      // Simplified mobile tab bar
+      return (
+        <div
+          ref={tabBarRef}
+          style={{
+            position: "relative",
+            background: "#e3f2fd",
+            borderRadius: 12,
+            padding: 4,
+            display: "flex",
+            gap: 4,
+            minHeight: 44,
+            alignItems: "center",
+            overflowX: "auto",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <div
+            style={{
+              fontWeight: 700,
+              fontSize: "0.9rem",
+              color: "#fff",
+              background: "linear-gradient(135deg, #015c92, #00c4ff)",
+              marginRight: 8,
+              letterSpacing: 0.5,
+              padding: "0 16px 0 12px",
+              opacity: 0.95,
+              userSelect: "none",
+              display: "flex",
+              alignItems: "center",
+              height: 36,
+              position: "relative",
+              borderTopLeftRadius: 8,
+              borderBottomLeftRadius: 8,
+              clipPath:
+                "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)",
+              zIndex: 3,
+              boxShadow: "0 2px 8px rgba(25, 118, 210, 0.10)",
+              flexShrink: 0,
+            }}
+          >
+            {t("selectGate")}
+          </div>
+          {gateList.map((gate) => (
+            <div
+              key={gate}
+              className={`custom-tab${selectedGate === gate ? " active" : ""}`}
+              style={{
+                position: "relative",
+                zIndex: 2,
+                padding: "6px 12px",
+                borderRadius: 8,
+                fontWeight: 600,
+                fontSize: "0.8rem",
+                color: selectedGate === gate ? "#fff" : "#1976d2",
+                background:
+                  selectedGate === gate
+                    ? "linear-gradient(135deg, #015c92, #00c4ff)"
+                    : "transparent",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+                textTransform: "uppercase",
+                minWidth: 70,
+                textAlign: "center",
+                boxShadow:
+                  selectedGate === gate
+                    ? "0 2px 8px rgba(33, 150, 243, 0.2)"
+                    : "none",
+                border: "none",
+                outline: "none",
+                marginRight: 4,
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+              }}
+              onClick={() => handleSelectGate(gate)}
+            >
+              {gate}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Desktop tab bar (original)
     return (
       <div
         ref={tabBarRef}
@@ -577,9 +677,10 @@ export default function Page() {
         {/* Slider background */}
         {tabRects.length > 0 &&
           gateList.includes(selectedGate) &&
+          selectedGate && // Only show when a gate is selected
           tabBarRef.current && (
             <div
-              className="tab-slider-bg"
+              className={`tab-slider-bg ${selectedGate ? "show" : ""}`}
               style={{
                 position: "absolute",
                 zIndex: 1,
@@ -1569,7 +1670,10 @@ export default function Page() {
           {openSearchModal && (
             <Modal
               width="95%"
-              style={{ maxWidth: 1000 }}
+              style={{
+                maxWidth: isMobile ? "95vw" : 1000,
+                margin: isMobile ? "8px" : "auto",
+              }}
               title={t("containerList.containerList")}
               open={openSearchModal}
               onCancel={() => setOpenSearchModal(false)}
@@ -1601,24 +1705,33 @@ export default function Page() {
           {openPrintModal && (
             <Modal
               width="95%"
-              style={{ maxWidth: 1300 }}
+              style={{
+                maxWidth: isMobile ? "95vw" : 1300,
+                margin: isMobile ? "8px" : "auto",
+              }}
               title={t("print")}
               open={openPrintModal}
               onCancel={() => setOpenPrintModal(false)}
               footer={null}
               centered
             >
-              <Row gutter={[12, 12]}>
+              <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
                 <Col xs={24} sm={12} md={6} lg={4}>
                   <CdatePicker
                     label={t("fromDate")}
-                    style={{ width: "100%", height: 36 }}
+                    style={{
+                      width: "100%",
+                      height: isMobile ? 32 : 36,
+                    }}
                   />
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={4}>
                   <CdatePicker
                     label={t("toDate")}
-                    style={{ width: "100%", height: 36 }}
+                    style={{
+                      width: "100%",
+                      height: isMobile ? 32 : 36,
+                    }}
                   />
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={4}>
@@ -1640,7 +1753,7 @@ export default function Page() {
                     className="btn-query"
                     htmlType="submit"
                     style={{
-                      padding: "17px",
+                      padding: isMobile ? "12px" : "17px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
                       fontWeight: "bold",
@@ -1650,9 +1763,11 @@ export default function Page() {
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                       width: "100%",
+                      fontSize: isMobile ? "0.9rem" : "1rem",
                     }}
                   >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                    {t("truyvan")}
                   </Button>
                 </Col>
               </Row>
@@ -1708,7 +1823,10 @@ export default function Page() {
               onCancel={() => setOpenContainerModal(false)}
               footer={null}
               width="95%"
-              style={{ maxWidth: 800, margin: 30 }}
+              style={{
+                maxWidth: isMobile ? "95vw" : 800,
+                margin: isMobile ? "8px" : 30,
+              }}
               centered
             >
               <Form form={formContainer} layout="vertical">
@@ -1728,7 +1846,7 @@ export default function Page() {
                           getDetailCont(containerNo);
                         }}
                         style={{
-                          padding: "17px",
+                          padding: isMobile ? "12px" : "17px",
                           border: "1px solid #EFB008",
                           borderRadius: "4px",
                           fontWeight: "bold",
@@ -1738,9 +1856,11 @@ export default function Page() {
                           whiteSpace: "nowrap",
                           flexShrink: 0,
                           width: "100%",
+                          fontSize: isMobile ? "0.9rem" : "1rem",
                         }}
                       >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                        {t("truyvan")}
                       </Button>
                     </Col>
                   </Row>
@@ -1751,8 +1871,8 @@ export default function Page() {
                         boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                       }}
                     >
-                      <Row gutter={[16, 12]}>
-                        <Col span={12}>
+                      <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="localSztp"
                             style={{ marginBottom: 0 }}
@@ -1760,12 +1880,12 @@ export default function Page() {
                             <CInputLabel label={t("size")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="status" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("status")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="location"
                             style={{ marginBottom: 0 }}
@@ -1773,7 +1893,7 @@ export default function Page() {
                             <CInputLabel label={t("yardPosition")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="direction"
                             style={{ marginBottom: 0 }}
@@ -1781,12 +1901,12 @@ export default function Page() {
                             <CInputLabel label={t("direction")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="type" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("domesticForeign")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="solution"
                             style={{ marginBottom: 0 }}
@@ -1794,7 +1914,7 @@ export default function Page() {
                             <CInputLabel label={t("fullEmpty")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="solutionIn"
                             style={{ marginBottom: 0 }}
@@ -1802,27 +1922,27 @@ export default function Page() {
                             <CInputLabel label={t("entrySolution")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="vessel" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("vesselTrip")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="voyage" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("importExportTrip")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="dateIn" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("yardEntryDate")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="dateOut" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("yardExitDate")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="shippingLine"
                             style={{ marginBottom: 0 }}
@@ -1830,12 +1950,12 @@ export default function Page() {
                             <CInputLabel label={t("carrier")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="weight" style={{ marginBottom: 0 }}>
                             <CInputLabel label={t("weight")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="temperature"
                             style={{ marginBottom: 0 }}
@@ -1843,7 +1963,7 @@ export default function Page() {
                             <CInputLabel label={t("temperature")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="sealNumber"
                             style={{ marginBottom: 0 }}
@@ -1851,7 +1971,7 @@ export default function Page() {
                             <CInputLabel label={t("sealNumber")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="oversize"
                             style={{ marginBottom: 0 }}
@@ -1859,7 +1979,7 @@ export default function Page() {
                             <CInputLabel label={t("overSize")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="hazardous"
                             style={{ marginBottom: 0 }}
@@ -1867,7 +1987,7 @@ export default function Page() {
                             <CInputLabel label={t("dangerous")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="containerCondition"
                             style={{ marginBottom: 0 }}
@@ -1875,7 +1995,7 @@ export default function Page() {
                             <CInputLabel label={t("containerStatus")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="containerCondition2"
                             style={{ marginBottom: 0 }}
@@ -1883,12 +2003,12 @@ export default function Page() {
                             <CInputLabel label={t("containerStatus")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
                             <CInputLabel label="POD/FPOD" />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="billOfLading"
                             style={{ marginBottom: 0 }}
@@ -1896,7 +2016,7 @@ export default function Page() {
                             <CInputLabel label={t("billOfLading")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="bookingNumber"
                             style={{ marginBottom: 0 }}
@@ -1904,7 +2024,7 @@ export default function Page() {
                             <CInputLabel label={t("bookingNumber")} />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        <Col xs={24} sm={12} md={12} lg={12}>
                           <Form.Item
                             name="consignee"
                             style={{ marginBottom: 0 }}
@@ -1931,7 +2051,10 @@ export default function Page() {
               onCancel={() => setOpenBlacklist(false)}
               footer={null}
               width="95%"
-              style={{ maxWidth: 800 }}
+              style={{
+                maxWidth: isMobile ? "95vw" : 800,
+                margin: isMobile ? "8px" : "auto",
+              }}
               centered
             >
               <Card

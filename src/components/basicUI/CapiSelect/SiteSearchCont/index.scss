@@ -1,472 +1,511 @@
-.number-pad {
+// Modern InputNumKeyboard Styles
+// Optimized for sunlight visibility and modern design
+
+// Import modern fonts
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+// CSS Variables for consistent theming
+:root {
+  --primary-color: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #3b82f6;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+  --warning-color: #f59e0b;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-light: #ffffff;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-glass: rgba(255, 255, 255, 0.25);
+  --border-color: #e5e7eb;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --border-radius: 12px;
+  --border-radius-lg: 16px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Input wrapper styles
+.input-wrapper {
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.modern-input {
+  width: 100%;
+  height: 48px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--bg-primary);
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: 12px 50px 12px 16px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+
+  &:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  &::placeholder {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+}
+
+.search-icon-wrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    var(--primary-color),
+    var(--primary-dark)
+  );
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+  color: var(--text-light);
+  transition: var(--transition);
+
+  &:hover {
+    background: linear-gradient(
+      135deg,
+      var(--primary-dark),
+      var(--primary-color)
+    );
+  }
+}
+
+// Modal styles
+.modern-numpad-modal {
+  .ant-modal-content {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: var(--border-radius-lg);
+    .ant-modal-close {
+      display: none !important;
+    }
+  }
+
+  .ant-modal-body {
+    padding: 0;
+  }
+}
+
+// Calculator container
+.modern-calculator {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--border-radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-xl), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-family: "Inter", sans-serif;
+  min-height: 400px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      45deg,
+      rgba(37, 99, 235, 0.05) 0%,
+      rgba(59, 130, 246, 0.05) 100%
+    );
+    pointer-events: none;
+  }
+}
+
+// Screen styles
+.modern-screen {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.95) 0%,
+    rgba(30, 41, 59, 0.95) 100%
+  );
+  border-radius: var(--border-radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      transparent 100%
+    );
+  }
+}
+
+.screen-content {
+  position: relative;
+  z-index: 1;
+}
+
+.input-display {
+  font-size: 32px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: right;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  letter-spacing: 1px;
+
+  @media (max-width: 768px) {
+    font-size: 28px;
+  }
+}
+
+.placeholder-text {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+}
+
+// Numpad styles
+.modern-numpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.num-button,
+.function-button {
+  height: 56px;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
   justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  // High contrast for sunlight visibility
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+    opacity: 0;
+    transition: var(--transition);
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  @media (max-width: 768px) {
+    height: 52px;
+    font-size: 18px;
+  }
 }
 
 .num-button {
-  width: 100%;
-  height: 50px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(249, 250, 251, 0.9) 100%
+  );
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  &:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(249, 250, 251, 1) 100%
+    );
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  &.active {
+    background: linear-gradient(
+      135deg,
+      var(--primary-light) 0%,
+      var(--primary-color) 100%
+    );
+    color: var(--text-light);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2),
+      0 4px 8px rgba(37, 99, 235, 0.3);
+  }
+}
+
+.function-button {
   font-size: 18px;
-  font-weight: bold;
-  border: none;
-  background-color: lightblue;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
+  font-weight: 500;
 
-.num-button:hover {
-  background-color: #dcdcdc;
-}
+  &.clear-button {
+    background: linear-gradient(
+      135deg,
+      rgba(239, 68, 68, 0.9) 0%,
+      rgba(220, 38, 38, 0.9) 100%
+    );
+    color: var(--text-light);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
-/* Nút hành động (Xóa & Tìm) */
-.action-button {
-  width: 100%;
-  height: 50px;
-  font-size: 16px;
-  font-weight: bold;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  justify-content: center;
-}
+    &:hover {
+      background: linear-gradient(
+        135deg,
+        rgba(239, 68, 68, 1) 0%,
+        rgba(220, 38, 38, 1) 100%
+      );
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
 
-.clear {
-  background-color: #d83232;
-  color: white;
-}
-
-.clear:hover {
-  background-color: #b22222;
-}
-
-.search {
-  background-color: green !important;
-  color: white;
-}
-
-.search:hover {
-  background-color: rgb(9, 97, 9) !important;
-}
-
-.ant-modal .ant-modal-close {
-  display: none;
-}
-
-.input-container {
-  width: 100%;
-}
-
-// Numpad CSS
-@import url("https://fonts.googleapis.com/css?family=Nova+Round&display=swap");
-
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
+    &.active {
+      background: linear-gradient(
+        135deg,
+        rgba(185, 28, 28, 1) 0%,
+        rgba(153, 27, 27, 1) 100%
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3),
+        0 4px 8px rgba(239, 68, 68, 0.3);
+    }
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+
+  &.search-button {
+    background: linear-gradient(
+      135deg,
+      rgba(16, 185, 129, 0.9) 0%,
+      rgba(5, 150, 105, 0.9) 100%
+    );
+    color: var(--text-light);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+    &:hover {
+      background: linear-gradient(
+        135deg,
+        rgba(16, 185, 129, 1) 0%,
+        rgba(5, 150, 105, 1) 100%
+      );
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    &.active {
+      background: linear-gradient(
+        135deg,
+        rgba(4, 120, 87, 1) 0%,
+        rgba(6, 95, 70, 1) 100%
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3),
+        0 4px 8px rgba(16, 185, 129, 0.3);
+    }
   }
 }
-.input-container::placeholder {
-  color: #0056b3;
-  opacity: 0.8;
+
+// Responsive Design
+@media (max-width: 1024px) {
+  .modern-calculator {
+    padding: 20px;
+    min-height: 360px;
+  }
+
+  .modern-screen {
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .input-display {
+    font-size: 28px;
+  }
+
+  .modern-numpad {
+    gap: 10px;
+  }
+
+  .num-button,
+  .function-button {
+    height: 52px;
+    font-size: 18px;
+  }
 }
 
-.calculator {
-  position: absolute;
-  min-height: 370px;
-  max-width: 430px;
-  border-radius: 24px;
-  font-family: Nova Round;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 24px;
-  line-height: 29px;
-  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
-  padding: 16px;
-  background-color: rgb(20, 55, 112, 0.9);
-  border-radius: 8px;
-}
-
-.numpad-modal .ant-modal-content {
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.screen {
-  width: 100%;
-  height: 100px;
-  margin-bottom: 20px;
-  background-color: rgba(0, 217, 255, 0.1);
-  box-shadow: inset 1.5px 1.5px 3px #cbcbcb, inset -1.5px -1.5px 3px #ffffff;
-  border-radius: 24px 24px 10px 10px;
-  border: 0.3px solid #dcdcdc;
-  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
-}
-
-.screenContent {
-  text-align: end;
-  padding: 17px;
-  font-size: 30px;
-  height: 100%;
-}
-
-#result {
-  font-size: 30px;
-  line-height: 36px;
-  margin-bottom: 5px;
-  overflow: auto;
-  user-select: all;
-}
-
-#resultText {
-  transition: color 0.5s ease-in-out;
-  cursor: copy;
-}
-
-.resultTextNM {
-  color: #f7b731 !important;
-}
-
-.calculation {
-  font-size: 35px;
-  line-height: 35px;
-  height: 100%;
-  color: white;
-  overflow: auto;
-  transition: color 0.5s ease-in-out;
-}
-
-.calculationNM {
-  color: white;
-}
-
-.numPad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(1, 1fr);
-  grid-column-gap: 19px;
-  grid-row-gap: 19px;
-}
-
-.style {
-  box-shadow: 1px 1px 1px #b5b5b5, 1px 2px 4px #ffffff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out,
-    color 0.5s ease-in-out;
-}
-
-.styleOnClick {
-  box-shadow: inset 2px 2px 4px #cbcbcb, inset -2px -2px 4px #ffffff;
-  font-size: 20px;
-  opacity: 0.8;
-}
-
-.trashCan {
-  width: 15px;
-  height: 15px;
-}
-
-.zero {
-  width: 120px;
-  height: 44px;
-  border-radius: 6px;
-  color: white;
-}
-
-// Responsive Design for InputNumKeyboard
-// Tablet breakpoint (768px - 1024px)
-@media (max-width: 1024px) and (min-width: 769px) {
-  .calculator {
+@media (max-width: 768px) {
+  .modern-calculator {
+    padding: 16px;
     min-height: 320px;
-    max-width: 380px;
-    padding: 12px;
-    font-size: 20px;
+    border-radius: var(--border-radius);
   }
 
-  .screen {
-    height: 80px;
+  .modern-screen {
+    padding: 12px;
     margin-bottom: 16px;
   }
 
-  .screenContent {
-    padding: 12px;
+  .input-display {
     font-size: 24px;
+    min-height: 32px;
   }
 
-  #result {
-    font-size: 24px;
-    line-height: 28px;
-  }
-
-  .calculation {
-    font-size: 28px;
-    line-height: 28px;
-  }
-
-  .numPad {
-    grid-column-gap: 12px;
-    grid-row-gap: 12px;
-  }
-
-  .style {
-    font-size: 18px;
-  }
-
-  .zero {
-    width: 100px;
-    height: 40px;
-  }
-
-  // Number pad adjustments
-  .number-pad {
+  .modern-numpad {
     gap: 8px;
-    padding: 8px;
   }
 
-  .num-button {
-    height: 45px;
+  .num-button,
+  .function-button {
+    height: 48px;
     font-size: 16px;
   }
 
-  .action-button {
-    height: 45px;
+  .modern-input {
+    height: 44px;
     font-size: 14px;
+    padding: 10px 44px 10px 12px;
+  }
+
+  .search-icon-wrapper {
+    width: 44px;
   }
 }
 
-// Mobile breakpoint (up to 768px)
-@media (max-width: 768px) {
-  .calculator {
-    min-height: 280px;
-    max-width: 320px;
-    padding: 8px;
-    font-size: 18px;
-    width: 90vw;
-  }
-
-  .screen {
-    height: 70px;
-    margin-bottom: 12px;
-    border-radius: 16px 16px 8px 8px;
-  }
-
-  .screenContent {
-    padding: 8px;
-    font-size: 20px;
-  }
-
-  #result {
-    font-size: 20px;
-    line-height: 24px;
-  }
-
-  .calculation {
-    font-size: 22px;
-    line-height: 22px;
-  }
-
-  .numPad {
-    grid-column-gap: 8px;
-    grid-row-gap: 8px;
-  }
-
-  .style {
-    font-size: 16px;
-    min-height: 44px; // Touch target size
-  }
-
-  .zero {
-    width: 80px;
-    height: 44px;
-  }
-
-  // Number pad mobile adjustments
-  .number-pad {
-    gap: 6px;
-    padding: 6px;
-  }
-
-  .num-button {
-    height: 44px;
-    font-size: 16px;
-    border-radius: 6px;
-  }
-
-  .action-button {
-    height: 44px;
-    font-size: 14px;
-    border-radius: 6px;
-  }
-
-  // Modal adjustments for mobile
-  .numpad-modal {
-    .ant-modal {
-      width: 95vw !important;
-      max-width: none;
-      margin: 10px;
-    }
-
-    .ant-modal-body {
-      padding: 8px;
-    }
-  }
-}
-
-// Small mobile breakpoint (up to 480px)
 @media (max-width: 480px) {
-  .calculator {
-    min-height: 240px;
-    max-width: 280px;
-    padding: 6px;
-    font-size: 16px;
-    width: 95vw;
+  .modern-calculator {
+    padding: 12px;
+    min-height: 280px;
   }
 
-  .screen {
-    height: 60px;
-    margin-bottom: 8px;
-    border-radius: 12px 12px 6px 6px;
+  .modern-screen {
+    padding: 10px;
+    margin-bottom: 12px;
   }
 
-  .screenContent {
-    padding: 6px;
-    font-size: 18px;
-  }
-
-  #result {
-    font-size: 18px;
-    line-height: 20px;
-  }
-
-  .calculation {
+  .input-display {
     font-size: 20px;
-    line-height: 20px;
+    min-height: 28px;
   }
 
-  .numPad {
-    grid-column-gap: 6px;
-    grid-row-gap: 6px;
+  .modern-numpad {
+    gap: 6px;
   }
 
-  .style {
+  .num-button,
+  .function-button {
+    height: 44px;
     font-size: 14px;
-    min-height: 40px;
-  }
-
-  .zero {
-    width: 70px;
-    height: 40px;
-  }
-
-  // Number pad for very small screens
-  .number-pad {
-    gap: 4px;
-    padding: 4px;
-  }
-
-  .num-button {
-    height: 40px;
-    font-size: 14px;
-    border-radius: 4px;
-  }
-
-  .action-button {
-    height: 40px;
-    font-size: 12px;
-    border-radius: 4px;
-  }
-
-  // Modal for very small screens
-  .numpad-modal {
-    .ant-modal {
-      width: 98vw !important;
-      margin: 5px;
-    }
-
-    .ant-modal-body {
-      padding: 4px;
-    }
-  }
-}
-
-// Landscape orientation adjustments for mobile
-@media (max-width: 768px) and (orientation: landscape) {
-  .calculator {
-    min-height: 200px;
-    max-width: 400px;
-    width: 80vw;
-  }
-
-  .screen {
-    height: 50px;
-    margin-bottom: 8px;
-  }
-
-  .screenContent {
-    padding: 6px;
-    font-size: 16px;
-  }
-
-  #result {
-    font-size: 16px;
-    line-height: 18px;
-  }
-
-  .calculation {
-    font-size: 18px;
-    line-height: 18px;
-  }
-
-  .numPad {
-    grid-column-gap: 6px;
-    grid-row-gap: 6px;
-  }
-
-  .style {
-    font-size: 14px;
-    min-height: 36px;
-  }
-
-  .zero {
-    width: 60px;
-    height: 36px;
   }
 }
 
 // Touch device optimizations
 @media (hover: none) and (pointer: coarse) {
-  .style {
+  .num-button,
+  .function-button {
+    min-height: 48px;
+    min-width: 48px;
+
     &:active {
       transform: scale(0.95);
-      transition: transform 0.1s ease;
     }
   }
 
-  .num-button,
-  .action-button {
-    &:active {
-      transform: scale(0.95);
-      transition: transform 0.1s ease;
-    }
+  .modern-input {
+    min-height: 48px;
+  }
+}
+
+// High contrast mode support
+@media (prefers-contrast: high) {
+  .modern-calculator {
+    background: var(--bg-primary);
+    border: 2px solid var(--text-primary);
   }
 
-  // Ensure minimum touch target sizes
-  .style,
+  .modern-screen {
+    background: var(--text-primary);
+    border: 2px solid var(--text-light);
+  }
+
+  .num-button {
+    background: var(--bg-primary);
+    border: 2px solid var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .function-button.clear-button {
+    background: var(--danger-color);
+    border: 2px solid var(--danger-color);
+  }
+
+  .function-button.search-button {
+    background: var(--success-color);
+    border: 2px solid var(--success-color);
+  }
+}
+
+// Reduced motion support
+@media (prefers-reduced-motion: reduce) {
+  .modern-calculator,
   .num-button,
-  .action-button {
-    min-height: 44px;
-    min-width: 44px;
+  .function-button,
+  .modern-input,
+  .search-icon-wrapper {
+    transition: none;
+  }
+
+  .num-button:hover,
+  .function-button:hover {
+    transform: none;
   }
 }

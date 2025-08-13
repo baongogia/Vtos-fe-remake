@@ -357,3 +357,165 @@
     fill: #fff;
   }
 }
+
+// Tablet-specific optimizations for BayDetail
+@media (min-width: 768px) and (max-width: 1024px) {
+  .print-container {
+    max-height: 600px;
+    padding: 8px 0 0 8px;
+  }
+
+  .print-container-bay {
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 30px);
+  }
+
+  .span_cnrt {
+    padding: 8px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .menu_feature {
+    padding: 6px;
+  }
+
+  .information {
+    top: 60px;
+    padding: 6px;
+  }
+
+  // Optimize bay grid for tablet
+  .bay-grid {
+    gap: 2px;
+
+    .bay-cell {
+      padding: 4px;
+      font-size: 12px;
+      min-height: 30px;
+    }
+  }
+
+  // Optimize container display for tablet
+  .container-display {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+
+  // Optimize modal for tablet
+  .shipModal {
+    .draggable-handle {
+      padding: 16px;
+      max-width: 90vw;
+    }
+  }
+}
+
+// iPad Mini specific optimizations (768px - 820px)
+@media (min-width: 768px) and (max-width: 819px) {
+  .print-container {
+    max-height: 500px;
+    padding: 6px 0 0 6px;
+  }
+
+  .print-container-bay {
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 25px);
+  }
+
+  .span_cnrt {
+    padding: 6px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .menu_feature {
+    padding: 4px;
+  }
+
+  .information {
+    top: 50px;
+    padding: 4px;
+  }
+
+  // More compact bay grid for iPad mini
+  .bay-grid {
+    gap: 1px;
+
+    .bay-cell {
+      padding: 3px;
+      font-size: 11px;
+      min-height: 25px;
+    }
+  }
+
+  // More compact container display for iPad mini
+  .container-display {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+
+  // More compact modal for iPad mini
+  .shipModal {
+    .draggable-handle {
+      padding: 12px;
+      max-width: 95vw;
+    }
+  }
+}
+
+// Larger tablet optimizations (820px - 1024px)
+@media (min-width: 820px) and (max-width: 1180px) {
+  .print-container {
+    max-height: 650px;
+    padding: 10px 0 0 10px;
+  }
+
+  .print-container-bay {
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 35px);
+  }
+
+  .span_cnrt {
+    padding: 10px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .menu_feature {
+    padding: 8px;
+  }
+
+  .information {
+    top: 70px;
+    padding: 8px;
+  }
+
+  // Better bay grid for larger tablets
+  .bay-grid {
+    gap: 3px;
+
+    .bay-cell {
+      padding: 5px;
+      font-size: 13px;
+      min-height: 35px;
+    }
+  }
+
+  // Better container display for larger tablets
+  .container-display {
+    font-size: 12px;
+    padding: 3px 5px;
+  }
+
+  // Better modal for larger tablets
+  .shipModal {
+    .draggable-handle {
+      padding: 18px;
+      max-width: 85vw;
+    }
+  }
+}
