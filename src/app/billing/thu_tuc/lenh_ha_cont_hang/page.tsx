@@ -2,7 +2,7 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import "./index.scss";
-import { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import Filter, { FilterRef } from "./filter";
 import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalculation from "./feeCalculation";
@@ -29,11 +29,9 @@ export default function UnloadCont() {
   const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
   const [orderCode, setOrderCode] = useState<string>("");
   
-  // Print related refs and states
-  const printComponentRef = useRef<HTMLDivElement>(null);
+  const componentRef = React.useRef(null);
   const [formData, setFormData] = useState<any>(null);
 
-  // Print handlers similar to in_ke_hoach
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
   }, []);
@@ -44,8 +42,7 @@ export default function UnloadCont() {
   }, []);
 
   const printFn = useReactToPrint({
-    contentRef: printComponentRef,
-    // documentTitle: `Lenh_Ha_Container_Hang_${orderCode}`,
+    contentRef: componentRef,
     onBeforePrint: handleBeforePrint,
     onAfterPrint: handleAfterPrint,
     pageStyle: `
@@ -114,7 +111,6 @@ export default function UnloadCont() {
     setFormData(currentFormData);
     
     setTimeout(() => {
-      console.log("Calling printFn...");
       printFn();
     }, 100);
   };
@@ -127,34 +123,19 @@ export default function UnloadCont() {
           onCreateNew={handleCreateNewOrder}
           onPrintOrder={handlePrintOrder}
           title="HOÀN THÀNH !"
-          subtitle="Lệnh hạ container hàng đã được lưu thành công!"
+          subtitle="Giao dịch đã được thực hiện thành công!"
         />
         
         <div className="displayNone">
           <PrintAllTemplates
-            ref={printComponentRef}
+            ref={componentRef}
             orderData={{
-              orderCode: orderCode,
-              issueDate: new Date().toLocaleDateString("vi-VN") + " " + new Date().toLocaleTimeString("vi-VN"),
-              expiryDate: new Date(Date.now() + 24*60*60*1000).toLocaleDateString("vi-VN") + " " + new Date(Date.now() + 24*60*60*1000).toLocaleTimeString("vi-VN"),
-              deliverTo: "Lưu tại",
-              invoiceNo: "SS3423",
-              voyage: selectedShipKey,
-              receivingMethod: "Hạ bãi",
-              freeFreeTime: "Ngày đến giao: " + new Date(Date.now() + 24*60*60*1000).toLocaleDateString("vi-VN"),
-              paymentObject: formData?.paymentObjectName || selectedPayer,
-              paymentObjectName: formData?.paymentObjectName || selectedPayer,
-              shipper: selectedShipper,
-              containers: containerListData.map(container => ({
-                cntrNo: container.cntrNo || "",
-                size: container.isoSztp || "",
-                location: (container as any).location || "",
-                sealNumber: (container as any).sealNumber || "",
-                weight: (container as any).weight?.toString() || "",
-                commodityType: container.cargoType || "",
-                remark: (container as any).remark || ""
-              })),
-              signaturePersonName: "Nguyễn Thị Kim Ngọc"
+              orderCode,
+              selectedShipKey,
+              selectedPayer,
+              selectedShipper,
+              containerListData,
+              formData
             }}
           />
         </div>

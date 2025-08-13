@@ -451,3 +451,7 @@ export const printOutBound = (
   const url = `/v1/ship-planning/in-ke-hoach-outbound?${params.toString()}`;
   return api.get(url);
 };
+
+export const deleteShipDetail = (id: string) => {
+  return api.delete(`/v1/om/vessel/${id}`);
+};

@@ -4,8 +4,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CSelectShipCode from "@/components/basicUI/CapiSelect/cSelectShipCode";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { SaveOutlined } from "@ant-design/icons";
-import { Col, Divider, Form, Input, Radio, Row } from "antd";
+import { SaveOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Col, Divider, Form, Input, Radio, Row, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import "./index.scss";
@@ -13,6 +13,7 @@ import {
   addShipInfor,
   getVesselInfor,
   updateShipInfor,
+  deleteShipDetail,
 } from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { getCountry, getOPRMain } from "@/services/selectTableApi";
@@ -166,6 +167,39 @@ export default function InformationShip() {
     }
   };
 
+  const onDelete = async () => {
+    if (shipData === undefined || !data?.id) {
+      showWarning(t("please_select_ship_code"));
+      return;
+    }
+
+    Modal.confirm({
+      title: t("confirm_delete"),
+      content: t("confirm_delete"),
+      okText: t("delete"),
+      cancelText: "Cancel",
+      onOk: async () => {
+        try {
+          console.log("Deleting ship with ID:", data.id); // Debug log
+          await deleteShipDetail(data.id);
+          console.log("Delete successful, showing success message"); // Debug log
+
+          // Nếu không có lỗi, coi như thành công
+          showSuccess(t("delete_success"));
+          form.resetFields();
+          setShipData(undefined);
+          setData({});
+          if (keyShipDataa?.shipData?.shipCD === data.shipCD) {
+            dispatch(clearShipData());
+          }
+        } catch (error: any) {
+          console.error("Error deleting ship:", error);
+          showError(t("delete_error"));
+        }
+      },
+    });
+  };
+
   return (
     <Form
       form={form}
@@ -180,7 +214,7 @@ export default function InformationShip() {
         content1={
           <>
             <Row gutter={12}>
-              <Col span={11}>
+              <Col span={10}>
                 <Form.Item
                   required={false}
                   id="shipCode"
@@ -198,7 +232,7 @@ export default function InformationShip() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={11}>
+              <Col span={10}>
                 <Form.Item
                   required={false}
                   id="shipName"
@@ -225,6 +259,31 @@ export default function InformationShip() {
                   >
                     <SaveOutlined />
                     {t("save")}
+                  </div>
+                </Cbutton>
+              </Col>
+              <Col span={2}>
+                <Cbutton
+                  onClick={onDelete}
+                  style={{ width: "100%", height: 36 }}
+                  origin={{
+                    hoverBgColor: "none",
+                    bgcolor: "#ff4d4f",
+                    color: "#fff",
+                  }}
+                  disabled={!data?.id}
+                >
+                  <div
+                    className="deletebutton"
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      fontSize: 18,
+                      fontWeight: 500,
+                    }}
+                  >
+                    <DeleteOutlined />
+                    {t("delete")}
                   </div>
                 </Cbutton>
               </Col>

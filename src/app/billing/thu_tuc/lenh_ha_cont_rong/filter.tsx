@@ -11,37 +11,75 @@ import { Card, Col, Form, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
-export default function Filter() {
+
+interface FilterProps {
+  setSelectedOwner: (key: string) => void;
+  setSelectedPayer: (payer: string) => void;
+}
+
+export interface FilterRef {
+  submitForm: () => void;
+  getFormValues: () => any;
+  validateForm: () => Promise<boolean>;
+}
+
+const Filter = forwardRef<FilterRef, FilterProps>(({ setSelectedOwner, setSelectedPayer }, ref) => {
   const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
   const [showBargeInput, setShowBargeInput] = useState(false);
   const [hasAttachedService, setHasAttachedService] = useState(false);
-  const [payerName, setPayerName] = useState();
+  const [payerName, setPayerName] = useState("");
   const [payerAddress, setPayerAddress] = useState("");
   const paymentMethodOptions = [
     { value: "THU_NGAY", label: t("paymentMethodOptions.collectImmediately") },
     { value: "TRA_SAU", label: t("paymentMethodOptions.payLater") },
   ];
+  const [ownerValue, setOwnerValue] = useState("");
+
+
+  useEffect(() => {
+    const ownerFieldValue = form.getFieldValue('shipper');
+    if (ownerFieldValue && ownerFieldValue !== ownerValue) {
+      setOwnerValue(ownerFieldValue);
+      setSelectedOwner(ownerFieldValue);
+    }
+  }, [form, setSelectedOwner]);
+
   const handleSelectPayer = (payer: any) => {
     form.setFieldsValue({
-      paymentObject: payer?.code,
-      paymentObjectName: payer?.name,
+      paymentObject: payer?.cusCD,
+      paymentObjectName: payer?.cusName,
       address: payer?.address,
     });
-    setPayerName(payer?.name || "");
+
+    Filter.displayName = "Filter";
+    setPayerName(payer?.cusName || "");
     setPayerAddress(payer?.address || "");
+    setSelectedPayer(payer?.cusCD || "");
   };
+
+  const handleClearPayer = () => {
+    form.setFieldsValue({
+      paymentObject: "",
+      paymentObjectName: "",
+      address: ""
+    });
+    setPayerName("");
+    setPayerAddress("");
+    setSelectedPayer("");
+  };
+
   const handleSelectBarge = (barge: any) => {
     form.setFieldsValue({
-      bargeInfo: barge?.name
-        ? `${barge?.name}/${barge?.year}/${barge?.trip}`
+      bargeInfo: barge?.bargeName
+        ? `${barge?.bargeName}/${barge?.bargeYear}/${barge?.bargeVoy}`
         : "",
-      bargeCode: barge?.code,
-      bargeName: barge?.name,
-      bargeYear: barge?.year,
-      bargeTrip: barge?.trip,
+      bargeCode: barge?.bargeCd,
+      bargeName: barge?.bargeName,
+      bargeYear: barge?.bargeYear,
+      bargeTrip: barge?.bargeVoy,
     });
   };
 
@@ -69,6 +107,26 @@ export default function Filter() {
     ? payerAddress
     : `${t("address")}`;
 
+
+  // Expose form methods through ref
+  useImperativeHandle(ref, () => ({
+    submitForm: () => {
+      form.submit();
+    },
+    getFormValues: () => {
+      return form.getFieldsValue();
+    },
+    validateForm: async () => {
+      try {
+        await form.validateFields();
+        return true;
+      } catch (error: any) {
+        console.log("Form validation error:", error);
+        return false;
+      }
+    },
+  }));
+
   return (
     <>
       <Form form={form} layout="vertical" className="order-form">
@@ -89,7 +147,7 @@ export default function Filter() {
                   </Form.Item>
                 </Col>
                 <Col span={8}>
-                <Form.Item name="deliveryOrder">
+                  <Form.Item name="deliveryOrder">
                     <CInputLabel label="D/O" />
                   </Form.Item>
                 </Col>
@@ -143,11 +201,11 @@ export default function Filter() {
             <Col span={8}>
               {/* Col 2 */}
               <Row gutter={16}>
-                  <Col span={24}>
-                    <Form.Item name="billOfLading">
-                      <CInputLabel label="Số vận đơn" />
-                    </Form.Item>
-                  </Col>
+                <Col span={24}>
+                  <Form.Item name="billOfLading">
+                    <CInputLabel label="Số vận đơn" />
+                  </Form.Item>
+                </Col>
                 <Col span={24}>
                   <Form.Item name="cargoOwner">
                     <CInputLabel label="Chủ hàng" />
@@ -198,9 +256,14 @@ export default function Filter() {
           <Col span={24}>
             <Row gutter={16} className="order-form-row">
               <Col xs={24} sm={12} md={12} lg={12}>
-                <Form.Item name="paymentObject">
+                <Form.Item name="paymentObject" 
+                rules={[
+                  { required: true, message: t("paymentObjectRequired") },
+                ]}
+                >
                   <InputPayer
                     onSelectPayer={handleSelectPayer}
+                    onClear={handleClearPayer}
                     value={payerName}
                   />
                 </Form.Item>
@@ -247,4 +310,7 @@ export default function Filter() {
       </Form>
     </>
   );
-}
+});
+
+Filter.displayName = "Filter";
+export default Filter;

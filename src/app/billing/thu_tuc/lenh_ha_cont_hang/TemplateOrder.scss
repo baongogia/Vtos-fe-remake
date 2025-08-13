@@ -1,59 +1,50 @@
 .template-order-container {
-  width: 210mm;
-  min-height: 297mm;
-  margin: 0 auto;
-  padding: 15mm;
   background: white;
   font-family: Arial, sans-serif;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.2;
   color: #000;
-  position: relative;
   box-sizing: border-box;
+  width: 100vw;
+  padding: 0;
+  margin: 0;
+  max-width: none;
 
   @media print {
     width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 15mm;
-    font-size: 11px;
-    
+    height: auto;
+    font-size: 10px;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    color-adjust: exact;
-    
-    @page {
-      size: A4;
-      margin: 0;
+    @page { 
+      size: A4 portrait; 
+      margin: 5mm;
     }
+    min-height: auto !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   // Header section
   .order-header {
     display: flex;
-    align-items: flex-start;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #000;
-    padding-bottom: 15px;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 2px solid #000;
+    padding: 10px 0;
+    margin: 0;
 
     .company-logo {
-      width: 80px;
+      display: flex;
+      align-items: center;
       margin-right: 20px;
       
-      .logo-box {
-        width: 70px;
-        height: 70px;
-        border: 2px solid #000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f0f0f0;
-        
-        .logo-text {
-          font-weight: bold;
-          font-size: 10px;
-          text-align: center;
-        }
+      .logo-img {
+        width: 100px;
+        height: 60px;
+        object-fit: contain;
+        display: block;
       }
     }
 
@@ -62,115 +53,158 @@
       text-align: center;
       
       .company-title {
-        font-size: 14px;
+        font-size: 17px;
         font-weight: bold;
-        margin: 0 0 5px 0;
         text-transform: uppercase;
+        margin: 0 0 2px 0;
+        line-height: 1.1;
       }
       
       .company-subtitle {
-        font-size: 12px;
+        font-size: 14px;
         font-weight: bold;
-        margin: 0 0 8px 0;
         text-transform: uppercase;
+        margin: 0 0 4px 0;
+        line-height: 1.1;
       }
       
       .address-line, .contact-line {
-        font-size: 10px;
+        font-size: 12px;
         margin: 2px 0;
+        line-height: 1.1;
       }
     }
   }
 
-  // Title section
-  .order-title {
+  // Title section - centered
+  .title-section {
     text-align: center;
-    margin-bottom: 20px;
-    
+    padding: 15px 0;
+    margin: 0;
+
     .main-title {
-      font-size: 18px;
+      font-size: 22px;
       font-weight: bold;
-      margin: 0 0 5px 0;
       text-transform: uppercase;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
     }
-    
+
     .sub-title {
-      font-size: 14px;
-      margin: 0 0 15px 0;
+      font-size: 15px;
       font-style: italic;
+      margin: 0;
+      font-weight: normal;
+      line-height: 1.1;
     }
   }
 
-  // Order details section
-  .order-details {
-    margin-bottom: 20px;
+  // Order info section - right corner
+  .order-info-section {
+    text-align: right;
+    padding: 0;
+    margin: 0;
     
-    .details-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
+    .info-row {
+      font-size: 13px;
+      line-height: 1.3;
       
-      .detail-item {
-        display: flex;
-        align-items: center;
+      .label-bold { 
+        font-weight: bold;
         
-        &.right-align {
-          margin-left: auto;
+        em {
+          font-style: italic;
+          font-weight: normal;
         }
-        
-        .label {
-          margin-right: 10px;
-          font-size: 11px;
-          
-          em {
-            font-style: italic;
-            font-size: 10px;
-          }
-        }
-        
-        .value-box {
-          border: 1px solid #000;
-          padding: 2px 8px;
-          min-width: 120px;
-          font-weight: bold;
-          background: #f9f9f9;
-        }
-        
-        .value-underline {
-          border-bottom: 1px solid #000;
-          padding: 2px 8px;
-          min-width: 120px;
-          font-weight: bold;
-        }
+      }
+
+      .value {
+        font-weight: normal;
+        margin-left: 5px;
       }
     }
   }
 
   // Main content grid
   .main-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    margin-bottom: 20px;
+    padding: 0;
+    margin: 0;
     
-    .left-column, .right-column {
-      .field-group {
-        margin-bottom: 12px;
+    .content-row {
+      margin-bottom: 4px;
+      min-height: 32px;
+      
+      // Row có 1 field - canh trái
+      &.row-single {
+        display: grid;
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+      
+      // Row có 2 fields - trái và phải sát lề
+      &.row-two {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
         
-        .field-label {
-          font-size: 11px;
-          line-height: 1.3;
-          margin-bottom: 2px;
+        .field-group:first-child {
+          text-align: left;
+        }
+        
+        .field-group:last-child {
+          text-align: center;
+          transform: translateX(9px);
+        }
+      }
+      
+      // Row có 3 fields - left middle right
+      &.row-three {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        
+        .field-group:first-child {
+          justify-self: start;
+        }
+        
+        .field-group:nth-child(2) {
+          justify-self: center;
+        }
+        
+        .field-group:last-child {
+          justify-self: end;
+        }
+      }
+      
+      .field-group {
+        width: 100%;
+        
+        .field-line {
+          .label { 
+            font-weight: bold; 
+            font-size: 13px;
+          }
           
-          strong {
-            font-weight: bold;
+          .value { 
+            font-weight: normal; 
+            font-size: 13px;
           }
         }
         
-        .field-sublabel {
-          font-size: 9px;
-          font-style: italic;
-          color: #555;
+        .field-sublabel { 
+          font-size: 12px; 
+          font-style: italic; 
+          color: #000;
+          font-weight: 400;
+          margin-top: 1px; 
+          display: block; 
+          line-height: 1.1;
+
+          .value {
+            font-style: normal;
+            font-weight: normal;
+          }
         }
       }
     }
@@ -180,31 +214,31 @@
   .container-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 20px;
-    font-size: 10px;
+    font-size: 13px;
+    margin: 0;
     
     th, td {
       border: 1px solid #000;
-      padding: 6px 4px;
+      padding: 4px 2px;
       text-align: center;
       vertical-align: middle;
+      font-size: 12px;
     }
     
     th {
       background: #f5f5f5;
       font-weight: bold;
-      font-size: 9px;
-      line-height: 1.2;
+      line-height: 1.1;
       
       em {
         font-style: italic;
-        font-size: 8px;
+        font-size: 11px;
       }
     }
     
     td {
-      font-size: 10px;
-      line-height: 1.2;
+      font-size: 13px;
+      line-height: 1.1;
     }
     
     .col-container { width: 20%; }
@@ -221,77 +255,111 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 30px;
+    padding: 10px 0;
+    margin: 0;
     
     .qr-section {
       display: flex;
       flex-direction: column;
       align-items: center;
       
+      .qr-label {
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 5px;
+      }
+
       .qr-code {
-        width: 80px;
-        height: 80px;
+        width: 60px;
+        height: 60px;
         border: 2px solid #000;
-        margin-bottom: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
         background: white;
         
-        .qr-grid {
-          width: 70px;
-          height: 70px;
-          display: grid;
-          grid-template-rows: repeat(9, 1fr);
-          gap: 1px;
+        .qr-pattern {
+          width: 100%;
+          height: 100%;
+          position: relative;
           
-          .qr-row {
-            display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            gap: 1px;
-            
-            .qr-cell {
-              background: white;
-              border: 0.5px solid #ddd;
+          .qr-squares {
+            .qr-square {
+              position: absolute;
+              background: #000;
               
-              &.filled {
+              &.big {
+                width: 14px;
+                height: 14px;
+                
+                &.top-left {
+                  top: 4px;
+                  left: 4px;
+                }
+                
+                &.top-right {
+                  top: 4px;
+                  right: 4px;
+                }
+                
+                &.bottom-left {
+                  bottom: 4px;
+                  left: 4px;
+                }
+              }
+              
+              // Inner white squares
+              &::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                right: 2px;
+                bottom: 2px;
+                background: white;
+              }
+              
+              // Inner black dots
+              &::before {
+                content: '';
+                position: absolute;
+                top: 4px;
+                left: 4px;
+                right: 4px;
+                bottom: 4px;
                 background: #000;
+                z-index: 1;
               }
             }
           }
+          
+          .qr-dots {
+            .dot {
+              position: absolute;
+              width: 2px;
+              height: 2px;
+              background: #000;
+              border-radius: 1px;
+            }
+          }
         }
-      }
-      
-      .qr-label {
-        font-size: 10px;
-        font-weight: bold;
-        text-align: center;
       }
     }
     
     .signature-section {
       text-align: center;
-      min-width: 150px;
-      
+      margin: 0;
       .signature-label {
-        font-size: 11px;
+        font-size: 13px;
         font-weight: bold;
-        margin-bottom: 5px;
-      }
-      
-      .signature-space {
-        height: 60px;
-        border-bottom: 1px solid #000;
-        margin: 10px 0;
-        width: 120px;
-        margin-left: auto;
-        margin-right: auto;
+        margin-bottom: 0px;
       }
       
       .signature-name {
-        font-size: 11px;
+        font-size: 13px;
         font-weight: bold;
-        margin-top: 8px;
+        margin-top: 50px;
       }
     }
   }
@@ -303,23 +371,26 @@
     * {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
-      color-adjust: exact !important;
     }
     
-    .qr-cell.filled {
+    .qr-square {
       background: #000 !important;
+      
+      &::after {
+        background: white !important;
+      }
+      
+      &::before {
+        background: #000 !important;
+      }
     }
     
-    .company-logo .logo-box {
-      background: #f0f0f0 !important;
+    .dot {
+      background: #000 !important;
     }
     
     th {
       background: #f5f5f5 !important;
-    }
-    
-    .value-box {
-      background: #f9f9f9 !important;
     }
   }
 }
