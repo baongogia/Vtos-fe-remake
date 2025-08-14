@@ -7239,7 +7239,8 @@
     "containerNumberInvalidFormat": "Incorrect container number format",
     "noData": "No data",
     "pleaseSelectRow": "Please select row",
-    "selectGate": "Select gate"
+    "selectGate": "Select gate",
+    "printLocationSuccess": "Truck passed the gate successfully"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",
@@ -7776,9 +7777,29 @@
     "hantra": "Payment Term",
     "shiperCD": "ShiperCD",
     "feeCalculation": "Fee Calculation",
-    "selectPayerFirst": "Please select payer first !!",
     "selectShipperFirst": "Please select shipper first !!",
-    "nothingToPay": "Nothing to pay !!"
+    "nothingToPay": "Nothing to pay !!",
+    "sealNo1": "sealNo1",
+    "vent": "Vent",
+    "ventUnit": "Vent unit",
+    "oogLeft": "OOG Left",
+    "oogTop": "OOG Top",
+    "oogRight": "OOG Right",
+    "oogBack": "OOG Back",
+    "oogFront": "OOG Front",
+    "truckNo": "Truck Number",
+    "driverName": "Driver Name",
+    "phoneNumber": "Phone Number",
+    "class": "CLASS",
+    "unno": "UNNO",
+    "warning": {
+      "dangerousCargoRequired": "Dangerous cargo: Required to enter {fields}",
+      "reeferDangerousCargoRequired": "Reefer dangerous cargo: Required to enter {fields}",
+      "oogCargoRequired": "Out-of-gauge cargo: Required to enter {fields}",
+      "odCargoRequired": "Out-of-gauge and dangerous cargo: Required to enter {fields}"
+    },
+    "back": "Back",
+    "next": "Next"
   },
   "SiderBilling": {
     "billing": "Billing",

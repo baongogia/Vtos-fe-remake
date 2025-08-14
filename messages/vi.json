@@ -7087,7 +7087,8 @@
     },
     "noData": "Không có dữ liệu",
     "pleaseSelectRow": "Vui lòng chọn dòng",
-    "selectGate": "Chọn cổng"
+    "selectGate": "Chọn cổng",
+    "printLocationSuccess": "Xe qua cổng thành công"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
@@ -7582,7 +7583,7 @@
     "isLocal": "Hàng nội/ngoại",
     "terminalCD": "Cảng giao nhận",
     "cntrClass": "Hướng",
-    "sealNo": "Số chì",
+    "sealNo": "Số chì hãng tàu",
     "temperature": "Nhiệt độ",
     "dangerousCode": "Mã nguy hiểm",
     "Cutofftime": "Hạn lệnh",
@@ -7593,9 +7594,29 @@
     "hantra": "Hạn trả",
     "shiperCD": "Chủ Hàng",
     "feeCalculation": "Tính cước",
-    "selectPayerFirst": "Vui lòng chọn đối tượng thanh toán !!",
     "selectShipperFirst": "Vui lòng nhập chủ hàng !!",
-    "nothingToPay": "Không có gì để thanh toán !!"
+    "nothingToPay": "Không có gì để thanh toán !!",
+    "sealNo1": "Số chì hải quan",
+    "vent": "Thông gió",
+    "ventUnit": "Đơn vị thông gió",
+    "oogLeft": "OOG Trái",
+    "oogTop": "OOG Trên",
+    "oogRight": "OOG Phải",
+    "oogBack": "OOG Sau",
+    "oogFront": "OOG Trước",
+    "truckNo": "Số xe đầu kéo",
+    "driverName": "Tên tài xế",
+    "phoneNumber": "Số điện thoại",
+    "class": "CLASS",
+    "unno": "UNNO",
+    "warning": {
+      "dangerousCargoRequired": "Hàng nguy hiểm: Bắt buộc nhập {fields}",
+      "reeferDangerousCargoRequired": "Hàng lạnh nguy hiểm: Bắt buộc nhập {fields}",
+      "oogCargoRequired": "Hàng quá khổ: Bắt buộc nhập {fields}",
+      "odCargoRequired": "Hàng quá khổ và nguy hiểm: Bắt buộc nhập {fields}"
+    },
+    "back": "Quay lại",
+    "next": "Tiếp theo"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7663,7 +7684,7 @@
     "chuyenTai": "Chuyển tải",
     "cangGiaoNhan": "Cảng giao nhận",
     "dttt": "ĐTTT",
-    "httt": "HTTT",
+    "httt": "Chọn HTTT",
     "diaChi": "Địa chỉ",
     "xoaDong": "Xóa dòng",
     "taoBooking": "Tạo booking",

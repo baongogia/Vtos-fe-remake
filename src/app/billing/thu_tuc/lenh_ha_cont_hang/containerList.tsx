@@ -551,8 +551,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         },
       },
       {
-        field: "status",
-        headerName: t("fullEmpty"),
+        field: "cargoType",
         headerClass: "header-with-asterisk",
         editable: true,
         cellEditor: AntdSelectCellEditor,
@@ -759,14 +758,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
       showWarning(mes("warning.selectShipFirst"));
       return;
     }
-    if (!selectedPayer) {
-      showWarning(t("selectPayerFirst"));
-      return;
-    }
-    if (!selectedShipper) {
-      showWarning(t("selectShipperFirst"));
-      return;
-    }
     if (editedRows.length > 0) {
       const newRows = editedRows.filter((row) => row.unitKey !== undefined);
       try {
@@ -862,22 +853,13 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         showWarning(mes("warning.selectShipFirst"));
         return;
       }
-      if (!selectedPayer) {
-        showWarning(t("selectPayerFirst"));
-        return;
-      }
-      if (!selectedShipper) {
-        showWarning(t("selectShipperFirst"));
-        return;
-      }
       if (count > 0) {
         const newRows: ContainerData[] = [];
         for (let i = 0; i < count; i++) {
           newRows.push({
             unitKey: `${Date.now()}_${i}`,
-            shipKey: selectedShipKey,
-            cntrNo: "",
             cntrClass: "0",
+            cntrNo: "",
             bookingNo: "",
             oprCd: "",
             localSztp: "",
@@ -929,14 +911,15 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   }));
 
   return (
-    <Card className="table-card">
+    <Card className="table-card"
+    >
       <AgGridComponent
         loading={loading}
         rowData={rowData}
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
-        maxRowsVisible={10}
+        maxRowsVisible={4}
         rowSelection="multiple"
         onSelectionChanged={onSelectionChanged}
         showActionButtons={true}
@@ -946,7 +929,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           onModalOk: handleModalOk,
           onDelete: handleDelete,
           modalInitialCount: 1,
-          onSave: onSave, 
+          onSave: onSave,
           saveButtonContent: (
             <>
               <GiMoneyStack size={20} /> {paymentType === "THU_SAU" ? "Lưu thu sau" : "Thanh toán"}

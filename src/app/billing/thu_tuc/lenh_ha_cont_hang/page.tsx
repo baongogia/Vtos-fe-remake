@@ -8,7 +8,7 @@ import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import { Button, Steps } from "antd";
 import { ContainerData } from "@/model/billing/containerData";
-import type { FeeData } from "./feeCalculation";
+
 import { useTranslations } from "next-intl";
 import { showError } from "@/hooks/useNotification";
 import { useReactToPrint } from "react-to-print";
@@ -24,7 +24,7 @@ export default function UnloadCont() {
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
     []
   );
-  const [feeCalculationData] = useState<FeeData[]>([]);
+
   const filterRef = useRef<FilterRef>(null);
   const listRef = useRef<ContainerListRef>(null);
   const [paymentType, setPaymentType] = useState<string>("");
@@ -157,11 +157,7 @@ export default function UnloadCont() {
       case 1:
         return (
           <FeeCalculation
-            selectedShipKey={selectedShipKey}
-            selectedPayer={selectedPayer}
-            selectedShipper={selectedShipper}
-            rowData={feeCalculationData}
-            onAddFeeRow={setContainerListData}
+            onPaymentTypeChange={setPaymentType}
           />
         );
       case 2:
@@ -208,7 +204,11 @@ export default function UnloadCont() {
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={5}
+        option={{
+          sizeAdjust: [2.8, 7.2],
+          floatButton: true,
+        }}
         content1={
           <div className="unload-cont-page">
             <Filter
@@ -223,7 +223,7 @@ export default function UnloadCont() {
         content2={
           <div className="step-container">
             {paymentType !== "THU_SAU" && (
-              <div className="step-header">
+              <div className="step-header" style={{ padding: "12px" }}>
                 <Steps current={currentStep} items={steps} />
               </div>
             )}
@@ -232,22 +232,18 @@ export default function UnloadCont() {
 
             {paymentType !== "THU_SAU" && (
               <div className="step-navigation">
-                <div className="step-info">
-                  <span>Bước</span>
-                  <span className="step-counter">
-                    {currentStep + 1} / {steps.length}
-                  </span>
+                <div className="step-info" style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
                 </div>
                 <div className="navigation-buttons">
                   <Button onClick={handlePrev} disabled={currentStep === 0}>
-                    Quay lại
+                    {t("back")}
                   </Button>
                   <Button
                     type="primary"
                     onClick={handleNext}
-                    disabled={currentStep === steps.length - 1}
+                    disabled={currentStep >= steps.length - 1}
                   >
-                    Tiếp theo
+                    {t("next")}
                   </Button>
                 </div>
               </div>

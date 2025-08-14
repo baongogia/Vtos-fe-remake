@@ -35,7 +35,6 @@ export interface ContainerListRef {
 }
 
 const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function ContainerList({
-  selectedOwner,
   rowData,
   setRowData,
   selectedPayer,
@@ -418,14 +417,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   );
 
   const onSave = useCallback(async () => {
-    if (!selectedOwner) {
-      showWarning(mes("warning.selectOwner"));
-      return;
-    }
-    if (!selectedPayer) {
-      showWarning(t("selectPayerFirst"));
-      return;
-    }
     if (editedRows.length > 0) {
       const newRows = editedRows.filter((row) => row.unitKey !== undefined);
       try {

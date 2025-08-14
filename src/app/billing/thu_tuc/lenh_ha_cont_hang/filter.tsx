@@ -4,7 +4,7 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import InputBarge from "@/components/chooseBarge";
 import InputShip from "@/components/chooseShip";
-import { Col, Form, Row } from "antd";
+import { Card, Col, Divider, Form, Row } from "antd";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
@@ -111,90 +111,119 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     return (
       <>
         <Form form={form} layout="vertical" className="order-form">
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item
-                name="shipKey"
-                rules={[
-                  { required: true, message: mes("warning.selectShipFirst") },
-                ]}
-              >
-                <InputShip
-                  style={{ width: "100%", height: 36 }}
-                  onSelectShip={handleSelectShip}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item
-                name="shipper"
-                rules={[
-                  { required: true, message: t("Filter.shipperRequired") },
-                ]}
-              >
-                <CInputLabel
-                  label={
-                    <>
-                      {t("shipper")}
-                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
-                    </>
-                  }
-                  value={shipperValue}
-                  onChange={handleShipperChange}
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={12} lg={12}>
-              <div className="representative-section">
-                <Row gutter={[8, 8]}>
-                  <Col xs={24} sm={8} md={8} lg={8}>
+          <Card
+            className="order-info-card"
+            title="Thông tin lệnh - Hạ container hàng"
+            headStyle={{
+              background:
+                "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
+              textAlign: "center",
+              textTransform: "uppercase",
+              fontSize: "16px",
+              fontWeight: "bold",
+              color: "white",
+              padding: "12px",
+            }}
+          >
+            <Row gutter={16} className="order-form-row">
+              <Col span={24}>
+                <Row gutter={16}>
+                  <Col span={24}>
+                    <Form.Item
+                      name="shipKey"
+                      rules={[
+                        { required: true, message: mes("warning.selectShipFirst") },
+                      ]}
+                    >
+                      <InputShip
+                        style={{ width: "100%", height: 36 }}
+                        onSelectShip={handleSelectShip}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Thông tin chủ hàng
+                </Divider>
+              </Col>
+              <Col span={24}>
+                <Row gutter={16}>
+                  <Col span={24}>
                     <Form.Item name="idPhone">
                       <CInputLabel label={t("idPhone")} />
                     </Form.Item>
                   </Col>
-                  <Col xs={24} sm={8} md={8} lg={8}>
+                  <Col span={24}>
                     <Form.Item name="representativeName">
                       <CInputLabel label={t("representativeName")} />
                     </Form.Item>
                   </Col>
-                  <Col xs={24} sm={8} md={8} lg={8}>
+                  <Col span={24}>
                     <Form.Item name="email">
                       <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>
+                  <Col span={24}>
+                    <Form.Item
+                      name="shipper"
+                      rules={[
+                        { required: true, message: t("Filter.shipperRequired") },
+                      ]}
+                    >
+                      <CInputLabel
+                        label={
+                          <>
+                            {t("shipper")}
+                          </>
+                        }
+                        value={shipperValue}
+                        onChange={handleShipperChange}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Form.Item name="note">
+                      <CInputLabel label={t("note")} />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Divider
+                      style={{
+                        color: "orange",
+                        fontWeight: "bold",
+                        borderColor: "orange",
+                      }}
+                    >
+                      Phương thức vận chuyển
+                    </Divider>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="barge" valuePropName="checked">
+                      <CcheckBox onChange={handleBargeCheckboxChange}>
+                        {t("barge")}
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
+                  <Col span={18}>
+                    <Form.Item name="bargeInfo">
+                      <InputBarge
+                        onSelectBarge={handleSelectBarge}
+                        disabled={!showBargeInput}
+                      />
+                    </Form.Item>
+                  </Col>
                 </Row>
-              </div>
-            </Col>
-          </Row>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={12} lg={12}>
-              <Form.Item name="note">
-                <CInputLabel label={t("note")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={12} lg={12}>
-              <Row gutter={[0, 0]}>
-                <Col xs={24} sm={4} md={4} lg={3}>
-                  <Form.Item name="barge" valuePropName="checked">
-                    <CcheckBox onChange={handleBargeCheckboxChange}>
-                      {t("barge")}
-                    </CcheckBox>
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={18} md={18} lg={13}>
-                  <Form.Item name="bargeInfo">
-                    <InputBarge
-                      onSelectBarge={handleSelectBarge}
-                      disabled={!showBargeInput}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Col>
-          </Row>
+              </Col>
+            </Row>
+          </Card>
         </Form>
       </>
     );

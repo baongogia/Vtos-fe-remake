@@ -8,12 +8,9 @@
 }
 
 .complete-content {
-  background: white;
+  // background: white;
   padding: 12px;
   text-align: center;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  max-width: 500px;
-  width: 100%;
 }
 
 .complete-icon {
@@ -68,49 +65,37 @@
     margin-bottom: 10px;
   }
   
-  .qr-placeholder {
+  .qr-container {
     display: flex;
     justify-content: center;
+    align-items: center;
     
-    .qr-box {
-      width: 100px;
-      height: 100px;
-      border: 2px solid #ddd;
+    .ant-qrcode {
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: white;
-      
-      .qr-pattern {
-        width: 60px;
-        height: 60px;
-        background: 
-          linear-gradient(45deg, #000 25%, transparent 25%), 
-          linear-gradient(-45deg, #000 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #000 75%), 
-          linear-gradient(-45deg, transparent 75%, #000 75%);
-        background-size: 8px 8px;
-        background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
-      }
     }
   }
 }
 
 .action-buttons {
   display: flex;
-  gap: 15px;
+  gap: 16px;
   justify-content: center;
   
   .new-order-btn {
-    min-width: 140px;
+    min-width: 150px;
     height: 48px;
     border-radius: 8px;
     font-weight: 500;
+    border: 1px solid #d9d9d9;
+    
+    &:hover {
+      border-color: #40a9ff;
+      color: #40a9ff;
+    }
   }
   
   .print-btn {
-    min-width: 140px;
+    min-width: 150px;
     height: 48px;
     border-radius: 8px;
     font-weight: 500;
@@ -130,11 +115,19 @@
   }
   
   .complete-content {
-    padding: 12px;
+    padding: 32px 20px;
   }
   
   .complete-title {
     font-size: 28px;
+  }
+  
+  .qr-section {
+    .qr-container {
+      .ant-qrcode {
+        transform: scale(0.9);
+      }
+    }
   }
   
   .action-buttons {

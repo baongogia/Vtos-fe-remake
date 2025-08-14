@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React from "react";
-import { Button } from "antd";
+import { Button, QRCode } from "antd";
 import { CheckCircleOutlined } from "@ant-design/icons";
 import "./index.scss";
 
@@ -17,7 +17,7 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   orderCode = "10524051362840",
   onCreateNew,
   onPrintOrder,
-  title = "COMPLETE !",
+  title = "HOÀN THÀNH !",
   subtitle = "Giao dịch đã được thực hiện thành công!"
 }) => {
   return (
@@ -37,10 +37,13 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
 
         <div className="qr-section">
           <div className="qr-label">QR Code</div>
-          <div className="qr-placeholder">
-            <div className="qr-box">
-              <div className="qr-pattern"></div>
-            </div>
+          <div className="qr-container">
+            <QRCode
+              value={orderCode}
+              size={160}
+              level="M"
+              bordered={false}
+            />
           </div>
         </div>
 
