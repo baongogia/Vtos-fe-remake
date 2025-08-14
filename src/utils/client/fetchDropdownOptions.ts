@@ -8,21 +8,25 @@ import {
   getDropdownShipper,
   getTerminal,
   getTransitModeN,
-  getStateMode, // Thêm import này
+  getStateMode,
+  getModeTable,
+  getAllJobType,
 } from "@/services/selectTableApi";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
 // Define options for fetching dropdown data
 export interface DropdownFetchOptions {
-  owner?: boolean;
-  cargo?: boolean;
-  method?: boolean;
+  owner?: boolean; //Chủ hàng
+  cargo?: boolean; // Loại hàng hóa
+  method?: boolean; // Phương thức giao nhạn
   block?: boolean;
   area?: boolean;
-  transit?: boolean;
+  transit?: boolean; // Phương thức vận chuyển
   terminal?: boolean;
   commodity?: boolean;
-  containerStatus?: boolean; // Thêm tùy chọn cho container status
+  containerStatus?: boolean; // Trạng thái container
+  deliveryMode?: boolean; // Phương án
+  allJobType?: boolean; // Loại công việc
 }
 
 // Define the state setters interface
@@ -52,6 +56,12 @@ export interface DropdownStateSetters {
   setCommodityOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >;
+  setDeliveryModeOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >; // Thêm setter cho delivery mode
+  setAllJobTypeOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >; // Thêm setter cho allJobType
 }
 
 // Define the result interface
@@ -65,6 +75,8 @@ export interface DropdownOptions {
   terminalOptions?: { label: string; value: string }[];
   commodityOptions?: { label: string; value: string }[];
   containerStatusOptions?: { label: string; value: string }[]; // Thêm dữ liệu kết quả cho container status
+  deliveryModeOptions?: { label: string; value: string }[]; // Thêm dữ liệu kết quả cho delivery mode
+  allJobTypeOptions?: { label: string; value: string }[]; // Thêm dữ liệu kết quả cho allJobType
 }
 
 /**
@@ -88,6 +100,8 @@ export const fetchAllDropdownOptions = async (
     terminal: false,
     commodity: false,
     containerStatus: false, // Thêm giá trị mặc định cho containerStatus
+    deliveryMode: false, // Thêm giá trị mặc định cho deliveryMode
+    allJobType: false, // Thêm giá trị mặc định cho allJobType
   }
 ): Promise<DropdownOptions> => {
   try {
@@ -136,6 +150,31 @@ export const fetchAllDropdownOptions = async (
     // Thêm phần gọi API cho containerStatus
     if (options.containerStatus && stateSetters.setContainerStatusOptions) {
       apiCalls.push((await getStateMode()).data);
+    }
+
+    if (options.deliveryMode && stateSetters.setDeliveryModeOptions) {
+      const deliveryModeData = (await getModeTable()).data;
+      const deliveryModeOptions = deliveryModeData.data.map((item: any) => ({
+        label: item.cjModeName,
+        value: item.cjModeCD,
+      }));
+      const data = {
+        data: deliveryModeOptions,
+      };
+      apiCalls.push(Promise.resolve(data));
+    }
+
+    // Thêm phần gọi API cho allJobType
+    if (options.allJobType && stateSetters.setAllJobTypeOptions) {
+      const allJobTypeData = (await getAllJobType()).data;
+      const allJobTypeOptions = allJobTypeData.data.map((item: any) => ({
+        label: `${item.nameGate}/${item.nameYard}/${item.nameQuay}`,
+        value: item.code,
+      }));
+      const data = {
+        data: allJobTypeOptions,
+      };
+      apiCalls.push(Promise.resolve(data));
     }
 
     // If no API calls are needed, return empty result
@@ -206,6 +245,20 @@ export const fetchAllDropdownOptions = async (
       const containerStatusOptions = responses[responseIndex++].data;
       result.containerStatusOptions = containerStatusOptions;
       stateSetters.setContainerStatusOptions(containerStatusOptions);
+    }
+
+    // Thêm phần xử lý response cho deliveryMode
+    if (options.deliveryMode && stateSetters.setDeliveryModeOptions) {
+      const deliveryModeOptions = responses[responseIndex++].data;
+      result.deliveryModeOptions = deliveryModeOptions;
+      stateSetters.setDeliveryModeOptions(deliveryModeOptions);
+    }
+
+    // Thêm phần xử lý response cho allJobType
+    if (options.allJobType && stateSetters.setAllJobTypeOptions) {
+      const allJobTypeOptions = responses[responseIndex++].data;
+      result.allJobTypeOptions = allJobTypeOptions;
+      stateSetters.setAllJobTypeOptions(allJobTypeOptions);
     }
 
     return result;

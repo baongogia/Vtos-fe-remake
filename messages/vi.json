@@ -2547,7 +2547,9 @@
     "fromDate": "Từ ngày",
     "selectYear": "Chọn năm",
     "year": "Năm",
-    "quarter": "Quý"
+    "quarter": "Quý",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",

@@ -2546,7 +2546,9 @@
     "selectYear": "Select year",
     "year": "Year",
     "quarter": "Quarter",
-    "payerCode": "PayerCode"
+    "payerCode": "PayerCode",
+    "domestic": "Domestic",
+    "foreign": "Foreign"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",

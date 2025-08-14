@@ -35,20 +35,30 @@ import {
 } from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import Cselect from "@/components/basicUI/Cselect";
-import { Button, Col, Row } from "antd";
+import { Button, Col, Row, Form } from "antd";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import dayjs from "dayjs";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
+import "./index.scss";
+import { getMauBieuCuoc } from "@/services/selectTableApi";
+interface FormValues {
+  template: string;
+  startDate: dayjs.Dayjs | null;
+  endDate: dayjs.Dayjs | null;
+  reference: string;
+}
 export default function BieuCuocChuanPage() {
-  const [allData, setAllData] = useState<any[]>([]);
-  const [rowData, setRowData] = useState<any[]>([]);
+  const [rowData, setRowData] = useState<dtoBieuCuoc[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [editedRows, setEditedRows] = useState<any[]>([]);
+  const [editedRows, setEditedRows] = useState<dtoBieuCuoc[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const t = useTranslations("mauBieuCuoc");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("mauBieuCuoc");
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -59,7 +69,19 @@ export default function BieuCuocChuanPage() {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-
+  const [form] = Form.useForm();
+  const [params, setParams] = useState<string | undefined>(undefined);
+  const [cntrClassOptions] = useState([
+    { value: "*", label: "*" },
+    { value: "1", label: "Import" },
+    { value: "2", label: "Import Storage " },
+    { value: "3", label: "Export" },
+    { value: "4", label: "Export Storage" },
+  ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: mes("domestic") },
+    { value: "F", label: mes("foreign") },
+  ]);
   // State for form fields
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
@@ -67,143 +89,68 @@ export default function BieuCuocChuanPage() {
   const [reference, setReference] = useState<string>("");
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const [isAddingRows, setIsAddingRows] = useState<boolean>(false);
-
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [templateOptions, setTemplateOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [allJobTypeOptions, setAllJobTypeOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương thức giao nhận
+  const [transitMode, setTransitModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Loại hình
+  const [deliveryMode, setDeliveryModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
 
-  // Sample data for different templates
-  const templateData: Record<string, any[]> = {
-    "09/06/2025-15/06/2025-BCC TTP 2025": [
-      {
-        id: "1",
-        maBieuCuoc: "22H1",
-        dienGiai: "Hạ container",
-        huongCont: t("huongContOptions.nhap"),
-        loaiHang: t("loaiHangOptions.hangThuong"),
-        loaiCV: t("loaiCVOptions.nangHa"),
-        phuongAn: t("phuongAnOptions.tau"),
-        ptgn: "BAI-SALAN",
-        loaiHinh: t("loaiHinhOptions.container"),
-        noiNgoai: t("noiNgoaiOptions.noi"),
-        loaiTien: t("loaiTienOptions.usd"),
-        tien20Full: 20.0,
-        tien40Full: 0.0,
-        tien45Full: 0.0,
-        tien20Empty: 0.0,
-        tien40Empty: 0.0,
-        tien45Empty: 0.0,
-        tienNonCont: 0.0,
-        baoGomThue: true,
-        vat: 8.0,
-      },
-      {
-        id: "2",
-        maBieuCuoc: "22H2",
-        dienGiai: "Nâng container",
-        huongCont: t("huongContOptions.xuat"),
-        loaiHang: t("loaiHangOptions.hangThuong"),
-        loaiCV: t("loaiCVOptions.nangHa"),
-        phuongAn: t("phuongAnOptions.tau"),
-        ptgn: "BAI-SALAN",
-        loaiHinh: t("loaiHinhOptions.container"),
-        noiNgoai: t("noiNgoaiOptions.noi"),
-        loaiTien: t("loaiTienOptions.usd"),
-        tien20Full: 25.0,
-        tien40Full: 35.0,
-        tien45Full: 40.0,
-        tien20Empty: 15.0,
-        tien40Empty: 20.0,
-        tien45Empty: 25.0,
-        tienNonCont: 0.0,
-        baoGomThue: true,
-        vat: 8.0,
-      },
-    ],
-    "01/03/2023-31/12/2024-BCC TTP 2024": [
-      {
-        id: "3",
-        maBieuCuoc: "24H1",
-        dienGiai: "Lưu bãi container",
-        huongCont: t("huongContOptions.nhap"),
-        loaiHang: t("loaiHangOptions.hangThuong"),
-        loaiCV: t("loaiCVOptions.luuBai"),
-        phuongAn: t("phuongAnOptions.saLan"),
-        ptgn: "BAI",
-        loaiHinh: t("loaiHinhOptions.container"),
-        noiNgoai: t("noiNgoaiOptions.ngoai"),
-        loaiTien: t("loaiTienOptions.vnd"),
-        tien20Full: 500000,
-        tien40Full: 750000,
-        tien45Full: 850000,
-        tien20Empty: 250000,
-        tien40Empty: 375000,
-        tien45Empty: 425000,
-        tienNonCont: 0.0,
-        baoGomThue: false,
-        vat: 10.0,
-      },
-    ],
-    "01/07/2021-31/12/2022-BCC TTP 2022": [
-      {
-        id: "4",
-        maBieuCuoc: "22H3",
-        dienGiai: "Vận chuyển container",
-        huongCont: t("huongContOptions.noiDia"),
-        loaiHang: t("loaiHangOptions.hangNguyHiem"),
-        loaiCV: t("loaiCVOptions.vanChuyen"),
-        phuongAn: t("phuongAnOptions.xe"),
-        ptgn: "DOOR",
-        loaiHinh: t("loaiHinhOptions.container"),
-        noiNgoai: t("noiNgoaiOptions.noi"),
-        loaiTien: t("loaiTienOptions.vnd"),
-        tien20Full: 300000,
-        tien40Full: 450000,
-        tien45Full: 500000,
-        tien20Empty: 150000,
-        tien40Empty: 225000,
-        tien45Empty: 250000,
-        tienNonCont: 0.0,
-        baoGomThue: true,
-        vat: 8.0,
-      },
-    ],
-    "01/01/2020-30/06/2021-BCC TTP 2021": [
-      {
-        id: "5",
-        maBieuCuoc: "21H1",
-        dienGiai: "Thủ tục hải quan",
-        huongCont: t("huongContOptions.nhap"),
-        loaiHang: t("loaiHangOptions.hangThuong"),
-        loaiCV: t("loaiCVOptions.thuTuc"),
-        phuongAn: t("phuongAnOptions.tau"),
-        ptgn: "CFS",
-        loaiHinh: t("loaiHinhOptions.container"),
-        noiNgoai: t("noiNgoaiOptions.ngoai"),
-        loaiTien: t("loaiTienOptions.usd"),
-        tien20Full: 15.0,
-        tien40Full: 22.5,
-        tien45Full: 25.0,
-        tien20Empty: 0.0,
-        tien40Empty: 0.0,
-        tien45Empty: 0.0,
-        tienNonCont: 0.0,
-        baoGomThue: true,
-        vat: 8.0,
-      },
-    ],
-  };
-
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      await fetchAllDropdownOptions(
+        {
+          setCargoOptions,
+          setMethodOptions,
+          setTransitModeOptions,
+          setDeliveryModeOptions,
+          setAllJobTypeOptions,
+        },
+        offsetRef,
+        {
+          cargo: true,
+          method: true,
+          transit: true,
+          deliveryMode: true,
+          allJobType: true,
+        }
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
   useEffect(() => {
-    setAllData((prevAllData) =>
-      prevAllData.map((row) => {
-        const itemId = getItemId(row);
-        const errorMessages = collectErrorMessagesForItem(itemId);
-        return {
-          ...row,
-          errorMessages: errorMessages,
-        };
-      })
-    );
+    const fetchFiter = async () => {
+      try {
+        const res = await getMauBieuCuoc();
+        const opptions = res.data.data.map((item: any) => ({
+          label: item.tariffTemplate,
+          value: item.tariffTemplate,
+        }));
+        setTemplateOptions(opptions);
+      } catch (error) {
+        console.log("Error fetching filter data:", error);
+      }
+    };
+    fetchFiter();
+    fetchAllOptions();
+  }, [fetchAllOptions]);
+  useEffect(() => {
     setRowData((prevRowData) =>
       prevRowData.map((row) => {
         const itemId = getItemId(row);
@@ -220,56 +167,40 @@ export default function BieuCuocChuanPage() {
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
-    param?: string,
-    showNotification: boolean = true
+    params?: string,
+    template?: string,
+    startDate?: dayjs.Dayjs | null,
+    endDate?: dayjs.Dayjs | null,
+    reference?: string
   ) => {
     setLoading(true);
     try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // Get current data from allData state
-      let currentData = [...allData];
-
-      // Apply search filter if provided
-      if (param) {
-        const searchTerm = param.toLowerCase();
-        currentData = currentData.filter(
-          (item) =>
-            item.maBieuCuoc?.toLowerCase().includes(searchTerm) ||
-            item.dienGiai?.toLowerCase().includes(searchTerm) ||
-            item.huongCont?.toLowerCase().includes(searchTerm) ||
-            item.loaiHang?.toLowerCase().includes(searchTerm) ||
-            item.loaiCV?.toLowerCase().includes(searchTerm) ||
-            item.phuongAn?.toLowerCase().includes(searchTerm) ||
-            item.ptgn?.toLowerCase().includes(searchTerm) ||
-            item.loaiHinh?.toLowerCase().includes(searchTerm) ||
-            item.noiNgoai?.toLowerCase().includes(searchTerm) ||
-            item.loaiTien?.toLowerCase().includes(searchTerm)
-        );
-      }
-
-      // Apply pagination
-      const startIndex = (currentPage - 1) * pageSize;
-      const endIndex = startIndex + pageSize;
-      const paginatedData = currentData.slice(startIndex, endIndex);
-
-      setTotal(currentData.length);
-      setRowData(paginatedData);
-
-      if (showNotification) {
-        if (currentData.length > 0) {
-          showSuccess(mes("success.dataLoaded"));
-        } else {
-          showInfo(mes("info.noDataFound"));
-        }
-      }
+      console.log("Fetching data with params:", {
+        currentPage,
+        pageSize,
+        params,
+        template,
+        startDate: startDate ? startDate.toISOString() : null,
+        endDate: endDate ? endDate.toISOString() : null,
+        reference,
+      });
     } catch (error: any) {
       console.error("Error fetching data:", error);
       showError(mes("error.serverInfor"));
     } finally {
       setLoading(false);
     }
+  };
+  const onFinish = (values: FormValues) => {
+    fetchDataCus(
+      currentPage,
+      pageSize,
+      params,
+      values.template,
+      startDate,
+      endDate,
+      values.reference
+    );
   };
 
   // Handle template selection
@@ -281,35 +212,31 @@ export default function BieuCuocChuanPage() {
         // Parse the template value to extract dates and reference
         const parts = value.split("-");
         if (parts.length >= 3) {
-          const startDateStr = parts[0];
-          const endDateStr = parts[1];
-          const referencePart = parts.slice(2).join("-");
+          const startDateStr = parts[0].trim();
+          const endDateStr = parts[1].trim();
+          const referencePart = parts.slice(2).join("-").trim();
 
           // Set dates
-          setStartDate(dayjs(startDateStr, "DD/MM/YYYY"));
-          setEndDate(dayjs(endDateStr, "DD/MM/YYYY"));
+          const parsedStartDate = dayjs(startDateStr, "DD/MM/YYYY");
+          const parsedEndDate = dayjs(endDateStr, "DD/MM/YYYY");
+          setStartDate(parsedStartDate);
+          setEndDate(parsedEndDate);
+          form.setFieldsValue({
+            dateRange: [parsedStartDate, parsedEndDate], // Update dateRange field
+            reference: referencePart,
+          });
 
-          // Set reference (remove the date part)
+          // Set reference
           setReference(referencePart);
-
-          // Load template data
-          const templateDataToLoad = templateData[value] || [];
-
-          // Batch all state updates to prevent multiple re-renders
-          setAllData(templateDataToLoad);
-          setRowData(templateDataToLoad); // Set rowData directly instead of calling fetchDataCus
-          setTotal(templateDataToLoad.length);
           setCurrentPage(1);
           setEditedRows([]);
           setChangedValues([]);
-          setIsInitialLoad(true); // Reset initial load flag
-          setIsAddingRows(false); // Reset adding rows flag
+          setIsInitialLoad(true);
+          setIsAddingRows(false);
 
           showSuccess(mes("success.successLoaded"));
         }
       } else {
-        // Clear all data when no template is selected
-        setAllData([]);
         setRowData([]);
         setTotal(0);
         setStartDate(null);
@@ -319,33 +246,8 @@ export default function BieuCuocChuanPage() {
         setChangedValues([]);
       }
     },
-    [templateData, pageSize, mes]
+    [pageSize, mes]
   );
-
-  // Initialize with empty data
-  useEffect(() => {
-    if (allData.length === 0 && !selectedTemplate) {
-      setAllData([]);
-      setTotal(0);
-    }
-  }, [allData.length, selectedTemplate]);
-
-  // Only fetch data when pagination changes, not when template changes
-  useEffect(() => {
-    if (selectedTemplate && allData.length > 0 && !isInitialLoad) {
-      fetchDataCus(currentPage, pageSize, undefined, false);
-    }
-  }, [currentPage, pageSize]);
-
-  // Set initial load flag after a delay to prevent immediate validation
-  useEffect(() => {
-    if (selectedTemplate && allData.length > 0) {
-      const timer = setTimeout(() => {
-        setIsInitialLoad(false);
-      }, 500); // Delay to prevent immediate validation
-      return () => clearTimeout(timer);
-    }
-  }, [selectedTemplate, allData.length]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -364,8 +266,8 @@ export default function BieuCuocChuanPage() {
   }, []);
 
   const validateRowData = useCallback(
-    (data: any): boolean => {
-      // Skip validation during initial load or when adding rows
+    (data: dtoBieuCuoc): boolean => {
+      // Bỏ qua kiểm tra trong lần tải ban đầu hoặc khi đang thêm dòng
       if (isInitialLoad || isAddingRows) {
         return true;
       }
@@ -373,60 +275,40 @@ export default function BieuCuocChuanPage() {
       let isValid = true;
       const itemId = getItemId(data);
       const errorMessages: string[] = [];
-      const requiredFields: Array<{
-        field: keyof any;
-        label: string;
-      }> = [
-        { field: "maBieuCuoc", label: t("maBieuCuoc") },
-        { field: "dienGiai", label: t("dienGiai") },
-        { field: "huongCont", label: t("huongCont") },
-        { field: "loaiHang", label: t("loaiHang") },
-        { field: "loaiCV", label: t("loaiCV") },
-        { field: "phuongAn", label: t("phuongAn") },
-        { field: "ptgn", label: t("ptgn") },
-        { field: "loaiHinh", label: t("loaiHinh") },
-        { field: "noiNgoai", label: t("noiNgoai") },
-        { field: "loaiTien", label: t("loaiTien") },
-      ];
+      const requiredFields: Array<{ field: keyof dtoBieuCuoc; label: string }> =
+        [
+          { field: "maBieuCuoc", label: t("maBieuCuoc") },
+          { field: "dienGiai", label: t("dienGiai") },
+          { field: "cntrClass", label: t("huongCont") },
+          { field: "cargoTypeCD", label: t("loaiHang") },
+          { field: "loaiCV", label: t("loaiCV") },
+          { field: "phuongAn", label: t("phuongAn") },
+          { field: "dMethodCD", label: t("ptgn") },
+          { field: "transistCD", label: t("loaiHinh") },
+          { field: "isLocal", label: t("noiNgoai") },
+          { field: "loaiTien", label: t("loaiTien") },
+        ];
+
       requiredFields.forEach(({ field, label }) => {
         if (
-          !validateField(
-            label,
-            data[field],
-            true,
-            typeof field === "string" ? field : String(field),
-            "string",
-            itemId,
-            mes
-          )
+          !validateField(label, data[field], true, field, "string", itemId, mes)
         ) {
           isValid = false;
         }
       });
-      setAllData((prevAllData) =>
-        prevAllData.map((row) =>
-          getItemId(row) === itemId
-            ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
-            : row
-        )
-      );
+
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
                 ...row,
                 isError: !isValid,
-                isSaved: isValid,
                 errorMessages: errorMessages.join("\n"),
               }
             : row
         )
       );
+
       return isValid;
     },
     [t, mes, isInitialLoad, isAddingRows]
@@ -471,52 +353,55 @@ export default function BieuCuocChuanPage() {
         },
       },
       {
-        field: "huongCont",
+        field: "cntrClass",
         headerName: t("huongCont"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
+        type: "string",
         cellEditorParams: {
-          values: [
-            t("huongContOptions.nhap"),
-            t("huongContOptions.xuat"),
-            t("huongContOptions.noiDia"),
-          ],
+          values: cntrClassOptions,
         },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "huongCont", params);
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
       },
       {
-        field: "loaiHang",
+        field: "cargoTypeCD",
         headerName: t("loaiHang"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
+        type: "string",
         cellEditorParams: {
-          values: [
-            t("loaiHangOptions.hangThuong"),
-            t("loaiHangOptions.hangNguyHiem"),
-            t("loaiHangOptions.hangDongLanh"),
-            t("loaiHangOptions.hangQuaKho"),
-          ],
+          values: cargoOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "loaiHang", params);
+          return itemErrorCellStyle(itemId, "cargoTypeCD", params);
         },
       },
       {
         field: "loaiCV",
         headerName: t("loaiCV"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
+        type: "string",
         cellEditorParams: {
-          values: [
-            t("loaiCVOptions.nangHa"),
-            t("loaiCVOptions.vanChuyen"),
-            t("loaiCVOptions.luuBai"),
-            t("loaiCVOptions.thuTuc"),
-          ],
+          values: allJobTypeOptions,
+        },
+        valueFormatter: (params) => {
+          const found = allJobTypeOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -527,66 +412,76 @@ export default function BieuCuocChuanPage() {
         field: "phuongAn",
         headerName: t("phuongAn"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: [
-            t("phuongAnOptions.tau"),
-            t("phuongAnOptions.saLan"),
-            t("phuongAnOptions.xe"),
-            t("phuongAnOptions.tauSaLan"),
-          ],
+          values: deliveryMode,
         },
+        valueFormatter: (params) => {
+          const found = deliveryMode.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "phuongAn", params);
         },
       },
       {
-        field: "ptgn",
+        field: "dMethodCD",
         headerName: t("ptgn"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: [
-            t("ptgnOptions.cang"),
-            t("ptgnOptions.cfs"),
-            t("ptgnOptions.door"),
-            t("ptgnOptions.rail"),
-          ],
+          values: methodOptions,
         },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "ptgn", params);
+          return itemErrorCellStyle(itemId, "dMethodCD", params);
         },
       },
       {
-        field: "loaiHinh",
+        field: "transistCD",
         headerName: t("loaiHinh"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: [
-            t("loaiHinhOptions.container"),
-            t("loaiHinhOptions.hangRoi"),
-            t("loaiHinhOptions.hangBachHoa"),
-          ],
+          values: transitMode,
+        },
+        valueFormatter: (params) => {
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "loaiHinh", params);
+          return itemErrorCellStyle(itemId, "transistCD", params);
         },
       },
       {
-        field: "noiNgoai",
+        field: "isLocal",
         headerName: t("noiNgoai"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: [t("noiNgoaiOptions.noi"), t("noiNgoaiOptions.ngoai")],
+          values: hangNoiNgoaiOptions,
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "noiNgoai", params);
+          return itemErrorCellStyle(itemId, "isLocal", params);
         },
       },
       {
@@ -745,7 +640,18 @@ export default function BieuCuocChuanPage() {
         },
       },
     ],
-    [t, itemErrorCellStyle, duplicateCusIDs]
+    [
+      t,
+      cntrClassOptions,
+      cargoOptions,
+      allJobTypeOptions,
+      deliveryMode,
+      methodOptions,
+      transitMode,
+      hangNoiNgoaiOptions,
+      duplicateCusIDs,
+      itemErrorCellStyle,
+    ]
   );
 
   useEffect(() => {
@@ -781,16 +687,12 @@ export default function BieuCuocChuanPage() {
 
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
-    if (allData.length > 0 && !isInitialLoad && !isAddingRows) {
-      allData.forEach((row) => {
-        // Skip validation for new rows (rows with unitKey but no id)
-        if (!row.id && row.unitKey) {
-          return;
-        }
+    if (rowData.length > 0) {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
-  }, [t, mes, allData.length, isInitialLoad, isAddingRows]);
+  }, [t, mes]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -889,16 +791,6 @@ export default function BieuCuocChuanPage() {
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-
-        // Detect duplicates by maBieuCuoc across all rows
-        const allCodes = allData
-          .map((row) => row.maBieuCuoc)
-          .filter((code) => code && code.trim() !== "");
-        const duplicates = allCodes.filter(
-          (code, index) => allCodes.indexOf(code) !== index
-        );
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -908,20 +800,41 @@ export default function BieuCuocChuanPage() {
         return updatedRows;
       });
     },
-    [allData, mes, isAddingRows, isInitialLoad]
+    [mes, isAddingRows, isInitialLoad]
   );
 
   // !! Step 7
   // Sử dụng hook để hỗ trợ dán dữ liệu
-  usePasteHandler(
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
-      setAllData(newData);
-      setRowData(newData);
+      // Convert string boolean values to actual booleans
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
+
+        // Check for boolean fields based on columnDefs
+        columnDefs.forEach((col) => {
+          const field = col.field as string;
+          if (field && processedItem[field] !== undefined) {
+            // Handle known boolean fields explicitly
+            if (field === "vgm") {
+              if (typeof processedItem[field] === "string") {
+                processedItem[field] =
+                  processedItem[field]?.toString().toLowerCase() === "true" ||
+                  processedItem[field] === "1";
+              }
+            }
+          }
+        });
+
+        return processedItem;
+      });
+
+      setRowData(processedData);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 
-        newData.forEach((newItem) => {
+        processedData.forEach((newItem) => {
           const existingIndex = updatedEditedRows.findIndex(
             (editedItem) => getItemId(editedItem) === getItemId(newItem)
           );
@@ -941,10 +854,25 @@ export default function BieuCuocChuanPage() {
     },
     gridRef,
     (changes) => {
+      // Apply the same boolean conversion to changes
+      const processedChanges = changes.map((change) => {
+        if (!change.id || !change.data) return change;
+
+        const processedData = { ...change.data };
+        // Handle known boolean fields
+        if ("vgm" in processedData && typeof processedData.vgm === "string") {
+          processedData.vgm =
+            processedData.vgm?.toString().toLowerCase() === "true" ||
+            processedData.vgm === "1";
+        }
+
+        return { ...change, data: processedData };
+      });
+
       setChangedValues((prevChangedValues) => {
         const updatedChanges = [...prevChangedValues];
 
-        changes.forEach((newChange) => {
+        processedChanges.forEach((newChange) => {
           if (!newChange.id) return;
           const existingIndex = updatedChanges.findIndex(
             (change) => change.id === newChange.id
@@ -998,15 +926,6 @@ export default function BieuCuocChuanPage() {
         );
 
         if (invalidRows.length > 0) {
-          setAllData((prevAllData) =>
-            prevAllData.map((row) =>
-              invalidRows.some(
-                (invalidRow) => getItemId(invalidRow) === getItemId(row)
-              )
-                ? { ...row, isError: true, isSaved: false }
-                : row
-            )
-          );
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
@@ -1049,19 +968,6 @@ export default function BieuCuocChuanPage() {
             isError: false,
           }));
 
-          // Update allData and rowData to include the new rows with IDs
-          setAllData((prevAllData) => {
-            const updatedData = [...prevAllData];
-            newRowsWithIds.forEach((newRow) => {
-              const existingIndex = updatedData.findIndex(
-                (row) => getItemId(row) === getItemId(newRow)
-              );
-              if (existingIndex !== -1) {
-                updatedData[existingIndex] = newRow;
-              }
-            });
-            return updatedData;
-          });
           setRowData((prevRowData) => {
             const updatedData = [...prevRowData];
             newRowsWithIds.forEach((newRow) => {
@@ -1083,15 +989,6 @@ export default function BieuCuocChuanPage() {
           // Simulate API delay
           await new Promise((resolve) => setTimeout(resolve, 1000));
 
-          // Update existing rows with saved status
-          setAllData((prevAllData) =>
-            prevAllData.map((row) => {
-              const isEdited = editedRows.some(
-                (editedRow) => getItemId(editedRow) === getItemId(row)
-              );
-              return isEdited ? { ...row, isError: false, isSaved: true } : row;
-            })
-          );
           setRowData((prevRowData) =>
             prevRowData.map((row) => {
               const isEdited = editedRows.some(
@@ -1132,41 +1029,42 @@ export default function BieuCuocChuanPage() {
     (count: number) => {
       if (count > 0) {
         setIsAddingRows(true);
-        setIsInitialLoad(false); // Ensure initial load is false when adding rows
-        const newRows: any[] = [];
-        for (let i = 0; i < count; i++) {
-          newRows.push({
+        setIsInitialLoad(false); // Đảm bảo không phải lần tải ban đầu khi thêm dòng
+        const newRows: dtoBieuCuoc[] = Array.from(
+          { length: count },
+          (_, i) => ({
             unitKey: `${Date.now()}_${i}`,
             maBieuCuoc: "",
             dienGiai: "",
-            huongCont: "",
-            loaiHang: "",
+            cntrClass: "",
+            cargoTypeCD: "",
             loaiCV: "",
             phuongAn: "",
-            ptgn: "",
-            loaiHinh: "",
-            noiNgoai: "",
+            dMethodCD: "",
+            transistCD: "",
+            isLocal: "",
             loaiTien: "",
-            tien20Full: 0,
-            tien40Full: 0,
-            tien45Full: 0,
-            tien20Empty: 0,
-            tien40Empty: 0,
-            tien45Empty: 0,
-            tienNonCont: 0,
+            tien20Full: null,
+            tien40Full: null,
+            tien45Full: null,
+            tien20Empty: null,
+            tien40Empty: null,
+            tien45Empty: null,
+            tienNonCont: null,
             baoGomThue: false,
-            vat: 0,
-          });
-        }
-        setAllData((prev) => [...newRows, ...prev]);
+            vat: null,
+          })
+        );
+
         setRowData((prev) => [...newRows, ...prev]);
-        // Don't add new rows to editedRows immediately - only when they are actually edited
+
+        // Hiển thị thông báo thành công
         showSuccess(mes("success.rowsAdded", { count }));
 
-        // Reset the flag after a longer delay to ensure all operations are complete
+        // Đặt lại trạng thái sau khi hoàn tất
         setTimeout(() => {
           setIsAddingRows(false);
-        }, 1000); // Increase delay to ensure all operations are complete
+        }, 1000);
       } else {
         showError(mes("error.invalidRowCount"));
       }
@@ -1180,7 +1078,6 @@ export default function BieuCuocChuanPage() {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingAllRows = [...allData];
       const remainingDisplayRows = [...rowData];
 
       try {
@@ -1189,13 +1086,7 @@ export default function BieuCuocChuanPage() {
             // Simulate API call for deletion
             await new Promise((resolve) => setTimeout(resolve, 500));
           }
-          // Remove from allData
-          const allDataIndex = remainingAllRows.findIndex(
-            (row) => getItemId(row) === getItemId(data)
-          );
-          if (allDataIndex !== -1) {
-            remainingAllRows.splice(allDataIndex, 1);
-          }
+
           // Remove from rowData
           const rowDataIndex = remainingDisplayRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
@@ -1210,9 +1101,7 @@ export default function BieuCuocChuanPage() {
               !selectedData.some((data) => getItemId(row) === getItemId(data))
           )
         );
-        setAllData(remainingAllRows);
         setRowData(remainingDisplayRows);
-        setTotal(remainingAllRows.length);
         showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
         showError(
@@ -1222,14 +1111,47 @@ export default function BieuCuocChuanPage() {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [allData, rowData, mes]);
+  }, [rowData, mes]);
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+      paginationSize: number
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          currentPage,
+          paginationSize,
+          undefined,
+          form.getFieldValue("template"),
+          startDate,
+          endDate,
+          form.getFieldValue("reference")
+        );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(
+        currentPage,
+        paginationSize,
+        params,
+        form.getFieldValue("template"),
+        startDate,
+        endDate,
+        form.getFieldValue("reference")
+      );
+    },
+    []
+  );
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -1241,89 +1163,75 @@ export default function BieuCuocChuanPage() {
         layoutType={3}
         content1={
           <>
-            <Row gutter={12}>
-              <Col span={6}>
-                <Cselect
-                  label={t("mauBieuCuocLabel")}
-                  allowClear
-                  value={selectedTemplate}
-                  onChange={handleTemplateChange}
-                  style={{ width: "100%", height: "36px" }}
-                  options={[
-                    {
-                      label: "09/06/2025-15/06/2025-BCC TTP 2025",
-                      value: "09/06/2025-15/06/2025-BCC TTP 2025",
-                    },
-                    {
-                      label: "01/03/2023-31/12/2024-BCC TTP 2024",
-                      value: "01/03/2023-31/12/2024-BCC TTP 2024",
-                    },
-                    {
-                      label: "01/07/2021-31/12/2022-BCC TTP 2022",
-                      value: "01/07/2021-31/12/2022-BCC TTP 2022",
-                    },
-                    {
-                      label: "01/01/2020-30/06/2021-BCC TTP 2021",
-                      value: "01/01/2020-30/06/2021-BCC TTP 2021",
-                    },
-                  ]}
-                />
-              </Col>
-              <Col span={6}>
-                <CRangePicker
-                  placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
-                  style={{ width: "100%", height: "36px" }}
-                  format={"DD/MM/YYYY HH:mm:ss"}
-                  value={startDate && endDate ? [startDate, endDate] : null}
-                  onChange={(dates) => {
-                    if (dates && dates[0] && dates[1]) {
-                      setStartDate(dates[0]);
-                      setEndDate(dates[1]);
-                    } else {
-                      setStartDate(null);
-                      setEndDate(null);
-                    }
-                  }}
-                />
-              </Col>
-              <Col span={6}>
-                <CInputLabel
-                  style={{ width: "100%", height: 36 }}
-                  label={t("thamChieu")}
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                />
-              </Col>
-              <Col span={6}>
-                <Button
-                  className="query-btn"
-                  type="primary"
-                  style={{
-                    padding: "12px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    height: "36px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                  }}
-                  htmlType="submit"
-                  onClick={() => {
-                    if (selectedTemplate) {
-                      fetchDataCus(currentPage, pageSize, undefined, true);
-                    } else {
-                      showWarning(mes("warning.selectTemplate"));
-                    }
-                  }}
-                >
-                  <AiOutlineLoading3Quarters
-                    size={20}
-                    className="loading-icon"
-                  />
-                  {t("truyVan")}
-                </Button>{" "}
-              </Col>
-            </Row>
+            <Form form={form} onFinish={onFinish} className="form-container">
+              <Row gutter={[12, 16]}>
+                <Col span={6}>
+                  <Form.Item name="template">
+                    <Cselect
+                      allowClear
+                      label={t("mauBieuCuocLabel")}
+                      value={selectedTemplate}
+                      onChange={handleTemplateChange}
+                      style={{ width: "100%", height: "36px" }}
+                      options={templateOptions}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="dateRange">
+                    <CRangePicker
+                      placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
+                      style={{ width: "100%", height: "36px" }}
+                      format={"DD/MM/YYYY HH:mm:ss"}
+                      value={startDate && endDate ? [startDate, endDate] : null}
+                      onChange={(dates) => {
+                        if (dates && dates[0] && dates[1]) {
+                          setStartDate(dates[0]);
+                          setEndDate(dates[1]);
+                        } else {
+                          setStartDate(null);
+                          setEndDate(null);
+                        }
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="reference">
+                    <CInputLabel
+                      label={t("thamChieu")}
+                      style={{ width: "100%", height: 36 }}
+                      value={reference}
+                      onChange={(e) => setReference(e.target.value)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item>
+                    <Button
+                      className="query-btn"
+                      type="primary"
+                      style={{
+                        padding: "12px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        height: "36px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                      }}
+                      htmlType="submit"
+                    >
+                      <AiOutlineLoading3Quarters
+                        size={20}
+                        className="loading-icon"
+                      />
+                      {t("truyVan")}
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
           </>
         }
         content2={
@@ -1333,6 +1241,8 @@ export default function BieuCuocChuanPage() {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
+              onQuicksearch={handleQuicksearch}
+              onFillChanges={fillChangesHandler}
               gridRef={gridRef}
               maxRowsVisible={11.5}
               loading={loading}
@@ -1342,11 +1252,15 @@ export default function BieuCuocChuanPage() {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
-              }}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+                fetchDataCus(
+                  currentPage,
+                  pageSize,
+                  params,
+                  form.getFieldValue("template"),
+                  startDate,
+                  endDate,
+                  form.getFieldValue("reference")
+                );
               }}
               showSearch={true}
               showActionButtons={true}

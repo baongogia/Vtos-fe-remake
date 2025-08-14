@@ -456,10 +456,18 @@ const ProductManifest: React.FC = () => {
           ) {
             isValid = false;
           }
-        });  
+        });
       } else {
         ["class", "unno", "temperature"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
+          validateField(
+            t(field),
+            data[field as keyof dtoMnfLd],
+            false,
+            field,
+            "string",
+            itemId,
+            mes
+          );
         });
       }
 
@@ -489,10 +497,20 @@ const ProductManifest: React.FC = () => {
             isValid = false;
           }
         });
-      }else {
-        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach((field) => {
-          validateField(t(field), data[field as keyof dtoMnfLd], false, field, "string", itemId, mes);
-        });
+      } else {
+        ["oogLeft", "oogTop", "oogRight", "oogBack", "oogFront"].forEach(
+          (field) => {
+            validateField(
+              t(field),
+              data[field as keyof dtoMnfLd],
+              false,
+              field,
+              "string",
+              itemId,
+              mes
+            );
+          }
+        );
       }
 
       if (data.cargoTypeCD === "OD") {
@@ -543,7 +561,7 @@ const ProductManifest: React.FC = () => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -659,7 +677,7 @@ const ProductManifest: React.FC = () => {
         store.dispatch(clearAllItemErrors());
         validateRowData(event.data);
       }
-      
+
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -793,28 +811,28 @@ const ProductManifest: React.FC = () => {
 
   const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
   useEffect(() => {
-    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DR");
+    const hasDangerous = rowData.some((row) => row.cargoTypeCD === "DR");
     setReeferDangerousCargo(hasDangerous);
   }, [rowData]);
 
   const [dangerousCargo, setDangerousCargo] = useState(false);
   useEffect(() => {
-    const hasDangerous = rowData.some(row => row.cargoTypeCD === "DG");
+    const hasDangerous = rowData.some((row) => row.cargoTypeCD === "DG");
     setDangerousCargo(hasDangerous);
   }, [rowData]);
 
   const [oogCargo, setOogCargo] = useState(false);
   useEffect(() => {
-    const hasOog = rowData.some(row => 
-      row.cargoTypeCD?.includes("OG") || 
-      row.cargoTypeCD?.includes("OO")
+    const hasOog = rowData.some(
+      (row) =>
+        row.cargoTypeCD?.includes("OG") || row.cargoTypeCD?.includes("OO")
     );
     setOogCargo(hasOog);
   }, [rowData]);
 
   const [odCargo, setOdCargo] = useState(false);
   useEffect(() => {
-    const hasOd = rowData.some(row => row.cargoTypeCD === "OD");
+    const hasOd = rowData.some((row) => row.cargoTypeCD === "OD");
     setOdCargo(hasOd);
   }, [rowData]);
 
@@ -1089,7 +1107,8 @@ const ProductManifest: React.FC = () => {
       {
         field: "class",
         headerName: t("class"),
-        headerClass: (reeferDangerousCargo || dangerousCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || dangerousCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1099,7 +1118,8 @@ const ProductManifest: React.FC = () => {
       {
         field: "unno",
         headerName: t("unno"),
-        headerClass: (reeferDangerousCargo || dangerousCargo) ? "header-with-asterisk" : "",
+        headerClass:
+          reeferDangerousCargo || dangerousCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1160,7 +1180,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogTop",
         headerName: t("oogTop"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1170,7 +1190,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogLeft",
         headerName: t("oogLeft"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1180,7 +1200,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogRight",
         headerName: t("oogRight"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1190,7 +1210,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogBack",
         headerName: t("oogBack"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1200,7 +1220,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "oogFront",
         headerName: t("oogFront"),
-        headerClass: (oogCargo || odCargo) ? "header-with-asterisk" : "",
+        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -1404,9 +1424,7 @@ const ProductManifest: React.FC = () => {
               })
             );
           } else {
-            showSuccess(
-              mes("success.rowsAdded", { count: newEntries.length })
-            );
+            showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
           }
         }
 
@@ -1977,12 +1995,6 @@ const ProductManifest: React.FC = () => {
               paginationPageSize={pageSize}
               paginationCurrentPage={currentPage}
               onChangePage={(currentPage, pageSize) => {
-                console.log(
-                  "Current Page:",
-                  currentPage,
-                  "Page Size:",
-                  pageSize
-                );
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
                 fetchDataCus(

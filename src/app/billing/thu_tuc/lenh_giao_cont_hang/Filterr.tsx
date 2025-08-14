@@ -16,6 +16,11 @@ import { IoSearchOutline } from "react-icons/io5";
 import { MdSwapHorizontalCircle } from "react-icons/md";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
+import Cselect from "@/components/basicUI/Cselect";
+import {
+  getEmptyReturnLocation,
+  getTransshipment,
+} from "@/services/selectTableApi";
 
 // Add ref type
 export interface FilterRef {
@@ -37,6 +42,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
     const [containerItems, setContainerItems] = useState<ContainerData>();
+    const [showEmptyReturnFields, setShowEmptyReturnFields] = useState(false);
+    const [selectTransitOptions, setSelectTransitOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
+    const [selectRelocationOptions, setSelectRelocationOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
 
     const handleSelectBarge = (barge: any) => {
       form.setFieldsValue({
@@ -48,6 +60,33 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         bargeYear: barge?.year,
         bargeTrip: barge?.trip,
       });
+    };
+    const fetchFiter = async () => {
+      try {
+        const searchFilter: any = [];
+        const resRelocation = await getEmptyReturnLocation(searchFilter);
+        setSelectRelocationOptions(resRelocation.data.data);
+        const resTRransit = await getTransshipment(searchFilter);
+        setSelectTransitOptions(resTRransit.data.data);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    };
+    useEffect(() => {
+      fetchFiter();
+    }, []);
+
+    const handleEmptyReturnCheckboxChange = (e: CheckboxChangeEvent) => {
+      const checked = e.target.checked;
+      setShowEmptyReturnFields(checked);
+      if (!checked) {
+        // Reset empty return fields when uncheck
+        form.setFieldsValue({
+          emptyReturnLocation: "",
+          returnDeadline: "",
+          emptyReturnNote: "",
+        });
+      }
     };
 
     const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
@@ -204,7 +243,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               {/* Col 1 */}
               <Col span={24}>
                 {/* Col 2 */}
-                <Row gutter={16}>
+                <Row gutter={6}>
                   <Col span={24}>
                     <Form.Item name="deliveryOrder">
                       <CInputLabel label={t("deliveryOrder")} />
@@ -212,7 +251,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
                   {!isExportContainer && (
                     <>
-                      <Col span={24}>
+                      <Col span={12}>
                         <Form.Item name="billOfLading">
                           <CInputLabel
                             label={t("billOfLading")}
@@ -235,7 +274,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   )}
                   {isExportContainer && (
                     <>
-                      <Col span={24}>
+                      <Col span={12}>
                         <Form.Item name="bookingNumber">
                           <CInputLabel
                             label={t("bookingNumber")}
@@ -255,7 +294,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       </Col>
                     </>
                   )}
-                  <Col span={24}>
+                  <Col span={12}>
                     <Form.Item name="containerNumber">
                       <CInputLabel
                         label={t("containerNumber")}
@@ -275,7 +314,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 </Row>
               </Col>
               <Col span={24}>
-                <Row gutter={16}>
+                <Row gutter={6}>
                   <Col span={12}>
                     <Form.Item
                       name="cutoffTime"
@@ -328,6 +367,62 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       />
                     </Form.Item>
                   </Col>
+                  <Col span={8}>
+                    <Form.Item name="isEmptyReturn" valuePropName="checked">
+                      <CcheckBox onChange={handleEmptyReturnCheckboxChange}>
+                        <span style={{ color: "orange", fontWeight: "bold" }}>
+                          {t("emptyReturnOrder")}
+                        </span>
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
+                  <Col span={16}>
+                    <Form.Item name="emptyReturnLocation">
+                      <Cselect
+                        showSearch
+                        label={t("emptyReturnLocation")}
+                        options={selectRelocationOptions}
+                      />
+                    </Form.Item>
+                  </Col>
+                  {showEmptyReturnFields && (
+                    <>
+                      <Col span={24}>
+                        <Form.Item
+                          name="returnDeadline"
+                          rules={[
+                            {
+                              required: true,
+                              message: t("returnDeadlineRequired"),
+                            },
+                          ]}
+                        >
+                          <CdatePicker
+                            allowClear
+                            label={
+                              <>
+                                {t("returnDeadline")}
+                                <span
+                                  style={{ color: "red", marginLeft: "4px" }}
+                                >
+                                  *
+                                </span>
+                              </>
+                            }
+                            style={{ width: "100%", height: 36 }}
+                            defaultValue={dayjs("2025-08-01 11:29:12")}
+                            showTime
+                            format="DD/MM/YYYY HH:mm:ss"
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24}>
+                        <Form.Item name="emptyReturnNote">
+                          <CInputLabel label={t("emptyReturnNote")} />
+                        </Form.Item>
+                      </Col>
+                    </>
+                  )}
                 </Row>
               </Col>
               <Col span={24}>
@@ -343,8 +438,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               </Col>
               <Col span={24}>
                 {/* Col 3 */}
-                <Row gutter={16}>
-                  <Col span={24}>
+                <Row gutter={6}>
+                  <Col span={12}>
                     <Form.Item
                       name="cargoOwner"
                       rules={[
@@ -363,7 +458,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       />
                     </Form.Item>
                   </Col>
-                  <Col span={24}>
+                  <Col span={12}>
                     <Form.Item name="idNumber">
                       <CInputLabel label={t("idNumber")} />
                     </Form.Item>
@@ -383,6 +478,25 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("note")} />
                     </Form.Item>
                   </Col>
+                  <Col span={12}>
+                    <Form.Item name="transshipment">
+                      <Cselect
+                        showSearch
+                        label={t("transshipment")}
+                        options={selectTransitOptions}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item name="port">
+                      <Cselect
+                        showSearch
+                        label={t("port")}
+                        options={selectRelocationOptions}
+                      />
+                    </Form.Item>
+                  </Col>
+
                   <Col span={24}>
                     <Divider
                       style={{

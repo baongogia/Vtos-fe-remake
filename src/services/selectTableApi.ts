@@ -133,7 +133,7 @@ export const getCargoTypeTable = (searchFilter: SearchFilter[] = []) => {
 //Phương án  (xài chung với phương án xuất)
 export const getModeTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/delivery-mode?${queryString}`);
+  return api.get(`/v1/category/delivery-mode${queryString}`);
 };
 //Phương án giao nhận (xài chung với phương án ra)
 export const getMethodTable = (searchFilter: SearchFilter[] = []) => {
@@ -409,27 +409,31 @@ export const getTransshipment = (searchFilter: SearchFilter[] = []) => {
   );
 };
 
-
 // Operator Type Operator
 export const getOperatorDropdown = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/dropdown/size-type-operator${queryString}`
-  );
+  return api.get(`/v1/dropdown/size-type-operator${queryString}`);
 };
 
 // Size Type Operator
 export const getSizeDropdown = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/dropdown/size-type-mapping${queryString}`
-  );
+  return api.get(`/v1/dropdown/size-type-mapping${queryString}`);
 };
 
 // Container Booking
 export const getBookingContainer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/dropdown/size-type-mapping${queryString}`
-  );
+  return api.get(`/v1/dropdown/size-type-mapping${queryString}`);
+};
+
+export const getMauBieuCuoc = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/tariff-template${queryString}`);
+};
+
+//AllJob Type Loại công việc
+export const getAllJobType = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/all-job-type${queryString}`);
 };

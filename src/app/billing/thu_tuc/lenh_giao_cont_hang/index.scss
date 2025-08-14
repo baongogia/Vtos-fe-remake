@@ -5,8 +5,8 @@
     }
   }
 }
-.order-info-card{
-  .ant-card-body{
+.order-info-card {
+  .ant-card-body {
     padding: 24px 5px !important;
   }
 }
@@ -114,8 +114,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 1200px;
-      margin: 0 auto;
 
       .ant-btn {
         min-width: 100px;
