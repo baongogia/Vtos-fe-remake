@@ -1,28 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import AttachedServicesGrid from "@/components/AttachedServicesGrid";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
-import InputPayer, { Payer } from "@/components/choosePayer";
 import { ContainerData } from "@/model/billing/containerData";
 import { getContainerData } from "@/services/billing/apti";
-import { FileTextOutlined, HomeOutlined } from "@ant-design/icons";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Card, Col, Form, Modal, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Modal, Row, Tooltip } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
+import { MdSwapHorizontalCircle } from "react-icons/md";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
-import {
-  getEmptyReturnLocation,
-  getTransshipment,
-} from "@/services/selectTableApi";
 
 // Add ref type
 export interface FilterRef {
@@ -32,15 +25,11 @@ export interface FilterRef {
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ setContainerListData, excludedIds, onPaymentTypeChange }, ref) => {
+  ({ setContainerListData, excludedIds }, ref) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
-    const [showEmptyReturnFields, setShowEmptyReturnFields] = useState(false);
     const [isExportContainer, setIsExportContainer] = useState(false);
-    const [hasAttachedService, setHasAttachedService] = useState(false);
-    const [payerName, setPayerName] = useState<string>("");
-    const [payerAddress, setPayerAddress] = useState("");
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
     const [selectedContainers, setSelectedContainers] = useState<
@@ -48,44 +37,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
     const [containerItems, setContainerItems] = useState<ContainerData>();
-    const [selectTransitOptions, setSelectTransitOptions] = useState<
-      { label: string; value: string }[]
-    >([]);
-    const [selectRelocationOptions, setSelectRelocationOptions] = useState<
-      { label: string; value: string }[]
-    >([]);
 
-    const paymentMethodOptions = [
-      {
-        value: "THU_NGAY",
-        label: t("paymentMethodOptions.collectImmediately"),
-      },
-      { value: "THU_SAU", label: t("paymentMethodOptions.payLater") },
-    ];
-    const fetchFiter = async () => {
-      try {
-        const searchFilter: any = [];
-        const resRelocation = await getEmptyReturnLocation(searchFilter);
-        setSelectRelocationOptions(resRelocation.data.data);
-        const resTRransit = await getTransshipment(searchFilter);
-        setSelectTransitOptions(resTRransit.data.data);
-      } catch (error) {
-        console.error("Error fetching filter data:", error);
-      }
-    };
-    useEffect(() => {
-      fetchFiter();
-    }, []);
-
-    const handleSelectPayer = (payer: Payer) => {
-      form.setFieldsValue({
-        paymentObject: payer?.cusCD,
-        paymentObjectName: payer?.cusName,
-        address: payer?.address,
-      });
-      setPayerName(payer?.cusName || "");
-      setPayerAddress(payer?.address || "");
-    };
     const handleSelectBarge = (barge: any) => {
       form.setFieldsValue({
         bargeInfo: barge?.name
@@ -113,40 +65,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }
     };
 
-    const handleEmptyReturnCheckboxChange = (e: CheckboxChangeEvent) => {
-      const checked = e.target.checked;
-      setShowEmptyReturnFields(checked);
-      if (!checked) {
-        // Reset empty return fields when uncheck
-        form.setFieldsValue({
-          emptyReturnLocation: "",
-          returnDeadline: "",
-          emptyReturnNote: "",
-        });
-      }
+    const handleExportContainerChange = () => {
+      setIsExportContainer((prev) => !prev);
+      form.setFieldsValue({ billOfLading: "" });
+      form.setFieldsValue({ bookingNumber: "" });
     };
-
-    const handleExportContainerChange = (e: CheckboxChangeEvent) => {
-      const checked = e.target.checked;
-      setIsExportContainer(checked);
-      // Clear the opposite field when switching
-      if (checked) {
-        form.setFieldsValue({ billOfLading: "" });
-      } else {
-        form.setFieldsValue({ bookingNumber: "" });
-      }
-    };
-
-    const handleAttachedServiceChange = (e: CheckboxChangeEvent) => {
-      const checked = e.target.checked;
-      setHasAttachedService(checked);
-    };
-    const displayPayerName = payerName
-      ? payerName
-      : `${t("paymentObjectName")}`;
-    const displayPayerAddress = payerAddress?.trim()
-      ? payerAddress
-      : `${t("address")}`;
 
     const handleSearchContainer = () => {
       setIsContainerModalVisible(true);
@@ -200,7 +123,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return true;
         } catch (error: any) {
           console.log("Form validation error:", error);
-
           return false;
         }
       },
@@ -248,13 +170,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }
     }, [containerItems, setContainerListData]);
 
-    // Add handler for payment method change
-    const handlePaymentMethodChange = (value: string) => {
-      if (onPaymentTypeChange) {
-        onPaymentTypeChange(value);
-      }
-    };
-
     return (
       <>
         <Form
@@ -262,143 +177,32 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           layout="vertical"
           className="order-form"
           onFinish={handleFormSubmit}
+          initialValues={{
+            cutoffTime: dayjs().startOf("day"),
+            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
+          }}
         >
-          <Card className="order-info-card">
+          <Card
+            className="order-info-card"
+            title="Thông tin lệnh - Giao container hàng"
+            headStyle={{
+              background:
+                "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
+              textAlign: "center",
+              textTransform: "uppercase",
+              fontSize: "16px",
+              fontWeight: "bold",
+              color: "white", // White text for better contrast
+              padding: "12px",
+            }}
+            bodyStyle={{
+              padding: "24px 5px !important",
+            }}
+          >
             {/* Layout */}
             <Row gutter={16} className="order-form-row">
-              <Col span={24}>
-                <Row gutter={16}>
-                  <Col span={8}>
-                    <Form.Item name="orderDate">
-                      <CdatePicker
-                        label={t("orderDate")}
-                        style={{ width: "100%", height: 36 }}
-                        defaultValue={dayjs("2025-08-01 11:29:12")}
-                        showTime
-                        format="DD/MM/YYYY HH:mm:ss"
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="isExportContainer" valuePropName="checked">
-                      <CcheckBox onChange={handleExportContainerChange}>
-                        {t("exportContainer")}
-                      </CcheckBox>
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item
-                      name="hasAttachedService"
-                      valuePropName="checked"
-                    >
-                      <CcheckBox onChange={handleAttachedServiceChange}>
-                        {t("attachedService")}
-                      </CcheckBox>
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Col>
               {/* Col 1 */}
-              <Col span={8}>
-                <Row>
-                  <Col span={24}>
-                    <Form.Item
-                      name="cutoffTime"
-                      rules={[
-                        { required: true, message: t("cutoffTimeRequired") },
-                      ]}
-                    >
-                      <CdatePicker
-                        allowClear
-                        label={
-                          <>
-                            {t("cutoffTime")}
-                            <span style={{ color: "red", marginLeft: "4px" }}>
-                              *
-                            </span>
-                          </>
-                        }
-                        style={{ width: "100%", height: 36 }}
-                        defaultValue={dayjs("2025-08-01 11:29:12")}
-                        showTime
-                        format="DD/MM/YYYY HH:mm:ss"
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24}>
-                    <Form.Item
-                      name="freeTimeForContainer"
-                      rules={[
-                        { required: true, message: t("freeTimeRequired") },
-                      ]}
-                    >
-                      <CdatePicker
-                        allowClear
-                        label={
-                          <>
-                            {t("freeTimeForContainer")}
-                            <span style={{ color: "red", marginLeft: "4px" }}>
-                              *
-                            </span>
-                          </>
-                        }
-                        style={{ width: "100%", height: 36 }}
-                        defaultValue={dayjs("2025-08-01 11:29:12")}
-                        showTime
-                        format="DD/MM/YYYY HH:mm:ss"
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={6}>
-                    <Form.Item name="isEmptyReturn" valuePropName="checked">
-                      <CcheckBox onChange={handleEmptyReturnCheckboxChange}>
-                        <span style={{ color: "orange", fontWeight: "bold" }}>
-                          {t("emptyReturnOrder")}
-                        </span>
-                      </CcheckBox>
-                    </Form.Item>
-                  </Col>
-                  <Col span={18}>
-                    <Form.Item name="emptyReturnLocation">
-                      <Cselect
-                        showSearch
-                        label={t("emptyReturnLocation")}
-                        options={selectRelocationOptions}
-                      />
-                    </Form.Item>
-                  </Col>
-                  {showEmptyReturnFields && (
-                    <Col span={24}>
-                      <Form.Item
-                        name="returnDeadline"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("returnDeadlineRequired"),
-                          },
-                        ]}
-                      >
-                        <CdatePicker
-                          allowClear
-                          label={
-                            <>
-                              {t("returnDeadline")}
-                              <span style={{ color: "red", marginLeft: "4px" }}>
-                                *
-                              </span>
-                            </>
-                          }
-                          style={{ width: "100%", height: 36 }}
-                          defaultValue={dayjs("2025-08-01 11:29:12")}
-                          showTime
-                          format="DD/MM/YYYY HH:mm:ss"
-                        />
-                      </Form.Item>
-                    </Col>
-                  )}
-                </Row>
-              </Col>
-              <Col span={8}>
+              <Col span={24}>
                 {/* Col 2 */}
                 <Row gutter={16}>
                   <Col span={24}>
@@ -407,21 +211,49 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                   {!isExportContainer && (
-                    <Col span={24}>
-                      <Form.Item name="billOfLading">
-                        <CInputLabel
-                          label={t("billOfLading")}
-                          onPressEnter={handleBillOfLadingEnter}
-                        />
-                      </Form.Item>
-                    </Col>
+                    <>
+                      <Col span={24}>
+                        <Form.Item name="billOfLading">
+                          <CInputLabel
+                            label={t("billOfLading")}
+                            placeholder="Nhập số vận đơn sau đó nhấn Enter"
+                            onPressEnter={handleBillOfLadingEnter}
+                            suffix={
+                              <Tooltip title="Chuyển đổi sang số booking">
+                                <MdSwapHorizontalCircle
+                                  color="orange"
+                                  style={{ cursor: "pointer" }}
+                                  size={20}
+                                  onClick={handleExportContainerChange}
+                                />
+                              </Tooltip>
+                            }
+                          />
+                        </Form.Item>
+                      </Col>
+                    </>
                   )}
                   {isExportContainer && (
-                    <Col span={24}>
-                      <Form.Item name="bookingNumber">
-                        <CInputLabel label={t("bookingNumber")} />
-                      </Form.Item>
-                    </Col>
+                    <>
+                      <Col span={24}>
+                        <Form.Item name="bookingNumber">
+                          <CInputLabel
+                            label={t("bookingNumber")}
+                            placeholder="Nhập số booking sau đó nhấn Enter"
+                            suffix={
+                              <Tooltip title="Chuyển đổi sang số vận đơn">
+                                <MdSwapHorizontalCircle
+                                  color="orange"
+                                  style={{ cursor: "pointer" }}
+                                  size={20}
+                                  onClick={handleExportContainerChange}
+                                />
+                              </Tooltip>
+                            }
+                          />
+                        </Form.Item>
+                      </Col>
+                    </>
                   )}
                   <Col span={24}>
                     <Form.Item name="containerNumber">
@@ -440,32 +272,76 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       />
                     </Form.Item>
                   </Col>
-                  <Col span={6}>
-                    <Form.Item name="barge" valuePropName="checked">
-                      <CcheckBox onChange={handleBargeCheckboxChange}>
-                        {t("barge")}
-                      </CcheckBox>
-                    </Form.Item>
-                  </Col>
-                  <Col span={18}>
-                    <Form.Item name="bargeInfo">
-                      <InputBarge
-                        onSelectBarge={handleSelectBarge}
-                        disabled={!showBargeInput}
+                </Row>
+              </Col>
+              <Col span={24}>
+                <Row gutter={16}>
+                  <Col span={12}>
+                    <Form.Item
+                      name="cutoffTime"
+                      rules={[
+                        { required: true, message: t("cutoffTimeRequired") },
+                      ]}
+                    >
+                      <CdatePicker
+                        allowClear
+                        label={
+                          <>
+                            {t("cutoffTime")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                        style={{ width: "100%", height: 36 }}
+                        showTime
+                        format="DD/MM/YYYY HH:mm:ss"
+                        disabledDate={(current) =>
+                          current && current < dayjs().startOf("day")
+                        }
                       />
                     </Form.Item>
                   </Col>
-                  {showEmptyReturnFields && (
-                    <Col span={24}>
-                      <Form.Item name="emptyReturnNote">
-                        <CInputLabel label={t("emptyReturnNote")} />
-                      </Form.Item>
-                    </Col>
-                  )}
+                  <Col span={12}>
+                    <Form.Item
+                      name="freeTimeForContainer"
+                      rules={[
+                        { required: true, message: t("freeTimeRequired") },
+                      ]}
+                    >
+                      <CdatePicker
+                        allowClear
+                        label={
+                          <>
+                            {t("freeTimeForContainer")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                        style={{ width: "100%", height: 36 }}
+                        showTime
+                        format="DD/MM/YYYY HH:mm:ss"
+                        disabledDate={(current) =>
+                          current && current < dayjs().startOf("day")
+                        }
+                      />
+                    </Form.Item>
+                  </Col>
                 </Row>
               </Col>
-
-              <Col span={8}>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Thông tin chủ hàng
+                </Divider>
+              </Col>
+              <Col span={24}>
                 {/* Col 3 */}
                 <Row gutter={16}>
                   <Col span={24}>
@@ -487,17 +363,17 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       />
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={24}>
                     <Form.Item name="idNumber">
                       <CInputLabel label={t("idNumber")} />
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={12}>
                     <Form.Item name="representativeName">
                       <CInputLabel label={t("representativeName")} />
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={12}>
                     <Form.Item name="email">
                       <CInputLabel label={t("email")} />
                     </Form.Item>
@@ -507,34 +383,37 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("note")} />
                     </Form.Item>
                   </Col>
-                  <Col span={12}>
-                    <Form.Item name="transshipment">
-                      <Cselect
-                        showSearch
-                        label={t("transshipment")}
-                        options={selectTransitOptions}
-                      />
+                  <Col span={24}>
+                    <Divider
+                      style={{
+                        color: "orange",
+                        fontWeight: "bold",
+                        borderColor: "orange",
+                      }}
+                    >
+                      Phương thức vận chuyển
+                    </Divider>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="barge" valuePropName="checked">
+                      <CcheckBox onChange={handleBargeCheckboxChange}>
+                        {t("barge")}
+                      </CcheckBox>
                     </Form.Item>
                   </Col>
-                  <Col span={12}>
-                    <Form.Item name="port">
-                      <Cselect
-                        showSearch
-                        label={t("port")}
-                        options={selectRelocationOptions}
+                  <Col span={18}>
+                    <Form.Item name="bargeInfo">
+                      <InputBarge
+                        onSelectBarge={handleSelectBarge}
+                        disabled={!showBargeInput}
                       />
                     </Form.Item>
                   </Col>
                 </Row>
               </Col>
-              {hasAttachedService && (
-                <Col span={24}>
-                  <AttachedServicesGrid isVisible={hasAttachedService} />
-                </Col>
-              )}
             </Row>
           </Card>
-          <Card
+          {/* <Card
             style={{
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
               borderRadius: 8,
@@ -596,7 +475,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 </Col>
               </Row>
             </Col>
-          </Card>
+          </Card> */}
         </Form>
 
         <Modal
