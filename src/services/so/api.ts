@@ -286,7 +286,3 @@ export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
 };
 
 
-// Lenh ha cont rong
-export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
-  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong/save-credit", data);
-};

@@ -408,3 +408,28 @@ export const getTransshipment = (searchFilter: SearchFilter[] = []) => {
     `/v1/billing/thu-tuc/lenh-giao-cont-hang/transit${queryString}`
   );
 };
+
+
+// Operator Type Operator
+export const getOperatorDropdown = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/dropdown/size-type-operator${queryString}`
+  );
+};
+
+// Size Type Operator
+export const getSizeDropdown = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/dropdown/size-type-mapping${queryString}`
+  );
+};
+
+// Container Booking
+export const getBookingContainer = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/dropdown/size-type-mapping${queryString}`
+  );
+};
