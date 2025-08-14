@@ -6898,6 +6898,7 @@
   },
   "Tally": {
     "shipName": "Tên tàu",
+    "all": "Tất cả",
     "shipCode": "Mã tàu",
     "voyage": "Chuyến",
     "noContainerData": "Không có dữ liệu container",
@@ -6934,7 +6935,14 @@
     "selectBay": "Chọn Bay",
     "selectedBay": "Bay đã chọn:",
     "cancel": "Hủy",
-    "hatch": "Khoang"
+    "hatch": "Khoang",
+    "select": "Chọn",
+    "clickToSelect": "Nhấp để chọn",
+    "selectShip": "Chọn tàu",
+    "additionalInfo": "Bộ lọc",
+    "infoSaved": "Đã lưu thông tin",
+    "additionalInfoSaved": "Bộ lọc đã được lưu thành công.",
+    "save": "Lưu"
   },
   "Gate": {
     "commandInfo": {

@@ -208,49 +208,42 @@ export default function Profile({ setProfileModalOpen }: ProfileProps) {
               </span>
               <span className="card-role">{userProfile?.group || ""}</span>
               <div className="profile-fields">
-                {["email", "phone", "birthDay", "group", "userName"].map(
-                  (field) => {
-                    let icon, label, value;
-                    switch (field) {
-                      case "email":
-                        icon = <FaEnvelope />;
-                        label = "Email";
-                        value = userProfile?.email || "Không có";
-                        break;
-                      case "phone":
-                        icon = <FaPhone />;
-                        label = "Số điện thoại";
-                        value = userProfile?.phone || "Không có";
-                        break;
-                      case "birthDay":
-                        icon = <FaCalendarAlt />;
-                        label = "Ngày sinh";
-                        value = userProfile?.birthDay || "Không có";
-                        break;
-                      case "group":
-                        icon = <FaUsers />;
-                        label = "Nhóm";
-                        value = userProfile?.group || "Không có";
-                        break;
-                      case "userName":
-                        icon = <FaUser />;
-                        label = "Tên người dùng";
-                        value = userProfile?.userName || "Không có";
-                        break;
-                    }
-                    return (
-                      <p
-                        key={field}
-                        className={showReset ? "slide-out" : "slide-in"}
-                      >
-                        <strong>
-                          {icon} {label}
-                        </strong>
-                        <span>{value}</span>
-                      </p>
-                    );
+                {["email", "phone", "birthDay", "userName"].map((field) => {
+                  let icon, label, value;
+                  switch (field) {
+                    case "email":
+                      icon = <FaEnvelope />;
+                      label = "Email";
+                      value = userProfile?.email || "Không có";
+                      break;
+                    case "phone":
+                      icon = <FaPhone />;
+                      label = "Số điện thoại";
+                      value = userProfile?.phone || "Không có";
+                      break;
+                    case "birthDay":
+                      icon = <FaCalendarAlt />;
+                      label = "Ngày sinh";
+                      value = userProfile?.birthDay || "Không có";
+                      break;
+                    case "userName":
+                      icon = <FaUser />;
+                      label = "Tên người dùng";
+                      value = userProfile?.userName || "Không có";
+                      break;
                   }
-                )}
+                  return (
+                    <p
+                      key={field}
+                      className={showReset ? "slide-out" : "slide-in"}
+                    >
+                      <strong>
+                        {icon} {label}
+                      </strong>
+                      <span>{value}</span>
+                    </p>
+                  );
+                })}
               </div>
             </div>
 

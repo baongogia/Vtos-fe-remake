@@ -33,11 +33,14 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
   const [inputValue, setInputValue] = useState("");
+  const [selectedShipData, setSelectedShipData] =
+    useState<dtoVesselSchedule | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
   const [loading, setLoading] = useState(false); // Thêm state loading
   const [activeTabKey, setActiveTabKey] = useState("1"); // Track tab hiện tại
+  const [isHovered, setIsHovered] = useState(false); // Track hover state
 
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
@@ -58,6 +61,15 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     } else {
       setInputValue(e.target.value);
     }
+  };
+
+  // Hàm xử lý hover
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
   };
 
   const fetchDataCus = useCallback(async () => {
@@ -97,10 +109,9 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     const selectedData = event.data;
     const shipKeyData = event.data.shipKey;
     localStorage.setItem("shipKey", shipKeyData);
-    // const storageEvent = new Event("localStorageUpdate");
-    // window.dispatchEvent(storageEvent);
-    const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
+    const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.imVoy}/${selectedData.exVoy}`;
     setInputValue(formattedValue);
+    setSelectedShipData(selectedData);
     if (onSelectShip) {
       onSelectShip(selectedData);
     }
@@ -113,10 +124,9 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       const selectedData = selectedNodes[0].data;
       const shipKeyData = selectedNodes[0].data.shipKey;
       localStorage.setItem("shipKey", shipKeyData);
-      // const storageEvent = new Event("localStorageUpdate");
-      // window.dispatchEvent(storageEvent);
-      const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
+      const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.imVoy}/${selectedData.exVoy}`;
       setInputValue(formattedValue);
+      setSelectedShipData(selectedData);
       if (onSelectShip) {
         onSelectShip(selectedData);
       }
@@ -127,6 +137,13 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const handleCancel = () => {
     setIsModalOpen(false);
   };
+
+  // Hàm format thời gian
+  const formatDateTime = (date: Date | null | undefined) => {
+    if (!date) return "";
+    return dayjs(date).format("DD/MM/YYYY HH:mm");
+  };
+
   // Dịch các cột qua i18n
   const columnDefs = useMemo<ColDef[]>(
     () => [
@@ -240,22 +257,56 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   return (
     <div className="modalChooseShip">
-      <Input
-        placeholder={t("selectShip")}
-        value={inputValue}
-        className="input-container"
-        onClick={showModal}
-        onChange={handleInputChange}
-        prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
-        suffix={
-          <MdChangeCircle
-            size={20}
-            style={{ color: "#EFB008" }}
-            onClick={showModal}
-          />
-        }
-        disabled={disabled}
-      />
+      <div
+        className="ship-input-wrapper"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <Input
+          placeholder={t("selectShip")}
+          value={inputValue}
+          className="input-container"
+          onClick={showModal}
+          onChange={handleInputChange}
+          prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
+          suffix={
+            <MdChangeCircle
+              size={20}
+              style={{ color: "#EFB008" }}
+              onClick={showModal}
+            />
+          }
+          disabled={disabled}
+        />
+        {selectedShipData && (
+          <div className={`ship-info-panel ${isHovered ? "show" : ""}`}>
+            <div className="ship-info-row">
+              <div className="ship-info-item">
+                <span className="info-label">Năm:</span>
+                <span className="info-value">
+                  {selectedShipData.shipYear || "N/A"}
+                </span>
+              </div>
+              <div className="ship-info-item">
+                <span className="info-label">Chuyến:</span>
+                <span className="info-value">
+                  {selectedShipData.shipVoy || "N/A"}
+                </span>
+              </div>
+            </div>
+            {selectedShipData.berthDate && (
+              <div className="ship-info-row">
+                <div className="ship-info-item">
+                  <span className="info-label">Thời gian cập bến:</span>
+                  <span className="info-value">
+                    {formatDateTime(selectedShipData.berthDate)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <Modal
         title={t("selectShip")}
         open={isModalOpen}

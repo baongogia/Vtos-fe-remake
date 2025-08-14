@@ -1084,6 +1084,121 @@ function LayoutContent({
         </section>
       </CloseOpenModal>
     );
+  } else if (layoutType === 113) {
+    return (
+      <CloseOpenModal
+        layoutType={113}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
+        <section
+          style={{
+            width: "100vw",
+            height: "calc(100vh - 80px)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1vh",
+            padding: "1vh",
+            boxSizing: "border-box",
+            overflow: "visible",
+          }}
+        >
+          {/* Content1 - Auto height based on content */}
+          <section
+            className={`content1 ${
+              option?.hideContent === 1 ? "hideContent" : ""
+            }`}
+            style={{
+              width: "100%",
+              minHeight: "50px",
+              backgroundColor: "#fff",
+              padding: "1vh",
+              borderRadius: "0.8vh",
+              border: "1px solid #e0e0e0",
+              boxSizing: "border-box",
+              overflow: "hidden",
+              display: option?.hideContent === 1 ? "none" : "block",
+              flexShrink: 0,
+            }}
+          >
+            {content1}
+          </section>
+
+          {/* Main content area - remaining space */}
+          <section
+            style={{
+              width: "100%",
+              flex: 1,
+              display: "flex",
+              gap: "1vh",
+              boxSizing: "border-box",
+              minHeight: 0,
+            }}
+          >
+            {/* Content2 - 25% of main area */}
+            <section
+              className={`content2 ${
+                option?.hideContent === 2 ? "hideContent" : ""
+              }`}
+              style={{
+                width: "25%",
+                backgroundColor: "#fff",
+                padding: "1vh",
+                borderRadius: "0.8vh",
+                border: "1px solid #e0e0e0",
+                boxSizing: "border-box",
+                overflow: "auto",
+                display: option?.hideContent === 2 ? "none" : "block",
+                minHeight: 0,
+              }}
+            >
+              {content2}
+            </section>
+
+            {/* Content3 - 75% of main area */}
+            <section
+              className={`content3 ${
+                option?.hideContent === 3 ? "hideContent" : ""
+              }`}
+              style={{
+                width: "75%",
+                backgroundColor: "#fff",
+                padding: "1vh",
+                borderRadius: "0.8vh",
+                border: "1px solid #e0e0e0",
+                boxSizing: "border-box",
+                overflow: "auto",
+                display: option?.hideContent === 3 ? "none" : "block",
+                minHeight: 0,
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+
+          {/* Content4 - Optional bottom section */}
+          {content4 && option?.hideContent !== 4 && (
+            <section
+              className={`content4 ${
+                option?.hideContent === 4 ? "hideContent" : ""
+              }`}
+              style={{
+                width: "100%",
+                height: "auto",
+                backgroundColor: "#fff",
+                padding: "1vh",
+                borderRadius: "0.8vh",
+                border: "1px solid #e0e0e0",
+                boxSizing: "border-box",
+                display: option?.hideContent === 4 ? "none" : "block",
+              }}
+            >
+              {content4}
+            </section>
+          )}
+        </section>
+      </CloseOpenModal>
+    );
   }
   return null;
 }

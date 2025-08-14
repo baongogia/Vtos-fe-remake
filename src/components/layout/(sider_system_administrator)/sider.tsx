@@ -49,6 +49,7 @@ export default function SiderSA() {
 
   const menuMapping: MenuMapping = {
     nguoi_dung: { icon: <AiOutlineUser />, title: t("title_group_1") },
+    cau_hinh_menu: { icon: <AiOutlineSetting />, title: t("title_group_2") },
     nhom_nguoi_dung: {
       icon: <AiOutlineUsergroupAdd />,
       title: t("title_group_2"),

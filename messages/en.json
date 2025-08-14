@@ -7086,7 +7086,15 @@
     "selectBay": "Select Bay",
     "selectedBay": "Selected Bay:",
     "cancel": "Cancel",
-    "hatch": "Hatch"
+    "hatch": "Hatch",
+    "select": "Select",
+    "generalInfo": "General Info",
+    "clickToSelect": "Click to select",
+    "selectShip": "Select Ship",
+    "additionalInfo": "Additional Information",
+    "infoSaved": "Information Saved",
+    "additionalInfoSaved": "Additional information has been saved successfully.",
+    "save": "Save"
   },
   "Gate": {
     "commandInfo": {
