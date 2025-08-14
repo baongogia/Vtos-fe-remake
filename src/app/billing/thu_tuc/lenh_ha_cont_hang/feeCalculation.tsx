@@ -59,14 +59,8 @@ export default function FeeCalculation({
   const gridRef = useRef<AgGridReact>(null);
   const containerGridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
-  const [showFeeGrid, setShowFeeGrid] = useState(true);
-  const [selectedPayer, setSelectedPayer] = useState<PayerData | null>({
-    cusCD: "1234567890",
-    cusName: "Nguyen Van A",
-    address: "123 Nguyen Van Linh, Q9, TP.HCM",
-    vatCode: "1234567890",
-    paymentType: "THU_NGAY",
-  });
+  const [showFeeGrid, setShowFeeGrid] = useState(false);
+  const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedFeeId, setSelectedFeeId] = useState<string>("");
   const [feeData, setFeeData] = useState<FeeData[]>([

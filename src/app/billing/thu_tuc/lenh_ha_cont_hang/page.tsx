@@ -10,7 +10,7 @@ import { Button, Steps } from "antd";
 import { ContainerData } from "@/model/billing/containerData";
 
 import { useTranslations } from "next-intl";
-import { showError } from "@/hooks/useNotification";
+import { showError, showWarning } from "@/hooks/useNotification";
 import { useReactToPrint } from "react-to-print";
 import PaymentComplete from "@/components/PaymentComplete";
 import { PrintAllTemplates } from "./PrintAllTemplates";
@@ -83,6 +83,11 @@ export default function UnloadCont() {
   const handleNext = async () => {
     if (currentStep === 0) {
       try {
+        const isValid = listRef.current?.validateRows();
+        if (!isValid) {
+          showWarning(t("enterAllInfo"));
+          return;
+        }
         setCurrentStep(currentStep + 1);
       } catch (error) {
         showError(t("Filter.validationError"));

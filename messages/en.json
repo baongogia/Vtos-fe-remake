@@ -7793,13 +7793,12 @@
     "class": "CLASS",
     "unno": "UNNO",
     "warning": {
-      "dangerousCargoRequired": "Dangerous cargo: Required to enter {fields}",
-      "reeferDangerousCargoRequired": "Reefer dangerous cargo: Required to enter {fields}",
-      "oogCargoRequired": "Out-of-gauge cargo: Required to enter {fields}",
-      "odCargoRequired": "Out-of-gauge and dangerous cargo: Required to enter {fields}"
+      "Required": "Please enter {fields}"
     },
     "back": "Back",
-    "next": "Next"
+    "next": "Next",
+    "cargoTypeDetail": "Cargo Type Detail",
+    "enterAllInfo": "Please enter required info!"
   },
   "SiderBilling": {
     "billing": "Billing",

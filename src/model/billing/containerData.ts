@@ -47,4 +47,13 @@ export interface ContainerData {
   cmdCd?: string;
   transist?: string;
   terminalCd?: string;
+  class?: string;
+  unno?: string;
+  oogTop?: string;
+  oogLeft?: string;
+  oogRight?: string;
+  oogBack?: string;
+  oogFront?: string;
+  vent?: string;
+  ventUnit?: string;
 }
