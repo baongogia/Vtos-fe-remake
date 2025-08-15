@@ -6944,7 +6944,22 @@
     "additionalInfo": "Bộ lọc",
     "infoSaved": "Đã lưu thông tin",
     "additionalInfoSaved": "Bộ lọc đã được lưu thành công.",
-    "save": "Lưu"
+    "save": "Lưu",
+    "workerTeamName": "Tổ đội công nhân",
+    "equipmentName": "Thiết bị",
+    "filterButton": "Bộ lọc",
+    "bay": "Bay",
+    "direction": "Hướng",
+    "code": "Mã",
+    "name": "Tên",
+    "clearFilter": "Xóa bộ lọc",
+    "filterCleared": "Bộ lọc đã được xóa",
+    "filterApplied": "Bộ lọc đã được áp dụng",
+    "confirm": "Xác nhận",
+    "containerSelectedMessage": "Container được chọn là",
+    "baySelectedMessage": "Đã chọn Bay",
+    "filterSection": "Bộ lọc",
+    "directionSection": "Hướng"
   },
   "Gate": {
     "commandInfo": {

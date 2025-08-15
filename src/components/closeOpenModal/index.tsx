@@ -105,6 +105,13 @@ const LAYOUT_CONFIG: Record<number, LayoutConfig> = {
     ratios: [1, 7, 3],
     widths: ["70%", "30%"],
   },
+  113: {
+    type: "complex-113",
+    panels: ["content1", "content2", "content3"],
+    ratios: [2, 3, 5],
+    widths: ["20%", "30%", "50%"],
+    adjustable: true,
+  },
 };
 
 export default function CloseOpenModal({
@@ -125,7 +132,7 @@ export default function CloseOpenModal({
   // Lấy cấu hình layout hiện tại
   const currentLayout = LAYOUT_CONFIG[layoutType];
 
-  // --- FULLSCREEN API HANDLING ---
+  // --- FULLSCREEN API HANDLING - Được tối ưu hóa ---
   useEffect(() => {
     const handleFullscreenChange = () => {
       // Check for fullscreen element with browser prefix support
@@ -137,39 +144,46 @@ export default function CloseOpenModal({
       );
 
       setFullScreenMode(isFullScreen);
+
+      // Tối ưu hóa việc xử lý body styles
       if (isFullScreen) {
         document.body.classList.add("fullscreen-app");
-        // Ngăn scroll body khi full-screen
-        document.body.style.overflow = "hidden";
+        // Chỉ set overflow hidden khi thực sự cần thiết
+        if (document.body.style.overflow !== "hidden") {
+          document.body.style.overflow = "hidden";
+        }
       } else {
         document.body.classList.remove("fullscreen-app");
-        // Khôi phục scroll body
-        document.body.style.overflow = "";
+        // Khôi phục scroll body một cách an toàn
+        if (document.body.style.overflow === "hidden") {
+          document.body.style.overflow = "";
+        }
       }
     };
 
     // Add event listeners for all browser prefixes
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
-    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+    const events = [
+      "fullscreenchange",
+      "webkitfullscreenchange",
+      "mozfullscreenchange",
+      "MSFullscreenChange",
+    ];
+
+    events.forEach((event) => {
+      document.addEventListener(event, handleFullscreenChange);
+    });
 
     return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener(
-        "webkitfullscreenchange",
-        handleFullscreenChange
-      );
-      document.removeEventListener(
-        "mozfullscreenchange",
-        handleFullscreenChange
-      );
-      document.removeEventListener(
-        "MSFullscreenChange",
-        handleFullscreenChange
-      );
+      // Cleanup event listeners
+      events.forEach((event) => {
+        document.removeEventListener(event, handleFullscreenChange);
+      });
+
+      // Cleanup body styles
       document.body.classList.remove("fullscreen-app");
-      document.body.style.overflow = "";
+      if (document.body.style.overflow === "hidden") {
+        document.body.style.overflow = "";
+      }
     };
   }, []);
 
@@ -208,18 +222,32 @@ export default function CloseOpenModal({
 
           if (toggleInput[contentIndex] || isHiddenByOption) {
             el.classList.add("hide");
-            // Xóa style inline nếu có để CSS hoạt động
-            el.style.removeProperty("opacity");
-            el.style.removeProperty("transform");
-            el.style.removeProperty("pointer-events");
-            el.style.removeProperty("overflow");
+            // Tối ưu hóa: chỉ xóa style inline khi cần thiết
+            const inlineStyles = [
+              "opacity",
+              "transform",
+              "pointer-events",
+              "overflow",
+            ];
+            inlineStyles.forEach((style) => {
+              if (el.style[style as any]) {
+                el.style.removeProperty(style);
+              }
+            });
           } else {
             el.classList.remove("hide");
-            // Xóa style inline nếu có để CSS hoạt động
-            el.style.removeProperty("opacity");
-            el.style.removeProperty("transform");
-            el.style.removeProperty("pointer-events");
-            el.style.removeProperty("overflow");
+            // Tối ưu hóa: chỉ xóa style inline khi cần thiết
+            const inlineStyles = [
+              "opacity",
+              "transform",
+              "pointer-events",
+              "overflow",
+            ];
+            inlineStyles.forEach((style) => {
+              if (el.style[style as any]) {
+                el.style.removeProperty(style);
+              }
+            });
           }
         }
       });
@@ -229,14 +257,14 @@ export default function CloseOpenModal({
   useEffect(() => {
     // Xác định layoutType nào có thể toggle panel
     const togglePanelLayouts = [
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 113,
     ];
     if (togglePanelLayouts.includes(layoutType)) {
       setPushPanel(true);
     }
 
     // Xác định layoutType nào có thể fullscreen
-    const fullscreenLayouts = [1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15];
+    const fullscreenLayouts = [1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15, 113];
     if (fullscreenLayouts.includes(layoutType)) {
       setFullScreenEnabled(true);
     }
@@ -289,6 +317,18 @@ export default function CloseOpenModal({
           );
           targetPanel = sortedPanels[0];
         }
+      } else if (layoutType === 113) {
+        // Layout 113: ưu tiên đóng content2 (panel ở giữa)
+        targetPanel = closeablePanels.find(
+          (panel) => panel.panel === "content2"
+        );
+        if (!targetPanel) {
+          // Fallback: ưu tiên panel có tỉ lệ nhỏ hơn
+          const sortedPanels = closeablePanels.sort(
+            (a, b) => a.ratio - b.ratio
+          );
+          targetPanel = sortedPanels[0];
+        }
       } else {
         // Các layout type khác: ưu tiên panel có tỉ lệ nhỏ hơn
         const sortedPanels = closeablePanels.sort((a, b) => a.ratio - b.ratio);
@@ -319,32 +359,40 @@ export default function CloseOpenModal({
       containerRef.current?.parentElement || document.documentElement;
 
     if (!fullScreenMode) {
-      // Request fullscreen with browser prefix support
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-      } else if ((elem as any).mozRequestFullscreen) {
-        // Firefox
-        (elem as any).mozRequestFullscreen();
-      } else if ((elem as any).webkitRequestFullscreen) {
-        // Chrome, Safari
-        (elem as any).webkitRequestFullscreen();
-      } else if ((elem as any).msRequestFullscreen) {
-        // IE/Edge
-        (elem as any).msRequestFullscreen();
+      // Request fullscreen with browser prefix support - được tối ưu hóa
+      try {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen();
+        } else if ((elem as any).webkitRequestFullscreen) {
+          // Chrome, Safari
+          (elem as any).webkitRequestFullscreen();
+        } else if ((elem as any).mozRequestFullscreen) {
+          // Firefox
+          (elem as any).mozRequestFullscreen();
+        } else if ((elem as any).msRequestFullscreen) {
+          // IE/Edge
+          (elem as any).msRequestFullscreen();
+        }
+      } catch (error) {
+        console.warn("Fullscreen request failed:", error);
       }
     } else {
-      // Exit fullscreen with browser prefix support
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if ((document as any).mozCancelFullScreen) {
-        // Firefox
-        (document as any).mozCancelFullScreen();
-      } else if ((document as any).webkitExitFullscreen) {
-        // Chrome, Safari
-        (document as any).webkitExitFullscreen();
-      } else if ((document as any).msExitFullscreen) {
-        // IE/Edge
-        (document as any).msExitFullscreen();
+      // Exit fullscreen with browser prefix support - được tối ưu hóa
+      try {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          // Chrome, Safari
+          (document as any).webkitExitFullscreen();
+        } else if ((document as any).mozCancelFullScreen) {
+          // Firefox
+          (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+          // IE/Edge
+          (document as any).msExitFullscreen();
+        }
+      } catch (error) {
+        console.warn("Exit fullscreen failed:", error);
       }
     }
   };
@@ -441,6 +489,14 @@ export default function CloseOpenModal({
           { panel: "content4", position: "bottom", ratio: 1 }
         );
         break;
+      case "complex-113":
+        // Layout 113: complex layout with 3 panels in a row
+        closeablePanels.push(
+          { panel: "content1", position: "left", ratio: 2 },
+          { panel: "content2", position: "left", ratio: 3 },
+          { panel: "content3", position: "right", ratio: 5 }
+        );
+        break;
     }
 
     // Lọc ra chỉ những panel thực sự tồn tại trong DOM
@@ -457,21 +513,19 @@ export default function CloseOpenModal({
         }`}
       >
         <div className="close-open-modal__content">{children}</div>
-        {!fullScreenMode && (
-          <FloatButton
-            setToggleInput={setToggleInput}
-            toggleInput={toggleInput}
-            pushPanel={pushPanel}
-            fullScreenEnabled={fullScreenEnabled}
-            handleFullScreenToggle={handleFullScreenToggle}
-            handleToggle={handleToggle}
-            layoutType={layoutType}
-            isOpen={isOpen}
-            key={1}
-            fullScreen={fullScreenMode}
-            hideContent={hideContent}
-          />
-        )}
+        <FloatButton
+          setToggleInput={setToggleInput}
+          toggleInput={toggleInput}
+          pushPanel={pushPanel}
+          fullScreenEnabled={fullScreenEnabled}
+          handleFullScreenToggle={handleFullScreenToggle}
+          handleToggle={handleToggle}
+          layoutType={layoutType}
+          isOpen={isOpen}
+          key={fullScreenMode ? "fullscreen" : "normal"}
+          fullScreen={fullScreenMode}
+          hideContent={hideContent}
+        />
       </div>
     </div>
   ) : (

@@ -22,26 +22,6 @@ body {
   }
 }
 
-// Ensure the layout maintains proper proportions
-.layoutType113 {
-  .content1 {
-    min-height: 15vh !important;
-    height: 15vh !important;
-    flex-shrink: 0 !important;
-    overflow: visible !important;
-  }
-
-  .content2 {
-    flex: 1 !important;
-    overflow: auto !important;
-  }
-
-  .content3 {
-    flex: 1 !important;
-    overflow: auto !important;
-  }
-}
-
 // Color variables
 $primary-color: #0056b3; // Darker blue for better visibility outdoors
 $secondary-color: #1890ff; // Standard blue
@@ -1147,6 +1127,9 @@ html.dark {
   /* Add padding to ensure content doesn't touch edges */
   padding: 10px;
   box-sizing: border-box;
+  /* Ensure container has proper dimensions */
+  min-height: 200px;
+  min-width: 200px;
 }
 
 .baydetail-scale-content {
@@ -1164,11 +1147,25 @@ html.dark {
     overflow: auto !important;
     -webkit-overflow-scrolling: touch;
     height: 100% !important; /* Ensure full height */
-    max-height: none !important; /* Remove any max-height restrictions */
+    max-height: 100% !important; /* Ensure panels don't overflow */
+    min-height: 0 !important; /* Allow panels to shrink */
 
     /* Ensure proper scroll behavior */
     scrollbar-width: thin;
     scrollbar-color: #c1c1c1 #f1f1f1;
+  }
+
+  /* Content1 overflow fix */
+  .content1 {
+    overflow: hidden !important;
+    max-height: 30vh !important;
+    min-height: 50px !important;
+
+    // If content1 has too much content, make it scrollable
+    &:has(> *:nth-child(n + 5)) {
+      overflow-y: auto !important;
+      max-height: 25vh !important;
+    }
   }
 
   /* Specific fixes for content2 */
@@ -1176,17 +1173,6 @@ html.dark {
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important; /* Enable vertical scrolling */
-
-    .ant-row {
-      flex: 1 !important;
-      min-height: 0 !important; /* Allow flex child to shrink */
-      height: auto !important; /* Let it grow naturally */
-    }
-
-    .ant-col {
-      height: auto !important;
-      min-height: 0 !important;
-    }
 
     .tally-container-list {
       flex: 1 !important;

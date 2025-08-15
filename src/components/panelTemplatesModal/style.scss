@@ -1,4 +1,6 @@
 .template-card {
+  overflow: hidden !important;
+
   .content {
     cursor: pointer;
     background-color: #f0f0f0;
@@ -8,6 +10,7 @@
       display: none;
     }
     height: 48px;
+
     &:hover {
       background-color: #e5e5f7;
       opacity: 0.8;
@@ -21,12 +24,30 @@
       );
     }
   }
-  .content1,
-  .content2,
-  .content3,
-  .content4 {
+  section .content1,
+  section .content2,
+  section .content3,
+  section .content4 {
     padding: 0 !important;
-    max-height: 48px !important;
+    height: 48px !important;
+    border: none !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  // For layout type 113
+  .layoutType113 {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    .content2.hideContent ~ .content3 {
+      flex: 1 !important;
+      width: 100% !important;
+    }
+    .content3.hideContent ~ .content2 {
+      flex: 1 !important;
+      width: 100% !important;
+    }
   }
 
   .content:has(.checkbox:checked) {
@@ -56,8 +77,6 @@
       --background: #fff;
       --disabled: #f6f8ff;
       --disabled-inner: #e1e6f9;
-      -webkit-appearance: none;
-      -moz-appearance: none;
       height: 21px;
       outline: none;
       display: inline-block;
@@ -162,6 +181,7 @@
   .checkbox-wrapper-14 * {
     box-sizing: inherit;
   }
+
   .checkbox-wrapper-14 *:before,
   .checkbox-wrapper-14 *:after {
     box-sizing: inherit;

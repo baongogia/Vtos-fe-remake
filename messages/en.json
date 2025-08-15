@@ -7096,7 +7096,23 @@
     "additionalInfo": "Additional Information",
     "infoSaved": "Information Saved",
     "additionalInfoSaved": "Additional information has been saved successfully.",
-    "save": "Save"
+    "save": "Save",
+    "all": "All",
+    "workerTeamName": "Worker Team",
+    "equipmentName": "Equipment",
+    "filterButton": "Filter",
+    "bay": "Bay",
+    "direction": "Direction",
+    "code": "Code",
+    "name": "Name",
+    "clearFilter": "Clear Filter",
+    "filterCleared": "Filter has been cleared",
+    "filterApplied": "Filter has been applied",
+    "confirm": "Confirm",
+    "containerSelectedMessage": "Container selected is",
+    "baySelectedMessage": "Bay selected",
+    "filterSection": "Filter",
+    "directionSection": "Direction"
   },
   "Gate": {
     "commandInfo": {

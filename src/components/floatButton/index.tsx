@@ -2,7 +2,7 @@
 
 import { Popover, Tooltip } from "antd";
 import { useEffect, useState } from "react";
-import { AiOutlineFullscreen } from "react-icons/ai";
+import { AiOutlineFullscreen, AiOutlineFullscreenExit } from "react-icons/ai";
 import { FaTimes } from "react-icons/fa";
 import { FaAnglesLeft, FaAnglesRight } from "react-icons/fa6";
 import { MdSettingsSuggest } from "react-icons/md";
@@ -114,6 +114,13 @@ const LAYOUT_CONFIG: Record<number, LayoutConfig> = {
     panels: ["content1", "content2", "content3"],
     ratios: [1, 7, 3],
     widths: ["70%", "30%"],
+  },
+  113: {
+    type: "complex-113",
+    panels: ["content1", "content2", "content3"],
+    ratios: [2, 3, 5],
+    widths: ["20%", "30%", "50%"],
+    adjustable: true,
   },
 };
 
@@ -227,6 +234,13 @@ export default function FloatButton({
           { panel: "content4", position: "bottom", ratio: 1 }
         );
         break;
+      case "complex-113":
+        closeablePanels.push(
+          { panel: "content1", position: "left", ratio: 2 },
+          { panel: "content2", position: "left", ratio: 3 },
+          { panel: "content3", position: "right", ratio: 5 }
+        );
+        break;
     }
 
     return closeablePanels;
@@ -248,6 +262,16 @@ export default function FloatButton({
         );
         if (!selectedPanel) {
           // Fallback: ưu tiên panel có tỉ lệ nhỏ hơn
+          const sortedPanels = closeablePanels.sort(
+            (a, b) => a.ratio - b.ratio
+          );
+          selectedPanel = sortedPanels[0];
+        }
+      } else if (layoutType === 113) {
+        selectedPanel = closeablePanels.find(
+          (panel) => panel.panel === "content2"
+        );
+        if (!selectedPanel) {
           const sortedPanels = closeablePanels.sort(
             (a, b) => a.ratio - b.ratio
           );
@@ -359,7 +383,9 @@ export default function FloatButton({
           color="#0e4ca6"
           title={
             <span style={{ fontWeight: "bold", color: "white" }}>
-              {fullScreen ? "Exit Fullscreen mode" : "Fullscreen mode"}
+              {fullScreen
+                ? "Thoát chế độ toàn màn hình"
+                : "Chế độ toàn màn hình"}
             </span>
           }
           getPopupContainer={(triggerNode) =>
@@ -375,7 +401,11 @@ export default function FloatButton({
               alignItems: "center",
             }}
           >
-            <AiOutlineFullscreen fontSize={32} color="white" />
+            {fullScreen ? (
+              <AiOutlineFullscreenExit fontSize={32} color="white" />
+            ) : (
+              <AiOutlineFullscreen fontSize={32} color="white" />
+            )}
           </div>
         </Tooltip>
       )}
