@@ -2,7 +2,10 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import api from "@/config/axios";
 import { CreatePayersRequest } from "@/model/billing/payerData";
-import { CreateAssignBooking, CreateNotAssignBooking } from "@/model/billing/booking";
+import {
+  CreateAssignBooking,
+  CreateNotAssignBooking,
+} from "@/model/billing/booking";
 import { ContainerData } from "@/model/billing/containerData";
 
 export const getContainerData = (
@@ -29,7 +32,10 @@ export const getDTTT = (searchFilter: SearchFilter[] = [], params?: string) => {
 export const createPayers = (data: CreatePayersRequest) => {
   return api.post("/v1/category/create-payers", data);
 };
-export const getBarges = (searchFilter: SearchFilter[] = [], params?: string) => {
+export const getBarges = (
+  searchFilter: SearchFilter[] = [],
+  params?: string
+) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/vessel-schedule/find-barges${queryString}`;
   if (params !== undefined) {
@@ -38,10 +44,9 @@ export const getBarges = (searchFilter: SearchFilter[] = [], params?: string) =>
   return api.get(url);
 };
 
-
 // Dang ky booking
 export const getBooking = (
-  searchFilter: SearchFilter[] = [], 
+  searchFilter: SearchFilter[] = [],
   fromDate: string,
   toDate: string,
   bookingNo?: string,
@@ -51,7 +56,7 @@ export const getBooking = (
   pod?: string,
   fpod?: string,
   bookingType?: string,
-  bookingStatus?: string[],
+  bookingStatus?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/billing/thu-tuc/booking${queryString}`;
@@ -99,4 +104,19 @@ export const createNotAssignBooking = (data: CreateNotAssignBooking) => {
 // Lenh ha cont rong
 export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong/save-credit", data);
+};
+
+//Biểu cước chuẩn
+export const getBieuCuocChuan = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/bieu-cuoc-chuan${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
 };

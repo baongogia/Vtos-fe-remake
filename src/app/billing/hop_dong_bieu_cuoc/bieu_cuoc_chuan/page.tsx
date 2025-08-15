@@ -46,6 +46,7 @@ import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/bu
 import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
 import "./index.scss";
 import { getMauBieuCuoc } from "@/services/selectTableApi";
+import { getBieuCuocChuan } from "@/services/billing/apti";
 interface FormValues {
   template: string;
   startDate: dayjs.Dayjs | null;
@@ -174,16 +175,43 @@ export default function BieuCuocChuanPage() {
     reference?: string
   ) => {
     setLoading(true);
+    // if (startDate && endDate && template) {
+    //   showWarning("Vui lòng chọn mẫu biểu cước!!");
+    //   return;
+    // }
+    let offset = currentPage - 1;
+    if (offset <= 0) {
+      offset = 0;
+    } else {
+      offset = (currentPage - 1) * pageSize;
+    }
     try {
       console.log("Fetching data with params:", {
         currentPage,
         pageSize,
         params,
         template,
-        startDate: startDate ? startDate.toISOString() : null,
-        endDate: endDate ? endDate.toISOString() : null,
+        startDate,
+        endDate,
         reference,
       });
+      const fromDate = startDate
+        ? startDate.toISOString()
+        : dayjs().toISOString();
+      const toDate = endDate ? endDate.toISOString() : dayjs().toISOString();
+      const searchFilter: any = [
+        { key: "limit", type: "=", value: pageSize },
+        { key: "offset", type: "=", value: offset },
+      ];
+      const res = await getBieuCuocChuan(
+        searchFilter,
+        fromDate,
+        toDate,
+        params
+      );
+      const allData = res.data.data;
+      setTotal(res.data.count);
+      setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
       showError(mes("error.serverInfor"));
