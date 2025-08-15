@@ -8,13 +8,12 @@ import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import { Button, Steps } from "antd";
 import { ContainerData } from "@/model/billing/containerData";
-
+import { calculatePayment } from "@/services/billing/apti";
 import { useTranslations } from "next-intl";
-import { showError, showWarning } from "@/hooks/useNotification";
+import { showError, showWarning, showSuccess } from "@/hooks/useNotification";
 import { useReactToPrint } from "react-to-print";
 import PaymentComplete from "@/components/PaymentComplete";
 import { PrintAllTemplates } from "./PrintAllTemplates";
-
 export default function UnloadCont() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
@@ -110,7 +109,6 @@ export default function UnloadCont() {
   };
 
   const handleCreateNewOrder = () => {
-    setShowCompletePage(false);
     setSelectedShipKey("");
     setSelectedPayer("");
     setSelectedShipper("");
@@ -159,12 +157,14 @@ export default function UnloadCont() {
             onPaymentComplete={handlePaymentComplete}
           />
         );
-      case 1:
-        return (
-          <FeeCalculation
-            onPaymentTypeChange={setPaymentType}
-          />
-        );
+             case 1:
+         return (
+           <FeeCalculation 
+             containerListData={containerListData}
+             selectedShipKey={selectedShipKey}
+             onPayerSelected={(payer) => setSelectedPayer(payer.cusCD || "")}
+           />
+         );
       case 2:
         return (
           <div className="confirmation-step">
@@ -239,17 +239,56 @@ export default function UnloadCont() {
               <div className="step-navigation">
                 <div className="step-info" style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
                 </div>
-                <div className="navigation-buttons">
-                  <Button onClick={handlePrev} disabled={currentStep === 0}>
-                    {t("back")}
-                  </Button>
-                  <Button
-                    type="primary"
-                    onClick={handleNext}
-                    disabled={currentStep >= steps.length - 1}
-                  >
-                    {t("next")}
-                  </Button>
+                <div className="navigation-buttons" style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
+                  <div>
+                    <Button onClick={handlePrev} disabled={currentStep === 0}>
+                      {t("back")}
+                    </Button>
+                  </div>
+                  <div>
+                    {currentStep !== 1 && (
+                      <Button
+                        type="primary"
+                        onClick={handleNext}
+                        disabled={currentStep >= steps.length - 1}
+                      >
+                        {t("next")}
+                      </Button>
+                    )}
+                    {currentStep === 1 && (
+                      <>
+                        <Button
+                          onClick={() => {
+                            // Lưu lệnh tạm thời (local-only)
+                            showSuccess("Đã lưu lệnh");
+                          }}
+                        >
+                          Lưu lệnh
+                        </Button>
+                        <Button
+                          type="primary"
+                          style={{ background: "#8BC34A", borderColor: "#8BC34A", marginLeft: "8px" }}
+                                                     onClick={async () => {
+                             if (!selectedShipKey || !selectedPayer || containerListData.length === 0) return;
+                             try {
+                               await calculatePayment({
+                                 jobCode: selectedShipKey,
+                                 customerCode: selectedPayer,
+                                 listCont: containerListData,
+                               });
+                               setOrderCode("250814011553"); // Set order code
+                               setShowCompletePage(true); // Hiển thị PaymentComplete với QR code
+                               showSuccess("Tính cước thành công!");
+                             } catch {
+                               showError("Lỗi khi tính cước");
+                             }
+                           }}
+                        >
+                          Xác nhận thanh toán
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

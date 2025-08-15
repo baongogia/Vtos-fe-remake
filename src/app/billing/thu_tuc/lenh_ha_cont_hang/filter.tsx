@@ -2,6 +2,7 @@
 "use client";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
 import InputShip from "@/components/chooseShip";
 import { Card, Col, Divider, Form, Row } from "antd";
@@ -187,6 +188,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         value={shipperValue}
                         onChange={handleShipperChange}
                       />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
+                    <Form.Item name="solution">
+                      <Cselect label="Phương án" />
                     </Form.Item>
                   </Col>
                   <Col span={24}>

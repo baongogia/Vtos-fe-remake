@@ -7520,7 +7520,7 @@
     "paymentObject": "ĐTTT",
     "paymentMethod": "HTTT",
     "paymentObjectName": "[Tên đối tượng thanh toán]",
-    "address": "[Địa chỉ]",
+    "address": "Địa chỉ",
     "addRow": "+ Thêm dòng",
     "delete": "Xóa",
     "importFile": "Import File",
@@ -7617,7 +7617,18 @@
     "back": "Quay lại",
     "next": "Tiếp theo",
     "cargoTypeDetail": "Chi tiết đơn hàng",
-    "enterAllInfo": "Vui lòng nhập đầy đủ thông tin!"
+    "enterAllInfo": "Vui lòng nhập đầy đủ thông tin!",
+    "confirm": "Xác nhận",
+    "totalAmount": "Tổng tiền",
+    "taxAmount": "Tiền thuế",
+    "customer": "Khách hàng",
+    "taxCode": "Mã số thuế",
+    "pleaseSelectPaymentObject": "Vui lòng chọn đối tượng thanh toán để nạp dữ liệu!",
+    "unitPrice": "Đơn giá",
+    "quantity": "Số lượng",
+    "description": "Diễn giải",
+    "paymentObjectSelected": "Đã chọn đối tượng thanh toán thành công!",
+    "Amount": "Thành tiền"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

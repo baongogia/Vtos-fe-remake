@@ -1,16 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { Card, Typography, Form, Modal, Checkbox } from "antd";
+import { Card, Form, Modal, Checkbox, Col, Divider } from "antd";
 import { FolderOpenOutlined, MessageOutlined, EditOutlined } from "@ant-design/icons";
-import { useMemo, useRef, useState, useEffect } from "react";
-import { ColDef } from "@ag-grid-community/core";
+import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { ColDef, NewValueParams } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showSuccess } from "@/hooks/useNotification";
 import { useTranslations } from "next-intl";
 import InputPayer from "@/components/choosePayer";
 import { PayerData } from "@/model/billing/payerData";
-
+import { ContainerData } from "@/model/billing/containerData";
 
 export interface FeeData {
   id: string;
@@ -39,27 +39,25 @@ export interface FeeData {
   notes?: string;
 }
 
-export interface ContainerData {
+export interface LocalContainerData {
   id: string;
   containerNo: string;
-}
-
-export interface ContainerData {
-  id: string;
-  containerNo: string;
+  checkbox?: boolean;
 }
 
 interface FeeCalculationProps {
-  onPaymentTypeChange?: (paymentType: string) => void;
+  containerListData?: ContainerData[];
+  selectedShipKey?: string;
+  selectedPayerCode?: string;
+  onPayerSelected?: (payer: PayerData) => void;
 }
 
-export default function FeeCalculation({
-  onPaymentTypeChange
-}: FeeCalculationProps) {
+export default function FeeCalculation({ onPayerSelected }: FeeCalculationProps) {
   const gridRef = useRef<AgGridReact>(null);
   const containerGridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const [showFeeGrid, setShowFeeGrid] = useState(false);
+  const mes = useTranslations("HandleNotion");
   const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedFeeId, setSelectedFeeId] = useState<string>("");
@@ -78,7 +76,7 @@ export default function FeeCalculation({
       isoSize: "22G0",
       emptyFull: "F",
       domesticForeign: "*",
-      quantity: 1,
+      quantity: 0,
       unitPrice: 365000,
       discountPercent: 0,
       discountPrice: 0,
@@ -170,81 +168,99 @@ export default function FeeCalculation({
     },
   ]);
   const [feeContainerMapping, setFeeContainerMapping] = useState<Record<string, string[]>>({});
+  const containerData: LocalContainerData[] = [
+    { id: "1", containerNo: "ABCD1234567" },
+    { id: "2", containerNo: "EFGH7890123" },
+    { id: "3", containerNo: "IJKL4567890" },
+  ];
 
-  console.log(
-    "abc",feeContainerMapping
-  );
-  
   const t = useTranslations("UnloadCont");
 
-  useEffect(() => {
-    const paymentMethodValue = form.getFieldValue('paymentMethod');
-    if (paymentMethodValue === "TRA_SAU") {
-      onPaymentTypeChange?.("THU_SAU");
-    } else {
-      onPaymentTypeChange?.("");
-    }
-  }, [form, onPaymentTypeChange]);
+  // API tính cước sẽ được gọi từ nút "Xác nhận thanh toán" ở page.tsx
 
+  // Hàm tính toán amount và totalAmount
+  const calculateAmounts = (fee: FeeData) => {
+    const amount = fee.checkbox ? fee.quantity * fee.unitPrice : 0;
+    const taxAmount = amount * (fee.taxPercent / 100);
+    const totalAmount = amount + taxAmount;
 
-  // Khởi tạo feeData
+    return {
+      amount,
+      taxAmount,
+      totalAmount
+    };
+  };
   useEffect(() => {
-    setFeeData((prev)=>{
-      return prev.map((item)=>{
-        return {
-          ...item,
-          checkbox: false
-        }
-      })
-    });
+    setFeeData(prev => prev.map(item => ({
+      ...item,
+      checkbox: false,
+      amount: 0,
+      taxAmount: 0,
+      totalAmount: 0
+    })));
   }, []);
 
+  // Hàm xử lý checkbox thay đổi
+  const handleCheckboxChange = (feeId: string, checked: boolean) => {
+    setFeeData(prev => prev.map(fee => {
+      if (fee.id === feeId) {
+        const updatedFee = { ...fee, checkbox: checked };
+        const { amount, taxAmount, totalAmount } = calculateAmounts(updatedFee);
+        return {
+          ...updatedFee,
+          amount,
+          taxAmount,
+          totalAmount
+        };
+      }
+      return fee;
+    }));
+  };
+
   const handleSelectPayer = (payer: PayerData) => {
-    const paymentMethodValue = payer?.paymentType === "Thu sau" ? "TRA_SAU" : "THU_NGAY";
+    // No longer related to Thu sau or Tra sau
 
     form.setFieldsValue({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
       address: payer?.address,
-      paymentMethod: paymentMethodValue
+      paymentMethod: "THU_NGAY" // Default to Thu ngay
     });
 
     setSelectedPayer(payer);
     setShowFeeGrid(true);
 
-    if (onPaymentTypeChange) {
-      onPaymentTypeChange(paymentMethodValue === "TRA_SAU" ? "THU_SAU" : "");
+    if (onPayerSelected) {
+      onPayerSelected(payer);
     }
 
-    showSuccess("Đã chọn đối tượng thanh toán thành công!");
+    showSuccess(t("paymentObjectSelected"));
   };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "checkbox" ,
+        field: "checkbox",
         headerName: "",
         width: 50,
-        filter:false,
+        filter: false,
         pinned: "left",
-        cellRendererFramework: (params: any) => (
+        cellRendererFramework: (params: { value: boolean; data: FeeData }) => (
           <Checkbox
             checked={params.value || false}
             onChange={(e) => {
-              params.node.setDataValue("checkbox", e.target.checked); // Update cell value
+              handleCheckboxChange(params.data.id, e.target.checked);
             }}
           />
         ),
-        
       },
       {
         field: "feeName",
-        headerName: "Diễn giải",
+        headerName: t("description"),
         editable: true,
         cellStyle: { textDecoration: 'underline' },
-        cellRenderer: (params: any) => (
+        cellRenderer: (params: { value: string; data: FeeData }) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-
             <EditOutlined
               style={{ color: '#1890ff', cursor: 'pointer' }}
               onClick={() => handleOpenContainerModal(params.data.id)}
@@ -253,54 +269,64 @@ export default function FeeCalculation({
           </div>
         )
       },
-      { field: "isoSize", headerName: "Kích cỡ ISO", editable: true },
-      { field: "cargoType", headerName: "Loại hàng", editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "cargoType", headerName: t("cargoType"), editable: true },
       {
         field: "quantity",
-        headerName: "Số lượng",
+        headerName: t("quantity"),
         editable: true,
+        onCellValueChanged: (params: NewValueParams<FeeData>) => {
+          const { amount, taxAmount, totalAmount } = calculateAmounts(params.data);
+          params.node?.setDataValue("amount", amount);
+          params.node?.setDataValue("taxAmount", taxAmount);
+          params.node?.setDataValue("totalAmount", totalAmount);
+        }
       },
       {
         field: "unitPrice",
-        headerName: "Đơn giá",
+        headerName: t("unitPrice"),
         editable: true,
+        onCellValueChanged: (params: NewValueParams<FeeData>) => {
+          const { amount, taxAmount, totalAmount } = calculateAmounts(params.data);
+          params.node?.setDataValue("amount", amount);
+          params.node?.setDataValue("taxAmount", taxAmount);
+          params.node?.setDataValue("totalAmount", totalAmount);
+        }
       },
       {
         field: "amount",
-        headerName: "Thành tiền",
+        headerName: t("totalAmount"),
         editable: false,
       },
       {
         field: "taxPercent",
         headerName: "VAT(%)",
         editable: true,
+        onCellValueChanged: (params: NewValueParams<FeeData>) => {
+          const { taxAmount, totalAmount } = calculateAmounts(params.data);
+          params.node?.setDataValue("taxAmount", taxAmount);
+          params.node?.setDataValue("totalAmount", totalAmount);
+        }
       },
       {
         field: "taxAmount",
-        headerName: "Tiền thuế",
+        headerName: t("taxAmount"),
         editable: false,
       },
       {
         field: "totalAmount",
-        headerName: "Tổng tiền",
+        headerName: t("totalAmount"),
         editable: false,
       },
     ],
     []
   );
 
-  // Dữ liệu container giả
-  const mockContainerData: ContainerData[] = [
-    { id: "1", containerNo: "ABCD1234567" },
-    { id: "2", containerNo: "EFGH7890123" },
-    { id: "3", containerNo: "IJKL4567890" },
-  ];
-
   const containerColumnDefs: ColDef[] = useMemo(
     () => [
       {
         headerName: "",
-        field:"checkboxx",
+        field: "checkbox",
         width: 90,
         checkboxSelection: true,
         headerCheckboxSelection: true,
@@ -308,7 +334,7 @@ export default function FeeCalculation({
       },
       {
         field: "containerNo",
-        headerName: "Số Container",
+        headerName: t("containerNumber"),
         width: 200,
       },
     ],
@@ -319,81 +345,82 @@ export default function FeeCalculation({
   const totalAmount = feeData.reduce((sum, item) => sum + item.amount, 0);
   const totalTax = feeData.reduce((sum, item) => sum + item.taxAmount, 0);
 
-  const handleContainerSelection = () => {
-    if (containerGridRef.current && selectedFeeId) {
-      const selectedRows = containerGridRef.current.api.getSelectedRows();
-      console.log('Selected containers:', selectedRows);
-    }
-  };
-
   const handleConfirmSelection = () => {
     if (containerGridRef.current && selectedFeeId) {
       const selectedRows = containerGridRef.current.api.getSelectedRows();
-      const containerIds = selectedRows.map((container: ContainerData) => container.id);
+      const containerIds = selectedRows.map((container: LocalContainerData) => container.id).filter((id): id is string => id !== undefined);
       const containerCount = selectedRows.length;
 
-      // Lấy các fee được chọn từ grid
-      const selectedFees = gridRef.current?.api.getSelectedRows() || [];
-      const selectedFeeIds = selectedFees.map((fee: FeeData) => fee.id);
-
       // Cập nhật mapping
-      const updatedMapping = { ...feeContainerMapping };
-      selectedFeeIds.forEach(feeId => {
-        updatedMapping[feeId] = containerIds;
-      });
-      setFeeContainerMapping(updatedMapping);
+      setFeeContainerMapping(prev => ({
+        ...prev,
+        [selectedFeeId]: containerIds
+      }));
 
-      const updatedFeeData = feeData.map(fee => {
-        if (selectedFeeIds.includes(fee.id)) {
-          return {
+      // Cập nhật feeData
+      setFeeData(prev => prev.map(fee => {
+        if (fee.id === selectedFeeId) {
+          const updatedFee = {
             ...fee,
             checkbox: true,
             quantity: containerCount
           };
+          const { amount, taxAmount, totalAmount } = calculateAmounts(updatedFee);
+          return {
+            ...updatedFee,
+            amount,
+            taxAmount,
+            totalAmount
+          };
         }
         return fee;
-      });
-      setFeeData(updatedFeeData);
+      }));
     }
     handleCloseModal();
   };
 
-  // Hàm đóng modal
   const handleCloseModal = () => {
     setIsContainerModalVisible(false);
-    setSelectedFeeId("");
   };
 
-  // Hàm mở modal với container đã chọn
   const handleOpenContainerModal = (feeId: string) => {
     setSelectedFeeId(feeId);
     setIsContainerModalVisible(true);
-    
-    // Tìm và bật chọn checkbox cho dòng tương ứng trong fee grid
-    if (gridRef.current) {
-      const rowNode = gridRef.current.api.getRowNode(feeId);
-      if (rowNode) {
-        // Cập nhật giá trị checkbox thành true
-        rowNode.setDataValue("checkbox", true);
-      }
-    }
-    
-    // Đặt timeout để đảm bảo modal đã render trước khi set selection
-    setTimeout(() => {
-      if (containerGridRef.current && feeContainerMapping[feeId]) {
-        const containerIds = feeContainerMapping[feeId];
-        containerIds.forEach(containerId => {
-          const rowNode = containerGridRef.current?.api.getRowNode(containerId);
-          if (rowNode) {
-            rowNode.setSelected(true);
-          }
-        });
-      }
-    }, 100);
+
+    // Tự động tick checkbox cho fee
+    handleCheckboxChange(feeId, true);
   };
 
+  // Khôi phục trạng thái selection khi modal mở
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  useEffect(() => {
+    if (isContainerModalVisible && selectedFeeId && containerGridRef.current) {
+      const selectedContainerIds = feeContainerMapping[selectedFeeId];
+
+      if (selectedContainerIds && selectedContainerIds.length > 0) {
+        setTimeout(() => {
+          const api = containerGridRef.current?.api;
+          if (api) {
+            api.deselectAll();
+            api.forEachNode((node) => {
+              if (selectedContainerIds.includes(node.data.id)) {
+                node.setSelected(true);
+              }
+            });
+          }
+        }, 100);
+      }
+    }
+  }, [isContainerModalVisible, selectedFeeId, feeContainerMapping]);
+
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       {!selectedPayer ? (
         <div style={{
           display: "flex",
@@ -407,7 +434,6 @@ export default function FeeCalculation({
           <div style={{
             fontSize: "64px",
             color: "#d9d9d9",
-            marginBottom: "16px",
             position: "relative"
           }}>
             <FolderOpenOutlined style={{ fontSize: "64px", color: "#d9d9d9" }} />
@@ -429,7 +455,7 @@ export default function FeeCalculation({
             marginBottom: "12px",
             maxWidth: "400px"
           }}>
-            Vui lòng chọn đối tượng thanh toán để nạp dữ liệu!
+            {t("pleaseSelectPaymentObject")}
           </div>
 
           {/* Search Input */}
@@ -450,48 +476,59 @@ export default function FeeCalculation({
       ) : (
         <>
           <Form form={form}>
-            <Card
-              style={{
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-                borderRadius: 8,
-                marginBottom: "20px"
-              }}
-            >
-              <div className="info-grid">
-                <div className="info-item">
-                  <span className="label">Mã số thuế:</span>
-                  <span className="value">{selectedPayer?.vatCode}</span>
-                </div>
-                <div className="info-item">
-                  <span className="label">Thành tiền:</span>
-                  <span className="value">{totalAmount.toLocaleString('vi-VN')}</span>
-                </div>
-
-                <div className="info-item">
-                  <span className="label">Khách hàng:</span>
-                  <span className="value">{selectedPayer?.cusName}</span>
-                </div>
-                <div className="info-item">
-                  <span className="label">Tiền thuế:</span>
-                  <span className="value">{totalTax.toLocaleString('vi-VN')}</span>
-                </div>
-
-                <div className="info-item">
-                  <span className="label">Địa chỉ:</span>
-                  <span className="value">{selectedPayer?.address}</span>
-                </div>
-                <div className="info-item">
-                  <span className="label">Tổng tiền:</span>
-                  <span className="value total">{(totalAmount + totalTax).toLocaleString('vi-VN')}</span>
-                </div>
+            <Col span={24}>
+              <Divider
+                style={{
+                  color: "orange",
+                  fontWeight: "bold",
+                  borderColor: "orange",
+                }}
+              >
+                Thông tin chủ hàng và cước phí
+              </Divider>
+            </Col>
+            <div className="info-grid">
+              <div className="info-item">
+                <span className="label">{t("taxCode")}:</span>
+                <span className="value">{selectedPayer?.vatCode}</span>
               </div>
-            </Card>
+              <div className="info-item">
+                <span className="label">{t("Amount")}:</span>
+                <span className="value">{totalAmount.toLocaleString('vi-VN')}</span>
+              </div>
+
+              <div className="info-item">
+                <span className="label">{t("customer")}:</span>
+                <span className="value">{selectedPayer?.cusName}</span>
+              </div>
+              <div className="info-item">
+                <span className="label">{t("taxAmount")}:</span>
+                <span className="value">{totalTax.toLocaleString('vi-VN')}</span>
+              </div>
+
+              <div className="info-item">
+                <span className="label">{t("address")}:</span>
+                <span className="value">{selectedPayer?.address}</span>
+              </div>
+              <div className="info-item">
+                <span className="label">{t("totalAmount")}:</span>
+                <span className="value total">{(totalAmount + totalTax).toLocaleString('vi-VN')}</span>
+              </div>
+            </div>
           </Form>
           {showFeeGrid && (
             <Card className="table-card">
-              <Typography.Title level={4}>
-                Bảng tính cước
-              </Typography.Title>
+              <Divider
+                style={{
+                  color: "orange",
+                  fontWeight: "bold",
+                  borderColor: "orange",
+                  margin: "0 0 16px 0"
+                }}
+              >
+                Tính cước
+              </Divider>
+              
               <AgGridComponent
                 gridRef={gridRef}
                 rowData={feeData}
@@ -503,29 +540,34 @@ export default function FeeCalculation({
               />
             </Card>
           )}
-
           <Modal
-            title="Chọn Container"
+            title={t("selectContainer")}
             open={isContainerModalVisible}
             onCancel={handleCloseModal}
             onOk={handleConfirmSelection}
-            okText="Xác nhận"
-            cancelText="Hủy"
+            okText={t("confirm")}
+            cancelText={t("cancel")}
             width={400}
           >
             <AgGridComponent
               gridRef={containerGridRef}
-              rowData={mockContainerData}
+              rowData={containerData}
               columnDefs={containerColumnDefs}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: mes("search"),
+                onInput: onFilterTextBoxChanged,
+              }}
               maxRowsVisible={5}
               columnFlex={0}
               rowSelection="multiple"
               showActionButtons={false}
-              onSelectionChanged={handleContainerSelection}
             />
           </Modal>
         </>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 }

@@ -7703,7 +7703,7 @@
     "paymentObject": "Payment Object",
     "paymentMethod": "Payment Method",
     "paymentObjectName": "[Payment object name]",
-    "address": "[Address]",
+    "address": "Address",
     "addRow": "+ Add Row",
     "delete": "Delete",
     "importFile": "Import File",
@@ -7800,7 +7800,18 @@
     "back": "Back",
     "next": "Next",
     "cargoTypeDetail": "Cargo Type Detail",
-    "enterAllInfo": "Please enter required info!"
+    "enterAllInfo": "Please enter required info!",
+    "confirm": "Confirm",
+    "totalAmount": "Total Amount",
+    "taxAmount": "Tax Amount",
+    "customer": "Customer Name",
+    "taxCode": "Tax Code",
+    "pleaseSelectPaymentObject": "Please select payment object !",
+    "unitPrice": "Unit price",
+    "quantity": "Quantity",
+    "description": "Description",
+    "paymentObjectSelected": "Selected payment object successfully!",
+    "Amount": "Amount"
   },
   "SiderBilling": {
     "billing": "Billing",

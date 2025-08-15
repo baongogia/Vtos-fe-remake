@@ -6,7 +6,7 @@ import {
   CreateAssignBooking,
   CreateNotAssignBooking,
 } from "@/model/billing/booking";
-import { ContainerData } from "@/model/billing/containerData";
+import { CalculatePaymentRequest, ContainerData } from "@/model/billing/containerData";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -119,4 +119,9 @@ export const getBieuCuocChuan = (
     url += `&${params}`;
   }
   return api.get(url);
+};
+
+
+export const calculatePayment = (data: CalculatePaymentRequest) => {
+  return api.post("/v1/billing/tinh-cuoc", data);
 };

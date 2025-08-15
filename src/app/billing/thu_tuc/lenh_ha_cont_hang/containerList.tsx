@@ -631,6 +631,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
       },
       {
         field: "status",
+        headerName: t("fullEmpty"),
         headerClass: "header-with-asterisk",
         editable: true,
         cellEditor: AntdSelectCellEditor,
@@ -797,17 +798,40 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   }, []);
 
   const handleDelete = useCallback(async () => {
-    if (gridRef.current?.api) {
-      const selectedRows = gridRef.current.api.getSelectedRows();
-      if (selectedRows.length > 0) {
-        const remainingData = rowData.filter(
-          (item) => !selectedRows.some((selected) => selected.id === item.id)
-        );
-        setRowData(remainingData);
-        setRowSelected(0);
+    // setLoading(true);
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            // await deleteLenhHaContHang(data.id);
+          }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        showSuccess(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        showError(error.response?.data?.message);
       }
+    } else {
+      showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, setRowData]);
+    // setLoading(false);
+  }, [rowData, mes]);
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
@@ -887,7 +911,18 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
               )
             ) as ContainerData;
 
-            return filteredRow;
+            const dataWithShipInfo = {
+              ...filteredRow,
+              shipKey: selectedShipKey,
+              shipID: selectedShipKey,
+              imVoy: selectedShipKey,
+              exVoy: selectedShipKey,
+              shipYear: selectedShipKey,
+              shipVoy: selectedShipKey,
+              berthDate: new Date(),
+              laneID: '', 
+            };
+            return dataWithShipInfo;
           });
 
           const response = await AddCreditLenhHaContHang(dataNew);
