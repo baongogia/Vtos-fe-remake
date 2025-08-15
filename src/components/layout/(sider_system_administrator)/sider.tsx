@@ -49,16 +49,16 @@ export default function SiderSA() {
 
   const menuMapping: MenuMapping = {
     nguoi_dung: { icon: <AiOutlineUser />, title: t("title_group_1") },
-    cau_hinh_menu: { icon: <AiOutlineSetting />, title: t("title_group_2") },
+    cau_hinh_menu: { icon: <AiOutlineSetting />, title: t("title_group_4") },
     nhom_nguoi_dung: {
       icon: <AiOutlineUsergroupAdd />,
       title: t("title_group_2"),
     },
     phan_quyen: { icon: <AiOutlineLock />, title: t("title_group_3") },
-    thao_tac: {
-      icon: <AiOutlineSetting />,
-      title: t("title_group_4"),
-    },
+    // thao_tac: {
+    //   icon: <AiOutlineSetting />,
+    //   title: t("title_group_4"),
+    // },
   };
   const groupMapping: GroupMapping = {
     quan_tri_he_thong: {

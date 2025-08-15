@@ -906,7 +906,7 @@ const jsonData = {
     },
     {
       props: {
-        rsname: "sa/thao_tac",
+        rsname: "sa/cau_hinh_menu",
         scopes: ["view", "update", "create", "delete"],
       },
     },

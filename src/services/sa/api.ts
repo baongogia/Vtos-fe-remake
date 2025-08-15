@@ -104,7 +104,7 @@ export const addMenu = (data: any) => {
 };
 
 export const getListParentName = () => {
-  return api.get("/v1/dropdown-parent-resources");
+  return api.get("/v1/dropdown/parent-resources");
 };
 
 export const updateMenu = (

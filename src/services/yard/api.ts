@@ -99,7 +99,7 @@ export const getWeightGroup = (
   is20: boolean,
   shipCD?: string
 ) => {
-  let url = `/v1/yard-planning/weight-group?laneCD=${laneCD}&is20=${is20}`;
+  let url = `/v1/yard-planning/weight?laneCD=${laneCD}&is20=${is20}`;
   if (shipCD !== "*") {
     url += `&shipCD=${shipCD}`;
   }
@@ -113,7 +113,7 @@ export const updateWeightGroup = (
   data: Partial<WeightGroupData>
 ) => {
   return api.put(
-    `/v1/yard-planning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,
+    `/v1/yard-planning/weight-group?laneCD=${laneCD}&shipCD=${shipCD}`,
     data
   );
 };

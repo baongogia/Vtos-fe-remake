@@ -152,7 +152,7 @@
         { "id": "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", "name": "delete" }
       ],
       "status": "PERMIT",
-      "menu": "ship/ke_hoach/CMC",
+      "menu": "ship/ke_hoach/cmc",
       "scope": ["view", "update", "create", "delete"]
     },
     {

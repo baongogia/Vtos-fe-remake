@@ -82,9 +82,9 @@ export default function SiderCate() {
       icon: <BiCategory />,
       title: t("shared_directory"),
     },
-    loai_hang: { icon: <AiOutlineProfile />, title: t("commodity_type") },
+    loai_hang_hoa: { icon: <AiOutlineProfile />, title: t("commodity_type") },
     hang_hoa: { icon: <LuBoxes />, title: t("commodity") },
-    to_doi: { icon: <AiOutlineTeam />, title: t("worker_team") },
+    to_doi_cong_nhan: { icon: <AiOutlineTeam />, title: t("worker_team") },
   };
   const groupMapping: GroupMapping = {
     danh_muc_chung: {
