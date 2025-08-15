@@ -118,8 +118,6 @@ export default function LenhCapCongRong() {
     }
   };
 
-
-
   const handleCreateNewOrder = () => {
     setShowCompletePage(false);
     setContainerListData([]);
@@ -170,7 +168,7 @@ export default function LenhCapCongRong() {
         <PaymentComplete
           orderCode={orderCode}
           onCreateNew={handleCreateNewOrder}
-          onPrintOrder={handlePrintOrder}
+          onPrintSingleOrder={handlePrintOrder}
           title="HOÀN THÀNH !"
           subtitle="Giao dịch đã được thực hiện thành công!"
         />
@@ -196,36 +194,36 @@ export default function LenhCapCongRong() {
       }}
       content1={
         <div className="delivery-order-page">
-                     <Filter
-             ref={filterRef}
-             excludedIds={excludedIds}
-             setContainerListData={setContainerListData}
-           />
+          <Filter
+            ref={filterRef}
+            excludedIds={excludedIds}
+            setContainerListData={setContainerListData}
+          />
         </div>
       }
       content2={
-                 <div className="step-container">
-           <div className="step-header">
-             <Steps current={currentStep} items={steps} />
-           </div>
+        <div className="step-container">
+          <div className="step-header">
+            <Steps current={currentStep} items={steps} />
+          </div>
 
-           <div className="step-content">{renderStepContent()}</div>
+          <div className="step-content">{renderStepContent()}</div>
 
-           <div className="step-navigation">
-             <div className="navigation-buttons">
-               <Button onClick={handlePrev} disabled={currentStep === 0}>
-                 {t("back")}
-               </Button>
-               <Button
-                 type="primary"
-                 onClick={handleNext}
-                 disabled={currentStep === steps.length - 1}
-               >
-                 {t("next")}
-               </Button>
-             </div>
-           </div>
-         </div>
+          <div className="step-navigation">
+            <div className="navigation-buttons">
+              <Button onClick={handlePrev} disabled={currentStep === 0}>
+                {t("back")}
+              </Button>
+              <Button
+                type="primary"
+                onClick={handleNext}
+                disabled={currentStep === steps.length - 1}
+              >
+                {t("next")}
+              </Button>
+            </div>
+          </div>
+        </div>
       }
     />
   );
