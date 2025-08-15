@@ -7643,7 +7643,8 @@
     "quantity": "Số lượng",
     "description": "Diễn giải",
     "paymentObjectSelected": "Đã chọn đối tượng thanh toán thành công!",
-    "Amount": "Thành tiền"
+    "Amount": "Thành tiền",
+    "changePaymentObject": "Thay đổi ĐTTT"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

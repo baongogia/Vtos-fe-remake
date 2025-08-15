@@ -7827,7 +7827,8 @@
     "quantity": "Quantity",
     "description": "Description",
     "paymentObjectSelected": "Selected payment object successfully!",
-    "Amount": "Amount"
+    "Amount": "Amount",
+    "changePaymentObject": "Change"
   },
   "SiderBilling": {
     "billing": "Billing",
