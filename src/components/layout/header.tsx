@@ -115,7 +115,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: sys("title_group_3"),
       },
       {
-        menu: "/sa/quan_tri_he_thong/thao_tac",
+        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
         moduleName: t("systemAdministrators"),
         category: "",
         subCategoryName: sys("title_group_4"),
@@ -203,7 +203,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       },
       /////Hàng Hóa
       {
-        menu: "/ca/hang_hoa/loai_hang",
+        menu: "/ca/hang_hoa/loai_hang_hoa",
         moduleName: t("categoryModule"),
         category: ca("title_group_3"),
         subCategoryName: ca("commodity_type"),
@@ -215,7 +215,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: ca("commodity"),
       },
       {
-        menu: "/ca/hang_hoa/to_doi",
+        menu: "/ca/hang_hoa/to_doi_cong_nhan",
         moduleName: t("categoryModule"),
         category: ca("title_group_3"),
         subCategoryName: ca("worker_team"),
@@ -273,7 +273,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: om("vessel_transfer"),
       },
       {
-        menu: "/om/hang_xuat/cap_nhat_to_khai_HQ",
+        menu: "/om/hang_xuat/cap_nhat_to_khai_hq",
         moduleName: t("operationManagement"),
         category: om("title_group_2"),
         subCategoryName: om("customs_declaration_update"),
@@ -341,7 +341,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: om("reefer_electricity_usage_hours"),
       },
       {
-        menu: "/om/container_lanh/PTI",
+        menu: "/om/container_lanh/pti",
         moduleName: t("operationManagement"),
         category: om("title_group_4"),
         subCategoryName: "PTI",
@@ -632,7 +632,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: ship("thong_ke_ke_hoach_xep_do"),
       },
       {
-        menu: "/ship/ke_hoach/CMC",
+        menu: "/ship/ke_hoach/cmc",
         moduleName: t("shipPlanning"),
         category: ship("ke_hoach"),
         subCategoryName: ship("CMC"),
@@ -1237,6 +1237,24 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         moduleName: billing("billing"),
         category: billing("title_group_1"),
         subCategoryName: billing("dang_ky_booking"),
+      },
+      {
+        menu: "/billing/hop_dong_bieu_cuoc/ma_bieu_cuoc",
+        moduleName: billing("billing"),
+        category: billing("title_group_3"),
+        subCategoryName: billing("ma_bieu_cuoc"),
+      },
+      {
+        menu: "/billing/hop_dong_bieu_cuoc/mau_bieu_cuoc",
+        moduleName: billing("billing"),
+        category: billing("title_group_3"),
+        subCategoryName: billing("mau_bieu_cuoc"),
+      },
+      {
+        menu: "/billing/hop_dong_bieu_cuoc/bieu_cuoc_chuan",
+        moduleName: billing("billing"),
+        category: billing("title_group_3"),
+        subCategoryName: billing("bieu_cuoc_chuan"),
       },
     ],
     [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing]

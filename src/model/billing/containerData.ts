@@ -2,6 +2,12 @@ export interface ContainerData {
   id?: string;
   unitKey: string;
   shipKey?: string;
+  shipID?: string;
+  imVoy?: string;
+  exVoy?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  laneID?: string;
   createdAt?: string;
   updatedAt?: string;
   cntrNo: string;
@@ -47,4 +53,18 @@ export interface ContainerData {
   cmdCd?: string;
   transist?: string;
   terminalCd?: string;
+  class?: string;
+  unno?: string;
+  oogTop?: string;
+  oogLeft?: string;
+  oogRight?: string;
+  oogBack?: string;
+  oogFront?: string;
+  vent?: string;
+  ventUnit?: string;
+}
+export interface CalculatePaymentRequest {
+  jobCode: string;
+  customerCode: string;
+  listCont: ContainerData[];
 }

@@ -35,23 +35,50 @@ import {
   Radio,
   Row,
   Table,
+  Grid,
+  Badge,
 } from "antd";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ShopOutlined,
+  SettingOutlined,
+  ContainerOutlined,
+  TeamOutlined,
+  ToolOutlined,
+  GlobalOutlined,
+  EnvironmentOutlined,
+  CompassOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from "react";
 import { useDispatch } from "react-redux";
 import "./index.scss";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 import { showError } from "@/hooks/useNotification";
 import { useTranslations } from "next-intl";
+import { GiCargoShip } from "react-icons/gi";
+
+const { useBreakpoint } = Grid;
+
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }
 export default function Tally() {
   const t = useTranslations("Tally");
+  const screens = useBreakpoint();
+
   // Initialize form
   const [form] = Form.useForm();
   const dispatch = useDispatch<AppDispatch>();
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
+  const [isAdditionalInfoModalOpen, setIsAdditionalInfoModalOpen] =
+    useState(false);
   const [selectedBay, setSelectedBay] = useState<any>(null);
   const [loadingJobIndex, setLoadingJobIndex] = useState<number | null>(null);
   const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
@@ -75,6 +102,86 @@ export default function Tally() {
     useBroadcastChannel<BoardCastChannelNew>("isSubmit");
 
   const lastSubmitTimeRef = useRef<number>(0);
+
+  // Reflow-scaling for BayDetail inside content3
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState<number>(1);
+  const [contentSize, setContentSize] = useState<{
+    width: number;
+    height: number;
+  }>({
+    width: 0,
+    height: 0,
+  });
+
+  const updateScale = useCallback(() => {
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    // Measure available space
+    const containerRect = containerEl.getBoundingClientRect();
+    const containerWidth = Math.max(0, containerRect.width);
+    const containerHeight = Math.max(0, containerRect.height);
+
+    // Measure content's natural size (unscaled)
+    const contentWidth =
+      contentEl.scrollWidth || contentEl.getBoundingClientRect().width;
+    const contentHeight =
+      contentEl.scrollHeight || contentEl.getBoundingClientRect().height;
+
+    if (
+      contentWidth === 0 ||
+      contentHeight === 0 ||
+      containerWidth === 0 ||
+      containerHeight === 0
+    ) {
+      setScale(1);
+      return;
+    }
+
+    // Add a larger buffer (10%) to ensure content fits completely
+    const scaleX = (containerWidth * 0.9) / contentWidth;
+    const scaleY = (containerHeight * 0.9) / contentHeight;
+    const nextScale = Math.min(scaleX, scaleY, 1);
+    setContentSize({ width: contentWidth, height: contentHeight });
+    setScale(nextScale);
+  }, []);
+
+  useLayoutEffect(() => {
+    // Initial measure after mount
+    const raf = requestAnimationFrame(updateScale);
+    // Recalculate on window resize
+    const onResize = () => updateScale();
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [updateScale]);
+
+  // Recalculate when BayDetail-relevant inputs change
+  useEffect(() => {
+    const raf = requestAnimationFrame(updateScale);
+    return () => cancelAnimationFrame(raf);
+  }, [
+    updateScale,
+    selectedJob,
+    selectedBay,
+    contByBay,
+    selectedEquipment,
+    selectedWorkerTeam,
+    selectedShip,
+  ]);
+
+  const getModalWidth = () => {
+    if (screens.xl) return 1000;
+    if (screens.lg) return 900;
+    if (screens.md) return 800;
+    if (screens.sm) return "95vw";
+    return "95vw";
+  };
 
   useEffect(() => {
     if (submitSuccessfully?.message?.isSubmit) {
@@ -107,6 +214,19 @@ export default function Tally() {
     fetchAllData();
   }, [fetchAllData]);
 
+  // Disable scrolling on component mount and re-enable on unmount
+  useEffect(() => {
+    // Disable scrolling
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    // Re-enable scrolling on component unmount
+    return () => {
+      document.body.style.overflow = "auto";
+      document.documentElement.style.overflow = "auto";
+    };
+  }, []);
+
   // Table columns
   const shipColumns = [
     { title: t("shipName"), dataIndex: "shipName", key: "shipName" },
@@ -122,6 +242,11 @@ export default function Tally() {
   // Open Bay modal
   const openBayModal = () => {
     setIsBayModalOpen(true);
+  };
+
+  // Open additional info modal
+  const openAdditionalInfoModal = () => {
+    setIsAdditionalInfoModalOpen(true);
   };
 
   // Enhanced handleShipSelection to check for auto-close
@@ -141,24 +266,6 @@ export default function Tally() {
   const handleEquipmentSelection = (record: any) => {
     setSelectedEquipment(record);
   };
-
-  // // Function to check if all required selections are made and close modal
-  // const checkAutoClose = () => {
-  //   // Use setTimeout to ensure state updates have completed
-  //   setTimeout(() => {
-  //     if (selectedShip && selectedWorkerTeam && selectedEquipment) {
-
-  //       // Show success notification
-  //       api.success({
-  //         message: "Hoàn tất chọn thông tin",
-  //         description: "Đã chọn đầy đủ tàu, tổ công nhân và thiết bị.",
-  //         placement: "topRight",
-  //         duration: 3,
-  //         className: "custom-notification",
-  //       });
-  //     }
-  //   }, 300); //tắt trong 300ms
-  // };
 
   // Reorganize bays by hatch (khoang)
   const getBaysByHatch = () => {
@@ -266,7 +373,7 @@ export default function Tally() {
     handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
     // Show success notification for bay selection
     api.success({
-              message: t("baySelected"),
+      message: t("baySelected"),
       description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
       placement: "topRight",
       duration: 2,
@@ -278,7 +385,7 @@ export default function Tally() {
   const handleSave = async () => {
     form.setFieldsValue({
       ship: selectedShip
-        ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
+        ? `${selectedShip.shipName} - ${selectedShip.shipCD}/${selectedShip.imExVoy}`
         : "",
       shipVoy: selectedShip ? selectedShip.imExVoy : "",
       workerTeam: selectedWorkerTeam ? selectedWorkerTeam.wGroupName : "",
@@ -354,8 +461,8 @@ export default function Tally() {
       if (!isAutoGetJob) {
         if (!cBay) {
           api.warning({
-                    message: t("bayNotSelected"),
-        description: t("pleaseSelectBayForJob"),
+            message: t("bayNotSelected"),
+            description: t("pleaseSelectBayForJob"),
             placement: "topRight",
             duration: 3,
           });
@@ -378,7 +485,8 @@ export default function Tally() {
     } catch (error) {
       api.error({
         message: t("errorGettingJob"),
-        description: error instanceof Error ? error.message : t("errorOccurred"),
+        description:
+          error instanceof Error ? error.message : t("errorOccurred"),
         placement: "topRight",
         duration: 3,
       });
@@ -447,16 +555,16 @@ export default function Tally() {
   useEffect(() => {
     form.setFieldsValue({
       ship: selectedShip
-        ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
+        ? `${selectedShip.shipName} - ${selectedShip.shipCD}/${selectedShip.imExVoy}`
         : "",
-      shipVoy: selectedShip ? selectedShip.shipVoy : "",
-      workerTeam: selectedWorkerTeam ? selectedWorkerTeam.name : "",
-      equipment: selectedEquipment ? selectedEquipment.name : "",
       bay: selectedBay ? formatBayWithPair(selectedBay) : "",
       operator: null,
       workType: null,
       containerSize: null,
       containerStatus: null,
+      port: null,
+      pod: null,
+      fpod: null,
     });
     if (!selectedShip) {
       dispatch(clearShipData());
@@ -471,164 +579,208 @@ export default function Tally() {
     selectedBay,
   ]);
 
+  // Set default values for radio buttons when modal opens
+  useEffect(() => {
+    if (isAdditionalInfoModalOpen) {
+      form.setFieldsValue({
+        containerSize: "all",
+        containerStatus: "all",
+        workType: "all",
+      });
+    }
+  }, [isAdditionalInfoModalOpen, form]);
+
+  // State to track if filters are applied
+  const [hasFilters, setHasFilters] = useState(false);
+
+  // Check if any filter is applied
+  const hasActiveFilters = () => {
+    const containerSize = form.getFieldValue("containerSize");
+    const containerStatus = form.getFieldValue("containerStatus");
+    const workType = form.getFieldValue("workType");
+    const operator = form.getFieldValue("operator");
+    const port = form.getFieldValue("port");
+    const pod = form.getFieldValue("pod");
+    const fpod = form.getFieldValue("fpod");
+
+    const hasFilter =
+      (containerSize && containerSize !== "all") ||
+      (containerStatus && containerStatus !== "all") ||
+      (workType && workType !== "all") ||
+      (operator && operator !== null && operator !== "") ||
+      (port && port !== null && port !== "") ||
+      (pod && pod !== null && pod !== "") ||
+      (fpod && fpod !== null && fpod !== "");
+
+    setHasFilters(hasFilter);
+    return hasFilter;
+  };
+
+  // Update filter status when form values change
+  useEffect(() => {
+    hasActiveFilters();
+  }, [form.getFieldsValue()]);
+
   return (
     <>
       {contextHolder}
       <LayoutContent
-        layoutType={13}
+        layoutType={113}
         content1={
-          <div className="tally-content">
-            <Form form={form} layout="vertical" className="tally-form">
-              <Row gutter={[10, 10]}>
-                <Col span={8}>
-                  <Row gutter={[10, 10]}>
-                    <Col span={24}>
-                      <Form.Item name="ship" className="tally-form-item">
-                        <CInputLabel
-                          label={t("shipName")}
-                          readOnly
-                          onClick={openModal}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="shipVoy" className="tally-form-item">
-                        <CInputLabel
-                          label={t("voyage")}
-                          readOnly
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="workerTeam" className="tally-form-item">
-                        <CInputLabel
-                          readOnly
-                          label={t("workerTeam")}
-                          onClick={openModal}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="equipment" className="tally-form-item">
-                        <CInputLabel
-                          label={t("equipment")}
-                          readOnly
-                          onClick={openModal}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-                <Col span={8}>
-                  <Row gutter={[10, 10]}>
-                    <Col span={24}>
-                      <Form.Item name="operator" className="tally-form-item">
-                        <CoperatorSelect
-                          label={t("operator")}
-                          isOpr
-                          style={{ width: "100%", height: 36 }}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="workType" className="tally-form-item">
-                        <Cselect
-                          label={t("jobType")}
-                          style={{ width: "100%" }}
-                          options={[
-                            { value: null, label: "" },
-                            { value: "L", label: t("import") },
-                            { value: "F", label: t("export") },
-                          ]}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item
-                        name="containerSize"
-                        className="tally-form-item"
-                      >
-                        <Cselect
-                          label={t("size")}
-                          style={{ width: "100%" }}
-                          options={[
-                            { value: null, label: "" },
-                            { value: "20", label: "20" },
-                            { value: "40", label: "40" },
-                          ]}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item
-                        name="containerStatus"
-                        className="tally-form-item"
-                      >
-                        <Cselect
-                          label={t("cargoEmpty")}
-                          style={{ width: "100%" }}
-                          options={[
-                            { value: null, label: "" },
-                            { value: "L", label: t("cargo") },
-                            { value: "F", label: t("empty") },
-                          ]}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-                <Col span={8}>
-                  <Row gutter={[10, 10]}>
-                    <Col span={24}>
-                      <Form.Item name="bay" className="tally-form-item">
-                        <CInputLabel
-                          label="Bay"
-                          readOnly
-                          onClick={openBayModal}
-                          style={{ width: "100%", height: 36 }}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="port" className="tally-form-item">
-                        <CPortSelect
-                          label={t("loadingPort")}
-                          style={{ width: "100%" }}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="pod" className="tally-form-item">
-                        <CPodSelect
-                          label={t("dischargePort")}
-                          style={{ width: "100%" }}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="fpod" className="tally-form-item">
-                        <CportFpodSelect
-                          label={t("destinationPort")}
-                          style={{ width: "100%" }}
-                          activeLabelBgColor="var(--label-color)"
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-              </Row>
-            </Form>
+          <div className="tally-header-section">
+            <Row gutter={[12, 12]} align="middle">
+              {/* Ship Selection */}
+              <Col span={8}>
+                <div
+                  className={`tally-info-card ${
+                    selectedShip ? "tally-info-selected" : "tally-info-empty"
+                  }`}
+                  onClick={openModal}
+                >
+                  {selectedShip ? (
+                    <div className="tally-info-content">
+                      <GiCargoShip
+                        style={{
+                          color: "#ff8c00",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span className="tally-info-text">
+                        {selectedShip.shipName} - {selectedShip.shipCD}/
+                        {selectedShip.imExVoy}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="tally-info-placeholder">
+                      <GiCargoShip
+                        style={{
+                          color: "#ff8c00",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span>{t("shipName")}</span>
+                    </div>
+                  )}
+                </div>
+              </Col>
+
+              {/* Worker Team */}
+              <Col span={4}>
+                <div
+                  className={`tally-info-card ${
+                    selectedWorkerTeam
+                      ? "tally-info-selected"
+                      : "tally-info-empty"
+                  }`}
+                  onClick={openModal}
+                >
+                  {selectedWorkerTeam ? (
+                    <div className="tally-info-content">
+                      <TeamOutlined
+                        style={{
+                          color: "#52c41a",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span className="tally-info-text">
+                        {selectedWorkerTeam.wGroupName}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="tally-info-placeholder">
+                      <TeamOutlined
+                        style={{
+                          color: "#52c41a",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span>Tổ đội</span>
+                    </div>
+                  )}
+                </div>
+              </Col>
+
+              {/* Equipment */}
+              <Col span={4}>
+                <div
+                  className={`tally-info-card ${
+                    selectedEquipment
+                      ? "tally-info-selected"
+                      : "tally-info-empty"
+                  }`}
+                  onClick={openModal}
+                >
+                  {selectedEquipment ? (
+                    <div className="tally-info-content">
+                      <ToolOutlined
+                        style={{
+                          color: "#1890ff",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span className="tally-info-text">
+                        {selectedEquipment.equNo}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="tally-info-placeholder">
+                      <ToolOutlined
+                        style={{
+                          color: "#1890ff",
+                          fontSize: "14px",
+                          marginRight: "6px",
+                        }}
+                      />
+                      <span>Thiết bị</span>
+                    </div>
+                  )}
+                </div>
+              </Col>
+
+              {/* Filter Button */}
+              <Col span={2}>
+                <Badge
+                  dot={hasFilters}
+                  className="tally-filter-badge"
+                  color="#ff4d4f"
+                >
+                  <Button
+                    className="tally-filter-btn"
+                    onClick={openAdditionalInfoModal}
+                    icon={<SettingOutlined />}
+                  >
+                    Bộ lọc
+                  </Button>
+                </Badge>
+              </Col>
+
+              {/* Bay Selection */}
+              <Col span={6}>
+                <div
+                  className={`tally-bay-card ${
+                    selectedBay ? "tally-bay-selected" : "tally-bay-empty"
+                  }`}
+                  onClick={openBayModal}
+                >
+                  {selectedBay ? (
+                    <div className="tally-bay-content">
+                      <span className="tally-bay-text">
+                        {formatBayWithPair(selectedBay)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="tally-bay-placeholder">
+                      <span>Bay</span>
+                    </div>
+                  )}
+                </div>
+              </Col>
+            </Row>
           </div>
         }
         content2={
@@ -682,26 +834,34 @@ export default function Tally() {
           </>
         }
         content3={
-          <BayDetail
-            jobData={selectedJob}
-            selectedBayToDisplay={selectedBay?.bayAmount}
-            contData={contByBay}
-            equipment={selectedEquipment}
-            workerCD={selectedWorkerTeam?.wGroupName}
-            vesselType={selectedShip?.vesselType}
-            setSelectedJob={setSelectedJob}
-          />
+          <div className="baydetail-scale-container" ref={containerRef}>
+            <div
+              className="baydetail-scale-content"
+              ref={contentRef}
+              style={{
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+                width: contentSize.width ? `${contentSize.width}px` : "auto",
+                height: contentSize.height ? `${contentSize.height}px` : "auto",
+              }}
+            >
+              <BayDetail
+                jobData={selectedJob}
+                selectedBayToDisplay={selectedBay?.bayAmount}
+                contData={contByBay}
+                equipment={selectedEquipment}
+                workerCD={selectedWorkerTeam?.wGroupName}
+                vesselType={selectedShip?.vesselType}
+                setSelectedJob={setSelectedJob}
+              />
+            </div>
+          </div>
         }
         key={1}
       />
 
-      {/* Modal choose ship */}
+      {/* Modal choose ship and other options */}
       <Modal
-        title={
-          <div className="tally-modal-title">
-            Chọn Tàu/Chuyến - Tổ đội công nhân - Thiết bị
-          </div>
-        }
         open={isOpenModal}
         onCancel={() => setIsOpenModal(false)}
         footer={[
@@ -720,14 +880,17 @@ export default function Tally() {
             Lưu
           </Button>,
         ]}
-        width={1000}
+        width={getModalWidth()}
         className="tally-modal fade-in-modal"
         destroyOnClose={true}
         maskClosable={false}
+        centered
       >
         <Row gutter={[16, 16]}>
+          {/* Ship selection */}
           <Col span={24}>
             <div className="tally-table-section">
+              <h3 className="tally-section-title">{t("selectShip")}</h3>
               <Table
                 dataSource={ships}
                 columns={shipColumns}
@@ -748,7 +911,8 @@ export default function Tally() {
             </div>
           </Col>
 
-          <Col span={8}>
+          {/* Worker team and equipment selection */}
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
             <div className="tally-worker-section">
               <h3 className="tally-section-title">{t("selectWorkerTeam")}</h3>
               <div className="tally-card-container">
@@ -778,13 +942,13 @@ export default function Tally() {
             </div>
           </Col>
 
-          <Col span={16}>
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
             <div className="tally-equipment-section">
               <h3 className="tally-section-title">{t("selectEquipment")}</h3>
               <div className="tally-card-container">
                 <Row gutter={[8, 8]}>
                   {equipments.map((equipment) => (
-                    <Col span={8} key={equipment.id}>
+                    <Col xs={12} sm={8} md={8} lg={8} xl={8} key={equipment.id}>
                       <Card
                         hoverable
                         size="small"
@@ -807,43 +971,6 @@ export default function Tally() {
               </div>
             </div>
           </Col>
-
-          <Col span={24}>
-            <div className="tally-summary">
-              <Row gutter={[16, 8]}>
-                <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedShip")}</strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedShip
-                      ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
-                      : t("notSelected")}
-                  </span>
-                </Col>
-                <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedVoyage")}</strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedShip ? selectedShip.imExVoy : t("notSelected")}
-                  </span>
-                </Col>
-                <Col span={8}>
-                  <strong className="tally-summary-label">{t("selectedTeam")}</strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedWorkerTeam
-                      ? selectedWorkerTeam.wGroupName
-                      : t("notSelected")}
-                  </span>
-                </Col>
-                <Col span={8}>
-                  <strong className="tally-summary-label">
-                    {t("selectedEquipment")}
-                  </strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedEquipment ? selectedEquipment.equNo : t("notSelected")}
-                  </span>
-                </Col>
-              </Row>
-            </div>
-          </Col>
         </Row>
       </Modal>
       {/* Modal select bay */}
@@ -859,6 +986,7 @@ export default function Tally() {
         width={450}
         className="tally-modal bay-select-modal slide-up-modal"
         destroyOnClose={true}
+        centered
         maskClosable={false}
       >
         <div className="tally-bay-container">
@@ -892,17 +1020,264 @@ export default function Tally() {
                 </div>
               </Col>
             ))}
-
-            <Col span={24}>
-              <div className="tally-summary">
-                                  <strong className="tally-summary-label">{t("selectedBay")}</strong>{" "}
-                  <span className="tally-summary-value">
-                    {selectedBay ? formatBayWithPair(selectedBay) : t("notSelected")}
-                  </span>
-              </div>
-            </Col>
           </Row>
         </div>
+      </Modal>
+
+      {/* Modal for additional information */}
+      <Modal
+        title={<div className="tally-modal-title">{t("additionalInfo")}</div>}
+        open={isAdditionalInfoModalOpen}
+        onCancel={() => setIsAdditionalInfoModalOpen(false)}
+        footer={[
+          <Button
+            key="cancel"
+            onClick={() => {
+              setIsAdditionalInfoModalOpen(false);
+              // Clear all form values when canceling
+              form.setFieldsValue({
+                containerSize: null,
+                containerStatus: null,
+                workType: null,
+                operator: null,
+                port: null,
+                pod: null,
+                fpod: null,
+              });
+              // Reset filter status
+              setHasFilters(false);
+              api.info({
+                message: "Đã xóa bộ lọc",
+                description: "Tất cả bộ lọc đã được xóa",
+                placement: "topRight",
+                duration: 2,
+                className: "custom-notification",
+              });
+            }}
+            className="tally-clear-filter-btn"
+            icon={<DeleteOutlined />}
+          >
+            Xóa bộ lọc
+          </Button>,
+          <Button
+            key="save"
+            type="primary"
+            onClick={() => {
+              setIsAdditionalInfoModalOpen(false);
+              // Update filter status after saving
+              setTimeout(() => {
+                hasActiveFilters();
+              }, 100);
+              api.success({
+                message: "Đã xác nhận",
+                description: "Bộ lọc đã được áp dụng",
+                placement: "topRight",
+                duration: 2,
+                className: "custom-notification",
+              });
+            }}
+            className="tally-save-btn"
+          >
+            Xác nhận
+          </Button>,
+        ]}
+        width={800}
+        className="tally-modal fade-in-modal"
+        destroyOnClose={true}
+        maskClosable={false}
+        centered
+      >
+        <Form
+          form={form}
+          initialValues={{
+            containerSize: "all",
+            containerStatus: "all",
+            workType: "all",
+          }}
+        >
+          <div className="tally-form-section">
+            {/* Operator and Ports */}
+            <Row gutter={[12, 12]}>
+              <Col span={24}>
+                <Form.Item
+                  style={{
+                    marginTop: "8px",
+                  }}
+                  name="operator"
+                  className="tally-form-item"
+                >
+                  <div style={{ position: "relative" }}>
+                    <CoperatorSelect
+                      label={t("operator")}
+                      isOpr
+                      className="full-input"
+                      activeLabelBgColor="var(--label-color)"
+                    />
+                    <TeamOutlined
+                      style={{
+                        position: "absolute",
+                        right: "8px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "#ff8c00",
+                        fontSize: "16px",
+                        pointerEvents: "none",
+                        zIndex: 1,
+                      }}
+                    />
+                  </div>
+                </Form.Item>
+              </Col>
+
+              {/* Ports */}
+              <Col span={8}>
+                <Form.Item name="port" className="tally-form-item">
+                  <div style={{ position: "relative" }}>
+                    <CPortSelect
+                      label={t("loadingPort")}
+                      className="full-input"
+                      activeLabelBgColor="var(--label-color)"
+                    />
+                    <GlobalOutlined
+                      style={{
+                        position: "absolute",
+                        right: "8px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "#ff8c00",
+                        fontSize: "16px",
+                        pointerEvents: "none",
+                        zIndex: 1,
+                      }}
+                    />
+                  </div>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="pod" className="tally-form-item">
+                  <div style={{ position: "relative" }}>
+                    <CPodSelect
+                      label={t("dischargePort")}
+                      className="full-input"
+                      activeLabelBgColor="var(--label-color)"
+                    />
+                    <EnvironmentOutlined
+                      style={{
+                        position: "absolute",
+                        right: "8px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "#ff8c00",
+                        fontSize: "16px",
+                        pointerEvents: "none",
+                        zIndex: 1,
+                      }}
+                    />
+                  </div>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="fpod" className="tally-form-item">
+                  <div style={{ position: "relative" }}>
+                    <CportFpodSelect
+                      label={t("destinationPort")}
+                      className="full-input"
+                      activeLabelBgColor="var(--label-color)"
+                    />
+                    <CompassOutlined
+                      style={{
+                        position: "absolute",
+                        right: "8px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "#ff8c00",
+                        fontSize: "16px",
+                        pointerEvents: "none",
+                        zIndex: 1,
+                      }}
+                    />
+                  </div>
+                </Form.Item>
+              </Col>
+            </Row>
+            {/* Title Hướng */}
+            <Row>
+              <Col span={24}>
+                <div className="tally-direction-title">
+                  <h3 className="tally-direction-title-text">Hướng</h3>
+                  <div className="tally-direction-divider"></div>
+                </div>
+              </Col>
+            </Row>
+            {/* 3 columns for radio buttons */}
+            <Row gutter={[16, 24]} style={{ marginTop: "16px" }}>
+              {/* Kích cỡ */}
+              <Col span={8}>
+                <div className="tally-radio-column">
+                  <h4 className="tally-radio-column-title">{t("size")}</h4>
+                  <Form.Item name="containerSize" className="tally-radio-item">
+                    <Radio.Group className="tally-radio-group-vertical">
+                      <Radio value="all" className="tally-radio">
+                        {t("all")}
+                      </Radio>
+                      <Radio value="20" className="tally-radio">
+                        20
+                      </Radio>
+                      <Radio value="40" className="tally-radio">
+                        40
+                      </Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                </div>
+              </Col>
+
+              {/* Hàng/Vỏ */}
+              <Col span={8}>
+                <div className="tally-radio-column">
+                  <h4 className="tally-radio-column-title">
+                    {t("cargoEmpty")}
+                  </h4>
+                  <Form.Item
+                    name="containerStatus"
+                    className="tally-radio-item"
+                  >
+                    <Radio.Group className="tally-radio-group-vertical">
+                      <Radio value="all" className="tally-radio">
+                        {t("all")}
+                      </Radio>
+                      <Radio value="L" className="tally-radio">
+                        {t("cargo")}
+                      </Radio>
+                      <Radio value="F" className="tally-radio">
+                        {t("empty")}
+                      </Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                </div>
+              </Col>
+
+              {/* Loại CV */}
+              <Col span={8}>
+                <div className="tally-radio-column">
+                  <h4 className="tally-radio-column-title">{t("jobType")}</h4>
+                  <Form.Item name="workType" className="tally-radio-item">
+                    <Radio.Group className="tally-radio-group-vertical">
+                      <Radio value="all" className="tally-radio">
+                        {t("all")}
+                      </Radio>
+                      <Radio value="L" className="tally-radio">
+                        {t("import")}
+                      </Radio>
+                      <Radio value="F" className="tally-radio">
+                        {t("export")}
+                      </Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </Form>
       </Modal>
     </>
   );

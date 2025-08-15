@@ -69,7 +69,7 @@
     },
     {
       "props": {
-        "rsname": "ca/hang_hoa/to_doi",
+        "rsname": "ca/hang_hoa/to_doi_cong_nhan",
         "scopes": ["view", "update", "create", "delete"]
       }
     },
@@ -824,7 +824,7 @@
     },
     {
       "props": {
-        "rsname": "ship/ke_hoach/CMC",
+        "rsname": "ship/ke_hoach/cmc",
         "scopes": ["view", "update", "create", "delete"]
       }
     },
@@ -890,7 +890,7 @@
     },
     {
       "props": {
-        "rsname": "sa/thao_tac",
+        "rsname": "sa/cau_hinh_menu",
         "scopes": ["view", "update", "create", "delete"]
       }
     },

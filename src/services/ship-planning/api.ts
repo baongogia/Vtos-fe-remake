@@ -453,5 +453,5 @@ export const printOutBound = (
 };
 
 export const deleteShipDetail = (id: string) => {
-  return api.delete(`/v1/om/vessel/${id}`);
+  return api.delete(`/v1/ship-planning/thong-tin-tau/${id}`);
 };

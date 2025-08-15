@@ -128,6 +128,34 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
   // console.log({ categoriesData });
   // console.log(Object.keys(categoriesData)[0]);
 
+  // Thêm effect để đảm bảo activeGroup và hoveredItem được set đúng khi dữ liệu sẵn sàng
+  useEffect(() => {
+    if (Object.keys(categoriesData).length > 0) {
+      // Đảm bảo activeGroup tồn tại trong categoriesData
+      if (
+        !categoriesData[activeGroup] ||
+        categoriesData[activeGroup].length === 0
+      ) {
+        const firstAvailableGroup = Object.keys(categoriesData)[0];
+        if (firstAvailableGroup) {
+          setActiveGroup(firstAvailableGroup);
+        }
+      }
+
+      // Đảm bảo hoveredItem tồn tại trong categoriesData
+      if (
+        !hoveredItem ||
+        !categoriesData[hoveredItem] ||
+        categoriesData[hoveredItem].length === 0
+      ) {
+        const firstAvailableGroup = Object.keys(categoriesData)[0];
+        if (firstAvailableGroup) {
+          setHoveredItem(firstAvailableGroup);
+        }
+      }
+    }
+  }, [categoriesData, activeGroup, hoveredItem]);
+
   useEffect(() => {
     if (
       activeGroup &&
@@ -148,6 +176,8 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const selectorRef = useRef<HTMLDivElement | null>(null);
+
+  // Thêm effect để cập nhật active state dựa trên URL hiện tại
   useEffect(() => {
     const updateActiveState = () => {
       const path = window.location.pathname;
@@ -157,17 +187,22 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
       if (activeItemKey) {
         const group = menuMapping[activeItemKey].group;
-        if (group) {
+        if (group && categoriesData[group]) {
           setActiveGroup(group);
+          setHoveredItem(group);
         }
       }
     };
-    updateActiveState();
+
+    // Delay một chút để đảm bảo dữ liệu đã sẵn sàng
+    const timer = setTimeout(updateActiveState, 100);
+
     window.addEventListener("popstate", updateActiveState);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("popstate", updateActiveState);
     };
-  }, [menuMapping]);
+  }, [menuMapping, categoriesData]);
 
   // Animation
 
@@ -300,35 +335,38 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
   useLayoutEffect(() => {
     const updateSelector = () => {
-      requestAnimationFrame(() => {
-        if (!tabsRef.current || !selectorRef.current) return;
+      // Delay để đảm bảo DOM đã render hoàn toàn
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          if (!tabsRef.current || !selectorRef.current) return;
 
-        const activeTab = tabsRef.current.querySelector(".active");
-        if (activeTab) {
-          const selector = selectorRef.current;
-          const currentLeft = parseInt(
-            selector.style.transform.replace(/[^\d-]/g, "") || "0"
-          );
-          const targetLeft = (activeTab as HTMLElement).offsetLeft;
-          const targetWidth = (activeTab as HTMLElement).offsetWidth;
+          const activeTab = tabsRef.current.querySelector(".active");
+          if (activeTab) {
+            const selector = selectorRef.current;
+            const currentLeft = parseInt(
+              selector.style.transform.replace(/[^\d-]/g, "") || "0"
+            );
+            const targetLeft = (activeTab as HTMLElement).offsetLeft;
+            const targetWidth = (activeTab as HTMLElement).offsetWidth;
 
-          // Thêm class transitioning để trigger animation
-          selector.classList.add("transitioning");
+            // Thêm class transitioning để trigger animation
+            selector.classList.add("transitioning");
 
-          // Set CSS custom properties cho smooth animation
-          selector.style.setProperty("--start-x", `${currentLeft}px`);
-          selector.style.setProperty("--end-x", `${targetLeft}px`);
+            // Set CSS custom properties cho smooth animation
+            selector.style.setProperty("--start-x", `${currentLeft}px`);
+            selector.style.setProperty("--end-x", `${targetLeft}px`);
 
-          // Apply transform và width với smooth transition
-          selector.style.width = `${targetWidth}px`;
-          selector.style.transform = `translateX(${targetLeft}px)`;
+            // Apply transform và width với smooth transition
+            selector.style.width = `${targetWidth}px`;
+            selector.style.transform = `translateX(${targetLeft}px)`;
 
-          // Remove transitioning class sau khi animation hoàn thành
-          setTimeout(() => {
-            selector.classList.remove("transitioning");
-          }, 800);
-        }
-      });
+            // Remove transitioning class sau khi animation hoàn thành
+            setTimeout(() => {
+              selector.classList.remove("transitioning");
+            }, 800);
+          }
+        });
+      }, 50); // Delay 50ms để đảm bảo DOM đã sẵn sàng
     };
 
     updateSelector(); // Cập nhật ngay khi component mount
@@ -345,7 +383,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     });
 
     return () => resizeObserver.disconnect();
-  }, [activeGroup, forceUpdate]);
+  }, [activeGroup, forceUpdate, categoriesData]); // Thêm categoriesData vào dependencies
 
   // Default select
   const defaultSelectedMenuItem = Object.keys(groupMapping).find(
@@ -361,6 +399,60 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
     storedSelectedMenuItem || defaultTitle
   );
+
+  // Thêm effect để đảm bảo CSS được kích hoạt đúng cách khi component mount
+  useEffect(() => {
+    // Force re-render để đảm bảo CSS được apply
+    const timer = setTimeout(() => {
+      setForceUpdate((prev) => prev + 1);
+    }, 100);
+
+    // Thêm một timer nữa để đảm bảo mọi thứ đã sẵn sàng
+    const timer2 = setTimeout(() => {
+      setForceUpdate((prev) => prev + 1);
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timer2);
+    };
+  }, []);
+
+  // Thêm effect để đảm bảo active state được set đúng khi dữ liệu thay đổi
+  useEffect(() => {
+    if (Object.keys(categoriesData).length > 0 && activeGroup) {
+      // Đảm bảo active tab có class active
+      const activeTab = tabsRef.current?.querySelector(
+        `[data-group="${activeGroup}"]`
+      );
+      if (activeTab && !activeTab.classList.contains("active")) {
+        activeTab.classList.add("active");
+      }
+    }
+  }, [categoriesData, activeGroup]);
+
+  // Thêm effect để khởi tạo selector ở vị trí đúng khi component mount
+  useEffect(() => {
+    if (
+      Object.keys(categoriesData).length > 0 &&
+      activeGroup &&
+      tabsRef.current &&
+      selectorRef.current
+    ) {
+      const activeTab = tabsRef.current.querySelector(
+        `[data-group="${activeGroup}"]`
+      );
+      if (activeTab) {
+        const selector = selectorRef.current;
+        const targetLeft = (activeTab as HTMLElement).offsetLeft;
+        const targetWidth = (activeTab as HTMLElement).offsetWidth;
+
+        // Set vị trí ban đầu cho selector
+        selector.style.width = `${targetWidth}px`;
+        selector.style.transform = `translateX(${targetLeft}px)`;
+      }
+    }
+  }, [categoriesData, activeGroup]);
   // Handle
   useEffect(() => {
     localStorage.setItem("hoveredItem", hoveredItem || "");
@@ -457,6 +549,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
                     }
                     style={{ position: "relative" }}
                     className={`${activeGroup === groupKey ? "active" : ""}`}
+                    data-group={groupKey}
                     onClick={(e) => {
                       if (
                         (phanhe !== "sa" && phanhe !== "ship") ||

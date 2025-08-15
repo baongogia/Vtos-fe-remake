@@ -11,6 +11,7 @@ import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
   selectAllItemErrors,
+  addItemError,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { getCntrSztpMap } from "@/services/ca/api";
@@ -38,6 +39,7 @@ import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpe
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ContainerData } from "@/model/billing/containerData";
 import { GiMoneyStack } from "react-icons/gi";
+import CargoTypeModal from "@/components/CargoTypeModal";
 interface ContainerListProps {
   selectedShipKey: string;
   rowData: ContainerData[];
@@ -69,6 +71,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [cargoTypeModalVisible, setCargoTypeModalVisible] = useState(false);
+  const [currentCargoType, setCurrentCargoType] = useState<string>("");
+  const [currentRowData, setCurrentRowData] = useState<ContainerData | null>(null);
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]);
@@ -114,6 +119,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   >([]);
   const offsetRef = useRef<number>(0);
 
+
+
   const validateRowData = useCallback(
     (data: ContainerData): boolean => {
       let isValid = true;
@@ -128,7 +135,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           { field: "bookingNo", label: t("bookingNo") },
           { field: "localSztp", label: t("internalSize") },
           { field: "oprCd", label: t("operatingCarrier") },
-          // { field: "isoSztp", label: t("isoSize") },
           { field: "status", label: t("fullEmpty") },
           { field: "pod", label: t("portOfDischarge") },
           { field: "fpod", label: t("portOfDestination") },
@@ -136,10 +142,10 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           { field: "cmdWeight", label: t("cmdWeight") },
           { field: "isLocal", label: t("isLocal") },
           { field: "goods", label: t("goods") },
-          // { field: "sealNo", label: "Seal H/Tàu" },
-          // { field: "sealNo1", label: "Seal H/Quan" },
-          // { field: "terminalCD", label: t("terminalCD") },
+
         ];
+
+
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -156,6 +162,34 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           isValid = false;
         }
       });
+
+      // Kiểm tra nếu cargoType đặc biệt mà chưa nhập đủ -> báo lỗi cargoType
+      if (data.cargoType && ["DG", "OG", "RF", "DR", "OD"].includes(data.cargoType)) {
+        const hasRequiredFields = (() => {
+          if (data.cargoType === "DG") return data.class && data.unno;
+          if (data.cargoType === "OG") return data.oogTop && data.oogLeft && data.oogRight && data.oogBack && data.oogFront;
+          if (data.cargoType === "OD") return data.class && data.unno && data.oogTop && data.oogLeft && data.oogRight && data.oogBack && data.oogFront;
+          if (data.cargoType === "DR") return data.temperature && data.vent && data.ventUnit && data.class && data.unno;
+          if (data.cargoType === "RF") return data.temperature && data.vent && data.ventUnit;
+          return true;
+        })();
+        
+        if (!hasRequiredFields) {
+          // Tạo lỗi trực tiếp cho cargoType field
+          store.dispatch(
+            addItemError({
+              itemId,
+              error: {
+                field: "cargoType",
+                message: t("warning.Required", { fields: t("cargoType") }),
+              },
+            })
+          );
+          isValid = false;
+        }
+      }
+
+
 
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -324,6 +358,39 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
     [rowData]
   );
 
+  const handleCargoTypeModalConfirm = useCallback((modalData: Partial<ContainerData>) => {
+    if (currentRowData) {
+      const itemId = getItemId(currentRowData);
+      const updatedData = { ...modalData };
+
+      updateRowDataAndTrackChanges(
+        itemId,
+        currentRowData.id || "",
+        updatedData
+      );
+
+      // Validate ngay dữ liệu hợp nhất để bắt lỗi thiếu trường nếu có
+      validateRowData({ ...(currentRowData as ContainerData), ...(updatedData as ContainerData) });
+    }
+    setCargoTypeModalVisible(false);
+    setCurrentRowData(null);
+    setCurrentCargoType("");
+  }, [currentRowData, updateRowDataAndTrackChanges, validateRowData]);
+
+  const handleCargoTypeModalCancel = useCallback(() => {
+    // Khi cancel mà chưa nhập đủ -> vẫn validate để sinh lỗi required
+    if (currentRowData) {
+      const itemId = getItemId(currentRowData);
+      const currentRow = rowData.find(row => getItemId(row) === itemId);
+      if (currentRow) {
+        validateRowData(currentRow);
+      }
+    }
+    setCargoTypeModalVisible(false);
+    setCurrentRowData(null);
+    setCurrentCargoType("");
+  }, [currentRowData, rowData, validateRowData]);
+
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id;
@@ -339,6 +406,18 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         itemId,
         mes
       );
+
+      if (fieldName === "cargoType" && event.oldValue !== newValue) {
+        const cargoType = newValue;
+
+        if (cargoType === "DG" || cargoType === "OG" || cargoType === "RF" || cargoType === "DR" || cargoType === "OD") {
+          setCurrentCargoType(cargoType);
+          setCurrentRowData(event.data);
+          setCargoTypeModalVisible(true);
+          return;
+        }
+      }
+
       if (fieldName === "oprCd" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);
@@ -697,6 +776,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           return found ? found.label : params.value;
         },
       },
+
     ],
     [
       cargoOptions,
@@ -718,17 +798,40 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   }, []);
 
   const handleDelete = useCallback(async () => {
-    if (gridRef.current?.api) {
-      const selectedRows = gridRef.current.api.getSelectedRows();
-      if (selectedRows.length > 0) {
-        const remainingData = rowData.filter(
-          (item) => !selectedRows.some((selected) => selected.id === item.id)
-        );
-        setRowData(remainingData);
-        setRowSelected(0);
+    // setLoading(true);
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            // await deleteLenhHaContHang(data.id);
+          }
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
+          );
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        showSuccess(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        showError(error.response?.data?.message);
       }
+    } else {
+      showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, setRowData]);
+    // setLoading(false);
+  }, [rowData, mes]);
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
@@ -757,14 +860,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   const onSave = useCallback(async () => {
     if (!selectedShipKey) {
       showWarning(mes("warning.selectShipFirst"));
-      return;
-    }
-    if (!selectedPayer) {
-      showWarning(t("selectPayerFirst"));
-      return;
-    }
-    if (!selectedShipper) {
-      showWarning(t("selectShipperFirst"));
       return;
     }
     if (editedRows.length > 0) {
@@ -805,8 +900,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
               );
             }
           }
-
-          return; // Dừng lại nếu có lỗi
+          return; 
         }
 
         if (newRows.length > 0) {
@@ -817,12 +911,23 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
               )
             ) as ContainerData;
 
-            return filteredRow;
+            const dataWithShipInfo = {
+              ...filteredRow,
+              shipKey: selectedShipKey,
+              shipID: selectedShipKey,
+              imVoy: selectedShipKey,
+              exVoy: selectedShipKey,
+              shipYear: selectedShipKey,
+              shipVoy: selectedShipKey,
+              berthDate: new Date(),
+              laneID: '', 
+            };
+            return dataWithShipInfo;
           });
 
           const response = await AddCreditLenhHaContHang(dataNew);
           showSuccess(mes("success.rowsAdded", { count: dataNew.length }));
-          
+
           // Nếu là trả sau và có callback, gọi trang hoàn thành
           if (paymentType === "THU_SAU" && onPaymentComplete) {
             const generatedOrderCode = response?.data?.orderCode || `HA${Date.now()}`;
@@ -862,22 +967,13 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         showWarning(mes("warning.selectShipFirst"));
         return;
       }
-      if (!selectedPayer) {
-        showWarning(t("selectPayerFirst"));
-        return;
-      }
-      if (!selectedShipper) {
-        showWarning(t("selectShipperFirst"));
-        return;
-      }
       if (count > 0) {
         const newRows: ContainerData[] = [];
         for (let i = 0; i < count; i++) {
           newRows.push({
             unitKey: `${Date.now()}_${i}`,
-            shipKey: selectedShipKey,
-            cntrNo: "",
             cntrClass: "0",
+            cntrNo: "",
             bookingNo: "",
             oprCd: "",
             localSztp: "",
@@ -898,6 +994,16 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
             paymentType: "",
             cusCd: selectedPayer,
             shipperName: selectedShipper,
+            class: "",
+            unno: "",
+            oogTop: "",
+            oogLeft: "",
+            oogRight: "",
+            oogBack: "",
+            oogFront: "",
+            temperature: "",
+            vent: "",
+            ventUnit: "",
           });
         }
         setRowData((prev) => [...newRows, ...prev]);
@@ -929,14 +1035,15 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   }));
 
   return (
-    <Card className="table-card">
+    <Card className="table-card"
+    >
       <AgGridComponent
         loading={loading}
         rowData={rowData}
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
-        maxRowsVisible={10}
+        maxRowsVisible={4}
         rowSelection="multiple"
         onSelectionChanged={onSelectionChanged}
         showActionButtons={true}
@@ -946,13 +1053,21 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           onModalOk: handleModalOk,
           onDelete: handleDelete,
           modalInitialCount: 1,
-          onSave: onSave, 
+          onSave: onSave,
           saveButtonContent: (
             <>
               <GiMoneyStack size={20} /> {paymentType === "THU_SAU" ? "Lưu thu sau" : "Thanh toán"}
             </>
           ),
         }}
+      />
+
+      <CargoTypeModal
+        visible={cargoTypeModalVisible}
+        cargoType={currentCargoType}
+        initialData={currentRowData || {}}
+        onConfirm={handleCargoTypeModalConfirm}
+        onCancel={handleCargoTypeModalCancel}
       />
     </Card>
   );

@@ -6,7 +6,7 @@
     top: 50%;
     left: 12px;
     transform: translateY(-50%);
-    font-size: 0.75vw;
+    font-size: 14px;
     color: black;
     background: white;
     transition: all 0.2s ease-in-out;
@@ -17,7 +17,7 @@
   &.focused .floating-label {
     top: 1px;
     left: 8px;
-    font-size: 0.7vw;
+    font-size: 13px;
     color: black;
     padding: 0px 5px;
   }
@@ -47,9 +47,61 @@
     &:focus + .floating-label {
       top: 1px;
       left: 8px;
-      font-size: 12px;
+      font-size: 13px;
       color: black;
       padding: 0px 5px;
+    }
+  }
+}
+
+// Tablet optimizations
+@media (min-width: 768px) and (max-width: 1024px) {
+  .custom-select-container {
+    .floating-label {
+      font-size: 15px;
+    }
+
+    &.focused .floating-label {
+      font-size: 14px;
+    }
+  }
+}
+
+// iPad Mini specific optimizations
+@media (min-width: 768px) and (max-width: 819px) {
+  .custom-select-container {
+    .floating-label {
+      font-size: 14px;
+    }
+
+    &.focused .floating-label {
+      font-size: 13px;
+    }
+  }
+}
+
+// iPad Air and larger tablet optimizations
+@media (min-width: 820px) and (max-width: 1180px) {
+  .custom-select-container {
+    .floating-label {
+      font-size: 16px;
+    }
+
+    &.focused .floating-label {
+      font-size: 15px;
+    }
+  }
+}
+
+// Mobile optimizations
+@media (max-width: 767px) {
+  .custom-select-container {
+    .floating-label {
+      font-size: 13px;
+    }
+
+    &.focused .floating-label {
+      font-size: 12px;
     }
   }
 }
@@ -88,7 +140,8 @@ html.dark .custom-select-container {
     top: 50%;
     left: 12px;
     transform: translateY(-50%);
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
     color: #aaa;
     background: white;
     transition: all 0.2s ease-in-out;
@@ -99,7 +152,8 @@ html.dark .custom-select-container {
   &.focused .floating-label {
     top: 1px;
     left: 8px;
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 600;
     color: black;
     padding: 0px 5px;
   }
@@ -129,9 +183,61 @@ html.dark .custom-select-container {
     &:focus + .floating-label {
       top: 1px;
       left: 8px;
-      font-size: 12px;
+      font-size: 13px;
       color: black;
       padding: 0px 5px;
+    }
+  }
+}
+
+// Tablet optimizations for autocomplete
+@media (min-width: 768px) and (max-width: 1024px) {
+  .custom-autocomplete-container {
+    .floating-label {
+      font-size: 15px;
+    }
+
+    &.focused .floating-label {
+      font-size: 14px;
+    }
+  }
+}
+
+// iPad Mini specific optimizations for autocomplete
+@media (min-width: 768px) and (max-width: 819px) {
+  .custom-autocomplete-container {
+    .floating-label {
+      font-size: 14px;
+    }
+
+    &.focused .floating-label {
+      font-size: 13px;
+    }
+  }
+}
+
+// iPad Air and larger tablet optimizations for autocomplete
+@media (min-width: 820px) and (max-width: 1180px) {
+  .custom-autocomplete-container {
+    .floating-label {
+      font-size: 16px;
+    }
+
+    &.focused .floating-label {
+      font-size: 15px;
+    }
+  }
+}
+
+// Mobile optimizations for autocomplete
+@media (max-width: 767px) {
+  .custom-autocomplete-container {
+    .floating-label {
+      font-size: 13px;
+    }
+
+    &.focused .floating-label {
+      font-size: 12px;
     }
   }
 }

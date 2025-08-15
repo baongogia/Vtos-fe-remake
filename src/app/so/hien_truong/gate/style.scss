@@ -700,6 +700,12 @@
 .tab-slider-bg {
   will-change: transform, width;
   transform: translateZ(0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tab-slider-bg.show {
+  opacity: 1;
 }
 
 .custom-tab {
@@ -738,5 +744,56 @@
         border: 1px solid #ddd !important;
       }
     }
+  }
+}
+
+// Fix scrolling on mobile
+@media (max-width: 768px) {
+  .gate {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-y: auto;
+
+    &__content {
+      height: auto !important;
+      min-height: auto;
+      overflow-y: visible;
+      padding-bottom: 20px;
+    }
+
+    .gate-content-wrapper {
+      height: auto;
+      overflow-y: visible;
+    }
+
+    .left,
+    .right {
+      height: auto;
+    }
+
+    .right .wrapper {
+      height: auto;
+
+      .left,
+      .right {
+        height: auto;
+      }
+    }
+  }
+
+  .content1,
+  .content2 {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  // Override any fixed heights
+  div[style*="maxHeight"] {
+    max-height: none !important;
+  }
+
+  div[style*="overflow"] {
+    overflow: visible !important;
   }
 }

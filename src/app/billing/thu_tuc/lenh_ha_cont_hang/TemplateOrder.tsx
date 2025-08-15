@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React from "react";
+import { QRCode } from "antd";
 import "./TemplateOrder.scss";
 
 interface ContainerInfo {
@@ -30,7 +31,7 @@ interface TemplateOrderProps {
 }
 
 const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
-  ({}, ref) => {
+  ({ orderCode = "2508120002" }, ref) => {
     return (
       <div ref={ref} className="template-order-container">
         {/* Header với logo */}
@@ -55,7 +56,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
         {/* Order info right corner */}
         <div className="order-info-section">
           <div className="info-row">
-            <span className="label-bold">Số Lệnh <em>(Order No):</em></span> <span className="value">2508120002</span>
+            <span className="label-bold">Số Lệnh <em>(Order No):</em></span> <span className="value">{orderCode}</span>
           </div>
           <div className="info-row">
             <span className="label-bold">Ngày lệnh <em>(Issue Date):</em></span> <span className="value">12/08/2025 13:57</span>
@@ -189,31 +190,13 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
         <div className="order-footer">
           <div className="qr-section">
             <div className="qr-label"><strong>QR Code</strong></div>
-            <div className="qr-code">
-              <div className="qr-pattern">
-                <div className="qr-squares">
-                  <div className="qr-square big top-left"></div>
-                  <div className="qr-square big top-right"></div>
-                  <div className="qr-square big bottom-left"></div>
-                </div>
-                <div className="qr-dots">
-                  <div className="dot" style={{top: '12%', left: '18%'}}></div>
-                  <div className="dot" style={{top: '17%', left: '28%'}}></div>
-                  <div className="dot" style={{top: '22%', left: '38%'}}></div>
-                  <div className="dot" style={{top: '27%', left: '48%'}}></div>
-                  <div className="dot" style={{top: '32%', left: '58%'}}></div>
-                  <div className="dot" style={{top: '37%', left: '18%'}}></div>
-                  <div className="dot" style={{top: '42%', left: '68%'}}></div>
-                  <div className="dot" style={{top: '47%', left: '28%'}}></div>
-                  <div className="dot" style={{top: '52%', left: '78%'}}></div>
-                  <div className="dot" style={{top: '57%', left: '38%'}}></div>
-                  <div className="dot" style={{top: '62%', left: '18%'}}></div>
-                  <div className="dot" style={{top: '67%', left: '48%'}}></div>
-                  <div className="dot" style={{top: '72%', left: '68%'}}></div>
-                  <div className="dot" style={{top: '77%', left: '28%'}}></div>
-                  <div className="dot" style={{top: '82%', left: '58%'}}></div>
-                </div>
-              </div>
+            <div className="qr-container">
+              <QRCode
+                value={orderCode}
+                size={120}
+                level="M"
+                bordered={false}
+              />
             </div>
           </div>
           

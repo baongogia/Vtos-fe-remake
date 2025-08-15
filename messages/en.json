@@ -41,7 +41,8 @@
     "ok": "OK",
     "cancel": "Cancel",
     "rowadd": "Add Row",
-    "rownumber": "Row Number"
+    "rownumber": "Row Number",
+    "noRowsSelected": "No rows selected to delete."
   },
   "SetTing": {
     "terminal": "Terminal",
@@ -2545,7 +2546,9 @@
     "selectYear": "Select year",
     "year": "Year",
     "quarter": "Quarter",
-    "payerCode": "PayerCode"
+    "payerCode": "PayerCode",
+    "domestic": "Domestic",
+    "foreign": "Foreign"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -7085,7 +7088,15 @@
     "selectBay": "Select Bay",
     "selectedBay": "Selected Bay:",
     "cancel": "Cancel",
-    "hatch": "Hatch"
+    "hatch": "Hatch",
+    "select": "Select",
+    "generalInfo": "General Info",
+    "clickToSelect": "Click to select",
+    "selectShip": "Select Ship",
+    "additionalInfo": "Additional Information",
+    "infoSaved": "Information Saved",
+    "additionalInfoSaved": "Additional information has been saved successfully.",
+    "save": "Save"
   },
   "Gate": {
     "commandInfo": {
@@ -7230,7 +7241,8 @@
     "containerNumberInvalidFormat": "Incorrect container number format",
     "noData": "No data",
     "pleaseSelectRow": "Please select row",
-    "selectGate": "Select gate"
+    "selectGate": "Select gate",
+    "printLocationSuccess": "Truck passed the gate successfully"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",
@@ -7479,6 +7491,16 @@
     "nameQuay": "Name Quay",
     "search": "Search"
   },
+  "RateCode": {
+    "maBieuCuoc": "Rate Code",
+    "dienGiai": "Description",
+    "donViHoaDon": "Invoice Unit",
+    "tkDoanhThu": "Revenue Account",
+    "mappingHTKT": "Mapping HTKT",
+    "vat": "VAT",
+    "giamGia": "Discount",
+    "search": "Search"
+  },
   "DisplayEntireBlock": {
     "cntrNo": "Container no",
     "mode": "Mode",
@@ -7681,7 +7703,7 @@
     "paymentObject": "Payment Object",
     "paymentMethod": "Payment Method",
     "paymentObjectName": "[Payment object name]",
-    "address": "[Address]",
+    "address": "Address",
     "addRow": "+ Add Row",
     "delete": "Delete",
     "importFile": "Import File",
@@ -7757,9 +7779,39 @@
     "hantra": "Payment Term",
     "shiperCD": "ShiperCD",
     "feeCalculation": "Fee Calculation",
-    "selectPayerFirst": "Please select payer first !!",
     "selectShipperFirst": "Please select shipper first !!",
-    "nothingToPay": "Nothing to pay !!"
+    "nothingToPay": "Nothing to pay !!",
+    "sealNo1": "sealNo1",
+    "vent": "Vent",
+    "ventUnit": "Vent unit",
+    "oogLeft": "OOG Left",
+    "oogTop": "OOG Top",
+    "oogRight": "OOG Right",
+    "oogBack": "OOG Back",
+    "oogFront": "OOG Front",
+    "truckNo": "Truck Number",
+    "driverName": "Driver Name",
+    "phoneNumber": "Phone Number",
+    "class": "CLASS",
+    "unno": "UNNO",
+    "warning": {
+      "Required": "Please enter {fields}"
+    },
+    "back": "Back",
+    "next": "Next",
+    "cargoTypeDetail": "Cargo Type Detail",
+    "enterAllInfo": "Please enter required info!",
+    "confirm": "Confirm",
+    "totalAmount": "Total Amount",
+    "taxAmount": "Tax Amount",
+    "customer": "Customer Name",
+    "taxCode": "Tax Code",
+    "pleaseSelectPaymentObject": "Please select payment object !",
+    "unitPrice": "Unit price",
+    "quantity": "Quantity",
+    "description": "Description",
+    "paymentObjectSelected": "Selected payment object successfully!",
+    "Amount": "Amount"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7768,7 +7820,13 @@
     "lenh_ha_cont_hang": "Full Container Unloading Order",
     "lenh_cap_cont_rong": "Empty Container Release Order",
     "lenh_giao_cont_hang": "Full Container Delivery Order",
-    "dang_ky_booking": "Booking Registration"
+    "dang_ky_booking": "Booking Registration",
+    "title_group_2": "Categories",
+    "cau_hinh_dich_vu_dinh_kem": "Attached service configuration",
+    "title_group_3": "Contract-Tariff",
+    "mau_bieu_cuoc": "Tariff Template",
+    "ma_bieu_cuoc": "Tariff Code",
+    "bieu_cuoc_chuan": "Standard Tariff"
   },
   "InputBarge": {
     "barge": "Barge",
@@ -7817,5 +7875,113 @@
     "unstuffingCont": "Container unstuffing",
     "transferCont": "Container transfer",
     "yardServices": "Yard services"
+  },
+  "mauBieuCuoc": {
+    "loaiBieuCuoc": "Tariff Type",
+    "search": "Search",
+    "maBieuCuoc": "Tariff Code",
+    "dienGiai": "Description",
+    "huongCont": "Container Direction",
+    "loaiHang": "Cargo Type",
+    "loaiCV": "Job Type",
+    "phuongAn": "Plan/Option",
+    "ptgn": "PTGN",
+    "loaiHinh": "Type/Category",
+    "noiNgoai": "Domestic/International",
+    "loaiTien": "Currency Type",
+    "tien20Full": "20 Full Amount",
+    "tien40Full": "40 Full Amount",
+    "tien45Full": "45 Full Amount",
+    "tien20Empty": "20 Empty Amount",
+    "tien40Empty": "40 Empty Amount",
+    "tien45Empty": "45 Empty Amount",
+    "tienNonCont": "Non-Cont Amount",
+    "baoGomThue": "Include Tax",
+    "vat": "VAT (%)",
+    "title": "Standard Tariff Management",
+    "mauBieuCuocLabel": "Tariff Template",
+    "ngayBatDau": "Start Date",
+    "ngayKetThuc": "End Date",
+    "thamChieu": "Reference",
+    "truyVan": "Query",
+    "huongContOptions": {
+      "nhap": "Import",
+      "xuat": "Export",
+      "noiDia": "Domestic"
+    },
+    "loaiHangOptions": {
+      "hangThuong": "General Cargo",
+      "hangNguyHiem": "Dangerous Cargo",
+      "hangDongLanh": "Refrigerated Cargo",
+      "hangQuaKho": "Over-sized Cargo"
+    },
+    "loaiCVOptions": {
+      "nangHa": "Lifting/Lowering",
+      "vanChuyen": "Transportation",
+      "luuBai": "Yard Storage",
+      "thuTuc": "Procedures"
+    },
+    "phuongAnOptions": {
+      "tau": "Vessel",
+      "saLan": "Barge",
+      "xe": "Truck",
+      "tauSaLan": "Vessel + Barge"
+    },
+    "ptgnOptions": {
+      "cang": "Port",
+      "cfs": "CFS",
+      "door": "Door",
+      "rail": "Rail"
+    },
+    "loaiHinhOptions": {
+      "container": "Container",
+      "hangRoi": "Bulk Cargo",
+      "hangBachHoa": "General Merchandise"
+    },
+    "noiNgoaiOptions": {
+      "noi": "Domestic",
+      "ngoai": "International"
+    },
+    "loaiTienOptions": {
+      "vnd": "VND",
+      "usd": "USD",
+      "eur": "EUR"
+    },
+    "templateLoaded": "Tariff template loaded successfully",
+    "selectTemplate": "Please select a tariff template before querying",
+    "dataLoaded": "Data loaded successfully",
+    "noDataFound": "No data found"
+  },
+  "BookingRegistration": {
+    "status": "Status",
+    "bookingNo": "Booking No",
+    "oprCd": "Operator",
+    "localSztp": "Local Size Type",
+    "isoSztp": "ISO Size Type",
+    "quantityRegis": "Registered Quantity",
+    "quantityIssued": "Issued Quantity",
+    "registedCont": "Registered Container",
+    "cargoType": "Cargo Type",
+    "owner": "Owner",
+    "note": "Note",
+    "shipName": "Vessel Name",
+    "shipVoy": "Voyage",
+    "pol": "Port of Loading",
+    "pod": "Port of Discharge",
+    "fpol": "Final Destination",
+    "cargo": "Cargo",
+    "temperature": "Temperature",
+    "createdBy": "Created By",
+    "dgCD": "Dangerous Goods Code",
+    "bookingDate": "Booking Date",
+    "expDate": "Valid Until",
+    "search": "Search",
+    "bookAmount": "Quantity",
+    "cntrNo": "Container No",
+    "saving": "Saving...",
+    "saveBooking": "Save Booking",
+    "assign": "Assign",
+    "notAssign": "Not Assign",
+    "query": "Query"
   }
 }

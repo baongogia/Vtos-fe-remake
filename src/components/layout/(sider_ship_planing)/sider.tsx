@@ -111,7 +111,7 @@ export default function SiderMain() {
       icon: <FaFileExport />,
       title: t("cap_nhat_danh_sach_container_xuat_tau"),
     },
-    CMC: {
+    cmc: {
       icon: <AiOutlineContacts />,
       title: t("CMC"),
     },
@@ -119,7 +119,7 @@ export default function SiderMain() {
       icon: <AiOutlineBook />,
       title: t("danh_sach_pre_plan"),
     },
-    group_container_xuat_tau: {
+    danh_sach_container_xuat_tau: {
       icon: <AiOutlineGroup />,
       title: t("group_container_xuat_tau"),
     },
@@ -130,6 +130,10 @@ export default function SiderMain() {
     so_do_pre_plan: {
       icon: <AiOutlineApartment />,
       title: t("so_do_pre_plan"),
+    },
+    group_container_xuat_tau: {
+      icon: <AiOutlineGroup />,
+      title: t("group_container_xuat_tau"),
     },
   };
   const groupMapping: GroupMapping = {

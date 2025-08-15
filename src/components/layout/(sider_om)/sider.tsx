@@ -100,7 +100,7 @@ export default function SiderOM() {
       icon: <AiOutlineNodeExpand />,
       title: t("direct_delivery"),
     },
-    cap_nhat_to_khai_HQ: {
+    cap_nhat_to_khai_hq: {
       icon: <AiOutlineFileText />,
       title: t("customs_declaration_update"),
     },
@@ -128,7 +128,7 @@ export default function SiderOM() {
       icon: <AiOutlineSearch />,
       title: t("reefer_monitor"),
     },
-    PTI: {
+    pti: {
       icon: <AiOutlineUngroup />,
       title: "PTI",
     },

@@ -1,3 +1,47 @@
+// Disable scrolling on the page
+html,
+body {
+  overflow: hidden !important;
+  height: 100vh !important;
+  position: fixed !important;
+  width: 100% !important;
+}
+
+// Ensure content1 maintains its visibility and height
+.tally-content {
+  min-height: 15vh !important;
+  height: 15vh !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+
+  .tally-form {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+}
+
+// Ensure the layout maintains proper proportions
+.layoutType113 {
+  .content1 {
+    min-height: 15vh !important;
+    height: 15vh !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+  }
+
+  .content2 {
+    flex: 1 !important;
+    overflow: auto !important;
+  }
+
+  .content3 {
+    flex: 1 !important;
+    overflow: auto !important;
+  }
+}
+
 // Color variables
 $primary-color: #0056b3; // Darker blue for better visibility outdoors
 $secondary-color: #1890ff; // Standard blue
@@ -76,29 +120,10 @@ html.dark {
 // Tally content area
 .tally-content {
   background-color: $background-color;
-  padding: 10px;
   border-radius: 4px;
   border: 1px solid $border-color;
   .ant-form-item {
     margin-bottom: 0px !important;
-  }
-}
-
-// Enable scrolling for the entire page - only for mobile
-@media (max-width: 768px) {
-  body {
-    overflow-y: auto !important;
-    height: auto !important;
-  }
-
-  html {
-    overflow-y: auto !important;
-    height: auto !important;
-  }
-
-  #__next {
-    overflow-y: auto !important;
-    height: auto !important;
   }
 }
 
@@ -110,6 +135,7 @@ html.dark {
     box-shadow: 0 8px 24px $shadow-color;
     transition: all 0.3s ease;
     transform-origin: center;
+    padding: 12px !important;
   }
 
   .ant-modal-header {
@@ -119,7 +145,12 @@ html.dark {
 
   .ant-modal-body {
     background-color: $modal-bg-color;
-    padding: 20px;
+    padding: 0px;
+  }
+
+  .ant-modal-close {
+    margin-top: 4px;
+    color: #ffffff;
   }
 
   .ant-modal-footer {
@@ -131,6 +162,7 @@ html.dark {
   // Add entrance/exit animations for modal title
   .tally-modal-title {
     animation: scaleIn 0.4s ease-out;
+    margin-left: 12px;
   }
 
   &.ant-modal-confirm .ant-modal-body {
@@ -196,7 +228,7 @@ html.dark {
 .tally-section-title {
   color: white;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 16px;
   margin-bottom: 12px;
   padding: 8px 12px;
   border-radius: 4px 4px 0 0;
@@ -330,6 +362,42 @@ html.dark {
     right: 0;
     height: 5px;
     background: linear-gradient(to right, $primary-color, $secondary-color);
+  }
+}
+
+// Form section in modal - NEW
+.tally-form-section {
+  border-radius: 8px;
+  padding: 0 0 10px 0;
+  position: relative;
+  overflow: hidden;
+
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+
+  .ant-form-item-label {
+    padding-bottom: 4px;
+
+    > label {
+      color: $primary-color;
+      font-weight: 600;
+      font-size: 13px;
+      height: auto;
+      line-height: 1.3;
+    }
+  }
+
+  .ant-input,
+  .ant-select-selector {
+    border-color: $border-color !important;
+    height: 36px;
+
+    &:hover,
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.2);
+    }
   }
 }
 
@@ -519,76 +587,81 @@ html.dark {
   animation: selectPulse 1s ease-out forwards;
 }
 
-// High contrast mode for outdoor visibility
-@media (max-width: 768px) {
-  .tally-modal {
-    .ant-modal-content {
-      background-color: $card-bg-color;
-    }
+// Info display styling - NEW
+.tally-info-display {
+  background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  padding: 8px 12px;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border-color: $secondary-color;
   }
 
-  .tally-card-title {
-    font-size: 18px; // Even larger on mobile
+  .tally-info-label {
+    color: $primary-color;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
 
-  .tally-card-subtitle {
-    font-size: 16px; // Larger on mobile
-  }
-
-  .tally-section-title {
-    font-size: 20px; // Larger on mobile
-    letter-spacing: 0.7px; // More spaced
-    padding: 10px 15px;
-  }
-
-  .tally-modal-title {
-    font-size: 24px; // Even larger on mobile
-  }
-
-  .tally-summary-label,
-  .tally-summary-value {
-    font-size: 18px; // Larger on mobile
-  }
-
-  .tally-card-container {
-    height: 300px; // More space on mobile
-  }
-
-  .tally-card.tally-card-selected::before {
-    width: 24px;
-    height: 24px;
+  .tally-info-value {
+    color: $text-color;
+    font-weight: 500;
     font-size: 14px;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
-// Add high contrast mode for extreme outdoor conditions
-@media (max-width: 768px) and (min-width: 320px) {
-  .tally-modal {
-    .ant-modal-content {
-      border: 3px solid $primary-color; // Thicker border for definition
-    }
+// Selection button styling - NEW
+.tally-select-btn {
+  background: linear-gradient(
+    135deg,
+    $primary-color,
+    darken($primary-color, 10%)
+  );
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  height: 60px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 86, 179, 0.3);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: linear-gradient(
+      135deg,
+      darken($primary-color, 10%),
+      darken($primary-color, 20%)
+    );
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.4);
   }
 
-  .tally-table {
-    .ant-table-thead > tr > th {
-      font-size: 18px; // Even larger header text
-      padding: 14px 8px; // More padding
-    }
-
-    .ant-table-tbody > tr > td {
-      font-size: 16px; // Larger cell text
-    }
-  }
-
-  .tally-save-btn {
-    font-size: 18px; // Larger button text
-    padding: 8px 24px; // More padding
+  &:active {
+    transform: translateY(0);
   }
 }
 
-// Form styling - NEW
+// Form styling - ENHANCED
 .tally-form {
   padding: 5px;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
 
   .ant-form-item-label {
     padding-bottom: 2px;
@@ -596,13 +669,15 @@ html.dark {
     > label {
       color: $primary-color;
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14px;
       height: auto;
+      line-height: 1.3;
     }
   }
 
   .ant-form-item {
     margin-bottom: 10px;
+    flex-shrink: 0 !important;
   }
 
   .ant-input,
@@ -623,12 +698,25 @@ html.dark {
 }
 
 .tally-form-item {
+  margin-bottom: 0px !important;
   .ant-form-item-label {
-    font-weight: bold;
+    font-weight: 600;
   }
 
   &.ant-form-item-has-feedback .ant-form-item-children-icon {
     margin-top: -14px;
+  }
+}
+
+// Ensure form rows and columns maintain proper sizing
+.tally-form {
+  .ant-row {
+    flex-shrink: 0 !important;
+    min-height: auto !important;
+  }
+
+  .ant-col {
+    flex-shrink: 0 !important;
   }
 }
 
@@ -637,6 +725,27 @@ html.dark {
   background-color: $background-color;
   border-radius: 8px;
   padding: 15px;
+  max-height: 65vh; // Giới hạn chiều cao tối đa
+  overflow-y: auto; // Cho phép cuộn dọc
+
+  // Tùy chỉnh scrollbar cho bay container
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
 }
 
 .tally-hatch-section {
@@ -933,21 +1042,69 @@ html.dark {
 .bay-select-modal {
   .ant-modal-body {
     padding: 15px;
+    max-height: 70vh; // Giới hạn chiều cao tối đa
+    overflow-y: auto; // Cho phép cuộn dọc
   }
 
   .ant-card-body {
     padding: 12px;
+  }
+
+  // Tùy chỉnh scrollbar cho modal
+  .ant-modal-body::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .ant-modal-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  .ant-modal-body::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+
+  .ant-modal-body::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
   }
 }
 
 // Make bay modal more compact
 .bay-select-modal {
   .tally-card-container {
-    height: 200px;
+    height: auto; // Cho phép tự động điều chỉnh chiều cao
+    max-height: 60vh; // Giới hạn chiều cao tối đa
+    overflow-y: auto; // Cho phép cuộn
   }
 
   .bay-card-container {
-    height: 150px;
+    height: auto; // Cho phép tự động điều chỉnh chiều cao
+    max-height: 60vh; // Giới hạn chiều cao tối đa
+    overflow-y: auto; // Cho phép cuộn
+  }
+
+  // Tùy chỉnh scrollbar cho container
+  .tally-card-container::-webkit-scrollbar,
+  .bay-card-container::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .tally-card-container::-webkit-scrollbar-track,
+  .bay-card-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .tally-card-container::-webkit-scrollbar-thumb,
+  .bay-card-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+
+  .tally-card-container::-webkit-scrollbar-thumb:hover,
+  .bay-card-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
   }
 }
 
@@ -955,8 +1112,9 @@ html.dark {
 /* Container Cards Styles */
 .tally-container-list {
   // padding: 10px;
-  height: 60vh;
-  overflow-y: auto;
+  height: auto; /* Let it grow naturally */
+  min-height: 200px; /* Ensure minimum height */
+  overflow-y: visible; /* Let parent handle scrolling */
   overflow-x: hidden;
 
   // Custom scrollbar for container list
@@ -976,6 +1134,94 @@ html.dark {
 
   &::-webkit-scrollbar-thumb:hover {
     background: $primary-color;
+  }
+}
+
+/* Scale-to-fit wrapper for BayDetail in content3 */
+.baydetail-scale-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Allow scrolling within the container */
+  overflow: auto;
+  /* Add padding to ensure content doesn't touch edges */
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.baydetail-scale-content {
+  display: inline-block; /* so width/height match content's intrinsic size */
+  will-change: transform;
+  /* Ensure the scaled content doesn't create unwanted scrollbars */
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Ensure content2 and content3 can scroll properly */
+.layoutType113 {
+  .content2,
+  .content3 {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    height: 100% !important; /* Ensure full height */
+    max-height: none !important; /* Remove any max-height restrictions */
+
+    /* Ensure proper scroll behavior */
+    scrollbar-width: thin;
+    scrollbar-color: #c1c1c1 #f1f1f1;
+  }
+
+  /* Specific fixes for content2 */
+  .content2 {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important; /* Enable vertical scrolling */
+
+    .ant-row {
+      flex: 1 !important;
+      min-height: 0 !important; /* Allow flex child to shrink */
+      height: auto !important; /* Let it grow naturally */
+    }
+
+    .ant-col {
+      height: auto !important;
+      min-height: 0 !important;
+    }
+
+    .tally-container-list {
+      flex: 1 !important;
+      min-height: 0 !important; /* Allow container list to shrink */
+      height: auto !important; /* Let it grow naturally */
+      overflow-y: visible !important; /* Let parent handle scrolling */
+    }
+
+    /* Ensure job toggle section doesn't take too much space */
+    .job-toggle-section {
+      flex-shrink: 0 !important;
+    }
+  }
+
+  /* Custom scrollbar for webkit browsers */
+  .content2::-webkit-scrollbar,
+  .content3::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .content2::-webkit-scrollbar-track,
+  .content3::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  .content2::-webkit-scrollbar-thumb,
+  .content3::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+
+  .content2::-webkit-scrollbar-thumb:hover,
+  .content3::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
   }
 }
 
@@ -1115,7 +1361,7 @@ html.dark {
   }
 
   .container-number {
-    flex: 0 0 120px; // Make this narrower
+    flex: 0 0 120px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1212,100 +1458,6 @@ html.dark {
           font-weight: 600;
           color: #0050b3;
           background: rgba(207, 236, 255, 0.8);
-        }
-      }
-    }
-  }
-}
-
-// Responsive container cards for different screen sizes
-@media (max-width: 1199px) {
-  .tally-container-card {
-    .container-number {
-      flex: 0 0 100px;
-
-      .prefix {
-        font-size: 20px;
-      }
-
-      .suffix {
-        font-size: 14px;
-      }
-    }
-
-    .container-details {
-      .detail-value {
-        font-size: 11px;
-        padding: 2px 5px;
-        max-width: 90px;
-      }
-    }
-  }
-}
-
-@media (max-width: 991px) {
-  .tally-container-card {
-    .container-card-content {
-      flex-direction: column;
-    }
-
-    .container-number {
-      flex: 0 0 auto;
-      width: 100%;
-      border-right: none;
-      border-bottom: 2px solid #91d5ff;
-      margin-bottom: 8px;
-      flex-direction: row;
-      justify-content: center;
-      padding: 4px;
-
-      .prefix {
-        font-size: 18px;
-        margin-right: 5px;
-      }
-
-      .suffix {
-        font-size: 16px;
-      }
-    }
-
-    .container-details {
-      margin-left: 0;
-      margin-top: 5px;
-    }
-  }
-
-  .sequence-badges {
-    top: 5px !important;
-    right: 5px !important;
-  }
-
-  .job-type-badge {
-    bottom: -5px !important;
-    right: -5px !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .tally-container-card {
-    .detail-row {
-      flex-direction: column;
-
-      &:first-child {
-        border-bottom: 1px solid rgba(24, 144, 255, 0.3);
-        padding-bottom: 6px;
-        margin-bottom: 6px;
-      }
-    }
-
-    .detail-item {
-      .detail-value {
-        max-width: none;
-        width: 100%;
-        margin-bottom: 4px;
-
-        &::after {
-          content: none;
         }
       }
     }
@@ -1463,534 +1615,489 @@ html.dark {
   animation: radioPulse 1s ease-out;
 }
 
-// Responsive styles for tally page
-@media (max-width: 1200px) {
-  .tally-content {
-    padding: 8px;
-
-    .ant-form-item {
-      margin-bottom: 8px;
-    }
+@media screen and (max-width: 1366px) {
+  .tally-container-list {
+    height: auto !important;
   }
-
-  .tally-modal {
-    .ant-modal-content {
-      width: 90vw;
-      max-width: 900px;
-    }
+  .container-number {
+    flex: 0 0 48px !important;
   }
-
-  .tally-table {
-    .ant-table-thead > tr > th {
-      font-size: 14px;
-      padding: 10px 6px;
-    }
-
-    .ant-table-tbody > tr > td {
-      font-size: 13px;
-      padding: 8px 6px;
-    }
-  }
-
-  .tally-card-container {
-    height: 120px;
-  }
-
-  .tally-card {
-    .tally-card-title {
-      font-size: 14px;
-    }
-
-    .tally-card-subtitle {
-      font-size: 12px;
-    }
-  }
-
-  .tally-section-title {
-    font-size: 16px;
-    padding: 6px 10px;
-  }
-
-  .tally-modal-title {
-    font-size: 20px;
-  }
-
-  .tally-summary {
-    padding: 16px;
-
-    .tally-summary-label,
-    .tally-summary-value {
-      font-size: 14px;
-    }
+  .full-input {
+    height: 44px !important;
   }
 }
 
-@media (max-width: 768px) {
-  .tally-content {
-    padding: 6px;
+// Responsive styles for the new layout
+@media screen and (max-width: 1200px) {
+  .tally-info-display {
+    height: 50px;
+    padding: 6px 8px;
 
-    .ant-row {
-      margin: 0 !important;
+    .tally-info-label {
+      font-size: 11px;
     }
 
-    .ant-col {
-      padding: 0 4px !important;
-    }
-  }
-
-  .tally-form {
-    .ant-form-item-label > label {
-      font-size: 13px;
-    }
-
-    // Responsive form layout for tablet
-    .ant-row > .ant-col:nth-child(1) {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 10px;
-    }
-
-    .ant-row > .ant-col:nth-child(2) {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 10px;
-    }
-
-    .ant-row > .ant-col:nth-child(3) {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-    }
-  }
-
-  .tally-modal {
-    .ant-modal-content {
-      width: 95vw;
-      max-width: none;
-    }
-
-    .ant-modal-body {
-      padding: 15px;
-    }
-  }
-
-  .tally-table-section {
-    margin-bottom: 15px;
-  }
-
-  .tally-table {
-    .ant-table-thead > tr > th {
-      font-size: 13px;
-      padding: 8px 4px;
-    }
-
-    .ant-table-tbody > tr > td {
+    .tally-info-value {
       font-size: 12px;
-      padding: 6px 4px;
     }
   }
 
-  .tally-card-container {
-    height: 100px;
-    padding: 3px 8px;
+  .tally-select-btn {
+    height: 50px;
+    font-size: 12px;
   }
+}
 
-  .tally-card {
-    margin-bottom: 6px;
+@media screen and (max-width: 768px) {
+  .tally-info-display {
+    height: 45px;
+    padding: 4px 6px;
 
-    .tally-card-title {
-      font-size: 13px;
+    .tally-info-label {
+      font-size: 10px;
+      margin-bottom: 2px;
     }
 
-    .tally-card-subtitle {
+    .tally-info-value {
       font-size: 11px;
     }
   }
 
-  .tally-section-title {
-    font-size: 15px;
-    padding: 5px 8px;
+  .tally-select-btn {
+    height: 45px;
+    font-size: 11px;
   }
+}
 
-  .tally-modal-title {
+.full-input {
+  height: 36px;
+}
+
+// Direction title styles
+.tally-direction-title {
+  margin-bottom: 20px;
+
+  .tally-direction-title-text {
     font-size: 18px;
+    font-weight: 700;
+    color: $primary-color;
+    margin: 0 0 8px 0;
+    padding: 0;
+    text-align: center;
   }
 
-  .tally-summary {
-    padding: 12px;
-    margin-top: 12px;
+  .tally-direction-divider {
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      $primary-color 0%,
+      lighten($primary-color, 30%) 50%,
+      $primary-color 100%
+    );
+    margin: 0 auto;
+    border-radius: 2px;
+    width: 300px;
+  }
+}
 
-    .tally-summary-label,
-    .tally-summary-value {
-      font-size: 13px;
+// Radio column styles for additional info modal
+.tally-radio-column {
+  background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+  border: 1px solid #e6f0ff;
+  border-radius: 8px;
+  padding: 16px;
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(0, 86, 179, 0.08);
+
+  .tally-radio-column-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $primary-color;
+    margin: 0 0 12px 0;
+    padding: 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tally-radio-item {
+    margin-bottom: 0;
+
+    .tally-radio-group-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .tally-radio {
+        margin-right: 0;
+        margin-bottom: 0;
+
+        .ant-radio + span {
+          font-size: 13px;
+          font-weight: 500;
+          color: $text-color;
+          padding-left: 8px;
+        }
+
+        &:hover .ant-radio-inner {
+          border-color: $primary-color;
+        }
+
+        .ant-radio-checked .ant-radio-inner {
+          border-color: $primary-color;
+          background-color: $primary-color;
+        }
+
+        .ant-radio-checked .ant-radio-inner::after {
+          background-color: white;
+        }
+      }
+    }
+  }
+}
+
+// Radio button section styles for additional info modal (legacy)
+.tally-radio-section {
+  margin-bottom: 20px;
+
+  .tally-radio-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: $primary-color;
+    margin: 0 0 8px 0;
+    padding: 0;
+  }
+
+  .tally-divider {
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      $primary-color 0%,
+      lighten($primary-color, 20%) 100%
+    );
+    margin-bottom: 16px;
+    border-radius: 1px;
+  }
+
+  .tally-radio-item {
+    margin-bottom: 0;
+
+    .tally-radio-group {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+
+      .tally-radio {
+        margin-right: 0;
+
+        .ant-radio + span {
+          font-size: 14px;
+          font-weight: 500;
+          color: $text-color;
+          padding-left: 8px;
+        }
+
+        &:hover .ant-radio-inner {
+          border-color: $primary-color;
+        }
+
+        .ant-radio-checked .ant-radio-inner {
+          border-color: $primary-color;
+          background-color: $primary-color;
+        }
+
+        .ant-radio-checked .ant-radio-inner::after {
+          background-color: white;
+        }
+      }
+    }
+  }
+}
+
+// Header section styling
+.tally-header-section {
+  background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+// Info cards styling
+.tally-info-card {
+  background: white;
+  border: 1px solid #e6f0ff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 36px;
+  display: flex;
+  align-items: center;
+
+  &.tally-info-empty {
+    border-color: #d9d9d9;
+    background: #fafafa;
+
+    &:hover {
+      border-color: #1890ff;
+      background: #f0f9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.15);
     }
   }
 
-  .tally-save-btn {
-    font-size: 14px;
-    padding: 4px 16px;
+  &.tally-info-selected {
+    border-color: #52c41a;
+    background: linear-gradient(135deg, #f6ffed 0%, #ffffff 100%);
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.15);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(82, 196, 26, 0.25);
+    }
   }
 
-  .job-toggle-section {
-    padding: 10px 12px;
+  .tally-info-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
 
-    .title-main {
+  .tally-info-placeholder {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: #999;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .tally-info-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: #333;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+}
+
+.tally-filter-badge {
+  width: 100% !important;
+}
+
+// Filter button styling
+.tally-filter-btn {
+  background: #1890ff;
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 6px 12px;
+  height: 36px;
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(114, 46, 209, 0.25);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: linear-gradient(135deg, #9254de 0%, #b37feb 100%);
+    box-shadow: 0 4px 12px rgba(114, 46, 209, 0.4);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  .anticon {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  span {
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+// Bay card styling
+.tally-bay-card {
+  background: white;
+  border: 1px solid #e6f0ff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+
+  &.tally-bay-empty {
+    border-color: #d9d9d9;
+    background: #fafafa;
+
+    &:hover {
+      border-color: #1890ff;
+      background: #f0f9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.15);
+    }
+  }
+
+  &.tally-bay-selected {
+    border-color: #1890ff;
+    background: linear-gradient(135deg, #e6f7ff 0%, #ffffff 100%);
+    box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(24, 144, 255, 0.25);
+    }
+  }
+
+  .tally-bay-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+  }
+
+  .tally-bay-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1890ff;
+    line-height: 1.2;
+  }
+}
+
+// Clear filter button styling
+.tally-clear-filter-btn {
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 8px 16px;
+  height: 32px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.3);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: linear-gradient(135deg, #ff7875 0%, #ffa39e 100%);
+    box-shadow: 0 4px 12px rgba(255, 77, 79, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(255, 77, 79, 0.3);
+  }
+
+  .anticon {
+    margin-right: 6px;
+    font-size: 14px;
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+// Responsive styles for radio sections
+@media screen and (max-width: 768px) {
+  .tally-radio-section {
+    .tally-radio-item {
+      .tally-radio-group {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+    }
+  }
+
+  .tally-radio-column {
+    margin-bottom: 16px;
+
+    .tally-radio-item {
+      .tally-radio-group-vertical {
+        gap: 8px;
+
+        .tally-radio {
+          .ant-radio + span {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+
+  .tally-direction-title {
+    .tally-direction-title-text {
       font-size: 16px;
     }
   }
 
-  .tally-container-list {
-    height: 50vh;
+  .tally-header-section {
+    padding: 8px 12px;
   }
 
-  .tally-container-card {
-    margin-bottom: 8px;
-
-    .container-number {
-      flex: 0 0 80px;
-
-      .prefix {
-        font-size: 16px;
-      }
-
-      .suffix {
-        font-size: 12px;
-      }
-    }
-
-    .container-details {
-      .detail-value {
-        font-size: 10px;
-        padding: 1px 4px;
-        max-width: 80px;
-      }
-    }
-  }
-
-  .tally-bay-container {
-    padding: 10px;
-  }
-
-  .tally-hatch-row {
-    padding: 8px 10px;
-    margin-bottom: 8px;
-  }
-
-  .tally-hatch-label {
-    font-size: 14px;
-    min-width: 80px;
-    padding-right: 10px;
-    margin-right: 10px;
-  }
-
-  .tally-bay-card {
-    min-width: 60px;
+  .tally-info-card {
     height: 32px;
-    font-size: 14px;
-  }
-}
+    padding: 6px 10px;
 
-@media (max-width: 480px) {
-  .tally-content {
-    padding: 4px;
-  }
-
-  .tally-form {
-    .ant-form-item-label > label {
-      font-size: 12px;
-    }
-
-    // Responsive form layout for mobile
-    .ant-row > .ant-col {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 8px;
-    }
-
-    .ant-row .ant-row > .ant-col {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 6px;
-    }
-
-    // Reduce gutter for mobile
-    .ant-row {
-      margin: 0 -3px !important;
-    }
-
-    .ant-row .ant-row {
-      margin: 0 -3px !important;
-    }
-  }
-
-  .tally-modal {
-    .ant-modal-content {
-      width: 98vw;
-    }
-
-    .ant-modal-body {
-      padding: 10px;
-    }
-  }
-
-  .tally-table {
-    .ant-table-thead > tr > th {
-      font-size: 12px;
-      padding: 6px 3px;
-    }
-
-    .ant-table-tbody > tr > td {
+    .tally-info-content,
+    .tally-info-placeholder {
       font-size: 11px;
-      padding: 4px 3px;
+    }
+
+    .tally-info-text {
+      font-size: 11px;
     }
   }
 
-  .tally-card-container {
-    height: 80px;
-    padding: 2px 6px;
-  }
+  .tally-filter-btn {
+    height: 42px;
+    padding: 4px 8px;
 
-  .tally-card {
-    margin-bottom: 4px;
-
-    .tally-card-title {
+    .anticon {
       font-size: 12px;
     }
 
-    .tally-card-subtitle {
+    span {
       font-size: 10px;
     }
   }
 
-  .tally-section-title {
-    font-size: 14px;
-    padding: 4px 6px;
-  }
+  .tally-bay-card {
+    height: 42px;
+    padding: 6px 10px;
 
-  .tally-modal-title {
-    font-size: 16px;
-  }
-
-  .tally-summary {
-    padding: 8px;
-    margin-top: 8px;
-
-    .tally-summary-label,
-    .tally-summary-value {
-      font-size: 12px;
+    .tally-bay-label {
+      font-size: 10px;
     }
-  }
 
-  .tally-save-btn {
-    font-size: 13px;
-    padding: 3px 12px;
-  }
-
-  .job-toggle-section {
-    padding: 8px 10px;
-
-    .title-main {
+    .tally-bay-value {
       font-size: 14px;
     }
   }
 
-  .tally-container-list {
-    height: 45vh;
-  }
-
-  .tally-container-card {
-    margin-bottom: 6px;
-
-    .container-number {
-      flex: 0 0 70px;
-
-      .prefix {
-        font-size: 14px;
-      }
-
-      .suffix {
-        font-size: 11px;
-      }
-    }
-
-    .container-details {
-      .detail-value {
-        font-size: 9px;
-        padding: 1px 3px;
-        max-width: 70px;
-      }
-    }
-  }
-
-  .tally-bay-container {
-    padding: 8px;
-  }
-
-  .tally-hatch-row {
-    padding: 6px 8px;
-    margin-bottom: 6px;
-  }
-
-  .tally-hatch-label {
-    font-size: 13px;
-    min-width: 70px;
-    padding-right: 8px;
-    margin-right: 8px;
-  }
-
-  .tally-bay-card {
-    min-width: 50px;
-    height: 28px;
+  .tally-clear-filter-btn {
+    padding: 6px 12px;
+    height: 32px;
     font-size: 12px;
-  }
-}
 
-@media (max-width: 360px) {
-  .tally-content {
-    padding: 3px;
-  }
-
-  .tally-form {
-    .ant-form-item-label > label {
-      font-size: 11px;
+    .anticon {
+      font-size: 12px;
+      margin-right: 4px;
     }
-
-    // Responsive form layout for small mobile
-    .ant-row > .ant-col {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 6px;
-    }
-
-    .ant-row .ant-row > .ant-col {
-      flex: 0 0 100% !important;
-      max-width: 100% !important;
-      margin-bottom: 4px;
-    }
-
-    // Reduce gutter for small mobile
-    .ant-row {
-      margin: 0 -2px !important;
-    }
-
-    .ant-row .ant-row {
-      margin: 0 -2px !important;
-    }
-  }
-
-  .tally-modal {
-    .ant-modal-body {
-      padding: 8px;
-    }
-  }
-
-  .tally-table {
-    .ant-table-thead > tr > th {
-      font-size: 11px;
-      padding: 4px 2px;
-    }
-
-    .ant-table-tbody > tr > td {
-      font-size: 10px;
-      padding: 3px 2px;
-    }
-  }
-
-  .tally-card-container {
-    height: 70px;
-    padding: 1px 4px;
-  }
-
-  .tally-card {
-    margin-bottom: 3px;
-
-    .tally-card-title {
-      font-size: 11px;
-    }
-
-    .tally-card-subtitle {
-      font-size: 9px;
-    }
-  }
-
-  .tally-section-title {
-    font-size: 13px;
-    padding: 3px 5px;
-  }
-
-  .tally-modal-title {
-    font-size: 15px;
-  }
-
-  .tally-summary {
-    padding: 6px;
-    margin-top: 6px;
-
-    .tally-summary-label,
-    .tally-summary-value {
-      font-size: 11px;
-    }
-  }
-
-  .tally-save-btn {
-    font-size: 12px;
-    padding: 2px 10px;
-  }
-
-  .job-toggle-section {
-    padding: 6px 8px;
-
-    .title-main {
-      font-size: 13px;
-    }
-  }
-
-  .tally-container-list {
-    height: 40vh;
-  }
-
-  .tally-container-card {
-    margin-bottom: 4px;
-
-    .container-number {
-      flex: 0 0 60px;
-
-      .prefix {
-        font-size: 12px;
-      }
-
-      .suffix {
-        font-size: 10px;
-      }
-    }
-
-    .container-details {
-      .detail-value {
-        font-size: 8px;
-        padding: 1px 2px;
-        max-width: 60px;
-      }
-    }
-  }
-
-  .tally-bay-container {
-    padding: 6px;
-  }
-
-  .tally-hatch-row {
-    padding: 4px 6px;
-    margin-bottom: 4px;
-  }
-
-  .tally-hatch-label {
-    font-size: 12px;
-    min-width: 60px;
-    padding-right: 6px;
-    margin-right: 6px;
-  }
-
-  .tally-bay-card {
-    min-width: 45px;
-    height: 24px;
-    font-size: 11px;
   }
 }

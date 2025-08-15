@@ -41,7 +41,8 @@
     "ok": "Thêm",
     "cancel": "Hủy",
     "rowadd": "Thêm dòng",
-    "rownumber": "Số dòng bạn muốn thêm:"
+    "rownumber": "Số dòng bạn muốn thêm:",
+    "noRowsSelected": "Không có dòng nào được chọn để xóa."
   },
   "SetTing": {
     "terminal": "Hệ thống",
@@ -2546,7 +2547,9 @@
     "fromDate": "Từ ngày",
     "selectYear": "Chọn năm",
     "year": "Năm",
-    "quarter": "Quý"
+    "quarter": "Quý",
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
@@ -6897,6 +6900,7 @@
   },
   "Tally": {
     "shipName": "Tên tàu",
+    "all": "Tất cả",
     "shipCode": "Mã tàu",
     "voyage": "Chuyến",
     "noContainerData": "Không có dữ liệu container",
@@ -6933,7 +6937,14 @@
     "selectBay": "Chọn Bay",
     "selectedBay": "Bay đã chọn:",
     "cancel": "Hủy",
-    "hatch": "Khoang"
+    "hatch": "Khoang",
+    "select": "Chọn",
+    "clickToSelect": "Nhấp để chọn",
+    "selectShip": "Chọn tàu",
+    "additionalInfo": "Bộ lọc",
+    "infoSaved": "Đã lưu thông tin",
+    "additionalInfoSaved": "Bộ lọc đã được lưu thành công.",
+    "save": "Lưu"
   },
   "Gate": {
     "commandInfo": {
@@ -7078,7 +7089,8 @@
     },
     "noData": "Không có dữ liệu",
     "pleaseSelectRow": "Vui lòng chọn dòng",
-    "selectGate": "Chọn cổng"
+    "selectGate": "Chọn cổng",
+    "printLocationSuccess": "Xe qua cổng thành công"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
@@ -7333,6 +7345,16 @@
     "nameQuay": "Cẩu bờ",
     "search": "Tìm kiếm"
   },
+  "RateCode": {
+    "maBieuCuoc": "Mã biểu cước",
+    "dienGiai": "Diễn giải",
+    "donViHoaDon": "ĐV hóa đơn",
+    "tkDoanhThu": "TK doanh thu",
+    "mappingHTKT": "Mapping HTKT",
+    "vat": "VAT",
+    "giamGia": "Giảm giá",
+    "search": "Tìm kiếm"
+  },
   "DisplayEntireBlock": {
     "cntrNo": "Số container",
     "mode": "Chế độ",
@@ -7498,7 +7520,7 @@
     "paymentObject": "ĐTTT",
     "paymentMethod": "HTTT",
     "paymentObjectName": "[Tên đối tượng thanh toán]",
-    "address": "[Địa chỉ]",
+    "address": "Địa chỉ",
     "addRow": "+ Thêm dòng",
     "delete": "Xóa",
     "importFile": "Import File",
@@ -7563,7 +7585,7 @@
     "isLocal": "Hàng nội/ngoại",
     "terminalCD": "Cảng giao nhận",
     "cntrClass": "Hướng",
-    "sealNo": "Số chì",
+    "sealNo": "Số chì hãng tàu",
     "temperature": "Nhiệt độ",
     "dangerousCode": "Mã nguy hiểm",
     "Cutofftime": "Hạn lệnh",
@@ -7574,9 +7596,39 @@
     "hantra": "Hạn trả",
     "shiperCD": "Chủ Hàng",
     "feeCalculation": "Tính cước",
-    "selectPayerFirst": "Vui lòng chọn đối tượng thanh toán !!",
     "selectShipperFirst": "Vui lòng nhập chủ hàng !!",
-    "nothingToPay": "Không có gì để thanh toán !!"
+    "nothingToPay": "Không có gì để thanh toán !!",
+    "sealNo1": "Số chì hải quan",
+    "vent": "Thông gió",
+    "ventUnit": "Đơn vị thông gió",
+    "oogLeft": "OOG Trái",
+    "oogTop": "OOG Trên",
+    "oogRight": "OOG Phải",
+    "oogBack": "OOG Sau",
+    "oogFront": "OOG Trước",
+    "truckNo": "Số xe đầu kéo",
+    "driverName": "Tên tài xế",
+    "phoneNumber": "Số điện thoại",
+    "class": "CLASS",
+    "unno": "UNNO",
+    "warning": {
+      "Required": "Vui lòng nhập {fields}"
+    },
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "cargoTypeDetail": "Chi tiết đơn hàng",
+    "enterAllInfo": "Vui lòng nhập đầy đủ thông tin!",
+    "confirm": "Xác nhận",
+    "totalAmount": "Tổng tiền",
+    "taxAmount": "Tiền thuế",
+    "customer": "Khách hàng",
+    "taxCode": "Mã số thuế",
+    "pleaseSelectPaymentObject": "Vui lòng chọn đối tượng thanh toán để nạp dữ liệu!",
+    "unitPrice": "Đơn giá",
+    "quantity": "Số lượng",
+    "description": "Diễn giải",
+    "paymentObjectSelected": "Đã chọn đối tượng thanh toán thành công!",
+    "Amount": "Thành tiền"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7587,7 +7639,11 @@
     "lenh_giao_cont_hang": "Lệnh giao container hàng",
     "title_group_2": "Danh mục",
     "cau_hinh_dich_vu_dinh_kem": "Cấu hình dịch vụ đính kèm",
-    "dang_ky_booking": "Đăng ký booking"
+    "dang_ky_booking": "Đăng ký booking",
+    "title_group_3": "Hợp đồng-biểu cước",
+    "mau_bieu_cuoc": "Mẫu biểu cước",
+    "ma_bieu_cuoc": "Mã biểu cước",
+    "bieu_cuoc_chuan": "Biểu cước chuẩn"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",
@@ -7640,7 +7696,7 @@
     "chuyenTai": "Chuyển tải",
     "cangGiaoNhan": "Cảng giao nhận",
     "dttt": "ĐTTT",
-    "httt": "HTTT",
+    "httt": "Chọn HTTT",
     "diaChi": "Địa chỉ",
     "xoaDong": "Xóa dòng",
     "taoBooking": "Tạo booking",
@@ -7712,5 +7768,113 @@
     "unstuffingCont": "Rút container",
     "transferCont": "Sang container",
     "yardServices": "Dịch vụ bãi"
+  },
+  "mauBieuCuoc": {
+    "loaiBieuCuoc": "Loại biểu cước",
+    "search": "Tìm kiếm",
+    "maBieuCuoc": "Mã biểu cước",
+    "dienGiai": "Diễn giải",
+    "huongCont": "Hướng cont",
+    "loaiHang": "Loại hàng",
+    "loaiCV": "Loại CV",
+    "phuongAn": "Phương án",
+    "ptgn": "PTGN",
+    "loaiHinh": "Loại hình",
+    "noiNgoai": "Nội/Ngoại",
+    "loaiTien": "Loại tiền",
+    "tien20Full": "Tiền 20 Full",
+    "tien40Full": "Tiền 40 Full",
+    "tien45Full": "Tiền 45 Full",
+    "tien20Empty": "Tiền 20 Empty",
+    "tien40Empty": "Tiền 40 Empty",
+    "tien45Empty": "Tiền 45 Empty",
+    "tienNonCont": "Tiền Non-Cont",
+    "baoGomThue": "Bao gồm thuế",
+    "vat": "VAT (%)",
+    "title": "Quản lý biểu cước chuẩn",
+    "mauBieuCuocLabel": "Mẫu biểu cước",
+    "ngayBatDau": "Ngày bắt đầu",
+    "ngayKetThuc": "Ngày kết thúc",
+    "thamChieu": "Tham chiếu",
+    "truyVan": "Truy vấn",
+    "huongContOptions": {
+      "nhap": "Nhập",
+      "xuat": "Xuất",
+      "noiDia": "Nội địa"
+    },
+    "loaiHangOptions": {
+      "hangThuong": "Hàng thường",
+      "hangNguyHiem": "Hàng nguy hiểm",
+      "hangDongLanh": "Hàng đông lạnh",
+      "hangQuaKho": "Hàng quá khổ"
+    },
+    "loaiCVOptions": {
+      "nangHa": "Nâng hạ",
+      "vanChuyen": "Vận chuyển",
+      "luuBai": "Lưu bãi",
+      "thuTuc": "Thủ tục"
+    },
+    "phuongAnOptions": {
+      "tau": "Tàu",
+      "saLan": "Sà lan",
+      "xe": "Xe",
+      "tauSaLan": "Tàu + Sà lan"
+    },
+    "ptgnOptions": {
+      "cang": "Cảng",
+      "cfs": "CFS",
+      "door": "Door",
+      "rail": "Rail"
+    },
+    "loaiHinhOptions": {
+      "container": "Container",
+      "hangRoi": "Hàng rời",
+      "hangBachHoa": "Hàng bách hóa"
+    },
+    "noiNgoaiOptions": {
+      "noi": "Nội",
+      "ngoai": "Ngoại"
+    },
+    "loaiTienOptions": {
+      "vnd": "VND",
+      "usd": "USD",
+      "eur": "EUR"
+    },
+    "templateLoaded": "Đã tải mẫu biểu cước thành công",
+    "selectTemplate": "Vui lòng chọn mẫu biểu cước trước khi truy vấn",
+    "dataLoaded": "Đã tải dữ liệu thành công",
+    "noDataFound": "Không tìm thấy dữ liệu"
+  },
+  "BookingRegistration": {
+    "status": "Trạng thái",
+    "bookingNo": "Số Booking",
+    "oprCd": "Hãng khai thác",
+    "localSztp": "Kích cỡ nội bộ",
+    "isoSztp": "Kích cỡ ISO",
+    "quantityRegis": "Số lượng đăng ký",
+    "quantityIssued": "Số lượng đã cấp",
+    "registedCont": "Container đăng ký",
+    "cargoType": "Loại hàng",
+    "owner": "Chủ hàng",
+    "note": "Ghi chú",
+    "shipName": "Tên tàu",
+    "shipVoy": "Chuyến",
+    "pol": "Cảng xếp",
+    "pod": "Cảng dỡ",
+    "fpol": "Cảng đích",
+    "cargo": "Hàng hóa",
+    "temperature": "Nhiệt độ",
+    "createdBy": "Người tạo",
+    "dgCD": "Mã nguy hiểm",
+    "bookingDate": "Ngày tạo",
+    "expDate": "Hiệu lực đến",
+    "search": "Tìm kiếm",
+    "bookAmount": "Số lượng",
+    "cntrNo": "Số container",
+    "saving": "Đang lưu...",
+    "saveBooking": "Lưu booking",
+    "assign": "Chỉ định",
+    "notAssign": "Không chỉ định",
+    "query": "Truy vấn"
   }
 }

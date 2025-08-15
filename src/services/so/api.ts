@@ -129,7 +129,7 @@ export const getContInforGate = (cntrNo: string) => {
 };
 
 export const getALlGateList = () => {
-  return api.get(`/v1/dropdown-thiet-bi-cong`);
+  return api.get(`/v1/dropdown/thiet-bi-cong`);
 };
 
 export const getListContainerByGate = (cntrNo?: string) => {
@@ -283,10 +283,4 @@ export const getGateWeightTraffic = (truckNo?: string, romoocNo?: string) => {
 // Lenh ha cont hang
 export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
-};
-
-
-// Lenh ha cont rong
-export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
-  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong/save-credit", data);
 };

@@ -18,6 +18,7 @@ type MyDatePickerProps = Pick<
   | "picker"
   | "defaultValue"
   | "allowClear"
+  | "disabledDate"
 > & {
   label?: any; // Label hiển thị
 };
@@ -32,6 +33,7 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   format,
   showTime,
   defaultValue,
+  disabledDate,
   label,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -59,6 +61,7 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null || disabled);
         }}
+        disabledDate={disabledDate}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         placeholder={""}

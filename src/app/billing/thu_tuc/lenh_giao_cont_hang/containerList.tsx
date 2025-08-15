@@ -5,20 +5,24 @@ import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Card } from "antd";
+import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GiMoneyStack } from "react-icons/gi";
 import { ContainerListProps } from "./indexProp";
 
-// Add prop: onUpdateExcludedIds
+// Update props to include onPaymentComplete
 export default function ContainerList({
   rowData,
   setRowData,
-  onUpdateExcludedIds, // <-- Add this prop
-}: ContainerListProps & { onUpdateExcludedIds?: (ids: string[]) => void }) {
+  onUpdateExcludedIds,
+  onPaymentComplete, // Add onPaymentComplete prop
+}: ContainerListProps & {
+  onUpdateExcludedIds?: (ids: string[]) => void;
+  onPaymentComplete?: (orderCode: string) => void;
+}) {
   const t = useTranslations("UnloadCont");
-  const [loading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
@@ -207,38 +211,67 @@ export default function ContainerList({
     }
   }, [rowData, setRowData, onUpdateExcludedIds]);
 
+  // Handle payment process
+  const handlePayment = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      // Simulating payment process
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Generate a random order code for demo purposes
+      const orderCode = `DO-${Date.now().toString().slice(-8)}`;
+
+      // Call the onPaymentComplete callback if provided
+      if (onPaymentComplete) {
+        onPaymentComplete(orderCode);
+      } else {
+        Modal.success({
+          title: "Thanh toán thành công",
+          content: `Mã đơn hàng: ${orderCode}`,
+        });
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
+      Modal.error({
+        title: "Lỗi thanh toán",
+        content: "Đã xảy ra lỗi trong quá trình thanh toán. Vui lòng thử lại.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [onPaymentComplete]);
+
   return (
-    <Card className="table-card">
-      <AgGridComponent
-        loading={loading}
-        rowData={rowData}
-        columnDefs={columnDefs}
-        gridRef={gridRef}
-        maxRowsVisible={10}
-        columnFlex={0}
-        rowSelection="multiple"
-        onSelectionChanged={onSelectionChanged}
-        headerHeight={40}
-        defaultColDef={{
-          resizable: true,
-          sortable: true,
-          filter: true,
-          flex: 1,
-          minWidth: 100,
-        }}
-        showActionButtons={true}
-        actionButtonsProps={{
-          hideAdd: true,
-          rowSelected,
-          onDelete: handleDelete,
-          onSave: async () => {},
-          saveButtonContent: (
-            <>
-              <GiMoneyStack size={20} /> Thanh toán
-            </>
-          ),
-        }}
-      />
-    </Card>
+    <AgGridComponent
+      loading={loading}
+      rowData={rowData}
+      columnDefs={columnDefs}
+      gridRef={gridRef}
+      maxRowsVisible={10}
+      columnFlex={0}
+      rowSelection="multiple"
+      onSelectionChanged={onSelectionChanged}
+      headerHeight={40}
+      defaultColDef={{
+        resizable: true,
+        sortable: true,
+        filter: true,
+        flex: 1,
+        minWidth: 100,
+      }}
+      showActionButtons={true}
+      actionButtonsProps={{
+        hideAdd: true,
+        rowSelected,
+        onDelete: handleDelete,
+        onSave: handlePayment, // Connect to handlePayment function
+        saveButtonContent: (
+          <>
+            <GiMoneyStack size={20} /> Thanh toán
+          </>
+        ),
+      }}
+    />
   );
 }

@@ -13,7 +13,6 @@ import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/vali
 import { store } from "@/lib/store";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
-import { AddCreditLenhHaContRong } from "@/services/so/api";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { getLocalSZPT } from "@/services/selectTableApi";
@@ -22,6 +21,7 @@ import { useSelector } from "react-redux";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getCntrSztpMap } from "@/services/ca/api";
+import { AddCreditLenhHaContRong } from "@/services/billing/apti";
 
 interface ContainerListProps {
   selectedOwner: string;
@@ -35,7 +35,6 @@ export interface ContainerListRef {
 }
 
 const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function ContainerList({
-  selectedOwner,
   rowData,
   setRowData,
   selectedPayer,
@@ -418,14 +417,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
   );
 
   const onSave = useCallback(async () => {
-    if (!selectedOwner) {
-      showWarning(mes("warning.selectOwner"));
-      return;
-    }
-    if (!selectedPayer) {
-      showWarning(t("selectPayerFirst"));
-      return;
-    }
     if (editedRows.length > 0) {
       const newRows = editedRows.filter((row) => row.unitKey !== undefined);
       try {

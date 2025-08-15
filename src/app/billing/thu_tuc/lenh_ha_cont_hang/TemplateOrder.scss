@@ -270,78 +270,20 @@
         margin-bottom: 5px;
       }
 
-      .qr-code {
-        width: 60px;
-        height: 60px;
-        border: 2px solid #000;
+      .qr-container {
         display: flex;
-        align-items: center;
         justify-content: center;
-        background: white;
+        align-items: center;
         
-        .qr-pattern {
-          width: 100%;
-          height: 100%;
-          position: relative;
+        .ant-qrcode {
+          border-radius: 0;
+          padding: 0;
+          margin: 0;
           
-          .qr-squares {
-            .qr-square {
-              position: absolute;
-              background: #000;
-              
-              &.big {
-                width: 14px;
-                height: 14px;
-                
-                &.top-left {
-                  top: 4px;
-                  left: 4px;
-                }
-                
-                &.top-right {
-                  top: 4px;
-                  right: 4px;
-                }
-                
-                &.bottom-left {
-                  bottom: 4px;
-                  left: 4px;
-                }
-              }
-              
-              // Inner white squares
-              &::after {
-                content: '';
-                position: absolute;
-                top: 2px;
-                left: 2px;
-                right: 2px;
-                bottom: 2px;
-                background: white;
-              }
-              
-              // Inner black dots
-              &::before {
-                content: '';
-                position: absolute;
-                top: 4px;
-                left: 4px;
-                right: 4px;
-                bottom: 4px;
-                background: #000;
-                z-index: 1;
-              }
-            }
-          }
-          
-          .qr-dots {
-            .dot {
-              position: absolute;
-              width: 2px;
-              height: 2px;
-              background: #000;
-              border-radius: 1px;
-            }
+          canvas {
+            display: block;
+            margin: 0;
+            padding: 0;
           }
         }
       }
@@ -371,22 +313,6 @@
     * {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
-    }
-    
-    .qr-square {
-      background: #000 !important;
-      
-      &::after {
-        background: white !important;
-      }
-      
-      &::before {
-        background: #000 !important;
-      }
-    }
-    
-    .dot {
-      background: #000 !important;
     }
     
     th {

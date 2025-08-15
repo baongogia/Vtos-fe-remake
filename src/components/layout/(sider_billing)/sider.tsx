@@ -11,6 +11,8 @@ import {
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
 import { IoBookmarksOutline } from "react-icons/io5";
+import { BsBookmark, BsCodeSlash } from "react-icons/bs";
+import { MdOutlineMap } from "react-icons/md";
 
 interface GroupMapping {
   [key: string]: {
@@ -73,6 +75,18 @@ export default function SiderBilling() {
       icon: <IoBookmarksOutline />,
       title: t("dang_ky_booking"),
     },
+    ma_bieu_cuoc: {
+      icon: <BsCodeSlash />,
+      title: t("ma_bieu_cuoc"),
+    },
+    mau_bieu_cuoc: {
+      icon: <BsBookmark />,
+      title: t("mau_bieu_cuoc"),
+    },
+    bieu_cuoc_chuan: {
+      icon: <MdOutlineMap />,
+      title: t("bieu_cuoc_chuan"),
+    },
   };
   const groupMapping: GroupMapping = {
     danh_muc: {
@@ -84,6 +98,11 @@ export default function SiderBilling() {
       title: t("title_group_1"),
       icon: <AiOutlineUser />,
       order: 2,
+    },
+    hop_dong_bieu_cuoc: {
+      title: t("title_group_3"),
+      icon: <BsBookmark />,
+      order: 3,
     },
   };
 
