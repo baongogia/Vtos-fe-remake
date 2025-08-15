@@ -22,6 +22,7 @@ export interface FilterRef {
   submitForm: () => void;
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
+  resetForm: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
@@ -96,6 +97,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           console.log("Form validation error:", error);
           return false;
         }
+      },
+      resetForm: () => {
+        form.resetFields();
+        setSelectedShipKey("");
+        setSelectedShipper("");
+        setShipperValue("");
       },
     }));
 
@@ -192,7 +199,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                   <Col span={24}>
-                    <Form.Item name="email">
+                    <Form.Item
+                      name="email"
+                      rules={[
+                        {
+                          type: "email",
+                          message: "Vui lòng nhập đúng định đạng email!!",
+                        },
+                      ]}
+                    >
                       <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>

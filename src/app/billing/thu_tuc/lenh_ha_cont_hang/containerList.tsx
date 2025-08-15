@@ -54,6 +54,7 @@ interface ContainerListProps {
 }
 export interface ContainerListRef {
   validateRows: () => boolean;
+  resetData: () => void;
 }
 
 const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
@@ -142,7 +143,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           { field: "cargoTypeCD", label: t("cargoType") },
           { field: "cmdWeight", label: t("cmdWeight") },
           { field: "isLocal", label: t("isLocal") },
-          { field: "goods", label: t("goods") },
+          { field: "cmdCd", label: t("goods") },
         ];
 
         requiredFields.forEach(({ field, label }) => {
@@ -658,18 +659,20 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           },
         },
         {
-          field: "goods",
+          field: "cmdCd",
           headerName: t("goods"),
           headerClass: "header-with-asterisk",
           sortable: true,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
-            return itemErrorCellStyle(itemId, "goods", params);
+            return itemErrorCellStyle(itemId, "cmdCd", params);
           },
         },
         {
           field: "vgm",
           headerName: "VGM",
+          //checkbox
+          cellEditor: "agCheckboxCellEditor",
           editable: true,
           filter: true,
         },
@@ -722,7 +725,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           },
         },
         {
-          field: "terminalCD",
+          field: "terminalCode",
           headerName: t("terminalCD"),
           editable: true,
           cellEditor: AntdSelectCellEditor,
@@ -823,7 +826,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               pod: "",
               fpod: "",
               cargoTypeCD: "",
-              goods: "",
+              cmdCd: "",
               vgm: 0,
               cmdWeight: "",
               sealNo: "",
@@ -835,6 +838,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               paymentType: "",
               cusCd: selectedPayer,
               shipperName: selectedShipper,
+              terminalCode: "",
               class: "",
               unno: "",
               oogTop: "",
@@ -874,6 +878,14 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           return false;
         }
         return true;
+      },
+      resetData: () => {
+        setRowData([]);
+        setRowSelected(0);
+        setCargoTypeModalVisible(false);
+        setCurrentCargoType("");
+        setCurrentRowData(null);
+        store.dispatch(clearAllItemErrors());
       },
     }));
     const { handleFillChanges: fillChangesHandler } = usePasteHandler(

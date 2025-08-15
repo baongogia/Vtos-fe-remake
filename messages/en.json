@@ -7833,7 +7833,8 @@
     "portTransfer": "Port Transfer",
     "transportMethod": "Transport Method",
     "confirmation": "Confirmation",
-    "requiredShipper": "Enter shipper"
+    "requiredShipper": "Enter shipper",
+    "cjModeCode": "CJ ModeCode"
   },
   "SiderBilling": {
     "billing": "Billing",

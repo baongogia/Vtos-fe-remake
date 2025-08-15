@@ -2,7 +2,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
   background: #ffffff;
   padding: 12px;
 }
@@ -15,7 +14,7 @@
 
 .complete-icon {
   margin-bottom: 20px;
-  
+
   .anticon {
     font-size: 80px;
     color: #52c41a;
@@ -41,35 +40,35 @@
   border-radius: 10px;
   padding: 20px;
   margin-bottom: 30px;
-  
+
   .order-code-label {
     font-size: 14px;
     color: #666;
     margin-bottom: 5px;
   }
-  
+
   .order-code-value {
     font-size: 24px;
     font-weight: bold;
     color: #333;
-    font-family: 'Courier New', monospace;
+    font-family: "Courier New", monospace;
   }
 }
 
 .qr-section {
   margin-bottom: 30px;
-  
+
   .qr-label {
     font-size: 14px;
     color: #666;
     margin-bottom: 10px;
   }
-  
+
   .qr-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    
+
     .ant-qrcode {
       border-radius: 8px;
     }
@@ -80,20 +79,20 @@
   display: flex;
   gap: 16px;
   justify-content: center;
-  
+
   .new-order-btn {
     min-width: 150px;
     height: 48px;
     border-radius: 8px;
     font-weight: 500;
     border: 1px solid #d9d9d9;
-    
+
     &:hover {
       border-color: #40a9ff;
       color: #40a9ff;
     }
   }
-  
+
   .print-btn {
     min-width: 150px;
     height: 48px;
@@ -101,7 +100,7 @@
     font-weight: 500;
     background: #1890ff;
     border-color: #1890ff;
-    
+
     &:hover {
       background: #40a9ff;
       border-color: #40a9ff;
@@ -113,15 +112,15 @@
   .payment-complete-container {
     padding: 10px;
   }
-  
+
   .complete-content {
     padding: 32px 20px;
   }
-  
+
   .complete-title {
     font-size: 28px;
   }
-  
+
   .qr-section {
     .qr-container {
       .ant-qrcode {
@@ -129,10 +128,10 @@
       }
     }
   }
-  
+
   .action-buttons {
     flex-direction: column;
-    
+
     .new-order-btn,
     .print-btn {
       width: 100%;
@@ -144,11 +143,11 @@
   .payment-complete-container {
     background: white;
   }
-  
+
   .complete-content {
     box-shadow: none;
   }
-  
+
   .action-buttons {
     display: none;
   }

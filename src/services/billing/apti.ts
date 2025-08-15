@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import api from "@/config/axios";
@@ -6,7 +7,10 @@ import {
   CreateAssignBooking,
   CreateNotAssignBooking,
 } from "@/model/billing/booking";
-import { CalculatePaymentRequest, ContainerData } from "@/model/billing/containerData";
+import {
+  CalculatePaymentRequest,
+  ContainerData,
+} from "@/model/billing/containerData";
 import { dtoBieuCuoc, dtoTariffCode } from "@/model/billing/BieuCuoc";
 
 export const getContainerData = (
@@ -153,4 +157,8 @@ export const updateTariffCode = (id: string, data: dtoTariffCode) => {
 
 export const deleteTariffCode = (id: string) => {
   return api.delete(`/v1//billing/danh-muc/tariff-code/${id}`);
+};
+//createLenh
+export const createLenhHaContHang = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang", data);
 };

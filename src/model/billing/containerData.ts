@@ -30,7 +30,7 @@ export interface ContainerData {
   classUnno?: string;
   note?: string;
   tlhq?: string;
-  terminalCD?: string;
+  terminalCode?: string;
   viTriBai?: string;
   cTlhq?: string;
   blNo?: string;

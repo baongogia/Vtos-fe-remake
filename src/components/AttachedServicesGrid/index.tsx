@@ -21,7 +21,7 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
   isVisible,
   onServicesChange,
 }) => {
-  const t = useTranslations("AttachedServicesGrid")
+  const t = useTranslations("AttachedServicesGrid");
   const gridRef = useRef<AgGridReact>(null);
   const [services, setServices] = useState<AttachedServiceItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -30,7 +30,7 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
     const fetchServices = async () => {
       setLoading(true);
       try {
-        const response = await getFindAttachServices();
+        const response = await getFindAttachServices("");
         setServices(response.data?.data || []);
       } catch (error) {
         console.error("Error fetching attach services:", error);
@@ -64,7 +64,12 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
       width: 130,
     },
     { headerName: t("cjModeCode"), field: "cjModeCode", editable: false },
-    { headerName: t("cjModeName"), field: "cjModeName", editable: false, flex: 1 },
+    {
+      headerName: t("cjModeName"),
+      field: "cjModeName",
+      editable: false,
+      flex: 1,
+    },
   ];
 
   if (!isVisible) return null;
@@ -85,5 +90,3 @@ const AttachedServicesGrid: React.FC<AttachedServicesGridProps> = ({
 };
 
 export default AttachedServicesGrid;
-
-
