@@ -437,3 +437,7 @@ export const getAllJobType = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/all-job-type${queryString}`);
 };
+
+export const deleteMauBieuCuoc = (id: string) => {
+  return api.delete(`v1//billing/danh-muc/tariff-standard/${id}`);
+};

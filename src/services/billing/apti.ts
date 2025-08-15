@@ -7,6 +7,7 @@ import {
   CreateNotAssignBooking,
 } from "@/model/billing/booking";
 import { CalculatePaymentRequest, ContainerData } from "@/model/billing/containerData";
+import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -121,7 +122,19 @@ export const getBieuCuocChuan = (
   return api.get(url);
 };
 
-
 export const calculatePayment = (data: CalculatePaymentRequest) => {
   return api.post("/v1/billing/tinh-cuoc", data);
+};
+
+export const createTariffStandard = (data: dtoBieuCuoc) => {
+  return api.post("/v1/billing/danh-muc/tariff-standard", data);
+};
+
+export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
+  return api.put(`/v1/billing/danh-muc/tariff-standard/${id}`, data);
+};
+
+export const getTariffCodes = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/billing/danh-muc/tariff-code${queryString}`);
 };

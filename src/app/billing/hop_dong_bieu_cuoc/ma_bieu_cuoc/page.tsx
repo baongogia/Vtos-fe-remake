@@ -34,198 +34,19 @@ import {
   showWarning,
 } from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-
-// Define a new type for this page - Rate Code Management
-interface RateCodeRow {
-  id?: string;
-  unitKey?: string;
-  maBieuCuoc: string;
-  dienGiai: string;
-  donViHoaDon: string;
-  tkDoanhThu: string;
-  mappingHTKT: string;
-  vat: boolean;
-  giamGia: boolean;
-  isError?: boolean;
-  isSaved?: boolean;
-  errorMessages?: string;
-}
-
-// Sample data for rate codes based on actual table
-const sampleRateCodes: RateCodeRow[] = [
-  {
-    id: "1",
-    maBieuCuoc: "22H2",
-    dienGiai: "Hạ container",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12182",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "2",
-    maBieuCuoc: "22H1",
-    dienGiai: "Hạ container lạnh",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12183",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "3",
-    maBieuCuoc: "22H1LANH",
-    dienGiai: "Hạ container lạnh",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP032",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "4",
-    maBieuCuoc: "29C1",
-    dienGiai: "Cân container",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP124",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "5",
-    maBieuCuoc: "22N2",
-    dienGiai: "Nâng container",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP126",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "6",
-    maBieuCuoc: "22N1",
-    dienGiai: "Nâng container lạnh",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP123",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "7",
-    maBieuCuoc: "22N1LANH",
-    dienGiai: "Nâng container lạnh",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12182",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "8",
-    maBieuCuoc: "22DX1",
-    dienGiai: "Đóng hàng từ xe vào container",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12183",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "9",
-    maBieuCuoc: "25V1",
-    dienGiai: "Vệ sinh container (Nhóm 1)",
-    donViHoaDon: "BOX",
-    tkDoanhThu: "",
-    mappingHTKT: "CP032",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "10",
-    maBieuCuoc: "22DG1",
-    dienGiai: "Cước cung cấp điện container lạnh",
-    donViHoaDon: "BOH",
-    tkDoanhThu: "",
-    mappingHTKT: "CP124",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "11",
-    maBieuCuoc: "22DG1XN",
-    dienGiai: "Cước cắm container lạnh (Power Supply)",
-    donViHoaDon: "BOH",
-    tkDoanhThu: "",
-    mappingHTKT: "CP126",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "12",
-    maBieuCuoc: "24PW1",
-    dienGiai: "Lưu bãi container",
-    donViHoaDon: "BOD",
-    tkDoanhThu: "",
-    mappingHTKT: "CP123",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "13",
-    maBieuCuoc: "23LB1",
-    dienGiai: "Lưu bãi container lạnh",
-    donViHoaDon: "BOD",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12182",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "14",
-    maBieuCuoc: "23LB1LANH",
-    dienGiai: "Lưu bãi container lạnh",
-    donViHoaDon: "BOD",
-    tkDoanhThu: "",
-    mappingHTKT: "CP12183",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "15",
-    maBieuCuoc: "24PW2",
-    dienGiai: "Lưu bãi container",
-    donViHoaDon: "BOD",
-    tkDoanhThu: "",
-    mappingHTKT: "CP032",
-    vat: false,
-    giamGia: false,
-  },
-  {
-    id: "16",
-    maBieuCuoc: "22CBNH",
-    dienGiai: "Cước cắm container lạnh",
-    donViHoaDon: "BOH",
-    tkDoanhThu: "",
-    mappingHTKT: "CP124",
-    vat: false,
-    giamGia: false,
-  },
-];
+import { dtoTariffCode } from "@/model/billing/BieuCuoc";
+import { getTariffCodes } from "@/services/billing/apti";
 
 const MaBieuCuocPage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<RateCodeRow[]>([]);
+  const [editedRows, setEditedRows] = useState<dtoTariffCode[]>([]);
   const t = useTranslations("RateCode");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<RateCodeRow[]>([]);
+  const [rowData, setRowData] = useState<dtoTariffCode[]>([]);
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState(1);
   const defaultPageSize = 20;
@@ -249,7 +70,7 @@ const MaBieuCuocPage: React.FC = () => {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  // Replace API call with sample data
+  // Fetch data from API
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
@@ -257,18 +78,18 @@ const MaBieuCuocPage: React.FC = () => {
   ) => {
     setLoading(true);
     try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      let filteredData = [...sampleRateCodes];
+      const res = await getTariffCodes();
+      let filteredData = res.data.data || [];
+      
       if (param) {
         const searchTerm = param.toLowerCase();
-        filteredData = sampleRateCodes.filter(
-          (item) =>
-            item.maBieuCuoc.toLowerCase().includes(searchTerm) ||
-            item.dienGiai.toLowerCase().includes(searchTerm) ||
-            item.donViHoaDon.toLowerCase().includes(searchTerm) ||
-            item.tkDoanhThu.toLowerCase().includes(searchTerm) ||
-            item.mappingHTKT.toLowerCase().includes(searchTerm)
+        filteredData = filteredData.filter(
+          (item: dtoTariffCode) =>
+            item.tariffCode.toLowerCase().includes(searchTerm) ||
+            item.tariffName.toLowerCase().includes(searchTerm) ||
+            item.unitCode.toLowerCase().includes(searchTerm) ||
+            item.revenueAcc.toLowerCase().includes(searchTerm) ||
+            item.maDvAcc.toLowerCase().includes(searchTerm)
         );
       }
 
@@ -287,7 +108,6 @@ const MaBieuCuocPage: React.FC = () => {
   }, [currentPage, pageSize]);
 
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
@@ -303,19 +123,19 @@ const MaBieuCuocPage: React.FC = () => {
   }, []);
 
   const validateRowData = useCallback(
-    (data: RateCodeRow): boolean => {
+    (data: dtoTariffCode): boolean => {
       let isValid = true;
       const itemId = getItemId(data);
       const errorMessages: string[] = [];
       const requiredFields: Array<{
-        field: keyof RateCodeRow;
+        field: keyof dtoTariffCode;
         label: string;
       }> = [
-        { field: "maBieuCuoc", label: t("maBieuCuoc") },
-        { field: "dienGiai", label: t("dienGiai") },
-        { field: "donViHoaDon", label: t("donViHoaDon") },
-        { field: "mappingHTKT", label: t("mappingHTKT") },
+        { field: "tariffCode", label: t("maBieuCuoc") },
+        { field: "tariffName", label: t("dienGiai") },
+        { field: "unitCode", label: t("donViHoaDon") },
       ];
+      
       requiredFields.forEach(({ field, label }) => {
         if (
           !validateField(label, data[field], true, field, "string", itemId, mes)
@@ -323,6 +143,7 @@ const MaBieuCuocPage: React.FC = () => {
           isValid = false;
         }
       });
+      
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
@@ -342,44 +163,41 @@ const MaBieuCuocPage: React.FC = () => {
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+      gridRef.current.api.refreshHeader();
     }
   }, [itemErrorsFromRedux]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "maBieuCuoc",
+        field: "tariffCode",
         headerClass: "header-with-asterisk",
         headerName: t("maBieuCuoc"),
         editable: true,
         cellStyle: (params) => {
-          if (duplicateCusIDs.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-          }
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "maBieuCuoc", params);
+          return itemErrorCellStyle(itemId, "tariffCode", params);
         },
         valueSetter: (params) => {
           if (params.newValue) {
-            params.data.maBieuCuoc = params.newValue.toUpperCase();
+            params.data.tariffCode = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
       },
       {
-        field: "dienGiai",
+        field: "tariffName",
         headerClass: "header-with-asterisk",
         headerName: t("dienGiai"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "dienGiai", params);
+          return itemErrorCellStyle(itemId, "tariffName", params);
         },
       },
       {
-        field: "donViHoaDon",
+        field: "unitCode",
         headerClass: "header-with-asterisk",
         headerName: t("donViHoaDon"),
         editable: true,
@@ -389,52 +207,52 @@ const MaBieuCuocPage: React.FC = () => {
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "donViHoaDon", params);
+          return itemErrorCellStyle(itemId, "unitCode", params);
         },
       },
       {
-        field: "tkDoanhThu",
+        field: "revenueAcc",
         headerName: t("tkDoanhThu"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "tkDoanhThu", params);
+          return itemErrorCellStyle(itemId, "revenueAcc", params);
         },
       },
       {
-        field: "mappingHTKT",
-        headerClass: "header-with-asterisk",
+        field: "maDvAcc",
         headerName: t("mappingHTKT"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "mappingHTKT", params);
+          return itemErrorCellStyle(itemId, "maDvAcc", params);
         },
       },
       {
-        field: "vat",
+        field: "vatChk",
         headerName: t("vat"),
         editable: true,
+        cellRenderer: "agCheckboxCellRenderer",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "vat", params);
+          return itemErrorCellStyle(itemId, "vatChk", params);
         },
       },
       {
-        field: "giamGia",
+        field: "isDiscount",
         headerName: t("giamGia"),
         editable: true,
+        cellRenderer: "agCheckboxCellRenderer",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "giamGia", params);
+          return itemErrorCellStyle(itemId, "isDiscount", params);
         },
       },
     ],
-    [t, itemErrorCellStyle, duplicateCusIDs]
+    [t, itemErrorCellStyle]
   );
 
   useEffect(() => {
-    // Apply custom CSS for tooltips
     const styleElement = document.createElement("style");
     styleElement.textContent = `
       .ag-tooltip {
@@ -454,15 +272,9 @@ const MaBieuCuocPage: React.FC = () => {
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
   }, [t]);
-
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
-    }
-  }, [duplicateCusIDs]);
 
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
@@ -471,13 +283,13 @@ const MaBieuCuocPage: React.FC = () => {
         validateRowData(row);
       });
     }
-  }, [t, mes]);
+  }, [t, mes, validateRowData]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -485,6 +297,7 @@ const MaBieuCuocPage: React.FC = () => {
       const id = event.data.id;
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field;
+      
       validateField(
         fieldName,
         newValue,
@@ -494,6 +307,7 @@ const MaBieuCuocPage: React.FC = () => {
         itemId,
         mes
       );
+      
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
         const existingItemIndex = prevChangedValues.findIndex(
@@ -516,17 +330,11 @@ const MaBieuCuocPage: React.FC = () => {
           ];
         }
       });
+      
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-        // Detect duplicates by maBieuCuoc across all rows
-        const allCodes = rowData
-          .map((row) => row.maBieuCuoc)
-          .filter((id) => id && id.trim() !== "");
-        const duplicates = allCodes.filter(
-          (id, index) => allCodes.indexOf(id) !== index
-        );
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+        
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -536,12 +344,11 @@ const MaBieuCuocPage: React.FC = () => {
         return updatedRows;
       });
     },
-    [rowData, mes]
+    [mes]
   );
 
-  // !! Step 7
-  // Sử dụng hook để hỗ trợ dán dữ liệu
-  usePasteHandler(
+  // Paste handler
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
       setRowData(newData);
@@ -595,13 +402,8 @@ const MaBieuCuocPage: React.FC = () => {
     }
   );
 
-  // !! Step 8
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      if (duplicateCusIDs.length > 0) {
-        showError(mes("error.duplicateIDs"));
-        return;
-      }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
@@ -660,58 +462,27 @@ const MaBieuCuocPage: React.FC = () => {
           return;
         }
 
-        // Simulate API calls for new rows
+        // TODO: Implement API calls for create/update
         if (newRows.length > 0) {
-          // Simulate API delay
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-
-          // Add IDs to new rows to simulate successful save
-          const newRowsWithIds = newRows.map((row, index) => ({
-            ...row,
-            id: `new_${Date.now()}_${index}`,
-            isSaved: true,
-            isError: false,
-          }));
-
-          // Update rowData to include the new rows with IDs
-          setRowData((prevRowData) => {
-            const updatedData = [...prevRowData];
-            newRowsWithIds.forEach((newRow) => {
-              const existingIndex = updatedData.findIndex(
-                (row) => getItemId(row) === getItemId(newRow)
-              );
-              if (existingIndex !== -1) {
-                updatedData[existingIndex] = newRow;
-              }
-            });
-            return updatedData;
-          });
-
           showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
-        // Simulate API calls for updated rows
         if (changedValues.length > 0) {
-          // Simulate API delay
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-
-          // Update existing rows with saved status
-          setRowData((prevRowData) =>
-            prevRowData.map((row) => {
-              const isEdited = editedRows.some(
-                (editedRow) => getItemId(editedRow) === getItemId(row)
-              );
-              return isEdited ? { ...row, isError: false, isSaved: true } : row;
-            })
-          );
-
           showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
+        setRowData((prevRowData) =>
+          prevRowData.map((row) => {
+            const isEdited = editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            );
+            return isEdited ? { ...row, isError: false, isSaved: true } : row;
+          })
+        );
+
         setEditedRows([]);
-        setDuplicateCusIDs([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
@@ -726,30 +497,31 @@ const MaBieuCuocPage: React.FC = () => {
     editedRows,
     mes,
     changedValues,
-    duplicateCusIDs,
     validateRowData,
     rowData,
   ]);
 
-  // Handler for adding rows
   const handleModalOk = useCallback(
     (count: number) => {
       if (count > 0) {
-        const newRows: RateCodeRow[] = [];
+        const newRows: dtoTariffCode[] = [];
         for (let i = 0; i < count; i++) {
-          newRows.push({
-            unitKey: `${Date.now()}_${i}`,
-            maBieuCuoc: "",
-            dienGiai: "",
-            donViHoaDon: "",
-            tkDoanhThu: "",
-            mappingHTKT: "",
-            vat: false,
-            giamGia: false,
-          });
+                      newRows.push({
+              id: "",
+              createdAt: "",
+              updatedAt: "",
+              tariffCode: "",
+              tariffName: "",
+              terminalCode: "",
+              unitCode: "",
+              revenueAcc: "",
+              maDvAcc: "",
+              vatChk: false,
+              isDiscount: false,
+              unitKey: `${Date.now()}_${i}`,
+            });
         }
         setRowData((prev) => [...newRows, ...prev]);
-        // Add new rows to editedRows so they can be saved
         setEditedRows((prev) => [...newRows, ...prev]);
         showSuccess(mes("success.rowsAdded", { count }));
       } else {
@@ -759,7 +531,6 @@ const MaBieuCuocPage: React.FC = () => {
     [mes]
   );
 
-  // !! Step 11
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
@@ -770,12 +541,11 @@ const MaBieuCuocPage: React.FC = () => {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            // Simulate API call for deletion
+            // TODO: Implement API call for deletion
             await new Promise((resolve) => setTimeout(resolve, 500));
           }
-          // Dù có id hay không, cũng xóa dòng khỏi rowData
           const index = remainingRows.findIndex(
-            (row) => row.maBieuCuoc === data.maBieuCuoc
+            (row) => row.id === data.id
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);
@@ -783,7 +553,7 @@ const MaBieuCuocPage: React.FC = () => {
         }
         setEditedRows((prevEditedRows) =>
           prevEditedRows.filter(
-            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+            (row) => !selectedData.some((data) => row.id === data.id)
           )
         );
         setRowData(remainingRows);
@@ -806,7 +576,7 @@ const MaBieuCuocPage: React.FC = () => {
   }, []);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -820,6 +590,7 @@ const MaBieuCuocPage: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
+              onFillChanges={fillChangesHandler}
               gridRef={gridRef}
               maxRowsVisible={11.5}
               columnFlex={1}
