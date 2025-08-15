@@ -35,7 +35,7 @@ import {
 } from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { dtoTariffCode } from "@/model/billing/BieuCuoc";
-import { getTariffCodes } from "@/services/billing/apti";
+import { deleteTariffCode, getTariffCodes, createTariffCode, updateTariffCode } from "@/services/billing/apti";
 
 const MaBieuCuocPage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -80,7 +80,7 @@ const MaBieuCuocPage: React.FC = () => {
     try {
       const res = await getTariffCodes();
       let filteredData = res.data.data || [];
-      
+
       if (param) {
         const searchTerm = param.toLowerCase();
         filteredData = filteredData.filter(
@@ -131,11 +131,11 @@ const MaBieuCuocPage: React.FC = () => {
         field: keyof dtoTariffCode;
         label: string;
       }> = [
-        { field: "tariffCode", label: t("maBieuCuoc") },
-        { field: "tariffName", label: t("dienGiai") },
-        { field: "unitCode", label: t("donViHoaDon") },
-      ];
-      
+          { field: "tariffCode", label: t("maBieuCuoc") },
+          { field: "tariffName", label: t("dienGiai") },
+          { field: "unitCode", label: t("donViHoaDon") },
+        ];
+
       requiredFields.forEach(({ field, label }) => {
         if (
           !validateField(label, data[field], true, field, "string", itemId, mes)
@@ -143,16 +143,16 @@ const MaBieuCuocPage: React.FC = () => {
           isValid = false;
         }
       });
-      
+
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -297,7 +297,7 @@ const MaBieuCuocPage: React.FC = () => {
       const id = event.data.id;
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field;
-      
+
       validateField(
         fieldName,
         newValue,
@@ -307,7 +307,7 @@ const MaBieuCuocPage: React.FC = () => {
         itemId,
         mes
       );
-      
+
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
         const existingItemIndex = prevChangedValues.findIndex(
@@ -330,11 +330,11 @@ const MaBieuCuocPage: React.FC = () => {
           ];
         }
       });
-      
+
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-        
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -404,27 +404,21 @@ const MaBieuCuocPage: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
 
-      const updatedRows = editedRows.filter((row) => {
-        if (row.id) {
-          updatedRowIds.add(row.id);
-          return true;
-        }
-        return false;
-      });
-
       try {
-        let allRowsToValidate: any[] = [];
+        let allRowsToValidate: dtoTariffCode[] = [];
 
         if (newRows.length > 0) {
           allRowsToValidate = [...allRowsToValidate, ...newRows];
         }
 
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
+          const updatedRows = editedRows.filter((row) =>
+            changedValues.some(change => change.id === row.id)
+          );
           allRowsToValidate = [...allRowsToValidate, ...updatedRows];
         }
 
@@ -436,7 +430,8 @@ const MaBieuCuocPage: React.FC = () => {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => getItemId(invalidRow) === getItemId(row)
+                (invalidRow) => (invalidRow.unitKey && invalidRow.unitKey === row.unitKey) ||
+                  (invalidRow.id && invalidRow.id === row.id)
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
@@ -462,12 +457,37 @@ const MaBieuCuocPage: React.FC = () => {
           return;
         }
 
-        // TODO: Implement API calls for create/update
         if (newRows.length > 0) {
-          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
+          const newEntries = await Promise.all(
+            newRows.map(async (row) => {
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== null && value !== ""
+                )
+              ) as dtoTariffCode;
+              // Xóa unitKey trước khi gửi API
+              delete filteredRow.unitKey;
+              await createTariffCode(filteredRow);
+            })
+          );
+
+          showSuccess(
+            mes("success.rowsAdded", { count: newEntries.length })
+          );
         }
 
         if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (change) => {
+              if (change.id && change.data) {
+                const rowToUpdate = editedRows.find(row => row.id === change.id);
+                if (rowToUpdate) {
+                  const updatedData = { ...rowToUpdate, ...change.data };
+                  await updateTariffCode(change.id, updatedData);
+                }
+              }
+            })
+          );
           showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
@@ -506,20 +526,20 @@ const MaBieuCuocPage: React.FC = () => {
       if (count > 0) {
         const newRows: dtoTariffCode[] = [];
         for (let i = 0; i < count; i++) {
-                      newRows.push({
-              id: "",
-              createdAt: "",
-              updatedAt: "",
-              tariffCode: "",
-              tariffName: "",
-              terminalCode: "",
-              unitCode: "",
-              revenueAcc: "",
-              maDvAcc: "",
-              vatChk: false,
-              isDiscount: false,
-              unitKey: `${Date.now()}_${i}`,
-            });
+          newRows.push({
+            id: "",
+            createdAt: "",
+            updatedAt: "",
+            tariffCode: "",
+            tariffName: "",
+            terminalCode: "",
+            unitCode: "",
+            revenueAcc: "",
+            maDvAcc: "",
+            vatChk: false,
+            isDiscount: false,
+            unitKey: `${Date.now()}_${i}`,
+          });
         }
         setRowData((prev) => [...newRows, ...prev]);
         setEditedRows((prev) => [...newRows, ...prev]);
@@ -541,8 +561,7 @@ const MaBieuCuocPage: React.FC = () => {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            // TODO: Implement API call for deletion
-            await new Promise((resolve) => setTimeout(resolve, 500));
+            await deleteTariffCode(data.id);
           }
           const index = remainingRows.findIndex(
             (row) => row.id === data.id

@@ -1,85 +1,231 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useRef, useState } from "react";
-import FeeCalc from "./feeCalc";
 import LayoutContent from "@/components/layoutContent";
-import { Radio } from "antd";
-import "./index.scss";
-import Filter, { FilterRef } from "./filter";
-import ContainerList, { ContainerListRef } from "./containerList";
-import { showError } from "@/hooks/useNotification";
+import { useState, useRef, useCallback } from "react";
+import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
+import "./index.scss";
+import FeeCalc from "./feeCalc";
+import Filter, { FilterRef } from "./filter";
+import { ContainerData } from "@/model/billing/containerData";
+import ContainerList, { ContainerListRef } from "./containerList";
+import { showError, showWarning } from "@/hooks/useNotification";
+
+import PaymentComplete from "@/components/PaymentComplete";
+import { useReactToPrint } from "react-to-print";
+import React from "react";
 
 export default function LenhCapCongRong() {
-    const t = useTranslations("EmptyContReleaseOrder");
-  const [selectedTab, setSelectedTab] = useState("containerList");
-  const [selectedOwner, setSelectedOwner] = useState<string>("");
-  const [containerListData, setContainerListData] = useState<any[]>([]);
-  const [selectedPayer, setSelectedPayer] = useState<string>("");
+  const t = useTranslations("UnloadCont");
+  const [currentStep, setCurrentStep] = useState<number>(0);
+  const [containerListData, setContainerListData] = useState<ContainerData[]>(
+    []
+  );
+  const [excludedIds, setExcludedIds] = useState<string[]>([]);
+  const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
+  const [orderCode, setOrderCode] = useState<string>("");
   const filterRef = useRef<FilterRef>(null);
   const listRef = useRef<ContainerListRef>(null);
+  const componentRef = React.useRef(null);
 
-  const handleViewChange = async (e: any) => {
-      const newView = e.target.value;
-  
-      if (newView === "feeCalculation") {
-        try {
-          // Validate ngay trên danh sách container thay vì filter
-          const ok = listRef.current?.validateRows() ?? false;
-          if (!ok) {
-            showError(t("Filter.validationError"));
-            return;
-          }
-          setSelectedTab(newView);
-        } catch (error) {
-          showError(t("Filter.validationError"));
-          console.error("Form validation error:", error);
+  const handleAfterPrint = useCallback(() => {
+    document.body.style.overflow = "";
+  }, []);
+
+  const handleBeforePrint = useCallback(() => {
+    document.body.style.overflow = "visible";
+    return Promise.resolve();
+  }, []);
+
+  const printFn = useReactToPrint({
+    contentRef: componentRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+      @media print {
+        body {
+          zoom: 100%;
         }
-      } else {
-        setSelectedTab(newView);
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+        .template-order-container {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+        }
       }
-    };
+    `,
+  });
+
+  const steps = [
+    {
+      title: t("containerList"),
+      content: "containerList",
+    },
+    {
+      title: t("feeCalculation"),
+      content: "feeCalculation",
+    },
+    {
+      title: t("confirmation"),
+      content: "confirmation",
+    },
+  ];
+
+  const handleNext = async () => {
+    if (currentStep === 0) {
+      try {
+        const errors: string[] = [];
+
+        // 1. Kiểm tra filter form validation
+        const isFilterValid = await filterRef.current?.validateForm();
+        if (!isFilterValid) {
+          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+        }
+
+        if (!containerListData || containerListData.length === 0) {
+          errors.push("thêm ít nhất một container");
+        }
+        // 4. Validate container list rows
+        const isContainerListValid = listRef.current?.validateRows();
+        if (!isContainerListValid) {
+          errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
+
+        // Hiển thị tất cả lỗi cùng một lúc
+        if (errors.length > 0) {
+          const errorMessage = errors.join("\n,");
+          showWarning(`Vui lòng ${errorMessage}`);
+          return;
+        }
+
+        // Nếu tất cả đều hợp lệ, chuyển bước
+        setCurrentStep(currentStep + 1);
+      } catch (error) {
+        showError("Có lỗi xảy ra khi kiểm tra dữ liệu");
+        console.error("Form validation error:", error);
+      }
+    } else if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+
+
+  const handleCreateNewOrder = () => {
+    setShowCompletePage(false);
+    setContainerListData([]);
+    setCurrentStep(0);
+    setOrderCode("");
+    setExcludedIds([]);
+  };
+
+  const handlePrintOrder = () => {
+    setTimeout(() => {
+      printFn();
+    }, 100);
+  };
+
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <ContainerList
+            ref={listRef}
+            rowData={containerListData}
+            setRowData={setContainerListData}
+          />
+        );
+      case 1:
+        return (
+          <FeeCalc
+            filterRef={filterRef}
+            containerListData={containerListData}
+          />
+        );
+      case 2:
+        return (
+          <div className="confirmation-step">
+            <h3>Xác nhận thông tin</h3>
+            <p>Vui lòng kiểm tra lại thông tin trước khi hoàn tất.</p>
+            {/* Add confirmation content here */}
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (showCompletePage) {
+    return (
+      <>
+        <PaymentComplete
+          orderCode={orderCode}
+          onCreateNew={handleCreateNewOrder}
+          onPrintOrder={handlePrintOrder}
+          title="HOÀN THÀNH !"
+          subtitle="Giao dịch đã được thực hiện thành công!"
+        />
+
+        <div className="displayNone">
+          {/* PrintAllTemplates component would go here */}
+          <div ref={componentRef}>
+            {/* Print content would go here */}
+            <h2>Order Details: {orderCode}</h2>
+            <p>This is a placeholder for the print template.</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
-    // <div className="empty-cont-release-order-page">
-    //   <Filter selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
-    //   {selectedTab === "containerList" ? <ContainerList /> : <FeeCalc />}
-    // </div>
     <LayoutContent
-      layoutType={3}
+      layoutType={5}
+      option={{
+        sizeAdjust: [3, 7],
+        floatButton: true,
+      }}
       content1={
-        <div className="unload-cont-page" >
-          <Filter ref={filterRef} setSelectedOwner={setSelectedOwner} setSelectedPayer={setSelectedPayer} />
+        <div className="delivery-order-page">
+                     <Filter
+             ref={filterRef}
+             excludedIds={excludedIds}
+             setContainerListData={setContainerListData}
+           />
         </div>
       }
       content2={
-        <div style={{
-          position: "relative"
-        }}>
-          <div className="tabSwitcher" style={{ position: "absolute", top: "30px", left: "25px", zIndex: "1000" }}>
-            <Radio.Group
+                 <div className="step-container">
+           <div className="step-header">
+             <Steps current={currentStep} items={steps} />
+           </div>
 
-              options={[
-                { label: "Danh sách container", value: "containerList" },
-                { label: "Tính cước", value: "feeCalculation" },
-              ]}
-              // onChange={(e: any) => setSelectedTab(e.target.value)}
-              onChange={handleViewChange}
-              value={selectedTab}
-              optionType="button"
-              buttonStyle="solid"
-            /></div>
-          {selectedTab === "containerList" ? (
-            <ContainerList
-              selectedOwner={selectedOwner}
-              rowData={containerListData}
-              setRowData={setContainerListData}
-              selectedPayer={selectedPayer}
-            />
-          ) : (
-            <FeeCalc />
-          )}
-        </div>
+           <div className="step-content">{renderStepContent()}</div>
+
+           <div className="step-navigation">
+             <div className="navigation-buttons">
+               <Button onClick={handlePrev} disabled={currentStep === 0}>
+                 {t("back")}
+               </Button>
+               <Button
+                 type="primary"
+                 onClick={handleNext}
+                 disabled={currentStep === steps.length - 1}
+               >
+                 {t("next")}
+               </Button>
+             </div>
+           </div>
+         </div>
       }
     />
   );

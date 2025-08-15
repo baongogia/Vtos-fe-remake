@@ -45,8 +45,8 @@ import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
 import "./index.scss";
-import { deleteMauBieuCuoc, getMauBieuCuoc } from "@/services/selectTableApi";
-import { getBieuCuocChuan, createTariffStandard, updateTariffStandard } from "@/services/billing/apti";
+import { getMauBieuCuoc } from "@/services/selectTableApi";
+import { getBieuCuocChuan, createTariffStandard, updateTariffStandard, deleteMauBieuCuoc } from "@/services/billing/apti";
 interface FormValues {
   template: string;
   startDate: dayjs.Dayjs | null;

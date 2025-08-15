@@ -435,9 +435,6 @@ export const getMauBieuCuoc = (searchFilter: SearchFilter[] = []) => {
 //AllJob Type Loại công việc
 export const getAllJobType = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/all-job-type${queryString}`);
+  return api.get(`/v1/dropdown/all-job-type${queryString}`);
 };
 
-export const deleteMauBieuCuoc = (id: string) => {
-  return api.delete(`v1//billing/danh-muc/tariff-standard/${id}`);
-};

@@ -7787,7 +7787,7 @@
     "sealNo": "Seal",
     "temperature": "Temperature",
     "dangerousCode": "Dangerous Code",
-    "Cutofftime": "Cut-off time",
+    "Cutofftime": "Order Expiry",
     "FreetimeforContainer": "Free time for container",
     "cutoffTimeRequired": "Please do not leave blank!",
     "foreign": "Foreign",
@@ -7828,7 +7828,12 @@
     "description": "Description",
     "paymentObjectSelected": "Selected payment object successfully!",
     "Amount": "Amount",
-    "changePaymentObject": "Change"
+    "changePaymentObject": "Change",
+    "shipperInfo": "Shipper Information",
+    "portTransfer": "Port Transfer",
+    "transportMethod": "Transport Method",
+    "confirmation": "Confirmation",
+    "requiredShipper": "Enter shipper"
   },
   "SiderBilling": {
     "billing": "Billing",

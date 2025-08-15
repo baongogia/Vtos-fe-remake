@@ -7644,7 +7644,12 @@
     "description": "Diễn giải",
     "paymentObjectSelected": "Đã chọn đối tượng thanh toán thành công!",
     "Amount": "Thành tiền",
-    "changePaymentObject": "Thay đổi ĐTTT"
+    "changePaymentObject": "Thay đổi ĐTTT",
+    "shipperInfo": "Thông tin chủ hàng",
+    "portTransfer": "Chuyển cảng",
+    "transportMethod": "Phương thức vận chuyển",
+    "confirmation": "Xác nhận",
+    "requiredShipper": "Nhập chủ hàng"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

@@ -166,15 +166,7 @@ export const fetchAllDropdownOptions = async (
 
     // Thêm phần gọi API cho allJobType
     if (options.allJobType && stateSetters.setAllJobTypeOptions) {
-      const allJobTypeData = (await getAllJobType()).data;
-      const allJobTypeOptions = allJobTypeData.data.map((item: any) => ({
-        label: `${item.nameGate}/${item.nameYard}/${item.nameQuay}`,
-        value: item.code,
-      }));
-      const data = {
-        data: allJobTypeOptions,
-      };
-      apiCalls.push(Promise.resolve(data));
+      apiCalls.push((await getAllJobType()).data);
     }
 
     // If no API calls are needed, return empty result
