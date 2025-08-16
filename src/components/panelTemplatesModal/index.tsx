@@ -2,7 +2,6 @@
 
 import LayoutContent from "../layoutContent";
 import "./style.scss";
-import { useState, useEffect } from "react";
 
 export interface IPanelTemplatesPopoverProps {
   layoutType: number;
@@ -16,10 +15,10 @@ export default function PanelTemplatesPopover({
   layoutType,
   toggleInput,
   setToggleInput,
-  closePopover,
+  // closePopover,
   hideContent,
 }: IPanelTemplatesPopoverProps) {
-  const [checkAll, setCheckAll] = useState(false);
+  // const [checkAll, setCheckAll] = useState(false);
 
   // Function to handle individual toggle state changes
   const handleToggleInput = (index: number) => {
@@ -31,31 +30,31 @@ export default function PanelTemplatesPopover({
   };
 
   // Function to handle the switch (select/deselect all)
-  const handleSwitch = () => {
-    let toggle = true;
-    if (checkAll) {
-      toggle = false;
-    }
-    setToggleInput(toggleInput.map(() => toggle)); // Set all to the same state
-    setCheckAll(toggle); // Update checkAll state based on toggle
-    closePopover();
-  };
+  // const handleSwitch = () => {
+  //   let toggle = true;
+  //   if (checkAll) {
+  //     toggle = false;
+  //   }
+  //   setToggleInput(toggleInput.map(() => toggle)); // Set all to the same state
+  //   setCheckAll(toggle); // Update checkAll state based on toggle
+  //   closePopover();
+  // };
 
   // Effect to check if all toggles are true or not, update checkAll accordingly
-  useEffect(() => {
-    const allChecked = toggleInput.every((val) => val === true);
-    const anyUnchecked = toggleInput.some((val) => val === false);
+  // useEffect(() => {
+  //   const allChecked = toggleInput.every((val) => val === true);
+  //   const anyUnchecked = toggleInput.some((val) => val === false);
 
-    if (allChecked) {
-      setCheckAll(true); // All are checked, so enable the switch
-    } else if (anyUnchecked) {
-      setCheckAll(false); // If any checkbox is unchecked, disable the switch
-    }
-  }, [toggleInput]);
+  //   if (allChecked) {
+  //     setCheckAll(true); // All are checked, so enable the switch
+  //   } else if (anyUnchecked) {
+  //     setCheckAll(false); // If any checkbox is unchecked, disable the switch
+  //   }
+  // }, [toggleInput]);
 
   const heightSetting = [7, 8, 9, 10, 6, 13].includes(layoutType)
     ? 200
-    : [3, 4, 14, 11, 12].includes(layoutType)
+    : [3, 4, 14, 11, 12, 113].includes(layoutType)
     ? 150
     : layoutType === 15
     ? 120
@@ -119,16 +118,16 @@ export default function PanelTemplatesPopover({
           )
         }
       />
-      <div className="checkbox-wrapper-14">
+      {/* <div className="checkbox-wrapper-14">
         <input
           id="s1-14"
           type="checkbox"
           className="switch"
-          checked={checkAll} // Bind the checkAll state to the checkbox
+          checked={checkAll}
           onChange={handleSwitch}
         />
         <label htmlFor="s1-14">Chọn tất cả</label>
-      </div>
+      </div> */}
     </div>
   );
 }

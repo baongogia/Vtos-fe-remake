@@ -19,7 +19,7 @@ export interface ContainerData {
   status: string;
   pod?: string;
   fpod?: string;
-  cargoType: string; // changed from cargoTypeCD
+  cargoTypeCD: string; // changed from cargoTypeCD
   goods?: string;
   vgm?: number;
   cmdWeight?: string;
@@ -30,7 +30,7 @@ export interface ContainerData {
   classUnno?: string;
   note?: string;
   tlhq?: string;
-  terminalCD?: string;
+  terminalCode?: string;
   viTriBai?: string;
   cTlhq?: string;
   blNo?: string;
@@ -64,7 +64,10 @@ export interface ContainerData {
   ventUnit?: string;
 }
 export interface CalculatePaymentRequest {
-  jobCode: string;
+  cjModeCD: string;
+  dMethodCD?: string;
+  dMethodCDSalan?: string;
+  cntrClass: string;
   customerCode: string;
   listCont: ContainerData[];
 }

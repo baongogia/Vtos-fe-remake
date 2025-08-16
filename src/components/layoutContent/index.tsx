@@ -1092,15 +1092,17 @@ function LayoutContent({
         hideContent={option?.hideContent}
       >
         <section
+          className="layoutType113"
           style={{
             width: "100vw",
             height: "calc(100vh - 80px)",
             display: "flex",
             flexDirection: "column",
             gap: "1vh",
-            padding: "1vh",
+            paddingRight: "2vh",
+            paddingBottom: "1vh",
             boxSizing: "border-box",
-            overflow: "visible",
+            overflow: "hidden",
           }}
         >
           {/* Content1 - Auto height based on content */}
@@ -1134,6 +1136,7 @@ function LayoutContent({
               boxSizing: "border-box",
               minHeight: 0,
             }}
+            className="layoutType113b"
           >
             {/* Content2 - 25% of main area */}
             <section
@@ -1141,7 +1144,8 @@ function LayoutContent({
                 option?.hideContent === 2 ? "hideContent" : ""
               }`}
               style={{
-                width: "25%",
+                flex: option?.hideContent === 2 ? 0 : 1,
+                minWidth: option?.hideContent === 2 ? 0 : "25%",
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",
@@ -1150,6 +1154,7 @@ function LayoutContent({
                 overflow: "auto",
                 display: option?.hideContent === 2 ? "none" : "block",
                 minHeight: 0,
+                maxHeight: "100%",
               }}
             >
               {content2}
@@ -1161,7 +1166,12 @@ function LayoutContent({
                 option?.hideContent === 3 ? "hideContent" : ""
               }`}
               style={{
-                width: "75%",
+                flex:
+                  option?.hideContent === 3
+                    ? 0
+                    : option?.hideContent === 2
+                    ? 1
+                    : 3,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",
@@ -1170,32 +1180,12 @@ function LayoutContent({
                 overflow: "auto",
                 display: option?.hideContent === 3 ? "none" : "block",
                 minHeight: 0,
+                maxHeight: "100%",
               }}
             >
               {content3}
             </section>
           </section>
-
-          {/* Content4 - Optional bottom section */}
-          {content4 && option?.hideContent !== 4 && (
-            <section
-              className={`content4 ${
-                option?.hideContent === 4 ? "hideContent" : ""
-              }`}
-              style={{
-                width: "100%",
-                height: "auto",
-                backgroundColor: "#fff",
-                padding: "1vh",
-                borderRadius: "0.8vh",
-                border: "1px solid #e0e0e0",
-                boxSizing: "border-box",
-                display: option?.hideContent === 4 ? "none" : "block",
-              }}
-            >
-              {content4}
-            </section>
-          )}
         </section>
       </CloseOpenModal>
     );

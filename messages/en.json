@@ -7096,7 +7096,23 @@
     "additionalInfo": "Additional Information",
     "infoSaved": "Information Saved",
     "additionalInfoSaved": "Additional information has been saved successfully.",
-    "save": "Save"
+    "save": "Save",
+    "all": "All",
+    "workerTeamName": "Worker Team",
+    "equipmentName": "Equipment",
+    "filterButton": "Filter",
+    "bay": "Bay",
+    "direction": "Direction",
+    "code": "Code",
+    "name": "Name",
+    "clearFilter": "Clear Filter",
+    "filterCleared": "Filter has been cleared",
+    "filterApplied": "Filter has been applied",
+    "confirm": "Confirm",
+    "containerSelectedMessage": "Container selected is",
+    "baySelectedMessage": "Bay selected",
+    "filterSection": "Filter",
+    "directionSection": "Direction"
   },
   "Gate": {
     "commandInfo": {
@@ -7771,7 +7787,7 @@
     "sealNo": "Seal",
     "temperature": "Temperature",
     "dangerousCode": "Dangerous Code",
-    "Cutofftime": "Cut-off time",
+    "Cutofftime": "Order Expiry",
     "FreetimeforContainer": "Free time for container",
     "cutoffTimeRequired": "Please do not leave blank!",
     "foreign": "Foreign",
@@ -7811,7 +7827,14 @@
     "quantity": "Quantity",
     "description": "Description",
     "paymentObjectSelected": "Selected payment object successfully!",
-    "Amount": "Amount"
+    "Amount": "Amount",
+    "changePaymentObject": "Change",
+    "shipperInfo": "Shipper Information",
+    "portTransfer": "Port Transfer",
+    "transportMethod": "Transport Method",
+    "confirmation": "Confirmation",
+    "requiredShipper": "Enter shipper",
+    "cjModeCode": "CJ ModeCode"
   },
   "SiderBilling": {
     "billing": "Billing",

@@ -1,19 +1,107 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import "./index.scss";
-import React, { useState, useRef, useCallback } from "react";
-import Filter, { FilterRef } from "./filter";
-import ContainerList, { ContainerListRef } from "./containerList";
-import FeeCalculation from "./feeCalculation";
-import { Button, Steps } from "antd";
-import { ContainerData } from "@/model/billing/containerData";
-import { calculatePayment } from "@/services/billing/apti";
-import { useTranslations } from "next-intl";
-import { showError, showWarning, showSuccess } from "@/hooks/useNotification";
-import { useReactToPrint } from "react-to-print";
 import PaymentComplete from "@/components/PaymentComplete";
+import { showError, showWarning } from "@/hooks/useNotification";
+import { ContainerData } from "@/model/billing/containerData";
+import { Button, Steps } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useRef, useState } from "react";
+import { useReactToPrint } from "react-to-print";
+import ContainerList, { ContainerListRef } from "./containerList";
+import ActachedServices from "./actachedServices";
+import Filter, { FilterRef } from "./filter";
+import "./index.scss";
 import { PrintAllTemplates } from "./PrintAllTemplates";
+import FeeCalculation from "./feeCalculation";
+import { createLenhHaContHang } from "@/services/billing/apti";
+import { PayerData } from "@/model/billing/payerData";
+
+const orderData = {
+  orderCode: "2508120002",
+  issueDate: "12/08/2025 13:57",
+  expiryDate: "15/08/2025",
+  deliverTo: "Company ABC",
+  billBookingNo: "123456",
+  validTo: "Lưu bãi",
+  vesselName: "5ANHEMSIEUNHAN",
+  voyageNo: "AQQA121/AQQA421",
+  etaEtd: "10/08/2025 09:28",
+  operator: "SGL",
+  invoiceNo: "INV001",
+  receivingMethod: "HẠ BÃI",
+  placeStopOff: "Warehouse A",
+  localForeign: "Nội",
+  freeFreeTime: "7 days",
+  signaturePersonName: "PHONGTQ",
+  containers: [
+    {
+      cntrNo: "MSCU6639870",
+      size: "22G0",
+      location: "Block A",
+      sealNumber: "12345",
+      weight: "2.00",
+      commodityType: "EMPTY FLATRACK",
+      remark: "Good condition",
+    },
+    {
+      cntrNo: "MSCU6639871",
+      size: "22G0",
+      location: "Block A",
+      sealNumber: "12345",
+      weight: "2.00",
+      commodityType: "EMPTY FLATRACK",
+      remark: "Good condition",
+    },
+  ],
+};
+const liftOrderData = {
+  soLenhGiaoNhan: "2508160001",
+  soBillBooking: "7",
+  phuongAn: "HA BAI",
+  kieuThanhToan: "CREDIT",
+  hangKhaiThac: "SGM",
+  ngay: "16/08/2025 02:14",
+  hieuUocDen: "",
+  phuongXa: "XE",
+  phuocGiaoNhan: "PHONGTQ",
+  phatHanhBoi: "",
+  noiDongRoi: "",
+  chiTietChuHang: {
+    chuHang: "abc",
+    diaChi: "APL VIET NAM",
+    ghiChu: "",
+  },
+  chiTietTau: {
+    tenTau: "5ANHEMSIEUNHAN",
+    chuyenBayDau: "AQQA121/AQQA421",
+    ngayKetThuc: "11/08/2025 10:54",
+  },
+  thongTinContainer: {
+    rong20: 0,
+    hang20: 2,
+    rong40: 0,
+    hang40: 0,
+  },
+  containers: [
+    {
+      container: "HAPP2086455",
+      szTp: "22G0",
+      fe: "F",
+      ngayBay: "",
+      hangHoa: "good",
+      trongLuong: "12000",
+      nhip: "",
+      tmdc: "",
+      pol: "VNTTS",
+      pod: "VNBNG",
+      fnd: "VNBNG",
+      seal: "",
+      position: "11",
+    },
+  ],
+  nguoiPhatHanh: "PHONGTQ",
+};
 export default function UnloadCont() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
@@ -23,16 +111,26 @@ export default function UnloadCont() {
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
     []
   );
+  const [isOrderSaved, setIsOrderSaved] = useState<boolean>(false);
+  const [templateType, setTemplateType] = useState<"order" | "lift">("order");
 
   const filterRef = useRef<FilterRef>(null);
   const listRef = useRef<ContainerListRef>(null);
-  const [paymentType, setPaymentType] = useState<string>("");
-  const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
   const [orderCode, setOrderCode] = useState<string>("");
 
   const componentRef = React.useRef(null);
-  const [formData, setFormData] = useState<any>(null);
 
+  // const [formData, setFormData] = useState<any>(null);
+  const [currentPayload, setCurrentPayload] = useState<any>(null);
+  const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
+    null
+  );
+  const handlePayloadCreated = (payload: any) => {
+    setCurrentPayload(payload);
+  };
+  const handlePayerSelected = (payer: any) => {
+    setSelectedPayerItem(payer);
+  };
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
   }, []);
@@ -70,8 +168,14 @@ export default function UnloadCont() {
       content: "containerList",
     },
     {
+      // title: t("feeCalculation"),
+      title: "Dịch vụ đính kèm",
+      content: "actachedServices",
+    },
+    {
       title: t("feeCalculation"),
       content: "feeCalculation",
+      status: isOrderSaved ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -82,16 +186,49 @@ export default function UnloadCont() {
   const handleNext = async () => {
     if (currentStep === 0) {
       try {
-        const isValid = listRef.current?.validateRows();
-        if (!isValid) {
-          showWarning(t("enterAllInfo"));
+        const errors: string[] = [];
+
+        // 1. Kiểm tra filter form validation
+        const isFilterValid = await filterRef.current?.validateForm();
+        if (!isFilterValid) {
+          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+        }
+
+        // 2. Kiểm tra filter form values
+        const filterFormValues = filterRef.current?.getFormValues();
+        if (!filterFormValues?.shipKey) {
+          errors.push("chọn tàu");
+        }
+        if (!filterFormValues?.shipper) {
+          errors.push("nhập thông tin chủ hàng");
+        }
+
+        // 3. Kiểm tra container list có dữ liệu
+        if (!containerListData || containerListData.length === 0) {
+          errors.push("thêm ít nhất một container");
+        }
+
+        // 4. Validate container list rows
+        const isContainerListValid = listRef.current?.validateRows();
+        if (!isContainerListValid) {
+          errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
+
+        // Hiển thị tất cả lỗi cùng một lúc
+        if (errors.length > 0) {
+          const errorMessage = errors.join("\n,");
+          showWarning(`Vui lòng ${errorMessage}`);
           return;
         }
+
+        // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
       } catch (error) {
-        showError(t("Filter.validationError"));
+        showError("Có lỗi xảy ra khi kiểm tra dữ liệu");
         console.error("Form validation error:", error);
       }
+    } else if (currentStep === 1) {
+      setCurrentStep(currentStep + 1);
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     }
@@ -100,49 +237,78 @@ export default function UnloadCont() {
   const handlePrev = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+      // Reset trạng thái đã lưu khi quay lại từ step xác nhận
+      if (currentStep === 3) {
+        setIsOrderSaved(false);
+      }
     }
   };
 
   const handlePaymentComplete = (generatedOrderCode: string) => {
     setOrderCode(generatedOrderCode);
-    setShowCompletePage(true);
   };
 
   const handleCreateNewOrder = () => {
+    // Reset tất cả state về trạng thái ban đầu
     setSelectedShipKey("");
     setSelectedPayer("");
     setSelectedShipper("");
-    setPaymentType("");
     setContainerListData([]);
-    setCurrentStep(0);
+    setCurrentStep(0); // Quay về bước đầu tiên (step 0)
     setOrderCode("");
+    setIsOrderSaved(false); // Reset trạng thái đã lưu
+    // setFormData(null); // Reset form data
+
+    // Reset form trong filterRef nếu có
+    if (filterRef.current) {
+      filterRef.current.resetForm?.();
+    }
+
+    // Reset container list nếu có
+    if (listRef.current) {
+      listRef.current.resetData?.();
+    }
   };
 
-  const handlePrintOrder = () => {
-    const currentFormData = filterRef.current?.getFormValues();
-    setFormData(currentFormData);
-
+  // Hàm in lệnh giao nhận container (template gốc)
+  const handlePrintSingleOrder = () => {
+    setTemplateType("order"); // Set template type trước khi in
     setTimeout(() => {
       printFn();
     }, 100);
   };
 
-  const renderStepContent = () => {
-    if (paymentType === "THU_SAU") {
-      return (
-        <ContainerList
-          ref={listRef}
-          selectedShipKey={selectedShipKey}
-          rowData={containerListData}
-          setRowData={setContainerListData}
-          selectedPayer={selectedPayer}
-          selectedShipper={selectedShipper}
-          paymentType={paymentType}
-          onPaymentComplete={handlePaymentComplete}
-        />
-      );
-    }
+  // Hàm in phiếu lệnh nâng hạ container (template mới)
+  const handlePrintOrderList = () => {
+    setTemplateType("lift"); // Set template type trước khi in
+    setTimeout(() => {
+      printFn();
+    }, 100);
+  };
 
+  const handleSaveOrder = async () => {
+    if (!selectedPayerItem) {
+      showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
+      return;
+    }
+    const payloadWithShipKey = {
+      ...currentPayload,
+      shipKey: selectedShipKey,
+      paymentType: "C",
+    };
+    const res = await createLenhHaContHang(payloadWithShipKey);
+    setIsOrderSaved(true);
+    const tempOrderCode = res.data.pinCode || `ORDER_${Date.now()}`;
+    setOrderCode(tempOrderCode);
+    setCurrentStep(3); // Chuyển đến step 3
+  };
+
+  const handlePayment = () => {
+    setIsOrderSaved(false);
+    setCurrentStep(3); // Chuyển đến step xác nhận (confirmation)
+  };
+
+  const renderStepContent = () => {
     switch (currentStep) {
       case 0:
         return (
@@ -153,58 +319,70 @@ export default function UnloadCont() {
             setRowData={setContainerListData}
             selectedPayer={selectedPayer}
             selectedShipper={selectedShipper}
-            paymentType={paymentType}
             onPaymentComplete={handlePaymentComplete}
           />
         );
-             case 1:
-         return (
-           <FeeCalculation 
-             containerListData={containerListData}
-             selectedShipKey={selectedShipKey}
-             onPayerSelected={(payer) => setSelectedPayer(payer.cusCD || "")}
-           />
-         );
+      case 1:
+        return (
+          <ActachedServices
+            filterRef={filterRef}
+            containerListData={containerListData}
+            onPayloadCreated={handlePayloadCreated}
+            onPayerSelected={handlePayerSelected}
+          />
+        );
       case 2:
+        return <FeeCalculation />;
+      case 3:
+        // Nếu đã lưu lệnh thì hiển thị PaymentComplete
+        if (isOrderSaved) {
+          return (
+            <>
+              <PaymentComplete
+                orderCode={orderCode}
+                onCreateNew={handleCreateNewOrder}
+                onPrintSingleOrder={handlePrintSingleOrder}
+                onPrintOrderList={handlePrintOrderList}
+                title="LỆNH ĐÃ ĐƯỢC LƯU!"
+                subtitle="Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+              />
+
+              <div className="displayNone">
+                <PrintAllTemplates
+                  ref={componentRef}
+                  orderData={orderData}
+                  orderDataList={liftOrderData}
+                  templateType={templateType} // Sử dụng state động
+                />
+              </div>
+            </>
+          );
+        }
+
+        // Nếu chưa lưu lệnh thì hiển thị confirmation
         return (
           <div className="confirmation-step">
             <h3>Xác nhận thông tin</h3>
             <p>Vui lòng kiểm tra lại thông tin trước khi hoàn tất.</p>
-            {/* Add confirmation content here */}
+            <div className="confirmation-actions" style={{ marginTop: "20px" }}>
+              <Button
+                type="primary"
+                size="large"
+                onClick={() => {
+                  const finalOrderCode = `ORDER_${Date.now()}`;
+                  setOrderCode(finalOrderCode);
+                  setIsOrderSaved(true); // Đánh dấu đã hoàn thành thanh toán
+                }}
+              >
+                Xác nhận thanh toán
+              </Button>
+            </div>
           </div>
         );
       default:
         return null;
     }
   };
-
-  if (showCompletePage) {
-    return (
-      <>
-        <PaymentComplete
-          orderCode={orderCode}
-          onCreateNew={handleCreateNewOrder}
-          onPrintOrder={handlePrintOrder}
-          title="HOÀN THÀNH !"
-          subtitle="Giao dịch đã được thực hiện thành công!"
-        />
-
-        <div className="displayNone">
-          <PrintAllTemplates
-            ref={componentRef}
-            orderData={{
-              orderCode,
-              selectedShipKey,
-              selectedPayer,
-              selectedShipper,
-              containerListData,
-              formData,
-            }}
-          />
-        </div>
-      </>
-    );
-  }
 
   return (
     <>
@@ -221,77 +399,63 @@ export default function UnloadCont() {
               setSelectedShipKey={setSelectedShipKey}
               setSelectedPayer={setSelectedPayer}
               setSelectedShipper={setSelectedShipper}
-              onPaymentTypeChange={setPaymentType}
+              disabled={currentStep >= 1}
             />
           </div>
         }
         content2={
           <div className="step-container">
-            {paymentType !== "THU_SAU" && (
-              <div className="step-header" style={{ padding: "12px" }}>
-                <Steps current={currentStep} items={steps} />
-              </div>
-            )}
+            <div className="step-header" style={{ padding: "12px" }}>
+              <Steps current={currentStep} items={steps} />
+            </div>
 
             <div className="step-content">{renderStepContent()}</div>
 
-            {paymentType !== "THU_SAU" && (
-              <div className="step-navigation">
-                <div className="step-info" style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                </div>
-                <div className="navigation-buttons" style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
+            <div className="step-navigation">
+              <div
+                className="step-info"
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  width: "100%",
+                }}
+              ></div>
+              <div className="navigation-buttons">
+                <Button
+                  onClick={handlePrev}
+                  style={{ cursor: "pointer" }}
+                  disabled={currentStep === 0}
+                >
+                  {t("back")}
+                </Button>
+
+                {currentStep === 1 ? (
                   <div>
-                    <Button onClick={handlePrev} disabled={currentStep === 0}>
-                      {t("back")}
+                    <Button
+                      style={{ cursor: "pointer", marginLeft: "8px" }}
+                      onClick={handleSaveOrder}
+                    >
+                      Lưu lệnh
+                    </Button>
+                    <Button
+                      type="primary"
+                      style={{ cursor: "pointer", marginLeft: "8px" }}
+                      onClick={handlePayment}
+                    >
+                      Thanh toán
                     </Button>
                   </div>
-                  <div>
-                    {currentStep !== 1 && (
-                      <Button
-                        type="primary"
-                        onClick={handleNext}
-                        disabled={currentStep >= steps.length - 1}
-                      >
-                        {t("next")}
-                      </Button>
-                    )}
-                    {currentStep === 1 && (
-                      <>
-                        <Button
-                          onClick={() => {
-                            // Lưu lệnh tạm thời (local-only)
-                            showSuccess("Đã lưu lệnh");
-                          }}
-                        >
-                          Lưu lệnh
-                        </Button>
-                        <Button
-                          type="primary"
-                          style={{ background: "#8BC34A", borderColor: "#8BC34A", marginLeft: "8px" }}
-                                                     onClick={async () => {
-                             if (!selectedShipKey || !selectedPayer || containerListData.length === 0) return;
-                             try {
-                               await calculatePayment({
-                                 jobCode: selectedShipKey,
-                                 customerCode: selectedPayer,
-                                 listCont: containerListData,
-                               });
-                               setOrderCode("250814011553"); // Set order code
-                               setShowCompletePage(true); // Hiển thị PaymentComplete với QR code
-                               showSuccess("Tính cước thành công!");
-                             } catch {
-                               showError("Lỗi khi tính cước");
-                             }
-                           }}
-                        >
-                          Xác nhận thanh toán
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
+                ) : currentStep < steps.length - 1 ? (
+                  <Button
+                    type="primary"
+                    style={{ cursor: "pointer" }}
+                    onClick={handleNext}
+                  >
+                    {t("next")}
+                  </Button>
+                ) : null}
               </div>
-            )}
+            </div>
           </div>
         }
       />

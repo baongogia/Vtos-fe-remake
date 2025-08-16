@@ -7,13 +7,7 @@ import { getUser, logout, updateUserPassword } from "@/services/sa/api";
 import { useTranslations } from "next-intl";
 import { RootState } from "@/lib/RootReducer";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  FaEnvelope,
-  FaPhone,
-  FaCalendarAlt,
-  FaUsers,
-  FaUser,
-} from "react-icons/fa";
+import { FaEnvelope, FaPhone, FaCalendarAlt, FaUser } from "react-icons/fa";
 import { Col, Row } from "antd";
 import CInputLabel from "../basicUI/CInputLabel";
 import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";

@@ -1,20 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { Card, Form, Modal, Checkbox, Col, Divider } from "antd";
-import { FolderOpenOutlined, MessageOutlined, EditOutlined } from "@ant-design/icons";
-import { useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { ColDef, NewValueParams } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import { showSuccess } from "@/hooks/useNotification";
-import { useTranslations } from "next-intl";
-import InputPayer from "@/components/choosePayer";
-import { PayerData } from "@/model/billing/payerData";
 import { ContainerData } from "@/model/billing/containerData";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Card } from "antd";
+import { useMemo, useRef, useState } from "react";
 
 export interface FeeData {
   id: string;
-  checkbox?: boolean;
   feeTicketNo: string;
   orderNo: string;
   feeCode: string;
@@ -39,535 +33,137 @@ export interface FeeData {
   notes?: string;
 }
 
-export interface LocalContainerData {
-  id: string;
-  containerNo: string;
-  checkbox?: boolean;
-}
-
 interface FeeCalculationProps {
-  containerListData?: ContainerData[];
   selectedShipKey?: string;
-  selectedPayerCode?: string;
-  onPayerSelected?: (payer: PayerData) => void;
+  selectedPayer?: string;
+  selectedShipper?: string;
+  rowData?: FeeData[];
+  onAddFeeRow?: React.Dispatch<React.SetStateAction<ContainerData[]>>;
 }
 
-export default function FeeCalculation({ onPayerSelected }: FeeCalculationProps) {
+export default function FeeCalculation({}: FeeCalculationProps) {
   const gridRef = useRef<AgGridReact>(null);
-  const containerGridRef = useRef<AgGridReact>(null);
-  const [form] = Form.useForm();
-  const [showFeeGrid, setShowFeeGrid] = useState(false);
-  const mes = useTranslations("HandleNotion");
-  const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
-  const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
-  const [selectedFeeId, setSelectedFeeId] = useState<string>("");
-  const [feeData, setFeeData] = useState<FeeData[]>([
-    {
-      id: "1",
-      checkbox: false,
-      feeTicketNo: "",
-      orderNo: "",
-      feeCode: "18ICDTT",
-      feeName: "Cước hạ hàng cont tại bãi (Lift off cont at yard)",
-      unit: "BOX",
-      jobType: "Lower container",
-      transportType: "BAI-SALAN",
-      cargoType: "GP",
-      isoSize: "22G0",
-      emptyFull: "F",
-      domesticForeign: "*",
-      quantity: 0,
-      unitPrice: 365000,
-      discountPercent: 0,
-      discountPrice: 0,
-      priceAfterDiscount: 365000,
-      amount: 365000,
-      taxPercent: 8,
-      taxAmount: 29200,
-      totalAmount: 394200,
-      currency: "VND",
-      notes: "",
-    },
-    {
-      id: "2",
-      checkbox: false,
-      feeTicketNo: "",
-      orderNo: "",
-      feeCode: "18ICDTT",
-      feeName: "Phí cắt seal tại bãi trung tâm (Cutting Seal at container yard)",
-      unit: "BOX",
-      jobType: "Lower container",
-      transportType: "BAI-SALAN",
-      cargoType: "*",
-      isoSize: "22G0",
-      emptyFull: "F",
-      domesticForeign: "*",
-      quantity: 0,
-      unitPrice: 45000,
-      discountPercent: 0,
-      discountPrice: 0,
-      priceAfterDiscount: 45000,
-      amount: 0,
-      taxPercent: 8,
-      taxAmount: 0,
-      totalAmount: 0,
-      currency: "VND",
-      notes: "",
-    },
-    {
-      id: "3",
-      checkbox: false,
-      feeTicketNo: "",
-      orderNo: "",
-      feeCode: "18ICDTT",
-      feeName: "Phí hạ bãi hun trùng",
-      unit: "BOX",
-      jobType: "Lower container",
-      transportType: "BAI-SALAN",
-      cargoType: "GP",
-      isoSize: "22G0",
-      emptyFull: "F",
-      domesticForeign: "*",
-      quantity: 0,
-      unitPrice: 290000,
-      discountPercent: 0,
-      discountPrice: 0,
-      priceAfterDiscount: 290000,
-      amount: 0,
-      taxPercent: 8,
-      taxAmount: 0,
-      totalAmount: 0,
-      currency: "VND",
-      notes: "",
-    },
-    {
-      id: "4",
-      checkbox: false,
-      feeTicketNo: "",
-      orderNo: "",
-      feeCode: "18ICDTT",
-      feeName: "Cước lắp thiết bị container treo - 01 lớp (Installing hanging platform into container - 01 platform)",
-      unit: "BOX",
-      jobType: "Lower container",
-      transportType: "BAI-SALAN",
-      cargoType: "*",
-      isoSize: "22G0",
-      emptyFull: "F",
-      domesticForeign: "*",
-      quantity: 0,
-      unitPrice: 10000,
-      discountPercent: 0,
-      discountPrice: 0,
-      priceAfterDiscount: 10000,
-      amount: 0,
-      taxPercent: 8,
-      taxAmount: 0,
-      totalAmount: 0,
-      currency: "VND",
-      notes: "",
-    },
-  ]);
-  const [feeContainerMapping, setFeeContainerMapping] = useState<Record<string, string[]>>({});
-  const containerData: LocalContainerData[] = [
-    { id: "1", containerNo: "ABCD1234567" },
-    { id: "2", containerNo: "EFGH7890123" },
-    { id: "3", containerNo: "IJKL4567890" },
-  ];
-
-  const t = useTranslations("UnloadCont");
-
-  // API tính cước sẽ được gọi từ nút "Xác nhận thanh toán" ở page.tsx
-
-  // Hàm tính toán amount và totalAmount
-  const calculateAmounts = (fee: FeeData) => {
-    const amount = fee.checkbox ? fee.quantity * fee.unitPrice : 0;
-    const taxAmount = amount * (fee.taxPercent / 100);
-    const totalAmount = amount + taxAmount;
-
-    return {
-      amount,
-      taxAmount,
-      totalAmount
-    };
-  };
-  useEffect(() => {
-    setFeeData(prev => prev.map(item => ({
-      ...item,
-      checkbox: false,
-      amount: 0,
-      taxAmount: 0,
-      totalAmount: 0
-    })));
-  }, []);
-
-  // Hàm xử lý checkbox thay đổi
-  const handleCheckboxChange = (feeId: string, checked: boolean) => {
-    setFeeData(prev => prev.map(fee => {
-      if (fee.id === feeId) {
-        const updatedFee = { ...fee, checkbox: checked };
-        const { amount, taxAmount, totalAmount } = calculateAmounts(updatedFee);
-        return {
-          ...updatedFee,
-          amount,
-          taxAmount,
-          totalAmount
-        };
-      }
-      return fee;
-    }));
-  };
-
-  const handleSelectPayer = (payer: PayerData) => {
-    // No longer related to Thu sau or Tra sau
-
-    form.setFieldsValue({
-      paymentObject: payer?.cusCD,
-      paymentObjectName: payer?.cusName,
-      address: payer?.address,
-      paymentMethod: "THU_NGAY" // Default to Thu ngay
-    });
-
-    setSelectedPayer(payer);
-    setShowFeeGrid(true);
-
-    if (onPayerSelected) {
-      onPayerSelected(payer);
-    }
-
-    showSuccess(t("paymentObjectSelected"));
-  };
-
+  const [showMock] = useState(true);
+  const mockFeeData: FeeData[] = showMock
+    ? [
+        {
+          id: "1",
+          feeTicketNo: "",
+          orderNo: "",
+          feeCode: "18ICDTT",
+          feeName: "BX Tau - Sisu - SaLan",
+          unit: "BOX",
+          jobType: "Lower container",
+          transportType: "BAI-SALAN",
+          cargoType: "*",
+          isoSize: "22T0",
+          emptyFull: "F",
+          domesticForeign: "*",
+          quantity: 1,
+          unitPrice: 583000,
+          discountPercent: 0,
+          discountPrice: 0,
+          priceAfterDiscount: 583000,
+          amount: 583000,
+          taxPercent: 8,
+          taxAmount: 46640,
+          totalAmount: 629640,
+          currency: "VND",
+          notes: "",
+        },
+      ]
+    : [];
   const columnDefs: ColDef[] = useMemo(
     () => [
+      { field: "feeTicketNo", headerName: "Fee Ticket No", editable: true },
+      { field: "orderNo", headerName: "Order No", editable: true },
+      { field: "feeCode", headerName: "Fee Code", editable: true },
+      { field: "feeName", headerName: "Fee Name", editable: true },
+      { field: "unit", headerName: "Unit", editable: true },
+      { field: "jobType", headerName: "Job Type", editable: true },
+      { field: "transportType", headerName: "Transport Type", editable: true },
+      { field: "cargoType", headerName: "Cargo Type", editable: true },
+      { field: "isoSize", headerName: "ISO Size", editable: true },
+      { field: "emptyFull", headerName: "Empty/Full (F/E)", editable: true },
       {
-        field: "checkbox",
-        headerName: "",
-        width: 50,
-        filter: false,
-        pinned: "left",
-        cellRendererFramework: (params: { value: boolean; data: FeeData }) => (
-          <Checkbox
-            checked={params.value || false}
-            onChange={(e) => {
-              handleCheckboxChange(params.data.id, e.target.checked);
-            }}
-          />
-        ),
-      },
-      {
-        field: "feeName",
-        headerName: t("description"),
+        field: "domesticForeign",
+        headerName: "Domestic/Foreign (F/L)",
         editable: true,
-        cellStyle: { textDecoration: 'underline' },
-        cellRenderer: (params: { value: string; data: FeeData }) => (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <EditOutlined
-              style={{ color: '#1890ff', cursor: 'pointer' }}
-              onClick={() => handleOpenContainerModal(params.data.id)}
-            />
-            <span>{params.value}</span>
-          </div>
-        )
       },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
       {
         field: "quantity",
-        headerName: t("quantity"),
+        headerName: "Quantity",
         editable: true,
-        onCellValueChanged: (params: NewValueParams<FeeData>) => {
-          const { amount, taxAmount, totalAmount } = calculateAmounts(params.data);
-          params.node?.setDataValue("amount", amount);
-          params.node?.setDataValue("taxAmount", taxAmount);
-          params.node?.setDataValue("totalAmount", totalAmount);
-        }
+        type: "numericColumn",
       },
       {
         field: "unitPrice",
-        headerName: t("unitPrice"),
+        headerName: "Unit Price",
         editable: true,
-        onCellValueChanged: (params: NewValueParams<FeeData>) => {
-          const { amount, taxAmount, totalAmount } = calculateAmounts(params.data);
-          params.node?.setDataValue("amount", amount);
-          params.node?.setDataValue("taxAmount", taxAmount);
-          params.node?.setDataValue("totalAmount", totalAmount);
-        }
+        type: "numericColumn",
       },
       {
-        field: "amount",
-        headerName: t("totalAmount"),
-        editable: false,
+        field: "discountPercent",
+        headerName: "Discount (%)",
+        editable: true,
+        type: "numericColumn",
+      },
+      {
+        field: "discountPrice",
+        headerName: "Discount Price",
+        editable: true,
+        type: "numericColumn",
+      },
+      {
+        field: "priceAfterDiscount",
+        headerName: "Price After Discount",
+        editable: true,
+        type: "numericColumn",
       },
       {
         field: "taxPercent",
-        headerName: "VAT(%)",
+        headerName: "Tax (%)",
         editable: true,
-        onCellValueChanged: (params: NewValueParams<FeeData>) => {
-          const { taxAmount, totalAmount } = calculateAmounts(params.data);
-          params.node?.setDataValue("taxAmount", taxAmount);
-          params.node?.setDataValue("totalAmount", totalAmount);
-        }
+        type: "numericColumn",
       },
       {
         field: "taxAmount",
-        headerName: t("taxAmount"),
+        headerName: "Tax Amount",
         editable: false,
+        type: "numericColumn",
       },
       {
         field: "totalAmount",
-        headerName: t("totalAmount"),
+        headerName: "Total Amount",
         editable: false,
+        type: "numericColumn",
       },
+      { field: "currency", headerName: "Currency", editable: true },
+      { field: "notes", headerName: "Notes", editable: true },
     ],
     []
   );
-
-  const containerColumnDefs: ColDef[] = useMemo(
-    () => [
-      {
-        headerName: "",
-        field: "checkbox",
-        width: 90,
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        pinned: "left",
-      },
-      {
-        field: "containerNo",
-        headerName: t("containerNumber"),
-        width: 200,
-      },
-    ],
-    []
-  );
-
-  // Tính tổng các giá trị
-  const totalAmount = feeData.reduce((sum, item) => sum + item.amount, 0);
-  const totalTax = feeData.reduce((sum, item) => sum + item.taxAmount, 0);
-
-  const handleConfirmSelection = () => {
-    if (containerGridRef.current && selectedFeeId) {
-      const selectedRows = containerGridRef.current.api.getSelectedRows();
-      const containerIds = selectedRows.map((container: LocalContainerData) => container.id).filter((id): id is string => id !== undefined);
-      const containerCount = selectedRows.length;
-
-      // Cập nhật mapping
-      setFeeContainerMapping(prev => ({
-        ...prev,
-        [selectedFeeId]: containerIds
-      }));
-
-      // Cập nhật feeData
-      setFeeData(prev => prev.map(fee => {
-        if (fee.id === selectedFeeId) {
-          const updatedFee = {
-            ...fee,
-            checkbox: true,
-            quantity: containerCount
-          };
-          const { amount, taxAmount, totalAmount } = calculateAmounts(updatedFee);
-          return {
-            ...updatedFee,
-            amount,
-            taxAmount,
-            totalAmount
-          };
-        }
-        return fee;
-      }));
-    }
-    handleCloseModal();
-  };
-
-  const handleCloseModal = () => {
-    setIsContainerModalVisible(false);
-  };
-
-  const handleOpenContainerModal = (feeId: string) => {
-    setSelectedFeeId(feeId);
-    setIsContainerModalVisible(true);
-
-    // Tự động tick checkbox cho fee
-    handleCheckboxChange(feeId, true);
-  };
-
-  // Khôi phục trạng thái selection khi modal mở
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
-
-  useEffect(() => {
-    if (isContainerModalVisible && selectedFeeId && containerGridRef.current) {
-      const selectedContainerIds = feeContainerMapping[selectedFeeId];
-
-      if (selectedContainerIds && selectedContainerIds.length > 0) {
-        setTimeout(() => {
-          const api = containerGridRef.current?.api;
-          if (api) {
-            api.deselectAll();
-            api.forEachNode((node) => {
-              if (selectedContainerIds.includes(node.data.id)) {
-                node.setSelected(true);
-              }
-            });
-          }
-        }, 100);
-      }
-    }
-  }, [isContainerModalVisible, selectedFeeId, feeContainerMapping]);
 
   return (
-    <div>
-      {!selectedPayer ? (
-        <div style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "400px",
-          textAlign: "center"
-        }}>
-          {/* Icon */}
-          <div style={{
-            fontSize: "64px",
-            color: "#d9d9d9",
-            position: "relative"
-          }}>
-            <FolderOpenOutlined style={{ fontSize: "64px", color: "#d9d9d9" }} />
-            <div style={{
-              position: "absolute",
-              top: "-8px",
-              right: "-8px",
-              fontSize: "16px",
-              color: "#bfbfbf"
-            }}>
-              <MessageOutlined style={{ fontSize: "16px", color: "#bfbfbf" }} />
-            </div>
-          </div>
-
-          {/* Message */}
-          <div style={{
-            fontSize: "16px",
-            color: "#666",
-            marginBottom: "12px",
-            maxWidth: "400px"
-          }}>
-            {t("pleaseSelectPaymentObject")}
-          </div>
-
-          {/* Search Input */}
-          <div style={{ width: "100%", maxWidth: "400px" }}>
-            <Form.Item
-              name="paymentObject"
-              rules={[
-                { required: true, message: t("paymentObjectRequired") },
-              ]}
-            >
-              <InputPayer
-                onSelectPayer={handleSelectPayer}
-                value={selectedPayer ? (selectedPayer as PayerData).cusCD || "" : ""}
-              />
-            </Form.Item>
-          </div>
-        </div>
-      ) : (
-        <>
-          <Form form={form}>
-            <Col span={24}>
-              <Divider
-                style={{
-                  color: "orange",
-                  fontWeight: "bold",
-                  borderColor: "orange",
-                }}
-              >
-                Thông tin chủ hàng và cước phí
-              </Divider>
-            </Col>
-            <div className="info-grid">
-              <div className="info-item">
-                <span className="label">{t("taxCode")}:</span>
-                <span className="value">{selectedPayer?.vatCode}</span>
-              </div>
-              <div className="info-item">
-                <span className="label">{t("Amount")}:</span>
-                <span className="value">{totalAmount.toLocaleString('vi-VN')}</span>
-              </div>
-
-              <div className="info-item">
-                <span className="label">{t("customer")}:</span>
-                <span className="value">{selectedPayer?.cusName}</span>
-              </div>
-              <div className="info-item">
-                <span className="label">{t("taxAmount")}:</span>
-                <span className="value">{totalTax.toLocaleString('vi-VN')}</span>
-              </div>
-
-              <div className="info-item">
-                <span className="label">{t("address")}:</span>
-                <span className="value">{selectedPayer?.address}</span>
-              </div>
-              <div className="info-item">
-                <span className="label">{t("totalAmount")}:</span>
-                <span className="value total">{(totalAmount + totalTax).toLocaleString('vi-VN')}</span>
-              </div>
-            </div>
-          </Form>
-          {showFeeGrid && (
-            <Card className="table-card">
-              <Divider
-                style={{
-                  color: "orange",
-                  fontWeight: "bold",
-                  borderColor: "orange",
-                  margin: "0 0 16px 0"
-                }}
-              >
-                Tính cước
-              </Divider>
-              
-              <AgGridComponent
-                gridRef={gridRef}
-                rowData={feeData}
-                columnDefs={columnDefs}
-                maxRowsVisible={1}
-                columnFlex={0}
-                rowSelection="multiple"
-                showActionButtons={false}
-              />
-            </Card>
-          )}
-          <Modal
-            title={t("selectContainer")}
-            open={isContainerModalVisible}
-            onCancel={handleCloseModal}
-            onOk={handleConfirmSelection}
-            okText={t("confirm")}
-            cancelText={t("cancel")}
-            width={400}
-          >
-            <AgGridComponent
-              gridRef={containerGridRef}
-              rowData={containerData}
-              columnDefs={containerColumnDefs}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: mes("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
-              maxRowsVisible={5}
-              columnFlex={0}
-              rowSelection="multiple"
-              showActionButtons={false}
-            />
-          </Modal>
-        </>
-      )
-      }
-    </div >
+    <Card className="table-card">
+      <AgGridComponent
+        gridRef={gridRef}
+        loading={false}
+        rowData={mockFeeData}
+        columnDefs={columnDefs}
+        maxRowsVisible={10}
+        columnFlex={0}
+        rowSelection="multiple"
+        headerHeight={40}
+        defaultColDef={{
+          resizable: true,
+          sortable: true,
+          filter: true,
+          flex: 1,
+          minWidth: 100,
+        }}
+        showActionButtons={false}
+      />
+    </Card>
   );
 }

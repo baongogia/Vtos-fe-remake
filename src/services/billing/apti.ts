@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import api from "@/config/axios";
@@ -6,7 +7,11 @@ import {
   CreateAssignBooking,
   CreateNotAssignBooking,
 } from "@/model/billing/booking";
-import { CalculatePaymentRequest, ContainerData } from "@/model/billing/containerData";
+import {
+  CalculatePaymentRequest,
+  ContainerData,
+} from "@/model/billing/containerData";
+import { dtoBieuCuoc, dtoTariffCode } from "@/model/billing/BieuCuoc";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -121,7 +126,39 @@ export const getBieuCuocChuan = (
   return api.get(url);
 };
 
-
 export const calculatePayment = (data: CalculatePaymentRequest) => {
   return api.post("/v1/billing/tinh-cuoc", data);
+};
+
+export const createTariffStandard = (data: dtoBieuCuoc) => {
+  return api.post("/v1/billing/danh-muc/tariff-standard", data);
+};
+
+export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
+  return api.put(`/v1/billing/danh-muc/tariff-standard/${id}`, data);
+};
+
+export const deleteMauBieuCuoc = (id: string) => {
+  return api.delete(`v1//billing/danh-muc/tariff-standard/${id}`);
+};
+
+export const getTariffCodes = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/billing/danh-muc/tariff-code${queryString}`);
+};
+
+export const createTariffCode = (data: dtoTariffCode) => {
+  return api.post("/v1/billing/danh-muc/tariff-code", data);
+};
+
+export const updateTariffCode = (id: string, data: dtoTariffCode) => {
+  return api.put(`/v1//billing/danh-muc/tariff-code/${id}`, data);
+};
+
+export const deleteTariffCode = (id: string) => {
+  return api.delete(`/v1//billing/danh-muc/tariff-code/${id}`);
+};
+//createLenh
+export const createLenhHaContHang = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang", data);
 };

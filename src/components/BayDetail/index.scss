@@ -266,10 +266,11 @@
   }
 
   .modal-cell_nap {
-    width: 8px * 4; /* Adjust size as needed */
-    height: 1px;
-    border: 2px solid #d9d9d9;
+    width: 8px * 4;
+    height: 6px * 1.5;
+    border: 1px solid #b9b5b5;
   }
+
   .modal-cell.danger,
   .modal-cell_nap.danger {
     // border: 2px solid #c00202;

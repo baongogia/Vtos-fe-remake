@@ -5,8 +5,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
 import BayDetail from "@/components/BayDetail";
 import ContainerCard from "@/components/ContainerCard";
 import LayoutContent from "@/components/layoutContent";
@@ -39,9 +37,7 @@ import {
   Badge,
 } from "antd";
 import {
-  ShopOutlined,
   SettingOutlined,
-  ContainerOutlined,
   TeamOutlined,
   ToolOutlined,
   GlobalOutlined,
@@ -59,7 +55,7 @@ import {
 import { useDispatch } from "react-redux";
 import "./index.scss";
 import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import { useTranslations } from "next-intl";
 import { GiCargoShip } from "react-icons/gi";
 
@@ -142,22 +138,44 @@ export default function Tally() {
     }
 
     // Add a larger buffer (10%) to ensure content fits completely
-    const scaleX = (containerWidth * 0.9) / contentWidth;
-    const scaleY = (containerHeight * 0.9) / contentHeight;
+    const scaleX = (containerWidth * 1) / contentWidth;
+    const scaleY = (containerHeight * 1) / contentHeight;
     const nextScale = Math.min(scaleX, scaleY, 1);
+
+    // Prevent extreme scaling (too small or too large)
+    const clampedScale = Math.max(0.2, Math.min(nextScale, 1.5));
+
     setContentSize({ width: contentWidth, height: contentHeight });
-    setScale(nextScale);
+    setScale(clampedScale);
   }, []);
 
   useLayoutEffect(() => {
     // Initial measure after mount
     const raf = requestAnimationFrame(updateScale);
+
     // Recalculate on window resize
-    const onResize = () => updateScale();
+    const onResize = () => {
+      setTimeout(() => {
+        updateScale();
+      }, 100);
+    };
+
     window.addEventListener("resize", onResize);
+
+    // Handle orientation change specifically
+    const onOrientationChange = () => {
+      setScale(1);
+      setTimeout(() => {
+        updateScale();
+      }, 500);
+    };
+
+    window.addEventListener("orientationchange", onOrientationChange);
+
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, [updateScale]);
 
@@ -174,6 +192,26 @@ export default function Tally() {
     selectedWorkerTeam,
     selectedShip,
   ]);
+
+  // Force scale update when BayDetail data changes
+  useEffect(() => {
+    if (selectedBay?.bayAmount && contByBay.length > 0) {
+      // Wait for BayDetail to render, then update scale
+      const timeoutId = setTimeout(() => {
+        updateScale();
+      }, 200);
+
+      // Also update after a longer delay to ensure full render
+      const timeoutId2 = setTimeout(() => {
+        updateScale();
+      }, 1000);
+
+      return () => {
+        clearTimeout(timeoutId);
+        clearTimeout(timeoutId2);
+      };
+    }
+  }, [selectedBay?.bayAmount, contByBay, updateScale]);
 
   const getModalWidth = () => {
     if (screens.xl) return 1000;
@@ -253,7 +291,6 @@ export default function Tally() {
   const handleShipSelection = (record: any) => {
     dispatch(updateShipData(record));
     setSelectedShip(record);
-    // checkAutoClose();
   };
 
   // Enhanced handleWorkerTeamSelection to check for auto-close
@@ -374,7 +411,7 @@ export default function Tally() {
     // Show success notification for bay selection
     api.success({
       message: t("baySelected"),
-      description: `Đã chọn Bay ${formatBayWithPair(bay)}`,
+      description: `${t("baySelectedMessage")} ${formatBayWithPair(bay)}`,
       placement: "topRight",
       duration: 2,
       className: "custom-notification",
@@ -542,7 +579,9 @@ export default function Tally() {
       // Here you would normally do something with the selected container
       api.info({
         message: t("containerSelected"),
-        description: `Container được chọn là ${jobData[index].cntrNo}`,
+        description: `${t("containerSelectedMessage")} ${
+          jobData[index].cntrNo
+        }`,
         placement: "topRight",
         duration: 2,
       });
@@ -558,13 +597,6 @@ export default function Tally() {
         ? `${selectedShip.shipName} - ${selectedShip.shipCD}/${selectedShip.imExVoy}`
         : "",
       bay: selectedBay ? formatBayWithPair(selectedBay) : "",
-      operator: null,
-      workType: null,
-      containerSize: null,
-      containerStatus: null,
-      port: null,
-      pod: null,
-      fpod: null,
     });
     if (!selectedShip) {
       dispatch(clearShipData());
@@ -582,11 +614,18 @@ export default function Tally() {
   // Set default values for radio buttons when modal opens
   useEffect(() => {
     if (isAdditionalInfoModalOpen) {
-      form.setFieldsValue({
-        containerSize: "all",
-        containerStatus: "all",
-        workType: "all",
-      });
+      // Restore saved filter values or set defaults
+      const currentValues = form.getFieldsValue();
+      const valuesToSet = {
+        containerSize: currentValues.containerSize || "all",
+        containerStatus: currentValues.containerStatus || "all",
+        workType: currentValues.workType || "all",
+        operator: currentValues.operator || null,
+        port: currentValues.port || null,
+        pod: currentValues.pod || null,
+        fpod: currentValues.fpod || null,
+      };
+      form.setFieldsValue(valuesToSet);
     }
   }, [isAdditionalInfoModalOpen, form]);
 
@@ -616,16 +655,41 @@ export default function Tally() {
     return hasFilter;
   };
 
+  // Handle form field changes
+  const handleFormChange = () => {
+    setTimeout(() => {
+      hasActiveFilters();
+    }, 100);
+  };
+
   // Update filter status when form values change
   useEffect(() => {
-    hasActiveFilters();
+    const timer = setTimeout(() => {
+      hasActiveFilters();
+    }, 100);
+    return () => clearTimeout(timer);
   }, [form.getFieldsValue()]);
+
+  // Listen to form value changes and update filter status
+  useEffect(() => {
+    const checkFilters = () => {
+      hasActiveFilters();
+    };
+
+    // Check filters when modal opens
+    if (isAdditionalInfoModalOpen) {
+      setTimeout(checkFilters, 200);
+    }
+  }, [isAdditionalInfoModalOpen]);
 
   return (
     <>
       {contextHolder}
       <LayoutContent
         layoutType={113}
+        option={{
+          floatButton: true,
+        }}
         content1={
           <div className="tally-header-section">
             <Row gutter={[12, 12]} align="middle">
@@ -698,7 +762,7 @@ export default function Tally() {
                           marginRight: "6px",
                         }}
                       />
-                      <span>Tổ đội</span>
+                      <span>{t("workerTeamName")}</span>
                     </div>
                   )}
                 </div>
@@ -736,7 +800,7 @@ export default function Tally() {
                           marginRight: "6px",
                         }}
                       />
-                      <span>Thiết bị</span>
+                      <span>{t("equipmentName")}</span>
                     </div>
                   )}
                 </div>
@@ -754,7 +818,7 @@ export default function Tally() {
                     onClick={openAdditionalInfoModal}
                     icon={<SettingOutlined />}
                   >
-                    Bộ lọc
+                    {t("filterButton")}
                   </Button>
                 </Badge>
               </Col>
@@ -769,13 +833,18 @@ export default function Tally() {
                 >
                   {selectedBay ? (
                     <div className="tally-bay-content">
-                      <span className="tally-bay-text">
+                      <span
+                        className="tally-bay-text"
+                        style={{
+                          fontSize: "25px",
+                        }}
+                      >
                         {formatBayWithPair(selectedBay)}
                       </span>
                     </div>
                   ) : (
                     <div className="tally-bay-placeholder">
-                      <span>Bay</span>
+                      <span>{t("bay")}</span>
                     </div>
                   )}
                 </div>
@@ -843,6 +912,8 @@ export default function Tally() {
                 transformOrigin: "top left",
                 width: contentSize.width ? `${contentSize.width}px` : "auto",
                 height: contentSize.height ? `${contentSize.height}px` : "auto",
+                minWidth: "100px",
+                minHeight: "100px",
               }}
             >
               <BayDetail
@@ -866,7 +937,7 @@ export default function Tally() {
         onCancel={() => setIsOpenModal(false)}
         footer={[
           <Button key="cancel" onClick={() => setIsOpenModal(false)}>
-            Hủy
+            {t("cancel")}
           </Button>,
           <Button
             key="save"
@@ -877,7 +948,7 @@ export default function Tally() {
               !(selectedShip && selectedWorkerTeam && selectedEquipment)
             }
           >
-            Lưu
+            {t("save")}
           </Button>,
         ]}
         width={getModalWidth()}
@@ -932,7 +1003,7 @@ export default function Tally() {
                       >
                         <div className="tally-card-title">{team.name}</div>
                         <div className="tally-card-subtitle">
-                          Mã: {team.wGroupName}
+                          {t("code")}: {team.wGroupName}
                         </div>
                       </Card>
                     </Col>
@@ -962,7 +1033,7 @@ export default function Tally() {
                       >
                         <div className="tally-card-title">{equipment.name}</div>
                         <div className="tally-card-subtitle">
-                          Mã: {equipment.equNo}
+                          {t("code")}: {equipment.equNo}
                         </div>
                       </Card>
                     </Col>
@@ -1033,68 +1104,46 @@ export default function Tally() {
           <Button
             key="cancel"
             onClick={() => {
-              setIsAdditionalInfoModalOpen(false);
               // Clear all form values when canceling
               form.setFieldsValue({
-                containerSize: null,
-                containerStatus: null,
-                workType: null,
+                containerSize: "all",
+                containerStatus: "all",
+                workType: "all",
                 operator: null,
                 port: null,
                 pod: null,
                 fpod: null,
               });
-              // Reset filter status
               setHasFilters(false);
-              api.info({
-                message: "Đã xóa bộ lọc",
-                description: "Tất cả bộ lọc đã được xóa",
-                placement: "topRight",
-                duration: 2,
-                className: "custom-notification",
-              });
+              setIsAdditionalInfoModalOpen(false);
+              showSuccess(t("filterCleared"));
             }}
             className="tally-clear-filter-btn"
             icon={<DeleteOutlined />}
           >
-            Xóa bộ lọc
+            {t("clearFilter")}
           </Button>,
           <Button
             key="save"
             type="primary"
             onClick={() => {
+              // Update filter status
+              hasActiveFilters();
               setIsAdditionalInfoModalOpen(false);
-              // Update filter status after saving
-              setTimeout(() => {
-                hasActiveFilters();
-              }, 100);
-              api.success({
-                message: "Đã xác nhận",
-                description: "Bộ lọc đã được áp dụng",
-                placement: "topRight",
-                duration: 2,
-                className: "custom-notification",
-              });
+              showSuccess(t("filterApplied"));
             }}
             className="tally-save-btn"
           >
-            Xác nhận
+            {t("confirm")}
           </Button>,
         ]}
         width={800}
         className="tally-modal fade-in-modal"
-        destroyOnClose={true}
+        destroyOnClose={false}
         maskClosable={false}
         centered
       >
-        <Form
-          form={form}
-          initialValues={{
-            containerSize: "all",
-            containerStatus: "all",
-            workType: "all",
-          }}
-        >
+        <Form form={form} preserve={true} onValuesChange={handleFormChange}>
           <div className="tally-form-section">
             {/* Operator and Ports */}
             <Row gutter={[12, 12]}>
@@ -1200,18 +1249,20 @@ export default function Tally() {
                 </Form.Item>
               </Col>
             </Row>
-            {/* Title Hướng */}
+            {/* Title Direction */}
             <Row>
               <Col span={24}>
                 <div className="tally-direction-title">
-                  <h3 className="tally-direction-title-text">Hướng</h3>
+                  <h3 className="tally-direction-title-text">
+                    {t("direction")}
+                  </h3>
                   <div className="tally-direction-divider"></div>
                 </div>
               </Col>
             </Row>
             {/* 3 columns for radio buttons */}
             <Row gutter={[16, 24]} style={{ marginTop: "16px" }}>
-              {/* Kích cỡ */}
+              {/* Size */}
               <Col span={8}>
                 <div className="tally-radio-column">
                   <h4 className="tally-radio-column-title">{t("size")}</h4>
@@ -1231,7 +1282,7 @@ export default function Tally() {
                 </div>
               </Col>
 
-              {/* Hàng/Vỏ */}
+              {/* Cargo/Empty */}
               <Col span={8}>
                 <div className="tally-radio-column">
                   <h4 className="tally-radio-column-title">
@@ -1256,7 +1307,7 @@ export default function Tally() {
                 </div>
               </Col>
 
-              {/* Loại CV */}
+              {/* Job Type */}
               <Col span={8}>
                 <div className="tally-radio-column">
                   <h4 className="tally-radio-column-title">{t("jobType")}</h4>

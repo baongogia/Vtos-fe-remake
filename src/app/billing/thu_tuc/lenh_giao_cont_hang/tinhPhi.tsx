@@ -382,6 +382,7 @@ export default function TinhPhi({}: TinhPhiProps) {
           pod: row.pod || "",
           fpod: row.fpod || "",
           cargoType: row.cargoType || "",
+          cargoTypeCD: row.cargoTypeCD || "", // Add this line for ContainerData compatibility
           goods: row.goods || "",
           vgm: row.vgm || 0,
           cmdWeight: row.cmdWeight || "",

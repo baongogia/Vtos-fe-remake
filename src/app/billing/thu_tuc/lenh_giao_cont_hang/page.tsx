@@ -27,7 +27,7 @@ export default function DeliveryOrderContainer() {
   const [orderCode, setOrderCode] = useState<string>("");
   const filterRef = useRef<FilterRef>(null);
   const componentRef = React.useRef(null);
-  const [formData, setFormData] = useState<any>(null);
+  // const [formData, setFormData] = useState<any>(null);
 
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
@@ -119,8 +119,8 @@ export default function DeliveryOrderContainer() {
   };
 
   const handlePrintOrder = () => {
-    const currentFormData = filterRef.current?.getFormValues();
-    setFormData(currentFormData);
+    // const currentFormData = filterRef.current?.getFormValues();
+    // setFormData(currentFormData);
 
     setTimeout(() => {
       printFn();
@@ -183,7 +183,8 @@ export default function DeliveryOrderContainer() {
         <PaymentComplete
           orderCode={orderCode}
           onCreateNew={handleCreateNewOrder}
-          onPrintOrder={handlePrintOrder}
+          onPrintSingleOrder={handlePrintOrder}
+          onPrintOrderList={() => {}}
           title="HOÀN THÀNH !"
           subtitle="Giao dịch đã được thực hiện thành công!"
         />

@@ -14,7 +14,7 @@ interface FilterProps {
   setSelectedShipKey: (key: string) => void;
   setSelectedPayer: (payer: string) => void;
   setSelectedShipper: (shipper: string) => void;
-  onPaymentTypeChange: (paymentType: string) => void;
+  disabled?: boolean;
 }
 
 // Add ref type
@@ -22,10 +22,11 @@ export interface FilterRef {
   submitForm: () => void;
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
+  resetForm: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ setSelectedShipKey, setSelectedShipper, onPaymentTypeChange }, ref) => {
+  ({ setSelectedShipKey, setSelectedShipper, disabled = false }, ref) => {
     const t = useTranslations("UnloadCont");
     const mes = useTranslations("HandleNotion");
     const [form] = Form.useForm();
@@ -40,16 +41,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         setSelectedShipper(shipperFieldValue);
       }
     }, [form, setSelectedShipper]);
-
-    // Tự động set paymentType khi payment method thay đổi
-    useEffect(() => {
-      const paymentMethodValue = form.getFieldValue("paymentMethod");
-      if (paymentMethodValue === "TRA_SAU") {
-        onPaymentTypeChange("THU_SAU");
-      } else {
-        onPaymentTypeChange("");
-      }
-    }, [form, onPaymentTypeChange]);
 
     const handleSelectShip = (selectedShip: any) => {
       form.setFieldsValue({ shipKey: selectedShip.shipKey });
@@ -107,11 +98,23 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return false;
         }
       },
+      resetForm: () => {
+        form.resetFields();
+        setSelectedShipKey("");
+        setSelectedShipper("");
+        setShipperValue("");
+      },
     }));
 
     return (
       <>
-        <Form form={form} layout="vertical" className="order-form">
+        <Form
+          form={form}
+          layout="vertical"
+          className="order-form"
+          initialValues={{ phuongan: "3/HBAI/BAI-XE/BAI-SALAN" }}
+          disabled={disabled}
+        >
           <Card
             className="order-info-card"
             title="Thông tin lệnh - Hạ container hàng"
@@ -133,12 +136,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     <Form.Item
                       name="shipKey"
                       rules={[
-                        { required: true, message: mes("warning.selectShipFirst") },
+                        {
+                          required: true,
+                          message: mes("warning.selectShipFirst"),
+                        },
                       ]}
                     >
                       <InputShip
                         style={{ width: "100%", height: 36 }}
                         onSelectShip={handleSelectShip}
+                        disabled={disabled}
                       />
                     </Form.Item>
                   </Col>
@@ -158,6 +165,30 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               <Col span={24}>
                 <Row gutter={16}>
                   <Col span={24}>
+                    <Form.Item
+                      name="shipper"
+                      rules={[
+                        {
+                          required: true,
+                          message: t("Filter.shipperRequired"),
+                        },
+                      ]}
+                    >
+                      <CInputLabel
+                        label={
+                          <>
+                            {t("shipper")}{" "}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                        value={shipperValue}
+                        onChange={handleShipperChange}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={24}>
                     <Form.Item name="idPhone">
                       <CInputLabel label={t("idPhone")} />
                     </Form.Item>
@@ -168,31 +199,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                   <Col span={24}>
-                    <Form.Item name="email">
-                      <CInputLabel label={t("email")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24}>
                     <Form.Item
-                      name="shipper"
+                      name="email"
                       rules={[
-                        { required: true, message: t("Filter.shipperRequired") },
+                        {
+                          type: "email",
+                          message: "Vui lòng nhập đúng định đạng email!!",
+                        },
                       ]}
                     >
-                      <CInputLabel
-                        label={
-                          <>
-                            {t("shipper")}
-                          </>
-                        }
-                        value={shipperValue}
-                        onChange={handleShipperChange}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24}>
-                    <Form.Item name="solution">
-                      <Cselect label="Phương án" />
+                      <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>
                   <Col span={24}>
@@ -211,6 +227,32 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       Phương thức vận chuyển
                     </Divider>
                   </Col>
+                  <Col span={24}>
+                    <Form.Item name="phuongan">
+                      <Cselect
+                        label="Phương án"
+                        defaultValue={"3/HBAI/BAI-XE/BAI-SALAN"}
+                        options={[
+                          {
+                            value: "3/HBAI/BAI-XE/BAI-SALAN",
+                            label: "Hạ bãi xuất tàu",
+                          },
+                          {
+                            value: "4/HBAI/BAI-XE/BAI-SALAN",
+                            label: "Hạ nhập chuyển cảng",
+                          },
+                          {
+                            value: "5/HBAI/BAI-XE/BAI-SALAN",
+                            label: "Hạ xuất chuyển cảng",
+                          },
+                          {
+                            value: "3/XGTH/TAU-XE/TAU-SALAN",
+                            label: "Xuất giao thẳng",
+                          },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
                   <Col span={6}>
                     <Form.Item name="barge" valuePropName="checked">
                       <CcheckBox onChange={handleBargeCheckboxChange}>
@@ -222,7 +264,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     <Form.Item name="bargeInfo">
                       <InputBarge
                         onSelectBarge={handleSelectBarge}
-                        disabled={!showBargeInput}
+                        disabled={!showBargeInput || disabled}
                       />
                     </Form.Item>
                   </Col>
