@@ -205,7 +205,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         {
                           type: "email",
                           required: true,
-                          message: "Vui lòng nhập đúng định đạng email!!",
+                          message: "Vui lòng nhập đúng định đạng email !!",
                         },
                       ]}
                     >

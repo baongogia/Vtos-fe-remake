@@ -264,7 +264,8 @@ export default function UnloadCont() {
     setCurrentStep(0); // Quay về bước đầu tiên (step 0)
     setOrderCode("");
     setIsOrderSaved(false); // Reset trạng thái đã lưu
-    // setFormData(null); // Reset form data
+    setSelectedPayerItem(null); 
+    setCurrentPayload(null); 
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
