@@ -20,6 +20,8 @@ import {
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -31,7 +33,7 @@ import {
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Card } from "antd";
+import { Button, Card } from "antd";
 import { useTranslations } from "next-intl";
 import {
   forwardRef,
@@ -759,6 +761,143 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       setRowSelected(selectedNodes ? selectedNodes.length : 0);
     }, []);
 
+    const handleGenerateTemplate = () => {
+      generateExcelTemplate(
+        columnDefs,
+        "lenh-ha-cont-hang-template",
+        foreignKeyMappings
+      );
+    };
+
+
+    const foreignKeyMappings = [
+      {
+        field: "oprCd",
+        options: oprOptions.map((value) =>
+          typeof value === "string" ? { label: value, value: value } : value
+        ),
+      },
+      {
+        field: "status",
+        options: [
+          { label: "Full", value: "F" },
+          { label: "Empty", value: "E" },
+        ],
+      },
+      {
+        field: "pod",
+        options: podOptions.map((value) =>
+          typeof value === "string" ? { label: value, value: value } : value
+        ),
+      },
+      {
+        field: "fpod",
+        options: fPodOptions.map((value) =>
+          typeof value === "string" ? { label: value, value: value } : value
+        ),
+      },
+      {
+        field: "cargoTypeCD",
+        options: cargoOptions,
+      },
+      {
+        field: "isLocal",
+        options: hangNoiNgoaiOptions,
+      },
+      {
+        field: "terminalCode",
+        options: terminalptions,
+      },
+      {
+        field: "cntrClass",
+        options: [
+          { label: "Import", value: "1" },
+          { label: "Import Storage", value: "2" },
+        ],
+      },
+      {
+        field: "vgm",
+        options: [
+          { label: "Có", value: 1 },
+          { label: "Không", value: 0 },
+        ],
+      },
+    ];
+
+    const handleImportData = async (data: Partial<ContainerData>[]) => {
+      setLoading(true);
+      try {
+        console.log("Importing data:", data);
+        // Thêm dữ liệu vào rowData thay vì gọi API
+        const newData: ContainerData[] = data.map((item) => ({
+          unitKey: `${Date.now()}_${Math.random()}`,
+          cntrClass: "0",
+          cntrNo: item.cntrNo || "",
+          bookingNo: item.bookingNo || "",
+          oprCd: item.oprCd || "",
+          localSztp: item.localSztp || "",
+          isoSztp: item.isoSztp || "",
+          status: item.status || "",
+          pod: item.pod || "",
+          fpod: item.fpod || "",
+          cargoTypeCD: item.cargoTypeCD || "",
+          cmdCd: item.cmdCd || "",
+          vgm: item.vgm || 0,
+          cmdWeight: item.cmdWeight || "",
+          sealNo: item.sealNo || "",
+          sealNo1: item.sealNo1 || "",
+          isLocal: item.isLocal || "",
+          berthDate: item.berthDate || new Date(),
+          issueDate: item.issueDate || new Date(),
+          payerType: item.payerType || "",
+          paymentType: item.paymentType || "",
+          cusCd: item.cusCd || selectedPayer || "",
+          shipperName: item.shipperName || selectedShipper || "",
+          terminalCode: item.terminalCode || "",
+          class: item.class || "",
+          unno: item.unno || "",
+          oogTop: item.oogTop || "",
+          oogLeft: item.oogLeft || "",
+          oogRight: item.oogRight || "",
+          oogBack: item.oogBack || "",
+          oogFront: item.oogFront || "",
+          temperature: item.temperature || "",
+          vent: item.vent || "",
+          ventUnit: item.ventUnit || "",
+          shipKey: selectedShipKey,
+        }));
+        setRowData((prev) => [...newData, ...prev]);
+        showSuccess(mes("success.rowsAdded", { count: data.length }));
+      } catch (error) {
+        console.error("Import error:", error);
+        showError("Có lỗi xảy ra khi import dữ liệu");
+      } finally {
+        setLoading(false);
+      }
+      return [];
+    };
+    const importExcelComponent = (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          minWidth: "120px",
+        }}
+      >
+        <ImportExcel<ContainerData>
+          columns={columnDefs}
+          onImport={handleImportData}
+          buttonText="Nhập Excel"
+          uniqueFields={["cntrNo"]}
+          foreignKeyMappings={foreignKeyMappings}
+        />
+        <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+          Tải mẫu Excel
+        </Button>
+      </div>
+    );
+
     const handleDelete = useCallback(async () => {
       // setLoading(true);
       const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -938,6 +1077,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             onDelete: handleDelete,
             modalInitialCount: 1,
           }}
+         showExportExcel={true}
+        exportFileName="Mẫu-Quay-Job-Nhập-sà-lan.xlsx"
+        importComponent={importExcelComponent}
         />
 
         <CargoTypeModal

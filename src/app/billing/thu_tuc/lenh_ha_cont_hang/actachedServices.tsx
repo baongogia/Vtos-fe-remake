@@ -291,7 +291,42 @@ export default function ActachedServices({
           <Checkbox
             checked={params.value || false}
             onChange={(e) => {
-              handleCheckboxChange(params.data.id, e.target.checked);
+              // Thay đổi logic: checkbox giờ sẽ mở modal thay vì tự động tính
+              if (e.target.checked) {
+                setFeeData((prev) =>
+                  prev.map((fee) => {
+                    if (fee.id === params.data.id) {
+                      return {
+                        ...fee,
+                        checkbox: true,
+                      };
+                    }
+                    return fee;
+                  })
+                );
+                // Mở modal để chọn container
+                handleOpenContainerModal(params.data.id);
+              } else {
+                // Nếu uncheck, reset về 0 và xóa mapping
+                setFeeData((prev) =>
+                  prev.map((fee) => {
+                    if (fee.id === params.data.id) {
+                      const updatedFee = { ...fee, checkbox: false, quantity: 0 };
+                      return {
+                        ...updatedFee,
+                      };
+                    }
+                    return fee;
+                  })
+                );
+
+                // Xóa mapping
+                setFeeContainerMapping((prev) => {
+                  const newMapping = { ...prev };
+                  delete newMapping[params.data.id];
+                  return newMapping;
+                });
+              }
             }}
           />
         ),
