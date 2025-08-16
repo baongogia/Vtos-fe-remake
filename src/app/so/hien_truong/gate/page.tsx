@@ -13,6 +13,7 @@ import {
   getEquPosition,
   getGateWeightTraffic,
   saveGateIn,
+  saveGateOut,
 } from "@/services/so/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -310,11 +311,13 @@ export default function Page() {
       if (selectedRow.cntrNo) {
         const typeGate = selectedGate.includes("IN") ? "I" : "O";
         getGateInOutInformation(typeGate, selectedRow.cntrNo)
-          .then((response) => {
+          .then(async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
               setContainerDetailSelected(containerDetail);
               setContainerNo(selectedRow.cntrNo);
+              // Get equipment position after setting container details
+              await getEPosition(containerDetail);
               showSuccess(t("success.containerInfoLoaded"));
               setOpenSearchModal(false);
             } else {
@@ -370,6 +373,8 @@ export default function Page() {
             cRow: allData.row ?? "",
             cTier: allData.tier ?? "",
             equNo: allData.equNo ?? "",
+            bayIdx: allData.bayIdx ?? "",
+            rowIdx: allData.rowIdx ?? "",
             area: allData.area ?? "",
           };
         });
@@ -388,7 +393,8 @@ export default function Page() {
         if (res.data.data && res.data.data.length > 0) {
           const containerDetail = res.data.data[0];
           setContainerDetailSelected(containerDetail);
-          getEPosition(containerDetail);
+          // Wait for the state to update and then get position
+          await getEPosition(containerDetail);
           showSuccess(t("success.containerInfoLoaded"));
         } else {
           showWarning(t("noData"));
@@ -406,14 +412,29 @@ export default function Page() {
       showError(t("pleaseSelectContainer"));
       return;
     }
+
+    const currentDetail = containerDetailSelected || containerDetail;
+
     const data = {
-      ...containerDetail,
-      cntrClassCd: containerDetail.cntrClass,
+      ...currentDetail,
+      cntrClassCd: currentDetail.cntrClass,
+      gateName: selectedGate,
     };
 
+    console.log("Data being sent to API:", data);
+
     try {
-      await saveGateIn(data);
-      printLocationSlip(containerDetail, userProfile);
+      // Check if the selected gate contains "IN" or "OUT" to determine which API to call
+      if (selectedGate.includes("IN")) {
+        await saveGateIn(data);
+      } else if (selectedGate.includes("OUT")) {
+        await saveGateOut(currentDetail.id, data);
+      } else {
+        // Default to saveGateIn if neither IN nor OUT is found
+        await saveGateIn(data);
+      }
+
+      printLocationSlip(currentDetail, userProfile);
       showSuccess(t("printLocationSuccess"));
     } catch (error: any) {
       console.error("Error in handleOpenGate:", error);

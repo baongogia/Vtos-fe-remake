@@ -1,41 +1,39 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import "@/app/globals.css";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
-import usePasteHandler from "../../../../utils/client/usePasteHandler";
-import { useSelector } from "react-redux";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
 import {
   showError,
   showInfo,
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { getBieuCuocChuan } from "@/services/billing/apti";
+import { getMauBieuCuoc } from "@/services/selectTableApi";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { Col, Row } from "antd";
-import Cselect from "@/components/basicUI/Cselect";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Checkbox, Col, Form, Row } from "antd";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
 
 export default function MauBieuCuocPage() {
   const t = useTranslations("mauBieuCuoc");
@@ -53,9 +51,16 @@ export default function MauBieuCuocPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const defaultPageSize = 20;
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [params, setParams] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-  const [selectedTariffType, setSelectedTariffType] = useState<string>("");
+  const [form] = Form.useForm();
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [templateOptions, setTemplateOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
 
   const [rowDataLeft, setRowDataLeft] = useState<any[]>([
     { id: 1, ma: "BXSL", dienGiai: "Bốc xếp sà lan", loaiTien: "VND" },
@@ -78,360 +83,24 @@ export default function MauBieuCuocPage() {
     { id: 22, ma: "SC", dienGiai: "Sang container", loaiTien: "VND" },
   ]);
 
-  // Initialize tariff codes data based on the images
   useEffect(() => {
-    const tariffData = [
-      {
-        id: 1,
-        maBieuCuoc: "17B1",
-        dienGiai: "Bốc xếp Tàu <> Bãi bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 2,
-        maBieuCuoc: "17S1",
-        dienGiai: "Bốc xếp Tàu <-> SaLan bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 3,
-        maBieuCuoc: "17X1",
-        dienGiai: "Bốc xếp Tàu <-> Xe bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-XE",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 4,
-        maBieuCuoc: "18B1",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "General",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 5,
-        maBieuCuoc: "18B1D",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (DG)",
-        huongCont: "*",
-        loaiHang: "DANGEROUS",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 6,
-        maBieuCuoc: "18B1DV",
-        dienGiai: "Bốc xếp Tàu <-> Đầu cần <-> SaLan bằng Cẩu bờ",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 7,
-        maBieuCuoc: "18B1O",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (OOG)",
-        huongCont: "*",
-        loaiHang: "OOG",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 8,
-        maBieuCuoc: "18B1R",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (RF)",
-        huongCont: "*",
-        loaiHang: "Reefer",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 9,
-        maBieuCuoc: "18ICDTT",
-        dienGiai: "BX Tàu - Sisu - SàLan",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "BAI-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "*",
-      },
-      {
-        id: 10,
-        maBieuCuoc: "18S1",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 11,
-        maBieuCuoc: "18S1D",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (DG)",
-        huongCont: "*",
-        loaiHang: "DANGEROUS",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 12,
-        maBieuCuoc: "18S1O",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (OOG)",
-        huongCont: "*",
-        loaiHang: "OOG",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 13,
-        maBieuCuoc: "18S1R",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (RF)",
-        huongCont: "*",
-        loaiHang: "Reefer",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 14,
-        maBieuCuoc: "18X1",
-        dienGiai: "Bốc xếp Tàu <-> Xe bằng cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "General",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-XE",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-    ];
-    setRowData(tariffData);
-    setTotal(tariffData.length);
+    const fetchFiter = async () => {
+      try {
+        const res = await getMauBieuCuoc();
+        const opptions = res.data.data.map((item: any) => ({
+          label: item.tariffTemplate,
+          value: item.tariffTemplate,
+        }));
+        setTemplateOptions(opptions);
+      } catch (error) {
+        console.log("Error fetching filter data:", error);
+      }
+    };
+    fetchFiter();
   }, []);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
-
-  // Initialize tariff codes data based on the images
-  useEffect(() => {
-    const tariffData = [
-      {
-        id: 1,
-        maBieuCuoc: "17B1",
-        dienGiai: "Bốc xếp Tàu <> Bãi bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 2,
-        maBieuCuoc: "17S1",
-        dienGiai: "Bốc xếp Tàu <-> SaLan bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 3,
-        maBieuCuoc: "17X1",
-        dienGiai: "Bốc xếp Tàu <-> Xe bằng cầu tàu",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-XE",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 4,
-        maBieuCuoc: "18B1",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "General",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 5,
-        maBieuCuoc: "18B1D",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (DG)",
-        huongCont: "*",
-        loaiHang: "DANGEROUS",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 6,
-        maBieuCuoc: "18B1DV",
-        dienGiai: "Bốc xếp Tàu <-> Đầu cần <-> SaLan bằng Cẩu bờ",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 7,
-        maBieuCuoc: "18B1O",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (OOG)",
-        huongCont: "*",
-        loaiHang: "OOG",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 8,
-        maBieuCuoc: "18B1R",
-        dienGiai: "Bốc xếp Tàu <-> Bãi bằng Cẩu Bờ (RF)",
-        huongCont: "*",
-        loaiHang: "Reefer",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-BAI",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 9,
-        maBieuCuoc: "18ICDTT",
-        dienGiai: "BX Tàu - Sisu - SàLan",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "BAI-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "*",
-      },
-      {
-        id: 10,
-        maBieuCuoc: "18S1",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "*",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 11,
-        maBieuCuoc: "18S1D",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (DG)",
-        huongCont: "*",
-        loaiHang: "DANGEROUS",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 12,
-        maBieuCuoc: "18S1O",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (OOG)",
-        huongCont: "*",
-        loaiHang: "OOG",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 13,
-        maBieuCuoc: "18S1R",
-        dienGiai: "Bốc xếp Tàu <-> Sà lan bằng cẩu Bờ (RF)",
-        huongCont: "*",
-        loaiHang: "Reefer",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-SALAN",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-      {
-        id: 14,
-        maBieuCuoc: "18X1",
-        dienGiai: "Bốc xếp Tàu <-> Xe bằng cẩu Bờ",
-        huongCont: "*",
-        loaiHang: "General",
-        loaiCV: "*",
-        phuongAn: "*",
-        ptgn: "TAU-XE",
-        loaiHinh: "*",
-        noiNgoai: "Nội",
-      },
-    ];
-    setRowData(tariffData);
-    setTotal(tariffData.length);
-  }, []);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -446,43 +115,106 @@ export default function MauBieuCuocPage() {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  // Replace API call with sample data
-  const fetchDataCus = async (
-    currentPage: number,
-    pageSize: number,
-    param?: string
-  ) => {
-    setLoading(true);
-    try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // Filter data based on search parameters if provided
-      let filteredData = [...rowData];
-      if (param) {
-        const searchTerm = param.toLowerCase();
-        filteredData = rowData.filter(
-          (item) =>
-            item.maBieuCuoc.toLowerCase().includes(searchTerm) ||
-            item.dienGiai.toLowerCase().includes(searchTerm) ||
-            item.ptgn.toLowerCase().includes(searchTerm) ||
-            item.loaiHang.toLowerCase().includes(searchTerm)
-        );
+  const fetchDataCus = useCallback(
+    async (
+      currentPage: number,
+      pageSize: number,
+      params?: string,
+      template?: string,
+      startDate?: dayjs.Dayjs | null,
+      endDate?: dayjs.Dayjs | null,
+      reference?: string
+    ) => {
+      setLoading(true);
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
       }
+      try {
+        console.log("Fetching data with params:", {
+          currentPage,
+          pageSize,
+          params,
+          template,
+          startDate,
+          endDate,
+          reference,
+        });
+        const fromDate = startDate
+          ? startDate.toISOString()
+          : dayjs().toISOString();
+        const toDate = endDate ? endDate.toISOString() : dayjs().toISOString();
+        const searchFilter: any = [
+          { key: "limit", type: "=", value: pageSize },
+          { key: "offset", type: "=", value: offset },
+        ];
+        const res = await getBieuCuocChuan(
+          searchFilter,
+          fromDate,
+          toDate,
+          params
+        );
+        const allData = res.data.data.map((item: any) => ({
+          ...item,
+          select: false, // Initialize select field for checkbox
+        }));
+        setTotal(res.data.count);
+        setRowData(allData);
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+        showError(mes("error.serverInfor"));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [mes]
+  );
 
-      setTotal(filteredData.length);
-      setRowData(filteredData);
-    } catch (error: any) {
-      console.error("Error fetching data:", error);
-      showError(mes("error.serverInfor"));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleTemplateChange = useCallback(
+    (value: string) => {
+      setSelectedTemplate(value);
 
-  useEffect(() => {
-    fetchDataCus(currentPage, pageSize);
-  }, []);
+      if (value) {
+        // Parse the template value to extract dates and reference
+        const parts = value.split("-");
+        if (parts.length >= 3) {
+          const startDateStr = parts[0].trim();
+          const endDateStr = parts[1].trim();
+
+          // Set dates
+          const parsedStartDate = dayjs(startDateStr, "DD/MM/YYYY");
+          const parsedEndDate = dayjs(endDateStr, "DD/MM/YYYY");
+          setStartDate(parsedStartDate);
+          setEndDate(parsedEndDate);
+          fetchDataCus(
+            1,
+            pageSize,
+            undefined,
+            value,
+            parsedStartDate,
+            parsedEndDate
+          );
+
+          // Set reference
+          setCurrentPage(1);
+          setEditedRows([]);
+          setChangedValues([]);
+
+          showSuccess(mes("success.successLoaded"));
+        }
+      } else {
+        setRowData([]);
+        setTotal(0);
+        setStartDate(null);
+        setEndDate(null);
+        setEditedRows([]);
+        setChangedValues([]);
+      }
+    },
+    [pageSize, mes, fetchDataCus]
+  );
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -659,54 +391,78 @@ export default function MauBieuCuocPage() {
         field: "select",
         headerName: "Chọn",
         width: 120,
+        cellRenderer: (params: any) => {
+          const handleCheckboxChange = (e: any) => {
+            if (rowSelected === 0) {
+              showWarning(
+                "Vui lòng chọn ít nhất 1 template trước khi chọn biểu cước"
+              );
+              e.preventDefault();
+              return;
+            }
+
+            params.data.select = e.target.checked;
+            params.api.refreshCells({ rowNodes: [params.node], force: true });
+          };
+
+          return (
+            <Checkbox
+              checked={params.data?.select || false}
+              onChange={handleCheckboxChange}
+            />
+          );
+        },
+        cellStyle: { justifyContent: "center" },
+        sortable: false,
+        filter: false,
       },
       {
-        field: "maBieuCuoc",
+        field: "tariffCode",
         headerName: "Mã biểu cước",
         editable: false,
       },
       {
-        field: "dienGiai",
+        field: "tariffName",
         headerName: "Diễn giải",
         editable: false,
       },
       {
-        field: "huongCont",
+        field: "cntrClassName",
         headerName: "Hướng cont",
         editable: false,
       },
       {
-        field: "loaiHang",
+        field: "cargoTypeName",
         headerName: "Loại hàng",
         editable: false,
       },
       {
-        field: "loaiCV",
+        field: "jobName",
         headerName: "Loại CV",
         editable: false,
       },
       {
-        field: "phuongAn",
+        field: "cntrJobName",
         headerName: "Phương án",
         editable: false,
       },
       {
-        field: "ptgn",
+        field: "dMethodName",
         headerName: "PTGN",
         editable: false,
       },
       {
-        field: "loaiHinh",
+        field: "transitName",
         headerName: "Loại hình",
         editable: false,
       },
       {
-        field: "noiNgoai",
+        field: "isLocal",
         headerName: "Nội/Ngoại",
         editable: false,
       },
     ],
-    []
+    [rowSelected]
   );
 
   useEffect(() => {
@@ -1000,6 +756,7 @@ export default function MauBieuCuocPage() {
     mes,
     changedValues,
     duplicateCusIDs,
+    params,
     validateRowData,
     rowData,
     currentPage,
@@ -1080,150 +837,190 @@ export default function MauBieuCuocPage() {
     );
   }, []);
 
-  const updateRightTableData = useCallback((tariffType: string) => {
-    let tariffData: any[] = [];
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+      paginationSize: number
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          currentPage,
+          paginationSize,
+          undefined,
+          form.getFieldValue("template"),
+          startDate,
+          endDate,
+          form.getFieldValue("reference")
+        );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(
+        currentPage,
+        paginationSize,
+        params,
+        form.getFieldValue("template"),
+        startDate,
+        endDate,
+        form.getFieldValue("reference")
+      );
+    },
+    [columnDefs, currentPage, endDate, fetchDataCus, form, startDate]
+  );
 
-    switch (tariffType) {
-      case "09/06/2025-15/06/2025-BCC TTP 2025":
-        tariffData = [
-          {
-            id: 1,
-            select: false,
-            maBieuCuoc: "22H1",
-            dienGiai: "Hạ container",
-            huongCont: "Import Storage",
-            loaiHang: "General",
-            loaiCV: "Bốc xếp",
-            phuongAn: "Cẩu bờ",
-            ptgn: "BAI-SALAN",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-          {
-            id: 2,
-            select: false,
-            maBieuCuoc: "22H2",
-            dienGiai: "Nâng container",
-            huongCont: "Export Storage",
-            loaiHang: "General",
-            loaiCV: "Bốc xếp",
-            phuongAn: "Cẩu bờ",
-            ptgn: "BAI-SALAN",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-          {
-            id: 3,
-            select: false,
-            maBieuCuoc: "22H3",
-            dienGiai: "Di chuyển container",
-            huongCont: "Internal Transfer",
-            loaiHang: "General",
-            loaiCV: "Vận chuyển",
-            phuongAn: "Xe nâng",
-            ptgn: "BAI-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-          {
-            id: 4,
-            select: false,
-            maBieuCuoc: "22H4",
-            dienGiai: "Kiểm tra container",
-            huongCont: "Inspection",
-            loaiHang: "General",
-            loaiCV: "Kiểm tra",
-            phuongAn: "Thủ công",
-            ptgn: "BAI-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-          {
-            id: 5,
-            select: false,
-            maBieuCuoc: "22H5",
-            dienGiai: "Lưu trữ container",
-            huongCont: "Storage",
-            loaiHang: "General",
-            loaiCV: "Lưu trữ",
-            phuongAn: "Tự động",
-            ptgn: "BAI-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-        ];
-        break;
-      case "01/03/2023-31/12/2024-BCC TTP 2024":
-        tariffData = [
-          {
-            id: 1,
-            select: false,
-            maBieuCuoc: "21H1",
-            dienGiai: "Bốc xếp container 2024",
-            huongCont: "Import/Export",
-            loaiHang: "General",
-            loaiCV: "Bốc xếp",
-            phuongAn: "Cẩu bờ",
-            ptgn: "TAU-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-          {
-            id: 2,
-            select: false,
-            maBieuCuoc: "21H2",
-            dienGiai: "Vận chuyển nội bộ 2024",
-            huongCont: "Internal",
-            loaiHang: "General",
-            loaiCV: "Vận chuyển",
-            phuongAn: "Xe nâng",
-            ptgn: "BAI-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-        ];
-        break;
-      case "01/07/2021-31/12/2022-BCC TTP 2022":
-        tariffData = [
-          {
-            id: 1,
-            select: false,
-            maBieuCuoc: "20H1",
-            dienGiai: "Bốc xếp container 2022",
-            huongCont: "Import/Export",
-            loaiHang: "General",
-            loaiCV: "Bốc xếp",
-            phuongAn: "Cẩu bờ",
-            ptgn: "TAU-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-        ];
-        break;
-      case "01/01/2020-30/06/2021-BCC TTP 2021":
-        tariffData = [
-          {
-            id: 1,
-            select: false,
-            maBieuCuoc: "19H1",
-            dienGiai: "Bốc xếp container 2021",
-            huongCont: "Import/Export",
-            loaiHang: "General",
-            loaiCV: "Bốc xếp",
-            phuongAn: "Cẩu bờ",
-            ptgn: "TAU-BAI",
-            loaiHinh: "Container",
-            noiNgoai: "Nội",
-          },
-        ];
-        break;
-      default:
-        tariffData = [];
-    }
+  // const updateRightTableData = useCallback((tariffType: string) => {
+  //   let tariffData: any[] = [];
 
-    setRowData(tariffData);
-    setTotal(tariffData.length);
-  }, []);
+  //   switch (tariffType) {
+  //     case "09/06/2025-15/06/2025-BCC TTP 2025":
+  //       tariffData = [
+  //         {
+  //           id: 1,
+  //           select: false,
+  //           maBieuCuoc: "22H1",
+  //           dienGiai: "Hạ container",
+  //           huongCont: "Import Storage",
+  //           loaiHang: "General",
+  //           loaiCV: "Bốc xếp",
+  //           phuongAn: "Cẩu bờ",
+  //           ptgn: "BAI-SALAN",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //         {
+  //           id: 2,
+  //           select: false,
+  //           maBieuCuoc: "22H2",
+  //           dienGiai: "Nâng container",
+  //           huongCont: "Export Storage",
+  //           loaiHang: "General",
+  //           loaiCV: "Bốc xếp",
+  //           phuongAn: "Cẩu bờ",
+  //           ptgn: "BAI-SALAN",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //         {
+  //           id: 3,
+  //           select: false,
+  //           maBieuCuoc: "22H3",
+  //           dienGiai: "Di chuyển container",
+  //           huongCont: "Internal Transfer",
+  //           loaiHang: "General",
+  //           loaiCV: "Vận chuyển",
+  //           phuongAn: "Xe nâng",
+  //           ptgn: "BAI-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //         {
+  //           id: 4,
+  //           select: false,
+  //           maBieuCuoc: "22H4",
+  //           dienGiai: "Kiểm tra container",
+  //           huongCont: "Inspection",
+  //           loaiHang: "General",
+  //           loaiCV: "Kiểm tra",
+  //           phuongAn: "Thủ công",
+  //           ptgn: "BAI-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //         {
+  //           id: 5,
+  //           select: false,
+  //           maBieuCuoc: "22H5",
+  //           dienGiai: "Lưu trữ container",
+  //           huongCont: "Storage",
+  //           loaiHang: "General",
+  //           loaiCV: "Lưu trữ",
+  //           phuongAn: "Tự động",
+  //           ptgn: "BAI-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //       ];
+  //       break;
+  //     case "01/03/2023-31/12/2024-BCC TTP 2024":
+  //       tariffData = [
+  //         {
+  //           id: 1,
+  //           select: false,
+  //           maBieuCuoc: "21H1",
+  //           dienGiai: "Bốc xếp container 2024",
+  //           huongCont: "Import/Export",
+  //           loaiHang: "General",
+  //           loaiCV: "Bốc xếp",
+  //           phuongAn: "Cẩu bờ",
+  //           ptgn: "TAU-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //         {
+  //           id: 2,
+  //           select: false,
+  //           maBieuCuoc: "21H2",
+  //           dienGiai: "Vận chuyển nội bộ 2024",
+  //           huongCont: "Internal",
+  //           loaiHang: "General",
+  //           loaiCV: "Vận chuyển",
+  //           phuongAn: "Xe nâng",
+  //           ptgn: "BAI-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //       ];
+  //       break;
+  //     case "01/07/2021-31/12/2022-BCC TTP 2022":
+  //       tariffData = [
+  //         {
+  //           id: 1,
+  //           select: false,
+  //           maBieuCuoc: "20H1",
+  //           dienGiai: "Bốc xếp container 2022",
+  //           huongCont: "Import/Export",
+  //           loaiHang: "General",
+  //           loaiCV: "Bốc xếp",
+  //           phuongAn: "Cẩu bờ",
+  //           ptgn: "TAU-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //       ];
+  //       break;
+  //     case "01/01/2020-30/06/2021-BCC TTP 2021":
+  //       tariffData = [
+  //         {
+  //           id: 1,
+  //           select: false,
+  //           maBieuCuoc: "19H1",
+  //           dienGiai: "Bốc xếp container 2021",
+  //           huongCont: "Import/Export",
+  //           loaiHang: "General",
+  //           loaiCV: "Bốc xếp",
+  //           phuongAn: "Cẩu bờ",
+  //           ptgn: "TAU-BAI",
+  //           loaiHinh: "Container",
+  //           noiNgoai: "Nội",
+  //         },
+  //       ];
+  //       break;
+  //     default:
+  //       tariffData = [];
+  //   }
+
+  //   setRowData(tariffData);
+  //   setTotal(tariffData.length);
+  // }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -1243,34 +1040,9 @@ export default function MauBieuCuocPage() {
                 }}
                 label={t("loaiBieuCuoc")}
                 allowClear
-                value={selectedTariffType}
-                onChange={(value) => {
-                  setSelectedTariffType(value);
-                  if (value) {
-                    updateRightTableData(value);
-                  } else {
-                    setRowData([]);
-                    setTotal(0);
-                  }
-                }}
-                options={[
-                  {
-                    label: "09/06/2025-15/06/2025-BCC TTP 2025",
-                    value: "09/06/2025-15/06/2025-BCC TTP 2025",
-                  },
-                  {
-                    label: "01/03/2023-31/12/2024-BCC TTP 2024",
-                    value: "01/03/2023-31/12/2024-BCC TTP 2024",
-                  },
-                  {
-                    label: "01/07/2021-31/12/2022-BCC TTP 2022",
-                    value: "01/07/2021-31/12/2022-BCC TTP 2022",
-                  },
-                  {
-                    label: "01/01/2020-30/06/2021-BCC TTP 2021",
-                    value: "01/01/2020-30/06/2021-BCC TTP 2021",
-                  },
-                ]}
+                value={selectedTemplate}
+                onChange={handleTemplateChange}
+                options={templateOptions}
               />
             </Col>
           </Row>
@@ -1310,19 +1082,22 @@ export default function MauBieuCuocPage() {
           />
         }
         content3={
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            gridRef={gridRefRight}
-            columnFlex={0}
-            rowSelection="multiple"
-            showSearch={true}
-            inputSearchProps={{
-              id: "filter-text-box-right",
-              placeholder: t("search"),
-              onInput: onFilterTextBoxChangedRight,
-            }}
-          />
+          <div>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onQuicksearch={handleQuicksearch}
+              gridRef={gridRefRight}
+              columnFlex={0}
+              rowSelection="multiple"
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box-right",
+                placeholder: t("search"),
+                onInput: onFilterTextBoxChangedRight,
+              }}
+            />
+          </div>
         }
       />
     </div>
