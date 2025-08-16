@@ -11,7 +11,7 @@ export interface ContainerData {
   createdAt?: string;
   updatedAt?: string;
   cntrNo: string;
-  cntrClass: string;
+  cntrClass?: string;
   bookingNo?: string;
   oprCd: string; // changed from oprCD
   localSztp: string;

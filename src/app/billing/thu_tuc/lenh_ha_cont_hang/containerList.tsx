@@ -769,7 +769,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       );
     };
 
-
     const foreignKeyMappings = [
       {
         field: "oprCd",
@@ -955,7 +954,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           for (let i = 0; i < count; i++) {
             newRows.push({
               unitKey: `${Date.now()}_${i}`,
-              cntrClass: "0",
               cntrNo: "",
               bookingNo: "",
               oprCd: "",
@@ -1077,9 +1075,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             onDelete: handleDelete,
             modalInitialCount: 1,
           }}
-         showExportExcel={true}
-        exportFileName="Mẫu-Quay-Job-Nhập-sà-lan.xlsx"
-        importComponent={importExcelComponent}
+          showExportExcel={true}
+          exportFileName="Mẫu-Quay-Job-Nhập-sà-lan.xlsx"
+          importComponent={importExcelComponent}
         />
 
         <CargoTypeModal

@@ -205,6 +205,7 @@ export default function ActachedServices({
       const attachedServices = containerToFeesMapping[containerId] || [];
       return {
         ...container,
+        cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
         attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
       };
     });
@@ -306,32 +307,39 @@ export default function ActachedServices({
                 );
                 // Mở modal để chọn container
                 handleOpenContainerModal(params.data.id);
-                             } else {
-                 // Nếu uncheck, reset về 0 và xóa mapping
-                 setFeeData((prev) =>
-                   prev.map((fee) => {
-                     if (fee.id === params.data.id) {
-                       const updatedFee = { ...fee, checkbox: false, quantity: 0 };
-                       return {
-                         ...updatedFee,
-                       };
-                     }
-                     return fee;
-                   })
-                 );
+              } else {
+                // Nếu uncheck, reset về 0 và xóa mapping
+                setFeeData((prev) =>
+                  prev.map((fee) => {
+                    if (fee.id === params.data.id) {
+                      const updatedFee = {
+                        ...fee,
+                        checkbox: false,
+                        quantity: 0,
+                      };
+                      return {
+                        ...updatedFee,
+                      };
+                    }
+                    return fee;
+                  })
+                );
 
-                 // Xóa mapping
-                 setFeeContainerMapping((prev) => {
-                   const newMapping = { ...prev };
-                   delete newMapping[params.data.id];
-                   return newMapping;
-                 });
+                // Xóa mapping
+                setFeeContainerMapping((prev) => {
+                  const newMapping = { ...prev };
+                  delete newMapping[params.data.id];
+                  return newMapping;
+                });
 
-                 // Clear selection trong modal nếu đang mở
-                 if (containerGridRef.current && selectedFeeId === params.data.id) {
-                   containerGridRef.current.api.deselectAll();
-                 }
-               }
+                // Clear selection trong modal nếu đang mở
+                if (
+                  containerGridRef.current &&
+                  selectedFeeId === params.data.id
+                ) {
+                  containerGridRef.current.api.deselectAll();
+                }
+              }
             }}
           />
         ),
@@ -469,10 +477,14 @@ export default function ActachedServices({
   useEffect(() => {
     if (isContainerModalVisible && selectedFeeId && containerGridRef.current) {
       const selectedContainerIds = feeContainerMapping[selectedFeeId];
-      const currentFee = feeData.find(fee => fee.id === selectedFeeId);
+      const currentFee = feeData.find((fee) => fee.id === selectedFeeId);
 
       // Chỉ select container nếu checkbox đang được check
-      if (currentFee?.checkbox && selectedContainerIds && selectedContainerIds.length > 0) {
+      if (
+        currentFee?.checkbox &&
+        selectedContainerIds &&
+        selectedContainerIds.length > 0
+      ) {
         setTimeout(() => {
           const api = containerGridRef.current?.api;
           if (api) {
