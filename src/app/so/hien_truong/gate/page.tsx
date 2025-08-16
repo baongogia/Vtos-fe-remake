@@ -76,6 +76,8 @@ export default function Page() {
   >([]);
   const [formContainer] = Form.useForm();
   const [containerNo, setContainerNo] = useState<string>("");
+  const [eirNo, setEirNo] = useState<string>("");
+  const [pinCode, setPinCode] = useState<string>("");
   const [containerDetailSelected, setContainerDetailSelected] =
     useState<ContainerInfoDetail>();
   const lastTruckNoRef = useRef<string>("");
@@ -84,6 +86,30 @@ export default function Page() {
 
   // Add responsive state
   const [isMobile, setIsMobile] = useState(false);
+
+  // Helper function to update input fields from container detail
+  const updateInputFieldsFromContainer = (
+    containerDetail: ContainerInfoDetail,
+    searchType?: "cntr" | "eir" | "pin"
+  ) => {
+    // Chỉ cập nhật các trường không phải là trường đang được sử dụng để tìm kiếm
+    if (searchType !== "cntr") {
+      setContainerNo(containerDetail.cntrNo || "");
+    }
+    if (searchType !== "eir") {
+      setEirNo(containerDetail.eirNo || "");
+    }
+    if (searchType !== "pin") {
+      setPinCode(containerDetail.pinCd || "");
+    }
+
+    // Nếu không có searchType (như khi chọn từ modal), cập nhật tất cả
+    if (!searchType) {
+      setContainerNo(containerDetail.cntrNo || "");
+      setEirNo(containerDetail.eirNo || "");
+      setPinCode(containerDetail.pinCd || "");
+    }
+  };
 
   // Handle window resize for responsive design
   useEffect(() => {
@@ -315,7 +341,7 @@ export default function Page() {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
               setContainerDetailSelected(containerDetail);
-              setContainerNo(selectedRow.cntrNo);
+              updateInputFieldsFromContainer(containerDetail); 
               // Get equipment position after setting container details
               await getEPosition(containerDetail);
               showSuccess(t("success.containerInfoLoaded"));
@@ -385,20 +411,60 @@ export default function Page() {
     }
   };
 
-  const handleKeyDown = async () => {
+  const handleKeyDown = async (searchType?: "cntr" | "eir" | "pin") => {
     try {
-      if (containerNo) {
+      let searchValue = "";
+
+      if (searchType === "cntr" && containerNo.trim()) {
+        searchValue = containerNo.trim();
+      } else if (searchType === "eir" && eirNo.trim()) {
+        searchValue = eirNo.trim();
+      } else if (searchType === "pin" && pinCode.trim()) {
+        searchValue = pinCode.trim();
+      } else {
+        if (containerNo.trim()) {
+          searchValue = containerNo.trim();
+        } else if (eirNo.trim()) {
+          searchValue = eirNo.trim();
+        } else if (pinCode.trim()) {
+          searchValue = pinCode.trim();
+        }
+      }
+
+      if (searchValue) {
         const typeGate = selectedGate.includes("IN") ? "I" : "O";
-        const res = await getGateInOutInformation(typeGate, containerNo);
+
+        let res;
+        if (searchType === "cntr") {
+          res = await getGateInOutInformation(typeGate, searchValue);
+        } else if (searchType === "pin") {
+          res = await getGateInOutInformation(typeGate, "", searchValue);
+        } else if (searchType === "eir") {
+          res = await getGateInOutInformation(
+            typeGate,
+            "",
+            undefined,
+            searchValue
+          );
+        } else {
+          // Fallback cho trường hợp không có searchType
+          res = await getGateInOutInformation(typeGate, searchValue);
+        }
+
         if (res.data.data && res.data.data.length > 0) {
           const containerDetail = res.data.data[0];
           setContainerDetailSelected(containerDetail);
+          updateInputFieldsFromContainer(containerDetail, searchType);
           // Wait for the state to update and then get position
           await getEPosition(containerDetail);
           showSuccess(t("success.containerInfoLoaded"));
         } else {
           showWarning(t("noData"));
         }
+      } else {
+        showWarning(
+          "Vui lòng nhập ít nhất một trong các trường: Container No, EIR No, hoặc PIN Code"
+        );
       }
     } catch (error: any) {
       showError(t("errorFetchingGateData"));
@@ -737,6 +803,8 @@ export default function Page() {
                     setRowDataContainerInOutInfo([]);
                     setContainerDetailSelected(undefined);
                     setContainerNo("");
+                    setEirNo("");
+                    setPinCode("");
                     setSearch("");
                     showSuccess(t("refreshSuccess"));
                   }}
@@ -1132,7 +1200,20 @@ export default function Page() {
                             <CInputLabel
                               label={t("queryInfo.pinNumber")}
                               name="pinNumber"
-                              value={containerDetailSelected?.pinCd ?? ""}
+                              value={pinCode}
+                              onChange={(e) => {
+                                setPinCode(e.target.value);
+                                // Clear other fields when typing in this field
+                                if (e.target.value && (containerNo || eirNo)) {
+                                  setContainerNo("");
+                                  setEirNo("");
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleKeyDown("pin");
+                                }
+                              }}
                             />
                           </Col>
                           <Col
@@ -1145,7 +1226,23 @@ export default function Page() {
                             <CInputLabel
                               label={t("queryInfo.orderNumber")}
                               name="orderNumber"
-                              value={containerDetailSelected?.eirNo ?? ""}
+                              value={eirNo}
+                              onChange={(e) => {
+                                setEirNo(e.target.value);
+                                // Clear other fields when typing in this field
+                                if (
+                                  e.target.value &&
+                                  (containerNo || pinCode)
+                                ) {
+                                  setContainerNo("");
+                                  setPinCode("");
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleKeyDown("eir");
+                                }
+                              }}
                             />
                           </Col>
                         </Row>
@@ -1161,10 +1258,17 @@ export default function Page() {
                               label={t("queryInfo.containerNumber")}
                               name="containerNumber"
                               value={containerNo}
-                              onChange={(e) => setContainerNo(e.target.value)}
+                              onChange={(e) => {
+                                setContainerNo(e.target.value);
+                                // Clear other fields when typing in this field
+                                if (e.target.value && (eirNo || pinCode)) {
+                                  setEirNo("");
+                                  setPinCode("");
+                                }
+                              }}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") {
-                                  handleKeyDown();
+                                  handleKeyDown("cntr");
                                 }
                               }}
                             />

@@ -142,15 +142,18 @@ export const getListContainerByGate = (cntrNo?: string) => {
 
 export const getGateInOutInformation = (
   typeGate: string,
-  cntrNo: string,
+  cntrNo?: string,
   pinCode?: string,
   eirNo?: string
 ) => {
-  let url = `/v1/so/gate/gate-in-out-information?typeGate=${typeGate}&cntrNo=${cntrNo}`;
-  if (pinCode !== undefined) {
+  let url = `/v1/so/gate/gate-in-out-information?typeGate=${typeGate}`;
+  if (cntrNo !== undefined && cntrNo !== "") {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (pinCode !== undefined && pinCode !== "") {
     url += `&pinCode=${pinCode}`;
   }
-  if (eirNo !== undefined) {
+  if (eirNo !== undefined && eirNo !== "") {
     url += `&eirNo=${eirNo}`;
   }
   return api.get(url);
