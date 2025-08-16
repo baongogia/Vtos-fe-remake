@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React from "react";
-import "./TemplateOrder.scss";
+import "./TemplateOrderLift.scss";
 
 interface ContainerLiftInfo {
   container: string;
@@ -154,7 +154,7 @@ const TemplateOrderLift = React.forwardRef<
         {/* Row 3 */}
         <div className="form-row">
           <div className="form-field">
-            <span className="field-label">Phương xa chuyến:</span>
+            <span className="field-label">Phương thức vận chuyển:</span>
             <span className="field-value">{phuongXa}</span>
           </div>
           <div className="form-field">

@@ -175,7 +175,7 @@ export default function UnloadCont() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status: isOrderSaved ? ("error" as const) : undefined,
+      // status: isOrderSaved ? ("error" as const) : undefined, // Comment lại để luôn tick xanh
     },
     {
       title: "Xác nhận",
@@ -229,6 +229,8 @@ export default function UnloadCont() {
       }
     } else if (currentStep === 1) {
       setCurrentStep(currentStep + 1);
+    } else if (currentStep === 2) {
+      setCurrentStep(currentStep + 1);
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     }
@@ -236,10 +238,15 @@ export default function UnloadCont() {
 
   const handlePrev = () => {
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-      // Reset trạng thái đã lưu khi quay lại từ step xác nhận
-      if (currentStep === 3) {
-        setIsOrderSaved(false);
+      // Nếu đang ở step 3 (xác nhận) và đã thanh toán thành công, quay về step 0 và clear hết
+      if (currentStep === 3 && isOrderSaved) {
+        handleCreateNewOrder();
+      } else {
+        setCurrentStep(currentStep - 1);
+        // Reset trạng thái đã lưu khi quay lại từ step xác nhận
+        if (currentStep === 3) {
+          setIsOrderSaved(false);
+        }
       }
     }
   };
@@ -257,7 +264,8 @@ export default function UnloadCont() {
     setCurrentStep(0); // Quay về bước đầu tiên (step 0)
     setOrderCode("");
     setIsOrderSaved(false); // Reset trạng thái đã lưu
-    // setFormData(null); // Reset form data
+    setSelectedPayerItem(null); 
+    setCurrentPayload(null); 
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
@@ -298,14 +306,14 @@ export default function UnloadCont() {
     };
     const res = await createLenhHaContHang(payloadWithShipKey);
     setIsOrderSaved(true);
-    const tempOrderCode = res.data.pinCode || `ORDER_${Date.now()}`;
-    setOrderCode(tempOrderCode);
+    const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
+    setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
     setCurrentStep(3); // Chuyển đến step 3
   };
 
   const handlePayment = () => {
     setIsOrderSaved(false);
-    setCurrentStep(3); // Chuyển đến step xác nhận (confirmation)
+    setCurrentStep(2);
   };
 
   const renderStepContent = () => {
@@ -369,8 +377,8 @@ export default function UnloadCont() {
                 type="primary"
                 size="large"
                 onClick={() => {
-                  const finalOrderCode = `ORDER_${Date.now()}`;
-                  setOrderCode(finalOrderCode);
+                  const finalPinCode = `PIN_${Date.now()}`;
+                  setOrderCode(finalPinCode);
                   setIsOrderSaved(true); // Đánh dấu đã hoàn thành thanh toán
                 }}
               >
@@ -431,19 +439,38 @@ export default function UnloadCont() {
 
                 {currentStep === 1 ? (
                   <div>
-                    <Button
-                      style={{ cursor: "pointer", marginLeft: "8px" }}
-                      onClick={handleSaveOrder}
-                    >
-                      Lưu lệnh
-                    </Button>
-                    <Button
-                      type="primary"
-                      style={{ cursor: "pointer", marginLeft: "8px" }}
-                      onClick={handlePayment}
-                    >
-                      Thanh toán
-                    </Button>
+                    {!selectedPayerItem ? (
+                      <>
+                        <Button
+                          style={{ cursor: "pointer", marginLeft: "8px" }}
+                          disabled
+                        >
+                          Lưu thu sau
+                        </Button>
+                        <Button
+                          type="primary"
+                          style={{ cursor: "pointer", marginLeft: "8px" }}
+                          disabled
+                        >
+                          Tính cước
+                        </Button>
+                      </>
+                    ) : selectedPayerItem?.paymentType === "Thu sau" ? (
+                      <Button
+                        style={{ cursor: "pointer", marginLeft: "8px" }}
+                        onClick={handleSaveOrder}
+                      >
+                        Lưu thu sau
+                      </Button>
+                    ) : (
+                      <Button
+                        type="primary"
+                        style={{ cursor: "pointer", marginLeft: "8px" }}
+                        onClick={handlePayment}
+                      >
+                        Tính cước
+                      </Button>
+                    )}
                   </div>
                 ) : currentStep < steps.length - 1 ? (
                   <Button

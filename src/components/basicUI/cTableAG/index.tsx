@@ -1124,6 +1124,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Tính toán dữ liệu hiển thị theo trang
   const pagedData = useMemo(() => {
     const data = isFiltered ? filteredData : rowData;
+    if (pagination) {
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      return data.slice(start, end);
+    }
     return data;
   }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize]);
 
@@ -1370,7 +1375,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             current={currentPage}
             pageSize={pageSize}
             total={
-              typeof total === "number"
+              typeof total === "number" && total > 0
                 ? total
                 : isFiltered
                 ? filteredData.length
