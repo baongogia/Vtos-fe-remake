@@ -29,10 +29,12 @@ interface ContainerListProps {
   rowData: ContainerData[];
   setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
   selectedPayer?: string;
+  onPaymentComplete?: (generatedOrderCode: string) => void;
 }
 
 export interface ContainerListRef {
   validateRows: () => boolean;
+  resetData: () => void;
 }
 
 const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function ContainerList({
@@ -135,6 +137,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
       headerName: t("soCont"),
       editable: true,
       filter: true,
+      cellEditorParams: { maxLength: 11 },
       valueSetter: (params: any) => {
         if (params.newValue) {
           params.data.cntrNo = params.newValue.toUpperCase();
@@ -499,6 +502,16 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
         return false;
       }
       return true;
+    },
+    resetData: () => {
+      setRowData([]);
+      setDuplicateCusIDs([]);
+      setRowSelected(0);
+      setValidationErrors([]);
+      setRowOptions({});
+      if (gridRef.current && gridRef.current.api) {
+        gridRef.current.api.clearFocusedCell();
+      }
     },
   }));
 

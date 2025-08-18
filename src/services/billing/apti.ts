@@ -124,34 +124,40 @@ export const getBieuCuocChuan = (
 export const calculatePayment = (data: CalculatePaymentRequest) => {
   return api.post("/v1/billing/tinh-cuoc", data);
 };
-
+// Biểu cước chuẩn
 export const createTariffStandard = (data: dtoBieuCuoc) => {
-  return api.post("/v1/billing/danh-muc/tariff-standard", data);
+  return api.post("/v1/billing/bieu-cuoc/tariff-standard", data);
 };
 
 export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
-  return api.put(`/v1/billing/danh-muc/tariff-standard/${id}`, data);
+  return api.put(`/v1/billing/bieu-cuoc/tariff-standard/${id}`, data);
 };
 
 export const deleteMauBieuCuoc = (id: string) => {
-  return api.delete(`v1//billing/danh-muc/tariff-standard/${id}`);
+  return api.delete(`/v1//billing/bieu-cuoc/tariff-standard/${id}`);
 };
 
+// Mã biểu cước
 export const getTariffCodes = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/billing/danh-muc/tariff-code${queryString}`);
+  return api.get(`/v1/billing/bieu-cuoc/tariff-code${queryString}`);
+};
+
+export const getDropdownTariffCodes = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/tariff-code${queryString}`);
 };
 
 export const createTariffCode = (data: dtoTariffCode) => {
-  return api.post("/v1/billing/danh-muc/tariff-code", data);
+  return api.post("/v1/billing/bieu-cuoc/tariff-code", data);
 };
 
 export const updateTariffCode = (id: string, data: dtoTariffCode) => {
-  return api.put(`/v1//billing/danh-muc/tariff-code/${id}`, data);
+  return api.put(`/v1//billing/bieu-cuoc/tariff-code/${id}`, data);
 };
 
 export const deleteTariffCode = (id: string) => {
-  return api.delete(`/v1//billing/danh-muc/tariff-code/${id}`);
+  return api.delete(`/v1//billing/bieu-cuoc/tariff-code/${id}`);
 };
 //createLenh
 export const createLenhHaContHang = (data: any) => {

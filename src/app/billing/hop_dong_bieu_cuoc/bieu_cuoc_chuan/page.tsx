@@ -46,7 +46,7 @@ import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/bu
 import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
 import "./index.scss";
 import { getMauBieuCuoc } from "@/services/selectTableApi";
-import { getBieuCuocChuan, createTariffStandard, updateTariffStandard, deleteMauBieuCuoc } from "@/services/billing/apti";
+import { getBieuCuocChuan, createTariffStandard, updateTariffStandard, deleteMauBieuCuoc, getDropdownTariffCodes } from "@/services/billing/apti";
 interface FormValues {
   template: string;
   startDate: dayjs.Dayjs | null;
@@ -107,6 +107,9 @@ export default function BieuCuocChuanPage() {
   const [deliveryMode, setDeliveryModeOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án
+  const [tariffCodeOptions, setTariffCodeOptions] = useState<
+    { label: string; value: string; description?: string }[]
+  >([]);
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
@@ -135,12 +138,28 @@ export default function BieuCuocChuanPage() {
     }
   }, []);
   useEffect(() => {
+    const fetchTariffCodes = async () => {
+      try {
+        const res = await getDropdownTariffCodes();
+        const options = (res?.data?.data || []).map((item: any) => ({
+          label: item.label,
+          value: item.value,
+          description: item.description,
+        }));
+        setTariffCodeOptions(options);
+      } catch (error) {
+        console.error("Error fetching tariff codes:", error);
+      }
+    };
+    fetchTariffCodes();
+  }, []);
+  useEffect(() => {
     const fetchFiter = async () => {
       try {
         const res = await getMauBieuCuoc();
         const opptions = res.data.data.map((item: any) => ({
-          label: item.tariffTemplate,
-          value: item.tariffTemplate,
+          label: (item.tariffTemplate || "").replace("NA", "").trim() || "",
+          value: (item.tariffTemplate || "").replace("NA", "").trim() || "",
         }));
         setTemplateOptions(opptions);
       } catch (error) {
@@ -194,12 +213,13 @@ export default function BieuCuocChuanPage() {
         endDate,
         reference,
       });
-      const fromDate = startDate
-        ? startDate.toISOString()
-        : dayjs().toISOString();
-      const toDate = endDate ? endDate.toISOString() : dayjs().toISOString();
+      const toUtcStartOfDay = (d: dayjs.Dayjs) =>
+        new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
+      const now = dayjs();
+      const fromDate = startDate ? toUtcStartOfDay(startDate) : toUtcStartOfDay(now);
+      const toDate = endDate ? toUtcStartOfDay(endDate) : toUtcStartOfDay(now);
       const searchFilter: any = [
-        { key: "limit", type: "=", value: pageSize },
+        { key: "limit", type: "=", value: pageSize }, 
         { key: "offset", type: "=", value: offset },
       ];
       const res = await getBieuCuocChuan(
@@ -236,7 +256,6 @@ export default function BieuCuocChuanPage() {
       setSelectedTemplate(value);
 
       if (value) {
-        // Parse the template value to extract dates and reference
         const parts = value.split("-");
         if (parts.length >= 3) {
           const startDateStr = parts[0].trim();
@@ -311,7 +330,7 @@ export default function BieuCuocChuanPage() {
           { field: "dMethodCD", label: t("ptgn") },
           { field: "transitCode", label: t("loaiHinh") },
           { field: "isLocal", label: t("noiNgoai") },
-          {field: "cntrJobType", label: t("phuongAn")}
+          { field: "cntrJobType", label: t("phuongAn") }
         ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -326,10 +345,10 @@ export default function BieuCuocChuanPage() {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -352,48 +371,51 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("maBieuCuoc"),
         editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: tariffCodeOptions,
+        },
+        valueFormatter: (params) => {
+          const found = tariffCodeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "tariffCode", params);
-        },
-        valueSetter: (params) => {
-          if (params.newValue) {
-            params.data.tariffCode = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
         },
       },
       {
         field: "tariffName",
         headerName: t("dienGiai"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "tariffName", params);
+        editable: false,
+        valueGetter: (params: any) => {
+          const opt = tariffCodeOptions.find(
+            (o) => o.value === params.data?.tariffCode
+          );
+          return opt?.description ?? (params.data.tariffCode ? params.data.tariffName : null);
         },
       },
-             {
-         field: "cntrClassCD",
-         headerClass: "header-with-asterisk",
-         headerName: t("huongCont"),
-         editable: true,
-         cellEditor: AntdSelectCellEditor,
-         type: "string",
-         cellEditorParams: {
-           values: cntrClassOptions,
-         },
-         valueFormatter: (params) => {
-           const found = cntrClassOptions.find(
-             (item) => item.value === params.value
-           );
-           return found ? found.label : params.value;
-         },
-         cellStyle: (params) => {
-           const itemId = params.data ? getItemId(params.data) : "";
-           return itemErrorCellStyle(itemId, "cntrClassCD", params);
-         },
-       },
+      {
+        field: "cntrClassCD",
+        headerClass: "header-with-asterisk",
+        headerName: t("huongCont"),
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        type: "string",
+        cellEditorParams: {
+          values: cntrClassOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrClassCD", params);
+        },
+      },
       {
         field: "cargoType",
         headerClass: "header-with-asterisk",
@@ -415,27 +437,27 @@ export default function BieuCuocChuanPage() {
           return itemErrorCellStyle(itemId, "cargoType", params);
         },
       },
-             {
-         field: "jobCode",
-         headerClass: "header-with-asterisk",
-         headerName: t("loaiCV"),
-         editable: true,
-         cellEditor: AntdSelectCellEditor,
-         type: "string",
-         cellEditorParams: {
-           values: allJobTypeOptions,
-         },
-         valueFormatter: (params) => {
-           const found = allJobTypeOptions.find(
-             (item) => item.value === params.value
-           );
-           return found ? found.label : params.value;
-         },
-         cellStyle: (params) => {
-           const itemId = params.data ? getItemId(params.data) : "";
-           return itemErrorCellStyle(itemId, "jobCode", params);
-         },
-       },
+      {
+        field: "jobCode",
+        headerClass: "header-with-asterisk",
+        headerName: t("loaiCV"),
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        type: "string",
+        cellEditorParams: {
+          values: allJobTypeOptions,
+        },
+        valueFormatter: (params) => {
+          const found = allJobTypeOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "jobCode", params);
+        },
+      },
       {
         field: "cntrJobType",
         headerClass: "header-with-asterisk",
@@ -733,11 +755,20 @@ export default function BieuCuocChuanPage() {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-      
+      // Split logic disabled per request. Edits will update the current row directly.
+
       validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
-      
+      if (fieldName === "tariffCode") {
+        const selected = tariffCodeOptions.find((o) => o.value === newValue);
+        setRowData((prev) =>
+          prev.map((row) =>
+            getItemId(row) === itemId ? { ...row, tariffName: selected?.description || "" } : row
+          )
+        );
+      }
+
       setChangedValues((prevChangedValues) => {
-        const rowId = id || event.data.unitKey;
+        const rowId = id;
         if (!rowId) return prevChangedValues;
 
         const existingItemIndex = prevChangedValues.findIndex(
@@ -765,7 +796,7 @@ export default function BieuCuocChuanPage() {
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-        
+
 
 
         if (gridRef.current && gridRef.current.api) {
@@ -778,7 +809,7 @@ export default function BieuCuocChuanPage() {
         return updatedRows;
       });
     },
-    [rowData, mes, validateField]
+    [rowData, mes, validateField, tariffCodeOptions]
   );
 
   // !! Step 7
@@ -874,7 +905,7 @@ export default function BieuCuocChuanPage() {
     }
   );
 
-    // !! Step 8
+  // !! Step 8
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       // if (duplicateCusIDs.length > 0) {
@@ -894,7 +925,7 @@ export default function BieuCuocChuanPage() {
         }
 
         if (changedValues.length > 0) {
-          const updatedRows = editedRows.filter((row) => 
+          const updatedRows = editedRows.filter((row) =>
             changedValues.some(change => change.id === row.id)
           );
           allRowsToValidate = [...allRowsToValidate, ...updatedRows];
@@ -909,8 +940,8 @@ export default function BieuCuocChuanPage() {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => (invalidRow.unitKey && invalidRow.unitKey === row.unitKey) || 
-                                (invalidRow.id && invalidRow.id === row.id)
+                (invalidRow) => (invalidRow.unitKey && invalidRow.unitKey === row.unitKey) ||
+                  (invalidRow.id && invalidRow.id === row.id)
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
@@ -929,7 +960,7 @@ export default function BieuCuocChuanPage() {
             }
           }
 
-          return; 
+          return;
         }
 
         if (newRows.length > 0) {
@@ -942,6 +973,12 @@ export default function BieuCuocChuanPage() {
               ) as dtoBieuCuoc;
               // Xóa unitKey trước khi gửi API
               delete filteredRow.unitKey;
+              if (!filteredRow.fromDate && startDate) {
+                filteredRow.fromDate = startDate.toISOString();
+              }
+              if (!filteredRow.toDate && endDate) {
+                filteredRow.toDate = endDate.toISOString();
+              }
               await createTariffStandard(filteredRow);
             })
           );
@@ -957,7 +994,14 @@ export default function BieuCuocChuanPage() {
               if (change.id && change.data) {
                 const rowToUpdate = editedRows.find(row => row.id === change.id);
                 if (rowToUpdate) {
-                  const updatedData = { ...rowToUpdate, ...change.data };
+                  const ensuredFromDate = rowToUpdate.fromDate || (startDate ? startDate.toISOString() : undefined);
+                  const ensuredToDate = rowToUpdate.toDate || (endDate ? endDate.toISOString() : undefined);
+                  const updatedData = {
+                    ...rowToUpdate,
+                    ...change.data,
+                    fromDate: ensuredFromDate,
+                    toDate: ensuredToDate,
+                  };
                   await updateTariffStandard(change.id, updatedData);
                 }
               }
@@ -1007,13 +1051,17 @@ export default function BieuCuocChuanPage() {
   // Handler for adding rows
   const handleModalOk = useCallback(
     (count: number) => {
+      if (!selectedTemplate && (!startDate || !endDate)) {
+        showWarning(`${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}`);
+        return;
+      }
       if (count > 0) {
         setIsAddingRows(true);
-        setIsInitialLoad(false); 
-        
+        setIsInitialLoad(false);
+
         const fromDateStr = startDate ? startDate.toISOString() : "";
         const toDateStr = endDate ? endDate.toISOString() : "";
-        
+
         const newRows: dtoBieuCuoc[] = Array.from(
           { length: count },
           (_, i) => ({
@@ -1059,7 +1107,7 @@ export default function BieuCuocChuanPage() {
         showError(mes("error.invalidRowCount"));
       }
     },
-    [mes, startDate, endDate]
+    [mes, startDate, endDate, selectedTemplate, t]
   );
 
   // !! Step 11
@@ -1167,7 +1215,10 @@ export default function BieuCuocChuanPage() {
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item name="dateRange">
+                  <Form.Item
+                    name="dateRange"
+                    rules={!selectedTemplate ? [{ required: true, message: `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}` }] : []}
+                  >
                     <CRangePicker
                       placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
                       style={{ width: "100%", height: "36px" }}

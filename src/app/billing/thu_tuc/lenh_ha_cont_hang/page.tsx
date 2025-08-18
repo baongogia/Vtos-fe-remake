@@ -175,7 +175,10 @@ export default function UnloadCont() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      // status: isOrderSaved ? ("error" as const) : undefined, // Comment lại để luôn tick xanh
+      status:
+      selectedPayerItem?.paymentType === "Thu sau" && currentStep >= 2
+        ? ("error" as const)
+        : undefined,
     },
     {
       title: "Xác nhận",
@@ -429,13 +432,15 @@ export default function UnloadCont() {
                 }}
               ></div>
               <div className="navigation-buttons">
-                <Button
-                  onClick={handlePrev}
-                  style={{ cursor: "pointer" }}
-                  disabled={currentStep === 0}
-                >
-                  {t("back")}
-                </Button>
+                {currentStep < steps.length - 1 && (
+                  <Button
+                    onClick={handlePrev}
+                    style={{ cursor: "pointer" }}
+                    disabled={currentStep === 0}
+                  >
+                    {t("back")}
+                  </Button>
+                )}
 
                 {currentStep === 1 ? (
                   <div>
