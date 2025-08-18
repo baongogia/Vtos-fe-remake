@@ -33,6 +33,8 @@ import { DraggableData, DraggableEvent } from "react-draggable";
 import { LuSquareMousePointer } from "react-icons/lu";
 import { SlSizeActual } from "react-icons/sl";
 import { TiDeleteOutline } from "react-icons/ti";
+import { AiOutlineZoomIn, AiOutlineZoomOut } from "react-icons/ai";
+import { MdOutlineZoomOutMap } from "react-icons/md";
 import { useSelector } from "react-redux";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
@@ -109,7 +111,6 @@ const sizeConfigs = {
   },
 };
 
-// const dataDetail2: ContainerData[] = [
 //   {
 //     id: "3803",
 //     cntrNo: "NTAU0000002",
@@ -405,6 +406,11 @@ export default function DisplayEntireBlock() {
 
   const [getOpr, setOpr] = useState<any[]>([]);
 
+  // Zoom state for content3
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const minZoomLevel = 0.5;
+  const maxZoomLevel = 3;
+
   const fetchFilterData = useCallback(async () => {
     try {
       const resOpr = await getOperatorYard();
@@ -571,6 +577,60 @@ export default function DisplayEntireBlock() {
     setShowJobTable(true);
     fetchJobData(newMode);
   };
+
+  // Zoom functions for content3
+  const handleZoomIn = useCallback(() => {
+    setZoomLevel((prev) => Math.min(prev + 0.2, maxZoomLevel));
+  }, [maxZoomLevel]);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomLevel((prev) => Math.max(prev - 0.2, minZoomLevel));
+  }, [minZoomLevel]);
+
+  const handleZoomReset = useCallback(() => {
+    setZoomLevel(1);
+  }, []);
+
+  // Handle wheel zoom on content3
+  const handleWheelZoom = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        setZoomLevel((prev) =>
+          Math.min(Math.max(prev + delta, minZoomLevel), maxZoomLevel)
+        );
+      }
+    },
+    [minZoomLevel, maxZoomLevel]
+  );
+
+  // Handle keyboard shortcuts for zoom
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case "=":
+          case "+":
+            e.preventDefault();
+            handleZoomIn();
+            break;
+          case "-":
+          case "_":
+            e.preventDefault();
+            handleZoomOut();
+            break;
+          case "0":
+            e.preventDefault();
+            handleZoomReset();
+            break;
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [handleZoomIn, handleZoomOut, handleZoomReset]);
   // Brushing color
   const handleBrushCells = useCallback(
     (blockBayKey: string, cellKeys: string[], color: string | "delete") => {
@@ -823,6 +883,7 @@ export default function DisplayEntireBlock() {
         mxtier: Number(item.mxtier),
         x: Number(item.x),
         y: Number(item.y),
+        deg: Number(item.deg),
       }));
 
       setDataAllBlock(transformedBlocks);
@@ -1160,6 +1221,37 @@ export default function DisplayEntireBlock() {
           position: "relative",
         }}
       >
+        {/* Zoom Controls */}
+        {viewMode === "blocks" && (
+          <div className="zoom-controls">
+            <div className="zoom-controls__label">
+              Zoom: {Math.round(zoomLevel * 100)}%
+            </div>
+            <button
+              onClick={handleZoomIn}
+              disabled={zoomLevel >= maxZoomLevel}
+              className="zoom-controls__button"
+              title="Zoom In (Ctrl + Mouse Wheel Up / Ctrl + +)"
+            >
+              <AiOutlineZoomIn size={16} />
+            </button>
+            <button
+              onClick={handleZoomOut}
+              disabled={zoomLevel <= minZoomLevel}
+              className="zoom-controls__button"
+              title="Zoom Out (Ctrl + Mouse Wheel Down / Ctrl + -)"
+            >
+              <AiOutlineZoomOut size={16} />
+            </button>
+            <button
+              onClick={handleZoomReset}
+              className="zoom-controls__button"
+              title="Reset Zoom to 100% (Ctrl + 0)"
+            >
+              <MdOutlineZoomOutMap size={16} />
+            </button>
+          </div>
+        )}
         {/* Hiển thị toàn bộ các block - mode = blocks */}
         {viewMode === "blocks" && (
           <>
@@ -1218,6 +1310,7 @@ export default function DisplayEntireBlock() {
                 <div
                   ref={content3Ref}
                   className="content3"
+                  onWheel={handleWheelZoom}
                   style={{
                     position: "relative",
                     width: "100%",
@@ -1227,86 +1320,102 @@ export default function DisplayEntireBlock() {
                     padding: "20px",
                   }}
                 >
-                  {/* Display all block */}
-                  {(dataAllBlock ?? []).map(
-                    (block: BlockData, index: number) => {
-                      // Tính toán vị trí hiển thị từ tọa độ gốc và scroll hiện tại
-                      const scrollContainer = content3Ref.current;
-                      const scrollOffsetX = scrollContainer
-                        ? scrollContainer.scrollLeft
-                        : 0;
-                      const scrollOffsetY = scrollContainer
-                        ? scrollContainer.scrollTop
-                        : 0;
+                  {/* Scaled content wrapper */}
+                  <div
+                    style={{
+                      transform: `scale(${zoomLevel})`,
+                      transformOrigin: "0 0",
+                      width: `${100 / zoomLevel}%`,
+                      height: `${100 / zoomLevel}%`,
+                      position: "relative",
+                      transition: "transform 0.15s ease-out",
+                    }}
+                  >
+                    {/* Display all block */}
+                    {(dataAllBlock ?? []).map(
+                      (block: BlockData, index: number) => {
+                        // Tính toán vị trí hiển thị từ tọa độ gốc và scroll hiện tại
+                        const scrollContainer = content3Ref.current;
+                        const scrollOffsetX = scrollContainer
+                          ? scrollContainer.scrollLeft
+                          : 0;
+                        const scrollOffsetY = scrollContainer
+                          ? scrollContainer.scrollTop
+                          : 0;
 
-                      const originalPos =
-                        originalBlockPositions[String(block.id)];
-                      const displayX = originalPos
-                        ? Math.max(0, originalPos.x - scrollOffsetX)
-                        : block.x;
-                      const displayY = originalPos
-                        ? Math.max(0, originalPos.y - scrollOffsetY)
-                        : block.y;
+                        const originalPos =
+                          originalBlockPositions[String(block.id)];
+                        const displayX = originalPos
+                          ? Math.max(0, originalPos.x - scrollOffsetX)
+                          : block.x;
+                        const displayY = originalPos
+                          ? Math.max(0, originalPos.y - scrollOffsetY)
+                          : block.y;
 
-                      const displayBlock = {
-                        ...block,
-                        x: displayX,
-                        y: displayY,
-                      };
+                        const displayBlock = {
+                          ...block,
+                          x: displayX,
+                          y: displayY,
+                        };
 
-                      return (
-                        <BlockDraggable
-                          key={`${block.id}-${scrollPosition.x}-${scrollPosition.y}`}
-                          block={displayBlock}
-                          index={index}
-                          searchContainer={searchContainer}
-                          color={bgColor}
-                          tempBlockPosition={tempBlockPosition}
-                          handleDragStart={handleDragStart}
-                          isDraggable={isDraggable}
-                          loadedBlocks={loadedBlocks}
-                          loadedBays={loadedBays}
-                          handleDragEnd={handleDragEnd}
-                          setSelectedBlock={setSelectedBlock}
-                          setSelectedBay={setSelectedBay}
-                          setViewMode={setViewMode}
-                          allCellColors={allCellColors}
-                          combinedData={combinedData}
-                          sizeSmall={sizeConfigs.sizeSmall}
-                          radioFilter={previewData}
-                          viewMode={viewMode}
-                        />
-                      );
-                    }
-                  )}
+                        return (
+                          <BlockDraggable
+                            key={`${block.id}-${scrollPosition.x}-${scrollPosition.y}`}
+                            block={displayBlock}
+                            index={index}
+                            searchContainer={searchContainer}
+                            color={bgColor}
+                            tempBlockPosition={tempBlockPosition}
+                            handleDragStart={handleDragStart}
+                            isDraggable={isDraggable}
+                            loadedBlocks={loadedBlocks}
+                            loadedBays={loadedBays}
+                            handleDragEnd={handleDragEnd}
+                            setSelectedBlock={setSelectedBlock}
+                            setSelectedBay={setSelectedBay}
+                            setViewMode={setViewMode}
+                            allCellColors={allCellColors}
+                            combinedData={combinedData}
+                            sizeSmall={sizeConfigs.sizeSmall}
+                            radioFilter={previewData}
+                            viewMode={viewMode}
+                          />
+                        );
+                      }
+                    )}
 
-                  {/* Display all area */}
-                  {areaData &&
-                    areaData.map((area: AreaData, index: number) => {
-                      const scrollContainer = content3Ref.current;
-                      const scrollOffsetX = scrollContainer
-                        ? scrollContainer.scrollLeft
-                        : 0;
-                      const scrollOffsetY = scrollContainer
-                        ? scrollContainer.scrollTop
-                        : 0;
-                      const displayX = Math.max(0, area.x - scrollOffsetX);
-                      const displayY = Math.max(0, area.y - scrollOffsetY);
-                      const displayArea = { ...area, x: displayX, y: displayY };
-                      return (
-                        <AreaDraggable
-                          key={area.id}
-                          area={displayArea}
-                          index={index}
-                          isDraggable={isDraggable}
-                          handleDragArea={handleDragArea}
-                          handleDragStart={(e, data) =>
-                            handleDragStart(area.id)(e, data)
-                          }
-                          handleDragEnd={handleDragEnd}
-                        />
-                      );
-                    })}
+                    {/* Display all area */}
+                    {areaData &&
+                      areaData.map((area: AreaData, index: number) => {
+                        const scrollContainer = content3Ref.current;
+                        const scrollOffsetX = scrollContainer
+                          ? scrollContainer.scrollLeft
+                          : 0;
+                        const scrollOffsetY = scrollContainer
+                          ? scrollContainer.scrollTop
+                          : 0;
+                        const displayX = Math.max(0, area.x - scrollOffsetX);
+                        const displayY = Math.max(0, area.y - scrollOffsetY);
+                        const displayArea = {
+                          ...area,
+                          x: displayX,
+                          y: displayY,
+                        };
+                        return (
+                          <AreaDraggable
+                            key={area.id}
+                            area={displayArea}
+                            index={index}
+                            isDraggable={isDraggable}
+                            handleDragArea={handleDragArea}
+                            handleDragStart={(e, data) =>
+                              handleDragStart(area.id)(e, data)
+                            }
+                            handleDragEnd={handleDragEnd}
+                          />
+                        );
+                      })}
+                  </div>
                 </div>
               </>
             )}

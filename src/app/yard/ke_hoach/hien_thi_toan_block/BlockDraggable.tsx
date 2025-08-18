@@ -32,8 +32,7 @@ interface BlockDraggableProps {
   viewMode: "blocks" | "bays" | "bayDetail";
   searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
   radioFilter: string;
-  color?: string
-  
+  color?: string;
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block
@@ -69,10 +68,11 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
       };
     };
 
-  const handleStart = (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
-    setIsDragging(true);
-    handleDragStart(blockId)(e, data);
-  };
+  const handleStart =
+    (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
+      setIsDragging(true);
+      handleDragStart(blockId)(e, data);
+    };
 
   const handleStop = () => {
     setIsDragging(false);
@@ -104,7 +104,8 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
           // }px`,
           borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
-          transition: isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out", // Tắt transition khi đang drag
+          transition:
+            isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out", // Tắt transition khi đang drag
           willChange: isDraggable ? "transform" : "auto", // Tối ưu GPU cho drag
         }}
       >
@@ -140,12 +141,12 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
                   border:
                     block.block === searchContainer?.block &&
                     bayIndex === Number(searchContainer?.bayIdx)
-                      ? `1px solid ${color}`
+                      ? `2px solid ${color}`
                       : "1px solid var(--border-color)",
                   borderRight:
                     block.block === searchContainer?.block &&
                     bayIndex === Number(searchContainer?.bayIdx)
-                      ? `1px solid ${color}`
+                      ? `2px solid ${color}`
                       : "1px solid var(--border-color)",
                   cursor: "pointer",
                   display: "flex",
