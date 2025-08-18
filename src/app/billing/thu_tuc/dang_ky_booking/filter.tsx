@@ -4,12 +4,15 @@
 import React, { useEffect, useState } from "react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
-import { Col, Form, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
 import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import InputShip from "@/components/chooseShip";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
   filterDateRange?: [string, string];
@@ -92,78 +95,157 @@ export default function FilterBooking(props: FilterProps) {
     setSelectedBookingStatus(values.bookingStatus || []);
   };
 
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+    filterForm.setFieldsValue(selectedShip);
+  };
+
   return (
     <div className="filter-form">
-    <Form
-      form={filterForm}
-      onFinish={onFinish}
-      initialValues={{
-        filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
-      }}
-    >
-      <Row gutter={[16, 16]}>
-        <Col span={8}>
-          <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-            <CRangePicker
-              placeholder={[t("fromDate"), t("toDate")]}
-              style={{ width: "100%", height: "36px" }}
-              defaultValue={[
-                dayjs().startOf("day"),
-                dayjs().endOf("day"),
-              ]} // Giá trị mặc định
-              onChange={(dates) => {
-                if (dates && dates[0] && dates[1]) {
-                  // Lấy giá trị từ ngày và đến ngày dưới dạng ISO string
-                  const fromDate = dates[0].toISOString();
-                  const toDate = dates[1].toISOString();
-                  filterForm.setFieldsValue({
-                    fromDate,
-                    toDate,
-                  });
-                } else {
-                  filterForm.setFieldsValue({
-                    fromDate: undefined,
-                    toDate: undefined,
-                  });
-                }
-              }}
-            />
-          </Form.Item>
-        </Col>
+      <Form
+        form={filterForm}
+        onFinish={onFinish}
+        initialValues={{
+          filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+        }}
+      >
+        <Row gutter={[16, 16]}>
+          <Col span={24}>
+            <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+              <CRangePicker
+                placeholder={[t("fromDate"), t("toDate")]}
+                style={{ width: "100%", height: "36px" }}
+                defaultValue={[
+                  dayjs().startOf("day"),
+                  dayjs().endOf("day"),
+                ]} // Giá trị mặc định
+                onChange={(dates) => {
+                  if (dates && dates[0] && dates[1]) {
+                    // Lấy giá trị từ ngày và đến ngày dưới dạng ISO string
+                    const fromDate = dates[0].toISOString();
+                    const toDate = dates[1].toISOString();
+                    filterForm.setFieldsValue({
+                      fromDate,
+                      toDate,
+                    });
+                  } else {
+                    filterForm.setFieldsValue({
+                      fromDate: undefined,
+                      toDate: undefined,
+                    });
+                  }
+                }}
+              />
+            </Form.Item>
+          </Col>
 
-        <Col span={8}>
-          <Form.Item name="bookingNo">
-            <CInputLabel label={t("bookingNo")} />
-          </Form.Item>
-        </Col>
+          <Col span={24}>
+            <Radio.Group>
+              <Radio className="custom-radio" value="gateIn">
+                {t("assign")}
+              </Radio>
+              <Radio
+                style={{ marginBottom: 6 }}
+                className="custom-radio"
+                value="notAssign"
+              >
+                {t("notAssign")}
+              </Radio>
+            </Radio.Group>
+          </Col>
 
-        <Col span={8}>
-          <Form.Item name="oprCd">
-            <Cselect
-              showSearch
-              label={t("operator")}
-              options={selectOperatorOptions}
-            />
-          </Form.Item>
-        </Col>
+          <Col span={24}>
+            <Form.Item name="bookingNo">
+              <CInputLabel label={t("bookingNo")} />
+            </Form.Item>
+          </Col>
 
-        <Col span={8}>
-          <Form.Item name="localSztp">
-            <Cselect
-              showSearch
-              label={t("localSztp")}
-              options={selectSizeOptions}
-            />
-          </Form.Item>
-        </Col>
+          <Col span={24}>
+            <Form.Item name="oprCode">
+              <Cselect
+                showSearch
+                label={t("oprCd")}
+                options={selectOperatorOptions}
+              />
+            </Form.Item>
+          </Col>
 
-        <Col span={24}>
-          <button type="submit" className="btn btn-primary">
-            {t("search")}
-          </button>
-        </Col>
-      </Row>
-    </Form>
+          <Col span={24}>
+            <Form.Item name="localSztp">
+              <Cselect
+                showSearch
+                label={t("localSztp")}
+                options={selectSizeOptions}
+              />
+            </Form.Item>
+          </Col>
+
+          <Col span={24}>
+            <Form.Item name="shipKey">
+              <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => handleSelectShip(selectedShip)} />
+            </Form.Item>
+          </Col>
+
+          <Col span={8}>
+            <Form.Item name="pol">
+              <CInputLabel label="POL" />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="pod">
+              <CInputLabel label="POD" />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="fpod">
+              <CInputLabel label="FPOD" />
+            </Form.Item>
+          </Col>
+
+          <Col span={24}>
+            <Form.Item
+              name="owner"
+              rules={[{ required: true, message: t("ownerRequired") || "Owner bắt buộc" }]}
+            >
+              <CInputLabel label={t("owner")} />
+            </Form.Item>
+          </Col>
+
+          <Col span={24}>
+            <Form.Item name="cargoType">
+              <Cselect
+                showSearch
+                label={t("cargoType")}
+                options={selectSizeOptions}
+              />
+            </Form.Item>
+          </Col>
+
+          <Col span={6}>
+            <Form.Item>
+              <Button
+                className="query-btn"
+                type="primary"
+                style={{
+                  padding: "12px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  height: "36px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                }}
+                htmlType="submit"
+              >
+                <AiOutlineLoading3Quarters
+                  size={20}
+                  className="loading-icon"
+                />
+                {t("query")}
+              </Button>
+            </Form.Item>
+          </Col>
+        </Row>
+      </Form>
     </div>
   );
 }

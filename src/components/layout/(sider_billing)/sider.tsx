@@ -10,9 +10,8 @@ import {
 } from "react-icons/ai";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
-import { IoBookmarksOutline } from "react-icons/io5";
 import { BsBookmark, BsCodeSlash } from "react-icons/bs";
-import { MdOutlineMap } from "react-icons/md";
+import { MdAccessTime, MdAttachMoney, MdMiscellaneousServices, MdOutlineBookOnline, MdOutlineMap, MdOutlineMiscellaneousServices, MdOutlinePower, MdOutlineStraighten, MdPayment } from "react-icons/md";
 
 interface GroupMapping {
   [key: string]: {
@@ -68,11 +67,11 @@ export default function SiderBilling() {
       title: t("lenh_cap_cont_rong"),
     },
     cau_hinh_dich_vu_dinh_kem: {
-      icon: <AiOutlineSetting />,
+      icon: <MdMiscellaneousServices />,
       title: t("cau_hinh_dich_vu_dinh_kem"),
     },
     dang_ky_booking: {
-      icon: <IoBookmarksOutline />,
+      icon: <MdOutlineBookOnline />,
       title: t("dang_ky_booking"),
     },
     ma_bieu_cuoc: {
@@ -86,6 +85,30 @@ export default function SiderBilling() {
     bieu_cuoc_chuan: {
       icon: <MdOutlineMap />,
       title: t("bieu_cuoc_chuan"),
+    },
+    don_vi_tinh: {
+      icon: <MdOutlineStraighten />,
+      title: t("don_vi_tinh"),
+    },
+    dich_vu: {
+      icon: <MdOutlineMiscellaneousServices />,
+      title: t("dich_vu"),
+    },
+    hinh_thuc_thanh_toan: {
+      icon: <MdPayment />,
+      title: t("hinh_thuc_thanh_toan"),
+    },
+    ty_gia_loai_tien: {
+      icon: <MdAttachMoney />,
+      title: t("ty_gia_loai_tien"),
+    },
+    cau_hinh_cam_rut_dien_lanh: {
+      icon: <MdOutlinePower />,
+      title: t("cau_hinh_cam_rut_dien_lanh"),
+    },
+    cau_hinh_thoi_gian_luu_bai: {
+      icon: <MdAccessTime />,
+      title: t("cau_hinh_thoi_gian_luu_bai"),
     },
   };
   const groupMapping: GroupMapping = {

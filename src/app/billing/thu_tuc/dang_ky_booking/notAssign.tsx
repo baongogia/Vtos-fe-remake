@@ -16,9 +16,6 @@ import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import { createAssignBooking } from "@/services/billing/apti";
-
-// **Import kiểu CreateBooking & ContainerItem từ model project của bạn**
-// Nếu đường dẫn khác, đổi '@/model/billing/booking' thành đường dẫn thực tế.
 import type { CreateAssignBooking, ContainerItem } from "@/model/billing/booking";
 
 export default function NotAssignBooking() {
@@ -47,6 +44,7 @@ export default function NotAssignBooking() {
       console.error("Error fetching filter data:", error);
     }
   };
+
   useEffect(() => {
     fetchFiter();
   }, []);
@@ -238,7 +236,7 @@ export default function NotAssignBooking() {
             >
               <Cselect
                 showSearch
-                label={t("operator")}
+                label={t("oprCd")}
                 options={selectOperatorOptions}
                 onChange={(selectOpr) => setSelectedOpr(selectOpr)}
               />
@@ -322,7 +320,7 @@ export default function NotAssignBooking() {
           </Col>
 
           <Col span={24}>
-            <div className="save-button">
+            <div className="action-button">
               <Cbutton
                 onClick={handleSaveChanges}
                 disabled={saving}
