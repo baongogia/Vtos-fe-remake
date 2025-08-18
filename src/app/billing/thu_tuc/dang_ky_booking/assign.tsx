@@ -267,7 +267,7 @@ export default function AssignBooking() {
             >
               <Cselect
                 showSearch
-                label={t("operator")}
+                label={t("oprCd")}
                 options={selectOperatorOptions}
                 onChange={(selectOpr) => setSelectedOpr(selectOpr)}
               />
@@ -366,7 +366,7 @@ export default function AssignBooking() {
           </Col>
 
           <Col span={24}>
-            <div className="save-button">
+            <div className="action-button">
               <Cbutton
                 onClick={handleSaveChanges}
                 disabled={saving}

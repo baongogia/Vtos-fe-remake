@@ -5,7 +5,6 @@ import api from "@/config/axios";
 import { CreatePayersRequest } from "@/model/billing/payerData";
 import {
   CreateAssignBooking,
-  CreateNotAssignBooking,
 } from "@/model/billing/booking";
 import {
   CalculatePaymentRequest,
@@ -100,10 +99,6 @@ export const getBooking = (
 
 export const createAssignBooking = (data: CreateAssignBooking) => {
   return api.post("/v1/billing/thu-tuc/booking", data);
-};
-
-export const createNotAssignBooking = (data: CreateNotAssignBooking) => {
-  return api.post("/v1/billing/thu-tuc/not-assign-booking", data);
 };
 
 // Lenh ha cont rong

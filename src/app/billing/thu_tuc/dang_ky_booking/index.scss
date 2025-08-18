@@ -1,26 +1,35 @@
 .booking-registration-page {
-    
-    .assign-booking-page {
-      .ant-form-item {
-        margin-bottom: 0px !important;
-      }
-    
-      .save-button {
-        width: 100%;
-        display: flex;
-        justify-content: end;
-      }
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
+
+  .action-button {
+    width: 100%;
+    display: flex;
+    justify-content: end;
+  }
+
+  .assign-booking-page {
+    .ant-form-item {
+      margin-bottom: 0px !important;
     }
 
-    .not-assign-booking-page {
-      .ant-form-item {
-        margin-bottom: 0px !important;
-      }
-
-      .save-button {
-        width: 100%;
-        display: flex;
-        justify-content: end;
-      }
+    .action-button {
+      width: 100%;
+      display: flex;
+      justify-content: end;
     }
+  }
+
+  .not-assign-booking-page {
+    .ant-form-item {
+      margin-bottom: 0px !important;
+    }
+
+    .action-button {
+      width: 100%;
+      display: flex;
+      justify-content: end;
+    }
+  }
 }

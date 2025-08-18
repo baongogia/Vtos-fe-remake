@@ -1,20 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import "./index.scss";
 import { useTranslations } from 'next-intl';
 import LayoutContent from '@/components/layoutContent';
-import { Card, Tabs } from 'antd';
+import { Card, Segmented } from 'antd';
 import { AgGridReact } from '@ag-grid-community/react';
-import dayjs from 'dayjs';
 import { showError, showSuccess, showWarning } from '@/hooks/useNotification';
 import AgGridComponent from '@/components/basicUI/cTableAG';
 import { ColDef } from '@ag-grid-community/core';
 import FilterBooking from './filter';
-import { TabsProps } from 'antd/lib';
 import AssignBooking from './assign';
 import NotAssignBooking from './notAssign';
 import { getBooking } from '@/services/billing/apti';
+import dayjs from 'dayjs';
 
 
 export default function BookingRegistration() {
@@ -31,6 +30,7 @@ export default function BookingRegistration() {
   const [selectedFpod, setSelectedFpod] = useState("");
   const [selectedBookingType, setSelectedBookingType] = useState("");
   const [selectedBookingStatus, setSelectedBookingStatus] = useState<any[]>([]);
+  const [activeSegment, setActiveSegment] = useState<'1' | '2' | '3'>('1');
 
   const fetchData = async (
     fromDate: string,
@@ -68,7 +68,6 @@ export default function BookingRegistration() {
       }
     } catch (error: any) {
       showError(error.message);
-
     }
   };
 
@@ -85,72 +84,43 @@ export default function BookingRegistration() {
       selectedBookingType,
       selectedBookingStatus
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [columnDefs] = useState<ColDef[]>([
-    { field: "status", headerName: t("status"), editable: false },
-    { field: "bookingNo", headerName: t("bookingNo"), editable: false },
-    {
-      field: "expDate",
-      headerName: t("expirationDate"),
-      editable: false,
-      valueFormatter: (params: any) => {
-        const date = dayjs(params.value);
-        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "bookingNo", headerName: t("bookingNo"), editable: false },
+      {
+        field: "expDate",
+        headerName: t("expDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
-    },
-    { field: "oprCd", headerName: t("oprCd"), editable: false },
-    { field: "localSztp", headerName: t("localSztp"), editable: false },
-    { field: "isoSztp", headerName: t("isoSztp"), editable: false },
-    { field: "quantityRegis", headerName: t("quantityRegis"), editable: false },
-    { field: "quantityIssued", headerName: t("quantityIssued"), editable: false },
-    { field: "registedCont", headerName: t("registedCont"), editable: false },
-    { field: "cargoType", headerName: t("cargoType"), editable: false },
-    { field: "owner", headerName: t("owner"), editable: false },
-    { field: "note", headerName: t("note"), editable: false },
-    { field: "shipName", headerName: t("shipName"), editable: false },
-    { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-    { field: "pol", headerName: t("pol"), editable: false },
-    { field: "pod", headerName: t("pod"), editable: false },
-    { field: "fpod", headerName: t("fpod"), editable: false },
-    { field: "cargo", headerName: t("cargo"), editable: false },
-    { field: "temperature", headerName: t("temperature"), editable: false },
-    { field: "dgCD", headerName: t("dgCD"), editable: false },
-    { field: "createdBy", headerName: t("createdBy"), editable: false },
-  ]);
-
-  const items: TabsProps["items"] = [
-    {
-      key: "1",
-      label: t("query"),
-      children: (
-        <>
-          <FilterBooking
-            setSelectedFromDate={setSelectedFromDate}
-            setSelectedToDate={setSelectedToDate}
-            setSelectedBookingNo={setSelectedBookingNo}
-            setSelectedOprCd={setSelectedOprCd}
-            setSelectedShipKey={setSelectedShipKey}
-            setSelectedPol={setSelectedPol}
-            setSelectedPod={setSelectedPod}
-            setSelectedFpod={setSelectedFpod}
-            setSelectedBookingType={setSelectedBookingType}
-            setSelectedBookingStatus={setSelectedBookingStatus}
-          />
-        </>
-      ),
-    },
-    {
-      key: "2",
-      label: t("assign"),
-      children: <AssignBooking />,
-    },
-    {
-      key: "3",
-      label: t("notAssign"),
-      children: <NotAssignBooking />,
-    },
-  ];
+      { field: "oprCd", headerName: t("oprCd"), editable: false },
+      { field: "localSztp", headerName: t("localSztp"), editable: false },
+      { field: "isoSztp", headerName: t("isoSztp"), editable: false },
+      { field: "quantityRegis", headerName: t("quantityRegis"), editable: false },
+      { field: "quantityIssued", headerName: t("quantityIssued"), editable: false },
+      { field: "registedCont", headerName: t("registedCont"), editable: false },
+      { field: "cargoType", headerName: t("cargoType"), editable: false },
+      { field: "owner", headerName: t("owner"), editable: false },
+      { field: "note", headerName: t("note"), editable: false },
+      { field: "shipName", headerName: t("shipName"), editable: false },
+      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
+      { field: "pol", headerName: t("pol"), editable: false },
+      { field: "pod", headerName: t("pod"), editable: false },
+      { field: "fpod", headerName: t("fpod"), editable: false },
+      { field: "cargo", headerName: t("cargo"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: false },
+      { field: "dgCD", headerName: t("dgCD"), editable: false },
+      { field: "createdBy", headerName: t("createdBy"), editable: false },
+    ],
+    [t]
+  );
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -159,6 +129,11 @@ export default function BookingRegistration() {
     );
   }, []);
 
+  const segmentOptions = [
+    { label: t("query"), value: '1' },
+    { label: t("assign"), value: '2' },
+    { label: t("notAssign"), value: '3' },
+  ];
 
   return (
     <div className="booking-registration-page">
@@ -171,7 +146,7 @@ export default function BookingRegistration() {
         content1={
           <Card
             className="order-info-card"
-            title="Thông tin lệnh - Giao container hàng"
+            title="Thao tác booking"
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
@@ -186,7 +161,33 @@ export default function BookingRegistration() {
               padding: "24px 5px !important",
             }}
           >
-            <Tabs defaultActiveKey="1" items={items} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <Segmented
+                options={segmentOptions}
+                value={activeSegment}
+                onChange={(val) => setActiveSegment(val as '1' | '2' | '3')}
+              />
+
+              {/* Nội dung tương ứng với segment */}
+              {activeSegment === '1' && (
+                <FilterBooking
+                  setSelectedFromDate={setSelectedFromDate}
+                  setSelectedToDate={setSelectedToDate}
+                  setSelectedBookingNo={setSelectedBookingNo}
+                  setSelectedOprCd={setSelectedOprCd}
+                  setSelectedShipKey={setSelectedShipKey}
+                  setSelectedPol={setSelectedPol}
+                  setSelectedPod={setSelectedPod}
+                  setSelectedFpod={setSelectedFpod}
+                  setSelectedBookingType={setSelectedBookingType}
+                  setSelectedBookingStatus={setSelectedBookingStatus}
+                />
+              )}
+
+              {activeSegment === '2' && <AssignBooking />}
+
+              {activeSegment === '3' && <NotAssignBooking />}
+            </div>
           </Card>
         }
         content2={
@@ -203,7 +204,7 @@ export default function BookingRegistration() {
                 placeholder: t("search"),
                 onInput: onFilterTextBoxChanged,
               }}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </div>
         }

@@ -7849,7 +7849,13 @@
     "title_group_3": "Contract-Tariff",
     "mau_bieu_cuoc": "Tariff Template",
     "ma_bieu_cuoc": "Tariff Code",
-    "bieu_cuoc_chuan": "Standard Tariff"
+    "bieu_cuoc_chuan": "Standard Tariff",
+    "don_vi_tinh": "Unit of Measurement",
+    "dich_vu": "Service",
+    "hinh_thuc_thanh_toan": "Payment Method",
+    "ty_gia_loai_tien": "Currency Exchange Rate",
+    "cau_hinh_cam_rut_dien_lanh": "Reefer Plug/Unplug Configuration",
+    "cau_hinh_thoi_gian_luu_bai": "Storage Time Configuration"
   },
   "InputBarge": {
     "barge": "Barge",
