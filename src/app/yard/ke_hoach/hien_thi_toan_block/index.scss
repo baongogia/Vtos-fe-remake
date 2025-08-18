@@ -63,6 +63,7 @@ html.dark {
 
 // Smooth zoom animation
 .content3 {
+  overflow: auto;
   div[style*="transform: scale"] {
     transition: transform 0.15s ease-out;
   }
@@ -106,6 +107,76 @@ html.dark .zoom-controls {
     font-size: 20px;
     font-weight: bold;
     cursor: pointer;
+    position: relative;
+
+    .rotate-button {
+      position: absolute;
+      top: -2px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      z-index: 10;
+      transition: all 0.2s ease-in-out;
+
+      &:hover {
+        background-color: #f0f0f0;
+        transform: scale(1.1) rotate(90deg);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      &:active {
+        transform: scale(0.95) rotate(180deg);
+      }
+    }
+
+    .rotation-indicator {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      font-size: 10px;
+      background-color: #ff4d4f;
+      color: white;
+      border-radius: 2px;
+      padding: 1px 3px;
+      line-height: 1;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+html.dark {
+  .main-container {
+    &__blockName {
+      .rotate-button {
+        background-color: #333;
+        border-color: var(--border-color);
+        color: #fff;
+
+        &:hover {
+          background-color: #555;
+        }
+      }
+    }
   }
 }
 
@@ -534,6 +605,35 @@ html.dark .zoom-controls {
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+  }
+
+  /* Additional rotation indicator styling for BlockDraggable */
+  .main-container .rotation-indicator {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    font-size: 10px;
+    background-color: #ff4d4f;
+    color: white;
+    border-radius: 2px;
+    padding: 1px 3px;
+    line-height: 1;
+    z-index: 11;
+    font-weight: bold;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    animation: rotationPulse 2s infinite;
+  }
+
+  @keyframes rotationPulse {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+    100% {
+      opacity: 1;
     }
   }
 

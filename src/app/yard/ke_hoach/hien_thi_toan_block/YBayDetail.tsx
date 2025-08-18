@@ -1,9 +1,45 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ColorBlock, ContainerData } from "@/model/yard/ke-hoach/blockdata";
-import { Popover } from "antd";
-import React, { CSSProperties } from "react";
+import { dtoPreplaning } from "@/model/yard/ke-hoach/dtoPreplaning";
+import { createPlanning } from "@/services/yard/api";
+import { Popover, message } from "antd";
+import React, { CSSProperties, useImperativeHandle, forwardRef } from "react";
 import { FaArrowDown, FaArrowUp, FaCheckCircle } from "react-icons/fa";
 import "./YBayDetail.scss";
+
+export interface YBayDetailRef {
+  undoDelete: (deleteRollbackData: any[]) => void;
+}
+
+interface BrushedItem {
+  cellKey: string;
+  position: {
+    row: number;
+    tier: number;
+    block: string;
+    bay: string;
+  };
+  containerInfo: {
+    cntrNo?: string;
+    oprCd?: string;
+    status?: string;
+    weight?: string;
+    isoSztp?: string;
+    vesselInfo?: string;
+    pod?: string;
+    cargoType?: string;
+    dateIn?: string;
+    cYardJob?: string;
+  } | null;
+  cellColorInfo: {
+    type: string;
+    color?: string;
+    data?: any;
+  } | null;
+  isRestricted: boolean;
+  hasContainer: boolean;
+  apiData: dtoPreplaning;
+}
 
 type YBayDetailProps = {
   MXROW: number;
@@ -29,13 +65,19 @@ type YBayDetailProps = {
         };
   };
   onBrushCells?: (keys: string[], color: string) => void;
+  onDeleteStateChange?: (deleteRollbackData: any[]) => void;
   isDeleteMode?: boolean;
   selectedContainer?: any;
   viewMode?: "blocks" | "bays" | "bayDetail";
   radioFilter: string; // Thêm radioFilter để quản lý bộ lọc
+  deg?: number; // Add rotation degree prop
+  // Thêm thông tin ship để gọi API
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
 };
 
-const YBayDetail: React.FC<YBayDetailProps> = ({
+const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(({
   MXROW,
   MXTIER,
   SIZE,
@@ -46,15 +88,21 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   selectedColor,
   isColorBrushMode,
   onBrushCells = () => {},
+  onDeleteStateChange = () => {},
   jobList,
   selectedJobIndex = null,
   cellColors = {},
   isDeleteMode,
   viewMode,
   radioFilter,
-}) => {
+  deg = 0, // Default to 0 degrees
+  shipCD = "",
+  shipYear = "",
+  shipVoy = "",
+}, ref) => {
   const [isBrushing, setIsBrushing] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
+  const [isApiLoading, setIsApiLoading] = React.useState(false);
 
   // Remove local cellColors state, use prop.cellColors instead
   const [startPoint, setStartPoint] = React.useState<{
@@ -67,6 +115,58 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
 
   const getCellKey = (rowIndex: number, tierIndex: number) =>
     `${rowIndex}-${tierIndex}`;
+
+  // Expose undoDelete function through ref
+  useImperativeHandle(ref, () => ({
+    undoDelete: (deleteRollbackData: any[]) => {
+      undoDelete(deleteRollbackData, onBrushCells);
+    }
+  }));
+
+  // Removed rollback logic - now using API-first approach
+
+  // Hàm undo cho delete operation (có thể được gọi từ bên ngoài)
+  const undoDelete = (
+    deleteRollbackData: Array<{
+      key: string;
+      previousValue: any;
+      deleteItem: any;
+    }>,
+    onBrushCellsCallback: (keys: string[], color: string) => void
+  ) => {
+    console.log("↩️ Undoing delete operation...");
+    
+    const cellsToRestore: Array<{ key: string; color: string }> = [];
+    
+    deleteRollbackData.forEach(({ key, previousValue }) => {
+      if (previousValue !== null && previousValue !== undefined) {
+        if (typeof previousValue === "string") {
+          cellsToRestore.push({ key, color: previousValue });
+        } else if (typeof previousValue === "object" && previousValue.color) {
+          cellsToRestore.push({ key, color: previousValue.color });
+        }
+      }
+    });
+
+    if (cellsToRestore.length > 0) {
+      // Nhóm theo màu
+      const colorGroups = cellsToRestore.reduce((groups, { key, color }) => {
+        if (!groups[color]) {
+          groups[color] = [];
+        }
+        groups[color].push(key);
+        return groups;
+      }, {} as Record<string, string[]>);
+
+      // Khôi phục từng nhóm màu
+      Object.entries(colorGroups).forEach(([color, keys]) => {
+        console.log(`↩️ Restoring deleted cells with color ${color}:`, keys);
+        onBrushCellsCallback(keys, color);
+      });
+      
+      message.success(`Đã khôi phục ${cellsToRestore.length} ô đã xóa`);
+    }
+  };
 
   // Brush fill returns new keys to color. Instead of updating local state, just return the keys.
   const brushFill = async (
@@ -232,6 +332,144 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
       });
 
       if (newKeys.length > 0) {
+        // Log thông tin về vùng được quét
+        console.log("=== BRUSH OPERATION ===");
+        console.log("Start point:", startPoint);
+        console.log("End point:", { row: rowIndex, tier: tierIndex });
+        console.log("All brushed keys:", newKeys);
+        
+        // Lấy job hiện tại trước
+        const currentJob = jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
+        
+        // Tạo mảng thông tin chi tiết cho từng cell được quét kèm dữ liệu API
+        const brushedItems: BrushedItem[] = newKeys.map((key) => {
+          const [row, tier] = key.split("-").map(Number);
+          
+          // Tìm container data nếu có
+          const containerData = filteredData.find(
+            (d: any) =>
+              parseInt(d.row) === row + 1 && parseInt(d.tier) === tier + 1
+          );
+          
+          // Kiểm tra cell colors
+          const cellColorData = cellColors?.[key];
+          
+          // Tạo dữ liệu API cho cell này
+          const currentSize = currentJob?.size || "20";
+          
+          // Calculate bay and bayIdx based on logic
+          const currentIndex = index || 1; // Default to 1 if index is undefined
+          
+          const bayValue = currentSize === "20" 
+            ? String(currentIndex * 2 - 1).padStart(2, "0")
+            : String(currentIndex * 2).padStart(2, "0");
+            
+          const bayIdxValue = currentIndex === 1 
+            ? String(currentIndex * 2 - 1)
+            : String(currentIndex * 2 - 1 - 1);
+          
+          console.log(`🔢 Bay calculation for cell ${key}:`, {
+            index: currentIndex,
+            currentSize,
+            bayValue,
+            bayIdxValue,
+            calculation: {
+              bay_sz20: `${currentIndex} * 2 - 1 = ${currentIndex * 2 - 1}`,
+              bay_other: `${currentIndex} * 2 = ${currentIndex * 2}`,
+              bayIdx_1: currentIndex === 1 ? `${currentIndex} * 2 - 1 = ${currentIndex * 2 - 1}` : 'N/A',
+              bayIdx_other: currentIndex !== 1 ? `${currentIndex} * 2 - 1 - 1 = ${currentIndex * 2 - 1 - 1}` : 'N/A'
+            }
+          });
+          
+          const apiData: dtoPreplaning = {
+            shipCD: shipCD,
+            shipYear: shipYear,
+            shipVoy: shipVoy,
+            block: BLOCK,
+            bay: bayValue,
+            row: (row + 1).toString().padStart(2, "0"),
+            tier: (tier + 1).toString(),
+            fragStime:"0",
+            planSeq: "1",
+            sz: currentSize,
+            // Các trường khác
+            shipKey: null,
+            dispatchMode: null,
+            ptnrCode: null,
+            ixCD: null,
+            fe: currentJob?.fe || null,
+            tp: currentJob?.tp || null,
+            hcChk: null,
+            pol: null,
+            pod: null,
+            fdest: null,
+            wgtGrp: null,
+            delv: null,
+            gway: null,
+            cargoType: currentJob?.cargoType || null,
+            equNo: null,
+            equSeq: null,
+            blNo: null,
+            cntrCond: null,
+            dmgCond: null,
+            lastPos: null,
+            imdg: null,
+            socChk: null,
+            offhireChk: null,
+            handleInstr: null,
+            useYn: "Y",
+            cmplChk: null,
+            delvSeq: null,
+            bayIdx: bayIdxValue,
+            rowIdx: (row + 1).toString(),
+            cntrNo: null,
+            cntrSeq: null,
+            fireCode: null,
+            refNo: null,
+            baySeq: null,
+            wgtL: null,
+            wgtH: null,
+            overDim: null,
+            fpod: null,
+            transType: null
+          };
+          
+          return {
+            cellKey: key,
+            position: {
+              row: row + 1, // +1 vì index bắt đầu từ 0
+              tier: tier + 1,
+              block: BLOCK,
+              bay: index ? `${String(index * 2 - 1).padStart(2, "0")}(${String(index * 2).padStart(2, "0")})` : ""
+            },
+            containerInfo: containerData ? {
+              cntrNo: containerData.cntrNo,
+              oprCd: containerData.oprCd,
+              status: containerData.status,
+              weight: containerData.weight,
+              isoSztp: containerData.isoSztp,
+              vesselInfo: containerData.vesselInfo,
+              pod: containerData.pod,
+              cargoType: containerData.cargoType,
+              dateIn: containerData.dateIn,
+              cYardJob: containerData.cYardJob
+            } : null,
+            cellColorInfo: cellColorData ? {
+              type: typeof cellColorData === "string" ? "color" : cellColorData.cellType,
+              color: typeof cellColorData === "string" ? cellColorData : cellColorData.color,
+              data: typeof cellColorData === "object" ? cellColorData : null
+            } : null,
+            isRestricted: !!(cellColorData && typeof cellColorData === "object" && cellColorData.cellType === "restricted"),
+            hasContainer: !!containerData,
+            // Thêm dữ liệu API trực tiếp vào item
+            apiData: apiData
+          };
+        });
+        
+        console.log("📋 DETAILED BRUSHED ITEMS:", brushedItems);
+        console.log("📤 API Data ready:", brushedItems.map(item => item.apiData));
+       
+        
         // Lọc bỏ các cell có container data thực tế và cell bị cấm
         const allowedKeys = newKeys.filter((key) => {
           const [row, tier] = key.split("-").map(Number);
@@ -243,6 +481,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
           );
 
           if (hasActualContainer) {
+            console.log(`❌ Cell ${key} blocked - has container:`, hasActualContainer);
             return false; // Không tô lên ô có container
           }
 
@@ -253,14 +492,65 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
             typeof cellData === "object" &&
             cellData.cellType === "restricted"
           ) {
+            console.log(`🚫 Cell ${key} blocked - restricted`);
             return false; // Không tô lên ô bị cấm
           }
 
           return true; // Cho phép tô
         });
 
+        console.log("✅ Allowed keys (after filtering):", allowedKeys);
+        console.log("🎨 Selected color:", selectedColor);
+        console.log("📦 Containers in brushed area:", 
+          filteredData.filter((d: any) => {
+            const cellKey = getCellKey(parseInt(d.row) - 1, parseInt(d.tier) - 1);
+            return newKeys.includes(cellKey);
+          })
+        );
+        console.log("======================");
+
         if (allowedKeys.length > 0) {
-          onBrushCells(allowedKeys, selectedColor);
+          // Lưu state để chuẩn bị gọi API - CHƯA cập nhật UI
+          const pendingBrushData = {
+            keys: allowedKeys,
+            color: selectedColor,
+            brushedItems: brushedItems.filter(item => allowedKeys.includes(item.cellKey))
+          };
+          
+          console.log("💾 Preparing brush data for API call:", pendingBrushData);
+          
+          // Lấy dữ liệu API từ brushedItems đã được xử lý
+          const planningData: dtoPreplaning[] = pendingBrushData.brushedItems
+            .map(item => item.apiData);
+
+          console.log("📤 Sending planning data to API:", planningData);
+          console.log("⏳ Waiting for API response before updating UI...");
+
+          // Bắt đầu loading
+          setIsApiLoading(true);
+
+          // Gọi API TRƯỚC KHI cập nhật UI
+          createPlanning(planningData)
+            .then((response) => {
+              console.log("✅ API Success:", response.data);
+              
+              // CHỈ KHI API THÀNH CÔNG mới cập nhật UI
+              console.log("🎨 API successful - Now updating UI with brush data");
+              onBrushCells(pendingBrushData.keys, pendingBrushData.color);
+              
+              message.success("Lưu kế hoạch thành công!");
+            })
+            .catch((error) => {
+              console.error("❌ API Error:", error);
+              message.error(error.response.data.message || "Lỗi lưu kế hoạch !!!");
+              
+              // KHÔNG làm gì cả - UI vẫn giữ nguyên trạng thái ban đầu
+              console.log("🚫 API failed - UI remains unchanged");
+            })
+            .finally(() => {
+              // Kết thúc loading
+              setIsApiLoading(false);
+            });
         }
       }
 
@@ -281,6 +571,61 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
           deleteKeys.push(key);
         }
       }
+
+      console.log("=== DELETE OPERATION ===");
+      console.log("Delete keys:", deleteKeys);
+      
+      // Tạo mảng thông tin chi tiết cho từng cell được xóa
+      const deleteItems = deleteKeys.map((key) => {
+        const [row, tier] = key.split("-").map(Number);
+        
+        // Tìm container data nếu có
+        const containerData = filteredData.find(
+          (d: any) =>
+            parseInt(d.row) === row + 1 && parseInt(d.tier) === tier + 1
+        );
+        
+        // Kiểm tra cell colors
+        const cellColorData = cellColors?.[key];
+        
+        return {
+          cellKey: key,
+          position: {
+            row: row + 1,
+            tier: tier + 1,
+            block: BLOCK,
+            bay: index ? `${String(index * 2 - 1).padStart(2, "0")}(${String(index * 2).padStart(2, "0")})` : ""
+          },
+          containerInfo: containerData ? {
+            cntrNo: containerData.cntrNo,
+            oprCd: containerData.oprCd,
+            status: containerData.status,
+            weight: containerData.weight,
+            isoSztp: containerData.isoSztp
+          } : null,
+          cellColorInfo: cellColorData ? {
+            type: typeof cellColorData === "string" ? "color" : cellColorData.cellType,
+            color: typeof cellColorData === "string" ? cellColorData : cellColorData.color,
+            data: typeof cellColorData === "object" ? cellColorData : null
+          } : null,
+          hasContainer: !!containerData
+        };
+      });
+      
+      console.log("🗑️ DETAILED DELETE ITEMS:", deleteItems);
+      console.log("========================");
+
+      // Lưu trạng thái trước khi delete (để có thể undo nếu cần)
+      const deleteRollbackData = deleteKeys.map(key => ({
+        key,
+        previousValue: cellColors[key] || null,
+        deleteItem: deleteItems.find(item => item.cellKey === key)
+      }));
+      
+      console.log("💾 Saving delete state for potential undo:", deleteRollbackData);
+      
+      // Thông báo về delete state cho component cha
+      onDeleteStateChange(deleteRollbackData);
 
       onBrushCells(deleteKeys, "delete");
       setStartPoint(null);
@@ -527,6 +872,43 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
 
   return (
     <>
+      {/* API Loading Indicator */}
+      {isApiLoading && (
+        <div
+          style={{
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            color: "white",
+            padding: "20px 30px",
+            borderRadius: "8px",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            fontSize: "16px",
+          }}
+        >
+          <div style={{
+            width: "20px",
+            height: "20px",
+            border: "2px solid #f3f3f3",
+            borderTop: "2px solid #3498db",
+            borderRadius: "50%",
+            animation: "spin 1s linear infinite"
+          }}></div>
+          <style jsx>{`
+            @keyframes spin {
+              0% { transform: rotate(0deg); }
+              100% { transform: rotate(360deg); }
+            }
+          `}</style>
+          Đang lưu kế hoạch...
+        </div>
+      )}
+      
       {/* Tên MXBAY */}
       <div
         style={{
@@ -542,7 +924,18 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
           Bay {bayNumber1}({bayNumber2})
         </h1>
       </div>
-      <div className="grid-wrapper">
+      <div
+        className="grid-wrapper"
+        style={{
+          // Only apply rotation for 90 degrees, not for 180 and 270
+          transform: deg === 90 ? `rotate(${deg}deg)` : "none",
+          transformOrigin: "center center",
+          transition: "transform 0.3s ease-in-out",
+          // Adjust display direction based on rotation
+          flexDirection: deg === 90 || deg === 270 ? "column-reverse" : "row",
+          display: "flex",
+        }}
+      >
         {/* Hiển thị trục dọc (Tier) bên trái */}
         <div
           className="grid-tiers"
@@ -719,6 +1112,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
       ></div>
     </>
   );
-};
+});
+
+YBayDetail.displayName = 'YBayDetail';
 
 export default YBayDetail;
