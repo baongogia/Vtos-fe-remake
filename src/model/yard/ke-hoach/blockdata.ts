@@ -6,6 +6,7 @@ export interface BlockData {
   mxtier: number;
   x: number;
   y: number;
+  deg: number;
 }
 export interface ContainerData {
   id: string;
