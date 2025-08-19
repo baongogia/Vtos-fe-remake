@@ -24,10 +24,11 @@ export interface FilterRef {
   submitForm: () => void;
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
+  resetForm: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({  disabled = false }, ref) => {
+  ({ disabled = false }, ref) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -96,6 +97,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return false;
         }
       },
+      resetForm: () => {
+        form.resetFields();
+        setShipperValue("");
+      },
     }));
 
     // Add form submit handler
@@ -111,7 +116,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           layout="vertical"
           className="order-form"
           onFinish={handleFormSubmit}
-          initialValues={{ 
+          initialValues={{
             orderDate: dayjs("2025-08-15 21:28:12"),
             deadline: dayjs("2025-08-15 23:59:59"),
             paymentMethod: "THU_NGAY",
@@ -119,7 +124,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           }}
           disabled={disabled}
         >
-         
+
           <Card
             className="order-info-card"
             title="Thông tin lệnh - Hạ container rỗng"
@@ -203,12 +208,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={12}>
                     <Form.Item
                       name="bookingNo"
-                      // rules={[
-                      //   {
-                      //     required: true,
-                      //     message: t("bookingNo"),
-                      //   },
-                      // ]}
+                    // rules={[
+                    //   {
+                    //     required: true,
+                    //     message: t("bookingNo"),
+                    //   },
+                    // ]}
                     >
                       <CInputLabel
                         label={
@@ -225,7 +230,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={12}>
                     <Form.Item name="portTransfer">
                       <Cselect
-                        label= {t("portTransfer")}
+                        label={t("portTransfer")}
                         options={portTransferOptions}
                       />
                     </Form.Item>
@@ -277,7 +282,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("idPhone")} />
                     </Form.Item>
                   </Col>
-                  
+
                   <Col span={12}>
                     <Form.Item name="email">
                       <CInputLabel label={t("email")} />

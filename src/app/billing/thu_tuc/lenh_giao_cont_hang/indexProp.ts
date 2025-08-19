@@ -2,17 +2,20 @@ import { ContainerData } from "@/model/billing/containerData";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ContainerListProps {
-  selectedShipKey: string;
+  selectedOwner?: string;
   rowData: ContainerData[];
   setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
+  selectedPayer?: string;
+  onPaymentComplete?: (generatedOrderCode: string) => void;
+  onUpdateExcludedIds?: (ids: string[]) => void;
 }
+
 export interface FilterProps {
   setContainerListData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
-  onPaymentTypeChange?: (type: string) => void; // renamed from onPaymentMethodChange
+  onPaymentTypeChange?: (type: string) => void;
   excludedIds?: string[];
 }
 
 export interface FeeCalculationProps {
-  selectedShipKey: string;
   rowData?: any[];
 }

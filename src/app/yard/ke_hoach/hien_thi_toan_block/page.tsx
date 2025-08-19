@@ -33,6 +33,8 @@ import { DraggableData, DraggableEvent } from "react-draggable";
 import { LuSquareMousePointer } from "react-icons/lu";
 import { SlSizeActual } from "react-icons/sl";
 import { TiDeleteOutline } from "react-icons/ti";
+import { AiOutlineZoomIn, AiOutlineZoomOut } from "react-icons/ai";
+import { MdOutlineZoomOutMap } from "react-icons/md";
 import { useSelector } from "react-redux";
 import AreaDraggable, { AreaData } from "./AreaDraggable";
 import BlockDraggable from "./BlockDraggable";
@@ -109,215 +111,6 @@ const sizeConfigs = {
   },
 };
 
-// const dataDetail2: ContainerData[] = [
-//   {
-//     id: "3803",
-//     cntrNo: "NTAU0000002",
-//     cntrClass: "1",
-//     cmStatus: "O",
-//     block: "A3",
-//     cArea: null,
-//     bay: "05",
-//     row: "03",
-//     tier: "2",
-//     position: "A3-05-03-2",
-//     oprCd: "HAC",
-//     isoSztp: "20DC",
-//     status: "F",
-//     vesselInfo: "HABL/2023/0010",
-//     imExVoy: "HABL20230922043825",
-//     portCd: "VNDAD",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "1.0",
-//     cmdCd: "214",
-//     dateIn: "2023-10-11 09:44:40.103",
-//     ngayTonBai: "",
-//     cusCd: "",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//     jobStatus: "A",
-//   },
-//   {
-//     id: "912",
-//     cntrNo: "HLBU3336251",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "04",
-//     tier: "1",
-//     position: "A3-06-04-1",
-//     oprCd: "HAL",
-//     isoSztp: "40HC",
-//     status: "F",
-//     vesselInfo: "HAWT/2023/0005",
-//     imExVoy: "HAWT20230905090742",
-//     portCd: "HKHKG",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "30.11",
-//     cmdCd: "SOBE",
-//     dateIn: "2023-09-26 21:57:29.427",
-//     ngayTonBai: "",
-//     cusCd: "KHL26568",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//     jobStatus: "B",
-//   },
-//   {
-//     id: "1530",
-//     cntrNo: "TCNU8709364",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "02",
-//     tier: "1",
-//     position: "A3-06-02-1",
-//     oprCd: "HAC",
-//     isoSztp: "40HC",
-//     status: "F",
-//     vesselInfo: "HALI/2023/0022",
-//     imExVoy: "HALI20230915222950",
-//     portCd: "VNSGN",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "22.32",
-//     cmdCd: "THEPTICHE",
-//     dateIn: "2023-09-28 21:28:53.953",
-//     ngayTonBai: "",
-//     cusCd: "0108111428",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//     jobStatus: "A",
-//   },
-//   {
-//     id: "1646",
-//     cntrNo: "HLBU1133548",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "01",
-//     tier: "2",
-//     position: "A3-06-01-2",
-//     oprCd: "HAL",
-//     isoSztp: "40DC",
-//     status: "F",
-//     vesselInfo: "HAWT/2023/0005",
-//     imExVoy: "HAWT20230905090742",
-//     portCd: "HKHKG",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "30.24",
-//     cmdCd: "SOBE",
-//     dateIn: "2023-09-26 22:00:23.130",
-//     ngayTonBai: "",
-//     cusCd: "KHL26568",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//   },
-//   {
-//     id: "2280",
-//     cntrNo: "CAIU9616030",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "03",
-//     tier: "1",
-//     position: "A3-06-03-1",
-//     oprCd: "SOC",
-//     isoSztp: "40HC",
-//     status: "F",
-//     vesselInfo: "HALI/2023/0021",
-//     imExVoy: "HALI20230905080642",
-//     portCd: "VNSGN",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "28.0",
-//     cmdCd: "BOGI",
-//     dateIn: "2023-09-21 15:44:57.120",
-//     ngayTonBai: "",
-//     cusCd: "0106812107",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//   },
-//   {
-//     id: "2746",
-//     cntrNo: "SEGU5473807",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "02",
-//     tier: "2",
-//     position: "A3-06-02-2",
-//     oprCd: "DYS",
-//     isoSztp: "40HC",
-//     status: "F",
-//     vesselInfo: "DYTR/2023/0017",
-//     imExVoy: "DYTR20230824013330",
-//     portCd: "KRKAN",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "25.3",
-//     cmdCd: "SAC",
-//     dateIn: "2023-09-20 01:52:29.053",
-//     ngayTonBai: "",
-//     cusCd: "KH20210222084849",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//   },
-//   {
-//     id: "2216",
-//     cntrNo: "HLXU8557756",
-//     cntrClass: "1",
-//     cmStatus: "S",
-//     block: "A3",
-//     cArea: null,
-//     bay: "06",
-//     row: "01",
-//     tier: "1",
-//     position: "A3-06-01-1",
-//     oprCd: "HAL",
-//     isoSztp: "40HC",
-//     status: "F",
-//     vesselInfo: "HABL/2023/0008",
-//     imExVoy: "HABL20230915221820",
-//     portCd: "VNVUT",
-//     pod: "",
-//     fpod: "",
-//     cargoType: "",
-//     weight: "29.75",
-//     cmdCd: "DDGWS",
-//     dateIn: "2023-09-23 15:58:52.297",
-//     ngayTonBai: "",
-//     cusCd: "KHL156656",
-//     temperature: "",
-//     classUnno: "",
-//     oog: "",
-//     jobStatus: "A",
-//   },
-// ];
 export interface SearchContainer {
   cntrNo: string;
   block: string;
@@ -405,6 +198,18 @@ export default function DisplayEntireBlock() {
 
   const [getOpr, setOpr] = useState<any[]>([]);
 
+  // Zoom state for content3
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const minZoomLevel = 0.5;
+  const maxZoomLevel = 3;
+
+  // Block rotation state - stores rotation degree for each block
+  const [blockRotations, setBlockRotations] = useState<Record<string, number>>(
+    {}
+  );
+
+  // Delete state management only
+  const [lastDeleteState, setLastDeleteState] = useState<any[]>([]);
   const fetchFilterData = useCallback(async () => {
     try {
       const resOpr = await getOperatorYard();
@@ -571,6 +376,107 @@ export default function DisplayEntireBlock() {
     setShowJobTable(true);
     fetchJobData(newMode);
   };
+
+  // Zoom functions for content3
+  const handleZoomIn = useCallback(() => {
+    setZoomLevel((prev) => Math.min(prev + 0.2, maxZoomLevel));
+  }, [maxZoomLevel]);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomLevel((prev) => Math.max(prev - 0.2, minZoomLevel));
+  }, [minZoomLevel]);
+
+  const handleZoomReset = useCallback(() => {
+    setZoomLevel(1);
+  }, []);
+
+  // Reset scroll position and zoom when switching to blocks view
+  const resetViewToDefault = useCallback(() => {
+    // Reset zoom level
+    setZoomLevel(1);
+    // Reset scroll position
+    if (content3Ref.current) {
+      content3Ref.current.scrollTo(0, 0);
+    }
+    // Reset scroll position state
+    setScrollPosition({ x: 0, y: 0 });
+  }, []);
+
+  // Custom setViewMode with reset functionality
+  const handleSetViewMode = useCallback(
+    (
+      mode:
+        | "blocks"
+        | "bays"
+        | "bayDetail"
+        | ((
+            prevState: "blocks" | "bays" | "bayDetail"
+          ) => "blocks" | "bays" | "bayDetail")
+    ) => {
+      const newMode = typeof mode === "function" ? mode(viewMode) : mode;
+      if (newMode === "blocks") {
+        resetViewToDefault();
+      }
+      setViewMode(newMode);
+    },
+    [resetViewToDefault, viewMode]
+  );
+
+  // Handle wheel zoom on content3
+  const handleWheelZoom = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        setZoomLevel((prev) =>
+          Math.min(Math.max(prev + delta, minZoomLevel), maxZoomLevel)
+        );
+      }
+    },
+    [minZoomLevel, maxZoomLevel]
+  );
+
+  // Handle keyboard shortcuts for zoom
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case "=":
+          case "+":
+            e.preventDefault();
+            handleZoomIn();
+            break;
+          case "-":
+          case "_":
+            e.preventDefault();
+            handleZoomOut();
+            break;
+          case "0":
+            e.preventDefault();
+            handleZoomReset();
+            break;
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [handleZoomIn, handleZoomOut, handleZoomReset]);
+
+  // Handle block rotation
+  const handleRotateBlock = useCallback((blockId: string) => {
+    console.log("handleRotateBlock called for blockId:", blockId);
+    setBlockRotations((prev) => {
+      const currentRotation = prev[blockId] || 0;
+      const nextRotation = (currentRotation + 90) % 360;
+      console.log("Rotation change:", currentRotation, "->", nextRotation);
+      return {
+        ...prev,
+        [blockId]: nextRotation,
+      };
+    });
+  }, []);
+
   // Brushing color
   const handleBrushCells = useCallback(
     (blockBayKey: string, cellKeys: string[], color: string | "delete") => {
@@ -823,6 +729,7 @@ export default function DisplayEntireBlock() {
         mxtier: Number(item.mxtier),
         x: Number(item.x),
         y: Number(item.y),
+        deg: Number(item.deg),
       }));
 
       setDataAllBlock(transformedBlocks);
@@ -1160,6 +1067,37 @@ export default function DisplayEntireBlock() {
           position: "relative",
         }}
       >
+        {/* Zoom Controls */}
+        {viewMode === "blocks" && (
+          <div className="zoom-controls">
+            <div className="zoom-controls__label">
+              Zoom: {Math.round(zoomLevel * 100)}%
+            </div>
+            <button
+              onClick={handleZoomIn}
+              disabled={zoomLevel >= maxZoomLevel}
+              className="zoom-controls__button"
+              title="Zoom In (Ctrl + Mouse Wheel Up / Ctrl + +)"
+            >
+              <AiOutlineZoomIn size={16} />
+            </button>
+            <button
+              onClick={handleZoomOut}
+              disabled={zoomLevel <= minZoomLevel}
+              className="zoom-controls__button"
+              title="Zoom Out (Ctrl + Mouse Wheel Down / Ctrl + -)"
+            >
+              <AiOutlineZoomOut size={16} />
+            </button>
+            <button
+              onClick={handleZoomReset}
+              className="zoom-controls__button"
+              title="Reset Zoom to 100% (Ctrl + 0)"
+            >
+              <MdOutlineZoomOutMap size={16} />
+            </button>
+          </div>
+        )}
         {/* Hiển thị toàn bộ các block - mode = blocks */}
         {viewMode === "blocks" && (
           <>
@@ -1218,95 +1156,117 @@ export default function DisplayEntireBlock() {
                 <div
                   ref={content3Ref}
                   className="content3"
+                  onWheel={handleWheelZoom}
                   style={{
                     position: "relative",
                     width: "100%",
                     height: "75vh",
-                    overflow: "auto",
+                    overflow: "auto !important",
                     border: "1px solid var(--border-color)",
                     padding: "20px",
                   }}
                 >
-                  {/* Display all block */}
-                  {(dataAllBlock ?? []).map(
-                    (block: BlockData, index: number) => {
-                      // Tính toán vị trí hiển thị từ tọa độ gốc và scroll hiện tại
-                      const scrollContainer = content3Ref.current;
-                      const scrollOffsetX = scrollContainer
-                        ? scrollContainer.scrollLeft
-                        : 0;
-                      const scrollOffsetY = scrollContainer
-                        ? scrollContainer.scrollTop
-                        : 0;
+                  {/* Scaled content wrapper */}
+                  <div
+                    style={{
+                      transform: `scale(${zoomLevel})`,
+                      transformOrigin: "0 0",
+                      width: `${100 / zoomLevel}%`,
+                      height: `${100 / zoomLevel}%`,
+                      position: "relative",
+                      transition: "transform 0.15s ease-out",
+                    }}
+                  >
+                    {/* Display all block */}
+                    {(dataAllBlock ?? []).map(
+                      (block: BlockData, index: number) => {
+                        // Tính toán vị trí hiển thị từ tọa độ gốc và scroll hiện tại
+                        const scrollContainer = content3Ref.current;
+                        const scrollOffsetX = scrollContainer
+                          ? scrollContainer.scrollLeft
+                          : 0;
+                        const scrollOffsetY = scrollContainer
+                          ? scrollContainer.scrollTop
+                          : 0;
 
-                      const originalPos =
-                        originalBlockPositions[String(block.id)];
-                      const displayX = originalPos
-                        ? Math.max(0, originalPos.x - scrollOffsetX)
-                        : block.x;
-                      const displayY = originalPos
-                        ? Math.max(0, originalPos.y - scrollOffsetY)
-                        : block.y;
+                        const originalPos =
+                          originalBlockPositions[String(block.id)];
+                        const displayX = originalPos
+                          ? Math.max(0, originalPos.x - scrollOffsetX)
+                          : block.x;
+                        const displayY = originalPos
+                          ? Math.max(0, originalPos.y - scrollOffsetY)
+                          : block.y;
 
-                      const displayBlock = {
-                        ...block,
-                        x: displayX,
-                        y: displayY,
-                      };
+                        const displayBlock = {
+                          ...block,
+                          x: displayX,
+                          y: displayY,
+                          deg:
+                            blockRotations[String(block.id)] !== undefined
+                              ? blockRotations[String(block.id)]
+                              : block.deg,
+                        };
 
-                      return (
-                        <BlockDraggable
-                          key={`${block.id}-${scrollPosition.x}-${scrollPosition.y}`}
-                          block={displayBlock}
-                          index={index}
-                          searchContainer={searchContainer}
-                          color={bgColor}
-                          tempBlockPosition={tempBlockPosition}
-                          handleDragStart={handleDragStart}
-                          isDraggable={isDraggable}
-                          loadedBlocks={loadedBlocks}
-                          loadedBays={loadedBays}
-                          handleDragEnd={handleDragEnd}
-                          setSelectedBlock={setSelectedBlock}
-                          setSelectedBay={setSelectedBay}
-                          setViewMode={setViewMode}
-                          allCellColors={allCellColors}
-                          combinedData={combinedData}
-                          sizeSmall={sizeConfigs.sizeSmall}
-                          radioFilter={previewData}
-                          viewMode={viewMode}
-                        />
-                      );
-                    }
-                  )}
+                        return (
+                          <BlockDraggable
+                            key={`${block.id}-${scrollPosition.x}-${scrollPosition.y}`}
+                            block={displayBlock}
+                            index={index}
+                            searchContainer={searchContainer}
+                            color={bgColor}
+                            tempBlockPosition={tempBlockPosition}
+                            handleDragStart={handleDragStart}
+                            isDraggable={isDraggable}
+                            loadedBlocks={loadedBlocks}
+                            loadedBays={loadedBays}
+                            handleDragEnd={handleDragEnd}
+                            setSelectedBlock={setSelectedBlock}
+                            setSelectedBay={setSelectedBay}
+                            setViewMode={handleSetViewMode}
+                            allCellColors={allCellColors}
+                            combinedData={combinedData}
+                            sizeSmall={sizeConfigs.sizeSmall}
+                            radioFilter={previewData}
+                            viewMode={viewMode}
+                            onRotateBlock={handleRotateBlock} // Pass rotation handler
+                          />
+                        );
+                      }
+                    )}
 
-                  {/* Display all area */}
-                  {areaData &&
-                    areaData.map((area: AreaData, index: number) => {
-                      const scrollContainer = content3Ref.current;
-                      const scrollOffsetX = scrollContainer
-                        ? scrollContainer.scrollLeft
-                        : 0;
-                      const scrollOffsetY = scrollContainer
-                        ? scrollContainer.scrollTop
-                        : 0;
-                      const displayX = Math.max(0, area.x - scrollOffsetX);
-                      const displayY = Math.max(0, area.y - scrollOffsetY);
-                      const displayArea = { ...area, x: displayX, y: displayY };
-                      return (
-                        <AreaDraggable
-                          key={area.id}
-                          area={displayArea}
-                          index={index}
-                          isDraggable={isDraggable}
-                          handleDragArea={handleDragArea}
-                          handleDragStart={(e, data) =>
-                            handleDragStart(area.id)(e, data)
-                          }
-                          handleDragEnd={handleDragEnd}
-                        />
-                      );
-                    })}
+                    {/* Display all area */}
+                    {areaData &&
+                      areaData.map((area: AreaData, index: number) => {
+                        const scrollContainer = content3Ref.current;
+                        const scrollOffsetX = scrollContainer
+                          ? scrollContainer.scrollLeft
+                          : 0;
+                        const scrollOffsetY = scrollContainer
+                          ? scrollContainer.scrollTop
+                          : 0;
+                        const displayX = Math.max(0, area.x - scrollOffsetX);
+                        const displayY = Math.max(0, area.y - scrollOffsetY);
+                        const displayArea = {
+                          ...area,
+                          x: displayX,
+                          y: displayY,
+                        };
+                        return (
+                          <AreaDraggable
+                            key={area.id}
+                            area={displayArea}
+                            index={index}
+                            isDraggable={isDraggable}
+                            handleDragArea={handleDragArea}
+                            handleDragStart={(e, data) =>
+                              handleDragStart(area.id)(e, data)
+                            }
+                            handleDragEnd={handleDragEnd}
+                          />
+                        );
+                      })}
+                  </div>
                 </div>
               </>
             )}
@@ -1369,6 +1329,12 @@ export default function DisplayEntireBlock() {
                             isDeleteMode ? "delete" : bgColor
                           )
                         }
+                        shipCD={shipData?.shipCD || ""}
+                        shipYear={shipData?.shipYear || ""}
+                        shipVoy={shipData?.shipVoy || ""}
+                        onDeleteStateChange={(deleteData) => {
+                          handleDeleteStateChange(deleteData, `${block.block}_${index + 1}`);
+                        }}
                       />
                     </div>
                   ))}
@@ -1427,6 +1393,12 @@ export default function DisplayEntireBlock() {
                   )
                 }
                 isColorBrushMode={isColorBrushMode}
+                shipCD={shipData?.shipCD || ""}
+                shipYear={shipData?.shipYear || ""}
+                shipVoy={shipData?.shipVoy || ""}
+                onDeleteStateChange={(deleteData) => {
+                  handleDeleteStateChange(deleteData, `${selectedBlock}_${selectedBay}`);
+                }}
               />
             )}
             <div
@@ -1448,7 +1420,7 @@ export default function DisplayEntireBlock() {
           style={{ display: `${viewMode === "blocks" ? "none" : ""}` }}
           onClick={() =>
             viewMode === "bays"
-              ? setViewMode("blocks")
+              ? handleSetViewMode("blocks")
               : viewMode === "bayDetail"
               ? setViewMode("bays")
               : ""
@@ -1467,6 +1439,33 @@ export default function DisplayEntireBlock() {
         >
           <TiDeleteOutline size={40} color="#fff" />
         </div>
+        
+        {/* Undo Delete Button */}
+        {lastDeleteState.length > 0 && viewMode !== "blocks" && (
+          <div
+            className="undoDelete"
+            style={{
+              position: "fixed",
+              bottom: "20px",
+              left: "20px",
+              width: "60px",
+              height: "60px",
+              borderRadius: "50%",
+              backgroundColor: "#faad14",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+              zIndex: 1000,
+              transition: "all 0.3s ease",
+            }}
+            onClick={undoLastDelete}
+            title={`Hoàn tác ${lastDeleteState.length} ô đã xóa`}
+          >
+            <span style={{ color: "#fff", fontSize: "24px", fontWeight: "bold" }}>↩</span>
+          </div>
+        )}
       </div>
     );
   };
@@ -1484,6 +1483,30 @@ export default function DisplayEntireBlock() {
   const handleSelectContainer = (containers: any[]) => {
     setSelectedContainer(containers);
   };
+
+  // Handle delete state change from YBayDetail
+  const handleDeleteStateChange = useCallback((deleteData: any[], blockBayKey?: string) => {
+    console.log("🗑️ Handling delete state change:", { deleteData, blockBayKey });
+    
+    // Lưu delete state với thông tin block/bay
+    const enrichedDeleteData = deleteData.map(item => ({
+      ...item,
+      blockBayKey: blockBayKey || "",
+      timestamp: Date.now()
+    }));
+    
+    setLastDeleteState(enrichedDeleteData);
+  }, []);
+
+  // Function to undo last delete operation
+  const undoLastDelete = useCallback(() => {
+    if (lastDeleteState.length > 0) {
+      console.log("↩️ Undoing last delete operation:", lastDeleteState);
+      // Logic để undo delete sẽ được implement tại đây
+      // Có thể gọi API hoặc cập nhật state
+      setLastDeleteState([]);
+    }
+  }, [lastDeleteState]);
   return (
     <div style={{ userSelect: "none" }}>
       <LayoutContent
@@ -1817,7 +1840,7 @@ export default function DisplayEntireBlock() {
             </>
           ) : null
         }
-        content3={viewMode === "blocks" ? content3() : null}
+        content3={content3()}
       />
       {mode && showJobTable && (
         <JobTable

@@ -3,6 +3,7 @@ import api from "@/config/axios";
 import { filterQueryString } from "./../../utils/client/filterQueryString ";
 import { SearchFilter } from "./../search";
 import { WeightGroupData } from "@/model/yard/dinh-dang/weightGroupData";
+import { dtoPreplaning } from "@/model/yard/ke-hoach/dtoPreplaning";
 
 export interface ColorSetting {
   code: string;
@@ -554,3 +555,9 @@ export const handlesearchContainer = (searchFilter: SearchFilter[] = []) => {
 export const getOperatorYard = () => {
   return api.get(`/v1/category/cntr-sztp-map/dropdown-operator`);
 };
+
+
+//lập planing
+export const createPlanning = (data: dtoPreplaning[]) => {
+  return api.post(`/v1/yard-planning/hien-thi-toan-block/plan`, data);
+}

@@ -517,6 +517,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           headerName: t("containerNo"),
           editable: true,
           filter: true,
+          cellEditorParams: { maxLength: 11 },
           valueSetter: (params) => {
             if (params.newValue) {
               params.data.cntrNo = params.newValue.toUpperCase();
@@ -535,13 +536,10 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             if (!isValidISOContainerNo(params.value)) {
               return {
                 component: CustomInvalidCntrNoISORenderer,
-                params: {
-                  style: { color: "red" },
-                },
+                params: { style: { color: "red" } },
               };
-            } else {
-              return undefined;
             }
+            return undefined;
           },
         },
         {

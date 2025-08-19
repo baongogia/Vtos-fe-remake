@@ -120,6 +120,11 @@ export const changeJobPosition = (data: any) => {
 export const changeJobPositionDaoChuyen = (id: string, data: any) => {
   return api.put(`/v1/so/che/change-pos/${id}`, data);
 };
+
+export const daoChuyenArea = (id: string, data: any) => {
+  return api.put(`/v1/so/che/change-pos-area/${id}`, data);
+};
+
 export const completeJobChe = (id: string, data: any) => {
   return api.put(`/v1/so/che/complete-yard-job/${id}`, data);
 };

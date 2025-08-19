@@ -7665,7 +7665,13 @@
     "title_group_3": "Hợp đồng-biểu cước",
     "mau_bieu_cuoc": "Mẫu biểu cước",
     "ma_bieu_cuoc": "Mã biểu cước",
-    "bieu_cuoc_chuan": "Biểu cước chuẩn"
+    "bieu_cuoc_chuan": "Biểu cước chuẩn",
+    "don_vi_tinh": "Đơn vị tính",
+    "dich_vu": "Dịch vụ",
+    "hinh_thuc_thanh_toan": "Hình thức thanh toán",
+    "ty_gia_loai_tien": "Tỷ giá loại tiền",
+    "cau_hinh_cam_rut_dien_lanh": "Cấu hình cắm rút điện lạnh",
+    "cau_hinh_thoi_gian_luu_bai": "Cấu hình thời gian lưu bãi"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",

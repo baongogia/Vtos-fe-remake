@@ -1203,6 +1203,48 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: os("truck"),
       },
       {
+        menu: "/billing/danh_muc/don_vi_tinh",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("don_vi_tinh"),
+      },
+      {
+        menu: "/billing/danh_muc/dich_vu",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("dich_vu"),
+      },
+      {
+        menu: "/billing/danh_muc/hinh_thuc_thanh_toan",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("hinh_thuc_thanh_toan"),
+      },
+      {
+        menu: "/billing/danh_muc/ty_gia_loai_tien",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("ty_gia_loai_tien"),
+      },
+      {
+        menu: "/billing/danh_muc/cau_hinh_dich_vu_dinh_kem",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("cau_hinh_dich_vu_dinh_kem"),
+      },
+      {
+        menu: "/billing/danh_muc/cau_hinh_cam_rut_dien_lanh",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("cau_hinh_cam_rut_dien_lanh"),
+      },
+      {
+        menu: "/billing/danh_muc/cau_hinh_thoi_gian_luu_bai",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("cau_hinh_thoi_gian_luu_bai"),
+      },
+      {
         menu: "/billing/thu_tuc/lenh_cap_cont_rong",
         moduleName: billing("billing"),
         category: billing("title_group_1"),
@@ -1225,12 +1267,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         moduleName: billing("billing"),
         category: billing("title_group_1"),
         subCategoryName: billing("lenh_ha_cont_rong"),
-      },
-      {
-        menu: "/billing/danh_muc/cau_hinh_dich_vu_dinh_kem",
-        moduleName: billing("billing"),
-        category: billing("title_group_1"),
-        subCategoryName: billing("cau_hinh_dich_vu_dinh_kem"),
       },
       {
         menu: "/billing/thu_tuc/dang_ky_booking",

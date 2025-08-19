@@ -7,6 +7,7 @@ import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
 import { SearchContainer } from "./page";
 import { useState } from "react";
+import { MdRotateRight } from "react-icons/md";
 // Định nghĩa type cho props của BlockDraggable
 interface BlockDraggableProps {
   block: BlockData;
@@ -32,8 +33,8 @@ interface BlockDraggableProps {
   viewMode: "blocks" | "bays" | "bayDetail";
   searchContainer?: SearchContainer; // Thêm prop để nhận container tìm kiếm
   radioFilter: string;
-  color?: string
-  
+  color?: string;
+  onRotateBlock?: (blockId: string) => void; // Add rotation handler
 }
 
 // Component con: BlockDraggable - Hiển thị và kéo thả từng block
@@ -55,6 +56,7 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
   searchContainer,
   radioFilter,
   color,
+  onRotateBlock,
 }) => {
   // State để track khi đang drag
   const [isDragging, setIsDragging] = useState(false);
@@ -69,14 +71,25 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
       };
     };
 
-  const handleStart = (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
-    setIsDragging(true);
-    handleDragStart(blockId)(e, data);
-  };
+  const handleStart =
+    (blockId: string) => (e: DraggableEvent, data: DraggableData) => {
+      setIsDragging(true);
+      handleDragStart(blockId)(e, data);
+    };
 
   const handleStop = () => {
     setIsDragging(false);
     handleDragEnd();
+  };
+
+  // Handle rotation for this block
+  const handleRotate = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent drag when clicking rotate button
+    if (onRotateBlock) {
+      onRotateBlock(String(block.id));
+    } else {
+      console.log("onRotateBlock is not provided");
+    }
   };
 
   return (
@@ -99,105 +112,300 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
           display: "flex",
           alignItems: "center",
           cursor: isDraggable ? (isDragging ? "grabbing" : "grab") : "default",
-          // width: `${
-          //   block.mxbay * (block.mxrow * 10) + 50 + (block.mxrow * 2 + 3)
-          // }px`,
-          borderRight: "none",
+          // borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
-          transition: isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out", // Tắt transition khi đang drag
-          willChange: isDraggable ? "transform" : "auto", // Tối ưu GPU cho drag
+          transition:
+            isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out",
+          willChange: isDraggable ? "transform" : "auto",
+          // Flex direction based on rotation
+          flexDirection:
+            block.deg === 90 || block.deg === 270 ? "column" : "row",
+          // Reverse order for 180° and 270°
+          flexWrap: "nowrap",
         }}
       >
-        {/* Tên block, double click để chuyển sang chế độ xem bay */}
-        <div
-          style={{ width: "100%", minWidth: "50px", textAlign: "center" }}
-          className="main-container__blockName"
-          onDoubleClick={() => {
-            setSelectedBlock(block.block);
-            setViewMode("bays");
-          }}
-        >
-          {block.block}
-        </div>
-        {/* Hiển thị các bay trong block */}
-        <div
-          style={{
-            display: "flex",
-            width: "100%",
-            borderLeft: "1px solid var(--border-color)",
-          }}
-        >
-          {[...Array(Number(block?.mxbay) || 0)].map((_, idx) => {
-            const bayIndex = idx + 1;
-            const isLoaded = !!(
-              loadedBays[block.block] &&
-              loadedBays[block.block][bayIndex.toString()]
-            );
-            return (
-              <div
-                key={idx}
-                style={{
-                  border:
-                    block.block === searchContainer?.block &&
-                    bayIndex === Number(searchContainer?.bayIdx)
-                      ? `1px solid ${color}`
-                      : "1px solid var(--border-color)",
-                  borderRight:
-                    block.block === searchContainer?.block &&
-                    bayIndex === Number(searchContainer?.bayIdx)
-                      ? `1px solid ${color}`
-                      : "1px solid var(--border-color)",
-                  cursor: "pointer",
-                  display: "flex",
-                  justifyContent: "flex-end",
-                }}
-                onDoubleClick={() => {
-                  setSelectedBlock(block.block);
-                  // Set selectedBay để hiển thị đúng bay khi chuyển sang bayDetail
-                  setSelectedBay(bayIndex);
-                  setViewMode("bayDetail");
-                }}
-              >
-                {isLoaded ? (
-                  <YBayDetail
-                    radioFilter={radioFilter}
-                    key={bayIndex}
-                    index={bayIndex}
-                    MXROW={block.mxrow}
-                    MXTIER={block.mxtier}
-                    BLOCK={block.block}
-                    SIZE={sizeSmall}
-                    combinedData={combinedData}
-                    selectedColor={""}
-                    isColorBrushMode={false}
-                    jobList={[]}
-                    selectedJobIndex={null}
-                    isDeleteMode={false}
-                    cellColors={
-                      allCellColors[`${block.block}_${bayIndex}`] || {}
-                    }
-                    selectedContainer={null}
-                    onBrushCells={() => {}}
-                    viewMode={viewMode}
-                  />
-                ) : (
+        {/* Render block name and YBayDetail based on rotation */}
+        {block.deg === 180 || block.deg === 270 ? (
+          // For 180° and 270°: YBayDetail first, then block name
+          <>
+            {/* Hiển thị các bay trong block */}
+            <div
+              style={{
+                display: "flex",
+                width: "100%",
+                borderLeft:
+                  block.deg === 180 ? "none" : "1px solid var(--border-color)",
+                borderRight: "1px solid var(--border-color)",
+                // Bay container flex direction also changes based on rotation
+                // flexDirection:
+                //   block.deg === 90 || block.deg === 270 ? "column" : "row",
+                // Reverse bay order for 180° and 270°
+                flexDirection:
+                  block.deg === 270
+                    ? "column-reverse"
+                    : block.deg === 180
+                    ? "row-reverse"
+                    : block.deg === 90
+                    ? "column"
+                    : "row",
+              }}
+            >
+              {[...Array(Number(block?.mxbay) || 0)].map((_, idx) => {
+                const bayIndex = idx + 1;
+                const isLoaded = !!(
+                  loadedBays[block.block] &&
+                  loadedBays[block.block][bayIndex.toString()]
+                );
+                return (
                   <div
-                    className="bay-loading"
+                    key={idx}
                     style={{
-                      width: block.mxrow * 10,
-                      height: 45,
+                      border:
+                        block.block === searchContainer?.block &&
+                        bayIndex === Number(searchContainer?.bayIdx)
+                          ? `2px solid ${color}`
+                          : "1px solid var(--border-color)",
+                      borderRight:
+                        block.block === searchContainer?.block &&
+                        bayIndex === Number(searchContainer?.bayIdx)
+                          ? `2px solid ${color}`
+                          : "1px solid var(--border-color)",
+                      cursor: "pointer",
                       display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
+                      justifyContent: "flex-end",
+                    }}
+                    onDoubleClick={() => {
+                      setSelectedBlock(block.block);
+                      // Set selectedBay để hiển thị đúng bay khi chuyển sang bayDetail
+                      setSelectedBay(bayIndex);
+                      setViewMode("bayDetail");
                     }}
                   >
-                    <Spin size="small" />
+                    {isLoaded ? (
+                      <YBayDetail
+                        radioFilter={radioFilter}
+                        key={bayIndex}
+                        index={bayIndex}
+                        MXROW={block.mxrow}
+                        MXTIER={block.mxtier}
+                        BLOCK={block.block}
+                        SIZE={sizeSmall}
+                        combinedData={combinedData}
+                        selectedColor={""}
+                        isColorBrushMode={false}
+                        jobList={[]}
+                        selectedJobIndex={null}
+                        isDeleteMode={false}
+                        cellColors={
+                          allCellColors[`${block.block}_${bayIndex}`] || {}
+                        }
+                        selectedContainer={null}
+                        onBrushCells={() => {}}
+                        viewMode={viewMode}
+                        deg={block.deg} // Pass rotation degree to YBayDetail
+                      />
+                    ) : (
+                      <div
+                        className="bay-loading"
+                        style={{
+                          width:
+                            block.deg === 90 || block.deg === 270
+                              ? 45
+                              : block.mxrow * 10,
+                          height:
+                            block.deg === 90 || block.deg === 270
+                              ? block.mxrow * 10
+                              : 45,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Spin size="small" />
+                      </div>
+                    )}
                   </div>
-                )}
+                );
+              })}
+            </div>
+
+            {/* Tên block, double click để chuyển sang chế độ xem bay */}
+            <div
+              style={{
+                width: "100%",
+                minWidth: "50px",
+                textAlign: "center",
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+              }}
+              className="main-container__blockName"
+            >
+              <div
+                onDoubleClick={() => {
+                  setSelectedBlock(block.block);
+                  setViewMode("bays");
+                }}
+              >
+                {block.block}
               </div>
-            );
-          })}
-        </div>
+
+              {/* Rotate button */}
+              {onRotateBlock && (
+                <button
+                  onClick={handleRotate}
+                  className="rotate-button"
+                  title="Rotate Block (0° → 90° → 180° → 270° → 0°)"
+                  style={{
+                    // background: "none",
+                    border: "1px solid #ccc",
+                    borderRadius: "4px",
+                    padding: "4px",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "24px",
+                    height: "24px",
+                    fontSize: "12px",
+                  }}
+                >
+                  <MdRotateRight size={14} />
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          // For 0° and 90°: block name first, then YBayDetail
+          <>
+            {/* Tên block, double click để chuyển sang chế độ xem bay */}
+            <div
+              style={{
+                width: "100%",
+                minWidth: "50px",
+                textAlign: "center",
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+              }}
+              className="main-container__blockName"
+            >
+              <div
+                onDoubleClick={() => {
+                  setSelectedBlock(block.block);
+                  setViewMode("bays");
+                }}
+              >
+                {block.block}
+              </div>
+
+              {/* Rotate button */}
+              {onRotateBlock && (
+                <button
+                  onClick={handleRotate}
+                  className="rotate-button"
+                  title="Rotate Block (0° → 90° → 180° → 270° → 0°)"
+                >
+                  <MdRotateRight size={14} />
+                </button>
+              )}
+            </div>
+
+            {/* Hiển thị các bay trong block */}
+            <div
+              style={{
+                display: "flex",
+                width: "100%",
+                // borderLeft: "1px solid var(--border-color)",
+                // Bay container flex direction also changes based on rotation
+                flexDirection:
+                  block.deg === 90 || block.deg === 270 ? "column" : "row",
+              }}
+            >
+              {[...Array(Number(block?.mxbay) || 0)].map((_, idx) => {
+                const bayIndex = idx + 1;
+                const isLoaded = !!(
+                  loadedBays[block.block] &&
+                  loadedBays[block.block][bayIndex.toString()]
+                );
+                return (
+                  <div
+                    key={idx}
+                    style={{
+                      border:
+                        block.block === searchContainer?.block &&
+                        bayIndex === Number(searchContainer?.bayIdx)
+                          ? `2px solid ${color}`
+                          : "1px solid var(--border-color)",
+                      borderRight:
+                        block.block === searchContainer?.block &&
+                        bayIndex === Number(searchContainer?.bayIdx)
+                          ? `2px solid ${color}`
+                          : "1px solid var(--border-color)",
+                      cursor: "pointer",
+                      display: "flex",
+                      justifyContent: "flex-end",
+                    }}
+                    onDoubleClick={() => {
+                      setSelectedBlock(block.block);
+                      // Set selectedBay để hiển thị đúng bay khi chuyển sang bayDetail
+                      setSelectedBay(bayIndex);
+                      setViewMode("bayDetail");
+                    }}
+                  >
+                    {isLoaded ? (
+                      <YBayDetail
+                        radioFilter={radioFilter}
+                        key={bayIndex}
+                        index={bayIndex}
+                        MXROW={block.mxrow}
+                        MXTIER={block.mxtier}
+                        BLOCK={block.block}
+                        SIZE={sizeSmall}
+                        combinedData={combinedData}
+                        selectedColor={""}
+                        isColorBrushMode={false}
+                        jobList={[]}
+                        selectedJobIndex={null}
+                        isDeleteMode={false}
+                        cellColors={
+                          allCellColors[`${block.block}_${bayIndex}`] || {}
+                        }
+                        selectedContainer={null}
+                        onBrushCells={() => {}}
+                        viewMode={viewMode}
+                        deg={block.deg} // Pass rotation degree to YBayDetail
+                      />
+                    ) : (
+                      <div
+                        className="bay-loading"
+                        style={{
+                          width:
+                            block.deg === 90 || block.deg === 270
+                              ? 45
+                              : block.mxrow * 10,
+                          height:
+                            block.deg === 90 || block.deg === 270
+                              ? block.mxrow * 10
+                              : 45,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Spin size="small" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
     </Draggable>
   );

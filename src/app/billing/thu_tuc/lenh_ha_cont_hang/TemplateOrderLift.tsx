@@ -34,6 +34,8 @@ interface OrderLiftData {
   noiDongRoi?: string;
   chiTietChuHang?: {
     chuHang?: string;
+    daiDienBoi?: string;
+    soCMND?: string;
     diaChi?: string;
     ghiChu?: string;
   };
@@ -135,7 +137,7 @@ const TemplateOrderLift = React.forwardRef<
           </div>
         </div>
 
-        {/* Row 2 */}
+        {/* Row 2 - Layout 3 cột như ảnh */}
         <div className="form-row">
           <div className="form-field">
             <span className="field-label">Hãng khai thác:</span>
@@ -151,12 +153,22 @@ const TemplateOrderLift = React.forwardRef<
           </div>
         </div>
 
-        {/* Row 3 */}
         <div className="form-row">
           <div className="form-field">
-            <span className="field-label">Phương thức vận chuyển:</span>
+            <span className="field-label">Ph/thức vận chuyển:</span>
             <span className="field-value">{phuongXa}</span>
           </div>
+          <div className="form-field">
+            <span className="field-label">P/thức giao nhận:</span>
+            <span className="field-value">{phuocGiaoNhan}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label"></span>
+            <span className="field-value"></span>
+          </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-field">
             <span className="field-label">Theo lệnh GN số:</span>
             <span className="field-value">{phuocGiaoNhan}</span>
@@ -165,13 +177,24 @@ const TemplateOrderLift = React.forwardRef<
             <span className="field-label">Phát hành bởi:</span>
             <span className="field-value">{phatHanhBoi}</span>
           </div>
+          <div className="form-field">
+            <span className="field-label"></span>
+            <span className="field-value"></span>
+          </div>
         </div>
 
-        {/* Row 4 */}
         <div className="form-row">
-          <div className="form-field full-width">
-            <span className="field-label">Nơi động rút:</span>
+          <div className="form-field">
+            <span className="field-label">Nơi đóng rút:</span>
             <span className="field-value">{noiDongRoi}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label">Nơi trả rỗng:</span>
+            <span className="field-value">{noiDongRoi}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label"></span>
+            <span className="field-value"></span>
           </div>
         </div>
 
@@ -182,11 +205,19 @@ const TemplateOrderLift = React.forwardRef<
             <span className="field-label">Chủ hàng:</span>
             <span className="field-value">{chiTietChuHang.chuHang}</span>
           </div>
+          <div className="form-field">
+            <span className="field-label">Đại diện bởi:</span>
+            <span className="field-value">{chiTietChuHang.daiDienBoi}</span>
+          </div>
         </div>
         <div className="form-row">
-          <div className="form-field full-width">
+          <div className="form-field">
             <span className="field-label">Địa chỉ:</span>
             <span className="field-value">{chiTietChuHang.diaChi}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label">Số CMND/CCCD:</span>
+            <span className="field-value">{chiTietChuHang.soCMND}</span>
           </div>
         </div>
         <div className="form-row">
@@ -210,6 +241,20 @@ const TemplateOrderLift = React.forwardRef<
           <div className="form-field">
             <span className="field-label">Ngày cập:</span>
             <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+          </div>
+        </div>
+        <div className="form-row">
+          <div className="form-field">
+            <span className="field-label">Ngày bắt đầu giao hàng:</span>
+            <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label">Ngày kết thúc nhận hàng:</span>
+            <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+          </div>
+          <div className="form-field">
+            <span className="field-label"></span>
+            <span className="field-value"></span>
           </div>
         </div>
 
