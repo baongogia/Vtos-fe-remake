@@ -7402,7 +7402,21 @@
     "success": "Success",
     "confirm": "Yes",
     "cancel": "No",
-    "job_confirm_complete_description": "Are you sure you want to drop the container at this position?"
+    "job_confirm_complete_description": "Are you sure you want to drop the container at this position?",
+    "please_select_container": "Please select a container first",
+    "container_repositioned_to_area_success": "Container repositioned to area successfully!",
+    "container_reposition_to_area_error": "Error repositioning container to area",
+    "job_dropped_to_area_success": "Job dropped to area successfully!",
+    "job_drop_to_area_error": "Error dropping job to area",
+    "no_containers_in_area": "No containers in this area",
+    "reposition_to_block_bay": "Reposition to Block/Bay",
+    "please_select_block_bay": "Please select block and bay first",
+    "container_repositioned_to_block_bay_success": "Container repositioned to block/bay successfully!",
+    "container_reposition_to_block_bay_error": "Error repositioning container to block/bay",
+    "please_select_position": "Please select a position in the block/bay first",
+    "container_selected_for_block_bay_reposition": "Container selected for block/bay reposition. Select target position in block/bay.",
+    "block_selected_for_reposition": "Block selected. Now select bay and position for reposition.",
+    "bay_selected_for_reposition": "Bay selected. Now click on target position in the bay map."
   },
   "BayDetail": {
     "pleaseSelectTractor": "Please select tractor",

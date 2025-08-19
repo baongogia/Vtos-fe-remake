@@ -289,6 +289,51 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
 $greenSeaweed: rgba(2, 128, 144, 1);
 $blueQueen: rgba(69, 105, 144, 1);
 
+// Ship Info Enhanced Styles
+.header-ship-info {
+  .ship-info-text {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.15),
+      inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    color: #fff;
+    height: 36px;
+    padding: 0 12px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.3px;
+    font-weight: 600;
+    padding: 4px 8px;
+    font-size: 14px;
+
+    &:hover {
+      transform: translateX(-50%) scale(1.03);
+      background: rgba(0, 195, 255, 0.2);
+      box-shadow: 0 6px 20px rgba(0, 195, 255, 0.2),
+        0 3px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+  }
+}
+
+@keyframes shipInfoFloat {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0px);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2px);
+  }
+}
+
 // Profile modal
 .profile-backdrop {
   position: fixed;
@@ -711,6 +756,7 @@ $blueQueen: rgba(69, 105, 144, 1);
 }
 
 // Responsive Header Styles
+
 @media (max-width: 1200px) {
   .breadcrumb-item {
     font-size: 14px;
@@ -724,12 +770,6 @@ $blueQueen: rgba(69, 105, 144, 1);
 
   .header-container {
     padding-bottom: 1vh !important;
-  }
-
-  .header-ship-info {
-    .ship-info-text {
-      font-size: 12px;
-    }
   }
 
   // Hide LocaleSwitcher on tablet and mobile
@@ -809,12 +849,6 @@ $blueQueen: rgba(69, 105, 144, 1);
       .icon {
         gap: 4px;
       }
-    }
-  }
-
-  .header-ship-info {
-    .ship-info-text {
-      font-size: 10px;
     }
   }
 

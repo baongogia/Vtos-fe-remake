@@ -7255,7 +7255,21 @@
     "success": "Thành công",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
-    "job_confirm_complete_description": "Bạn có chắc chắn hạ container vào vị trí này không?"
+    "job_confirm_complete_description": "Bạn có chắc chắn hạ container vào vị trí này không?",
+    "please_select_container": "Vui lòng chọn container trước",
+    "container_repositioned_to_area_success": "Đã đảo chuyển container vào vùng thành công!",
+    "container_reposition_to_area_error": "Lỗi đảo chuyển container vào vùng",
+    "job_dropped_to_area_success": "Đã hạ công việc vào vùng thành công!",
+    "job_drop_to_area_error": "Lỗi hạ công việc vào vùng",
+    "no_containers_in_area": "Không có container nào trong vùng này",
+    "reposition_to_block_bay": "Đảo chuyển vào Block/Bay",
+    "please_select_block_bay": "Vui lòng chọn block và bay trước",
+    "container_repositioned_to_block_bay_success": "Đã đảo chuyển container vào block/bay thành công!",
+    "container_repositioned_to_block_bay_error": "Lỗi đảo chuyển container vào block/bay",
+    "please_select_position": "Vui lòng chọn vị trí trong block/bay trước",
+    "container_selected_for_block_bay_reposition": "Container đã được chọn để đảo chuyển vào block/bay. Chọn vị trí đích trong block/bay.",
+    "block_selected_for_reposition": "Block đã được chọn. Bây giờ chọn bay và vị trí để đảo chuyển.",
+    "bay_selected_for_reposition": "Bay đã được chọn. Bây giờ click vào vị trí đích trong bản đồ bay."
   },
   "BayDetail": {
     "pleaseSelectTractor": "Vui lòng chọn xe đầu kéo",

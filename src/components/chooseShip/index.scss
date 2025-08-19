@@ -22,78 +22,81 @@
   width: 100%;
 }
 
-.ship-info-panel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: #ffffff;
-  border: 1.2px solid #1e40af;
+.ship-info-input {
+  width: 100%;
+  height: 36px;
+  border: 1.5px solid #1e40af;
   border-radius: 8px;
-  padding: 8px 12px;
-  margin-top: 4px;
-  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.15);
-  z-index: 10;
-  font-size: 11px;
-  line-height: 1.3;
-  opacity: 0;
-  transform: translateY(-5px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-  backdrop-filter: blur(10px);
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  box-sizing: border-box;
 
-  &.show {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+  &:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
   }
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: -4.1px;
-    left: 16px;
-    width: 6px;
-    height: 6px;
-    background: #ffffff;
-    border-left: 1.2px solid #1e40af;
-    border-top: 1.2px solid #1e40af;
-    transform: rotate(45deg);
-  }
-
-  .ship-info-row {
+  .ship-info-content {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 6px;
-    gap: 12px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding-right: 8px;
   }
 
-  .ship-info-item {
+  .ship-main-info {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex: 1;
-    min-width: 0;
+    margin-bottom: 1px;
+
+    .ship-icon {
+      color: #efb008;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ship-primary {
+      font-weight: 600;
+      font-size: 11px;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
   }
 
-  .info-label {
-    color: #1e40af;
-    font-weight: 600;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
+  .ship-details {
+    display: flex;
+    gap: 0;
   }
 
-  .info-value {
-    color: #1e293b;
-    font-weight: 600;
-    font-size: 10px;
+  .detail-text {
+    font-size: 9px;
+    color: #64748b;
+    line-height: 1.1;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.1px;
+  }
+
+  .change-icon {
+    color: #efb008;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-left: 4px;
   }
 }
 

@@ -292,3 +292,29 @@ export const getGateWeightTraffic = (truckNo?: string, romoocNo?: string) => {
 export const AddCreditLenhHaContHang = (data: ContainerData[]) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang/save-credit", data);
 };
+
+// Dao chuyen vung
+export const changePosArea = (cntrId: string, data: any) => {
+  return api.put(`/v1/so/che/change-pos-area/${cntrId}`, data);
+};
+// {
+//   "cntrNo": "AVIU2210398",
+//   "cArea": "APRON"
+// }
+// Dao chuyen khong co job
+export const changePos = (cntrId: string, data: any) => {
+  return api.put(`/v1/so/che/change-pos/${cntrId}`, data);
+};
+// {
+//   "cntrNo": "AVIU2210398",
+//   "isoSztp": "22G0",
+//   "cBlock": "A1",
+//   "cBay": "01(02)",
+//   "cRow": "01",
+//   "cTier": "1",
+//   "oldpos": "01-1",
+//   "oldBlock": "A1",
+//   "oldBay": "03(04)",
+//   "equNo": "HAGS",
+//   "cTractor": "HAGS"
+// }
