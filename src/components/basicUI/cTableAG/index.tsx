@@ -1121,16 +1121,27 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
   const [pageSize, setPageSize] = useState(paginationPageSize);
 
+  // Sync internal state with props when they change
+  useEffect(() => {
+    setCurrentPage(paginationCurrentPage);
+  }, [paginationCurrentPage]);
+
+  useEffect(() => {
+    setPageSize(paginationPageSize);
+  }, [paginationPageSize]);
+
   // Tính toán dữ liệu hiển thị theo trang
   const pagedData = useMemo(() => {
     const data = isFiltered ? filteredData : rowData;
-    if (pagination) {
+    // Chỉ slice data khi không có onChangePage callback (client-side pagination)
+    // Nếu có onChangePage callback thì server đã xử lý pagination rồi
+    if (pagination && !onChangePage) {
       const start = (currentPage - 1) * pageSize;
       const end = start + pageSize;
       return data.slice(start, end);
     }
     return data;
-  }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize]);
+  }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize, onChangePage]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
 
@@ -1387,7 +1398,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
               setCurrentPage(page);
               setPageSize(size);
-              if (onChangePage) {
+              // Chỉ gọi onChangePage khi không trong filtered state (server-side pagination)
+              if (onChangePage && !isFiltered) {
                 onChangePage(page, size);
               }
             }}
