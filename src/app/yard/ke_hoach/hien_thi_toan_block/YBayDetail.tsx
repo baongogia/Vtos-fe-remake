@@ -551,13 +551,14 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             containerData ? `(${containerData.cntrNo})` : "(no container data)"
           );
 
-          // Nếu có cell color data (planning data hoặc chỉ có màu từ brush) HOẶC container có isYardPlan, tạo API data để delete
+          // Nếu có cell color data (planning data hoặc chỉ có màu từ brush) HOẶC container có isYardPlan HOẶC có container data thực tế, tạo API data để delete
           if (
             (cellColorData &&
               ((typeof cellColorData === "object" && cellColorData.jobInfo) ||
                 (typeof cellColorData === "string" &&
                   cellColorData !== "transparent"))) ||
-            (containerData && (containerData as any).isYardPlan)
+            (containerData && (containerData as any).isYardPlan) ||
+            containerData // Thêm điều kiện để xóa cả container thực tế
           ) {
             // Lấy size từ cellColorData.jobInfo, containerData.sz, hoặc từ currentJob nếu cell chỉ có màu
             const currentSize =
@@ -589,6 +590,9 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             };
 
             console.log(`✅ Adding API data for cell ${key}:`, apiData);
+            console.log(`   - Container data:`, containerData ? containerData.cntrNo : 'No container');
+            console.log(`   - Cell color data:`, cellColorData);
+            console.log(`   - Is yard plan:`, containerData ? (containerData as any).isYardPlan : false);
             deleteApiData.push(apiData);
           }
 

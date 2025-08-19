@@ -50,7 +50,7 @@ interface JobTableProps {
   setSelectedJob?: (job: dtoBlockTopBayPlan | null) => void; // Function để set selectedJob
   selectedJob?: dtoBlockTopBayPlan | null; // Để lưu job được chọn
   // Callback để chuyển sang bayDetail mode và tìm container
-  onNavigateToContainer?: (cntrNo: string, block: string) => void;
+  onNavigateToContainer?: (cntrNo: string, block: string, bay?: string) => void;
 }
 // Memoized component for better performance
 const JobTable = memo(
@@ -311,15 +311,18 @@ const JobTable = memo(
             okText: "OK",
             cancelText: t("cancel"),
             onOk: () => {
-              // Parse viTriBai để lấy block (format thường là "BLOCK-BAY-ROW-TIER" hoặc tương tự)
-              const block = viTriBai.split("-")[0] || viTriBai.substring(0, 3);
-              // const bay = viTriBai.split('-')[1] || viTriBai.substring(0, 3);
+              // Parse viTriBai để lấy block và bay (format thường là "BLOCK-BAY-ROW-TIER" hoặc tương tự)
+              const parts = viTriBai.split("-");
+              const block = parts[0] || viTriBai.substring(0, 3);
+              const bay = parts[1] || "01"; // Default bay nếu không parse được
               console.log(
-                `Navigating to container ${cntrNo} in block ${block}`
+                `🧭 JobTable Navigation - viTriBai: ${viTriBai}, parsed parts:`,
+                parts,
+                `-> block: ${block}, bay: ${bay}`
               );
 
               if (onNavigateToContainer) {
-                onNavigateToContainer(cntrNo, block);
+                onNavigateToContainer(cntrNo, block, bay);
               }
             },
             onCancel: () => {

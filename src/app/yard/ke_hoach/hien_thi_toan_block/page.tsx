@@ -474,11 +474,14 @@ export default function DisplayEntireBlock() {
       setSelectedBlock(block);
 
       if (bay) {
-        // Nếu có bay từ viTriBai, sử dụng trực tiếp
-        const bayNumber = parseInt(bay, 10);
-        setSelectedBay(bayNumber);
+        // Nếu có bay từ viTriBai, tính toán bay index
+        const actualBayNumber = parseInt(bay, 10);
+        // Bay index = (actualBayNumber + 1) / 2 và làm tròn lên
+        // Ví dụ: bay 01,02 -> index 1; bay 03,04 -> index 2; bay 05,06 -> index 3
+        const bayIndex = Math.ceil(actualBayNumber / 2);
+        setSelectedBay(bayIndex);
         console.log(
-          `Switched to bayDetail mode - Block: ${block}, Bay: ${bay} (parsed: ${bayNumber})`
+          `Switched to bayDetail mode - Block: ${block}, Actual Bay: ${bay} (${actualBayNumber}) -> Bay Index: ${bayIndex}`
         );
       } else {
         // Fallback: tìm container trong combinedData nếu không có bay
@@ -489,14 +492,16 @@ export default function DisplayEntireBlock() {
         );
 
         if (targetContainer) {
-          setSelectedBay(parseInt(targetContainer.bay, 10));
+          const actualBayNumber = parseInt(targetContainer.bay, 10);
+          const bayIndex = Math.ceil(actualBayNumber / 2);
+          setSelectedBay(bayIndex);
           console.log(
-            `Found container in combinedData - Bay: ${targetContainer.bay}`
+            `Found container in combinedData - Actual Bay: ${targetContainer.bay} (${actualBayNumber}) -> Bay Index: ${bayIndex}`
           );
         } else {
-          setSelectedBay(1); // Default bay
+          setSelectedBay(1); // Default bay index
           console.log(
-            `Container not found in combinedData, using default bay: 1`
+            `Container not found in combinedData, using default bay index: 1`
           );
         }
       }
