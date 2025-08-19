@@ -25,7 +25,6 @@ import {
   notification,
   Radio,
   Row,
-  Segmented,
   Tooltip,
 } from "antd";
 import { useTranslations } from "next-intl";
