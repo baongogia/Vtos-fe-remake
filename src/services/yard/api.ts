@@ -14,7 +14,7 @@ export interface ColorSetting {
   description: string | null;
   staffCd: string | null;
 }
-export enum ModeType{
+export enum ModeType {
   imf = "import_full",
   ime = "import_empty",
   emf = "export_full",
@@ -369,8 +369,9 @@ export const geYardJob = (searchFilter: SearchFilter[] = []) => {
 export const blockCoordinate = (
   id: string,
   coordinates: {
-    x: string;
-    y: string;
+    x?: string;
+    y?: string;
+    deg?: number;
   }
 ) => {
   return api.put(
@@ -378,6 +379,7 @@ export const blockCoordinate = (
     {
       x: coordinates.x,
       y: coordinates.y,
+      deg: coordinates.deg,
     }
   );
 };
@@ -530,9 +532,13 @@ export const getPreviewSummary = (previewType: string) => {
   );
 };
 
-
 //Hiện thị Bảng công viện hiện thị toàn block
-export const getJobData = (shipCd : string,shipYear :string,shipVoy:string, modeType: ModeType) => {
+export const getJobData = (
+  shipCd: string,
+  shipYear: string,
+  shipVoy: string,
+  modeType: ModeType
+) => {
   return api.get(
     `/v1/yard-planning/hien-thi-toan-block/block-top-bay-plan?shipCd=${shipCd}&shipYear=${shipYear}&shipVoy=${shipVoy}&modeType=${modeType}`
   );
@@ -556,8 +562,11 @@ export const getOperatorYard = () => {
   return api.get(`/v1/category/cntr-sztp-map/dropdown-operator`);
 };
 
-
 //lập planing
 export const createPlanning = (data: dtoPreplaning[]) => {
   return api.post(`/v1/yard-planning/hien-thi-toan-block/plan`, data);
-}
+};
+
+export const deletePlanning =  (data: dtoPreplaning[]) => {
+  return api.delete(`/v1/yard-planning/hien-thi-toan-block/plan`, {data});
+};

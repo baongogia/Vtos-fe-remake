@@ -48,4 +48,5 @@ export interface dtoPreplaning {
   overDim?: string | null;
   fpod?: string | null;
   transType?: string | null;
+  isYardPlan?:boolean
   }

@@ -23,7 +23,7 @@ import {
 } from "@/services/yard/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { ColorPickerProps, GetProp } from "antd";
-import { Col, ColorPicker, Row, Skeleton, Spin } from "antd";
+import { Col, ColorPicker, Row, Skeleton, Spin, Tooltip } from "antd";
 import { Modal, Radio } from "antd/lib";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -209,7 +209,7 @@ export default function DisplayEntireBlock() {
   );
 
   // Delete state management only
-  const [lastDeleteState, setLastDeleteState] = useState<any[]>([]);
+  // const [lastDeleteState, setLastDeleteState] = useState<any[]>([]);
   const fetchFilterData = useCallback(async () => {
     try {
       const resOpr = await getOperatorYard();
@@ -346,6 +346,9 @@ export default function DisplayEntireBlock() {
     null
   );
 
+  // Ref để gọi function refresh JobTable
+  const jobTableRef = useRef<any>(null);
+
   const fetchJobData = async (modeType: ModeType) => {
     if (!shipData || !modeType) return;
     setIsLoadingJobData(true);
@@ -376,6 +379,130 @@ export default function DisplayEntireBlock() {
     setShowJobTable(true);
     fetchJobData(newMode);
   };
+
+  // Callback để refresh JobTable data sau khi delete thành công
+  const handleRefreshJobTableData = useCallback(() => {
+    console.log("🔄 handleRefreshJobTableData called");
+    console.log("jobTableRef.current:", !!jobTableRef.current);
+    console.log("selectedJob:", selectedJob);
+    console.log("selectedJobIndex:", selectedJobIndex);
+
+    if (jobTableRef.current) {
+      console.log("🔄 Calling jobTableRef.current.refreshContainerData()");
+      // Gọi function fetchContainerAssignPos từ JobTable (JobTable sẽ tự xử lý logic tìm job)
+      jobTableRef.current.refreshContainerData();
+    } else {
+      console.warn(
+        "⚠️ jobTableRef.current is null, cannot refresh container data"
+      );
+    }
+  }, [selectedJob, selectedJobIndex]);
+
+  // Callback để refresh toàn bộ job data sau khi delete thành công
+  const handleRefreshJobData = useCallback(() => {
+    console.log("Refreshing job data after successful delete");
+    if (mode) {
+      fetchJobData(mode);
+    }
+  }, [mode]);
+
+  // Callback để refresh container data sau khi delete thành công
+  const handleRefreshContainerData = useCallback(() => {
+    console.log("Refreshing container data after successful delete");
+    // Refresh container data cho block hiện tại
+    if (selectedBlock) {
+      fetchContainerData(selectedBlock);
+    }
+    // Nếu đang ở view blocks, refresh tất cả container data
+    if (viewMode === "blocks" && dataAllBlock) {
+      dataAllBlock.forEach((block) => {
+        fetchContainerData(block.block);
+      });
+    }
+  }, [selectedBlock, viewMode, dataAllBlock]);
+
+  // Callback để xóa containers khỏi combinedData dựa trên vị trí
+  const handleRemoveContainerFromData = useCallback(
+    (
+      positions: Array<{
+        block: string;
+        bay: string;
+        row: string;
+        tier: string;
+      }>
+    ) => {
+      console.log(
+        "Removing containers from combinedData by position:",
+        positions
+      );
+      setCombinedData((prevData) => {
+        const filteredData = prevData.filter((container) => {
+          // Kiểm tra nếu container ở vị trí cần xóa
+          const shouldRemove = positions.some(
+            (pos) =>
+              container.block === pos.block &&
+              container.bay === pos.bay &&
+              container.row === pos.row &&
+              container.tier === pos.tier
+          );
+          return !shouldRemove; // Giữ lại container không ở vị trí cần xóa
+        });
+        console.log(
+          `Removed ${
+            prevData.length - filteredData.length
+          } containers from combinedData by position`
+        );
+        return filteredData;
+      });
+    },
+    []
+  );
+
+  // Callback để chuyển sang bayDetail mode và tìm container
+  const handleNavigateToContainer = useCallback(
+    (cntrNo: string, block: string, bay?: string) => {
+      console.log(
+        `Navigating to container ${cntrNo} in block ${block}${
+          bay ? `, bay ${bay}` : ""
+        }`
+      );
+
+      // Chuyển sang bayDetail mode
+      setViewMode("bayDetail");
+
+      // Set selectedBlock và selectedBay
+      setSelectedBlock(block);
+
+      if (bay) {
+        // Nếu có bay từ viTriBai, sử dụng trực tiếp
+        const bayNumber = parseInt(bay, 10);
+        setSelectedBay(bayNumber);
+        console.log(
+          `Switched to bayDetail mode - Block: ${block}, Bay: ${bay} (parsed: ${bayNumber})`
+        );
+      } else {
+        // Fallback: tìm container trong combinedData nếu không có bay
+        console.log("No bay provided, searching in combinedData...");
+        const targetContainer = combinedData.find(
+          (container) =>
+            container.cntrNo === cntrNo && container.block === block
+        );
+
+        if (targetContainer) {
+          setSelectedBay(parseInt(targetContainer.bay, 10));
+          console.log(
+            `Found container in combinedData - Bay: ${targetContainer.bay}`
+          );
+        } else {
+          setSelectedBay(1); // Default bay
+          console.log(
+            `Container not found in combinedData, using default bay: 1`
+          );
+        }
+      }
+    },
+    [combinedData]
+  );
 
   // Zoom functions for content3
   const handleZoomIn = useCallback(() => {
@@ -469,7 +596,21 @@ export default function DisplayEntireBlock() {
     setBlockRotations((prev) => {
       const currentRotation = prev[blockId] || 0;
       const nextRotation = (currentRotation + 90) % 360;
-      console.log("Rotation change:", currentRotation, "->", nextRotation);
+      console.log(
+        "Rotating block",
+        blockId,
+        "from",
+        currentRotation,
+        "to",
+        nextRotation
+      );
+
+      setTimeout(() => {
+        blockCoordinate(String(blockId), {
+          deg: nextRotation,
+        }).catch(console.error);
+      }, 0);
+
       return {
         ...prev,
         [blockId]: nextRotation,
@@ -485,27 +626,37 @@ export default function DisplayEntireBlock() {
         const newBay: any = { ...prevBay };
 
         if (color === "delete") {
-          // Logic delete giữ nguyên
+          // Logic delete - cho phép xóa cả yard plan containers
           cellKeys.forEach((key) => {
-            if (
-              newBay[key] &&
-              typeof newBay[key] === "object" &&
-              newBay[key].uniqueKey === jobList[selectedJobIndex]?.uniqueKey
-            ) {
-              // Xóa ô cấm nếu đang xóa container 40'
-              if (newBay[key].jobInfo?.sz === 40) {
-                const [block, bay] = blockBayKey.split("_");
-                const nextBayKey = `${block}_${parseInt(bay) + 1}`;
-                const nextBayData = prev[nextBayKey] || {};
+            const cellData = newBay[key];
 
-                if (
-                  nextBayData[key] &&
-                  nextBayData[key].cellType === "restricted"
-                ) {
-                  delete nextBayData[key];
+            // Kiểm tra nếu có cell data để xóa
+            if (cellData && typeof cellData === "object") {
+              // Xóa nếu:
+              // 1. uniqueKey khớp với job hiện tại (planning data)
+              // 2. HOẶC không có uniqueKey (có thể là yard plan hoặc cell khác)
+              const shouldDelete =
+                cellData.uniqueKey === jobList[selectedJobIndex]?.uniqueKey ||
+                !cellData.uniqueKey;
+
+              if (shouldDelete) {
+                console.log(`Deleting cell ${key}:`, cellData);
+
+                // Xóa ô cấm nếu đang xóa container 40'
+                if (cellData.jobInfo?.sz === "40") {
+                  const [block, bay] = blockBayKey.split("_");
+                  const nextBayKey = `${block}_${parseInt(bay) + 1}`;
+                  const nextBayData = prev[nextBayKey] || {};
+
+                  if (
+                    nextBayData[key] &&
+                    nextBayData[key].cellType === "restricted"
+                  ) {
+                    delete nextBayData[key];
+                  }
                 }
+                delete newBay[key];
               }
-              delete newBay[key];
             }
           });
         } else {
@@ -556,17 +707,27 @@ export default function DisplayEntireBlock() {
           // CASE 2: Đã chọn container - tô từng container theo thứ tự
           else {
             const availableContainers = [...selectedContainer]; // Copy array
+            console.log("Processing selected containers:", availableContainers);
 
-            cellKeys.forEach((key) => {
+            // Chỉ xử lý số lượng cell tương ứng với số container đã chọn
+            const cellsToProcess = cellKeys.slice(
+              0,
+              availableContainers.length
+            );
+            console.log(
+              `Processing ${cellsToProcess.length} cells for ${availableContainers.length} containers`
+            );
+
+            cellsToProcess.forEach((key, index) => {
               const existingCell = newBay[key];
               const canBrush =
                 !existingCell ||
                 !existingCell.uniqueKey ||
                 existingCell.uniqueKey === currentJob?.uniqueKey;
 
-              if (canBrush && availableContainers.length > 0) {
-                // Lấy container theo thứ tự
-                const containerToPlace = availableContainers.shift(); // Lấy và xóa container đầu tiên
+              if (canBrush && index < availableContainers.length) {
+                // Lấy container theo index thay vì shift để đảm bảo thứ tự
+                const containerToPlace = availableContainers[index];
 
                 newBay[key] = {
                   color: bgColor,
@@ -576,15 +737,20 @@ export default function DisplayEntireBlock() {
                     tp: currentJob?.tp,
                   },
                   containerInfo: {
-                    oprCD: containerToPlace.oprCd,
+                    oprCD: containerToPlace.oprCD || containerToPlace.oprCd,
                     status: containerToPlace.status,
-                    tp: containerToPlace.isoSztp,
+                    tp: containerToPlace.localSztp || containerToPlace.isoSztp,
                     cntrNo: containerToPlace.cntrNo,
                     weight: containerToPlace.weight,
-                    position: containerToPlace.position,
+                    position:
+                      containerToPlace.vPos || containerToPlace.position,
                   },
                   cellType: "container-placement",
                 };
+
+                console.log(
+                  `Placed container ${containerToPlace.cntrNo} at cell ${key}`
+                );
 
                 // Tạo ô cấm cho container 40'
                 if (currentJob?.sz === "40") {
@@ -1332,8 +1498,17 @@ export default function DisplayEntireBlock() {
                         shipCD={shipData?.shipCD || ""}
                         shipYear={shipData?.shipYear || ""}
                         shipVoy={shipData?.shipVoy || ""}
+                        onRefreshJobTableData={handleRefreshJobTableData}
+                        onRefreshJobData={handleRefreshJobData}
+                        onRefreshContainerData={handleRefreshContainerData}
+                        onRemoveContainerFromData={
+                          handleRemoveContainerFromData
+                        }
                         onDeleteStateChange={(deleteData) => {
-                          handleDeleteStateChange(deleteData, `${block.block}_${index + 1}`);
+                          handleDeleteStateChange(
+                            deleteData,
+                            `${block.block}_${index + 1}`
+                          );
                         }}
                       />
                     </div>
@@ -1396,8 +1571,15 @@ export default function DisplayEntireBlock() {
                 shipCD={shipData?.shipCD || ""}
                 shipYear={shipData?.shipYear || ""}
                 shipVoy={shipData?.shipVoy || ""}
+                onRefreshJobTableData={handleRefreshJobTableData}
+                onRefreshJobData={handleRefreshJobData}
+                onRefreshContainerData={handleRefreshContainerData}
+                onRemoveContainerFromData={handleRemoveContainerFromData}
                 onDeleteStateChange={(deleteData) => {
-                  handleDeleteStateChange(deleteData, `${selectedBlock}_${selectedBay}`);
+                  handleDeleteStateChange(
+                    deleteData,
+                    `${selectedBlock}_${selectedBay}`
+                  );
                 }}
               />
             )}
@@ -1439,33 +1621,6 @@ export default function DisplayEntireBlock() {
         >
           <TiDeleteOutline size={40} color="#fff" />
         </div>
-        
-        {/* Undo Delete Button */}
-        {lastDeleteState.length > 0 && viewMode !== "blocks" && (
-          <div
-            className="undoDelete"
-            style={{
-              position: "fixed",
-              bottom: "20px",
-              left: "20px",
-              width: "60px",
-              height: "60px",
-              borderRadius: "50%",
-              backgroundColor: "#faad14",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-              zIndex: 1000,
-              transition: "all 0.3s ease",
-            }}
-            onClick={undoLastDelete}
-            title={`Hoàn tác ${lastDeleteState.length} ô đã xóa`}
-          >
-            <span style={{ color: "#fff", fontSize: "24px", fontWeight: "bold" }}>↩</span>
-          </div>
-        )}
       </div>
     );
   };
@@ -1485,28 +1640,34 @@ export default function DisplayEntireBlock() {
   };
 
   // Handle delete state change from YBayDetail
-  const handleDeleteStateChange = useCallback((deleteData: any[], blockBayKey?: string) => {
-    console.log("🗑️ Handling delete state change:", { deleteData, blockBayKey });
-    
-    // Lưu delete state với thông tin block/bay
-    const enrichedDeleteData = deleteData.map(item => ({
-      ...item,
-      blockBayKey: blockBayKey || "",
-      timestamp: Date.now()
-    }));
-    
-    setLastDeleteState(enrichedDeleteData);
-  }, []);
+  const handleDeleteStateChange = useCallback(
+    (deleteData: any[], blockBayKey?: string) => {
+      console.log("🗑️ Handling delete state change:", {
+        deleteData,
+        blockBayKey,
+      });
 
-  // Function to undo last delete operation
-  const undoLastDelete = useCallback(() => {
-    if (lastDeleteState.length > 0) {
-      console.log("↩️ Undoing last delete operation:", lastDeleteState);
-      // Logic để undo delete sẽ được implement tại đây
-      // Có thể gọi API hoặc cập nhật state
-      setLastDeleteState([]);
-    }
-  }, [lastDeleteState]);
+      // Lưu delete state với thông tin block/bay
+      // const enrichedDeleteData = deleteData.map((item) => ({
+      //   ...item,
+      //   blockBayKey: blockBayKey || "",
+      //   timestamp: Date.now(),
+      // }));
+
+      // setLastDeleteState(enrichedDeleteData);
+    },
+    []
+  );
+
+  // // Function to undo last delete operation
+  // const undoLastDelete = useCallback(() => {
+  //   if (lastDeleteState.length > 0) {
+  //     console.log("↩️ Undoing last delete operation:", lastDeleteState);
+  //     // Logic để undo delete sẽ được implement tại đây
+  //     // Có thể gọi API hoặc cập nhật state
+  //     setLastDeleteState([]);
+  //   }
+  // }, [lastDeleteState]);
   return (
     <div style={{ userSelect: "none" }}>
       <LayoutContent
@@ -1532,36 +1693,41 @@ export default function DisplayEntireBlock() {
                           cursor: "pointer",
                         }}
                       >
+                        <Tooltip title="Di chuyển vị trí block">
+                          <Image
+                            width={30}
+                            height={30}
+                            alt="ruler"
+                            style={{
+                              borderRadius: "4px",
+                              border: `${
+                                isDraggable ? "1.3px solid #2eb85c" : "none"
+                              }`,
+                              transition: "all 0.3s ease",
+                              padding: 0,
+                            }}
+                            src="/assets/image/tsRuler1.png"
+                            onClick={() => setIsDraggable((prev) => !prev)}
+                          />
+                        </Tooltip>
+                      </div>
+                    </Col>
+                    {/* Help ?? */}
+                    <Col span={1}>
+                      <Tooltip title="Chi tiết container">
                         <Image
                           width={30}
                           height={30}
                           alt="ruler"
                           style={{
+                            backgroundColor: "white",
                             borderRadius: "4px",
-                            border: `${
-                              isDraggable ? "1.3px solid #2eb85c" : "none"
-                            }`,
-                            transition: "all 0.3s ease",
-                            padding: 0,
+                            scale: 1.3,
+                            cursor: "pointer",
                           }}
-                          src="/assets/image/tsRuler1.png"
-                          onClick={() => setIsDraggable((prev) => !prev)}
+                          src="/assets/image/action/tsContextHelp.png"
                         />
-                      </div>
-                    </Col>
-                    {/* Help ?? */}
-                    <Col span={1}>
-                      <Image
-                        width={30}
-                        height={30}
-                        alt="ruler"
-                        style={{
-                          backgroundColor: "white",
-                          borderRadius: "4px",
-                          scale: 1.3,
-                        }}
-                        src="/assets/image/action/tsContextHelp.png"
-                      />
+                      </Tooltip>
                     </Col>
                     {/* List Containers */}
                     <Col span={1}>
@@ -1844,6 +2010,7 @@ export default function DisplayEntireBlock() {
       />
       {mode && showJobTable && (
         <JobTable
+          ref={jobTableRef}
           key={mode} // Force re-mount when mode changes
           mode={mode}
           header={header}
@@ -1863,6 +2030,7 @@ export default function DisplayEntireBlock() {
           isLoadingJobData={isLoadingJobData}
           setSelectedJob={setSelectedJob}
           selectedJob={selectedJob}
+          onNavigateToContainer={handleNavigateToContainer}
         />
       )}
     </div>
