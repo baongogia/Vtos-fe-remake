@@ -285,12 +285,10 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
       );
     };
     const handleCellMouseDown = (rowIndex: number, tierIndex: number) => {
-      const currentJob =
-        jobList && selectedJobIndex !== null ? jobList[selectedJobIndex] : null;
-
       const cellKey = getCellKey(rowIndex, tierIndex);
       const cellData = cellColors?.[cellKey];
 
+      // Ngăn cản thao tác trên ô bị cấm
       if (
         cellData &&
         typeof cellData === "object" &&
@@ -299,16 +297,31 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
         return;
       }
 
-      if (!isColorBrushMode || !selectedColor || !currentJob) {
-        return;
+      // Trong delete mode, kiểm tra xem có container thực tế không
+      if (isDeleteMode) {
+        const actualContainer = filteredData.find(
+          (d: any) =>
+            parseInt(d.row) === rowIndex + 1 && 
+            parseInt(d.tier) === tierIndex + 1 &&
+            !(d as any).isYardPlan // Không phải yard plan
+        );
+        
+        // Nếu có container thực tế, không cho phép delete
+        if (actualContainer) {
+          console.log(`Cannot delete actual container at ${rowIndex}-${tierIndex}:`, actualContainer.cntrNo);
+          return;
+        }
       }
 
-      setStartPoint({ row: rowIndex, tier: tierIndex });
-      setIsBrushing(true);
-      setHoverRange({ [cellKey]: true });
+      // Cho phép bắt đầu brush/delete trong các trường hợp hợp lệ
+      if (isColorBrushMode || isDeleteMode) {
+        setStartPoint({ row: rowIndex, tier: tierIndex });
+        setIsBrushing(true);
+        setHoverRange({ [cellKey]: true });
+      }
     };
     const handleCellMouseMove = (rowIndex: number, tierIndex: number) => {
-      if (isColorBrushMode && selectedColor && isBrushing && startPoint) {
+      if ((isColorBrushMode || isDeleteMode) && isBrushing && startPoint) {
         const rowMin = Math.min(startPoint.row, rowIndex);
         const rowMax = Math.max(startPoint.row, rowIndex);
         const tierMin = Math.min(startPoint.tier, tierIndex);
@@ -317,6 +330,21 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
         const newHoverRange: { [key: string]: boolean } = {};
         for (let tier = tierMin; tier <= tierMax; tier++) {
           for (let row = rowMin; row <= rowMax; row++) {
+            // Trong delete mode, kiểm tra xem có container thực tế không
+            if (isDeleteMode) {
+              const actualContainer = filteredData.find(
+                (d: any) =>
+                  parseInt(d.row) === row + 1 && 
+                  parseInt(d.tier) === tier + 1 &&
+                  !(d as any).isYardPlan // Không phải yard plan
+              );
+              
+              // Nếu có container thực tế, bỏ qua cell này
+              if (actualContainer) {
+                continue;
+              }
+            }
+            
             newHoverRange[getCellKey(row, tier)] = true;
           }
         }
@@ -491,8 +519,19 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
         const deleteKeys: string[] = [];
         for (let tier = tierMin; tier <= tierMax; tier++) {
           for (let row = rowMin; row <= rowMax; row++) {
-            const key = getCellKey(row, tier);
-            deleteKeys.push(key);
+            // Kiểm tra xem có container thực tế không
+            const actualContainer = filteredData.find(
+              (d: any) =>
+                parseInt(d.row) === row + 1 && 
+                parseInt(d.tier) === tier + 1 &&
+                !(d as any).isYardPlan // Không phải yard plan
+            );
+            
+            // Chỉ thêm vào deleteKeys nếu không có container thực tế
+            if (!actualContainer) {
+              const key = getCellKey(row, tier);
+              deleteKeys.push(key);
+            }
           }
         }
 
@@ -551,24 +590,17 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             containerData ? `(${containerData.cntrNo})` : "(no container data)"
           );
 
-          // Nếu có cell color data (planning data hoặc chỉ có màu từ brush) HOẶC container có isYardPlan HOẶC có container data thực tế, tạo API data để delete
+          // Chỉ cho phép xóa planning data, không cho xóa container thực tế
           if (
-            (cellColorData &&
-              ((typeof cellColorData === "object" && cellColorData.jobInfo) ||
-                (typeof cellColorData === "string" &&
-                  cellColorData !== "transparent"))) ||
-            (containerData && (containerData as any).isYardPlan) ||
-            containerData // Thêm điều kiện để xóa cả container thực tế
+            cellColorData || // Có planning data (màu brush hoặc container placement)
+            (containerData && (containerData as any).isYardPlan) // Hoặc là yard plan container
           ) {
-            // Lấy size từ cellColorData.jobInfo, containerData.sz, hoặc từ currentJob nếu cell chỉ có màu
+            // Lấy size từ cellColorData, containerData, hoặc mặc định là "20"
             const currentSize =
               (cellColorData &&
                 typeof cellColorData === "object" &&
                 cellColorData.jobInfo?.sz) ||
               (containerData as any)?.sz ||
-              (jobList && selectedJobIndex !== null
-                ? jobList[selectedJobIndex]?.sz
-                : null) ||
               "20";
             const currentIndex = index || 1;
 
@@ -582,11 +614,18 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             //     ? String(currentIndex * 2 - 1)
             //     : String(currentIndex * 2 - 1 - 1);
 
+            // Tạo API data với thông tin tàu mặc định hoặc từ props nếu có
             const apiData: any = {
+              shipCD: shipCD || "DEFAULT",
+              shipYear: shipYear || "2024", 
+              shipVoy: shipVoy || "001",
               block: BLOCK,
               bay: bayValue,
               row: (row + 1).toString().padStart(2, "0"),
               tier: (tier + 1).toString(),
+              fragStime: "0",
+              planSeq: "0",
+              sz: currentSize,
             };
 
             console.log(`✅ Adding API data for cell ${key}:`, apiData);
@@ -1165,13 +1204,26 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
                             transition: isAnimating
                               ? "background 0.19s, background-color 0.19s"
                               : "background-color 0.25s",
-                            cursor:
-                              typeof cellColors?.[cellKey] === "object" &&
-                              cellColors?.[cellKey]?.cellType === "restricted"
-                                ? "not-allowed"
-                                : isColorBrushMode && selectedColor
-                                ? "crosshair"
-                                : "default",
+                            cursor: (() => {
+                              // Ô bị cấm
+                              if (typeof cellColors?.[cellKey] === "object" &&
+                                  cellColors?.[cellKey]?.cellType === "restricted") {
+                                return "not-allowed";
+                              }
+                              
+                              // Trong delete mode, kiểm tra container thực tế
+                              if (isDeleteMode) {
+                                const actualContainer = filteredData.find(
+                                  (d: any) =>
+                                    parseInt(d.row) === rowIndex + 1 && 
+                                    parseInt(d.tier) === tierIndex + 1 &&
+                                    !(d as any).isYardPlan
+                                );
+                                return actualContainer ? "not-allowed" : "crosshair";
+                              }
+                              
+                              return isColorBrushMode && selectedColor ? "crosshair" : "default";
+                            })(),
                           }}
                         >
                           {cellData && renderContainerBox(cellData)}

@@ -631,37 +631,28 @@ export default function DisplayEntireBlock() {
         const newBay: any = { ...prevBay };
 
         if (color === "delete") {
-          // Logic delete - cho phép xóa cả yard plan containers
+          // Logic delete - chỉ xóa planning data, không xóa container thực tế
           cellKeys.forEach((key) => {
             const cellData = newBay[key];
 
-            // Kiểm tra nếu có cell data để xóa
+            // Chỉ xóa nếu có planning data (cellColors), không xóa container thực tế
             if (cellData && typeof cellData === "object") {
-              // Xóa nếu:
-              // 1. uniqueKey khớp với job hiện tại (planning data)
-              // 2. HOẶC không có uniqueKey (có thể là yard plan hoặc cell khác)
-              const shouldDelete =
-                cellData.uniqueKey === jobList[selectedJobIndex]?.uniqueKey ||
-                !cellData.uniqueKey;
+              console.log(`Deleting planning cell ${key}:`, cellData);
 
-              if (shouldDelete) {
-                console.log(`Deleting cell ${key}:`, cellData);
+              // Xóa ô cấm nếu đang xóa container 40'
+              if (cellData.jobInfo?.sz === "40") {
+                const [block, bay] = blockBayKey.split("_");
+                const nextBayKey = `${block}_${parseInt(bay) + 1}`;
+                const nextBayData = prev[nextBayKey] || {};
 
-                // Xóa ô cấm nếu đang xóa container 40'
-                if (cellData.jobInfo?.sz === "40") {
-                  const [block, bay] = blockBayKey.split("_");
-                  const nextBayKey = `${block}_${parseInt(bay) + 1}`;
-                  const nextBayData = prev[nextBayKey] || {};
-
-                  if (
-                    nextBayData[key] &&
-                    nextBayData[key].cellType === "restricted"
-                  ) {
-                    delete nextBayData[key];
-                  }
+                if (
+                  nextBayData[key] &&
+                  nextBayData[key].cellType === "restricted"
+                ) {
+                  delete nextBayData[key];
                 }
-                delete newBay[key];
               }
+              delete newBay[key];
             }
           });
         } else {
@@ -1500,9 +1491,9 @@ export default function DisplayEntireBlock() {
                             isDeleteMode ? "delete" : bgColor
                           )
                         }
-                        shipCD={shipData?.shipCD || ""}
-                        shipYear={shipData?.shipYear || ""}
-                        shipVoy={shipData?.shipVoy || ""}
+                        shipCD={shipData?.shipCD || "DEFAULT"}
+                        shipYear={shipData?.shipYear || "2024"}
+                        shipVoy={shipData?.shipVoy || "001"}
                         onRefreshJobTableData={handleRefreshJobTableData}
                         onRefreshJobData={handleRefreshJobData}
                         onRefreshContainerData={handleRefreshContainerData}
@@ -1573,9 +1564,9 @@ export default function DisplayEntireBlock() {
                   )
                 }
                 isColorBrushMode={isColorBrushMode}
-                shipCD={shipData?.shipCD || ""}
-                shipYear={shipData?.shipYear || ""}
-                shipVoy={shipData?.shipVoy || ""}
+                shipCD={shipData?.shipCD || "DEFAULT"}
+                shipYear={shipData?.shipYear || "2024"}
+                shipVoy={shipData?.shipVoy || "001"}
                 onRefreshJobTableData={handleRefreshJobTableData}
                 onRefreshJobData={handleRefreshJobData}
                 onRefreshContainerData={handleRefreshContainerData}
