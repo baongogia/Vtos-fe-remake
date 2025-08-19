@@ -7412,7 +7412,9 @@
     "slotPosition": "Vị trí xếp",
     "turnOffColorBrush": "Tắt Quét màu",
     "turnOnColorBrush": "Bật Quét màu",
-    "loadingData": "Đang tải dữ liệu..."
+    "loadingData": "Đang tải dữ liệu...",
+    "containerAlreadyPlanned": "Container Đã Được Lập Kế Hoạch",
+    "cancel": "Hủy"
   },
   "BlockRenderer": {
     "pleaseSelectColor": "Vui lòng chọn màu để quét vùng chọn!"

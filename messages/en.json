@@ -7559,7 +7559,9 @@
     "slotPosition": "Slot position",
     "turnOffColorBrush": "Turn off color brush",
     "turnOnColorBrush": "Turn on color brush",
-    "loadingData": "Loading data..."
+    "loadingData": "Loading data...",
+    "containerAlreadyPlanned": "Container Already Planned",
+    "cancel": "Cancel"
   },
   "BlockRenderer": {
     "pleaseSelectColor": "Please select a color to highlight the selected area!"

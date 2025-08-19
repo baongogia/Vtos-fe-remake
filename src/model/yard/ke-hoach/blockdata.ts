@@ -41,6 +41,10 @@ export interface ContainerData {
   colorContainer?: string;
   cYardJob?: string;
   color?: ColorBlock;
+  hcChk?:string|null;
+  isYardPlan?: boolean;
+  sz?: string;
+  tp?: string;
 }
 
 export interface ColorBlock {

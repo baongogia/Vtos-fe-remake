@@ -256,21 +256,8 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
               {onRotateBlock && (
                 <button
                   onClick={handleRotate}
-                  className="rotate-button"
+                  className={`rotate-button rotate-button--${block.deg} rotate-button--${isDraggable}`}
                   title="Rotate Block (0° → 90° → 180° → 270° → 0°)"
-                  style={{
-                    // background: "none",
-                    border: "1px solid #ccc",
-                    borderRadius: "4px",
-                    padding: "4px",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "24px",
-                    height: "24px",
-                    fontSize: "12px",
-                  }}
                 >
                   <MdRotateRight size={14} />
                 </button>
@@ -307,7 +294,7 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
               {onRotateBlock && (
                 <button
                   onClick={handleRotate}
-                  className="rotate-button"
+                  className={`rotate-button rotate-button--${block.deg} rotate-button--${isDraggable} `}
                   title="Rotate Block (0° → 90° → 180° → 270° → 0°)"
                 >
                   <MdRotateRight size={14} />
