@@ -11,6 +11,12 @@ import {
   ContainerData,
 } from "@/model/billing/containerData";
 import { dtoBieuCuoc, dtoTariffCode } from "@/model/billing/BieuCuoc";
+import { dtoUnitCode } from "@/model/billing/unitCode";
+import { dtoService } from "@/model/billing/service";
+import { dtoPayment } from "@/model/billing/paymentMethod";
+import { dtoCamRut } from "@/model/billing/camRutDienLanh";
+import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
+import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -163,3 +169,113 @@ export const deleteTariffCode = (id: string) => {
 export const createLenhHaContHang = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang", data);
 };
+
+// Unit Code
+export const getUnitCodes = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/unit-code${queryString}`);
+};
+
+export const createUnitCode = (data: dtoUnitCode) => {
+  return api.post("/v1/category/unit-code", data);
+};
+
+export const updateUnitCode = (id: string, data: dtoUnitCode) => {
+  return api.put(`/v1/category/unit-code/${id}`, data);
+};
+
+export const deleteUnitCode = (id: string) => {
+  return api.delete(`/v1/category/unit-code/${id}`);
+};
+
+//Services
+export const getService = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/delivery-mode${queryString}`);
+};
+
+export const createService  = (data: dtoService) => {
+  return api.post("/v1/category/delivery-mode", data);
+};
+
+export const updateService  = (id: string, data: dtoService) => {
+  return api.put(`/v1/category/delivery-mode/${id}`, data);
+};
+
+export const deleteService  = (id: string) => {
+  return api.delete(`/v1/category/delivery-mode/${id}`);
+};
+
+// Payment Method
+export const getPayment = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/billing/danh-muc/account${queryString}`);
+};
+
+export const createPayment  = (data: dtoPayment) => {
+  return api.post("/v1/billing/danh-muc/account", data);
+};
+
+export const updatePayment  = (id: string, data: dtoPayment) => {
+  return api.put(`/v1/billing/danh-muc/account/${id}`, data);
+};
+
+export const deletePayment  = (id: string) => {
+  return api.delete(`/v1/billing/danh-muc/account/${id}`);
+};
+
+// Cam rut dien lanh
+export const getCamRutDienLanh = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/rf-tplt${queryString}`);
+};
+
+export const createCamRutDienLanh  = (data: dtoCamRut) => {
+  return api.post("/v1/om/rf-tplt", data);
+};
+
+export const updateCamRutDienLanh  = (id: string, data: dtoCamRut) => {
+  return api.put(`/v1/om/rf-tplt/${id}`, data);
+};
+
+export const deleteCamRutDienLanh  = (id: string) => {
+  return api.delete(`/v1/om/rf-tplt/${id}`);
+};
+
+// Ty gia loai tien
+export const getExchangeRate = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/billing/danh-muc/exchange-rate${queryString}`);
+};
+
+export const createExchangeRate  = (data: dtoExchangeRate) => {
+  return api.post("/v1/billing/danh-muc/exchange-rate", data);
+};
+
+export const updateExchangeRate  = (id: string, data: dtoExchangeRate) => {
+  return api.put(`/v1/billing/danh-muc/exchange-rate/${id}`, data);
+};
+
+export const deleteExchangeRate  = (id: string) => {
+  return api.delete(`/v1/billing/danh-muc/exchange-rate/${id}`);
+};
+
+// CẤU HÌNH LƯU BÃI
+export const getFreeDay = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/free-day${queryString}`);
+};
+
+export const createFreeDay  = (data: dtoThoiGianLuuBai) => {
+  return api.post("/v1/category/free-day", data);
+};
+
+export const updateFreeDay  = (id: string, data: dtoThoiGianLuuBai) => {
+  return api.put(`/v1/category/free-day/${id}`, data);
+};
+
+export const deleteFreeDay  = (id: string) => {
+  return api.delete(`/v1/category/free-day/${id}`);
+};
+
+

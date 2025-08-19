@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -113,6 +114,34 @@ export default function BieuCuocChuanPage() {
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
+  // Chuẩn hóa thời gian về UTC đầu ngày để đồng bộ với truy vấn
+  const toUtcStartOfDayIso = useCallback((d: dayjs.Dayjs) =>
+    new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString()
+    , []);
+  // Khóa nhận diện bản ghi để so trùng
+  const keyFields: Array<keyof dtoBieuCuoc> = [
+    "tariffCode",
+    "cntrClassCD",
+    "cargoType",
+    "jobCode",
+    "cntrJobType",
+    "dMethodCD",
+    "transitCode",
+    "isLocal",
+  ];
+  const buildRowKey = (r: Partial<dtoBieuCuoc>) =>
+    keyFields.map((k) => (r?.[k] ?? "").toString()).join("|");
+
+  const findDuplicateGroups = (rows: dtoBieuCuoc[]) => {
+    const map = new Map<string, number[]>();
+    rows.forEach((r, idx) => {
+      const key = buildRowKey(r);
+      const arr = map.get(key) || [];
+      arr.push(idx);
+      map.set(key, arr);
+    });
+    return Array.from(map.values()).filter((g) => g.length > 1);
+  };
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -219,7 +248,7 @@ export default function BieuCuocChuanPage() {
       const fromDate = startDate ? toUtcStartOfDay(startDate) : toUtcStartOfDay(now);
       const toDate = endDate ? toUtcStartOfDay(endDate) : toUtcStartOfDay(now);
       const searchFilter: any = [
-        { key: "limit", type: "=", value: pageSize }, 
+        { key: "limit", type: "=", value: pageSize },
         { key: "offset", type: "=", value: offset },
       ];
       const res = await getBieuCuocChuan(
@@ -387,7 +416,7 @@ export default function BieuCuocChuanPage() {
       {
         field: "tariffName",
         headerName: t("dienGiai"),
-        editable: false,
+        editable: true,
         valueGetter: (params: any) => {
           const opt = tariffCodeOptions.find(
             (o) => o.value === params.data?.tariffCode
@@ -755,8 +784,6 @@ export default function BieuCuocChuanPage() {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-      // Split logic disabled per request. Edits will update the current row directly.
-
       validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
       if (fieldName === "tariffCode") {
         const selected = tariffCodeOptions.find((o) => o.value === newValue);
@@ -796,8 +823,6 @@ export default function BieuCuocChuanPage() {
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-
-
 
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
@@ -963,6 +988,22 @@ export default function BieuCuocChuanPage() {
           return;
         }
 
+        {
+          const mergedRows = [
+            ...rowData.map(r => {
+              const ch = changedValues.find(c => c.id === r.id);
+              return ch?.data ? { ...r, ...ch.data } : r;
+            }),
+            ...newRows,
+          ];
+          const groups = findDuplicateGroups(mergedRows);
+          if (groups.length > 0) {
+            const msg = groups.map(g => g.map(i => i + 1).join(", ")).join("; ");
+            showWarning(`Dòng trùng: ${msg}`);
+            return;
+          }
+        }
+
         if (newRows.length > 0) {
           const newEntries = await Promise.all(
             newRows.map(async (row) => {
@@ -973,11 +1014,16 @@ export default function BieuCuocChuanPage() {
               ) as dtoBieuCuoc;
               // Xóa unitKey trước khi gửi API
               delete filteredRow.unitKey;
-              if (!filteredRow.fromDate && startDate) {
-                filteredRow.fromDate = startDate.toISOString();
+              // Chuẩn hóa ngày về UTC đầu ngày (kể cả khi đã có sẵn trên dòng split)
+              if (startDate) {
+                filteredRow.fromDate = toUtcStartOfDayIso(startDate);
+              } else if (filteredRow.fromDate) {
+                filteredRow.fromDate = toUtcStartOfDayIso(dayjs(filteredRow.fromDate));
               }
-              if (!filteredRow.toDate && endDate) {
-                filteredRow.toDate = endDate.toISOString();
+              if (endDate) {
+                filteredRow.toDate = toUtcStartOfDayIso(endDate);
+              } else if (filteredRow.toDate) {
+                filteredRow.toDate = toUtcStartOfDayIso(dayjs(filteredRow.toDate));
               }
               await createTariffStandard(filteredRow);
             })
@@ -989,20 +1035,50 @@ export default function BieuCuocChuanPage() {
         }
 
         if (changedValues.length > 0) {
+          const splitFields = new Set([
+            "cntrClassCD",
+            "cargoType",
+            "jobCode",
+            "cntrJobType",
+            "dMethodCD",
+            "transitCode",
+            "isLocal",
+          ]);
           await Promise.all(
             changedValues.map(async (change) => {
               if (change.id && change.data) {
                 const rowToUpdate = editedRows.find(row => row.id === change.id);
                 if (rowToUpdate) {
-                  const ensuredFromDate = rowToUpdate.fromDate || (startDate ? startDate.toISOString() : undefined);
-                  const ensuredToDate = rowToUpdate.toDate || (endDate ? endDate.toISOString() : undefined);
-                  const updatedData = {
-                    ...rowToUpdate,
-                    ...change.data,
-                    fromDate: ensuredFromDate,
-                    toDate: ensuredToDate,
-                  };
-                  await updateTariffStandard(change.id, updatedData);
+                  const hasSplitFieldChanged = Object.keys(change.data).some((k) => splitFields.has(k));
+                  // Chuẩn hóa ngày
+                  const ensuredFromDate = startDate
+                    ? toUtcStartOfDayIso(startDate)
+                    : (rowToUpdate.fromDate ? toUtcStartOfDayIso(dayjs(rowToUpdate.fromDate)) : undefined);
+                  const ensuredToDate = endDate
+                    ? toUtcStartOfDayIso(endDate)
+                    : (rowToUpdate.toDate ? toUtcStartOfDayIso(dayjs(rowToUpdate.toDate)) : undefined);
+
+                  if (hasSplitFieldChanged) {
+                    // Tạo bản ghi mới thay vì update dòng gốc
+                    const createData: dtoBieuCuoc = {
+                      ...rowToUpdate,
+                      ...change.data,
+                      id: undefined,
+                      unitKey: undefined,
+                      fromDate: ensuredFromDate,
+                      toDate: ensuredToDate,
+                    } as any;
+                    await createTariffStandard(createData);
+                  } else {
+                    // Update thông thường
+                    const updatedData = {
+                      ...rowToUpdate,
+                      ...change.data,
+                      fromDate: ensuredFromDate,
+                      toDate: ensuredToDate,
+                    };
+                    await updateTariffStandard(change.id, updatedData);
+                  }
                 }
               }
             })
@@ -1020,6 +1096,16 @@ export default function BieuCuocChuanPage() {
               ? { ...row, isError: false, isSaved: true }
               : row
           )
+        );
+
+        await fetchDataCus(
+          currentPage,
+          pageSize,
+          params,
+          form.getFieldValue("template"),
+          startDate,
+          endDate,
+          form.getFieldValue("reference")
         );
 
         setEditedRows([]);
@@ -1058,9 +1144,8 @@ export default function BieuCuocChuanPage() {
       if (count > 0) {
         setIsAddingRows(true);
         setIsInitialLoad(false);
-
-        const fromDateStr = startDate ? startDate.toISOString() : "";
-        const toDateStr = endDate ? endDate.toISOString() : "";
+        const fromDateStr = startDate ? toUtcStartOfDayIso(startDate) : "";
+        const toDateStr = endDate ? toUtcStartOfDayIso(endDate) : "";
 
         const newRows: dtoBieuCuoc[] = Array.from(
           { length: count },

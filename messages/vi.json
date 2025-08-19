@@ -7412,9 +7412,7 @@
     "slotPosition": "Vị trí xếp",
     "turnOffColorBrush": "Tắt Quét màu",
     "turnOnColorBrush": "Bật Quét màu",
-    "loadingData": "Đang tải dữ liệu...",
-    "containerAlreadyPlanned": "Container Đã Được Lập Kế Hoạch",
-    "cancel": "Hủy"
+    "loadingData": "Đang tải dữ liệu..."
   },
   "BlockRenderer": {
     "pleaseSelectColor": "Vui lòng chọn màu để quét vùng chọn!"
@@ -7873,7 +7871,8 @@
     "templateLoaded": "Đã tải mẫu biểu cước thành công",
     "selectTemplate": "Vui lòng chọn mẫu biểu cước trước khi truy vấn",
     "dataLoaded": "Đã tải dữ liệu thành công",
-    "noDataFound": "Không tìm thấy dữ liệu"
+    "noDataFound": "Không tìm thấy dữ liệu",
+    "required": "Bắt buộc"
   },
   "BookingRegistration": {
     "status": "Trạng thái",
@@ -7906,5 +7905,41 @@
     "assign": "Chỉ định",
     "notAssign": "Không chỉ định",
     "query": "Truy vấn"
+  },
+  "MeasureUnit": {
+    "unitCode": "Mã",
+    "unitNM": "Diễn giải"
+  },
+  "Service": {
+    "cjModeCD": "Mã dịch vụ",
+    "cjModeName": "Tên dịch vụ",
+    "cntrClass": "Hướng",
+    "isLoLo": "Nâng hạ",
+    "isShipSRV": "Tàu",
+    "isYardSRV": "Bãi",
+    "isChkCFS": "CFS",
+    "isNonContSrv": "Ngoài cont",
+    "isClean": "Vệ sinh"
+  },
+  "PaymentMethod": {
+    "accountCode": "Mã hình thức",
+    "accountName": "Mô tả",
+    "accountNo": "Tên hình thức",
+    "accountType": "Loại"
+  },
+  "CamRutDienLanh": {
+    "ptnrCode": "Hãng KT",
+    "rounding": "Giờ sử dụng điện"
+  },
+  "CurrencyRate": {
+    "currencyId": "Đơn vị tiền",
+    "dateOfRate": "Ngày nhập tỷ giá",
+    "rate": "Tỷ giá"
+  },
+  "ThoiGianLuuBai": {
+    "domestic": "Hàng nội",
+    "foreign": "Hàng ngoại",
+    "isLocal": "Hàng nội/ngoại",
+    "operator": "Hãng khai thác"
   }
 }

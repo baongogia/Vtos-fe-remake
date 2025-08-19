@@ -7559,9 +7559,7 @@
     "slotPosition": "Slot position",
     "turnOffColorBrush": "Turn off color brush",
     "turnOnColorBrush": "Turn on color brush",
-    "loadingData": "Loading data...",
-    "containerAlreadyPlanned": "Container Already Planned",
-    "cancel": "Cancel"
+    "loadingData": "Loading data..."
   },
   "BlockRenderer": {
     "pleaseSelectColor": "Please select a color to highlight the selected area!"
@@ -7981,7 +7979,8 @@
     "templateLoaded": "Tariff template loaded successfully",
     "selectTemplate": "Please select a tariff template before querying",
     "dataLoaded": "Data loaded successfully",
-    "noDataFound": "No data found"
+    "noDataFound": "No data found",
+    "required": "is required"
   },
   "BookingRegistration": {
     "status": "Status",
@@ -8014,5 +8013,41 @@
     "assign": "Assign",
     "notAssign": "Not Assign",
     "query": "Query"
+  },
+  "MeasureUnit": {
+    "unitCode": "Code",
+    "unitNM": "Description"
+  },
+  "Service": {
+    "cjModeCD": "Service Code",
+    "cjModeName": "Service Name",
+    "cntrClass": "Direction",
+    "isLoLo": "Lift/Lower",
+    "isShipSRV": "Vessel",
+    "isYardSRV": "Yard",
+    "isChkCFS": "CFS",
+    "isNonContSrv": "Non-Cont",
+    "isClean": "Clean"
+  },
+  "PaymentMethod": {
+    "accountCode": "Method Code",
+    "accountName": "Description",
+    "accountNo": "Method Name",
+    "accountType": "Type"
+  },
+  "CamRutDienLanh": {
+    "ptnrCode": "Operator code",
+    "rounding": "Electric usage time"
+  },
+  "CurrencyRate": {
+    "currencyId": "Unit of currency",
+    "dateOfRate": "Date of exchange rate",
+    "rate": "Exchange rate"
+  },
+  "ThoiGianLuuBai": {
+    "domestic": "Domestic",
+    "foreign": "Foreign",
+    "isLocal": "Is Local",
+    "operator": "Operator"
   }
 }
