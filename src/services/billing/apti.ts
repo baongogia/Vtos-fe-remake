@@ -17,6 +17,7 @@ import { dtoPayment } from "@/model/billing/paymentMethod";
 import { dtoCamRut } from "@/model/billing/camRutDienLanh";
 import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
+import { ServiceAddon } from "@/model/billing/serviceAddon";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -279,3 +280,31 @@ export const deleteFreeDay  = (id: string) => {
 };
 
 
+// Cấu hình dịch vụ đính kèm
+export const getServiceAddon = (
+  searchFilter: SearchFilter[] = [],
+  orderType?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/danh-muc/service-addon-config${queryString}`;
+  if (orderType !== undefined) {
+    url += `?orderType=${orderType}`;
+  }
+  return api.get(url);
+};
+
+export const getServiceAddonDependent = (
+  searchFilter: SearchFilter[] = [],
+  id?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/danh-muc/srv-more-dependent${queryString}`;
+  if (id !== undefined) {
+    url += `&${id}`;
+  }
+  return api.get(url);
+};
+
+export const updateServiceAddon = (id: string, data: ServiceAddon[]) => {
+  return api.put(`/v1//billing/danh-muc/service-addon-config/${id}`, data);
+};
