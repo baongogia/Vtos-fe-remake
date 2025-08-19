@@ -26,6 +26,7 @@ import Profile from "./profile";
 import { showError } from "@/hooks/useNotification";
 import setLanguageValue from "@/utils/servers/set-language-action";
 import Image from "next/image";
+import { TfiReload } from "react-icons/tfi";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -1595,12 +1596,16 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
               <div
                 className="ship-info-text"
                 style={{
-                  display: "flex",
                   alignItems: "center",
-                  opacity: "0.8",
-                  color: "white",
+                  opacity: "0.9",
                   fontSize: "16px",
                   cursor: "pointer",
+                  position: "absolute",
+                  left: "50%",
+                  top: "24%",
+                  transform: "translateX(-50%)",
+                  display:
+                    shipModalType === "DefinitionChooseShip" ? "flex" : "none",
                 }}
               >
                 {shipModalType === "DefinitionChooseShip"
@@ -1609,13 +1614,20 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                     : "Definition Ship Planning"
                   : shipModalType === "ChooseShip"
                   ? shipData.shipCD
-                    ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                    ? `${shipData.shipCD}/${shipData.shipVoy}/${shipData.shipVoy}`
                     : "Choose Ship Planning"
                   : shipModalType === "ChooseShipYard"
                   ? shipData.shipCD
                     ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
                     : "Choose Ship Planning"
                   : ""}
+                <TfiReload
+                  size={16}
+                  style={{
+                    marginLeft: "4px",
+                    cursor: "pointer",
+                  }}
+                />
               </div>
             </div>
           ) : null}

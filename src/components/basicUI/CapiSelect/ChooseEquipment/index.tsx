@@ -172,10 +172,6 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       {contextHolder}
       <Input
         placeholder={t("selectEquipment")}
-        style={{
-          display: "flex",
-          alignItems: "center",
-        }}
         value={inputValue}
         className="input-container"
         onClick={showModal}
@@ -191,48 +187,66 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       />
       {/* Modal */}
       <Modal
-        // title=
-        width={800}
-        height={400}
+        width="min(90vw, 800px)"
         onCancel={handleCancel}
         onOk={handleOk}
         open={isModalOpen}
         centered
         footer={null}
         title={null}
+        closable={false}
+        maskClosable={true}
         className="equipment-modal"
-        style={{ position: "relative" }}
+        style={{
+          maxHeight: "85vh",
+        }}
+        bodyStyle={{
+          padding: 0,
+          maxHeight: "80vh",
+          overflow: "hidden",
+        }}
       >
         <div
           style={{
-            position: "absolute",
             width: "100%",
+            height: "100%",
             backgroundColor: "rgba(35, 85, 173, 1)",
             color: "white",
-            padding: 12,
+            padding: "16px",
             borderRadius: 8,
-            boxShadow: "0 2px 4px #fff",
+            boxSizing: "border-box",
+            maxHeight: "80vh",
+            overflow: "auto",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
           {/* Title */}
           <h2
             style={{
-              marginBottom: 12,
+              marginBottom: 16,
+              marginTop: 0,
               textTransform: "uppercase",
               color: "rgba(35, 85, 173, 1)",
               backgroundColor: "white",
               borderRadius: 4,
               textAlign: "center",
+              padding: "12px",
+              flexShrink: 0,
             }}
           >
             {t("titleModal")}
           </h2>
           {/* Content */}
           <div
+            className="modal-content-wrapper"
             style={{
               display: "flex",
               gap: "12px",
               width: "100%",
+              flexWrap: "wrap",
+              minHeight: "300px",
+              flex: 1,
             }}
           >
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
@@ -277,7 +291,9 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
 
             {/* Danh sách Block (hiện khi chọn Thiết bị) */}
             {selectedDevice && (
-              <div style={{ flex: 1 }}>
+              <div
+                style={{ display: "flex", flexDirection: "column", flex: 1 }}
+              >
                 <Typography.Title style={{ color: "white" }} level={4}>
                   Block
                 </Typography.Title>
@@ -313,7 +329,9 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
 
             {/* Danh sách Bay (hiện khi chọn Block) */}
             {selectedBlock?.type === "Block" && (
-              <div style={{ flex: 1 }}>
+              <div
+                style={{ display: "flex", flexDirection: "column", flex: 1 }}
+              >
                 <Typography.Title style={{ color: "white" }} level={4}>
                   Bay
                 </Typography.Title>
@@ -357,8 +375,11 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             style={{
               display: "flex",
               justifyContent: "flex-end",
-              marginTop: "12px",
+              marginTop: "16px",
               gap: "12px",
+              flexShrink: 0,
+              paddingTop: "12px",
+              borderTop: "1px solid rgba(255, 255, 255, 0.2)",
             }}
           >
             <Cbutton

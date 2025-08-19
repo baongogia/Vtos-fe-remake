@@ -11,6 +11,8 @@ import {
   getBayMap,
   getContInArea,
   getContInBay,
+  changePosArea,
+  changePos,
 } from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
@@ -23,14 +25,27 @@ import {
   notification,
   Radio,
   Row,
-  Segmented,
   Tooltip,
 } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useLayoutEffect,
+} from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import SearchContKeyboard from "./components/SearchCont";
 import "./index.scss";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import { IoMdCloseCircle } from "react-icons/io";
+import { IoFilter } from "react-icons/io5";
 
 interface ContainerData {
   id: string;
@@ -80,6 +95,7 @@ interface JobListResponse {
     [key: string]: any;
   }>;
 }
+
 interface BlockData {
   location: string;
   type: string;
@@ -95,9 +111,9 @@ function CHE() {
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
-  const [actionType, setActionType] = useState<"DROP" | "REPOSITION" | null>(
-    null
-  );
+  const [actionType, setActionType] = useState<
+    "DROP" | "REPOSITION" | "REPOSITION_TO_BLOCK_BAY" | null
+  >(null);
   const lastFetchedBlock = useRef<string | null>(null);
   const [api, contextHolder] = notification.useNotification();
   const [containerOnByBay, setContainerOnByBay] = useState<any[]>([]);
@@ -121,6 +137,60 @@ function CHE() {
     open: boolean;
     job: any | null;
   }>({ open: false, job: null });
+
+  // Filter modal state
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState<string>(t("all"));
+
+  // Auto-scaling for renderBayMap inside content3
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState<number>(1);
+  const [contentSize, setContentSize] = useState<{
+    width: number;
+    height: number;
+  }>({
+    width: 0,
+    height: 0,
+  });
+
+  const updateScale = useCallback(() => {
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    // Measure available space
+    const containerRect = containerEl.getBoundingClientRect();
+    const containerWidth = Math.max(0, containerRect.width);
+    const containerHeight = Math.max(0, containerRect.height);
+
+    // Measure content's natural size (unscaled)
+    const contentWidth =
+      contentEl.scrollWidth || contentEl.getBoundingClientRect().width;
+    const contentHeight =
+      contentEl.scrollHeight || contentEl.getBoundingClientRect().height;
+
+    if (
+      contentWidth === 0 ||
+      contentHeight === 0 ||
+      containerWidth === 0 ||
+      containerHeight === 0
+    ) {
+      setScale(1);
+      return;
+    }
+
+    // Add a buffer to ensure content fits completely
+    const scaleX = (containerWidth * 0.98) / contentWidth;
+    const scaleY = (containerHeight * 0.98) / contentHeight;
+    const nextScale = Math.min(scaleX, scaleY, 1);
+
+    // Prevent extreme scaling (too small or too large)
+    const clampedScale = Math.max(0.2, Math.min(nextScale, 1.5));
+
+    setContentSize({ width: contentWidth, height: contentHeight });
+    setScale(clampedScale);
+  }, []);
 
   const fetch = async () => {
     try {
@@ -283,6 +353,70 @@ function CHE() {
     }
   }, [filteredJobs, containerData, bay]);
 
+  useLayoutEffect(() => {
+    // Initial measure after mount
+    const raf = requestAnimationFrame(updateScale);
+
+    // Recalculate on window resize
+    const onResize = () => {
+      setTimeout(() => {
+        updateScale();
+      }, 100);
+    };
+
+    window.addEventListener("resize", onResize);
+
+    // Handle orientation change specifically
+    const onOrientationChange = () => {
+      setScale(1);
+      setTimeout(() => {
+        updateScale();
+      }, 500);
+    };
+
+    window.addEventListener("orientationchange", onOrientationChange);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onOrientationChange);
+    };
+  }, [updateScale]);
+
+  // Recalculate when BayMap-relevant inputs change
+  useEffect(() => {
+    const raf = requestAnimationFrame(updateScale);
+    return () => cancelAnimationFrame(raf);
+  }, [
+    updateScale,
+    containerOnByBay,
+    bayMapData,
+    equip,
+    block,
+    bay,
+    selectedArea,
+  ]);
+
+  // Force scale update when BayMap data changes
+  useEffect(() => {
+    if (bayMapData?.tier && bayMapData?.row && containerOnByBay.length >= 0) {
+      // Wait for BayMap to render, then update scale
+      const timeoutId = setTimeout(() => {
+        updateScale();
+      }, 200);
+
+      // Also update after a longer delay to ensure full render
+      const timeoutId2 = setTimeout(() => {
+        updateScale();
+      }, 1000);
+
+      return () => {
+        clearTimeout(timeoutId);
+        clearTimeout(timeoutId2);
+      };
+    }
+  }, [bayMapData?.tier, bayMapData?.row, containerOnByBay, updateScale]);
+
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
     setEquip(selectedEquip);
@@ -304,12 +438,24 @@ function CHE() {
       });
       setBlock(selectedBlock);
       setSelectedArea("");
+
+      // Nếu đang ở vùng và có container được chọn, tự động set actionType cho đảo chuyển vào block/bay
+      if (selectedArea && selectedContainer) {
+        setActionType("REPOSITION_TO_BLOCK_BAY");
+        showInfo(t("block_selected_for_reposition"));
+      }
     }
   };
 
   const handleSelectBay = (selectedBay: string) => {
     form.setFieldsValue({ bay: selectedBay });
     setBay(selectedBay);
+
+    // Nếu đang ở vùng và có container được chọn, tự động set actionType cho đảo chuyển vào block/bay
+    if (selectedArea && selectedContainer && block?.location) {
+      setActionType("REPOSITION_TO_BLOCK_BAY");
+      showInfo(t("bay_selected_for_reposition"));
+    }
   };
 
   // Hàm lọc dữ liệu khi tìm kiếm
@@ -318,6 +464,100 @@ function CHE() {
       job.cntrNo.toLowerCase().includes(searchText.toLowerCase())
     );
     setFilteredJobs({ jobList: filtered });
+  };
+
+  // Hàm xử lý đảo chuyển container vào vùng
+  const handleRepositionToArea = async () => {
+    if (!selectedContainer) {
+      showWarning(t("please_select_container"));
+      return;
+    }
+    console.log("selectedContainer", selectedContainer);
+
+    try {
+      // Dữ liệu mẫu cho API changePosArea
+      const payload = {
+        cntrNo: selectedContainer.cntrNo,
+        cArea: selectedArea, // Vùng đích (ví dụ: "APRON")
+      };
+
+      console.log("Đảo chuyển container vào vùng - Payload:", payload);
+
+      // Gọi API đảo chuyển vào vùng
+      await changePosArea(selectedContainer.id, payload);
+
+      showSuccess(t("container_repositioned_to_area_success"));
+
+      // Reset state và fetch lại dữ liệu
+      setSelectedContainer(null);
+      setPendingDrop(null);
+      setActionType(null);
+
+      // Fetch lại dữ liệu để cập nhật UI
+      await fetch();
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          t("container_reposition_to_area_error")
+      );
+    }
+  };
+
+  // Hàm xử lý drop job vào vùng
+  const handleDropJobToArea = async () => {
+    if (!selectedContainer) {
+      showWarning(t("please_select_container"));
+      return;
+    }
+
+    try {
+      // Dữ liệu mẫu cho API changePosArea với job
+      const payload = {
+        cntrNo: selectedContainer.cntrNo,
+        cArea: selectedArea, // Vùng đích (ví dụ: "APRON")
+        cYardJob: selectedContainer.cYardJob, // Thêm thông tin job nếu có
+        equPre: equip, // Thiết bị thực hiện
+      };
+
+      console.log("Drop job vào vùng - Payload:", payload);
+
+      // Gọi API đảo chuyển vào vùng
+      await changePosArea(selectedContainer.id, payload);
+
+      api.success({
+        message: t("success"),
+        description: t("job_dropped_to_area_success"),
+        placement: "topRight",
+        duration: 3,
+      });
+
+      // Reset state và fetch lại dữ liệu
+      setSelectedContainer(null);
+      setPendingDrop(null);
+      setActionType(null);
+
+      // Fetch lại dữ liệu để cập nhật UI
+      await fetch();
+
+      // Reload job list
+      if (block?.location || selectedArea) {
+        await handleGetCongViec(
+          undefined,
+          block || undefined,
+          bay,
+          selectedArea,
+          equip
+        );
+      }
+    } catch (error: any) {
+      api.error({
+        message: t("error"),
+        description:
+          error?.response?.data?.message || t("job_drop_to_area_error"),
+        placement: "topRight",
+        duration: 3,
+      });
+    }
   };
 
   const getContainerSize = (isoSztp: string): 20 | 40 | null => {
@@ -425,12 +665,7 @@ function CHE() {
   ) => {
     if (!selectedContainer) return;
     if (contNotAllowedToDaoChuyen(containerOnByBay, selectedContainer)) {
-      api.warning({
-        message: t("container_placement_error"),
-        description: t("container_has_container_above"),
-        placement: "topRight",
-        duration: 3,
-      });
+      showWarning(t("container_has_container_above"));
       return;
     }
     if (
@@ -469,12 +704,7 @@ function CHE() {
           }
         }
       }
-      api.warning({
-        message: t("container_placement_error"),
-        description: msg,
-        placement: "topRight",
-        duration: 3,
-      });
+      showWarning(msg);
       return;
     }
     const thisPosition = {
@@ -525,6 +755,34 @@ function CHE() {
             className: "custom-notification",
           });
           setSelectedContainer(null);
+          fetch();
+        } else if (actionType === "REPOSITION_TO_BLOCK_BAY") {
+          // Đảo chuyển từ vùng vào block/bay
+          const payloadFromArea: any = {
+            cntrNo: selectedContainer.cntrNo,
+            isoSztp: selectedContainer.isoSztp,
+            cBlock: block?.location,
+            cBay: bay,
+            cRow: thisPosition.cRow,
+            cTier: thisPosition.cTier,
+            oldpos: `${selectedContainer.cRow || ""}-${
+              selectedContainer.cTier || ""
+            }`,
+            oldBlock: selectedContainer.cBlock || "",
+            oldBay: selectedContainer.cBay || "",
+            equNo: equip,
+            cTractor: selectedContainer.ctractor || equip,
+          };
+
+          await changePos(selectedContainer.id, payloadFromArea);
+          api.success({
+            message: t("container_repositioned"),
+            description: t("container_repositioned_to_block_bay_success"),
+            placement: "topRight",
+            duration: 3,
+          });
+          setSelectedContainer(null);
+          setActionType(null);
           fetch();
         } else if (actionType === "DROP") {
           await changeJobPosition(payload);
@@ -717,6 +975,12 @@ function CHE() {
                             setPendingDrop(null);
                             setActionType(null);
                           } else {
+                            if (
+                              contNotAllowedToDaoChuyen(containerOnByBay, Data)
+                            ) {
+                              showWarning(t("container_has_container_above"));
+                              return;
+                            }
                             setSelectedContainer(Data);
                             setPendingDrop({
                               cTier: Data.cTier,
@@ -1075,7 +1339,7 @@ function CHE() {
       {contextHolder}
       <div className="cheArea">
         <LayoutContent
-          layoutType={15}
+          layoutType={113}
           option={{
             floatButton: true,
           }}
@@ -1085,17 +1349,20 @@ function CHE() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "space-between",
                   background: "#0056b3",
                   padding: "10px",
                   borderRadius: "8px",
                 }}
+                className="che-content1-row"
                 gutter={[12, 12]}
+                align="middle"
               >
                 {/* Chọn thiết bị */}
-                <Col xs={24} sm={12} md={8} lg={6} xl={6}>
+                <Col xs={24} sm={12} md={24} lg={6} xl={6}>
                   <Form.Item
                     name="equipment"
-                    style={{ margin: 0, width: "100% !important" }}
+                    style={{ margin: 0, width: "100%" }}
                   >
                     <InputEquipment
                       onSelectEquip={handleSelectEquip}
@@ -1109,16 +1376,24 @@ function CHE() {
                 </Col>
 
                 {/* Thông tin thiết bị */}
-                <Col xs={24} sm={12} md={10} lg={9} xl={9}>
-                  <div className="equipment-info-container">
-                    <Row gutter={[8, 8]} className="equipment-info-row">
+                <Col xs={24} sm={12} md={24} lg={15} xl={15}>
+                  <div
+                    className="equipment-info-container"
+                    style={{
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      minHeight: "36px",
+                    }}
+                  >
+                    <Row gutter={12} className="equipment-info-row">
                       {/* Navigation buttons */}
                       <Col
                         xs={24}
                         sm={24}
                         md={2}
                         lg={2}
-                        xl={2}
+                        xl={1}
                         className="nav-buttons-col"
                       >
                         <button
@@ -1143,9 +1418,9 @@ function CHE() {
                       <Col
                         xs={24}
                         sm={24}
-                        md={20}
-                        lg={20}
-                        xl={20}
+                        md={18}
+                        lg={18}
+                        xl={18}
                         className="input-fields-col"
                       >
                         <Row gutter={12} className="input-fields-row">
@@ -1200,7 +1475,7 @@ function CHE() {
                         sm={24}
                         md={2}
                         lg={2}
-                        xl={2}
+                        xl={1}
                         className="nav-buttons-col"
                       >
                         <button
@@ -1222,30 +1497,44 @@ function CHE() {
                     </Row>
                   </div>
                 </Col>
-
-                {/* Chọn thao tác bằng Segmented */}
-                <Col xs={24} sm={24} md={6} lg={9} xl={9}>
-                  <Form.Item name="selection" style={{ margin: 0 }}>
-                    <Segmented
-                      options={[
-                        t("all"),
-                        t("enter_ship"),
-                        t("exit_ship"),
-                        t("drop_bay"),
-                        t("exit_bay"),
-                        t("reposition"),
-                      ]}
+                {/* Nút bộ lọc */}
+                <Col xs={24} sm={24} md={24} lg={2} xl={2}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      alignItems: "center",
+                      height: "100%",
+                      width: "100%",
+                    }}
+                  >
+                    <Button
+                      onClick={() => setFilterModalOpen(true)}
                       style={{
                         background: "#0056b3",
                         border: "1px solid #fff",
-                        borderRadius: "8px",
-                        padding: "5px",
-                        width: "100%",
-                        textAlign: "center",
+                        borderRadius: "6px",
+                        padding: "4px 12px",
                         color: "#fff",
+                        height: "36px",
+                        fontSize: "12px",
+                        fontWeight: "500",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "6px",
+                        whiteSpace: "nowrap",
+                        width: "100%",
                       }}
-                    />
-                  </Form.Item>
+                      icon={<IoFilter size={16} />}
+                    >
+                      <span>
+                        {selectedFilter === t("all")
+                          ? "Bộ lọc"
+                          : selectedFilter}
+                      </span>
+                    </Button>
+                  </div>
                 </Col>
               </Row>
             </Form>
@@ -1450,359 +1739,402 @@ function CHE() {
             </Form>
           }
           content3={
-            <div style={{ overflowX: "auto" }}>
-              {equip && block && bay && bayMapData ? (
-                // render baymap khi có block và bay
-                renderBayMap(bayMapData.tier, bayMapData.row, containerOnByBay)
-              ) : equip && selectedArea ? (
-                // render vùng
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "12px",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "auto",
-                      height: 60,
-                      backgroundColor: "rgb(35, 85, 173)",
-                      borderRadius: 8,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-evenly",
-                    }}
-                  >
-                    {/* Sức chứa */}
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        color: "white",
-                        fontWeight: "600",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "12px",
-                          height: "12px",
-                          backgroundColor: "#4CAF50",
-                          borderRadius: "50%",
-                        }}
-                      />
-                      <span>
-                        {t("capacity")}: {containerAreaData?.capacity}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        width: "1px",
-                        height: "40px",
-                        backgroundColor: "rgba(255, 255, 255, 0.3)",
-                      }}
-                    />
-
-                    {/* Thông tin đã sử dụng */}
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        color: "white",
-                        fontWeight: "600",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "12px",
-                          height: "12px",
-                          backgroundColor: "#FF9800",
-                          borderRadius: "50%",
-                        }}
-                      />
-                      <span>
-                        {t("used")}: {containerAreaData?.capacityUsed}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        width: "1px",
-                        height: "40px",
-                        backgroundColor: "rgba(255, 255, 255, 0.3)",
-                      }}
-                    />
-
-                    {/* Thông tin còn lại */}
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        color: "white",
-                        fontWeight: "600",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "12px",
-                          height: "12px",
-                          backgroundColor: "#2196F3",
-                          borderRadius: "50%",
-                        }}
-                      />
-                      <span>
-                        {t("remaining")}: {containerAreaData?.capacityLeft}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        width: "1px",
-                        height: "40px",
-                        backgroundColor: "rgba(255, 255, 255, 0.3)",
-                      }}
-                    />
-
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "50px",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Button
-                        style={{
-                          backgroundColor: "rgba(0, 180, 255, 0.8)",
-                          color: "white",
-                          border: "1px solid rgba(255, 255, 255, 0.2)",
-                          height: "36px",
-                          fontSize: "16px",
-                          borderRadius: "6px",
-                        }}
-                      >
-                        {t("reposition_to_area")}
-                      </Button>
-                      <Button
-                        style={{
-                          backgroundColor: "rgba(0, 180, 255, 0.8)",
-                          color: "white",
-                          border: "1px solid rgba(255, 255, 255, 0.2)",
-                          height: "36px",
-                          fontSize: "16px",
-                          borderRadius: "6px",
-                        }}
-                      >
-                        {t("drop_job_to_area")}
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Render danh sách container trong area */}
+            <div className="baydetail-scale-container" ref={containerRef}>
+              <div
+                className="baydetail-scale-content"
+                ref={contentRef}
+                style={{
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                  width: contentSize.width ? `${contentSize.width}px` : "auto",
+                  height: contentSize.height
+                    ? `${contentSize.height}px`
+                    : "auto",
+                  minWidth: "100px",
+                  minHeight: "100px",
+                }}
+              >
+                {equip && block && bay && bayMapData ? (
+                  // render baymap khi có block và bay
+                  renderBayMap(
+                    bayMapData.tier,
+                    bayMapData.row,
+                    containerOnByBay
+                  )
+                ) : equip && selectedArea ? (
+                  // render vùng
                   <div
                     style={{
                       display: "flex",
-                      flexWrap: "wrap",
+                      flexDirection: "column",
                       gap: "12px",
-                      padding: "15px",
-                      maxHeight: "400px",
-                      overflowY: "auto",
-                      justifyContent: "flex-start",
+                      width: "max-content",
+                      minWidth: "100%",
                     }}
                   >
-                    {containerData && containerData.length > 0 ? (
-                      containerData.map((container, index) => (
+                    <div
+                      style={{
+                        width: "max-content",
+                        minWidth: "800px",
+                        height: 60,
+                        backgroundColor: "rgb(35, 85, 173)",
+                        borderRadius: 8,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-evenly",
+                        padding: "0 20px",
+                      }}
+                    >
+                      {/* Sức chứa */}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          color: "white",
+                          fontWeight: "600",
+                        }}
+                      >
                         <div
-                          key={index}
-                          onClick={() => {
-                            const isSame =
-                              selectedContainer?.cntrNo === container.cntrNo &&
-                              selectedContainer?.cntrDetailCD ===
-                                container.cntrDetailCD;
-
-                            if (isSame) {
-                              setSelectedContainer(null);
-                              setPendingDrop(null);
-                              setActionType(null);
-                            } else {
-                              setSelectedContainer(container);
-                              setPendingDrop({
-                                cTier: container.cTier,
-                                cRow: container.cRow,
-                                cBay: container.cBay,
-                              });
-                              setActionType("REPOSITION");
-                              api.info({
-                                message: t("notification"),
-                                description: t(
-                                  "container_selected_for_reposition"
-                                ),
-                                placement: "topRight",
-                                duration: 3,
-                              });
-                            }
-                          }}
                           style={{
-                            width: "calc(20% - 10px)",
-                            minWidth: "150px",
-                            maxWidth: "170px",
-                            height: "100px",
-                            border:
-                              selectedContainer?.cntrNo === container.cntrNo &&
-                              selectedContainer?.cntrDetailCD ===
-                                container.cntrDetailCD
-                                ? "3px solid #ff9800"
-                                : "1px solid #3eb5e0",
-                            display: "flex",
-                            flexDirection: "column",
-                            fontFamily: "Arial, sans-serif",
-                            fontSize: "12px",
-                            position: "relative",
-                            overflow: "hidden",
-                            boxShadow:
-                              selectedContainer?.cntrNo === container.cntrNo &&
-                              selectedContainer?.cntrDetailCD ===
-                                container.cntrDetailCD
-                                ? "0 0 15px rgba(255, 152, 0, 0.7)"
-                                : "2px 2px 5px rgba(0,0,0,0.1)",
-                            transform:
-                              selectedContainer?.cntrNo === container.cntrNo &&
-                              selectedContainer?.cntrDetailCD ===
-                                container.cntrDetailCD
-                                ? "scale(1.02)"
-                                : "none",
-                            transition: "all 0.3s ease-in-out",
-                            backgroundColor:
-                              selectedContainer?.cntrNo === container.cntrNo &&
-                              selectedContainer?.cntrDetailCD ===
-                                container.cntrDetailCD
-                                ? "rgba(255, 248, 225, 0.9)"
-                                : "white",
-                            cursor: "pointer",
-                            borderRadius: "4px",
+                            width: "12px",
+                            height: "12px",
+                            backgroundColor: "#4CAF50",
+                            borderRadius: "50%",
                           }}
+                        />
+                        <span>
+                          {t("capacity")}: {containerAreaData?.capacity}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          width: "1px",
+                          height: "40px",
+                          backgroundColor: "rgba(255, 255, 255, 0.3)",
+                        }}
+                      />
+
+                      {/* Thông tin đã sử dụng */}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          color: "white",
+                          fontWeight: "600",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "12px",
+                            height: "12px",
+                            backgroundColor: "#FF9800",
+                            borderRadius: "50%",
+                          }}
+                        />
+                        <span>
+                          {t("used")}: {containerAreaData?.capacityUsed}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          width: "1px",
+                          height: "40px",
+                          backgroundColor: "rgba(255, 255, 255, 0.3)",
+                        }}
+                      />
+
+                      {/* Thông tin còn lại */}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          color: "white",
+                          fontWeight: "600",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "12px",
+                            height: "12px",
+                            backgroundColor: "#2196F3",
+                            borderRadius: "50%",
+                          }}
+                        />
+                        <span>
+                          {t("remaining")}: {containerAreaData?.capacityLeft}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          width: "1px",
+                          height: "40px",
+                          backgroundColor: "rgba(255, 255, 255, 0.3)",
+                        }}
+                      />
+
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "50px",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Button
+                          style={{
+                            backgroundColor: "rgba(0, 180, 255, 0.8)",
+                            color: "white",
+                            border: "1px solid rgba(255, 255, 255, 0.2)",
+                            height: "36px",
+                            fontSize: "16px",
+                            borderRadius: "6px",
+                          }}
+                          onClick={handleRepositionToArea}
+                          disabled={!selectedContainer}
                         >
-                          {/* Container Number */}
+                          {t("reposition_to_area")}
+                        </Button>
+                        <Button
+                          style={{
+                            backgroundColor: "rgba(0, 180, 255, 0.8)",
+                            color: "white",
+                            border: "1px solid rgba(255, 255, 255, 0.2)",
+                            height: "36px",
+                            fontSize: "16px",
+                            borderRadius: "6px",
+                          }}
+                          onClick={handleDropJobToArea}
+                          disabled={!selectedContainer}
+                        >
+                          {t("drop_job_to_area")}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Render danh sách container trong area */}
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "12px",
+                        padding: "15px",
+                        width: "max-content",
+                        minWidth: "100%",
+                        justifyContent: "flex-start",
+                      }}
+                    >
+                      {containerData && containerData.length > 0 ? (
+                        containerData.map((container, index) => (
                           <div
+                            key={index}
+                            onClick={() => {
+                              const isSame =
+                                selectedContainer?.cntrNo ===
+                                  container.cntrNo &&
+                                selectedContainer?.cntrDetailCD ===
+                                  container.cntrDetailCD;
+
+                              if (isSame) {
+                                setSelectedContainer(null);
+                                setPendingDrop(null);
+                                setActionType(null);
+                              } else {
+                                setSelectedContainer(container);
+                                setPendingDrop({
+                                  cTier: container.cTier,
+                                  cRow: container.cRow,
+                                  cBay: container.cBay,
+                                });
+                                // Nếu đang ở vùng và có block/bay được chọn, set actionType cho đảo chuyển vào block/bay
+                                if (selectedArea && block?.location && bay) {
+                                  setActionType("REPOSITION_TO_BLOCK_BAY");
+                                  api.info({
+                                    message: t("notification"),
+                                    description: t(
+                                      "container_selected_for_block_bay_reposition"
+                                    ),
+                                    placement: "topRight",
+                                    duration: 3,
+                                  });
+                                } else {
+                                  setActionType("REPOSITION");
+                                  api.info({
+                                    message: t("notification"),
+                                    description: t(
+                                      "container_selected_for_reposition"
+                                    ),
+                                    placement: "topRight",
+                                    duration: 3,
+                                  });
+                                }
+                              }
+                            }}
                             style={{
+                              width: "160px",
+                              height: "100px",
+                              border:
+                                selectedContainer?.cntrNo ===
+                                  container.cntrNo &&
+                                selectedContainer?.cntrDetailCD ===
+                                  container.cntrDetailCD
+                                  ? "3px solid #ff9800"
+                                  : "1px solid #3eb5e0",
+                              display: "flex",
+                              flexDirection: "column",
+                              fontFamily: "Arial, sans-serif",
+                              fontSize: "12px",
+                              position: "relative",
+                              overflow: "hidden",
+                              boxShadow:
+                                selectedContainer?.cntrNo ===
+                                  container.cntrNo &&
+                                selectedContainer?.cntrDetailCD ===
+                                  container.cntrDetailCD
+                                  ? "0 0 15px rgba(255, 152, 0, 0.7)"
+                                  : "2px 2px 5px rgba(0,0,0,0.1)",
+                              transform:
+                                selectedContainer?.cntrNo ===
+                                  container.cntrNo &&
+                                selectedContainer?.cntrDetailCD ===
+                                  container.cntrDetailCD
+                                  ? "scale(1.02)"
+                                  : "none",
+                              transition: "all 0.3s ease-in-out",
                               backgroundColor:
                                 selectedContainer?.cntrNo ===
                                   container.cntrNo &&
                                 selectedContainer?.cntrDetailCD ===
                                   container.cntrDetailCD
-                                  ? "#ffb74d"
-                                  : "#d4e9ff",
-                              width: "90%",
-                              position: "relative",
-                              left: "-1vw",
-                              top: "0",
-                              borderRight:
-                                selectedContainer?.cntrNo ===
-                                  container.cntrNo &&
-                                selectedContainer?.cntrDetailCD ===
-                                  container.cntrDetailCD
-                                  ? "1px solid #e65100"
-                                  : "1px solid #0056b3",
-                              borderBottom:
-                                selectedContainer?.cntrNo ===
-                                  container.cntrNo &&
-                                selectedContainer?.cntrDetailCD ===
-                                  container.cntrDetailCD
-                                  ? "1px solid #e65100"
-                                  : "1px solid #0056b3",
-                              padding: "0.2em 0.1em",
-                              display: "inline-block",
-                              transform: "skew(-30deg)",
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              paddingLeft: "1vw",
-                              zIndex: 1,
+                                  ? "rgba(255, 248, 225, 0.9)"
+                                  : "white",
+                              cursor: "pointer",
+                              borderRadius: "4px",
                             }}
                           >
-                            <strong
+                            {/* Container Number */}
+                            <div
                               style={{
-                                fontSize: "19px",
-                                fontWeight: "bold",
-                                alignSelf: "flex-start",
-                                transform: "skew(30deg)",
-                                display: "inline-block",
-                                color:
+                                backgroundColor:
                                   selectedContainer?.cntrNo ===
                                     container.cntrNo &&
                                   selectedContainer?.cntrDetailCD ===
                                     container.cntrDetailCD
-                                    ? "#7f0000"
-                                    : "inherit",
+                                    ? "#ffb74d"
+                                    : "#d4e9ff",
+                                width: "90%",
+                                position: "relative",
+                                left: "-1vw",
+                                top: "0",
+                                borderRight:
+                                  selectedContainer?.cntrNo ===
+                                    container.cntrNo &&
+                                  selectedContainer?.cntrDetailCD ===
+                                    container.cntrDetailCD
+                                    ? "1px solid #e65100"
+                                    : "1px solid #0056b3",
+                                borderBottom:
+                                  selectedContainer?.cntrNo ===
+                                    container.cntrNo &&
+                                  selectedContainer?.cntrDetailCD ===
+                                    container.cntrDetailCD
+                                    ? "1px solid #e65100"
+                                    : "1px solid #0056b3",
+                                padding: "0.2em 0.1em",
+                                display: "inline-block",
+                                transform: "skew(-30deg)",
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                paddingLeft: "1vw",
+                                zIndex: 1,
                               }}
                             >
-                              {container.cntrNo}
-                            </strong>
-                          </div>
+                              <strong
+                                style={{
+                                  fontSize: "19px",
+                                  fontWeight: "bold",
+                                  alignSelf: "flex-start",
+                                  transform: "skew(30deg)",
+                                  display: "inline-block",
+                                  color:
+                                    selectedContainer?.cntrNo ===
+                                      container.cntrNo &&
+                                    selectedContainer?.cntrDetailCD ===
+                                      container.cntrDetailCD
+                                      ? "#7f0000"
+                                      : "inherit",
+                                }}
+                              >
+                                {container.cntrNo}
+                              </strong>
+                            </div>
 
-                          {/* oprCD & iso & status */}
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              width: "100%",
-                              padding: "10px 8px",
-                            }}
-                          >
-                            <span
-                              style={{ fontWeight: "bold", fontSize: "17px" }}
+                            {/* oprCD & iso & status */}
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                padding: "10px 8px",
+                              }}
                             >
-                              {container.oprCD}
-                            </span>
-                            <span style={{ fontSize: "17px" }}>
-                              {container.isoSztp}
-                            </span>
-                            <span style={{ fontSize: "17px" }}>
-                              {container.status}
-                            </span>
-                          </div>
+                              <span
+                                style={{ fontWeight: "bold", fontSize: "17px" }}
+                              >
+                                {container.oprCD}
+                              </span>
+                              <span style={{ fontSize: "17px" }}>
+                                {container.isoSztp}
+                              </span>
+                              <span style={{ fontSize: "17px" }}>
+                                {container.status}
+                              </span>
+                            </div>
 
-                          {/* Status & Condition */}
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              width: "100%",
-                              padding: "1px 8px",
-                            }}
-                          >
-                            <span
-                              style={{ fontWeight: "bold", fontSize: "17px" }}
+                            {/* Status & Condition */}
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                padding: "1px 8px",
+                              }}
                             >
-                              {container.pod}
-                            </span>
-                            <span style={{ fontSize: "17px" }}>
-                              {container.cmdWeight}
-                            </span>
-                            <span style={{ fontSize: "17px" }}>
-                              {container.contCondition}
-                            </span>
+                              <span
+                                style={{ fontWeight: "bold", fontSize: "17px" }}
+                              >
+                                {container.pod}
+                              </span>
+                              <span style={{ fontSize: "17px" }}>
+                                {container.cmdWeight}
+                              </span>
+                              <span style={{ fontSize: "17px" }}>
+                                {container.contCondition}
+                              </span>
+                            </div>
                           </div>
+                        ))
+                      ) : (
+                        <div
+                          style={{
+                            width: "100%",
+                            textAlign: "center",
+                            color: "#666",
+                            fontSize: "16px",
+                            padding: "20px",
+                          }}
+                        >
+                          {t("no_containers_in_area")}
                         </div>
-                      ))
-                    ) : (
-                      <div
-                        style={{
-                          width: "100%",
-                          textAlign: "center",
-                          color: "#666",
-                          fontSize: "16px",
-                          padding: "20px",
-                        }}
-                      >
-                        {t("no_containers_in_area")}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           }
         />
@@ -1810,6 +2142,7 @@ function CHE() {
         <Modal
           open={completeModal.open}
           onCancel={() => setCompleteModal({ open: false, job: null })}
+          centered
           onOk={async () => {
             if (!completeModal.job) return;
             const job = completeModal.job;
@@ -1872,6 +2205,173 @@ function CHE() {
         >
           <div>{t("job_confirm_complete_description")}</div>
         </Modal>
+
+        {/* Modal bộ lọc */}
+        <Modal
+          title="Chọn bộ lọc"
+          open={filterModalOpen}
+          onCancel={() => setFilterModalOpen(false)}
+          footer={null}
+          width={320}
+          centered
+        >
+          <div style={{ padding: "5px 0" }}>
+            {[
+              { key: "all", label: t("all") },
+              { key: "enter_ship", label: t("enter_ship") },
+              { key: "exit_ship", label: t("exit_ship") },
+              { key: "drop_bay", label: t("drop_bay") },
+              { key: "exit_bay", label: t("exit_bay") },
+              { key: "reposition", label: t("reposition") },
+            ].map((option) => (
+              <div
+                key={option.key}
+                onClick={() => {
+                  setSelectedFilter(option.label);
+                  form.setFieldsValue({ selection: option.label });
+                  setFilterModalOpen(false);
+                }}
+                style={{
+                  padding: "10px 16px",
+                  margin: "4px 0",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                  backgroundColor:
+                    selectedFilter === option.label ? "#e6f3ff" : "transparent",
+                  border:
+                    selectedFilter === option.label
+                      ? "1px solid #0056b3"
+                      : "1px solid transparent",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  transition: "all 0.2s ease",
+                  fontSize: "14px",
+                  fontWeight: selectedFilter === option.label ? "500" : "400",
+                  color: selectedFilter === option.label ? "#0056b3" : "#333",
+                }}
+                onMouseEnter={(e) => {
+                  if (selectedFilter !== option.label) {
+                    e.currentTarget.style.backgroundColor = "#f5f5f5";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (selectedFilter !== option.label) {
+                    e.currentTarget.style.backgroundColor = "transparent";
+                  }
+                }}
+              >
+                <span>{option.label}</span>
+                {selectedFilter === option.label && (
+                  <span style={{ color: "#0056b3", fontSize: "12px" }}>✓</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Modal>
+
+        {/* Panel hiển thị thông tin container được chọn */}
+        {selectedContainer && (
+          <div
+            style={{
+              position: "fixed",
+              bottom: "20px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 9999,
+              background: "linear-gradient(90deg, #fff3e0, #ffe0bf)",
+              color: "#3d2a12",
+              padding: "8px 12px 8px 10px",
+              borderRadius: "8px",
+              fontSize: "12px",
+              fontFamily: "Arial, sans-serif",
+              boxShadow: "0 6px 16px rgba(255, 152, 0, 0.35)",
+              border: "1px solid #ffc78a",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                width: "4px",
+                height: "22px",
+                backgroundColor: "#ff9800",
+                borderRadius: "2px",
+              }}
+            />
+
+            <span
+              style={{
+                fontWeight: "bold",
+                fontSize: "14px",
+                color: "#e67c00",
+                letterSpacing: "0.2px",
+              }}
+            >
+              {selectedContainer.cntrNo}
+            </span>
+
+            <div style={{ color: "#cc8a3a", fontSize: "14px" }}>•</div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                flexWrap: "nowrap",
+                overflow: "hidden",
+                fontWeight: 600,
+              }}
+            >
+              <span>{selectedContainer.oprCD}</span>
+              <span style={{ color: "#cc8a3a" }}>•</span>
+              <span>{selectedContainer.isoSztp}</span>
+              <span style={{ color: "#cc8a3a" }}>•</span>
+              <span>{selectedContainer.cmdWeight}</span>
+              {selectedContainer.pod && (
+                <>
+                  <span style={{ color: "#cc8a3a" }}>•</span>
+                  <span>{selectedContainer.pod}</span>
+                </>
+              )}
+              <span style={{ color: "#cc8a3a" }}>•</span>
+              <span
+                style={{
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {selectedContainer.cBlock}-{selectedContainer.cBay}-
+                {selectedContainer.cRow}-{selectedContainer.cTier}
+              </span>
+              {selectedContainer.cYardJob && (
+                <>
+                  <span style={{ color: "#cc8a3a" }}>•</span>
+                  <span style={{ fontWeight: 600 }}>
+                    {selectedContainer.cYardJob}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <button
+              onClick={() => setSelectedContainer(null)}
+              style={{
+                background: "none",
+                border: "none",
+                color: "#e67c00",
+                cursor: "pointer",
+                padding: 0,
+                marginTop: 2,
+              }}
+              aria-label="Close selected container panel"
+              title="Close"
+            >
+              <IoMdCloseCircle size={18} />
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

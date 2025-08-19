@@ -38,9 +38,8 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
-  const [loading, setLoading] = useState(false); // Thêm state loading
-  const [activeTabKey, setActiveTabKey] = useState("1"); // Track tab hiện tại
-  const [isHovered, setIsHovered] = useState(false); // Track hover state
+  const [loading, setLoading] = useState(false);
+  const [activeTabKey, setActiveTabKey] = useState("1");
 
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
@@ -63,41 +62,26 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     }
   };
 
-  // Hàm xử lý hover
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-  };
-
   const fetchDataCus = useCallback(async () => {
     try {
-      setLoading(true); // Bật trạng thái loading
+      setLoading(true);
       const searchFilter: any = [];
       const res = await getModalVessel2(searchFilter, true);
       const res2 = await getModalVessel2(searchFilter, false);
-      const allData = res.data.data; // Retrieve all data
-      const allData2 = res2.data.data; // Retrieve all data
+      const allData = res.data.data;
+      const allData2 = res2.data.data;
       setRowData(allData);
       setRowDataTab2(allData2);
     } catch (error: any) {
       showError(error.response.data || error.message);
     } finally {
-      setLoading(false); // Tắt trạng thái loading
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     fetchDataCus();
   }, [fetchDataCus]);
-
-  useEffect(() => {
-    return () => {
-      localStorage.removeItem("shipKey");
-    };
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -223,7 +207,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
               maxRowsVisible={8}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
-              loading={loading} // Truyền trạng thái loading
+              loading={loading}
             />
           )}
         </>
@@ -242,7 +226,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
               maxRowsVisible={8}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
-              loading={loading} // Truyền trạng thái loading
+              loading={loading}
               showSearch={false}
             />
           )}
@@ -257,54 +241,48 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   return (
     <div className="modalChooseShip">
-      <div
-        className="ship-input-wrapper"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        <Input
-          placeholder={t("selectShip")}
-          value={inputValue}
-          className="input-container"
-          onClick={showModal}
-          onChange={handleInputChange}
-          prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
-          suffix={
-            <MdChangeCircle
-              size={20}
-              style={{ color: "#EFB008" }}
-              onClick={showModal}
-            />
-          }
-          disabled={disabled}
-        />
-        {selectedShipData && (
-          <div className={`ship-info-panel ${isHovered ? "show" : ""}`}>
-            <div className="ship-info-row">
-              <div className="ship-info-item">
-                <span className="info-label">Năm:</span>
-                <span className="info-value">
-                  {selectedShipData.shipYear || "N/A"}
+      <div className="ship-input-wrapper">
+        {selectedShipData ? (
+          <div className="ship-info-input" onClick={showModal}>
+            <div className="ship-info-content">
+              <div className="ship-main-info">
+                <AiOutlineEnvironment className="ship-icon" />
+                <span className="ship-primary">
+                  {selectedShipData.shipCD} -{" "}
+                  {selectedShipData.vessel?.shipName}
                 </span>
               </div>
-              <div className="ship-info-item">
-                <span className="info-label">Chuyến:</span>
-                <span className="info-value">
-                  {selectedShipData.shipVoy || "N/A"}
+              <div className="ship-details">
+                <span className="detail-text">
+                  {selectedShipData.shipYear} • {selectedShipData.shipVoy} •{" "}
+                  {selectedShipData.imVoy}/{selectedShipData.exVoy}
                 </span>
+                {selectedShipData.berthDate && (
+                  <span className="detail-text">
+                    • {formatDateTime(selectedShipData.berthDate)}
+                  </span>
+                )}
               </div>
             </div>
-            {selectedShipData.berthDate && (
-              <div className="ship-info-row">
-                <div className="ship-info-item">
-                  <span className="info-label">Thời gian cập bến:</span>
-                  <span className="info-value">
-                    {formatDateTime(selectedShipData.berthDate)}
-                  </span>
-                </div>
-              </div>
-            )}
+            <MdChangeCircle className="change-icon" />
           </div>
+        ) : (
+          <Input
+            placeholder={t("selectShip")}
+            value={inputValue}
+            className="input-container"
+            onClick={showModal}
+            onChange={handleInputChange}
+            prefix={<AiOutlineEnvironment style={{ color: "#efb008" }} />}
+            suffix={
+              <MdChangeCircle
+                size={20}
+                style={{ color: "#efb008" }}
+                onClick={showModal}
+              />
+            }
+            disabled={disabled}
+          />
         )}
       </div>
       <Modal

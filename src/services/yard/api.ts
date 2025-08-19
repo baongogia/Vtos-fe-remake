@@ -48,8 +48,11 @@ export const deleteColorSetting = (id: string) => {
   return api.delete(`/v1/yard-planning/color-setting/${id}`);
 };
 
-export const getSelectVessel = () => {
-  return api.get(`/v1/yard-planning/select-vessel`);
+export const getSelectVessel = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/yard-planning/select-vessel${queryString}`
+  );
 };
 
 // Dinh nghia thiet bi

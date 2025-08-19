@@ -1,5 +1,5 @@
 export interface dtoVesselService {
-  id: number;
+  id: string;
   noticeVesselServiceCD?: string;
   shipKey?: string;
   nationCD?: string;
@@ -24,4 +24,6 @@ export interface dtoUpdateVesselService {
   roiCauRaPhao: boolean;
   fromDate?: Date;
   toDate?: Date;
+  noticeVesselServiceId: string;
+  updatedBy: string;
 }

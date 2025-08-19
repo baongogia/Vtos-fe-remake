@@ -1,3 +1,5 @@
+import { dtoVessel } from "./vessel";
+
 export interface dtoVesselSchedule {
   createdBy: string;
   shipKey: string;
@@ -58,4 +60,5 @@ export interface dtoVesselSchedule {
   gpcm?: string | null;
   fromGpcm?: Date | null;
   toGpcm?: Date | null;
+  vessel?: dtoVessel;
 }

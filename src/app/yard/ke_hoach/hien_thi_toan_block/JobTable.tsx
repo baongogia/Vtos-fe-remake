@@ -187,8 +187,8 @@ const JobTable = memo(
     // Expose refreshContainerData function through ref
     useImperativeHandle(ref, () => ({
       refreshContainerData: () => {
+        console.log("Refreshing container data for:", selectedJob);
         if (selectedJob) {
-          console.log("Refreshing container data for:", selectedJob);
           fetchContainerAssignPos(selectedJob);
         }
       },
