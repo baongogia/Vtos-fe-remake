@@ -400,7 +400,11 @@ function Permission() {
     setGridData((prevData) => {
       const updatedData = prevData.map((item) => {
         // Case 1: Update 1 hàng parent
-        if (item.id === row.id && item.type === "parent") {
+        if (
+          item.id === row.id &&
+          item.type === "parent" &&
+          row.type === "parent"
+        ) {
           const updatedItem = {
             ...item,
             [field]: value,
@@ -447,8 +451,36 @@ function Permission() {
           return updatedItem;
         }
 
-        // Case 2: Thay đổi 1 hàng children (update parent's children array)
-        if (item.children?.some((child) => child.id === row.id)) {
+        // Update children hiển thị khi parent được update
+        if (
+          item.type === "child" &&
+          row.type === "parent" &&
+          prevData.some(
+            (parent) =>
+              parent.id === row.id &&
+              parent.type === "parent" &&
+              parent.children?.some((child) => child.id === item.id)
+          )
+        ) {
+          return {
+            ...item,
+            [field]: value,
+            ...(field === "all" && {
+              view: value,
+              create: value,
+              update: value,
+              delete: value,
+            }),
+          };
+        }
+
+        // Case 2: Thay đổi 1 hàng children - chỉ update parent chứa child đó
+        if (
+          item.type === "parent" &&
+          item.children?.some(
+            (child) => child.id === row.id && row.type === "child"
+          )
+        ) {
           const updatedChildren = item.children.map((child) =>
             child.id === row.id
               ? {
@@ -510,17 +542,13 @@ function Permission() {
           return updatedItem;
         }
 
-        // Case 3: Update child rows in gridData if they belong to the parent being updated
+        // Case 3: Update chính child row đó trong gridData (khi nó đã được flatten)
         if (
+          item.id === row.id &&
           item.type === "child" &&
-          prevData.some(
-            (parent) =>
-              parent.id === row.id &&
-              parent.type === "parent" &&
-              parent.children?.some((child) => child.id === item.id)
-          )
+          row.type === "child"
         ) {
-          return {
+          const updatedChild = {
             ...item,
             [field]: value,
             ...(field === "all" && {
@@ -530,20 +558,23 @@ function Permission() {
               delete: value,
             }),
           };
-        }
 
-        // Case 4: Update hàng children trong gridData
-        if (item.id === row.id && item.type === "child") {
-          return {
-            ...item,
-            [field]: value,
-            ...(field === "all" && {
-              view: value,
-              create: value,
-              update: value,
-              delete: value,
-            }),
-          };
+          // Thêm child vào editedRows
+          setEditedRows((prevEditedRows) => {
+            const filteredRows = prevEditedRows.filter(
+              (editedRow) => editedRow.id !== row.id
+            );
+            return [
+              ...filteredRows,
+              {
+                ...updatedChild,
+                type: "child",
+                isExpanded: false,
+              },
+            ];
+          });
+
+          return updatedChild;
         }
 
         return item;
