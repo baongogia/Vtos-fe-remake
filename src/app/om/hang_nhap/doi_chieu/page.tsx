@@ -483,6 +483,7 @@ const Reconcile: React.FC = () => {
         field: "hasCompared",
         headerName: t("reconcile"),
         cellStyle: { display: "flex", justifyContent: "center" },
+        cellRenderer: "agCheckboxCellRenderer",
         editable: (params: any) => isRowValid(params.data),
       },
       {

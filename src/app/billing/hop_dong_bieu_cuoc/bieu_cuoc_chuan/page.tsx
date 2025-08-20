@@ -129,20 +129,6 @@ export default function BieuCuocChuanPage() {
     "transitCode",
     "isLocal",
   ];
-  const buildRowKey = (r: Partial<dtoBieuCuoc>) =>
-    keyFields.map((k) => (r?.[k] ?? "").toString()).join("|");
-
-  const findDuplicateGroups = (rows: dtoBieuCuoc[]) => {
-    const map = new Map<string, number[]>();
-    rows.forEach((r, idx) => {
-      const key = buildRowKey(r);
-      const arr = map.get(key) || [];
-      arr.push(idx);
-      map.set(key, arr);
-    });
-    return Array.from(map.values()).filter((g) => g.length > 1);
-  };
-
   const fetchAllOptions = useCallback(async () => {
     try {
       await fetchAllDropdownOptions(
@@ -244,9 +230,8 @@ export default function BieuCuocChuanPage() {
       });
       const toUtcStartOfDay = (d: dayjs.Dayjs) =>
         new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
-      const now = dayjs();
-      const fromDate = startDate ? toUtcStartOfDay(startDate) : toUtcStartOfDay(now);
-      const toDate = endDate ? toUtcStartOfDay(endDate) : toUtcStartOfDay(now);
+      const fromDate = startDate ? toUtcStartOfDay(startDate) : "";
+      const toDate = endDate ? toUtcStartOfDay(endDate) : "";
       const searchFilter: any = [
         { key: "limit", type: "=", value: pageSize },
         { key: "offset", type: "=", value: offset },
@@ -319,6 +304,10 @@ export default function BieuCuocChuanPage() {
         setReference("");
         setEditedRows([]);
         setChangedValues([]);
+        form.setFieldsValue({
+          dateRange: null,
+          reference: "",
+        });
       }
     },
     [pageSize, mes]
@@ -700,11 +689,9 @@ export default function BieuCuocChuanPage() {
         field: "includeVat",
         headerName: t("baoGomThue"),
         editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor", 
         cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "includeVat", params);
-        },
       },
       {
         field: "vat",
@@ -988,20 +975,50 @@ export default function BieuCuocChuanPage() {
           return;
         }
 
-        {
-          const mergedRows = [
-            ...rowData.map(r => {
-              const ch = changedValues.find(c => c.id === r.id);
-              return ch?.data ? { ...r, ...ch.data } : r;
-            }),
-            ...newRows,
-          ];
-          const groups = findDuplicateGroups(mergedRows);
-          if (groups.length > 0) {
-            const msg = groups.map(g => g.map(i => i + 1).join(", ")).join("; ");
-            showWarning(`Dòng trùng: ${msg}`);
-            return;
+        // Kiểm tra trùng cho split và update
+        const duplicateRows: string[] = [];
+        newRows.forEach((newRow) => {
+          const hasRequiredFields = keyFields.every(field => 
+            newRow[field] && newRow[field] !== "" && newRow[field] !== "*"
+          );
+          
+          if (hasRequiredFields) {
+            const existingRow = rowData.find((existing) => 
+              existing.id && // Chỉ check với dòng đã lưu
+              keyFields.every(field => existing[field] === newRow[field])
+            );
+            if (existingRow) {
+              const existingRowIndex = rowData.findIndex(r => r.id === existingRow.id) + 1;
+              duplicateRows.push(`Dòng mới trùng với hàng ${existingRowIndex}`);
+            }
           }
+        });
+
+        // Kiểm tra changedValues (update/split)
+        changedValues.forEach((change) => {
+          if (change.id && change.data) {
+            const rowToUpdate = editedRows.find(row => row.id === change.id);
+            if (rowToUpdate) {
+              const updatedRowData = { ...rowToUpdate, ...change.data };
+
+              // Kiểm tra trùng với dòng khác (không phải chính nó)
+              const duplicateRow = rowData.find((existing) =>
+                existing.id && existing.id !== change.id && // Không check với chính nó
+                keyFields.every(field => existing[field] === updatedRowData[field])
+              );
+
+              if (duplicateRow) {
+                const currentRowIndex = rowData.findIndex(r => r.id === change.id) + 1;
+                const duplicateRowIndex = rowData.findIndex(r => r.id === duplicateRow.id) + 1;
+                duplicateRows.push(`Hàng ${currentRowIndex} trùng với hàng ${duplicateRowIndex}`);
+              }
+            }
+          }
+        });
+
+        if (duplicateRows.length > 0) {
+          showWarning(`Phát hiện dữ liệu trùng:\n${duplicateRows.join('\n')}`);
+          return;
         }
 
         if (newRows.length > 0) {
@@ -1044,38 +1061,25 @@ export default function BieuCuocChuanPage() {
             "transitCode",
             "isLocal",
           ]);
+
           await Promise.all(
             changedValues.map(async (change) => {
               if (change.id && change.data) {
                 const rowToUpdate = editedRows.find(row => row.id === change.id);
                 if (rowToUpdate) {
                   const hasSplitFieldChanged = Object.keys(change.data).some((k) => splitFields.has(k));
-                  // Chuẩn hóa ngày
-                  const ensuredFromDate = startDate
-                    ? toUtcStartOfDayIso(startDate)
-                    : (rowToUpdate.fromDate ? toUtcStartOfDayIso(dayjs(rowToUpdate.fromDate)) : undefined);
-                  const ensuredToDate = endDate
-                    ? toUtcStartOfDayIso(endDate)
-                    : (rowToUpdate.toDate ? toUtcStartOfDayIso(dayjs(rowToUpdate.toDate)) : undefined);
-
                   if (hasSplitFieldChanged) {
-                    // Tạo bản ghi mới thay vì update dòng gốc
                     const createData: dtoBieuCuoc = {
                       ...rowToUpdate,
                       ...change.data,
                       id: undefined,
                       unitKey: undefined,
-                      fromDate: ensuredFromDate,
-                      toDate: ensuredToDate,
                     } as any;
                     await createTariffStandard(createData);
                   } else {
-                    // Update thông thường
                     const updatedData = {
                       ...rowToUpdate,
                       ...change.data,
-                      fromDate: ensuredFromDate,
-                      toDate: ensuredToDate,
                     };
                     await updateTariffStandard(change.id, updatedData);
                   }
@@ -1173,7 +1177,7 @@ export default function BieuCuocChuanPage() {
             fromDate: fromDateStr,
             toDate: toDateStr,
             note: "",
-            includeVat: "",
+            includeVat: false,
             transitCode: "",
             terminalCode: "",
           })

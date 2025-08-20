@@ -2,6 +2,8 @@ export interface dtoThoiGianLuuBai {
     id: string;
     createdAt: string;
     updatedAt: string;
+
+    // UI helper fields
     unitKey?: string;
     isError?: boolean;
     isSaved?: boolean;
@@ -15,9 +17,9 @@ export interface dtoThoiGianLuuBai {
     sDate?: string;
     eDate?: string;
     iFreeday?: string | number;
-    nickName?: string;
+    nickName?:string | null;
     cntrClass?: string;
     fe?: string;
-    dMethodCD?: string;
-    dMethodOutCD?: string;
+    dMethodCD?: string | null;
+    dMethodOutCD?: string | null;
   }
