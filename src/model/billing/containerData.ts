@@ -21,7 +21,7 @@ export interface ContainerData {
   fpod?: string;
   cargoTypeCD: string; // changed from cargoTypeCD
   goods?: string;
-  vgm?: number;
+  vgm?: string;
   cmdWeight?: string;
   sealNo?: string;
   sealNo1?: string;
@@ -70,4 +70,39 @@ export interface CalculatePaymentRequest {
   cntrClass: string;
   customerCode: string;
   listCont: ContainerData[];
+}
+
+export interface AttachService {
+  srvMoreId: string;
+}
+
+export interface ContainerAttachService {
+  unitKey: string;
+  cntrNo: string;
+  oprCD: string;
+  localSztp: string;
+  isoSztp: string;
+  cargoTypeCD: string;
+  cmdWeight: number;
+  isLocal: string;
+  attachServices?: AttachService[];
+}
+
+export interface DeliveryOrderRequest {
+  issueDate: string;
+  expDate: string;
+  isTruckBarge: string;
+  bargeCD: string;
+  bargeYear: string;
+  bargeCallSeq: string;
+  deliveryOrder: string;
+  blNo: string;
+  shipperName: string;
+  personalId: string;
+  nameDD: string;
+  mail: string;
+  note: string;
+  cusCD: string;
+  paymentType: string;
+  listCont: ContainerAttachService[];
 }

@@ -138,162 +138,192 @@ const TemplateOrderLift = React.forwardRef<
         </div>
 
         {/* Row 2 - Layout 3 cột như ảnh */}
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Hãng khai thác:</span>
-            <span className="field-value">{hangKhaiThac}</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Hãng khai thác:</span>
+              <span className="field-value">{hangKhaiThac}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Ngày:</span>
-            <span className="field-value">{ngay}</span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Ngày:</span>
+              <span className="field-value">{ngay}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Hiệu lực đến:</span>
-            <span className="field-value">{hieuUocDen}</span>
-          </div>
-        </div>
-
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Ph/thức vận chuyển:</span>
-            <span className="field-value">{phuongXa}</span>
-          </div>
-          <div className="form-field">
-            <span className="field-label">P/thức giao nhận:</span>
-            <span className="field-value">{phuocGiaoNhan}</span>
-          </div>
-          <div className="form-field">
-            <span className="field-label"></span>
-            <span className="field-value"></span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Hiệu lực đến:</span>
+              <span className="field-value">{hieuUocDen}</span>
+            </div>
           </div>
         </div>
 
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Theo lệnh GN số:</span>
-            <span className="field-value">{phuocGiaoNhan}</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Ph/thức vận chuyển:</span>
+              <span className="field-value">{phuongXa}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Phát hành bởi:</span>
-            <span className="field-value">{phatHanhBoi}</span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">P/thức giao nhận:</span>
+              <span className="field-value">{phuocGiaoNhan}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label"></span>
-            <span className="field-value"></span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label"></span>
+              <span className="field-value"></span>
+            </div>
           </div>
         </div>
 
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Nơi đóng rút:</span>
-            <span className="field-value">{noiDongRoi}</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Theo lệnh GN số:</span>
+              <span className="field-value">{phuocGiaoNhan}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Nơi trả rỗng:</span>
-            <span className="field-value">{noiDongRoi}</span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Phát hành bởi:</span>
+              <span className="field-value">{phatHanhBoi}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label"></span>
-            <span className="field-value"></span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label"></span>
+              <span className="field-value"></span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Nơi đóng rút:</span>
+              <span className="field-value">{noiDongRoi}</span>
+            </div>
+          </div>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Nơi trả rỗng:</span>
+              <span className="field-value">{noiDongRoi}</span>
+            </div>
+          </div>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label"></span>
+              <span className="field-value"></span>
+            </div>
           </div>
         </div>
 
         {/* Chi tiết Chủ hàng section */}
-        <div className="section-title">Chi tiết Chủ hàng</div>
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Chủ hàng:</span>
-            <span className="field-value">{chiTietChuHang.chuHang}</span>
+        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Chi tiết Chủ hàng</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Chủ hàng:</span>
+              <span className="field-value">{chiTietChuHang.chuHang}</span>
+            </div>
+            <div className="form-field">
+              <span className="field-label">Địa chỉ:</span>
+              <span className="field-value">{chiTietChuHang.diaChi}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Đại diện bởi:</span>
-            <span className="field-value">{chiTietChuHang.daiDienBoi}</span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Đại diện bởi:</span>
+              <span className="field-value">{chiTietChuHang.daiDienBoi}</span>
+            </div>
+            <div className="form-field">
+              <span className="field-label">Số CMND/CCCD:</span>
+              <span className="field-value">{chiTietChuHang.soCMND}</span>
+            </div>
           </div>
-        </div>
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Địa chỉ:</span>
-            <span className="field-value">{chiTietChuHang.diaChi}</span>
-          </div>
-          <div className="form-field">
-            <span className="field-label">Số CMND/CCCD:</span>
-            <span className="field-value">{chiTietChuHang.soCMND}</span>
-          </div>
-        </div>
-        <div className="form-row">
-          <div className="form-field full-width">
-            <span className="field-label">Ghi chú:</span>
-            <span className="field-value">{chiTietChuHang.ghiChu}</span>
+          <div className="ship-column">
           </div>
         </div>
-
-        {/* Chi tiết tàu section */}
-        <div className="section-title">Chi tiết tàu</div>
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Tên tàu:</span>
-            <span className="field-value">{chiTietTau.tenTau}</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Ghi chú:</span>
+              <span className="field-value">{chiTietChuHang.ghiChu}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Chuyến:</span>
-            <span className="field-value">{chiTietTau.chuyenBayDau}</span>
-          </div>
-          <div className="form-field">
-            <span className="field-label">Ngày cập:</span>
-            <span className="field-value">{chiTietTau.ngayKetThuc}</span>
-          </div>
+          <div className="ship-column"></div>
+          <div className="ship-column"></div>
         </div>
-        <div className="form-row">
-          <div className="form-field">
-            <span className="field-label">Ngày bắt đầu giao hàng:</span>
-            <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Chi tiết tàu</span>
+        <div className="ship-details-row">
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Tên tàu:</span>
+              <span className="field-value">{chiTietTau.tenTau}</span>
+            </div>
+            <div className="form-field">
+              <span className="field-label">Ngày bắt đầu giao hàng:</span>
+              <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label">Ngày kết thúc nhận hàng:</span>
-            <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Chuyến:</span>
+              <span className="field-value">{chiTietTau.chuyenBayDau}</span>
+            </div>
+            <div className="form-field">
+              <span className="field-label">Ngày kết thúc nhận hàng:</span>
+              <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+            </div>
           </div>
-          <div className="form-field">
-            <span className="field-label"></span>
-            <span className="field-value"></span>
+          <div className="ship-column">
+            <div className="form-field">
+              <span className="field-label">Ngày cập:</span>
+              <span className="field-value">{chiTietTau.ngayKetThuc}</span>
+            </div>
           </div>
         </div>
 
         {/* Thông tin Container section */}
-        <div className="section-title">Thông tin Container</div>
+        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Thông tin Container</span>
         <div className="container-info-grid">
           <div className="container-size-row">
             <span className="size-label">Rỗng</span>
             <span className="size-label">Size: 20'</span>
             <span className="size-value">
-              {thongTinContainer.rong20 || 0} Boxes
+              <span className="value-number">{thongTinContainer.rong20 || 0}</span> Boxes
             </span>
             <span className="size-label">20HC</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">40'</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">40HC</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">45'</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">48&#39;</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
           </div>
           <div className="container-size-row">
             <span className="size-label">Hàng</span>
             <span className="size-label">Size: 20'</span>
-            <span className="size-value">
-              {thongTinContainer.hang20 || 0} Boxes
-            </span>
+                         <span className="size-value">
+               <span className="value-number">{thongTinContainer.hang20 || 0}</span> Boxes
+             </span>
             <span className="size-label">20HC</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">40'</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">40HC</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">45'</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
             <span className="size-label">48'</span>
-            <span className="size-value">0 Boxes</span>
+            <span className="size-value"><span className="value-number">0</span> Boxes</span>
           </div>
         </div>
       </div>

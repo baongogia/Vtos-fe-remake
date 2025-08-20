@@ -115,7 +115,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
   const shipData = useSelector(selectShipData);
-  const t = useTranslations("BayContainer")
+  const t = useTranslations("BayContainer");
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -313,6 +313,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
       return acc;
     }, {} as { [key: string]: number });
 
+    console.log("uniqueBays", uniqueBays);
+    console.log("bayOrderMap", bayOrderMap);
+
     // Sort and filter to keep only odd-numbered bays
     const sortedOddBays = uniqueBays
       .filter((bay) => parseInt(bay) % 2 !== 0) // Filter odd-numbered bays
@@ -320,10 +323,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
         (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
       );
     const sortedEvenBays = uniqueBays
-      .filter((bay) => parseInt(bay) % 2 === 0) // Filter even-numbered bays
-      .sort(
-        (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
-      );
+      .filter(
+        (bay) => parseInt(bay) % 2 === 0 && bayOrderMap[bay] !== undefined // chỉ giữ bay chẵn có trong bayOrderMap
+      )
+      .sort((a, b) => bayOrderMap[a] - bayOrderMap[b]);
+    console.log("sortedEvenBays", sortedEvenBays);
+
     setSelectedBayEVEN(sortedEvenBays);
     setSelectedBay(sortedOddBays);
 
@@ -387,7 +392,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
   //   // Thực hiện các hành động cần thiết khi maxCntrSeq thay đổi
   // }, [GC_WORK]); // Theo dõi sự thay đổi của maxCntrSeq
   // let counter = maxCntrSeq ? maxCntrSeq + 1 : 1;
-  // console.log("bayPairs", bayPairs);
+  console.log("baysWithSpans", baysWithSpans);
+  console.log("baysEven", baysEven);
 
   // Bắt đầu kéo chuột
   const handleDragStart = useCallback(
@@ -1679,6 +1685,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // console.log("tmpGC_WORK", tmpGC_WORK);
   // console.log("container20", container20);
   // console.log("container40", container40);
+  console.log("bayPairs", bayPairs);
+  console.log("selectedBayEVEN", selectedBayEVEN);
 
   return (
     <div

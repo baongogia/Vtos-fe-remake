@@ -180,7 +180,6 @@ function CHE() {
       return;
     }
 
-    const scaleX = containerWidth / contentWidth;
     const scaleY = containerHeight / contentHeight;
     // Always fit vertically; allow horizontal overflow/scroll if needed
     const paddedScaleY = scaleY * 0.96; // slightly tighter margin vertically
@@ -202,14 +201,18 @@ function CHE() {
     try {
       resizeObserver.observe(containerEl);
       resizeObserver.observe(contentEl);
-    } catch (e) {}
+    } catch (e) {
+      console.error("ResizeObserver error:", e);
+    }
 
     const raf = requestAnimationFrame(updateScale);
 
     return () => {
       try {
         resizeObserver.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        console.error("ResizeObserver error:", e);
+      }
       cancelAnimationFrame(raf);
     };
   }, [updateScale]);

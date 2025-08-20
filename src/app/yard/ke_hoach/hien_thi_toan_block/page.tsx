@@ -914,14 +914,14 @@ export default function DisplayEntireBlock() {
       const bayLoadState: Record<string, Record<string, boolean>> = {};
 
       const updatedBlocks = transformedBlocks.map((block) => {
-        // Initialize load states
+        // Initialize load states - start all blocks as hidden initially
         blockLoadState[block.id] = false;
         bayLoadState[block.block] = {};
         for (let i = 1; i <= block.mxbay; i++) {
           bayLoadState[block.block][i.toString()] = false;
         }
 
-        // Handle positions
+        // Handle positions - ensure all blocks have proper positions from start
         if (block.x === 0 && block.y === 0) {
           const gridPosition = getBlockPositionInGrid(
             String(block.id),
@@ -939,13 +939,13 @@ export default function DisplayEntireBlock() {
       setLoadedBays(bayLoadState);
       setDataAllBlock(updatedBlocks);
 
-      // Staggered loading with reduced timeouts for better performance
+      // Smooth staggered loading with optimized timing for fluid animations
       updatedBlocks.forEach((block: BlockData, blockIndex: number) => {
         setTimeout(() => {
           setLoadedBlocks((prev) => ({ ...prev, [block.id]: true }));
           fetchContainerData(block.block.toString());
 
-          // Load bays with reduced delay
+          // Load bays with smooth timing to allow transitions to complete
           for (let bayIndex = 1; bayIndex <= block.mxbay; bayIndex++) {
             setTimeout(() => {
               setLoadedBays((prev) => ({
@@ -955,12 +955,12 @@ export default function DisplayEntireBlock() {
                   [bayIndex.toString()]: true,
                 },
               }));
-            }, bayIndex * 50); // Reduced from 150ms to 50ms
+            }, bayIndex * 40); // Increased to 40ms to allow smoother transitions
           }
-        }, blockIndex * 100); // Reduced from 300ms to 100ms
+        }, blockIndex * 80); // Increased to 80ms to prevent jerky overlapping animations
       });
 
-      setTimeout(() => setIsLoading(false), 300); // Reduced timeout
+      setTimeout(() => setIsLoading(false), 400); // Increased to allow all animations to complete
     } catch (error) {
       console.error("Error loading block data:", error);
       setIsLoading(false);

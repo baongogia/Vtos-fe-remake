@@ -1,4 +1,5 @@
-import { Col, Row, Spin } from "antd";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Col, Row, Spin, Button } from "antd";
 import { BiSolidCategory } from "react-icons/bi";
 import { MdManageAccounts } from "react-icons/md";
 import {
@@ -10,15 +11,18 @@ import {
   FaChartLine,
   FaSatelliteDish,
   FaClipboard,
+  FaSignOutAlt,
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
 import { useCallback, useEffect, useState, useMemo } from "react";
-import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { HiOutlineDocumentText } from "react-icons/hi2";
+import { showError } from "@/hooks/useNotification";
+import { logout } from "@/services/sa/api";
 
 interface Module {
   moduleCode: string;
@@ -311,8 +315,39 @@ const ChooseCategory = () => {
 
   const colSpans = getColSpans(modulesToDisplay?.length);
 
+  // Hàm xử lý đăng xuất
+  const select = useSelector(selectAuthLogin);
+  const handleLogOut = async () => {
+    try {
+      await logout(select.accessToken, select.refreshToken);
+      dispatch(clearAuthData());
+      dispatch(clearShipData());
+      localStorage.removeItem("activeGroup");
+      localStorage.removeItem("hoveredItem");
+      // Xóa cookies
+      document.cookie = "token=; Max-Age=0; path=/;";
+      document.cookie = "refreshToken=; Max-Age=0; path=/;";
+      window.location.href = "/";
+    } catch (error: any) {
+      showError(error.response?.data?.message);
+    }
+  };
+
   return (
     <div className="category">
+      {/* Nút đăng xuất */}
+      <div className="logout-button-container">
+        <Button
+          type="text"
+          icon={<FaSignOutAlt />}
+          onClick={handleLogOut}
+          className="logout-button"
+          title="Đăng xuất"
+        >
+          Đăng xuất
+        </Button>
+      </div>
+
       {groupedModules?.map((group, groupIndex) => (
         <div key={groupIndex} className="module-group">
           <ModuleDivider title={group.title} />

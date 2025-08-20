@@ -2,17 +2,38 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { Button, Card } from "antd";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import { GiMoneyStack } from "react-icons/gi";
-import { ContainerData } from "@/model/billing/containerData";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import {
+  addItemError,
+  clearAllItemErrors,
+  removeItemError,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { store } from "@/lib/store";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { getLocalSZPT } from "@/services/selectTableApi";
@@ -23,11 +44,16 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getCntrSztpMap } from "@/services/ca/api";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
+import { ContainerAttachService } from "@/model/billing/containerData";
+import { checkContainer } from "@/services/billing/apti";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { MesError } from "@/model/error";
 
 interface ContainerListProps {
   selectedOwner?: string;
-  rowData: ContainerData[];
-  setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
+  rowData: ContainerAttachService[];
+  setRowData: React.Dispatch<React.SetStateAction<ContainerAttachService[]>>;
   selectedPayer?: string;
   onPaymentComplete?: (generatedOrderCode: string) => void;
 }
@@ -35,236 +61,84 @@ interface ContainerListProps {
 export interface ContainerListRef {
   validateRows: () => boolean;
   resetData: () => void;
+  hasValidationErrors: () => boolean;
 }
 
-const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function ContainerList({
-  rowData,
-  setRowData,
-  selectedPayer,
-}: ContainerListProps, ref) {
-  const t = useTranslations("EmptyContReleaseOrder");
-  const gridRef = useRef<AgGridReact>(null);
-  const mes = useTranslations("HandleNotion");
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [rowSelected, setRowSelected] = useState<number>(0);
+const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
+  function ContainerList(
+    { rowData, setRowData, selectedPayer }: ContainerListProps,
+    ref
+  ) {
+    const t = useTranslations("EmptyContReleaseOrder");
+    const gridRef = useRef<AgGridReact>(null);
+    const mes = useTranslations("HandleNotion");
+    const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+    const [rowSelected, setRowSelected] = useState<number>(0);
+    const [loading, setLoading] = useState(false);
 
-   const [localSztpOptions, setLocalSztpOptions] = useState<
-     { oprCD: string; localSztp: string }[]
-   >([]);
-   const [cargoOptions, setCargoOptions] = useState<
-     { label: string; value: string }[]
-   >([]);
-   const offsetRef = useRef<number>(0);
-   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
-   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
-
-
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      await fetchAllDropdownOptions(
-        {
-          setCargoOptions,
-        },
-        offsetRef,
-        {
-          terminal: true,
-          cargo: true,
-        }
-      );
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    const fetchInitialLocalSztp = async () => {
+    const [localSztpOptions, setLocalSztpOptions] = useState<
+      { oprCD: string; localSztp: string }[]
+    >([]);
+    const [cargoOptions, setCargoOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
+    const offsetRef = useRef<number>(0);
+    const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+    const [validationErrors, setValidationErrors] = useState<string[]>([]);
+    const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+    const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+    const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
+    const [hangNoiNgoaiOptions] = useState([
+      { value: "L", label: mes("domestic") },
+      { value: "F", label: mes("foreign") },
+    ]);
+    const fetchAllOptions = useCallback(async () => {
       try {
-        const response = await getLocalSZPT();
-        setLocalSztpOptions(response.data.data);
-      } catch (error) {
-        console.error("Error fetching initial localSztp data:", error);
-      }
-    };
-
-    fetchAllOptions();
-    fetchInitialLocalSztp();
-  }, []);
-
-  const onSelectionChanged = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
-  const fetchFilteredLocalSZPTOptions = useCallback(
-    (oprCd: string) => {
-      if (!oprCd) return [];
-      return localSztpOptions
-        .filter((item) => item.oprCD === oprCd)
-        .map((item) => item.localSztp);
-    },
-    [localSztpOptions]
-  );
-
-  const updateRowDataAndTrackChanges = useCallback(
-    (
-      id: string,
-      idChange: string,
-      updatedData: Partial<any>,
-      event?: CellValueChangedEvent
-    ) => {
-      setRowData((prev) =>
-        prev.map((row) =>
-          getItemId(row) === id ? { ...row, ...updatedData } : row
-        )
-      );
-
-      if (event && gridRef.current && gridRef.current.api) {
-        event.api.refreshCells({
-          rowNodes: [event.node],
-          columns: Object.keys(updatedData),
-        });
-      }
-    },
-    [setRowData]
-  );
-
-  const columnDefs = [
-    {
-      field: "cntrNo",
-      headerClass: "header-with-asterisk",
-      headerName: t("soCont"),
-      editable: true,
-      filter: true,
-      cellEditorParams: { maxLength: 11 },
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          params.data.cntrNo = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
-      },
-      cellStyle: (params: any) => {
-        if (duplicateCusIDs.includes(params.value)) {
-          return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-        }
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "cntrNo", params);
-      },
-      cellRendererSelector: (params: any) => {
-        if (!isValidISOContainerNo(params.value)) {
-          return {
-            component: CustomInvalidCntrNoISORenderer,
-            params: {
-              style: { color: "red" },
-            },
-          };
-        } else {
-          return undefined;
-        }
-      },
-    },
-    {
-      headerName: t("hangKhaiThac"), field: "oprCd",
-      headerClass: "header-with-asterisk",
-      editable: true,
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: (params: any) => {
-        const rowIndex = params.node.rowIndex;
-        return {
-          values: rowOptions[rowIndex] || [],
-        };
-      },
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "oprCd", params);
-      },
-    },
-    {
-      headerName: t("kichCoNoiBo"), field: "localSztp",
-      headerClass: "header-with-asterisk",
-      editable: true,
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: (params: any) => {
-        const rowIndex = params.node.rowIndex;
-        return {
-          values: rowOptions[rowIndex] || [],
-        };
-      },
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "localSztp", params);
-      },
-    },
-    {
-      headerName: t("kichCoISO"), field: "isoSztp",
-      headerClass: "header-with-asterisk",
-      editable: true,
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: (params: any) => {
-        const rowIndex = params.node.rowIndex;
-        return {
-          values: rowOptions[rowIndex] || [],
-        };
-      },
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "isoSztp", params);
-      },
-    },
-    {
-      headerName: t("loaiHang"), field: "cargoTypeCD",
-      headerClass: "header-with-asterisk",
-      editable: true,
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: {
-        values: cargoOptions,
-      },
-      valueFormatter: (params: any) => {
-        const found = cargoOptions.find(
-          (item) => item.value === params.value
+        await fetchAllDropdownOptions(
+          {
+            setCargoOptions,
+          },
+          offsetRef,
+          {
+            terminal: true,
+            cargo: true,
+          }
         );
-        return found ? found.label : params.value;
-      },
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "cargoTypeCD", params);
-      },
-    },
-    { 
-      headerName: t("trongLuong"), 
-      field: "cmdWeight",
-      headerClass: "header-with-asterisk",
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "cmdWeight", params);
-      },
-    },
-    { 
-      headerName: t("noiNgoai"), 
-      field: "isLocal",
-      headerClass: "header-with-asterisk",
-      cellStyle: (params: any) => {
-        const itemId = params.data ? getItemId(params.data) : "";
-        return itemErrorCellStyle(itemId, "isLocal", params);
-      },
-    },
-  ];
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    }, []);
+    const collectErrorMessagesForItem =
+      useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
-  const validateRowData = useCallback(
-    (data: ContainerData): boolean => {
-      let isValid = true;
-      const itemId = getItemId(data);
-      const errorMessages: string[] = [];
+    useEffect(() => {
+      setRowData((prevRowData) =>
+        prevRowData.map((row) => {
+          const itemId = getItemId(row);
+          const errorMessages = collectErrorMessagesForItem(itemId);
+          return {
+            ...row,
+            errorMessages: errorMessages,
+            isError: itemErrorsFromRedux.length > 0 ? true : false,
+            isSaved: itemErrorsFromRedux.length > 0 ? false : true,
+          };
+        })
+      );
+    }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-      // Chỉ validate những trường có headerClass: "header-with-asterisk"
-      const requiredFields: Array<{
-        field: keyof ContainerData;
-        label: string;
-      }> = [
+    const validateRowData = useCallback(
+      (data: ContainerAttachService): boolean => {
+        let isValid = true;
+        const itemId = getItemId(data);
+        const errorMessages: string[] = [];
+
+        // Chỉ validate những trường có headerClass: "header-with-asterisk"
+        const requiredFields: Array<{
+          field: keyof ContainerAttachService;
+          label: string;
+        }> = [
           { field: "cntrNo", label: t("soCont") },
-          { field: "oprCd", label: t("hangKhaiThac") },
+          { field: "oprCD", label: t("hangKhaiThac") },
           { field: "localSztp", label: t("kichCoNoiBo") },
           { field: "isoSztp", label: t("kichCoISO") },
           { field: "cargoTypeCD", label: t("loaiHang") },
@@ -272,52 +146,360 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
           { field: "isLocal", label: t("noiNgoai") },
         ];
 
-      requiredFields.forEach(({ field, label }) => {
-        if (
-          !validateField(
-            label,
-            data[field],
-            true,
-            field as string,
-            "string",
-            itemId,
-            mes
+        requiredFields.forEach(({ field, label }) => {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field as string,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
+            isValid = false;
+          }
+        });
+
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            getItemId(row) === itemId
+              ? {
+                  ...row,
+                  isError: !isValid,
+                  isSaved: isValid,
+                  errorMessages: errorMessages.join("\n"),
+                }
+              : row
           )
-        ) {
-          isValid = false;
+        );
+
+        return isValid;
+      },
+      [t, mes]
+    );
+    useEffect(() => {
+      const fetchInitialLocalSztp = async () => {
+        try {
+          const response = await getLocalSZPT();
+          setLocalSztpOptions(response.data.data);
+        } catch (error) {
+          console.error("Error fetching initial localSztp data:", error);
         }
-      });
+      };
 
-      setRowData((prevRowData) =>
-        prevRowData.map((row) =>
-          getItemId(row) === itemId
-            ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
+      fetchAllOptions();
+      fetchInitialLocalSztp();
+    }, []);
+
+    const onSelectionChanged = useCallback(() => {
+      const selectedNodes = gridRef.current?.api.getSelectedNodes();
+      setRowSelected(selectedNodes ? selectedNodes.length : 0);
+    }, []);
+    const fetchFilteredLocalSZPTOptions = useCallback(
+      (oprCD: string) => {
+        if (!oprCD) return [];
+        return localSztpOptions
+          .filter((item) => item.oprCD === oprCD)
+          .map((item) => item.localSztp);
+      },
+      [localSztpOptions]
+    );
+
+    const updateRowDataAndTrackChanges = useCallback(
+      (
+        id: string,
+        idChange: string,
+        updatedData: Partial<any>,
+        event?: CellValueChangedEvent
+      ) => {
+        setRowData((prev) =>
+          prev.map((row) =>
+            getItemId(row) === id ? { ...row, ...updatedData } : row
+          )
+        );
+
+        if (event && gridRef.current && gridRef.current.api) {
+          event.api.refreshCells({
+            rowNodes: [event.node],
+            columns: Object.keys(updatedData),
+          });
+        }
+      },
+      [setRowData]
+    );
+
+    // Hàm kiểm tra trùng lặp container trong danh sách hiện tại
+    const checkDuplicateContainers = useCallback(
+      (containerNo: string, currentUnitKey: string): boolean => {
+        const duplicates = rowData.filter(
+          (row) => row.cntrNo === containerNo && row.unitKey !== currentUnitKey
+        );
+
+        if (duplicates.length > 0) {
+          setDuplicateCusIDs(duplicates.map((row) => row.cntrNo));
+          return true; // Có trùng lặp
+        }
+
+        // Xóa khỏi danh sách trùng lặp nếu không còn trùng
+        setDuplicateCusIDs((prev) =>
+          prev.filter((cntr) => cntr !== containerNo)
+        );
+        return false; // Không trùng lặp
+      },
+      [rowData]
+    );
+
+    // Hàm riêng để check container
+    const checkContainerField = useCallback(
+      async (
+        itemId: string,
+        id: string,
+        newValue: string,
+        unitKey: string,
+        node: any
+      ) => {
+        // Kiểm tra trùng lặp local trước
+        const hasLocalDuplicate = checkDuplicateContainers(newValue, unitKey);
+
+        if (hasLocalDuplicate) {
+          store.dispatch(
+            addItemError({
+              itemId,
+              error: {
+                field: "cntrNo",
+                message: "Số container đã tồn tại trong danh sách!",
+              },
+            })
+          );
+
+          updateRowDataAndTrackChanges(
+            itemId,
+            id,
+            { isError: true, isSaved: false },
+            undefined
+          );
+
+          if (gridRef.current && gridRef.current.api) {
+            gridRef.current.api.refreshCells({
+              rowNodes: [node],
+              columns: ["cntrNo"],
+            });
+          }
+
+          showError("Số container đã tồn tại trong danh sách!");
+          return false;
+        }
+
+        // Nếu không trùng local, kiểm tra với hệ thống
+        const data = [
+          {
+            unitKey: String(unitKey),
+            cntrNo: newValue,
+          },
+        ];
+
+        try {
+          const resError = await checkContainer(data);
+          if (resError.data.error) {
+            // Có lỗi - container đã tồn tại trong hệ thống
+            store.dispatch(
+              addItemError({
+                itemId,
+                error: {
+                  field: "cntrNo",
+                  message:
+                    resError.data.error[0]?.message ||
+                    "Số container đã tồn tại trong hệ thống!",
+                },
+              })
+            );
+
+            updateRowDataAndTrackChanges(
+              itemId,
+              id,
+              { isError: true, isSaved: false },
+              undefined
+            );
+
+            if (gridRef.current && gridRef.current.api) {
+              gridRef.current.api.refreshCells({
+                rowNodes: [node],
+                columns: ["cntrNo"],
+              });
             }
-            : row
-        )
-      );
 
-      return isValid;
-         },
-     [t, mes]
-   );
+            showError("Số container đã tồn tại trong hệ thống!");
+            return false;
+          } else {
+            // Xóa lỗi cntrNo nếu có
+            store.dispatch(removeItemError({ itemId, field: "cntrNo" }));
+            return true;
+          }
+        } catch (error) {
+          console.error("Lỗi khi check container:", error);
+          showError("Có lỗi xảy ra khi kiểm tra container!");
+          return false;
+        }
+      },
+      [updateRowDataAndTrackChanges, checkDuplicateContainers]
+    );
 
-  useEffect(() => {
-    store.dispatch(clearAllItemErrors());
-    if (rowData.length > 0) {
-      rowData.forEach((row) => {
-        validateRowData(row);
-      });
-    }
-     }, [validateRowData]);
+    const columnDefs = useMemo(
+      () => [
+        {
+          field: "cntrNo",
+          headerClass: "header-with-asterisk",
+          headerName: t("soCont"),
+          editable: true,
+          filter: true,
+          cellEditorParams: { maxLength: 11 },
+          valueSetter: (params: any) => {
+            if (params.newValue) {
+              params.data.cntrNo = params.newValue.toUpperCase();
+              return true;
+            }
+            return false;
+          },
+          cellStyle: (params: any) => {
+            if (duplicateCusIDs.includes(params.value)) {
+              return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+            }
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "cntrNo", params);
+          },
+          cellRendererSelector: (params: any) => {
+            if (!isValidISOContainerNo(params.value)) {
+              return {
+                component: CustomInvalidCntrNoISORenderer,
+                params: {
+                  style: { color: "red" },
+                },
+              };
+            } else {
+              return undefined;
+            }
+          },
+        },
+        {
+          headerName: t("hangKhaiThac"),
+          field: "oprCD",
+          headerClass: "header-with-asterisk",
+          editable: true,
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "oprCD", params);
+          },
+        },
+        {
+          headerName: t("kichCoNoiBo"),
+          field: "localSztp",
+          headerClass: "header-with-asterisk",
+          editable: true,
+          cellEditor: AntdSelectCellEditor,
+          cellEditorParams: (params: any) => {
+            const rowIndex = params.node.rowIndex;
+            return {
+              values: rowOptions[rowIndex] || [],
+            };
+          },
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "localSztp", params);
+          },
+        },
+        {
+          headerName: t("kichCoISO"),
+          field: "isoSztp",
+          headerClass: "header-with-asterisk",
+          editable: true,
+          cellEditor: AntdSelectCellEditor,
+          cellEditorParams: (params: any) => {
+            const rowIndex = params.node.rowIndex;
+            return {
+              values: rowOptions[rowIndex] || [],
+            };
+          },
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "isoSztp", params);
+          },
+        },
+        {
+          headerName: t("loaiHang"),
+          field: "cargoTypeCD",
+          headerClass: "header-with-asterisk",
+          editable: true,
+          cellEditor: AntdSelectCellEditor,
+          cellEditorParams: {
+            values: cargoOptions,
+          },
+          valueFormatter: (params: any) => {
+            const found = cargoOptions.find(
+              (item) => item.value === params.value
+            );
+            return found ? found.label : params.value;
+          },
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "cargoTypeCD", params);
+          },
+        },
+        {
+          headerName: t("trongLuong"),
+          field: "cmdWeight",
+          type: "number",
+          headerClass: "header-with-asterisk",
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "cmdWeight", params);
+          },
+        },
+        {
+          headerName: t("noiNgoai"),
+          field: "isLocal",
+          headerClass: "header-with-asterisk",
+          cellEditor: AntdSelectCellEditor,
+          cellEditorParams: {
+            values: hangNoiNgoaiOptions,
+          },
+          valueFormatter: (params: any) => {
+            const found = hangNoiNgoaiOptions.find(
+              (item) => item.value === params.value
+            );
+            return found ? found.label : params.value;
+          },
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "isLocal", params);
+          },
+        },
+      ],
+      [
+        cargoOptions,
+        duplicateCusIDs,
+        hangNoiNgoaiOptions,
+        itemErrorCellStyle,
+        rowOptions,
+        t,
+      ]
+    );
 
-  useEffect(() => {
-    const styleElement = document.createElement("style");
-    styleElement.textContent = `
+    // Chỉ validate khi component mount lần đầu, không tự động clear errors
+    useEffect(() => {
+      store.dispatch(clearAllItemErrors());
+      if (rowData.length > 0) {
+        rowData.forEach((row) => {
+          validateRowData(row);
+          checkContainerField(row.unitKey, "", row.cntrNo, row.unitKey, row);
+        });
+      }
+    }, [validateRowData]);
+
+    useEffect(() => {
+      const styleElement = document.createElement("style");
+      styleElement.textContent = `
           .ag-tooltip {
             background-color: #ffeeee !important;
             color: #d32f2f !important;
@@ -326,257 +508,446 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(function 
             padding: 6px 10px !important;
           }
         `;
-    document.head.appendChild(styleElement);
+      document.head.appendChild(styleElement);
 
-    return () => {
-      document.head.removeChild(styleElement);
-    };
-  }, []);
+      return () => {
+        document.head.removeChild(styleElement);
+      };
+    }, []);
 
-  const onCellValueChanged = useCallback(
-    async (event: CellValueChangedEvent) => {
-      const id = event.data.id;
-      const itemId = getItemId(event.data);
-      const { newValue } = event;
-      const fieldName: any = event.colDef.field;
-             validateField(
-         fieldName,
-         newValue,
-         true,
-         fieldName,
-         "string",
-         itemId,
-         mes
-       );
+    const onCellValueChanged = useCallback(
+      async (event: CellValueChangedEvent) => {
+        const id = event.data.id;
+        const itemId = getItemId(event.data);
+        const { newValue, node } = event;
+        const fieldName: any = event.colDef.field;
+        const unitKey = event.data.unitKey;
+        validateField(
+          fieldName,
+          newValue,
+          true,
+          fieldName,
+          "string",
+          itemId,
+          mes
+        );
 
-       if (fieldName === "cntrNo" && newValue) {
-         const duplicates = rowData
-           .filter(row => row.cntrNo === newValue && getItemId(row) !== itemId)
-           .map(row => row.cntrNo);
-         setDuplicateCusIDs(duplicates);
-       }
-      if (fieldName === "oprCd" && event.oldValue !== newValue) {
-        try {
-          const options = await fetchFilteredLocalSZPTOptions(newValue);
-          const localSztp = options.length > 0 ? options[0] : null;
+        if (fieldName === "cntrNo") {
+          // Sử dụng hàm checkContainerField đã được cập nhật để xử lý tất cả validation
+          await checkContainerField(itemId, id, newValue, unitKey, node);
+        }
+        if (fieldName === "oprCD" && event.oldValue !== newValue) {
+          try {
+            const options = await fetchFilteredLocalSZPTOptions(newValue);
+            const localSztp = options.length > 0 ? options[0] : null;
 
-          if (options.length === 0) {
-            updateRowDataAndTrackChanges(itemId, id, {
-              oprCd: newValue,
-              localSztp,
-            });
-            if (!localSztp) {
+            if (options.length === 0) {
+              updateRowDataAndTrackChanges(itemId, id, {
+                oprCD: newValue,
+                localSztp,
+              });
+              if (!localSztp) {
+                showWarning(mes("noLocalSztpForOperator"));
+                return;
+              }
+              setValidationErrors((prev) => {
+                if (!prev.includes("localSztp")) {
+                  return [...prev, "localSztp"];
+                }
+                return prev;
+              });
               showWarning(mes("noLocalSztpForOperator"));
               return;
             }
-            setValidationErrors((prev) => {
-              if (!prev.includes("localSztp")) {
-                return [...prev, "localSztp"];
-              }
-              return prev;
+            const rowIndex = event.rowIndex ?? -1;
+            if (rowIndex !== -1) {
+              setRowOptions((prev) => ({
+                ...prev,
+                [rowIndex]: options,
+              }));
+            }
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSztp")
+            );
+          } catch (error) {
+            console.error("Lỗi khi lấy localSZPTOptions:", error);
+            showError(mes("error.errorSztp"));
+          }
+        }
+
+        if (fieldName === "localSztp" && newValue) {
+          const searchFilter = [
+            {
+              key: "oprCD",
+              type: FilterOperationType.IContains,
+              value: event.data.oprCD,
+            },
+            {
+              key: "localSztp",
+              type: FilterOperationType.IContains,
+              value: newValue,
+            },
+          ];
+
+          try {
+            const res = await getCntrSztpMap(searchFilter);
+            if (res.data.data.length <= 0) {
+              updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
+              setValidationErrors((prev) => [...prev, "localSztp"]);
+              return;
+            }
+
+            const isoSztp = res.data.data[0]?.isoSztp || "";
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp });
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSztp")
+            );
+          } catch (error) {
+            console.error("Error validating localSztp:", error);
+          }
+        }
+      },
+      [
+        fetchFilteredLocalSZPTOptions,
+        updateRowDataAndTrackChanges,
+        checkContainerField,
+        mes,
+      ]
+    );
+
+    const handleModalOk = useCallback(
+      (count: number) => {
+        if (count > 0) {
+          const newRows: ContainerAttachService[] = [];
+          for (let i = 0; i < count; i++) {
+            newRows.push({
+              unitKey: `${Date.now()}_${i}`,
+              cntrNo: "",
+              oprCD: "",
+              localSztp: "",
+              isoSztp: "",
+              cargoTypeCD: "",
+              cmdWeight: 0,
+              isLocal: "",
             });
-            showWarning(mes("noLocalSztpForOperator"));
-            return;
           }
-          const rowIndex = event.rowIndex ?? -1;
-          if (rowIndex !== -1) {
-            setRowOptions((prev) => ({
-              ...prev,
-              [rowIndex]: options,
-            }));
-          }
-          setValidationErrors((prev) =>
-            prev.filter((error) => error !== "localSztp")
-          );
-        } catch (error) {
-          console.error("Lỗi khi lấy localSZPTOptions:", error);
-          showError(mes("error.errorSztp"));
+          setRowData((prev) => [...newRows, ...prev]);
+          showSuccess(mes("success.rowsAdded", { count: count }));
+        } else {
+          showError(mes("error.invalidRowCount"));
         }
-      }
+      },
+      [mes, selectedPayer]
+    );
 
-      if (fieldName === "localSztp" && newValue) {
-        const searchFilter = [
-          {
-            key: "oprCD",
-            type: FilterOperationType.IContains,
-            value: event.data.oprCd,
-          },
-          {
-            key: "localSztp",
-            type: FilterOperationType.IContains,
-            value: newValue,
-          },
-        ];
+    const deleteRow = useCallback(async () => {
+      const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-        try {
-          const res = await getCntrSztpMap(searchFilter);
-          if (res.data.data.length <= 0) {
-            updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
-            setValidationErrors((prev) => [...prev, "localSztp"]);
-            return;
-          }
+      if (selectedNodes && selectedNodes.length > 0) {
+        const selectedData = selectedNodes.map((node) => node.data);
+        const remainingRows = [...rowData];
 
-          const isoSztp = res.data.data[0]?.isoSztp || "";
-          updateRowDataAndTrackChanges(itemId, id, { isoSztp });
-          setValidationErrors((prev) =>
-            prev.filter((error) => error !== "localSztp")
+        for (const data of selectedData) {
+          const index = remainingRows.findIndex(
+            (row) => getItemId(row) === getItemId(data)
           );
-        } catch (error) {
-          console.error("Error validating localSztp:", error);
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
         }
+
+        setRowData(remainingRows);
+        showSuccess(mes("success.rowsDeleted"));
+      } else {
+        showWarning(mes("warning.noRowsSelected"));
       }
+    }, [rowData, mes]);
 
-      
-    },
-    [fetchFilteredLocalSZPTOptions, updateRowDataAndTrackChanges, mes]
-  );
+    useImperativeHandle(ref, () => ({
+      validateRows: () => {
+        if (!rowData || rowData.length === 0) {
+          return false;
+        }
 
-     const handleModalOk = useCallback(
-     (count: number) => {
-       if (count > 0) {
-         const newRows: ContainerData[] = [];
-         for (let i = 0; i < count; i++) {
-           newRows.push({
-             unitKey: `${Date.now()}_${i}`,
-             cntrClass: "0",
-             cntrNo: "",
-             bookingNo: "",
-             oprCd: "",
-             localSztp: "",
-             isoSztp: "",
-             status: "",
-             pod: "",
-             fpod: "",
-             cargoTypeCD: "",
-             goods: "",
-             cmdWeight: "",
-             isLocal: "",
-             cusCd: selectedPayer,
-           });
-         }
-         setRowData((prev) => [...newRows, ...prev]);
-         showSuccess(mes("success.rowsAdded", { count: count }));
-       } else {
-         showError(mes("error.invalidRowCount"));
-       }
-     },
-     [mes, selectedPayer]
-   );
+        // Kiểm tra trùng lặp container trong toàn bộ danh sách
+        const duplicateContainers = new Map<string, string[]>();
+        rowData.forEach((row) => {
+          if (row.cntrNo) {
+            if (!duplicateContainers.has(row.cntrNo)) {
+              duplicateContainers.set(row.cntrNo, []);
+            }
+            duplicateContainers.get(row.cntrNo)!.push(row.unitKey);
+          }
+        });
 
-     const deleteRow = useCallback(async () => {
-     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+        // Tìm các container bị trùng lặp
+        const hasDuplicates = Array.from(duplicateContainers.entries()).some(
+          ([, unitKeys]) => unitKeys.length > 1
+        );
 
-     if (selectedNodes && selectedNodes.length > 0) {
-       const selectedData = selectedNodes.map((node) => node.data);
-       const remainingRows = [...rowData];
+        if (hasDuplicates) {
+          const duplicateList = Array.from(duplicateContainers.entries())
+            .filter(([, unitKeys]) => unitKeys.length > 1)
+            .map(([cntrNo]) => cntrNo);
 
-       for (const data of selectedData) {
-         const index = remainingRows.findIndex(
-           (row) => getItemId(row) === getItemId(data)
-         );
-         if (index !== -1) {
-           remainingRows.splice(index, 1);
-         }
-       }
-       
-       setRowData(remainingRows);
-       showSuccess(mes("success.rowsDeleted"));
-     } else {
-       showWarning(mes("warning.noRowsSelected"));
-     }
-   }, [rowData, mes]);
+          setDuplicateCusIDs(duplicateList);
+          showWarning(
+            `Có ${
+              duplicateList.length
+            } container bị trùng lặp: ${duplicateList.join(", ")}`
+          );
+          return false;
+        }
 
-  useImperativeHandle(ref, () => ({
-    validateRows: () => {
-      if (!rowData || rowData.length === 0) {
-        return false;
-      }
-      const invalid = rowData.filter((row) => !validateRowData(row));
-      if (invalid.length > 0) {
+        // Kiểm tra validation từng row
+        const invalid = rowData.filter((row) => !validateRowData(row));
+        if (invalid.length > 0) {
+          if (gridRef.current && gridRef.current.api) {
+            const firstIndex = rowData.findIndex(
+              (r) => getItemId(r) === getItemId(invalid[0])
+            );
+            if (firstIndex >= 0) {
+              gridRef.current.api.ensureIndexVisible(firstIndex, "middle");
+            }
+          }
+          return false;
+        }
+        return true;
+      },
+      hasValidationErrors: () => {
+        // Kiểm tra xem có lỗi validation nào trong itemErrorsFromRedux không
+        return Object.keys(itemErrorsFromRedux).length > 0;
+      },
+      resetData: () => {
+        store.dispatch(clearAllItemErrors()); // Clear errors khi reset
+        setRowData([]);
+        setDuplicateCusIDs([]);
+        setRowSelected(0);
+        setValidationErrors([]);
+        setRowOptions({});
         if (gridRef.current && gridRef.current.api) {
-          const firstIndex = rowData.findIndex((r) => getItemId(r) === getItemId(invalid[0]));
-          if (firstIndex >= 0) {
-            gridRef.current.api.ensureIndexVisible(firstIndex, "middle");
-          }
+          gridRef.current.api.clearFocusedCell();
         }
-        return false;
-      }
-      return true;
-    },
-    resetData: () => {
-      setRowData([]);
-      setDuplicateCusIDs([]);
-      setRowSelected(0);
-      setValidationErrors([]);
-      setRowOptions({});
+      },
+    }));
+
+    useEffect(() => {
       if (gridRef.current && gridRef.current.api) {
-        gridRef.current.api.clearFocusedCell();
+        gridRef.current.api.refreshHeader();
       }
-    },
-  }));
+    }, [validationErrors]);
+    const foreignKeyMappings = [
+      {
+        field: "cargoTypeCD",
+        options: cargoOptions,
+      },
+      {
+        field: "isLocal",
+        options: hangNoiNgoaiOptions,
+      },
+    ];
 
-  useEffect(() => {
-    if (gridRef.current && gridRef.current.api) {
-      gridRef.current.api.refreshHeader();
-    }
-  }, [validationErrors]);
+    const handleGenerateTemplate = () => {
+      generateExcelTemplate(
+        columnDefs,
+        "lenh-ha-container-rong-template",
+        foreignKeyMappings
+      );
+    };
+    const normalizeDataTypes = (item: Partial<ContainerAttachService>) => {
+      // Danh sách các fields là string hoặc undefined
+      const stringFields = [
+        "cntrNo",
+        "oprCD",
+        "localSztp",
+        "isoSztp",
+        "cargoTypeCD",
+        "isLocal",
+      ];
 
-  const importExcelComponent = (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-        minWidth: "120px",
-      }}
-    >
-      <ImportExcel
-        columns={columnDefs}
-        onImport={async () => {
-          return [];
+      const normalizedData: Partial<ContainerAttachService> = { ...item };
+      stringFields.forEach((field) => {
+        const value = item[field as keyof ContainerAttachService];
+        if (value === undefined || value === null || value === "") {
+          normalizedData[field as keyof ContainerAttachService] = undefined;
+        } else {
+          normalizedData[field as keyof ContainerAttachService] = String(
+            value
+          ) as any;
+        }
+      });
+      return normalizedData;
+    };
+
+    const handleImportData = async (
+      data: Partial<ContainerAttachService>[]
+    ) => {
+      setLoading(true);
+      let dataMes: MesError[] = [];
+      const batchSize = 100;
+
+      try {
+        console.log("Importing data:", data);
+        const dataWithShipKey = data.map((item) => ({
+          ...normalizeDataTypes(item),
+          unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
+        }));
+
+        // Chia dữ liệu thành các batch
+        const batches = [];
+        for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+          batches.push(dataWithShipKey.slice(i, i + batchSize));
+        }
+
+        showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+        // Xử lý tất cả batch song song
+        const batchPromises = batches.map(async (batch, batchIndex) => {
+          try {
+            const data = batch.map((item) => ({
+              unitKey: item.unitKey,
+              cntrNo: item.cntrNo,
+            }));
+            const res = await checkContainer(data);
+
+            let batchErrors: MesError[] = [];
+            if (res.data.error) {
+              // Thêm lỗi từ batch hiện tại
+              batchErrors = res.data.error.map((erro: any) => {
+                const mesError = {
+                  unitKey: erro.item,
+                  field: "cntrNo",
+                  mes: erro.message,
+                };
+                setRowData(
+                  (prev) =>
+                    [
+                      ...prev,
+                      ...batch.filter((item) => item.unitKey !== erro.item),
+                    ] as ContainerAttachService[]
+                );
+                return mesError;
+              });
+            } else {
+              setRowData(
+                (prev) => [...prev, ...batch] as ContainerAttachService[]
+              );
+            }
+            return {
+              batchIndex,
+              success: true,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          } catch (batchError: any) {
+            console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+            // Tạo lỗi cho tất cả records trong batch này
+            const batchErrors = batch.map((item, index) => ({
+              unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+              field: "cntrNo",
+              mes:
+                batchError.response?.data?.message ||
+                batchError.message ||
+                "Lỗi không xác định",
+            }));
+
+            return {
+              batchIndex,
+              success: false,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          }
+        });
+
+        // Chờ tất cả batch hoàn thành
+        const batchResults = await Promise.all(batchPromises);
+        console.log("batchResults", batchResults);
+
+        // Tổng hợp kết quả
+        batchResults.forEach((result) => {
+          dataMes = [...dataMes, ...result.errors];
+        });
+
+        const successfulBatches = batchResults.filter((r) => r.success).length;
+        showInfo(
+          `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+        );
+        if (dataMes.length > 0) {
+          showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+        }
+      } catch (error: any) {
+        console.error("Lỗi tổng quát khi import:", error);
+        showError(
+          error.response?.data?.message ||
+            error.message ||
+            "Lỗi không xác định khi import dữ liệu"
+        );
+      } finally {
+        setLoading(false);
+      }
+      return dataMes;
+    };
+
+    const importExcelComponent = (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          minWidth: "120px",
         }}
-        buttonText="Nhập Excel"
-        uniqueFields={["cntrNo"]}
-      />
-      <Button style={{ width: "100%" }}>Tải mẫu Excel</Button>
-    </div>
-  );
+      >
+        <ImportExcel
+          columns={columnDefs}
+          onImport={handleImportData}
+          buttonText="Nhập Excel"
+          uniqueFields={["cntrNo"]}
+          foreignKeyMappings={foreignKeyMappings}
+        />
+        <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+          Tải mẫu Excel
+        </Button>
+      </div>
+    );
 
-  return (
-    <Card
-      style={{
-        // marginTop: 12,
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-        borderRadius: 8,
-      }}
-    >
-      <AgGridComponent
-        gridRef={gridRef}
-        rowData={rowData}
-        columnDefs={columnDefs}
-        onCellValueChanged={onCellValueChanged}
-        showSearch={false}
-        showActionButtons={true}
-        onSelectionChanged={onSelectionChanged}
-        exportFileName="Mẫu-lệnh-hạ-công-rỗng.xlsx"
-        importComponent={importExcelComponent}
-        showExportExcel={true}
-        actionButtonsProps={{
-          rowSelected,
-          hideSave: true,
-          showAddRowsModal: true,
-          onModalOk: handleModalOk,
-          onDelete: deleteRow,
-          modalInitialCount: 1,
-          saveButtonContent: (
-            <>
-              <GiMoneyStack size={20} /> Thanh toán
-            </>
-          ),
+    return (
+      <Card
+        style={{
+          // marginTop: 12,
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+          borderRadius: 8,
         }}
-      />
-    </Card>
-  );
-});
+      >
+        <AgGridComponent
+          loading={loading}
+          gridRef={gridRef}
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          showSearch={false}
+          showActionButtons={true}
+          onSelectionChanged={onSelectionChanged}
+          exportFileName="Mẫu-lệnh-hạ-công-rỗng.xlsx"
+          importComponent={importExcelComponent}
+          showExportExcel={true}
+          actionButtonsProps={{
+            rowSelected,
+            hideSave: true,
+            showAddRowsModal: true,
+            onModalOk: handleModalOk,
+            onDelete: deleteRow,
+            modalInitialCount: 1,
+            saveButtonContent: (
+              <>
+                <GiMoneyStack size={20} /> Thanh toán
+              </>
+            ),
+          }}
+        />
+      </Card>
+    );
+  }
+);
 
 export default ContainerList;

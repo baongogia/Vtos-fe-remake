@@ -10,6 +10,7 @@ interface PaymentCompletePageProps {
   onCreateNew?: () => void;
   onPrintSingleOrder?: () => void;
   onPrintOrderList?: () => void;
+  onPrintInvoice?: () => void;
   title?: string;
   subtitle?: string;
 }
@@ -19,6 +20,7 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   onCreateNew,
   onPrintSingleOrder,
   onPrintOrderList,
+  onPrintInvoice,
   title = "HOÀN THÀNH !",
   subtitle = "Giao dịch đã được thực hiện thành công!",
 }) => {
@@ -66,7 +68,6 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
           >
             LÀM LỆNH MỚI
           </Button>
-
           <Dropdown
             menu={{ items: printMenuItems }}
             placement="topCenter"
@@ -76,6 +77,14 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
               IN LỆNH <DownOutlined />
             </Button>
           </Dropdown>
+          <Button
+            type="primary"
+            size="large"
+            onClick={onPrintInvoice}
+            className="invoice-btn"
+          >
+            IN HÓA ĐƠN
+          </Button>
         </div>
       </div>
     </div>

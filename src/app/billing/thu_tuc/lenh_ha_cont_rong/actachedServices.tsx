@@ -3,7 +3,6 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputPayer from "@/components/choosePayer";
 import { showSuccess } from "@/hooks/useNotification";
-import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
 import { getFindAttachServices } from "@/services/ca/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -13,12 +12,13 @@ import {
   FolderOpenOutlined,
   MessageOutlined,
 } from "@ant-design/icons";
-import { Card, Checkbox, Col, Divider, Form, Modal } from "antd";
+import { Card, Checkbox, Col, Divider, Form, Modal, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PiUserSwitchDuotone } from "react-icons/pi";
 import { FilterRef } from "./filter";
 import dayjs from "dayjs";
+import { ContainerAttachService } from "@/model/billing/containerData";
 
 export interface FeeData {
   id: string;
@@ -47,24 +47,26 @@ export interface FeeData {
   notes?: string;
 }
 
-export interface LocalContainerData {
+export interface LocalContainerAttachService {
   id: string;
   containerNo: string;
   checkbox?: boolean;
 }
 
 interface ActachedServicesProps {
-  containerListData?: ContainerData[];
+  containerListData?: ContainerAttachService[];
   filterRef?: React.Ref<FilterRef>;
   selectedPayerCode?: string;
   onPayerSelected?: (payer: PayerData) => void;
   onPayloadCreated?: (payload: any) => void;
+  onPaymentTypeChanged?: (paymentType: string) => void ;
 }
 
 export default function ActachedServices({
   containerListData = [],
   onPayerSelected,
   onPayloadCreated,
+  onPaymentTypeChanged,
   filterRef,
 }: ActachedServicesProps) {
   const gridRef = useRef<AgGridReact>(null);
@@ -76,13 +78,14 @@ export default function ActachedServices({
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedFeeId, setSelectedFeeId] = useState<string>("");
   const [feeData, setFeeData] = useState<any[]>([]);
+  const [paymentType, setPaymentType] = useState<string>("");
 
   const [feeContainerMapping, setFeeContainerMapping] = useState<
     Record<string, string[]>
   >({});
 
-  // Thay đổi containerData để lấy từ containerListData
-  const containerData: LocalContainerData[] = useMemo(() => {
+  // Thay đổi ContainerAttachService để lấy từ containerListData
+  const containerAttachService: LocalContainerAttachService[] = useMemo(() => {
     return containerListData.map((container) => ({
       id: container.unitKey || container.cntrNo, // Sử dụng unitkey làm id, fallback về cntrNo
       containerNo: container.cntrNo,
@@ -96,8 +99,8 @@ export default function ActachedServices({
     (feeId: string, checked: boolean) => {
       if (checked) {
         // Nếu check và chỉ có 1 container, tự động tính luôn
-        if (containerData.length === 1) {
-          const singleContainer = containerData[0];
+        if (containerAttachService.length === 1) {
+          const singleContainer = containerAttachService[0];
 
           // Cập nhật mapping
           setFeeContainerMapping((prev) => ({
@@ -105,14 +108,14 @@ export default function ActachedServices({
             [feeId]: [singleContainer.id],
           }));
 
-          // Cập nhật feeData với quantity = containerData.length và tính toán amounts
+          // Cập nhật feeData với quantity = ContainerAttachService.length và tính toán amounts
           setFeeData((prev) =>
             prev.map((fee) => {
               if (fee.id === feeId) {
                 const updatedFee = {
                   ...fee,
                   checkbox: true,
-                  quantity: containerData.length,
+                  quantity: containerAttachService.length,
                 };
 
                 return {
@@ -122,7 +125,7 @@ export default function ActachedServices({
               return fee;
             })
           );
-        } else if (containerData.length > 1) {
+        } else if (containerAttachService.length > 1) {
           // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
           setFeeData((prev) =>
             prev.map((fee) => {
@@ -175,7 +178,7 @@ export default function ActachedServices({
         });
       }
     },
-    [containerData]
+    [containerAttachService]
   );
 
   // Hàm tạo payload với thông tin feeContainerMapping được thêm vào containerListData
@@ -205,28 +208,34 @@ export default function ActachedServices({
       const attachedServices = containerToFeesMapping[containerId] || [];
       return {
         ...container,
-        cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
         attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
       };
     });
+    console.log("selectedPayer:", selectedPayer);
 
     const payload = {
-      cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
-      dMethodCD: hasBargeInfo
-        ? filterFormValues.phuongan?.split("/")[3]
-        : filterFormValues.phuongan?.split("/")[2],
+      isTruckBarge: hasBargeInfo ? "B" : "T",
+      ...(hasBargeInfo && {
+        bargeCD: filterFormValues.bargeCd || "",
+        bargeYear: filterFormValues.bargeYear || "",
+      }),
+      paymentType: paymentType,
+      blNo: filterFormValues.blNo || "",
+      deliveryOrder: filterFormValues.deliveryOrder || "",
       taxCode: selectedPayer?.vatCode || "",
-      cusCode: selectedPayer?.cusCD || "",
+      cusCD: selectedPayer?.cusCD || "",
       oprCode: filterFormValues.shipper || "",
       issueDate: dayjs().toISOString(),
+      expDate: filterFormValues.deadline,
       personalCd: filterFormValues.idPhone || "",
       nameDD: filterFormValues.representativeName || "",
       shipperName: selectedPayer?.cusName || "",
       mail: filterFormValues.email || "",
       bargeCd: filterFormValues.bargeCode || "",
       cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
-      listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật
+      listCont: updatedContainerListData,
     };
+    console.log("Payload created:", payload);
 
     // Truyền payload ra ngoài qua callback
     if (onPayloadCreated) {
@@ -237,9 +246,9 @@ export default function ActachedServices({
   }, [selectedPayer]);
 
   // Hàm gọi API tính cước
-  const fetchFeeCalculation = useCallback(async (payload: any) => {
+  const fetchFeeCalculation = useCallback(async () => {
     try {
-      const response = await getFindAttachServices(payload.cjModeCD);
+      const response = await getFindAttachServices("TRAR");
       setFeeData(response.data?.data || []);
     } catch (error) {
       console.error("Error calculating fees:", error);
@@ -249,27 +258,32 @@ export default function ActachedServices({
   // Effect để tự động gọi API khi selectedPayer thay đổi
   useEffect(() => {
     if (selectedPayer && containerListData.length > 0) {
-      const payload = createPayload();
-      fetchFeeCalculation(payload);
+      createPayload();
+      fetchFeeCalculation();
     }
-  }, [selectedPayer, containerListData, createPayload, fetchFeeCalculation]);
+  }, [
+    selectedPayer,
+    containerListData,
+    createPayload,
+    fetchFeeCalculation,
+    paymentType,
+  ]);
 
   const handleSelectPayer = (payer: PayerData) => {
     form.setFieldsValue({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
-      address: payer?.address,
-      paymentMethod: "THU_NGAY",
+      address: payer?.address,  
     });
-
+    setPaymentType(payer?.paymentType === "Thu sau"? "C" : "M" );
     setSelectedPayer(payer);
     setShowFeeGrid(true);
-
     if (onPayerSelected) {
       onPayerSelected(payer);
+      onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
     }
 
-    showSuccess(t("paymentObjectSelected"));
+    showSuccess(t("paymentObjectSelected")); 
   };
 
   // Add a function to handle reopening the payer selection
@@ -400,7 +414,7 @@ export default function ActachedServices({
     if (containerGridRef.current && selectedFeeId) {
       const selectedRows = containerGridRef.current.api.getSelectedRows();
       const containerIds = selectedRows
-        .map((container: LocalContainerData) => container.id)
+        .map((container: LocalContainerAttachService) => container.id)
         .filter((id): id is string => id !== undefined);
       const containerCount = selectedRows.length;
 
@@ -603,12 +617,20 @@ export default function ActachedServices({
                 />
               </div>
               <div className="info-item">
-                <span className="label">Email:</span>
-                <span className="value">
-                  {selectedPayer?.email}
-                  {/* {t("Amount")} */}
-                  {/* {totalAmount.toLocaleString("vi-VN")} */}
-                </span>
+                <span className="label">HTTT:</span>
+                <Select
+                  options={[
+                    { value: "C", label: "Thu sau" },
+                    { value: "M", label: "Thu ngay" },
+                  ]}
+                  onChange={(value) => {
+                    setPaymentType(value);
+                    if (onPaymentTypeChanged) {
+                      onPaymentTypeChanged(value);
+                    }
+                  }}
+                  defaultValue={selectedPayer?.paymentType === "Thu sau" ? "C" : "M"}
+                />
               </div>
 
               <div className="info-item">
@@ -669,7 +691,7 @@ export default function ActachedServices({
           >
             <AgGridComponent
               gridRef={containerGridRef}
-              rowData={containerData}
+              rowData={containerAttachService}
               columnDefs={containerColumnDefs}
               showSearch={true}
               inputSearchProps={{

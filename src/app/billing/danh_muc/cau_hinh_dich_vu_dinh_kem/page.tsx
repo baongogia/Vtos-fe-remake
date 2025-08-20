@@ -4,11 +4,11 @@ import Cselect from '@/components/basicUI/Cselect';
 import AgGridComponent from '@/components/basicUI/cTableAG';
 import LayoutContent from '@/components/layoutContent';
 import { showError, showInfo, showSuccess } from '@/hooks/useNotification';
-import { ServiceAddon } from '@/model/billing/serviceAddon';
 import { getServiceAddon, getServiceAddonDependent, updateServiceAddon } from '@/services/billing/apti';
 import { AgGridReact } from '@ag-grid-community/react';
+import { Checkbox } from 'antd';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export default function DichVuDinhKem() {
   const mes = useTranslations("HandleNotion");
@@ -19,13 +19,14 @@ export default function DichVuDinhKem() {
   const [rowDataRight, setRowDataRight] = useState<any[]>([]);
   const [lastSelectedKey, setLastSelectedKey] = useState<string | null>(null);
   const [selectedOrderType, setSelectedOrderType] = useState("");
+  const [selectedcjModeCDLeft, setSelectedcjModeCDLeft] = useState("");
+  const originalRightRef = useRef<any[]>([]); // lưu dữ liệu gốc fetch từ server
 
-  // Load left (master) data on mount
   useEffect(() => {
     const fetchLeftData = async (orderType?: string) => {
       try {
         const searchFilter: any = [];
-        const res = await getServiceAddon(searchFilter, orderType);
+        const res = await getServiceAddon(searchFilter, orderType || undefined);
         setRowDataLeft(res.data.data ?? []);
       } catch (error) {
         console.log("Error fetching left data:", error);
@@ -35,65 +36,118 @@ export default function DichVuDinhKem() {
     fetchLeftData(selectedOrderType);
   }, [selectedOrderType, mes]);
 
-  // function to load right data for a given left id (cjModeCode)
-  const loadRightData = useCallback(async (cjModeCode?: string) => {
+  // function to load right data for a given left id (cjModeCD)
+  const loadRightData = useCallback(async (cjModeCD?: string) => {
     try {
       const searchFilter: any = [];
-      const res = await getServiceAddonDependent(searchFilter, cjModeCode);
-      // normalize data and ensure boolean isChecked property
+      const res = await getServiceAddonDependent(searchFilter, cjModeCD || undefined);
       const raw = res.data?.data ?? [];
       const normalized = (raw as any[]).map((it: any) => {
-        const isChecked =
-          it.isChecked === true;
-        return { ...it, isChecked };
+        const isCheck = it.isCheck === true || it.isCheck === "1" || it.isCheck === 1;
+        const checkPrint = it.chkPrint === 1 || it.chkPrint === "1" || it.chkPrint === true || it.checkPrint === 1 || it.checkPrint === "1";
+        return { ...it, isCheck, chkPrint: checkPrint, checkPrint: checkPrint }; // giữ cả tên trường
       });
+
+      // LƯU bản gốc (deep copy nhẹ)
+      originalRightRef.current = normalized.map((r) => ({ ...r }));
+
       setRowDataRight(normalized);
 
-      // after setting rowDataRight, mark rows selected in grid according to isChecked
-      // use a small timeout to wait until AgGrid has rendered rows
+      // sync selection
       setTimeout(() => {
         const api = gridRefRight.current?.api;
         if (!api) return;
         api.forEachNode((node: any) => {
-          const shouldSelect = !!node.data?.isChecked;
+          const shouldSelect = !!node.data?.isCheck;
           node.setSelected(shouldSelect);
         });
       }, 50);
     } catch (error) {
       console.log("Error fetching right data:", error);
       setRowDataRight([]);
+      originalRightRef.current = [];
       showError(mes("error.serverInfor"));
     }
   }, [mes]);
 
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await loadRightData("");
+    };
+    fetchData();
+  }, []);
+
   // column definitions
   const columnDefsLeft = [
-    { headerName: t("code"), field: "cjModeCode", flex: 1, editable: false },
+    { headerName: t("code"), field: "cjModeCD", flex: 1, editable: false },
     { headerName: t("description"), field: "cjModeName", flex: 2, editable: false }
   ];
+  const columnDefsRight = useMemo(
+    () => [
+      {
+        headerName: t("select"), width: 80,
+        editable: true,
+        field: "isCheck",
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        cellRenderer: (params: any) => {
+          const checked = params.data.isCheck;
+          return (
+            <Checkbox
+              checked={checked}
+              onChange={(e) => {
+                const newVal = e.target.checked;
+                // 1) cập nhật trực tiếp vào ag-grid row data
+                params.node.setDataValue("isCheck", newVal);
+                // 2) và cập nhật React state rowDataRight (để component bên ngoài và onSave dùng được)
+                setRowDataRight((prev: any[]) =>
+                  prev.map((item) =>
+                    String(item.cjModeCD) === String(params.data.cjModeCD)
+                      ? { ...item, isCheck: newVal }
+                      : item
+                  )
+                );
+              }}
+            />
+          );
+        },
+      },
+      { headerName: t("serviceCd"), field: "cjModeCD", flex: 1, editable: false },
+      { headerName: t("serviceName"), field: "cjModeName", flex: 2, editable: false },
+      {
+        headerName: t("print"), width: 80,
+        editable: true,
+        field: "checkPrint",
+        cellRenderer: (params: any) => (
+          <Checkbox
+            checked={params.value}
+            onChange={(e) => {
+              params.node.setDataValue("checkPrint", e.target.checked); // Update cell value
+            }}
+          />
+        ),
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
+    ], [t]
+  );
 
-  const columnDefsRight = [
-    // checkbox column for row selection (isChecked)
-    { headerName: t("select"), field: "isChecked", checkboxSelection: true, headerCheckboxSelection: true, width: 80, sortable: false, suppressMenu: true },
-    { headerName: t("serviceCd"), field: "cjModeCode", flex: 1, editable: false },
-    { headerName: t("serviceName"), field: "cjModeName", flex: 2, editable: false },
-    // print column as a simple checkbox cell (separate from row selection)
-    {
-      headerName: t("print"), field: "checkPrint", width: 100, cellRenderer: (params: any) => {
-        const checked = params.value === 1 || params.value === "1" || params.value === true;
-        return `<input type="checkbox" ${checked ? "checked" : ""} />`;
-      }
-    }
-  ];
+  // console.log("Row data right:", rowDataRight.filter((item) => item.isCheck));
+
 
   // When a user selects a row on the left, load the right table using that id
   const onSelectionChanged = useCallback(async () => {
     const selected = gridRefLeft.current?.api.getSelectedRows() || [];
 
     if (!selected || selected.length === 0) {
-      // if nothing selected, restore last selected data (optional) or clear
       if (lastSelectedKey) {
-        // try to reload the right data for lastSelectedKey (optional)
         await loadRightData(lastSelectedKey);
       } else {
         setRowDataRight([]);
@@ -101,159 +155,161 @@ export default function DichVuDinhKem() {
       return;
     }
 
-    // assume the id field on left is `cjModeCode`
-    const key = selected[0].cjModeCode ?? selected[0].commandCd ?? selected[0].CJMode_CD;
+    const key = selected[0].cjModeCD;
     if (!key) {
       setRowDataRight([]);
       return;
     }
-
+    setSelectedcjModeCDLeft(key);
     setLastSelectedKey(key);
-    // call API to get dependent (right) data for this left id
     await loadRightData(key);
   }, [lastSelectedKey, loadRightData]);
 
-  // Save handler (keeps original logic but works with `isSelected()` for selected rows)
+
   const onSave = async () => {
     try {
       const leftSelected = gridRefLeft.current?.api.getSelectedRows() || [];
       if (!leftSelected || leftSelected.length === 0) {
-        showError("Please select a row on the left table before saving.");
+        showError(t("chooseLeftTableRow"));
         return;
       }
-  
-      // ORD_TYPE / ordType value
-      const ordType = leftSelected[0].cjModeCode ?? leftSelected[0].commandCd ?? leftSelected[0].CJMode_CD;
-      if (!ordType) {
-        showError("Cannot determine left row id.");
+
+      if (!selectedcjModeCDLeft) {
+        showError("Cannot determine left row id (ordType).");
+        showError(t("notFoundID"));
         return;
       }
-  
+
       const apiRight = gridRefRight.current?.api;
-      const currentState: {
-        id: string;
-        cjModeCode: string;
-        cjModeName: string;
-        isChecked: string; // "1" | "0"
-        checkPrint: string; // "1" | "0"
-      }[] = [];
-  
+
+      // Build original map from the ORIGINAL data (not the mutated rowDataRight)
+      const originalSource = originalRightRef.current ?? [];
+      const originalMap: Record<string, { isCheck: boolean; checkPrint: string }> = {};
+      originalSource.forEach((r: any) => {
+        const key = String(r.cjModeCD ?? r.commandCd ?? r.id ?? "");
+        const origIsCheck = r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
+        const origCheckPrint = (r.chkPrint === 1 || r.chkPrint === "1" || r.chkPrint === true || r.checkPrint === 1 || r.checkPrint === "1") ? "1" : "0";
+        originalMap[key] = { isCheck: origIsCheck, checkPrint: origCheckPrint };
+      });
+
+      // Gather current state and detect changes
+      const changedPayload: any[] = [];
+
       if (apiRight) {
         apiRight.forEachNode((node: any) => {
           if (!node.data) return;
           const row = node.data;
-  
-          // determine stable ids / names (try multiple possible field names)
-          const itemId = String(row.id ?? row.commandCd ?? row.cjModeCode ?? row.CJMode_CD ?? "");
-          const cjModeCode = String(row.cjModeCode ?? row.commandCd ?? row.commandCd ?? row.CJMode_CD ?? "");
-          const cjModeName = String(row.cjModeName ?? row.commandName ?? row.CJModeName ?? "");
-  
-          // selection = row selected checkbox (ag-grid rowSelection)
-          const isChecked = !!node.isSelected() ? "1" : "0";
-  
-          // print checkbox: prefer explicit fields returned by server or cell editing
-          const rawChk = row.chkPrint ?? row.checkPrint ?? row.chkPrintFlag ?? row.checkPrint;
-          const checkPrint = (rawChk === 1 || rawChk === "1" || rawChk === true) ? "1" : "0";
-  
-          currentState.push({
-            id: itemId,
-            cjModeCode,
-            cjModeName,
-            isChecked,
-            checkPrint,
-          });
+          const key = String(row.cjModeCD ?? "");
+          if (!key) return;
+
+          // take isCheck from row data (checkbox) NOT from selection
+          const currentIsCheck = row.isCheck === true || row.isCheck === "1" || row.isCheck === 1;
+          const currentCheckPrint = (row.checkPrint === 1 || row.checkPrint === "1" || row.checkPrint === true || row.chkPrint === 1 || row.chkPrint === "1") ? "1" : "0";
+
+          const orig = originalMap[key] ?? { isCheck: false, checkPrint: "0" };
+          const isCheckChanged = currentIsCheck !== orig.isCheck;
+          const checkPrintChanged = currentCheckPrint !== orig.checkPrint;
+
+          // debug log (bật khi cần)
+          // console.log("Compare", key, { orig, current: { isCheck: currentIsCheck, checkPrint: currentCheckPrint }, isCheckChanged, checkPrintChanged });
+
+          if (isCheckChanged || checkPrintChanged) {
+            const obj: any = {
+              ordType: String(selectedcjModeCDLeft),
+              cjModeCD: String(row.cjModeCD ?? row.commandCd ?? row.CJMode_CD ?? row.id ?? "")
+            };
+            if (isCheckChanged) obj.isCheck = currentIsCheck ? true : false; // chuyển thành 1/0 cho API nếu cần
+            if (checkPrintChanged) obj.checkPrint = currentCheckPrint ? "1" : "0";
+
+            changedPayload.push(obj);
+          }
         });
       } else {
-        // fallback to rowDataRight if grid api not available
+        // fallback: compare rowDataRight against originalMap
         rowDataRight.forEach((r: any) => {
-          const itemId = String(r.id ?? r.commandCd ?? r.cjModeCode ?? r.CJMode_CD ?? "");
-          const cjModeCode = String(r.cjModeCode ?? r.commandCd ?? r.CJMode_CD ?? "");
-          const cjModeName = String(r.cjModeName ?? r.commandName ?? r.CJModeName ?? "");
-          const isChecked = (r.isChecked === true || r.isChecked === "1" || r.isChecked === 1) ? "1" : "0";
-          const checkPrint = (r.chkPrint === 1 || r.chkPrint === "1" || r.chkPrint === true) ? "1" : "0";
-  
-          currentState.push({ id: itemId, cjModeCode, cjModeName, isChecked, checkPrint });
+          const key = String(r.cjModeCD ?? "");
+          if (!key) return;
+
+          const orig = originalMap[key] ?? { isCheck: false, checkPrint: "0" };
+          const currentIsCheck = r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
+          const currentCheckPrint = (r.checkPrint === true || r.checkPrint === 1 || r.checkPrint === "1") ? "1" : "0";
+
+          const isCheckChanged = currentIsCheck !== orig.isCheck;
+          const checkPrintChanged = currentCheckPrint !== orig.checkPrint;
+
+          if (isCheckChanged || checkPrintChanged) {
+            const obj: any = {
+              ordType: String(selectedcjModeCDLeft),
+              cjModeCD: String(r.cjModeCD ?? "")
+            };
+            if (isCheckChanged) obj.isCheck = currentIsCheck ? true : false;
+            if (checkPrintChanged) obj.checkPrint = currentCheckPrint ? "1" : "0"; // giữ nguyên kiểu chuỗi "1"/"0"
+
+            changedPayload.push(obj);
+          }
         });
       }
-  
-      // build original map from rowDataRight (values when loaded from server)
-      const originalMap: Record<string, { isChecked: string; checkPrint: string }> = {};
-      rowDataRight.forEach((c: any) => {
-        const key = String(c.id ?? c.commandCd ?? c.cjModeCode ?? c.CJMode_CD ?? "");
-        const origIs = (c.isChecked === true || c.isChecked === "1" || c.isChecked === 1) ? "1" : "0";
-        const origChk = (c.chkPrint === 1 || c.chkPrint === "1" || c.chkPrint === true) ? "1" : "0";
-        originalMap[key] = { isChecked: origIs, checkPrint: origChk };
-      });
-  
-      // determine changed rows (compare by id)
-      const changed = currentState.filter((s) => {
-        const orig = originalMap[s.id];
-        // if original doesn't exist -> treat as changed (new)
-        if (!orig) return true;
-        return orig.isChecked !== s.isChecked || orig.checkPrint !== s.checkPrint;
-      });
-  
-      if (changed.length === 0) {
+
+      if (changedPayload.length === 0) {
         showInfo(mes("info.noChanges"));
         return;
       }
-  
-      // Build payload matching ServiceAddon interface
-      const payload: ServiceAddon[] = changed.map((c) => ({
-        id: c.id, // could be empty string if server uses other key; keep as string
-        ordType: String(ordType),
-        cjModeCode: c.cjModeCode,
-        cjModeName: c.cjModeName,
-        isChecked: c.isChecked,   // "1" or "0"
-        checkPrint: c.checkPrint, // "1" or "0"
-      }));
-  
+
+      const finalPayload = { serviceAddons: changedPayload };
+
       try {
-        // call API (axios will serialize array to JSON body)
-        await updateServiceAddon(String(ordType), payload);
-  
-        showSuccess(t("successUpdate", { count: changed.length }));
-  
-        // update local rowDataRight to reflect saved state
+        await updateServiceAddon(finalPayload);
+        showSuccess(mes("successUpdate", { count: changedPayload.length }));
+
+        // Update local rowDataRight to reflect saved changes
         const updated = rowDataRight.map((r: any) => {
-          const key = String(r.id ?? r.commandCd ?? r.cjModeCode ?? r.CJMode_CD ?? "");
-          const found = payload.find((p) => String(p.id) === key || String(p.cjModeCode) === key);
-          if (found) {
-            return {
-              ...r,
-              // keep internal boolean isChecked for UI convenience
-              isChecked: found.isChecked === "1",
-              chkPrint: found.checkPrint === "1" ? 1 : 0,
-            };
+          const key = String(r.cjModeCD ?? r.commandCd ?? r.id ?? "");
+          const found = changedPayload.find((p) => String(p.cjModeCD) === key);
+          if (!found) return r;
+          const newRow = { ...r };
+          if (Object.prototype.hasOwnProperty.call(found, "isCheck")) {
+            newRow.isCheck = found.isCheck === 1 || found.isCheck === true ? true : false;
           }
-          return r;
+          if (Object.prototype.hasOwnProperty.call(found, "checkPrint")) {
+            newRow.chkPrint = found.checkPrint === "1" || found.checkPrint === 1 ? 1 : 0;
+            newRow.checkPrint = newRow.chkPrint;
+          }
+          return newRow;
         });
+
+        // cập nhật cả originalRightRef (đã lưu sau khi save thành bản gốc mới)
+        originalRightRef.current = updated.map((r) => ({ ...r }));
+
         setRowDataRight(updated);
-  
-        // sync grid selection according to saved isChecked
+
+        // sync selection
         setTimeout(() => {
           const api = gridRefRight.current?.api;
           if (!api) return;
           api.forEachNode((node: any) => {
-            const key = String(node.data?.id ?? node.data?.commandCd ?? node.data?.cjModeCode ?? node.data?.CJMode_CD ?? "");
-            const found = payload.find((p) => String(p.id) === key || String(p.cjModeCode) === key);
-            const shouldSelect = !!(found && found.isChecked === "1");
+            const key = String(node.data?.cjModeCD ?? node.data?.commandCd ?? node.data?.id ?? "");
+            const currentRow = updated.find((ur: any) => String(ur.cjModeCD ?? ur.commandCd ?? ur.id ?? "") === key);
+            const shouldSelect = !!(currentRow && (currentRow.isCheck === true || currentRow.isCheck === "1" || currentRow.isCheck === 1));
             node.setSelected(shouldSelect);
           });
         }, 50);
       } catch (err: any) {
         console.error(err);
-        showError(err?.message || err);
+        showError(err?.message || String(err));
       }
     } catch (error: any) {
       console.error(error);
-      showError(error?.message || error);
+      showError(error?.message || String(error));
     }
   };
-  
+
+
 
   // Quick filter for right grid — use proper ag-grid API
-  const onFilterTextBoxChanged = useCallback(() => { gridRefRight.current!.api.setGridOption("quickFilterText", (document.getElementById("filter-text-box") as HTMLInputElement).value); }, []);
+  const onFilterTextBoxChanged = useCallback(() => { 
+    gridRefRight.current!.api.setGridOption("quickFilterText", (
+      document.getElementById("filter-text-box") as HTMLInputElement).value); 
+    }, []);
 
   return (
     <LayoutContent
@@ -283,7 +339,7 @@ export default function DichVuDinhKem() {
             columnDefs={columnDefsLeft}
             rowSelection="single"
             onSelectionChanged={onSelectionChanged}
-            maxRowsVisible={10}
+            maxRowsVisible={14}
             columnFlex={1}
             showSearch={false}
             showActionButtons={false}
@@ -304,7 +360,7 @@ export default function DichVuDinhKem() {
               onInput: onFilterTextBoxChanged,
             }}
             rowSelection="multiple"
-            maxRowsVisible={10}
+            maxRowsVisible={14}
             columnFlex={1}
             showActionButtons={true}
             showExportExcel={false}
