@@ -3,9 +3,7 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import api from "@/config/axios";
 import { CreatePayersRequest } from "@/model/billing/payerData";
-import {
-  CreateAssignBooking,
-} from "@/model/billing/booking";
+import { CreateAssignBooking } from "@/model/billing/booking";
 import {
   CalculatePaymentRequest,
   ContainerData,
@@ -170,6 +168,10 @@ export const deleteTariffCode = (id: string) => {
 export const createLenhHaContHang = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang", data);
 };
+//createLenh
+export const createLenhHaContRong = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong", data);
+};
 
 // Unit Code
 export const getUnitCodes = (searchFilter: SearchFilter[] = []) => {
@@ -195,15 +197,15 @@ export const getService = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/category/delivery-mode${queryString}`);
 };
 
-export const createService  = (data: dtoService) => {
+export const createService = (data: dtoService) => {
   return api.post("/v1/category/delivery-mode", data);
 };
 
-export const updateService  = (id: string, data: dtoService) => {
+export const updateService = (id: string, data: dtoService) => {
   return api.put(`/v1/category/delivery-mode/${id}`, data);
 };
 
-export const deleteService  = (id: string) => {
+export const deleteService = (id: string) => {
   return api.delete(`/v1/category/delivery-mode/${id}`);
 };
 
@@ -213,15 +215,15 @@ export const getPayment = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/billing/danh-muc/account${queryString}`);
 };
 
-export const createPayment  = (data: dtoPayment) => {
+export const createPayment = (data: dtoPayment) => {
   return api.post("/v1/billing/danh-muc/account", data);
 };
 
-export const updatePayment  = (id: string, data: dtoPayment) => {
+export const updatePayment = (id: string, data: dtoPayment) => {
   return api.put(`/v1/billing/danh-muc/account/${id}`, data);
 };
 
-export const deletePayment  = (id: string) => {
+export const deletePayment = (id: string) => {
   return api.delete(`/v1/billing/danh-muc/account/${id}`);
 };
 
@@ -231,15 +233,15 @@ export const getCamRutDienLanh = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/rf-tplt${queryString}`);
 };
 
-export const createCamRutDienLanh  = (data: dtoCamRut) => {
+export const createCamRutDienLanh = (data: dtoCamRut) => {
   return api.post("/v1/om/rf-tplt", data);
 };
 
-export const updateCamRutDienLanh  = (id: string, data: dtoCamRut) => {
+export const updateCamRutDienLanh = (id: string, data: dtoCamRut) => {
   return api.put(`/v1/om/rf-tplt/${id}`, data);
 };
 
-export const deleteCamRutDienLanh  = (id: string) => {
+export const deleteCamRutDienLanh = (id: string) => {
   return api.delete(`/v1/om/rf-tplt/${id}`);
 };
 
@@ -249,15 +251,15 @@ export const getExchangeRate = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/billing/danh-muc/exchange-rate${queryString}`);
 };
 
-export const createExchangeRate  = (data: dtoExchangeRate) => {
+export const createExchangeRate = (data: dtoExchangeRate) => {
   return api.post("/v1/billing/danh-muc/exchange-rate", data);
 };
 
-export const updateExchangeRate  = (id: string, data: dtoExchangeRate) => {
+export const updateExchangeRate = (id: string, data: dtoExchangeRate) => {
   return api.put(`/v1/billing/danh-muc/exchange-rate/${id}`, data);
 };
 
-export const deleteExchangeRate  = (id: string) => {
+export const deleteExchangeRate = (id: string) => {
   return api.delete(`/v1/billing/danh-muc/exchange-rate/${id}`);
 };
 
@@ -267,15 +269,15 @@ export const getFreeDay = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/billing/danh-muc/free-day${queryString}`);
 };
 
-export const createFreeDay  = (data: dtoThoiGianLuuBai) => {
+export const createFreeDay = (data: dtoThoiGianLuuBai) => {
   return api.post("/v1/billing/danh-muc/free-day", data);
 };
 
-export const updateFreeDay  = (id: string, data: dtoThoiGianLuuBai) => {
+export const updateFreeDay = (id: string, data: dtoThoiGianLuuBai) => {
   return api.put(`/v1/billing/free-day/${id}`, data);
 };
 
-export const deleteFreeDay  = (id: string) => {
+export const deleteFreeDay = (id: string) => {
   return api.delete(`/v1/billing/free-day/${id}`);
 };
 
@@ -295,7 +297,6 @@ export const getDropdownFreeDay = (
   }
   return api.get(url);
 };
-
 
 // Cấu hình dịch vụ đính kèm
 export const getServiceAddon = (
@@ -324,4 +325,11 @@ export const getServiceAddonDependent = (
 
 export const updateServiceAddon = (id: string, data: ServiceAddon[]) => {
   return api.put(`/v1/billing/danh-muc/service-addon-config/${id}`, data);
+};
+
+//Check vị trí container
+export const checkContainer = (
+  data: { unitKey: string; cntrNo: any; fe?: string }[]
+) => {
+  return api.post(`/v1/billing/thu-tuc/check-cntr-no`, data);
 };

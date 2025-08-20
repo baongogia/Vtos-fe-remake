@@ -7664,7 +7664,8 @@
     "transportMethod": "Phương thức vận chuyển",
     "confirmation": "Xác nhận",
     "requiredShipper": "Nhập chủ hàng",
-    "cjModeCode": "Mã Phương Án"
+    "cjModeCode": "Mã Phương Án",
+    "blNo": "Số vận đơn"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

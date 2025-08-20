@@ -7848,7 +7848,8 @@
     "transportMethod": "Transport Method",
     "confirmation": "Confirmation",
     "requiredShipper": "Enter shipper",
-    "cjModeCode": "CJ ModeCode"
+    "cjModeCode": "CJ ModeCode",
+    "blNo": "BL No"
   },
   "SiderBilling": {
     "billing": "Billing",

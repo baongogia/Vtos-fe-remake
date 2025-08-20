@@ -3,14 +3,13 @@
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
-import { Card, Col, Form, Row, Divider } from "antd";
-import type { CheckboxChangeEvent } from "antd/es/checkbox";
-import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
-import dayjs from "dayjs";
 import { ContainerData } from "@/model/billing/containerData";
+import { Card, Col, Divider, Form, Row } from "antd";
+import type { CheckboxChangeEvent } from "antd/es/checkbox";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 
 interface FilterProps {
   excludedIds?: string[];
@@ -33,12 +32,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
     const [shipperValue, setShipperValue] = useState("");
-
-    const portTransferOptions = [
-      { value: "", label: "--" },
-      { value: "YES", label: "Có" },
-      { value: "NO", label: "Không" },
-    ];
 
     // Đồng bộ giá trị shipper từ form với state
     useEffect(() => {
@@ -120,11 +113,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             orderDate: dayjs("2025-08-15 21:28:12"),
             deadline: dayjs("2025-08-15 23:59:59"),
             paymentMethod: "THU_NGAY",
-            portTransfer: ""
+            portTransfer: "",
           }}
           disabled={disabled}
         >
-
           <Card
             className="order-info-card"
             title="Thông tin lệnh - Hạ container rỗng"
@@ -148,17 +140,20 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               <Col span={24}>
                 {/* Col 2 */}
                 <Row gutter={6}>
-                  <Col span={24}>
+                  <Col span={12}>
                     <Form.Item name="deliveryOrder">
                       <CInputLabel label={t("deliveryOrder")} />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
+                    <Form.Item name="blNo">
+                      <CInputLabel label={<>{t("blNo")} </>} />
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
                     <Form.Item
                       name="orderDate"
-                      rules={[
-                        { required: true, message: t("orderDate") },
-                      ]}
+                      rules={[{ required: true, message: t("orderDate") }]}
                     >
                       <CdatePicker
                         allowClear
@@ -182,9 +177,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={12}>
                     <Form.Item
                       name="deadline"
-                      rules={[
-                        { required: true, message: t("Cutofftime") },
-                      ]}
+                      rules={[{ required: true, message: t("Cutofftime") }]}
                     >
                       <CdatePicker
                         allowClear
@@ -202,36 +195,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         disabledDate={(current) =>
                           current && current < dayjs().startOf("day")
                         }
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      name="bookingNo"
-                    // rules={[
-                    //   {
-                    //     required: true,
-                    //     message: t("bookingNo"),
-                    //   },
-                    // ]}
-                    >
-                      <CInputLabel
-                        label={
-                          <>
-                            {t("bookingNo")}{" "}
-                            {/* <span style={{ color: "red", marginLeft: "4px" }}>
-                              *
-                            </span> */}
-                          </>
-                        }
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item name="portTransfer">
-                      <Cselect
-                        label={t("portTransfer")}
-                        options={portTransferOptions}
                       />
                     </Form.Item>
                   </Col>

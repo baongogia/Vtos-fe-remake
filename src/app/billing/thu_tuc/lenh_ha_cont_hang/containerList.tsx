@@ -8,9 +8,11 @@ import { store } from "@/lib/store";
 import {
   addItemError,
   clearAllItemErrors,
+  removeItemError,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ContainerData } from "@/model/billing/containerData";
+import { checkContainer } from "@/services/billing/apti";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   getLocalSZPT,
@@ -386,8 +388,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       async (event: CellValueChangedEvent) => {
         const id = event.data.id;
         const itemId = getItemId(event.data);
-        const { newValue } = event;
+        const { newValue, node } = event;
         const fieldName: any = event.colDef.field;
+        const unitKey = event.data.unitKey;
         validateField(
           fieldName,
           newValue,
@@ -397,6 +400,90 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           itemId,
           mes
         );
+        if (fieldName === "cntrNo" || fieldName === "status") {
+          if (selectedShipKey) {
+            // Nếu nhập status mà chưa có cntrNo thì không check
+            if (fieldName === "status" && !event.data.cntrNo) {
+              store.dispatch(removeItemError({ itemId, field: "cntrNo" }));
+              // Không return, chỉ bỏ qua check
+            } else if (fieldName === "cntrNo" && !event.data.status) {
+              // Nếu nhập cntrNo mà chưa có status thì bỏ fe ra khỏi data
+              const data = [
+                {
+                  unitKey: String(unitKey),
+                  cntrNo: newValue,
+                },
+              ];
+              const resError = await checkContainer(data);
+
+              if (resError.data.length > 0) {
+                store.dispatch(
+                  addItemError({
+                    itemId,
+                    error: {
+                      field: "cntrNo",
+                      message: "Số container đã tồn tại trong hệ thống!",
+                    },
+                  })
+                );
+                updateRowDataAndTrackChanges(
+                  itemId,
+                  id,
+                  { isError: true, isSaved: false },
+                  undefined
+                );
+
+                if (gridRef.current && gridRef.current.api) {
+                  gridRef.current.api.refreshCells({
+                    rowNodes: [node],
+                    columns: ["cntrNo"],
+                  });
+                }
+                showError("Số container đã tồn tại trong hệ thống!");
+                return false;
+              }
+            } else {
+              // Trường hợp còn lại: có cả cntrNo và status
+              const data = [
+                {
+                  unitKey: String(unitKey),
+                  cntrNo: event.data.cntrNo ?? newValue,
+                  fe: event.data.status,
+                },
+              ];
+              const resError = await checkContainer(data);
+
+              if (resError.data.length > 0) {
+                store.dispatch(
+                  addItemError({
+                    itemId,
+                    error: {
+                      field: "cntrNo",
+                      message: "Số container đã tồn tại trong hệ thống!",
+                    },
+                  })
+                );
+                updateRowDataAndTrackChanges(
+                  itemId,
+                  id,
+                  { isError: true, isSaved: false },
+                  undefined
+                );
+
+                if (gridRef.current && gridRef.current.api) {
+                  gridRef.current.api.refreshCells({
+                    rowNodes: [node],
+                    columns: ["cntrNo"],
+                  });
+                }
+                showError("Số container đã tồn tại trong hệ thống!");
+                return false;
+              }
+            }
+          }
+
+          store.dispatch(removeItemError({ itemId, field: "cntrNo" }));
+        }
 
         if (fieldName === "cargoTypeCD" && event.oldValue !== newValue) {
           const cargoTypeCD = newValue;
