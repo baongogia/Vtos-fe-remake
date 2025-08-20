@@ -33,6 +33,8 @@ import { showError } from "@/hooks/useNotification";
 
 export interface JobTableRef {
   refreshContainerData: () => void;
+  updateContainerData: (data: dtoContainerAssign[]) => void;
+  fetchContainerAssignPos: (data?: dtoBlockTopBayPlan) => void;
 }
 
 interface JobTableProps {
@@ -87,6 +89,7 @@ const JobTable = memo(
       dtoContainerAssign[]
     >([]);
     const [isLoadingContainerData, setIsLoadingContainerData] = useState(false);
+    const [gridKey, setGridKey] = useState(0); // Key để force re-render AgGrid
     // Memoize top table columns to prevent recreation
     const jobTableColumnsDef = [
       {
@@ -94,32 +97,31 @@ const JobTable = memo(
         field: "sz",
         editable: false,
         pinned: "left",
-        width: 120,
+        width: 160,
       },
-      { headerName: t("total"), field: "qty", editable: false, width: 120 },
+      { headerName: t("total"), field: "qty", editable: false, width: 160 },
       {
         headerName: t("planQty"),
         field: "planQty",
         editable: false,
-        width: 150,
+        width: 200,
       },
       {
         headerName: t("stackQty"),
         field: "stackQty",
         editable: false,
-        width: 150,
+        width: 200,
       },
       {
         headerName: t("remainQty"),
         field: "remainQty",
         editable: false,
-        width: 150,
+        width: 200,
       },
       {
         headerName: t("availableQty"),
         field: "availableQty",
         editable: false,
-        width: 200,
       },
     ];
     const addColumnsByMode: Record<string, any[]> = {
@@ -165,14 +167,16 @@ const JobTable = memo(
         field: "check",
         editable: false,
         checkboxSelection: true,
+        filter: false,
         cellStyle: {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         },
-        width: 150,
+        width: 120,
       },
-      { headerName: t("position"), field: "vPos", editable: false },
+      { headerName: t("position"), field: "vPos", editable: false, width: 160 },
+      { headerName: t("vesselInfo"), field: "viTriBai", editable: false },
       { headerName: t("cntrNo"), field: "cntrNo", editable: false },
       { headerName: t("oprCd"), field: "oprCD", editable: false },
       { headerName: t("isoSztp"), field: "localSztp", editable: false },
@@ -180,19 +184,49 @@ const JobTable = memo(
       { headerName: t("portCd"), field: "pol", editable: false },
       { headerName: t("pod"), field: "pod", editable: false },
       { headerName: t("fPod"), field: "fpod", editable: false },
-      { headerName: t("vesselInfo"), field: "viTriBai", editable: false },
     ];
-    // console.log("selectedJob:", selectedJob);
 
     // Expose refreshContainerData function through ref
     useImperativeHandle(ref, () => ({
       refreshContainerData: () => {
-        console.log("Refreshing container data for:", selectedJob);
         if (selectedJob) {
+          setIsBottomSectionVisible(true);
           fetchContainerAssignPos(selectedJob);
+        } else if (jobList && jobList.length > 0) {
+          setIsBottomSectionVisible(true);
+          fetchContainerAssignPos(jobList[0]);
+        }
+      },
+      updateContainerData: (data: dtoContainerAssign[]) => {
+        setContainerAssignData(data);
+        if (data && data.length > 0) {
+          setIsBottomSectionVisible(true);
+        }
+        setGridKey((prev) => prev + 1);
+        setTimeout(() => {
+          if (bottomGridRef.current) {
+            const gridApi = (bottomGridRef.current as any).api;
+            if (gridApi) {
+              gridApi.setRowData(data);
+            }
+          }
+        }, 100);
+      },
+      fetchContainerAssignPos: (data?: dtoBlockTopBayPlan) => {
+        if (data) {
+          fetchContainerAssignPos(data);
+        } else if (selectedJob) {
+          fetchContainerAssignPos(selectedJob);
+        } else if (jobList && jobList.length > 0) {
+          fetchContainerAssignPos(jobList[0]);
         }
       },
     }));
+
+    // Log khi component mount
+    useEffect(() => {
+      console.log("🔄 JobTable component mounted");
+    }, []);
 
     const topTableColumns = useMemo(() => {
       if (mode && addColumnsByMode[mode] && header.length > 0) {
@@ -457,9 +491,8 @@ const JobTable = memo(
             }`}
             style={{
               cursor: "move",
-              border: "2px solid #04c2c2",
             }}
-            onClick={isMinimized ? handleRestore : undefined}
+            onDoubleClick={isMinimized ? handleRestore : undefined}
           >
             {isMinimized ? (
               <div className="minimized-icon-content">
@@ -470,8 +503,6 @@ const JobTable = memo(
                 <>
                   <div className="window-header">
                     <div className="window-title-container">
-                      {/* <div className="window-title">{modeTitle}</div> */}
-
                       <div className="mode-selector">
                         <Cselect
                           value={mode}
@@ -643,6 +674,7 @@ const JobTable = memo(
                               tip={t("loadingContainerData")}
                             >
                               <AgGridComponent
+                                key={`container-grid-${gridKey}`}
                                 rowData={containerAssignData || []}
                                 columnDefs={contListTableColumnsDef}
                                 gridRef={bottomGridRef}

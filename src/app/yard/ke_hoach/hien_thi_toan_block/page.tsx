@@ -58,10 +58,13 @@ const YBayDetail = dynamic(() => import("./YBayDetail"), {
   ssr: false,
 });
 
-const JobTable = dynamic(() => import("./JobTable"), {
-  loading: () => <div>Đang tải JobTable...</div>,
-  ssr: false,
-});
+// const JobTable = dynamic(() => import("./JobTable"), {
+//   loading: () => <div>Đang tải JobTable...</div>,
+//   ssr: false,
+// });
+
+// Import trực tiếp để test ref
+import JobTable from "./JobTable";
 
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -382,33 +385,37 @@ export default function DisplayEntireBlock() {
 
   // Callback để refresh JobTable data sau khi delete thành công
   const handleRefreshJobTableData = useCallback(() => {
-    console.log("🔄 handleRefreshJobTableData called");
-    console.log("jobTableRef.current:", !!jobTableRef.current);
-    console.log("selectedJob:", selectedJob);
-    console.log("selectedJobIndex:", selectedJobIndex);
-
     if (jobTableRef.current) {
-      console.log("🔄 Calling jobTableRef.current.refreshContainerData()");
-      // Gọi function fetchContainerAssignPos từ JobTable (JobTable sẽ tự xử lý logic tìm job)
       jobTableRef.current.refreshContainerData();
-    } else {
-      console.warn(
-        "⚠️ jobTableRef.current is null, cannot refresh container data"
-      );
     }
   }, [selectedJob, selectedJobIndex]);
 
+  // State để track khi nào cần refresh
+  const [pendingRefresh, setPendingRefresh] = useState(false);
+  useEffect(() => {
+    if (pendingRefresh && jobTableRef.current && mode && showJobTable) {
+      jobTableRef.current.fetchContainerAssignPos();
+      setPendingRefresh(false);
+    }
+  }, [jobTableRef.current, pendingRefresh, mode, showJobTable]);
+
+  // Callback để gọi trực tiếp API assignpos
+  const handleRefreshAssignPos = useCallback(() => {
+    if (jobTableRef.current) {
+      jobTableRef.current.fetchContainerAssignPos();
+      return;
+    }
+    setPendingRefresh(true);
+  }, [mode, showJobTable]);
+
   // Callback để refresh toàn bộ job data sau khi delete thành công
   const handleRefreshJobData = useCallback(() => {
-    console.log("Refreshing job data after successful delete");
     if (mode) {
       fetchJobData(mode);
     }
   }, [mode]);
 
-  // Callback để refresh container data sau khi delete thành công
   const handleRefreshContainerData = useCallback(() => {
-    console.log("Refreshing container data after successful delete");
     // Refresh container data cho block hiện tại
     if (selectedBlock) {
       fetchContainerData(selectedBlock);
@@ -1497,6 +1504,7 @@ export default function DisplayEntireBlock() {
                         onRefreshJobTableData={handleRefreshJobTableData}
                         onRefreshJobData={handleRefreshJobData}
                         onRefreshContainerData={handleRefreshContainerData}
+                        onRefreshAssignPos={handleRefreshAssignPos}
                         onRemoveContainerFromData={
                           handleRemoveContainerFromData
                         }
@@ -1570,6 +1578,7 @@ export default function DisplayEntireBlock() {
                 onRefreshJobTableData={handleRefreshJobTableData}
                 onRefreshJobData={handleRefreshJobData}
                 onRefreshContainerData={handleRefreshContainerData}
+                onRefreshAssignPos={handleRefreshAssignPos}
                 onRemoveContainerFromData={handleRemoveContainerFromData}
                 onDeleteStateChange={(deleteData) => {
                   handleDeleteStateChange(
@@ -2028,6 +2037,12 @@ export default function DisplayEntireBlock() {
           selectedJob={selectedJob}
           onNavigateToContainer={handleNavigateToContainer}
         />
+      )}
+      {/* Debug info */}
+      {mode && showJobTable && (
+        <div style={{ display: "none" }}>
+          JobTable should be rendered with mode: {mode}
+        </div>
       )}
     </div>
   );

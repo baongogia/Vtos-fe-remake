@@ -769,7 +769,7 @@
     },
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
-    "inboundVoyage": "Nhập tàu",
+    "inboundVoyage": "Nhập  tàu",
     "directImport": "Nhập giao thẳng",
     "import": "Nhập tàu",
     "importStorage": "Nhập kho",
@@ -7954,6 +7954,13 @@
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
     "isLocal": "Hàng nội/ngoại",
-    "operator": "Hãng khai thác"
+    "operator": "Hãng khai thác",
+    "direction": "Hướng container",
+    "applyDate": "Ngày hiệu lực",
+    "expireDate": "Ngày hết hạn",
+    "fullEmpty": "Hàng/Rỗng (F/E)",
+    "cargoType": "Loại Hàng",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc"
   }
 }

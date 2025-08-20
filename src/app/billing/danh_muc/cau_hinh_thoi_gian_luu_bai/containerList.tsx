@@ -100,16 +100,12 @@ const ContainerList: React.FC = () => {
         field: keyof dtoThoiGianLuuBai;
         label: string;
       }> = [
-          { field: "ptnrCode", label: "ptnrCode" },
-          { field: "shipper", label: "shipper" },
-          { field: "isLocal", label: "isLocal" },
-          { field: "applyDate", label: "applyDate" },
-          { field: "expireDate", label: "expireDate" },
-          { field: "cntrClass", label: "cntrClass" },
-          { field: "fe", label: "fe" },
-          { field: "cargoType", label: "cargoType" },
-          { field: "sDate", label: "sDate" },
-          { field: "eDate", label: "eDate" },
+          { field: "cntrClass", label: t("direction") },
+          { field: "fe", label: t("fullEmpty") },
+          { field: "cargoType", label: t("cargoType") },
+          { field: "sDate", label: t("startDate") },
+          { field: "eDate", label: t("endDate") },
+          { field: "iFreeday", label: "iFreeday" },
         ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -158,7 +154,7 @@ const ContainerList: React.FC = () => {
       {
         field: "fe",
         headerClass: "header-with-asterisk",
-        headerName: "F/E",
+        headerName: t("fullEmpty"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -168,7 +164,7 @@ const ContainerList: React.FC = () => {
       {
         field: "cargoType",
         headerClass: "header-with-asterisk",
-        headerName: "Loại hàng",
+        headerName: t("cargoType"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -178,7 +174,7 @@ const ContainerList: React.FC = () => {
       {
         field: "sDate",
         headerClass: "header-with-asterisk",
-        headerName: "Bắt đầu",
+        headerName: t("startDate"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -188,7 +184,7 @@ const ContainerList: React.FC = () => {
       {
         field: "eDate",
         headerClass: "header-with-asterisk",
-        headerName: "Kết thúc",
+        headerName: t("endDate"),
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -310,7 +306,6 @@ const ContainerList: React.FC = () => {
     [mes]
   );
 
-  // Paste handler
   const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {

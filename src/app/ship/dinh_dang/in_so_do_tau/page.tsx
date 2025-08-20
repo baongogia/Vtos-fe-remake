@@ -34,28 +34,28 @@ function PrintShipPlan() {
     @media print {
       body {
         zoom: ${
-          selectedData === "general" ? "110%" : "116%"
-        }; /* Điều chỉnh tỷ lệ */
+          selectedData === "general" ? "85%" : "90%"
+        }; /* To lên để dễ nhìn */
       }
       @page {
-        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
-        margin: 0;
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
       }
 
       /* Đảm bảo tất cả các page đều có cùng cấu hình */
       @page :first {
-        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
-        margin: 0;
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
       }
 
       @page :left {
-        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
-        margin: 0;
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
       }
 
       @page :right {
-        size: ${selectedData === "general" ? "641mm 689mm" : "A4 landscape"};
-        margin: 0;
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
       }
 
       /* Force odd pages only */
@@ -70,17 +70,18 @@ function PrintShipPlan() {
         selectedData === "details"
           ? `      /* Đảm bảo mỗi bay nằm trên một trang riêng */
       .section__bay {
-        page-break-after: always !important;
+        page-break-after: auto !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-        width: 100% !important;
-        height: 270mm !important;
-        max-height: 176mm !important;
-        margin: 0mm !important;
-        padding: 5mm !important;
+        width: 22% !important;
+        min-height: 100mm !important;
+        height: auto !important;
+        margin: 1mm !important;
+        padding: 3mm !important;
         box-sizing: border-box !important;
-        display: block !important;
-        overflow: hidden !important;
+        display: inline-block !important;
+        vertical-align: top !important;
+        overflow: visible !important;
       }
 
       .section__bay:last-child {
@@ -89,15 +90,20 @@ function PrintShipPlan() {
 
       /* Container chứa các bay */
       .couple-bay {
-        display: block !important;
-        width: 100% !important;
+        display: inline-block !important;
+        width: 22% !important;
+        margin: 2% !important;
+        vertical-align: top !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-      }      .print-container__couple-bay {
+      }      
+      
+      .print-container__couple-bay {
         display: block !important;
         width: 100% !important;
         height: auto !important;
         overflow: visible !important;
+        text-align: left !important;
       }
 
       /* Đảm bảo không có element nào tràn ra ngoài theo chiều ngang */
@@ -116,13 +122,13 @@ function PrintShipPlan() {
       /* Cấu hình cho General */
       .print-container {
         width: 100% !important;
-        height: 689mm !important;
-        max-height: 689mm !important;
+        min-height: auto !important;
+        height: auto !important;
         margin: 0 !important;
-        padding: 5mm !important;
+        padding: 3mm !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
-        transform: scale(1.05) !important;
+        overflow: visible !important;
+        transform: scale(0.95) !important;
         transform-origin: top left !important;
       }
 

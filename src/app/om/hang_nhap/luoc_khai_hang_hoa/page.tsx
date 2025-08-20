@@ -90,7 +90,7 @@ const ProductManifest: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [currentPage, setCurrentPage] = useState(1);
-  const defaultPageSize = 10;
+  const defaultPageSize = 20;
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState(0);
   const [params, setParams] = useState<string | undefined>(undefined);
@@ -948,6 +948,7 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "cmdWeight",
+        type: "number",
         headerName: t("cargoWeight"),
         headerClass: "header-with-asterisk",
         editable: true,
@@ -1789,29 +1790,158 @@ const ProductManifest: React.FC = () => {
       foreignKeyMappings
     );
   };
+
+  // Utility function để normalize data types
+  const normalizeDataTypes = (item: Partial<dtoMnfLd>) => {
+    // Danh sách các fields là string hoặc undefined
+    const stringFields = [
+      "blNo",
+      "cntrNo",
+      "oprCD",
+      "localSztp",
+      "isoSztp",
+      "status",
+      "cmdWeight",
+      "sealNo",
+      "sealNo2",
+      "cCangXD",
+      "pod",
+      "fpod",
+      "note",
+      "cjModeCD",
+      "dMethodCD",
+      "cargoTypeCD",
+      "cmdCD",
+      "class",
+      "unno",
+      "temperature",
+      "vent",
+      "ventUnit",
+      "cntrClass",
+      "isLocal",
+      "oogTop",
+      "oogLeft",
+      "oogRight",
+      "oogBack",
+      "oogFront",
+      "term",
+      "sttMnf",
+      "transistCD",
+      "terminalCD",
+      "hInsCD",
+      "cusCD",
+    ];
+
+    const normalizedData: Partial<dtoMnfLd> = { ...item };
+    stringFields.forEach((field) => {
+      const value = item[field as keyof dtoMnfLd];
+      if (value === undefined || value === null || value === "") {
+        normalizedData[field as keyof dtoMnfLd] = undefined;
+      } else {
+        normalizedData[field as keyof dtoMnfLd] = String(value) as any;
+      }
+    });
+
+    // Handle boolean field (vgm)
+    const vgmValue = item.vgm as any; // Type assertion để tránh lỗi type checking
+    if (vgmValue === undefined || vgmValue === null || vgmValue === "") {
+      normalizedData.vgm = undefined;
+    } else if (typeof vgmValue === "boolean") {
+      normalizedData.vgm = vgmValue;
+    } else if (typeof vgmValue === "string") {
+      normalizedData.vgm =
+        vgmValue.toLowerCase() === "true" || vgmValue === "1";
+    } else {
+      normalizedData.vgm = Boolean(vgmValue);
+    }
+
+    return normalizedData;
+  };
+
   const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
     setLoading(true);
     let dataMes: MesError[] = [];
+    const batchSize = 100;
+
     try {
       console.log("Importing data:", data);
       const dataWithShipKey = data.map((item) => ({
-        ...item,
+        ...normalizeDataTypes(item),
         shipKey: selectedShipKey, // Thêm shipKey vào từng mục
+        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
       }));
-      const res = await createListContainerExport(dataWithShipKey);
-      if (res.data.length > 0) {
-        // showInfo(mes("info.noDataImported"));
-        dataMes = res.data.map((erro: any) => {
-          const mesError = {
-            unitKey: erro.unitKey,
-            field: "cntrNo",
-            mes: erro.message,
-          };
-          return mesError;
-        });
+
+      // Chia dữ liệu thành các batch
+      const batches = [];
+      for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+        batches.push(dataWithShipKey.slice(i, i + batchSize));
       }
-      const count = data.length - dataMes.length;
-      if (count > 0) {
+
+      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+      // Xử lý tất cả batch song song
+      const batchPromises = batches.map(async (batch, batchIndex) => {
+        try {
+          const res = await createListContainerExport(batch);
+
+          let batchErrors: MesError[] = [];
+          if (res.data.length > 0) {
+            // Thêm lỗi từ batch hiện tại
+            batchErrors = res.data.map((erro: any) => {
+              const mesError = {
+                unitKey: erro.unitKey,
+                field: "cntrNo",
+                mes: erro.message,
+              };
+              return mesError;
+            });
+          }
+
+          return {
+            batchIndex,
+            success: true,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        } catch (batchError: any) {
+          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+          // Tạo lỗi cho tất cả records trong batch này
+          const batchErrors = batch.map((item, index) => ({
+            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+            field: "cntrNo",
+            mes:
+              batchError.response?.data?.message ||
+              batchError.message ||
+              "Lỗi không xác định",
+          }));
+
+          return {
+            batchIndex,
+            success: false,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        }
+      });
+
+      // Chờ tất cả batch hoàn thành
+      const batchResults = await Promise.all(batchPromises);
+
+      // Tổng hợp kết quả
+      batchResults.forEach((result) => {
+        dataMes = [...dataMes, ...result.errors];
+      });
+
+      const successfulBatches = batchResults.filter((r) => r.success).length;
+      showInfo(
+        `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+      );
+
+      const successCount = data.length - dataMes.length;
+      if (successCount > 0) {
+        showSuccess(
+          `Đã import thành công ${successCount}/${data.length} records`
+        );
         isActionRef.current = "action";
         // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
@@ -1821,11 +1951,21 @@ const ProductManifest: React.FC = () => {
         form.resetFields();
         store.dispatch(clearAllItemErrors());
       }
-    } catch (error) {
+
+      if (dataMes.length > 0) {
+        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+      }
+    } catch (error: any) {
+      console.error("Lỗi tổng quát khi import:", error);
+      showError(
+        error.response?.data?.message ||
+          error.message ||
+          "Lỗi không xác định khi import dữ liệu"
+      );
     } finally {
       setLoading(false);
     }
-    return dataMes; // Trả về true để thông báo đã hoàn thành
+    return dataMes;
   };
   const importExcelComponent = (
     <div

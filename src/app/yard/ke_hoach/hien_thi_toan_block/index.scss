@@ -332,8 +332,49 @@ html.dark {
 @keyframes fadeIn {
   from {
     opacity: 0;
+    transform: translateY(-20px) scale(0.95);
   }
   to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// Minimize/Maximize animations
+.minimize-enter {
+  animation: minimizeEnter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.minimize-exit {
+  animation: minimizeExit 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes minimizeEnter {
+  0% {
+    transform: scale(1) translateX(-50%, -50%);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.8) translateX(-50%, -50%);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.1) translateX(calc(91% - 25px), calc(84.7% - 25px));
+    opacity: 0.9;
+  }
+}
+
+@keyframes minimizeExit {
+  0% {
+    transform: scale(0.1) translateX(calc(91% - 25px), calc(84.7% - 25px));
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.8) translateX(-50%, -50%);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1) translateX(-50%, -50%);
     opacity: 1;
   }
 }
@@ -378,16 +419,30 @@ html.dark {
   overflow: hidden;
   gap: 12px;
   opacity: 1;
-  transition: opacity 0.1s;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+  will-change: transform, opacity, width, height, top, left;
 }
 .close-button {
   transform: translate(12px, -12px);
-  transition: all 0.3s ease-in-out;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
-}
+  padding: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 
-.close-button:hover {
-  color: rgba(255, 0, 0, 0.609);
+  &:hover {
+    color: #ff4757;
+    background: rgba(255, 71, 87, 0.1);
+    transform: translate(12px, -12px) scale(1.1);
+    box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+  }
+
+  &:active {
+    transform: translate(12px, -12px) scale(0.95);
+  }
 }
 
 .fade-in {
@@ -399,10 +454,24 @@ html.dark {
   pointer-events: none;
 }
 
-.minimize-icon:hover {
-  transform: scale(1.1);
-  color: #e4b300;
-  transition: all 0.3s ease-in-out;
+.minimize-icon {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  &:hover {
+    transform: scale(1.1);
+    color: #f39c12;
+    background: rgba(243, 156, 18, 0.1);
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 // Collapse animation styles
@@ -592,7 +661,8 @@ html.dark {
   background: white;
   border-radius: 8px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
+  overflow-y: auto;
+  max-height: 75vh;
 
   .window-header {
     border-bottom: 1px solid #d0d0d0;
@@ -601,6 +671,29 @@ html.dark {
     align-items: center;
     justify-content: space-between;
     min-height: 44px;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      transition: transform 0.6s ease-in-out;
+    }
+
+    &:hover::before {
+      transform: translateX(100%);
+    }
 
     .window-title-container {
       display: flex;
@@ -662,40 +755,154 @@ html.dark {
 
   // Style cho icon khi minimize
   &.minimized-icon {
-    left: 91% !important;
+    left: 90.2% !important;
     top: 84.7% !important;
     border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    min-width: 50px !important;
-    max-width: 50px !important;
+    width: 60px;
+    height: 60px;
     background: linear-gradient(135deg, #66b3ea 0%, #4b71a2 100%);
     display: flex;
-    border: 1px solid var(--border-color);
+    border: 1px solid rgba(0, 0, 0, 1);
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3),
+      0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    transform: scale(1);
+    animation: minimizePulse 2s ease-in-out infinite;
 
     .minimized-icon-content {
       text-align: center;
       color: white;
+      transition: all 0.3s ease;
 
       .icon-symbol {
         font-size: 24px;
         margin-bottom: 4px;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+        transition: transform 0.3s ease;
       }
 
       .icon-label {
         font-size: 10px;
         font-weight: 600;
         opacity: 0.9;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        letter-spacing: 0.5px;
       }
+    }
+
+    // Hover effects
+    &:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4),
+        0 0 0 2px rgba(255, 255, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, #7bb8f0 0%, #5a7db8 100%);
+
+      .minimized-icon-content {
+        .icon-symbol {
+          transform: scale(1.1) rotate(5deg);
+        }
+      }
+    }
+
+    // Active state
+    &:active {
+      transform: scale(0.95);
+      transition: all 0.1s ease;
+    }
+  }
+
+  // Minimize animation keyframes
+  @keyframes minimizePulse {
+    0%,
+    100% {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    50% {
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  @keyframes notificationPulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 1;
     }
   }
 }
 .job-table-container.minimized-icon:hover {
-  scale: 0.7;
+  transform: scale(1.1);
+  z-index: 1000;
+}
+
+// Dark mode support for minimized icon
+html.dark .job-table-container.minimized-icon {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  &:hover {
+    background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6),
+      0 0 0 2px rgba(255, 255, 255, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+}
+
+// Dark mode support for job table container
+html.dark .job-table-container {
+  background-color: #2c3e50;
+  box-shadow: 0 8px 40px 0 rgba(0, 0, 0, 0.6), 0 2px 10px 0 rgba(0, 0, 0, 0.3);
+
+  .window-header {
+    background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+    border-bottom-color: #4a5568;
+
+    &::before {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 50%,
+        transparent 100%
+      );
+    }
+
+    .window-title {
+      color: #e2e8f0;
+    }
+  }
+
+  .close-button {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &:hover {
+      background: rgba(255, 71, 87, 0.2);
+    }
+  }
+
+  .minimize-icon {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &:hover {
+      background: rgba(243, 156, 18, 0.2);
+    }
+  }
 }
 
 // Window content styling for fixed collapse layout

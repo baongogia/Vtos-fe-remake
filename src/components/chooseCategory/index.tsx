@@ -25,9 +25,23 @@ interface Module {
   moduleName: string;
 }
 
+interface ModuleGroup {
+  title: string;
+  modules: Module[];
+}
+
 const deleteCookie = (cookieName: string) => {
   document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 };
+
+// Component cho thanh divider
+const ModuleDivider = ({ title }: { title: string }) => (
+  <div className="module-divider">
+    <div className="module-divider__line"></div>
+    <div className="module-divider__title">{title}</div>
+    <div className="module-divider__line"></div>
+  </div>
+);
 
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
@@ -42,6 +56,37 @@ const ChooseCategory = () => {
     if (!listModule || listModule.length === 0) return [];
     return listModule;
   }, [listModule]);
+
+  // Nhóm các module theo title
+  const groupedModules = useMemo(() => {
+    if (!modulesToDisplay || modulesToDisplay.length === 0) return [];
+
+    const groups: ModuleGroup[] = [
+      { title: "Planning", modules: [] },
+      { title: "Operation", modules: [] },
+      { title: "Management", modules: [] },
+    ];
+
+    modulesToDisplay.forEach((module) => {
+      // Nhóm Plan: SHIP, CA, OM, MC
+      if (["SHIP", "CA", "OM", "MC"].includes(module.moduleCode)) {
+        groups[0].modules.push(module);
+      }
+      // Nhóm Do: YARD, CD, BERTH, HIS
+      else if (["YARD", "CD", "BERTH", "HIS"].includes(module.moduleCode)) {
+        groups[1].modules.push(module);
+      }
+      // Nhóm See: RP, EDI, SO, SA, BILLING
+      else if (
+        ["RP", "EDI", "SO", "SA", "BILLING"].includes(module.moduleCode)
+      ) {
+        groups[2].modules.push(module);
+      }
+    });
+
+    // Chỉ trả về các nhóm có module
+    return groups.filter((group) => group.modules.length > 0);
+  }, [modulesToDisplay]);
 
   const detectCurrentModule = useCallback(() => {
     const pathname = window.location.pathname;
@@ -225,67 +270,100 @@ const ChooseCategory = () => {
 
   const getColSpans = (count?: number) => {
     if (!count || count >= 4) {
-      return { xs: 12, sm: 8, md: 8, lg: 8, xl: 6, xxl: 6 } as const;
+      return {
+        xs: 24,
+        sm: 12,
+        md: 8,
+        lg: 6,
+        xl: 6,
+        xxl: 6,
+      } as const;
     }
     if (count === 1) {
-      return { xs: 24, sm: 24, md: 24, lg: 24, xl: 24, xxl: 24 } as const;
+      return {
+        xs: 24,
+        sm: 24,
+        md: 24,
+        lg: 24,
+        xl: 24,
+        xxl: 24,
+      } as const;
     }
     if (count === 2) {
-      return { xs: 12, sm: 12, md: 12, lg: 12, xl: 12, xxl: 12 } as const;
+      return {
+        xs: 24,
+        sm: 12,
+        md: 12,
+        lg: 12,
+        xl: 12,
+        xxl: 12,
+      } as const;
     }
-    return { xs: 12, sm: 12, md: 8, lg: 8, xl: 8, xxl: 8 } as const;
+    return {
+      xs: 24,
+      sm: 12,
+      md: 8,
+      lg: 8,
+      xl: 8,
+      xxl: 8,
+    } as const;
   };
 
   const colSpans = getColSpans(modulesToDisplay?.length);
 
   return (
     <div className="category">
-      <Row
-        justify={(modulesToDisplay?.length ?? 0) < 4 ? "center" : "start"}
-        style={{
-          gap: 0,
-        }}
-        gutter={[6, 6]}
-      >
-        {modulesToDisplay?.map((module: Module, index: number) => (
-          <Col
-            key={index}
-            {...colSpans}
-            onClick={() => handleClick(module?.moduleCode)}
+      {groupedModules?.map((group, groupIndex) => (
+        <div key={groupIndex} className="module-group">
+          <ModuleDivider title={group.title} />
+          <Row
+            justify={(group.modules?.length ?? 0) < 4 ? "center" : "start"}
+            style={{
+              gap: 0,
+            }}
+            gutter={[8, 8]}
           >
-            <div
-              className={`category__name ${getAnimationClass(index)} ${
-                activeModule === module?.moduleCode
-                  ? "category__name--active"
-                  : ""
-              }`}
-            >
-              {/* Quarter-circle in top-left corner with icon */}
-              <div className="category__name-quarter-circle">
-                <div className="category__name-icon">
-                  {icon(module?.moduleCode)}
-                </div>
-              </div>
-
-              <div className="category__name-bg-icon">
-                {getBackgroundIcon(module?.moduleCode)}
-              </div>
-
-              {loadingModule === module?.moduleCode ? (
-                <div className="category__name-loading">
-                  <Spin size="large" />
-                </div>
-              ) : (
-                <div className="category__name-content">
-                  <div className="category__name-text">
-                    {module?.moduleName}
+            {group.modules?.map((module: Module, index: number) => (
+              <Col
+                key={index}
+                {...colSpans}
+                onClick={() => handleClick(module?.moduleCode)}
+              >
+                <div
+                  className={`category__name ${getAnimationClass(index)} ${
+                    activeModule === module?.moduleCode
+                      ? "category__name--active"
+                      : ""
+                  }`}
+                >
+                  {/* Quarter-circle in top-left corner with icon */}
+                  <div className="category__name-quarter-circle">
+                    <div className="category__name-icon">
+                      {icon(module?.moduleCode)}
+                    </div>
                   </div>
+
+                  <div className="category__name-bg-icon">
+                    {getBackgroundIcon(module?.moduleCode)}
+                  </div>
+
+                  {loadingModule === module?.moduleCode ? (
+                    <div className="category__name-loading">
+                      <Spin size="large" />
+                    </div>
+                  ) : (
+                    <div className="category__name-content">
+                      <div className="category__name-text">
+                        {module?.moduleName}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </Col>
-        ))}
-      </Row>
+              </Col>
+            ))}
+          </Row>
+        </div>
+      ))}
     </div>
   );
 };

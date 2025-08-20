@@ -9,7 +9,7 @@ export default function ThoiGianLuuBai() {
   return (
     <LayoutContent
       layoutType={5}
-      option={{ sizeAdjust: [2.7, 7.3], floatButton: true }}
+      option={{ sizeAdjust: [3.5, 6.5], floatButton: true }}
       content1={<div className="unload-cont-page"><Filter /></div>}
       content2={<div className="step-container"><ContainerList /></div>}
     />

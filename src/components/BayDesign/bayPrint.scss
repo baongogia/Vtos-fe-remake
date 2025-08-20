@@ -67,14 +67,14 @@
 .section__bay {
   border-radius: 4px;
   border: 1px solid black;
-  padding: 12px;
-  margin: 12px 5px 12px 12px;
+  padding: 8px;
+  margin: 8px 3px 8px 8px;
   // scale: 0.4;
   .title-bay__main {
     text-align: center;
-    font-size: 25px;
+    font-size: 20px;
     font-weight: bold;
-    margin: 10px 90px 10px 10px;
+    margin: 8px 15px 8px 15px;
   }
   .modal-content-container {
     display: flex;
@@ -84,15 +84,15 @@
   }
   .boogn-mainn {
     display: flex;
-    gap: 12px;
+    gap: 6px;
     .boong-title {
-      font-size: 25px;
+      font-size: 22px;
       color: red;
       font-weight: bold;
     }
   }
   .nap__ham {
-    margin-right: 90px;
+    margin-right: 20px;
   }
   .row-boong-main {
     display: flex;
@@ -106,7 +106,7 @@
   }
   .row-boong {
     display: flex;
-    gap: 15px; /* Adjust the gap between items if needed */
+    gap: 6px; /* Tăng gap để dài ra */
     flex-wrap: wrap; /* Allows wrapping if there are too many items */
   }
 
@@ -120,50 +120,49 @@
     display: flex;
     justify-content: center;
     .ham_title {
-      font-size: 25px;
+      font-size: 22px;
       color: red;
       font-weight: bold;
-      margin-right: 12px;
+      margin-right: 10px;
     }
   }
   .row-ham {
     display: flex;
     justify-content: center;
-    gap: 15px; /* Adjust the gap between items if needed */
+    gap: 6px; /* Tăng gap để dài ra */
     flex-wrap: wrap; /* Allows wrapping if there are too many items */
   }
 
   .row-item {
-    padding: 8px;
-    width: 40px * 1.5;
+    padding: 4px;
+    width: 36px;
     text-align: center;
-    font-size: 20px;
+    font-size: 13px;
     font-weight: bold;
   }
   .tier-item {
-    margin-left: 40px;
-    padding: 4px;
-    width: 48px * 1.5;
-    height: 28px * 1.5;
+    margin-left: 20px;
+    padding: 3px;
+    width: 36px;
+    height: 20px;
     margin-top: 2px;
-    font-size: 20px;
+    font-size: 13px;
     font-weight: bold;
   }
   .modal-grid-horizontal {
     display: flex;
-
-    gap: 2px;
+    gap: 1px;
   }
 
   .modal-column {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
 
   .modal-cell {
-    width: 48px * 1.5; /* Adjust size as needed */
-    height: 28px * 1.5;
+    width: 36px; /* Dài ra để không bị bóp */
+    height: 20px;
     border: 1px solid black;
   }
   .modal-cell.clicked {
@@ -171,8 +170,8 @@
   }
 
   .modal-cell_nap {
-    width: 8px * 1.5; /* Adjust size as needed */
-    height: 6px * 1.5;
+    width: 8px; /* Dài ra một chút */
+    height: 5px;
     border: 1px solid #d9d9d9;
   }
   .modal-cell.danger,

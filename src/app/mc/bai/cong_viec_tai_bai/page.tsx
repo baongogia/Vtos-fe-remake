@@ -30,6 +30,7 @@ import React, {
 } from "react";
 import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import DraggableBayMap from "./components/DraggableBayMap";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -44,7 +45,8 @@ const YardJob: React.FC = () => {
   const [filterModalForm] = Form.useForm();
   const [blockSelect, setBlockSelect] = useState("");
   const [yardJobID, setYardJobID] = useState("");
-  const [selectedSztp, setSelectedSztp] = useState(""); 
+  const [selectedSztp, setSelectedSztp] = useState("");
+  const [showBayMap, setShowBayMap] = useState(false); 
 
   const fetchData = useCallback(async () => {
     try {
@@ -88,6 +90,14 @@ const YardJob: React.FC = () => {
 
   const handleYardEdit = useCallback(() => {
     setIsYardEditModalVisible(true);
+  }, []);
+
+  const handleShowBayMap = useCallback(() => {
+    setShowBayMap(true);
+  }, []);
+
+  const handleCloseBayMap = useCallback(() => {
+    setShowBayMap(false);
   }, []);
 
   const handleLocationFieldChange = useCallback(() => {
@@ -558,6 +568,7 @@ const YardJob: React.FC = () => {
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                     }}
+                    onClick={handleShowBayMap}
                   >
                     {t("yardmap")}
                   </Button>
@@ -644,6 +655,14 @@ const YardJob: React.FC = () => {
             />
           </>
         }
+      />
+
+      {/* Draggable Bay Map */}
+      <DraggableBayMap
+        visible={showBayMap}
+        onClose={handleCloseBayMap}
+        containerData={[]}
+        bayData={{ tier: "6", row: "8", bay: "01" }}
       />
     </div>
   );

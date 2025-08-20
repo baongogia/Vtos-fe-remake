@@ -1249,6 +1249,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "cmdWeight",
+        type: "number",
         headerClass: "header-with-asterisk",
         headerName: t("cmdWeight"),
         editable: true,
@@ -1274,6 +1275,7 @@ const StowageBayPlan: React.FC = () => {
         headerName: t("sealNo"),
         editable: true,
         filter: true,
+        type: "string",
       },
       {
         field: "sealNo1",
@@ -1329,6 +1331,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "note",
         headerName: t("note"),
+        type: "string",
         editable: true,
         filter: true,
       },
@@ -1815,35 +1818,6 @@ const StowageBayPlan: React.FC = () => {
     selectedShipKey?.shipKey,
     t,
   ]);
-  const handleImportToAdd = useCallback(
-    async (file: File) => {
-      if (!file) {
-        showWarning(t("pleaseSelectFile"));
-        return;
-      }
-
-      try {
-        await excelUtils.importToAdd({
-          file, // Pass the file directly
-          columns: columnDefs, // Use columnDefs from state
-          existingData: rowData, // Use rowData from state
-          onSuccess: (newData: any[]) => {
-            setRowData((prevData) => [...prevData, ...newData]); // enable to add data
-            // setRowData(newData); // enable to replace all data
-            showSuccess(t("importSuccess", { count: newData.length }));
-          },
-          onError: (error: Error) => {
-            console.error("Error importing file:", error);
-            showError(t("failedImport"));
-          },
-        });
-      } catch (error) {
-        console.error("Unexpected error:", error);
-        showError(t("unexpectedErrorImport"));
-      }
-    },
-    [columnDefs, rowData]
-  );
 
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(
@@ -2180,43 +2154,218 @@ const StowageBayPlan: React.FC = () => {
     },
   ];
 
+  // Utility function để normalize data types
+  const normalizeDataTypes = (item: Partial<dtoAddSoDoHamHang>) => {
+    // Danh sách các fields là string hoặc undefined
+    const stringFields = [
+      "vPos",
+      "blNo",
+      "cntrNo",
+      "oprCD",
+      "localSztp",
+      "isoSztp",
+      "cmStatus",
+      "status",
+      "cmdWeight",
+      "sealNo",
+      "sealNo1",
+      "cCangXD",
+      "pod",
+      "fpod",
+      "note",
+      "cjModeCD",
+      "dMethodCD",
+      "cargoTypeCD",
+      "class",
+      "unno",
+      "temperature",
+      "oogTop",
+      "oogLeft",
+      "oogRight",
+      "oogBack",
+      "oogFront",
+      "cusCD",
+      "isLocal",
+      "transistCD",
+      "terminalCD",
+    ];
+
+    const normalizedData: Partial<dtoAddSoDoHamHang> = { ...item };
+    stringFields.forEach((field) => {
+      const value = item[field as keyof dtoAddSoDoHamHang];
+      if (value === undefined || value === null || value === "") {
+        normalizedData[field as keyof dtoAddSoDoHamHang] = undefined;
+      } else {
+        normalizedData[field as keyof dtoAddSoDoHamHang] = String(value) as any;
+      }
+    });
+
+    // Handle boolean field (vgm)
+    const vgmValue = item.vgm as any; // Type assertion để tránh lỗi type checking
+    if (vgmValue === undefined || vgmValue === null || vgmValue === "") {
+      normalizedData.vgm = undefined;
+    } else if (typeof vgmValue === "boolean") {
+      normalizedData.vgm = vgmValue;
+    } else if (typeof vgmValue === "string") {
+      normalizedData.vgm =
+        vgmValue.toLowerCase() === "true" || vgmValue === "1";
+    } else {
+      normalizedData.vgm = Boolean(vgmValue);
+    }
+
+    return normalizedData;
+  };
+
   const handleImportData = async (data: Partial<dtoAddSoDoHamHang>[]) => {
     setLoading(true);
     let dataMes: MesError[] = [];
+    const batchSize = 100;
+
     try {
       console.log("Importing data:", data);
       const dataWithShipKey = data.map((item) => ({
-        vPos: item.vPos,
-        localSztp: item.localSztp ?? undefined,
-        unitKey: item.unitKey,
+        ...normalizeDataTypes(item),
+        shipKey: selectedShipKey?.shipKey,
+        shipCD: selectedShipKey?.shipCD,
+        shipYear: selectedShipKey?.shipYear,
+        shipVoy: selectedShipKey?.shipVoy,
+        etb: selectedShipKey?.etb,
+        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
       }));
-      const res = validateVPosAndLocalSztpBatch(dataWithShipKey);
-      if (res.length > 0) {
-        dataMes = res.map((erro: any) => {
-          const mesError = {
-            unitKey: erro.unitKey,
-            field: "vPos",
-            mes: erro.message,
-          };
-          return mesError;
-        });
+
+      // Chia dữ liệu thành các batch
+      const batches = [];
+      for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+        batches.push(dataWithShipKey.slice(i, i + batchSize));
       }
-      const count = data.length - dataMes.length;
-      if (count > 0) {
+
+      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+      // Xử lý tất cả batch song song
+      const batchPromises = batches.map(async (batch, batchIndex) => {
+        try {
+          // Validate vPos và localSztp cho batch này
+          const validationData = batch.map((item) => ({
+            cmdWeight: item.cmdWeight,
+            vPos: String(item.vPos || ""), // Đảm bảo vPos là string
+            localSztp: item.localSztp ?? undefined,
+            unitKey: item.unitKey,
+          }));
+
+          const validationErrors =
+            validateVPosAndLocalSztpBatch(validationData);
+
+          let batchErrors: MesError[] = [];
+          if (validationErrors.length > 0) {
+            batchErrors = validationErrors.map((erro: any) => ({
+              unitKey: erro.key,
+              field: "vPos",
+              mes: erro.error,
+            }));
+          }
+
+          // Nếu có lỗi validation, không call API
+          if (batchErrors.length > 0) {
+            return {
+              batchIndex,
+              success: false,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          }
+
+          // Nếu không có lỗi validation, call API để thêm dữ liệu
+          const filteredBatch = batch.map((item) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(item).filter(([, value]) => value !== null)
+            );
+            return filteredRow as unknown as dtoAddSoDoHamHang;
+          });
+
+          const data = {
+            containers: filteredBatch as dtoAddSoDoHamHang[],
+          };
+
+          const res = await addListCntrDetailsExport(data);
+
+          if (res.data.length > 0) {
+            // Có lỗi từ API
+            batchErrors = res.data.map((erro: any) => ({
+              unitKey: erro.unitKey,
+              field: "cntrNo",
+              mes: erro.message,
+            }));
+          }
+
+          return {
+            batchIndex,
+            success: res.data.length === 0,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        } catch (batchError: any) {
+          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+          // Tạo lỗi cho tất cả records trong batch này
+          const batchErrors = batch.map((item, index) => ({
+            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+            field: "cntrNo",
+            mes:
+              batchError.response?.data?.message ||
+              batchError.message ||
+              "Lỗi không xác định",
+          }));
+
+          return {
+            batchIndex,
+            success: false,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        }
+      });
+
+      // Chờ tất cả batch hoàn thành
+      const batchResults = await Promise.all(batchPromises);
+
+      // Tổng hợp kết quả
+      batchResults.forEach((result) => {
+        dataMes = [...dataMes, ...result.errors];
+      });
+
+      const successfulBatches = batchResults.filter((r) => r.success).length;
+      showInfo(
+        `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+      );
+
+      const successCount = data.length - dataMes.length;
+      if (successCount > 0) {
+        showSuccess(
+          `Đã import thành công ${successCount}/${data.length} records`
+        );
         isActionRef.current = "action";
         // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        // fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        fetchDataCus();
         form.resetFields();
         store.dispatch(clearAllItemErrors());
       }
-    } catch (error) {
+
+      if (dataMes.length > 0) {
+        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+      }
+    } catch (error: any) {
+      console.error("Lỗi tổng quát khi import:", error);
+      showError(
+        error.response?.data?.message ||
+          error.message ||
+          "Lỗi không xác định khi import dữ liệu"
+      );
     } finally {
       setLoading(false);
     }
-    return dataMes; // Trả về true để thông báo đã hoàn thành
+    return dataMes;
   };
 
   const importExcelComponent = (
@@ -2352,7 +2501,7 @@ const StowageBayPlan: React.FC = () => {
               showExportExcel={true}
               exportFileName="Mẫu-sơ-đồ-hầm-hàng.xlsx"
               importComponent={importExcelComponent}
-              pagination={true}
+              // pagination={true}
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: t("search"),

@@ -163,7 +163,8 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     setIsModalOpen(false);
   };
 
-  const showModal = () => {
+  const showModal = (e: any) => {
+    e.stopPropagation();
     setIsModalOpen(true);
   };
 
@@ -216,9 +217,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             borderRadius: 8,
             boxSizing: "border-box",
             maxHeight: "80vh",
-            overflow: "auto",
+            overflow: "hidden",
             display: "flex",
             flexDirection: "column",
+            minHeight: 0,
           }}
         >
           {/* Title */}
@@ -247,6 +249,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               flexWrap: "wrap",
               minHeight: "300px",
               flex: 1,
+              overflow: "auto",
             }}
           >
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
@@ -262,6 +265,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                   border: "1px solid #fff",
                   borderRadius: "4px",
                 }}
+                className="scroll-list hide-scrollbar"
               >
                 <List
                   dataSource={devices}
@@ -297,33 +301,43 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 <Typography.Title style={{ color: "white" }} level={4}>
                   Block
                 </Typography.Title>
-                <List
-                  style={{ border: "1px solid #fff", borderRadius: "4px" }}
-                  dataSource={blocksByDevice[selectedDevice] || []}
-                  renderItem={(item: any) => (
-                    <List.Item
-                      onClick={() => {
-                        setSelectedBlock(item as any);
-                        setSelectedBay("");
-                      }}
-                      style={{
-                        cursor: "pointer",
-                        paddingLeft: "12px",
-                        borderBottom: "1px solid #fff",
-                        background:
-                          selectedBlock?.location === item.location
-                            ? "white"
-                            : "transparent",
-                        color:
-                          selectedBlock?.location === item.location
-                            ? "#0056b3"
-                            : "white",
-                      }}
-                    >
-                      {item.location}
-                    </List.Item>
-                  )}
-                />
+                <div
+                  style={{
+                    flex: 1,
+                    maxHeight: 400,
+                    overflow: "auto",
+                    border: "1px solid #fff",
+                    borderRadius: "4px",
+                  }}
+                  className="scroll-list hide-scrollbar"
+                >
+                  <List
+                    dataSource={blocksByDevice[selectedDevice] || []}
+                    renderItem={(item: any) => (
+                      <List.Item
+                        onClick={() => {
+                          setSelectedBlock(item as any);
+                          setSelectedBay("");
+                        }}
+                        style={{
+                          cursor: "pointer",
+                          paddingLeft: "12px",
+                          borderBottom: "1px solid #fff",
+                          background:
+                            selectedBlock?.location === item.location
+                              ? "white"
+                              : "transparent",
+                          color:
+                            selectedBlock?.location === item.location
+                              ? "#0056b3"
+                              : "white",
+                        }}
+                      >
+                        {item.location}
+                      </List.Item>
+                    )}
+                  />
+                </div>
               </div>
             )}
 
@@ -344,6 +358,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                     border: "1px solid #fff",
                     borderRadius: "4px",
                   }}
+                  className="scroll-list hide-scrollbar"
                 >
                   <List
                     style={{}}
@@ -380,6 +395,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               flexShrink: 0,
               paddingTop: "12px",
               borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+              backgroundColor: "rgba(35, 85, 173, 1)",
             }}
           >
             <Cbutton
