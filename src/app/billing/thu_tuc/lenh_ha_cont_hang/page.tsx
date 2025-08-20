@@ -442,25 +442,9 @@ export default function UnloadCont() {
                   </Button>
                 )}
 
-                {currentStep === 1 ? (
+{currentStep === 1 && selectedPayerItem ? (
                   <div>
-                    {!selectedPayerItem ? (
-                      <>
-                        <Button
-                          style={{ cursor: "pointer", marginLeft: "8px" }}
-                          disabled
-                        >
-                          Lưu thu sau
-                        </Button>
-                        <Button
-                          type="primary"
-                          style={{ cursor: "pointer", marginLeft: "8px" }}
-                          disabled
-                        >
-                          Tính cước
-                        </Button>
-                      </>
-                    ) : selectedPayerItem?.paymentType === "Thu sau" ? (
+                    {selectedPayerItem?.paymentType === "Thu sau" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handleSaveOrder}
@@ -477,7 +461,7 @@ export default function UnloadCont() {
                       </Button>
                     )}
                   </div>
-                ) : currentStep < steps.length - 1 ? (
+                ) : currentStep < steps.length - 1 && currentStep !== 1 ? (
                   <Button
                     type="primary"
                     style={{ cursor: "pointer" }}

@@ -16,6 +16,7 @@ import FeeCalc from "./feeCalc";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import { PrintAllTemplates } from "./PrintAllTemplates";
+import TemplateInvoice from "./TemplateInvoice";
 
 const orderData = {
   orderCode: "2508120002",
@@ -119,6 +120,7 @@ export default function LenhCapCongRong() {
   const [orderCode, setOrderCode] = useState<string>("");
 
   const componentRef = React.useRef(null);
+  const invoiceRef = React.useRef(null);
 
   // const [formData, setFormData] = useState<any>(null);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
@@ -294,6 +296,21 @@ export default function LenhCapCongRong() {
     }, 100);
   };
 
+  // Hàm in hóa đơn
+  const handlePrintInvoice = useReactToPrint({
+    contentRef: invoiceRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    `,
+  });
+
   const handleSaveOrder = async () => {
     if (!selectedPayerItem) {
       showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
@@ -348,6 +365,7 @@ export default function LenhCapCongRong() {
                 onCreateNew={handleCreateNewOrder}
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
+                onPrintInvoice={handlePrintInvoice}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
@@ -367,6 +385,7 @@ export default function LenhCapCongRong() {
                   orderDataList={liftOrderData}
                   templateType={templateType} // Sử dụng state động
                 />
+                <TemplateInvoice ref={invoiceRef} />
               </div>
             </>
           );
