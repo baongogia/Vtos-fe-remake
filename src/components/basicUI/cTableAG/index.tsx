@@ -163,6 +163,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [isFiltered, setIsFiltered] = useState(false);
   const [importDropdownOpen, setImportDropdownOpen] = useState(false);
   const [searchText, setSearchText] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
+  const [pageSize, setPageSize] = useState(paginationPageSize);
+  
+  // Sync internal state with props when they change
+  useEffect(() => {
+    setCurrentPage(paginationCurrentPage);
+  }, [paginationCurrentPage]);
+
+  useEffect(() => {
+    setPageSize(paginationPageSize);
+  }, [paginationPageSize]);
   
   // Fill handle states
   const [fillHandleVisible, setFillHandleVisible] = useState(false);
@@ -887,14 +898,20 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           return ErrorCellRenderer(params);
         }
 
-        // Đếm từ đầu trong filtered data
+        // Tính STT dựa trên trang hiện tại và pageSize
         if (params.api && params.node) {
           let sttValue = 1;
 
           params.api.forEachNodeAfterFilterAndSort(
             (node: any, index: number) => {
               if (node === params.node) {
-                sttValue = index + 1;
+                // Nếu có server-side pagination (có onChangePage), tính STT từ trang hiện tại
+                if (onChangePage && !isFiltered) {
+                  sttValue = (currentPage - 1) * pageSize + index + 1;
+                } else {
+                  // Client-side pagination hoặc filtered data
+                  sttValue = index + 1;
+                }
                 return; // break
               }
             }
@@ -961,7 +978,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     };
 
     return [sttColumn, ...columnDefs];
-  }, [columnDefs, showSTT]);
+  }, [columnDefs, showSTT, currentPage, pageSize, onChangePage, isFiltered]);
 
   // Giữ onFilterChanged để refresh STT khi filter thay đổi
   const onFilterChanged = useCallback(() => {
@@ -1118,17 +1135,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     });
   };
 
-  const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
-  const [pageSize, setPageSize] = useState(paginationPageSize);
 
-  // Sync internal state with props when they change
-  useEffect(() => {
-    setCurrentPage(paginationCurrentPage);
-  }, [paginationCurrentPage]);
-
-  useEffect(() => {
-    setPageSize(paginationPageSize);
-  }, [paginationPageSize]);
 
   // Tính toán dữ liệu hiển thị theo trang
   const pagedData = useMemo(() => {
