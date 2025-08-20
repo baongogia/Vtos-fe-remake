@@ -341,7 +341,7 @@ export default function Page() {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
               setContainerDetailSelected(containerDetail);
-              updateInputFieldsFromContainer(containerDetail); 
+              updateInputFieldsFromContainer(containerDetail);
               // Get equipment position after setting container details
               await getEPosition(containerDetail);
               showSuccess(t("success.containerInfoLoaded"));
@@ -386,7 +386,27 @@ export default function Page() {
       const res = await getEquPosition(
         containerDetail.shipCd,
         containerDetail.shipYear,
-        containerDetail.shipVoy
+        containerDetail.shipVoy,
+        containerDetail.ptnrCode,
+        containerDetail.cntrClass,
+        containerDetail.status,
+        containerDetail.isoSztp,
+        containerDetail.hcChk,
+        containerDetail.portCd,
+        containerDetail.pod,
+        containerDetail.fpod,
+        containerDetail.cmdWeight,
+        containerDetail.cjModeCd,
+        containerDetail.gway,
+        containerDetail.cargoType,
+        containerDetail.blNo,
+        containerDetail.equNo,
+        containerDetail.equSeq,
+        containerDetail.transType,
+        containerDetail.fpod,
+        containerDetail.laneCd,
+        containerDetail.cntrCond,
+        containerDetail.cntrNo
       );
       const allData = res.data;
       if (allData) {
