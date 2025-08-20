@@ -482,10 +482,12 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
               className="couple-bay"
               style={{
                 display: "inline-block",
-                padding: "8px",
-                marginRight: "16px",
+                padding: "3px",
+                margin: "2%",
                 boxSizing: "border-box",
                 textAlign: "center",
+                width: "22%",
+                verticalAlign: "top",
               }}
             >
               {selectedBay.map((selectedBay) => (
