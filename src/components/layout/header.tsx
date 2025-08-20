@@ -22,6 +22,7 @@ import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { useTheme } from "next-themes";
+import { usePathname } from "next/navigation";
 import Profile from "./profile";
 import { showError } from "@/hooks/useNotification";
 import setLanguageValue from "@/utils/servers/set-language-action";
@@ -59,6 +60,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const { shipData } = useSelector(selectShipData);
   const dispatch = useDispatch<AppDispatch>();
   const { theme, setTheme } = useTheme();
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [shipModalType, setShipModalType] = useState<string>("");
   const [locale, setLocale] = useState<string>("vi");
@@ -1488,7 +1490,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   }, []);
   //Info and modal ship
   useEffect(() => {
-    const currentPath = window.location.pathname;
+    const currentPath = pathname || window.location.pathname;
     // console.log(currentPath);
     // console.log(currentPath.includes("/ship/dinh_dang"));
 
@@ -1517,7 +1519,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     ) {
       setIsShipModalOpen(true);
     }
-  }, [shipData]);
+  }, [shipData, pathname]);
 
   const handleSelectShipDefinition = (selectedShip: ShipDefinition) => {
     dispatch(updateShipData(selectedShip));
@@ -1585,7 +1587,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
             <div className="stripe-light"></div>
             <div className="stripe-light-2"></div>
           </div>
-          {shipData ? (
+          {shipData && shipModalType ? (
             <div
               className="header-ship-info"
               style={{
@@ -1604,7 +1606,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                   left: "50%",
                   top: "24%",
                   transform: "translateX(-50%)",
-                  display: shipData.shipCD ? "flex" : "none",
                 }}
               >
                 {shipModalType === "DefinitionChooseShip"

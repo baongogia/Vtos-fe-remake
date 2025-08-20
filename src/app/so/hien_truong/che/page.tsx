@@ -180,17 +180,55 @@ function CHE() {
       return;
     }
 
-    // Add a buffer to ensure content fits completely
-    const scaleX = (containerWidth * 0.98) / contentWidth;
-    const scaleY = (containerHeight * 0.98) / contentHeight;
-    const nextScale = Math.min(scaleX, scaleY, 1);
-
-    // Prevent extreme scaling (too small or too large)
-    const clampedScale = Math.max(0.2, Math.min(nextScale, 1.5));
+    const scaleX = containerWidth / contentWidth;
+    const scaleY = containerHeight / contentHeight;
+    // Always fit vertically; allow horizontal overflow/scroll if needed
+    const paddedScaleY = scaleY * 0.96; // slightly tighter margin vertically
+    const clampedScale = Math.max(0.75, paddedScaleY);
 
     setContentSize({ width: contentWidth, height: contentHeight });
     setScale(clampedScale);
   }, []);
+
+  // Keep scale in sync when container/content resize (after component split)
+  useEffect(() => {
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateScale();
+    });
+    try {
+      resizeObserver.observe(containerEl);
+      resizeObserver.observe(contentEl);
+    } catch (e) {}
+
+    const raf = requestAnimationFrame(updateScale);
+
+    return () => {
+      try {
+        resizeObserver.disconnect();
+      } catch (e) {}
+      cancelAnimationFrame(raf);
+    };
+  }, [updateScale]);
+
+  // Recalculate on browser zoom changes (visual viewport)
+  useEffect(() => {
+    const vv: any = (window as unknown as { visualViewport?: any })
+      .visualViewport;
+    if (!vv) return;
+    const onVV = () => {
+      requestAnimationFrame(updateScale);
+    };
+    vv.addEventListener("resize", onVV);
+    vv.addEventListener("scroll", onVV);
+    return () => {
+      vv.removeEventListener("resize", onVV);
+      vv.removeEventListener("scroll", onVV);
+    };
+  }, [updateScale]);
 
   const fetch = async () => {
     try {
