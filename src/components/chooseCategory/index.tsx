@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Col, Row, Spin, Button } from "antd";
 import { BiSolidCategory } from "react-icons/bi";
 import { MdManageAccounts } from "react-icons/md";

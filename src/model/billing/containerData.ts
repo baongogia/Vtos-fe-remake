@@ -21,7 +21,7 @@ export interface ContainerData {
   fpod?: string;
   cargoTypeCD: string; // changed from cargoTypeCD
   goods?: string;
-  vgm?: number;
+  vgm?: string;
   cmdWeight?: string;
   sealNo?: string;
   sealNo1?: string;

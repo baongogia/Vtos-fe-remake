@@ -1987,7 +1987,7 @@ const ProductManifest: React.FC = () => {
       />
       <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
         Tải mẫu Excel
-      </Button>
+      </Button>handleGenerateTemplate
     </div>
   );
   const handleQuicksearch = useCallback(

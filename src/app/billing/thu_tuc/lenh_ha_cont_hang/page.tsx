@@ -125,11 +125,16 @@ export default function UnloadCont() {
   const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
     null
   );
+  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
+
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
   const handlePayerSelected = (payer: any) => {
     setSelectedPayerItem(payer);
+  };
+  const handlePaymentTypeChanged = (paymentType: string) => {
+    setCurrentPaymentType(paymentType);
   };
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
@@ -176,9 +181,9 @@ export default function UnloadCont() {
       title: t("feeCalculation"),
       content: "feeCalculation",
       status:
-      selectedPayerItem?.paymentType === "Thu sau" && currentStep >= 2
-        ? ("error" as const)
-        : undefined,
+        currentPaymentType === "C" && currentStep >= 2
+          ? ("error" as const)
+          : undefined,
     },
     {
       title: "Xác nhận",
@@ -215,6 +220,12 @@ export default function UnloadCont() {
         const isContainerListValid = listRef.current?.validateRows();
         if (!isContainerListValid) {
           errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
+
+        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        const hasValidationErrors = listRef.current?.hasValidationErrors();
+        if (hasValidationErrors) {
+          errors.push("sửa các lỗi validation trong danh sách container");
         }
 
         // Hiển thị tất cả lỗi cùng một lúc
@@ -267,8 +278,9 @@ export default function UnloadCont() {
     setCurrentStep(0); // Quay về bước đầu tiên (step 0)
     setOrderCode("");
     setIsOrderSaved(false); // Reset trạng thái đã lưu
-    setSelectedPayerItem(null); 
-    setCurrentPayload(null); 
+    setSelectedPayerItem(null);
+    setCurrentPayload(null);
+    setCurrentPaymentType("M"); // Reset về mặc định "Thu ngay"
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
@@ -305,7 +317,6 @@ export default function UnloadCont() {
     const payloadWithShipKey = {
       ...currentPayload,
       shipKey: selectedShipKey,
-      paymentType: "C",
     };
     const res = await createLenhHaContHang(payloadWithShipKey);
     setIsOrderSaved(true);
@@ -340,6 +351,7 @@ export default function UnloadCont() {
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
             onPayerSelected={handlePayerSelected}
+            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
@@ -442,7 +454,7 @@ export default function UnloadCont() {
                   </Button>
                 )}
 
-{currentStep === 1 && selectedPayerItem ? (
+                {currentStep === 1 && selectedPayerItem ? (
                   <div>
                     {selectedPayerItem?.paymentType === "Thu sau" ? (
                       <Button

@@ -127,11 +127,15 @@ export default function LenhCapCongRong() {
   const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
     null
   );
+  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
   const handlePayerSelected = (payer: any) => {
     setSelectedPayerItem(payer);
+  };
+  const handlePaymentTypeChanged = (paymentType: string) => {
+    setCurrentPaymentType(paymentType);
   };
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
@@ -178,7 +182,7 @@ export default function LenhCapCongRong() {
       title: t("feeCalculation"),
       content: "feeCalculation",
       status:
-        selectedPayerItem?.paymentType === "Thu sau"
+        currentPaymentType === "C"
           ? ("error" as const)
           : undefined,
     },
@@ -216,6 +220,12 @@ export default function LenhCapCongRong() {
           errors.push("nhập đầy đủ thông tin cho tất cả container");
         }
 
+        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        const hasValidationErrors = listRef.current?.hasValidationErrors();
+        if (hasValidationErrors) {
+          errors.push("sửa các lỗi validation trong danh sách container");
+        }
+
         // Hiển thị tất cả lỗi cùng một lúc
         if (errors.length > 0) {
           const errorMessage = errors.join("\n,");
@@ -230,7 +240,7 @@ export default function LenhCapCongRong() {
         console.error("Form validation error:", error);
       }
     } else if (currentStep === 1) {
-      if (selectedPayerItem?.paymentType === "Thu sau") {
+      if (currentPaymentType === "C") {
         setCurrentStep(currentStep + 2);
       } else {
         setCurrentStep(currentStep + 1);
@@ -268,6 +278,7 @@ export default function LenhCapCongRong() {
     setIsPaymentCompleted(false); // Reset trạng thái thanh toán
     setSelectedPayerItem(null);
     setCurrentPayload(null);
+    setCurrentPaymentType("M"); // Reset về mặc định "Thu ngay"
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
@@ -318,7 +329,6 @@ export default function LenhCapCongRong() {
     }
     const payloadWithShipKey = {
       ...currentPayload,
-      paymentType: "C",
     };
     console.log("Payload to save order:", payloadWithShipKey);
 
@@ -352,6 +362,7 @@ export default function LenhCapCongRong() {
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
             onPayerSelected={handlePayerSelected}
+            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
@@ -460,7 +471,7 @@ export default function LenhCapCongRong() {
 
                 {currentStep === 1 && selectedPayerItem ? (
                   <div>
-                    {selectedPayerItem?.paymentType === "Thu sau" ? (
+                    {currentPaymentType === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handleSaveOrder}

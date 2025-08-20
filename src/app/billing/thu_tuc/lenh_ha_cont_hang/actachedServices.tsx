@@ -13,7 +13,7 @@ import {
   FolderOpenOutlined,
   MessageOutlined,
 } from "@ant-design/icons";
-import { Card, Checkbox, Col, Divider, Form, Modal } from "antd";
+import { Card, Checkbox, Col, Divider, Form, Modal, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PiUserSwitchDuotone } from "react-icons/pi";
@@ -59,12 +59,14 @@ interface ActachedServicesProps {
   selectedPayerCode?: string;
   onPayerSelected?: (payer: PayerData) => void;
   onPayloadCreated?: (payload: any) => void;
+  onPaymentTypeChanged?: (paymentType: string) => void;
 }
 
 export default function ActachedServices({
   containerListData = [],
   onPayerSelected,
   onPayloadCreated,
+  onPaymentTypeChanged,
   filterRef,
 }: ActachedServicesProps) {
   const gridRef = useRef<AgGridReact>(null);
@@ -73,6 +75,7 @@ export default function ActachedServices({
   const [showFeeGrid, setShowFeeGrid] = useState(false);
   const mes = useTranslations("HandleNotion");
   const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+  const [paymentType, setPaymentType] = useState<string>("M");
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedFeeId, setSelectedFeeId] = useState<string>("");
   const [feeData, setFeeData] = useState<any[]>([]);
@@ -211,6 +214,7 @@ export default function ActachedServices({
     });
 
     const payload = {
+      paymentType: paymentType,
       cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
       dMethodCD: hasBargeInfo
         ? filterFormValues.phuongan?.split("/")[3]
@@ -259,7 +263,6 @@ export default function ActachedServices({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
       address: payer?.address,
-      paymentMethod: "THU_NGAY",
     });
 
     setSelectedPayer(payer);
@@ -267,6 +270,7 @@ export default function ActachedServices({
 
     if (onPayerSelected) {
       onPayerSelected(payer);
+      onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
     }
 
     showSuccess(t("paymentObjectSelected"));
@@ -277,6 +281,10 @@ export default function ActachedServices({
     setSelectedPayer(null);
     setShowFeeGrid(false);
     form.resetFields();
+
+    if (onPaymentTypeChanged) {
+      onPaymentTypeChanged("M");
+    }
   };
 
   // Sửa lại columnDefs với dependencies đầy đủ
@@ -604,11 +612,21 @@ export default function ActachedServices({
               </div>
               <div className="info-item">
                 <span className="label">Email:</span>
-                <span className="value">
-                  {selectedPayer?.email}
-                  {/* {t("Amount")} */}
-                  {/* {totalAmount.toLocaleString("vi-VN")} */}
-                </span>
+                <Select
+                  options={[
+                    { value: "C", label: "Thu sau" },
+                    { value: "T", label: "Thu ngay" },
+                  ]}
+                  onChange={(value) => {
+                    setPaymentType(value);
+                    if (onPaymentTypeChanged) {
+                      onPaymentTypeChanged(value);
+                    }
+                  }}
+                  defaultValue={
+                    selectedPayer?.paymentType === "Thu sau" ? "C" : "M"
+                  }
+                />
               </div>
 
               <div className="info-item">

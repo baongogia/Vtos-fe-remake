@@ -247,7 +247,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
 
                   <Col span={12}>
-                    <Form.Item name="email">
+                    <Form.Item
+                      name="email"
+                      rules={[
+                        {
+                          type: "email",
+                          required: true,
+                          message: "Vui lòng nhập đúng định đạng email !!",
+                        },
+                      ]}
+                    >
                       <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>
