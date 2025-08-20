@@ -8061,7 +8061,14 @@
   "ThoiGianLuuBai": {
     "domestic": "Domestic",
     "foreign": "Foreign",
-    "isLocal": "Is Local",
-    "operator": "Operator"
+    "isLocal": "Domestic/Foreign",
+    "operator": "Operator",
+    "direction": "Container Direction",
+    "applyDate": "Start Date",
+    "expireDate": "End Date",
+    "fullEmpty": "Full/Empty",
+    "cargoType": "Cargo Type",
+    "startDate": "Start Date",
+    "endDate": "End Date"
   }
 }

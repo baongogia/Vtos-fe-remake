@@ -141,7 +141,7 @@ export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
 };
 
 export const deleteMauBieuCuoc = (id: string) => {
-  return api.delete(`/v1//billing/bieu-cuoc/tariff-standard/${id}`);
+  return api.delete(`/v1/billing/bieu-cuoc/tariff-standard/${id}`);
 };
 
 // Mã biểu cước
@@ -160,11 +160,11 @@ export const createTariffCode = (data: dtoTariffCode) => {
 };
 
 export const updateTariffCode = (id: string, data: dtoTariffCode) => {
-  return api.put(`/v1//billing/bieu-cuoc/tariff-code/${id}`, data);
+  return api.put(`/v1/billing/bieu-cuoc/tariff-code/${id}`, data);
 };
 
 export const deleteTariffCode = (id: string) => {
-  return api.delete(`/v1//billing/bieu-cuoc/tariff-code/${id}`);
+  return api.delete(`/v1/billing/bieu-cuoc/tariff-code/${id}`);
 };
 //createLenh
 export const createLenhHaContHang = (data: any) => {
@@ -264,19 +264,36 @@ export const deleteExchangeRate  = (id: string) => {
 // CẤU HÌNH LƯU BÃI
 export const getFreeDay = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/free-day${queryString}`);
+  return api.get(`/v1/billing/danh-muc/free-day${queryString}`);
 };
 
 export const createFreeDay  = (data: dtoThoiGianLuuBai) => {
-  return api.post("/v1/category/free-day", data);
+  return api.post("/v1/billing/danh-muc/free-day", data);
 };
 
 export const updateFreeDay  = (id: string, data: dtoThoiGianLuuBai) => {
-  return api.put(`/v1/category/free-day/${id}`, data);
+  return api.put(`/v1/billing/free-day/${id}`, data);
 };
 
 export const deleteFreeDay  = (id: string) => {
-  return api.delete(`/v1/category/free-day/${id}`);
+  return api.delete(`/v1/billing/free-day/${id}`);
+};
+
+// Dropdown Free Day
+export const getDropdownFreeDay = (
+  searchFilter: SearchFilter[] = [],
+  applyDate?: string,
+  expireDate?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/dropdown/free-day${queryString}`;
+  if (applyDate !== undefined) {
+    url += `&applyDate=${applyDate}`;
+  }
+  if (expireDate !== undefined) {
+    url += `&expireDate=${expireDate}`;
+  }
+  return api.get(url);
 };
 
 
@@ -306,5 +323,5 @@ export const getServiceAddonDependent = (
 };
 
 export const updateServiceAddon = (id: string, data: ServiceAddon[]) => {
-  return api.put(`/v1//billing/danh-muc/service-addon-config/${id}`, data);
+  return api.put(`/v1/billing/danh-muc/service-addon-config/${id}`, data);
 };

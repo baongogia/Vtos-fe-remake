@@ -2,11 +2,14 @@
 "use client";
 import Cselect from "@/components/basicUI/Cselect";
 import InputPayer from "@/components/choosePayer";
-import { Card, Col, Form, Row } from "antd";
+import { Card, Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useImperativeHandle, useState, useEffect, useCallback } from "react";
 import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import { getDropdownFreeDay } from "@/services/billing/apti";
+import dayjs from "dayjs";
 interface FilterProps {
   disabled?: boolean;
 }
@@ -16,48 +19,130 @@ export interface FilterRef {
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
   resetForm: () => void;
+  loading: boolean;
+  rowData: any[];
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) => {
   const t = useTranslations("ThoiGianLuuBai");
   const [form] = Form.useForm();
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [payerValue, setPayerValue] = useState<string | undefined>(undefined);
+  const [templateOptions, setTemplateOptions] = useState<{ label: string; value: string }[]>([]);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+  const [rowData, setRowData] = useState<any[]>([]);
 
-  const formatTemplate = (p: {
-    ptnrCode?: string | null;
-    shipper?: string | null;
-    isLocal?: string | null; // "N"/"X" hoặc "Noi"/"Ngoai"
-    applyDate?: string | null; // DD/MM/YYYY
-    expireDate?: string | null; // DD/MM/YYYY
-  }) => {
-    const toPart = (v?: string | null) => (v && v.trim() !== "" ? v : "*");
-    return [
-      toPart(p.ptnrCode),
-      toPart(p.shipper),
-      toPart(p.isLocal),
-      toPart(p.applyDate),
-      toPart(p.expireDate),
-    ].join("__");
+  // Fetch data function
+  const fetchData = useCallback(
+    async (payerName?: string, isLocal?: string, operator?: string, applyDate?: string, expireDate?: string) => {
+      try {
+        setLoading(true);
+        const searchFilter: any = [];
+        
+        if (payerName)
+          searchFilter.push({
+            key: "payerName",
+            type: "ilike",
+            value: payerName,
+          });
+        if (isLocal)
+          searchFilter.push({
+            key: "isLocal",
+            type: "=",
+            value: isLocal,
+          });
+        if (operator)
+          searchFilter.push({
+            key: "operator",
+            type: "ilike",
+            value: operator,
+          });
+
+        const res = await getDropdownFreeDay(searchFilter, applyDate, expireDate);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+        setRowData([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  // Fetch template options
+  useEffect(() => {
+    const fetchTemplateOptions = async () => {
+      try {
+        const res = await getDropdownFreeDay();
+        const options = (res?.data?.data || []).map((item: any) => ({
+          label: item.label,
+          value: item.label,
+        }));
+        setTemplateOptions(options);
+      } catch (error) {
+        console.error("Error fetching template options:", error);
+        setTemplateOptions([]);
+      }
+    };
+    fetchTemplateOptions();
+  }, []);
+
+    // Handle template selection
+  const handleTemplateChange = (value: string) => {
+    setSelectedTemplate(value);
+    
+    if (!value) {
+      // Reset form when template is cleared
+      form.setFieldsValue({
+        template: "",
+        payerName: "",
+        isLocal: "",
+        operator: "",
+        applyDate: null,
+        expireDate: null,
+      });
+      setPayerValue(undefined);
+      return;
+    }
+
+    // Parse template string
+    const parts = value.split("_");
+    if (parts.length < 5) return;
+
+    const [ptnrCode, shipper, isLocal, applyDateStr, expireDateStr] = parts;
+
+    // Parse dates with error handling
+    const applyDate = dayjs(applyDateStr);
+    const expireDate = dayjs(expireDateStr);
+
+    // Set form values
+    form.setFieldsValue({
+      template: value,
+      payerName: shipper,
+      isLocal: isLocal,
+      operator: ptnrCode,
+      applyDate: applyDate.isValid() ? applyDate : null,
+      expireDate: expireDate.isValid() ? expireDate : null,
+    });
+
+    // Update payerValue for InputPayer component
+    setPayerValue(shipper !== "*" ? shipper : "");
   };
 
-  const staticItems = [
-    { ptnrCode: "VLC", shipper: "*", IsLocal: "*", applyDate: "31/03/2024", expireDate: "31/03/2024" },
-    { ptnrCode: "VFC", shipper: "*", IsLocal: "N", applyDate: "31/03/2024", expireDate: "31/03/2024" },
-    { ptnrCode: "VSL", shipper: "*", IsLocal: "L", applyDate: "31/03/2024", expireDate: "31/03/2024" },
-    { ptnrCode: "TLH", shipper: "*", IsLocal: "*", applyDate: "01/12/2023", expireDate: "30/12/2023" },
-  ];
-
-  const options = [
-    { value: "", label: "-- Chọn mẫu cấu hình --" },
-    ...staticItems.map((it) => {
-      const val = formatTemplate(it);
-      return { value: val, label: val };
-    }),
-  ];
-
   useImperativeHandle(ref, () => ({
-    submitForm: () => form.submit(),
+    submitForm: () => {
+      const values = form.getFieldsValue();
+      const { payerName, isLocal, operator, applyDate, expireDate } = values;
+      
+      fetchData(
+        payerName,
+        isLocal,
+        operator,
+        applyDate?.toISOString(),
+        expireDate?.toISOString()
+      );
+    },
     getFormValues: () => form.getFieldsValue(),
     validateForm: async () => {
       try {
@@ -70,7 +155,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
     resetForm: () => {
       form.resetFields();
       setSelectedTemplate("");
+      setPayerValue(undefined);
+      setRowData([]);
     },
+    loading,
+    rowData,
   }));
 
   return (
@@ -78,7 +167,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
       <Form form={form} layout="vertical" className="order-form" disabled={disabled}>
         <Card
           className="order-info-card"
-          title="Mẫu cấu hình"
+          title="Thủ tục - Cấu hình thời gian lưu bãi"
           headStyle={{
             background: "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
             textAlign: "center",
@@ -91,39 +180,31 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
         >
           <Row gutter={16} className="order-form-row">
             <Col span={24}>
-              <span style={{ fontSize: 13, color: "#999", display: "block", margin: "2px 0 8px" }}>
-                ( Hãng KT-Shipper-Nội/Ngoại-Ngày hiệu lực-Ngày hết hạn )
-              </span>
+              <Divider
+                style={{
+                  color: "orange",
+                  margin: 0,
+                  fontWeight: "bold",
+                  borderColor: "orange",
+                }}
+              >
+                Mẫu cấu hình
+              </Divider>
+            </Col>
+            <Col span={24}>
               <Form.Item name="template">
+                <span style={{ fontSize: 13, color: "#999", display: "block", margin: "2px 0 8px" }}>
+                  ( Hãng KT-Shipper-Nội/Ngoại-Ngày hiệu lực-Ngày hết hạn )
+                </span>
                 <Cselect
                   showSearch
                   label="Chọn mẫu cấu hình"
-                  options={options}
                   value={selectedTemplate}
-                  onChange={(val) => {
-                    const v = String(val || "");
-                    setSelectedTemplate(v);
-                    const parts = v.split("__");
-                    const [code, shipper, isLocal, apply, expire] = [
-                      parts[0] || "",
-                      parts[1] || "",
-                      parts[2] || "",
-                      parts[3] || "",
-                      parts[4] || "",
-                    ];
-                    form.setFieldsValue({
-                      ptnrCode: code === "*" ? "" : code,
-                      shipper: shipper === "*" ? "" : shipper,
-                      IsLocal: isLocal === "*" ? "" : isLocal,
-                      applyDate: apply === "*" ? "" : apply,
-                      expireDate: expire === "*" ? "" : expire,
-                    });
-                  }}
+                  onChange={handleTemplateChange}
+                  options={templateOptions}
+                  allowClear
                 />
               </Form.Item>
-              <span style={{ fontSize: 13, color: "#999", display: "block", margin: "2px 0 8px" }}>
-                ( Mặc định: Tất cả [*])
-              </span>
             </Col>
           </Row>
           <Row gutter={16} className="order-form-row">
@@ -143,15 +224,25 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
                   }}
                 />
               </Form.Item>
-
             </Col>
           </Row>
+          <Col span={24}>
+            <Divider
+              style={{
+                color: "orange",
+                fontWeight: "bold",
+                borderColor: "orange",
+              }}
+            >
+              Thông tin hàng hóa
+            </Divider>
+          </Col>
           <Row gutter={16} className="order-form-row">
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="isLocal">
                 <Cselect
                   showSearch
-                  label= {t("isLocal")}
+                  label={t("isLocal")}
                   options={[
                     { value: "L", label: t("domestic") },
                     { value: "F", label: t("foreign") },
@@ -160,38 +251,38 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
                 />
               </Form.Item>
             </Col>
-          </Row>
-          {/* ptnrCode */}
-          <Row gutter={16} className="order-form-row">
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="operator">
-                <Cselect label={t("operator")} />
+                <CoperatorSelect
+                  isOpr
+                  label={t("operator")}
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("operator")}`}
+                />
               </Form.Item>
             </Col>
           </Row>
-
-          {/* applyDate & expireDate */}
-          
           <Row gutter={16} className="order-form-row">
-          <Col span={12} style={{ fontWeight: 600 }}>
-            <Form.Item name="applyDate">
-              <CdatePicker
-                format="YYYY-MM-DD HH:mm:ss"
-                style={{ width: "100%", height: 36 }}
-                label="Ngày hiệu lực"
-                disabled
-              />
-            </Form.Item>
-          </Col>
-          <Col span={12} style={{ fontWeight: 600 }}>
-            <Form.Item name="expireDate">
-              <CdatePicker
-                format="YYYY-MM-DD HH:mm:ss"
-                style={{ width: "100%", height: 36 }}
-                label= "Ngày hết hạn"
-              />
-            </Form.Item>
-          </Col>
+            <Col span={12} >
+              <Form.Item name="applyDate">
+                <CdatePicker
+                  format="YYYY-MM-DD HH:mm"
+                  style={{ width: "100%", height: 36 }}
+                  label={t("applyDate")}
+                  showTime={true}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12} >
+              <Form.Item name="expireDate">
+                <CdatePicker
+                  format="YYYY-MM-DD HH:mm"
+                  style={{ width: "100%", height: 36 }}
+                  label={t("expireDate")}
+                  showTime={true}
+                />
+              </Form.Item>
+            </Col>
           </Row>
         </Card>
       </Form>
