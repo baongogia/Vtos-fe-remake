@@ -7817,7 +7817,10 @@
     "stuffingCont": "Đóng container",
     "unstuffingCont": "Rút container",
     "transferCont": "Sang container",
-    "yardServices": "Dịch vụ bãi"
+    "yardServices": "Dịch vụ bãi",
+    "select": "Chọn",
+    "chooseLeftTableRow": "Vui lòng chọn một dòng trong bảng bên trái trước khi lưu.",
+    "notFoundID": "Không thể xác định được ID của dòng bên trái."
   },
   "mauBieuCuoc": {
     "loaiBieuCuoc": "Loại biểu cước",
