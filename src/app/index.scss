@@ -203,7 +203,7 @@
     }
 
     &.open {
-      transform: translateX(0);
+      transform: translateY(-12%);
       opacity: 1;
     }
     &.closed {

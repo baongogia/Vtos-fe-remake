@@ -6,7 +6,7 @@ import { Button, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import { useEffect, useState } from "react";
 import { IoPersonSharp } from "react-icons/io5";
-import { RiLockPasswordFill, RiLogoutCircleLine } from "react-icons/ri";
+import { RiLockPasswordFill } from "react-icons/ri";
 
 import {
   clearAuthData,
@@ -213,106 +213,7 @@ const Login = () => {
             openCategory ? "open" : "closed"
           }`}
         >
-          <div className="antd-box">
-            <div className="antd-box__header">
-              <div className="antd-box__header-icon">
-                <div className="logout-button" onClick={handleLogOut}>
-                  <RiLogoutCircleLine size={24} />
-                  <span className="logout-text">{t("logout")}</span>
-                </div>
-              </div>
-              <div className="antd-box__title">
-                <div className="title-container">
-                  <div className="title-icon">
-                    <div className="icon-circle">
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                      >
-                        <path
-                          d="M12 2L2 7L12 12L22 7L12 2Z"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M2 17L12 22L22 17"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M2 12L12 17L22 12"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="title-content">
-                    <h2 className="antd-box__text">{t("chooseCategory")}</h2>
-                    <p className="antd-box__text-sub">
-                      {t("pleaseSelectCategory")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="antd-box__header-flex">
-                <div className="header-logout-btn" onClick={handleLogOut}>
-                  <RiLogoutCircleLine size={20} />
-                  <span className="logout-text">{t("logout")}</span>
-                </div>
-                <div className="title-container">
-                  <div className="title-icon">
-                    <div className="icon-circle">
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                      >
-                        <path
-                          d="M12 2L2 7L12 12L22 7L12 2Z"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M2 17L12 22L22 17"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M2 12L12 17L22 12"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="title-content">
-                    <h2 className="antd-box__text">{t("chooseCategory")}</h2>
-                    <p className="antd-box__text-sub">
-                      {t("pleaseSelectCategory")}
-                    </p>
-                  </div>
-                </div>
-                <div className="header-logo"></div>
-              </div>
-            </div>
-            <ChooseCategory />
-          </div>
+          <ChooseCategory />
         </div>
         {/* Wave animation */}
         <div className="wave-container">

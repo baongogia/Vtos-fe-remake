@@ -1604,8 +1604,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                   left: "50%",
                   top: "24%",
                   transform: "translateX(-50%)",
-                  display:
-                    shipModalType === "DefinitionChooseShip" ? "flex" : "none",
+                  display: shipData.shipCD ? "flex" : "none",
                 }}
               >
                 {shipModalType === "DefinitionChooseShip"

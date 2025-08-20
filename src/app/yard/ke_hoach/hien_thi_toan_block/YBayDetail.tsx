@@ -56,6 +56,8 @@ type YBayDetailProps = {
   onRefreshJobData?: () => void;
   // Callback để refresh container data sau khi delete
   onRefreshContainerData?: () => void;
+  // Callback để gọi trực tiếp API assignpos
+  onRefreshAssignPos?: () => void;
   // Callback để xóa container khỏi combinedData dựa trên vị trí
   onRemoveContainerFromData?: (
     positions: Array<{ block: string; bay: string; row: string; tier: string }>
@@ -90,6 +92,7 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
       onRefreshJobTableData,
       onRefreshJobData,
       onRefreshContainerData,
+      onRefreshAssignPos,
       onRemoveContainerFromData,
     },
     ref
@@ -301,14 +304,17 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
       if (isDeleteMode) {
         const actualContainer = filteredData.find(
           (d: any) =>
-            parseInt(d.row) === rowIndex + 1 && 
+            parseInt(d.row) === rowIndex + 1 &&
             parseInt(d.tier) === tierIndex + 1 &&
             !(d as any).isYardPlan // Không phải yard plan
         );
-        
+
         // Nếu có container thực tế, không cho phép delete
         if (actualContainer) {
-          console.log(`Cannot delete actual container at ${rowIndex}-${tierIndex}:`, actualContainer.cntrNo);
+          console.log(
+            `Cannot delete actual container at ${rowIndex}-${tierIndex}:`,
+            actualContainer.cntrNo
+          );
           return;
         }
       }
@@ -334,17 +340,17 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             if (isDeleteMode) {
               const actualContainer = filteredData.find(
                 (d: any) =>
-                  parseInt(d.row) === row + 1 && 
+                  parseInt(d.row) === row + 1 &&
                   parseInt(d.tier) === tier + 1 &&
                   !(d as any).isYardPlan // Không phải yard plan
               );
-              
+
               // Nếu có container thực tế, bỏ qua cell này
               if (actualContainer) {
                 continue;
               }
             }
-            
+
             newHoverRange[getCellKey(row, tier)] = true;
           }
         }
@@ -491,6 +497,23 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
               .then((response) => {
                 console.log(" API Success:", response.data);
                 onBrushCells(pendingBrushData.keys, pendingBrushData.color);
+                if (onRefreshJobTableData) {
+                  onRefreshJobTableData();
+                }
+                if (onRefreshJobData) {
+                  setTimeout(() => {
+                    onRefreshJobData();
+                  }, 100);
+                }
+                if (onRefreshContainerData) {
+                  onRefreshContainerData();
+                }
+                // Gọi fetchContainerAssignPos khi quét hoàn tất
+                if (onRefreshAssignPos) {
+                  setTimeout(() => {
+                    onRefreshAssignPos();
+                  }, 200);
+                }
                 message.success("Lưu kế hoạch thành công!");
               })
               .catch((error) => {
@@ -522,11 +545,11 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
             // Kiểm tra xem có container thực tế không
             const actualContainer = filteredData.find(
               (d: any) =>
-                parseInt(d.row) === row + 1 && 
+                parseInt(d.row) === row + 1 &&
                 parseInt(d.tier) === tier + 1 &&
                 !(d as any).isYardPlan // Không phải yard plan
             );
-            
+
             // Chỉ thêm vào deleteKeys nếu không có container thực tế
             if (!actualContainer) {
               const key = getCellKey(row, tier);
@@ -609,15 +632,10 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
                 ? String(currentIndex * 2 - 1).padStart(2, "0")
                 : String(currentIndex * 2).padStart(2, "0");
 
-            // const bayIdxValue =
-            //   currentIndex === 1
-            //     ? String(currentIndex * 2 - 1)
-            //     : String(currentIndex * 2 - 1 - 1);
-
             // Tạo API data với thông tin tàu mặc định hoặc từ props nếu có
             const apiData: any = {
               shipCD: shipCD || "DEFAULT",
-              shipYear: shipYear || "2024", 
+              shipYear: shipYear || "2024",
               shipVoy: shipVoy || "001",
               block: BLOCK,
               bay: bayValue,
@@ -628,10 +646,6 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
               sz: currentSize,
             };
 
-            console.log(`✅ Adding API data for cell ${key}:`, apiData);
-            console.log(`   - Container data:`, containerData ? containerData.cntrNo : 'No container');
-            console.log(`   - Cell color data:`, cellColorData);
-            console.log(`   - Is yard plan:`, containerData ? (containerData as any).isYardPlan : false);
             deleteApiData.push(apiData);
           }
 
@@ -640,20 +654,12 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
           };
         });
 
-        console.log("DETAILED DELETE ITEMS:", deleteItems);
-        console.log("DELETE API DATA:", deleteApiData);
-
         // Lưu trạng thái trước khi delete (để có thể undo nếu cần)
         const deleteRollbackData = deleteKeys.map((key) => ({
           key,
           previousValue: cellColors[key] || null,
           deleteItem: deleteItems.find((item) => item.cellKey === key),
         }));
-
-        console.log(
-          "Saving delete state for potential undo:",
-          deleteRollbackData
-        );
 
         // Nếu có API data để delete, gọi API trước
         if (deleteApiData.length > 0) {
@@ -663,28 +669,17 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
           deletePlanning(deleteApiData)
             .then((response) => {
               console.log("Delete API Success:", response.data);
-
-              // Sau khi API thành công, cập nhật tất cả dữ liệu liên quan
-              console.log(
-                "🔄 Updating all related data after successful delete..."
-              );
-
               // 1. Cập nhật UI - xóa cell colors
               onDeleteStateChange(deleteRollbackData);
               onBrushCells(deleteKeys, "delete");
 
               // 2. Refresh JobTable container assignment data
               if (onRefreshJobTableData) {
-                console.log(
-                  "🔄 Refreshing JobTable container assignment data..."
-                );
                 onRefreshJobTableData();
               }
 
               // 3. Refresh toàn bộ job data (planQty, remainQty sẽ tự động cập nhật qua useEffect)
               if (onRefreshJobData) {
-                console.log("🔄 Refreshing job data...");
-                // Delay một chút để đảm bảo UI đã cập nhật
                 setTimeout(() => {
                   onRefreshJobData();
                 }, 100);
@@ -695,20 +690,21 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
                 onRemoveContainerFromData &&
                 containerPositionsToRemove.length > 0
               ) {
-                console.log(
-                  "🗑️ Removing containers from combinedData by position:",
-                  containerPositionsToRemove
-                );
                 onRemoveContainerFromData(containerPositionsToRemove);
               }
 
               // 5. Refresh container data nếu cần
               if (onRefreshContainerData) {
-                console.log("🔄 Refreshing container data...");
                 onRefreshContainerData();
               }
 
-              console.log("✅ All data refresh completed after delete");
+              // Gọi fetchContainerAssignPos khi xóa hoàn tất
+              if (onRefreshAssignPos) {
+                setTimeout(() => {
+                  onRefreshAssignPos();
+                }, 200);
+              }
+
               message.success("Xóa kế hoạch thành công!");
             })
             .catch((error) => {
@@ -858,15 +854,25 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
           ) : (
             <>
               {SIZE.type === "sizeMedium" && (
-                <div className="">
+                <div
+                  style={{
+                    width: "70%",
+                  }}
+                >
                   <div className="flex-left">
-                    <div>{cellData?.imExVoy}</div>
+                    <div
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {cellData?.imExVoy}
+                    </div>
                     <div>{cellData?.oprCd}</div>
                   </div>
                   <div className="flex-right">
-                    <div>
-                      {cellData?.weight} {cellData?.status}
-                    </div>
+                    <div>{cellData?.status}</div>
                   </div>
                 </div>
               )}
@@ -1056,11 +1062,10 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
         <div
           className="grid-wrapper"
           style={{
-            // Only apply rotation for 90 degrees, not for 180 and 270
-            transform: deg === 90 ? `rotate(${deg}deg)` : "none",
+            transform:
+              deg === 90 ? `translateX(5px) rotate(${deg}deg)` : "none",
             transformOrigin: "center center",
             transition: "transform 0.3s ease-in-out",
-            // Adjust display direction based on rotation
             flexDirection: deg === 90 || deg === 270 ? "column-reverse" : "row",
             display: "flex",
           }}
@@ -1206,23 +1211,29 @@ const YBayDetail = forwardRef<YBayDetailRef, YBayDetailProps>(
                               : "background-color 0.25s",
                             cursor: (() => {
                               // Ô bị cấm
-                              if (typeof cellColors?.[cellKey] === "object" &&
-                                  cellColors?.[cellKey]?.cellType === "restricted") {
+                              if (
+                                typeof cellColors?.[cellKey] === "object" &&
+                                cellColors?.[cellKey]?.cellType === "restricted"
+                              ) {
                                 return "not-allowed";
                               }
-                              
+
                               // Trong delete mode, kiểm tra container thực tế
                               if (isDeleteMode) {
                                 const actualContainer = filteredData.find(
                                   (d: any) =>
-                                    parseInt(d.row) === rowIndex + 1 && 
+                                    parseInt(d.row) === rowIndex + 1 &&
                                     parseInt(d.tier) === tierIndex + 1 &&
                                     !(d as any).isYardPlan
                                 );
-                                return actualContainer ? "not-allowed" : "crosshair";
+                                return actualContainer
+                                  ? "not-allowed"
+                                  : "crosshair";
                               }
-                              
-                              return isColorBrushMode && selectedColor ? "crosshair" : "default";
+
+                              return isColorBrushMode && selectedColor
+                                ? "crosshair"
+                                : "default";
                             })(),
                           }}
                         >
