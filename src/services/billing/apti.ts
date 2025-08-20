@@ -15,7 +15,6 @@ import { dtoPayment } from "@/model/billing/paymentMethod";
 import { dtoCamRut } from "@/model/billing/camRutDienLanh";
 import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
-import { ServiceAddon } from "@/model/billing/serviceAddon";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -306,25 +305,25 @@ export const getServiceAddon = (
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/billing/danh-muc/service-addon-config${queryString}`;
   if (orderType !== undefined) {
-    url += `?orderType=${orderType}`;
+    url += `&orderType=${orderType}`;
   }
   return api.get(url);
 };
 
 export const getServiceAddonDependent = (
   searchFilter: SearchFilter[] = [],
-  id?: string
+  cjModeCD?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/danh-muc/srv-more-dependent${queryString}`;
-  if (id !== undefined) {
-    url += `&${id}`;
+  let url = `/v1/billing/danh-muc/find-service-for-attach${queryString}`;
+  if (cjModeCD !== undefined) {
+    url += `&cjModeCD=${cjModeCD}`;
   }
   return api.get(url);
 };
 
-export const updateServiceAddon = (id: string, data: ServiceAddon[]) => {
-  return api.put(`/v1/billing/danh-muc/service-addon-config/${id}`, data);
+export const updateServiceAddon = (data: any) => {
+  return api.post("/v1/billing/danh-muc/save-service-addon", data);
 };
 
 //Check vị trí container
