@@ -11,6 +11,11 @@ export const getYardJob = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/mc/cong-viec-bai?${queryString}`);
 };
 
+export const getSoDoBai = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/mc/cong-viec-bai/so-do-bai?${queryString}`);
+};
+
 export const updateYardJob = (id: string, data: dtoYardJob) => {
   return api.put(`/v1/mc/dieu-chinh-bai/${id}`, data);
 };

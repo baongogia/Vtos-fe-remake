@@ -15,7 +15,12 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { dtoYardJob } from "@/model/mc/bai/yardJob";
-import { deteleYardJob, getYardJob, updateYardJob } from "@/services/mc/api";
+import {
+  deteleYardJob,
+  getSoDoBai,
+  getYardJob,
+  updateYardJob,
+} from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -31,6 +36,7 @@ import React, {
 import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import DraggableBayMap from "./components/DraggableBayMap";
+import { getBayMap } from "@/services/so/api";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -46,7 +52,9 @@ const YardJob: React.FC = () => {
   const [blockSelect, setBlockSelect] = useState("");
   const [yardJobID, setYardJobID] = useState("");
   const [selectedSztp, setSelectedSztp] = useState("");
-  const [showBayMap, setShowBayMap] = useState(false); 
+  const [bayData, setBayData] = useState<any>({});
+  const [containerData, setContainerData] = useState<any[]>([]);
+  const [showBayMap, setShowBayMap] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -92,9 +100,59 @@ const YardJob: React.FC = () => {
     setIsYardEditModalVisible(true);
   }, []);
 
-  const handleShowBayMap = useCallback(() => {
+  // Khi bấm sơ đồ bãi, lấy hàng đầu tiên nếu chưa chọn hàng nào
+  const handleShowBayMap = useCallback(async () => {
+    let cBlock = "";
+    let cBay = "";
+    const selectedRows = gridRef.current?.api.getSelectedRows();
+    if (selectedRows && selectedRows.length > 0) {
+      cBlock = selectedRows[0]?.cBlock || "";
+      cBay = selectedRows[0]?.cBay || "";
+    } else if (rowData.length > 0) {
+      cBlock = rowData[0]?.cBlock || "";
+      cBay = rowData[0]?.cBay || "";
+    }
+    if (cBlock) {
+      try {
+        // BayMap
+        const bayMapFilter = [
+          { key: "block", type: FilterOperationType.IContains, value: cBlock },
+        ];
+        if (cBay) {
+          bayMapFilter.push({
+            key: "bay",
+            type: FilterOperationType.IContains,
+            value: cBay,
+          });
+        }
+        const res = await getBayMap(bayMapFilter);
+        setBayData(res.data);
+
+        // Sơ đồ bãi
+        const soDoBaiFilter = [
+          {
+            key: "cBlock",
+            type: FilterOperationType.IContains,
+            value: cBlock,
+          },
+        ];
+        if (cBay) {
+          soDoBaiFilter.push({
+            key: "cBay",
+            type: FilterOperationType.IContains,
+            value: cBay,
+          });
+        }
+        const resCont = await getSoDoBai(soDoBaiFilter);
+        setContainerData(resCont.data.data);
+      } catch (error: any) {
+        showError(error.response.data);
+      }
+    }
     setShowBayMap(true);
-  }, []);
+  }, [rowData]);
+  const { row = "", tier = "" } = bayData || {};
+  const { cBay = "" } = rowData[0] || {};
 
   const handleCloseBayMap = useCallback(() => {
     setShowBayMap(false);
@@ -104,22 +162,25 @@ const YardJob: React.FC = () => {
     filterModalForm.setFieldsValue({ cArea: undefined });
   }, [filterModalForm]);
 
-  const handleBlockChange = useCallback((value: string) => {
-    setBlockSelect(value);
-    filterModalForm.setFieldsValue({
-      cBay: undefined,
-      cRow: undefined,
-      cTier: undefined
-    });
-    handleLocationFieldChange();
-  }, [handleLocationFieldChange, filterModalForm]);
+  const handleBlockChange = useCallback(
+    (value: string) => {
+      setBlockSelect(value);
+      filterModalForm.setFieldsValue({
+        cBay: undefined,
+        cRow: undefined,
+        cTier: undefined,
+      });
+      handleLocationFieldChange();
+    },
+    [handleLocationFieldChange, filterModalForm]
+  );
 
   const handleAreaChange = useCallback(() => {
     filterModalForm.setFieldsValue({
       cBlock: undefined,
       cBay: undefined,
       cRow: undefined,
-      cTier: undefined
+      cTier: undefined,
     });
     setBlockSelect("");
   }, [filterModalForm]);
@@ -139,7 +200,11 @@ const YardJob: React.FC = () => {
       const selectedRows = gridRef.current?.api.getSelectedRows();
       if (selectedRows && selectedRows.length > 0) {
         const rowData = selectedRows[0];
-        const sztp = rowData.isoSztp || rowData.cntrDetail?.localSztp || rowData.cntrDetail?.isoSztp || "";
+        const sztp =
+          rowData.isoSztp ||
+          rowData.cntrDetail?.localSztp ||
+          rowData.cntrDetail?.isoSztp ||
+          "";
         setSelectedSztp(sztp);
         setBlockSelect(rowData.cBlock || "");
         setYardJobID(rowData.id);
@@ -155,6 +220,7 @@ const YardJob: React.FC = () => {
       }
     }
   }, [isYardEditModalVisible, filterModalForm]);
+
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
@@ -229,7 +295,13 @@ const YardJob: React.FC = () => {
   const handleSave = async () => {
     try {
       const formData = filterModalForm.getFieldsValue();
-      if ((!formData.cBlock || !formData.cBay || !formData.cRow || !formData.cTier) && !formData.cArea) {
+      if (
+        (!formData.cBlock ||
+          !formData.cBay ||
+          !formData.cRow ||
+          !formData.cTier) &&
+        !formData.cArea
+      ) {
         showError(t("pleaseEnterLocation"));
         return;
       }
@@ -661,8 +733,8 @@ const YardJob: React.FC = () => {
       <DraggableBayMap
         visible={showBayMap}
         onClose={handleCloseBayMap}
-        containerData={[]}
-        bayData={{ tier: "6", row: "8", bay: "01" }}
+        containerData={containerData}
+        bayData={{ tier: tier, row: row, bay: cBay ?? "" }}
       />
     </div>
   );
