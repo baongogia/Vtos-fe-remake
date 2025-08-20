@@ -31,3 +31,9 @@ export const getPod = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/pod${queryString}`);
 };
+
+//load TT cont
+export const getContCondition = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/dmg-code${queryString}`);
+};
