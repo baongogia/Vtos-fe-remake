@@ -85,6 +85,7 @@ const ProductManifest: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
+  const [selectedShipData, setSelectedShipData] = useState<any>(null);
   const [form] = Form.useForm();
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -336,6 +337,7 @@ const ProductManifest: React.FC = () => {
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip.shipKey);
+    setSelectedShipData(selectedShip);
   };
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
@@ -2128,7 +2130,9 @@ const ProductManifest: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               showExportExcel={true}
-              exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
+              exportFileName={selectedShipData ? 
+                `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}` 
+                : "Mẫu-lược-khai-hàng-hóa"}
               importComponent={importExcelComponent}
               pagination={true}
               total={total}

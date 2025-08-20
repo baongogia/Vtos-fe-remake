@@ -36,8 +36,21 @@ import {
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
 import { createFreeDay, deleteFreeDay, getFreeDay, updateFreeDay } from "@/services/billing/apti";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import type { SearchFilter } from "@/services/search";
 
-const ContainerList: React.FC = () => {
+interface Props {
+  criteria?: {
+    ptnrCode?: string;
+    shipper?: string;
+    isLocal?: string;
+    applyDate?: string;
+    expireDate?: string;
+  };
+  enabled?: boolean;
+}
+
+const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoThoiGianLuuBai[]>([]);
   const t = useTranslations("ThoiGianLuuBai");
@@ -64,10 +77,36 @@ const ContainerList: React.FC = () => {
       })
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+  const fetchData = useCallback(
+    async (shipper?: string, isLocal?: string, ptnrCode?: string, applyDate?: string, expireDate?: string) => {
+      try {
+        const searchFilter: any = [];
+        // Bỏ qua các giá trị "*" wildcard
+        if (shipper && shipper !== "*")
+          searchFilter.push({ key: "shipper", type: FilterOperationType.IContains, value: shipper });
+        if (isLocal && isLocal !== "*")
+          searchFilter.push({ key: "isLocal", type: FilterOperationType.IContains, value: isLocal });
+        if (ptnrCode && ptnrCode !== "*")
+          searchFilter.push({ key: "ptnrCode", type: FilterOperationType.IContains, value: ptnrCode });
+        // DateTime field dùng Eq thay vì IContains
+        if (applyDate)
+          searchFilter.push({ key: "applyDate", type: FilterOperationType.Eq, value: applyDate });
+        if (expireDate)
+          searchFilter.push({ key: "expireDate", type: FilterOperationType.Eq, value: expireDate });
+
+        const res = await getFreeDay(searchFilter);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+        setRowData([]);
+      }
+    },
+    []
+  );
 
   const fetchDataCus = async () => {
     try {
-      const res = await getFreeDay();
+      const res = await getFreeDay(([] as SearchFilter[]));
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
@@ -242,11 +281,15 @@ const ContainerList: React.FC = () => {
     setIsClient(true);
   }, []);
 
+  // fetch when criteria changes
   useEffect(() => {
-    if (isClient) {
-      fetchDataCus();
+    if (!isClient) return;
+    if (!enabled) {
+      setRowData([]);
+      return;
     }
-  }, [isClient]);
+    fetchData(criteria?.shipper, criteria?.isLocal, criteria?.ptnrCode, criteria?.applyDate, criteria?.expireDate);
+  }, [isClient, enabled, JSON.stringify(criteria), fetchData]);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
@@ -448,7 +491,7 @@ const ContainerList: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [editedRows, mes, changedValues, validateRowData, rowData, criteria]);
 
   const handleModalOk = useCallback(
     (count: number) => {
@@ -461,9 +504,15 @@ const ContainerList: React.FC = () => {
             updatedAt: "",
             ptnrCode: "",
             shipper: "",
-            isLocal: "",
+            cargoType: "*",
             applyDate: "",
+            isLocal: "*",
             expireDate: "",
+            sDate: "",
+            eDate: "",
+            iFreeday: "",
+            cntrClass: "",
+            fe: "",
             unitKey: `${Date.now()}_${i}`,
           });
         }

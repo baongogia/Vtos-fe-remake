@@ -43,6 +43,8 @@ import {
   createCamRutDienLanh,
   updateCamRutDienLanh,
 } from "@/services/billing/apti";
+import { getCustomer } from "@/services/ca/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 const CamRutDienLanh: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -57,6 +59,9 @@ const CamRutDienLanh: React.FC = () => {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const [operatorOptions, setOperatorOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -83,6 +88,25 @@ const CamRutDienLanh: React.FC = () => {
     }
   };
 
+  // Fetch operator options for ptnrCode column
+  const fetchOperators = useCallback(async () => {
+    try {
+      const searchFilter = [
+        { key: "isOpr", type: FilterOperationType.Eq, value: true },
+      ];
+      const res = await getCustomer(searchFilter as any);
+      const allData = res?.data?.data || [];
+      setOperatorOptions(
+        allData.map((o: any) => ({
+          value: o.cusCD,
+          label: `${o.cusCD} - ${o.cusName}`,
+        }))
+      );
+    } catch (e) {
+      console.error("Error fetching operators:", e);
+    }
+  }, []);
+
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
@@ -90,7 +114,8 @@ const CamRutDienLanh: React.FC = () => {
 
   useEffect(() => {
     fetchDataCus();
-  }, []);
+    fetchOperators();
+  }, [fetchOperators]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -111,9 +136,9 @@ const CamRutDienLanh: React.FC = () => {
         field: keyof dtoCamRut;
         label: string;
       }> = [
-          { field: "ptnrCode", label: t("ptnrCode") },
-          { field: "rounding", label: t("rounding") },
-        ];
+        { field: "ptnrCode", label: t("ptnrCode") },
+        { field: "rounding", label: t("rounding") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -127,11 +152,11 @@ const CamRutDienLanh: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -146,6 +171,15 @@ const CamRutDienLanh: React.FC = () => {
     }
   }, [itemErrorsFromRedux]);
 
+  const roundingOptions = useMemo(
+    () => [
+      { value: "R1", label: "Làm tròn lên nửa (1/2) giờ" },
+      { value: "R2", label: "Làm tròn lên 1 giờ" },
+      { value: "R3", label: "Làm tròn lên 24 giờ" },
+    ],
+    []
+  );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -154,7 +188,11 @@ const CamRutDienLanh: React.FC = () => {
         headerName: t("ptnrCode"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
-        cellEditorParams: { values: [] },
+        cellEditorParams: { values: operatorOptions },
+        valueFormatter: (params) => {
+          const found = operatorOptions.find((o) => o.value === params.value);
+          return found ? found.label : params.value;
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "ptnrCode", params);
@@ -173,14 +211,18 @@ const CamRutDienLanh: React.FC = () => {
         headerName: t("rounding"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
-        cellEditorParams: { values: [] },
+        cellEditorParams: { values: roundingOptions },
+        valueFormatter: (params) => {
+          const found = roundingOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "rounding", params);
         },
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, roundingOptions, operatorOptions]
   );
 
   useEffect(() => {

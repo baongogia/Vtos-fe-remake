@@ -193,40 +193,30 @@ const Service: React.FC = () => {
         field: "isLoLo",
         headerName: t("isLoLo"),
         editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor", 
         cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isLoLo", params);
-        },
       },
       {
         field: "isShipSRV",
         headerName: t("isShipSRV"),
         editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor", 
         cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isShipSRV", params);
-        },
       },
       {
         field: "isYardSRV",
         headerName: t("isYardSRV"),
         editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor", 
         cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isYardSRV", params);
-        },
       },
       {
         field: "isChkCFS",
         headerName: t("isChkCFS"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: ["Đóng", "Rút", "Sang cont"],
-        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "isChkCFS", params);
@@ -237,21 +227,17 @@ const Service: React.FC = () => {
         headerName: t("isNonContSrv"),
         editable: true,
         flex: 1.1,
-        cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isNonContSrv", params);
-        },
+          cellStyle: { display: "flex", justifyContent: "center" },
+          cellEditor: "agCheckboxCellEditor", 
+          cellRenderer: "agCheckboxCellRenderer",
       },
       {
         field: "isClean",
         headerName: t("isClean"),
         editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor", 
         cellRenderer: "agCheckboxCellRenderer",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isClean", params);
-        },
       },
     ],
     [t, itemErrorCellStyle]
