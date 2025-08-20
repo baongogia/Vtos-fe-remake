@@ -7925,7 +7925,9 @@
     "stuffingCont": "Container stuffing",
     "unstuffingCont": "Container unstuffing",
     "transferCont": "Container transfer",
-    "yardServices": "Yard services"
+    "yardServices": "Yard services",
+    "chooseLeftTableRow": "Please select a row on the left table before saving.",
+    "notFoundID": "Cannot determine left row id."
   },
   "mauBieuCuoc": {
     "loaiBieuCuoc": "Tariff Type",
