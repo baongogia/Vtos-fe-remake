@@ -175,6 +175,14 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
         placeholder={t("selectEquipment")}
         value={inputValue}
         className="input-container"
+        readOnly
+        inputMode="none"
+        onMouseDown={(e) => {
+          e.preventDefault();
+        }}
+        onFocus={(e) => {
+          e.target.blur();
+        }}
         onClick={showModal}
         onChange={handleInputChange}
         prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}

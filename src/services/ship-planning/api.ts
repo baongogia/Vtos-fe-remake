@@ -455,3 +455,44 @@ export const printOutBound = (
 export const deleteShipDetail = (id: string) => {
   return api.delete(`/v1/ship-planning/thong-tin-tau/${id}`);
 };
+
+export const addDesignSodobay = (shipCD: string, data: any) => {
+  return api.post(
+    `/v1/ship-planning/thiet-ke-so-do-bay/ham-khoang/${shipCD}`,
+    data
+  );
+};
+
+// [
+//   {
+//     "unitKey": "",
+//     "bayAmount": "01",
+//     "maxHoldTier": 3,
+//     "hatchAmount": 2
+//   }
+// ]
+
+export const updateDesignSodobay = (data: any) => {
+  return api.put(`/v1/ship-planning/thiet-ke-so-do-bay/ham-khoang`, data);
+};
+
+// [
+//   {
+//     "bayHatchId": "1",
+//     "bayAmount": "01",
+//     "maxHoldTier": 3,
+//     "hatchAmount": 2
+//   }
+// ]
+
+export const deleteDesignSodobay = (data: any) => {
+  return api.delete("/v1/ship-planning/delete-bay", { data });
+};
+
+// {
+//   "bayHatchIds": [
+//     1,
+//     2,
+//     3
+//   ]
+// }

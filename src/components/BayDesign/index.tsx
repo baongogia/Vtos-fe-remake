@@ -475,6 +475,15 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
         className="print-container"
         // style={{scale: 0.4}}
       >
+        {/* Ship Information Header */}
+        <div className="ship-info-header">
+          <div className="ship-info-simple">
+            {shipData.shipData?.shipName || "N/A"} -{" "}
+            {shipData.shipData?.shipCD || "N/A"} -{" "}
+            {shipData.shipData?.oprCD || "N/A"}
+          </div>
+        </div>
+
         <div className="print-container__couple-bay">
           {bayPairs.map((selectedBay, colIndex) => (
             <div
