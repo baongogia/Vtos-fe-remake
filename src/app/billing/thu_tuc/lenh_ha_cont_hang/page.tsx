@@ -6,7 +6,7 @@ import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import ContainerList, { ContainerListRef } from "./containerList";
 import ActachedServices from "./actachedServices";
@@ -14,8 +14,9 @@ import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import { PrintAllTemplates } from "./PrintAllTemplates";
 import FeeCalculation from "./feeCalculation";
-import { createLenhHaContHang } from "@/services/billing/apti";
+import { createLenhHaContHang, getPrintOrder } from "@/services/billing/apti";
 import { PayerData } from "@/model/billing/payerData";
+import TemplateInvoice from "./TemplateInvoice";
 
 const orderData = {
   orderCode: "2508120002",
@@ -116,10 +117,10 @@ export default function UnloadCont() {
 
   const filterRef = useRef<FilterRef>(null);
   const listRef = useRef<ContainerListRef>(null);
-  const [orderCode, setOrderCode] = useState<string>("");
+  const [pincode, setPincode] = useState<string>("");
 
   const componentRef = React.useRef(null);
-
+  const invoiceRef = React.useRef(null);
   // const [formData, setFormData] = useState<any>(null);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
   const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
@@ -194,46 +195,46 @@ export default function UnloadCont() {
   const handleNext = async () => {
     if (currentStep === 0) {
       try {
-        const errors: string[] = [];
+        // const errors: string[] = [];
 
-        // 1. Kiểm tra filter form validation
-        const isFilterValid = await filterRef.current?.validateForm();
-        if (!isFilterValid) {
-          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
-        }
+        // // 1. Kiểm tra filter form validation
+        // const isFilterValid = await filterRef.current?.validateForm();
+        // if (!isFilterValid) {
+        //   errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+        // }
 
-        // 2. Kiểm tra filter form values
-        const filterFormValues = filterRef.current?.getFormValues();
-        if (!filterFormValues?.shipKey) {
-          errors.push("chọn tàu");
-        }
-        if (!filterFormValues?.shipper) {
-          errors.push("nhập thông tin chủ hàng");
-        }
+        // // 2. Kiểm tra filter form values
+        // const filterFormValues = filterRef.current?.getFormValues();
+        // if (!filterFormValues?.shipKey) {
+        //   errors.push("chọn tàu");
+        // }
+        // if (!filterFormValues?.shipper) {
+        //   errors.push("nhập thông tin chủ hàng");
+        // }
 
-        // 3. Kiểm tra container list có dữ liệu
-        if (!containerListData || containerListData.length === 0) {
-          errors.push("thêm ít nhất một container");
-        }
+        // // 3. Kiểm tra container list có dữ liệu
+        // if (!containerListData || containerListData.length === 0) {
+        //   errors.push("thêm ít nhất một container");
+        // }
 
-        // 4. Validate container list rows
-        const isContainerListValid = listRef.current?.validateRows();
-        if (!isContainerListValid) {
-          errors.push("nhập đầy đủ thông tin cho tất cả container");
-        }
+        // // 4. Validate container list rows
+        // const isContainerListValid = listRef.current?.validateRows();
+        // if (!isContainerListValid) {
+        //   errors.push("nhập đầy đủ thông tin cho tất cả container");
+        // }
 
-        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
-        const hasValidationErrors = listRef.current?.hasValidationErrors();
-        if (hasValidationErrors) {
-          errors.push("sửa các lỗi validation trong danh sách container");
-        }
+        // // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        // const hasValidationErrors = listRef.current?.hasValidationErrors();
+        // if (hasValidationErrors) {
+        //   errors.push("sửa các lỗi validation trong danh sách container");
+        // }
 
-        // Hiển thị tất cả lỗi cùng một lúc
-        if (errors.length > 0) {
-          const errorMessage = errors.join("\n,");
-          showWarning(`Vui lòng ${errorMessage}`);
-          return;
-        }
+        // // Hiển thị tất cả lỗi cùng một lúc
+        // if (errors.length > 0) {
+        //   const errorMessage = errors.join("\n,");
+        //   showWarning(`Vui lòng ${errorMessage}`);
+        //   return;
+        // }
 
         // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
@@ -266,48 +267,74 @@ export default function UnloadCont() {
   };
 
   const handlePaymentComplete = (generatedOrderCode: string) => {
-    setOrderCode(generatedOrderCode);
+    setPincode(generatedOrderCode); // Lưu pincode
   };
 
   const handleCreateNewOrder = () => {
-    // Reset tất cả state về trạng thái ban đầu
     setSelectedShipKey("");
     setSelectedPayer("");
     setSelectedShipper("");
     setContainerListData([]);
-    setCurrentStep(0); // Quay về bước đầu tiên (step 0)
-    setOrderCode("");
-    setIsOrderSaved(false); // Reset trạng thái đã lưu
+    setCurrentStep(0); 
+    setPincode("");
+    setIsOrderSaved(false); 
     setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setCurrentPaymentType("M"); // Reset về mặc định "Thu ngay"
+    setCurrentPaymentType("M");
 
-    // Reset form trong filterRef nếu có
     if (filterRef.current) {
       filterRef.current.resetForm?.();
     }
 
-    // Reset container list nếu có
     if (listRef.current) {
       listRef.current.resetData?.();
     }
   };
+  const fetchPrintData = async (pincodes: string[]) => {
+    try {
+      if (pincodes.length === 0) {
+        return;
+      }
+      const res = await getPrintOrder(pincodes);
+      console.log("DataPrint", res.data);
+    } catch (error) {
+      console.error("Lỗi khi lấy dữ liệu in:", error);
+    }
+  };
 
-  // Hàm in lệnh giao nhận container (template gốc)
+  useEffect(() => {
+    if (pincode) {
+      fetchPrintData([pincode]); 
+    }
+  }, [pincode]);
+
   const handlePrintSingleOrder = () => {
-    setTemplateType("order"); // Set template type trước khi in
+    setTemplateType("order");
     setTimeout(() => {
       printFn();
     }, 100);
   };
 
-  // Hàm in phiếu lệnh nâng hạ container (template mới)
   const handlePrintOrderList = () => {
-    setTemplateType("lift"); // Set template type trước khi in
+    setTemplateType("lift");
     setTimeout(() => {
       printFn();
     }, 100);
   };
+
+  const handlePrintInvoice = useReactToPrint({
+    contentRef: invoiceRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    `,
+  });
 
   const handleSaveOrder = async () => {
     if (!selectedPayerItem) {
@@ -321,7 +348,7 @@ export default function UnloadCont() {
     const res = await createLenhHaContHang(payloadWithShipKey);
     setIsOrderSaved(true);
     const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
-    setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
+    setPincode(pinCode); // Lưu pincode để hiển thị và in
     setCurrentStep(3); // Chuyển đến step 3
   };
 
@@ -362,10 +389,11 @@ export default function UnloadCont() {
           return (
             <>
               <PaymentComplete
-                orderCode={orderCode}
+                orderCode={pincode}
                 onCreateNew={handleCreateNewOrder}
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
+                onPrintInvoice={handlePrintInvoice}
                 title="LỆNH ĐÃ ĐƯỢC LƯU!"
                 subtitle="Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
               />
@@ -375,8 +403,9 @@ export default function UnloadCont() {
                   ref={componentRef}
                   orderData={orderData}
                   orderDataList={liftOrderData}
-                  templateType={templateType} // Sử dụng state động
+                  templateType={templateType}
                 />
+                <TemplateInvoice ref={invoiceRef} />
               </div>
             </>
           );
@@ -393,7 +422,7 @@ export default function UnloadCont() {
                 size="large"
                 onClick={() => {
                   const finalPinCode = `PIN_${Date.now()}`;
-                  setOrderCode(finalPinCode);
+                  setPincode(finalPinCode); // Lưu pincode
                   setIsOrderSaved(true); // Đánh dấu đã hoàn thành thanh toán
                 }}
               >

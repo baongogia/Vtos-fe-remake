@@ -611,7 +611,7 @@ export default function ActachedServices({
                 />
               </div>
               <div className="info-item">
-                <span className="label">Email:</span>
+                <span className="label">HTTT:</span>
                 <Select
                   options={[
                     { value: "C", label: "Thu sau" },

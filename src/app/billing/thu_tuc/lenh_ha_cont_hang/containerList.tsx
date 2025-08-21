@@ -671,7 +671,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           }
         });
       }
-    }, [checkContainerField]);
+    }, []);
 
     const columnDefs: ColDef[] = useMemo(
       () => [
