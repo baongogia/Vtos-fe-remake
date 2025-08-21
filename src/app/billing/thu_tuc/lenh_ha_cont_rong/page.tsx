@@ -5,10 +5,11 @@ import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerAttachService } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
-import { createLenhHaContRong } from "@/services/billing/apti";
+import { createLenhHaContRong, getPrintOrder } from "@/services/billing/apti";
+import { PrintOrderItem } from "@/model/billing/printOrder";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import ActachedServices from "./actachedServices";
 import ContainerList, { ContainerListRef } from "./containerList";
@@ -18,91 +19,7 @@ import "./index.scss";
 import { PrintAllTemplates } from "./PrintAllTemplates";
 import TemplateInvoice from "./TemplateInvoice";
 
-const orderData = {
-  orderCode: "2508120002",
-  issueDate: "12/08/2025 13:57",
-  expiryDate: "15/08/2025",
-  deliverTo: "Company ABC",
-  billBookingNo: "123456",
-  validTo: "Lưu bãi",
-  vesselName: "5ANHEMSIEUNHAN",
-  voyageNo: "AQQA121/AQQA421",
-  etaEtd: "10/08/2025 09:28",
-  operator: "SGL",
-  invoiceNo: "INV001",
-  receivingMethod: "HẠ BÃI",
-  placeStopOff: "Warehouse A",
-  localForeign: "Nội",
-  freeFreeTime: "7 days",
-  signaturePersonName: "PHONGTQ",
-  containers: [
-    {
-      cntrNo: "MSCU6639870",
-      size: "22G0",
-      location: "Block A",
-      sealNumber: "12345",
-      weight: "2.00",
-      commodityType: "EMPTY FLATRACK",
-      remark: "Good condition",
-    },
-    {
-      cntrNo: "MSCU6639871",
-      size: "22G0",
-      location: "Block A",
-      sealNumber: "12345",
-      weight: "2.00",
-      commodityType: "EMPTY FLATRACK",
-      remark: "Good condition",
-    },
-  ],
-};
-const liftOrderData = {
-  soLenhGiaoNhan: "2508160001",
-  soBillBooking: "7",
-  phuongAn: "HA BAI",
-  kieuThanhToan: "CREDIT",
-  hangKhaiThac: "SGM",
-  ngay: "16/08/2025 02:14",
-  hieuUocDen: "",
-  phuongXa: "XE",
-  phuocGiaoNhan: "PHONGTQ",
-  phatHanhBoi: "",
-  noiDongRoi: "",
-  chiTietChuHang: {
-    chuHang: "abc",
-    diaChi: "APL VIET NAM",
-    ghiChu: "",
-  },
-  chiTietTau: {
-    tenTau: "5ANHEMSIEUNHAN",
-    chuyenBayDau: "AQQA121/AQQA421",
-    ngayKetThuc: "11/08/2025 10:54",
-  },
-  thongTinContainer: {
-    rong20: 0,
-    hang20: 2,
-    rong40: 0,
-    hang40: 0,
-  },
-  containers: [
-    {
-      container: "HAPP2086455",
-      szTp: "22G0",
-      fe: "F",
-      ngayBay: "",
-      hangHoa: "good",
-      trongLuong: "12000",
-      nhip: "",
-      tmdc: "",
-      pol: "VNTTS",
-      pod: "VNBNG",
-      fnd: "VNBNG",
-      seal: "",
-      position: "11",
-    },
-  ],
-  nguoiPhatHanh: "PHONGTQ",
-};
+// Dữ liệu in sẽ lấy từ API khi có orderCode
 
 export default function LenhCapCongRong() {
   const t = useTranslations("UnloadCont");
@@ -118,9 +35,146 @@ export default function LenhCapCongRong() {
   const filterRef = useRef<FilterRef>(null);
   const listRef = useRef<ContainerListRef>(null);
   const [orderCode, setOrderCode] = useState<string>("");
+  const [orderPrintData, setOrderPrintData] = useState<any>(null);
+  const [liftData, setLiftData] = useState<any>(null);
 
   const componentRef = React.useRef(null);
   const invoiceRef = React.useRef(null);
+  const formatDateTime = (iso?: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const dd = d.getDate().toString().padStart(2, "0");
+    const mm = (d.getMonth() + 1).toString().padStart(2, "0");
+    const yyyy = d.getFullYear();
+    const hh = d.getHours().toString().padStart(2, "0");
+    const min = d.getMinutes().toString().padStart(2, "0");
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+  };
+
+  const formatDateOnly = (iso?: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const dd = d.getDate().toString().padStart(2, "0");
+    const mm = (d.getMonth() + 1).toString().padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  };
+
+  const mapPrintItemsToOrderData = useCallback((items: PrintOrderItem[]) => {
+    if (!items || items.length === 0) return null;
+    const f = items[0];
+    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)].filter(Boolean).join(" / ");
+    return {
+      orderCode: f.orderNo || "",
+      issueDate: formatDateTime(f.issueDate),
+      expiryDate: formatDateOnly(f.expDate),
+      deliverTo: f.cusName || f.shipperName || "",
+      billBookingNo: f.bookingNo || "",
+      validTo: formatDateOnly(f.expDate),
+      vesselName: f.shipName || "",
+      voyageNo: f.imExVoy || "",
+      etaEtd,
+      operator: f.oprCode || "",
+      invoiceNo: f.invNo || f.draftInvNo || "",
+      receivingMethod: f.dMethodCd || "",
+      placeStopOff: f.retLocation || "",
+      localForeign: f.isLocal || "",
+      freeFreeTime: f.freeDay || "",
+      signaturePersonName: f.nameDd || "",
+      containers: items.map((it) => ({
+        cntrNo: it.cntrNo || "",
+        size: it.isoSztp || "",
+        location: it.yardPosition || "",
+        sealNumber: it.sealNo || "",
+        weight: it.cmdWeight || "",
+        commodityType: it.cargoType || "",
+        remark: it.remark || "",
+      })),
+    };
+  }, []);
+
+  const mapPrintItemsToLiftData = useCallback((items: PrintOrderItem[]) => {
+    if (!items || items.length === 0) return null;
+    const f = items[0];
+
+    const is20 = (sz?: string | null) => (sz ?? "").startsWith("2");
+    const is40 = (sz?: string | null) => (sz ?? "").startsWith("4");
+    const isEmpty = (fe?: string | null) => (fe ?? "").toUpperCase() === "E";
+
+    const counts = items.reduce(
+      (acc, it) => {
+        if (is20(it.isoSztp)) {
+          if (isEmpty(it.status)) acc.rong20 += 1; else acc.hang20 += 1;
+        } else if (is40(it.isoSztp)) {
+          if (isEmpty(it.status)) acc.rong40 += 1; else acc.hang40 += 1;
+        }
+        return acc;
+      },
+      { rong20: 0, rong40: 0, hang20: 0, hang40: 0 }
+    );
+
+    const paymentLabel = (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
+    const transportLabel = (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
+
+    return {
+      soLenhGiaoNhan: f.orderNo || f.pinCode || "",
+      soBillBooking: f.bookingNo || "",
+      phuongAn: f.dMethodCd || "",
+      kieuThanhToan: paymentLabel,
+      hangKhaiThac: f.oprCode || "",
+      ngay: formatDateTime(f.issueDate),
+      hieuUocDen: formatDateOnly(f.expDate),
+      phuongXa: transportLabel,
+      phuocGiaoNhan: f.dMethodCd || "",
+      phatHanhBoi: f.nameDd || "",
+      noiDongRoi: f.retLocation || "",
+      chiTietChuHang: {
+        chuHang: f.cusName || f.shipperName || "",
+        daiDienBoi: f.nameDd || "",
+        soCMND: f.personalId || "",
+        diaChi: f.address || "",
+        ghiChu: f.note || "",
+      },
+      chiTietTau: {
+        tenTau: f.shipName || "",
+        chuyenBayDau: f.imExVoy || "",
+        ngayKetThuc: formatDateTime(f.berthDate),
+      },
+      thongTinContainer: counts,
+      containers: items.map((it) => ({
+        container: it.cntrNo || "",
+        szTp: it.isoSztp || "",
+        fe: (it.status || "").toUpperCase(),
+        ngayBay: formatDateTime(it.dateIn),
+        hangHoa: it.cargoType || "",
+        trongLuong: it.cmdWeight || "",
+        nhip: "",
+        tmdc: "",
+        pol: it.pol || "",
+        pod: it.pod || "",
+        fnd: it.fpod || "",
+        seal: it.sealNo || "",
+        position: it.yardPosition || "",
+      })),
+      nguoiPhatHanh: f.nameDd || "",
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!orderCode) return;
+    (async () => {
+      try {
+        const res = await getPrintOrder(orderCode);
+        const items: PrintOrderItem[] = res.data;
+        const mapped = mapPrintItemsToOrderData(items);
+        const mappedLift = mapPrintItemsToLiftData(items);
+        setOrderPrintData(mapped);
+        setLiftData(mappedLift);
+      } catch (error) {
+        console.error("Lỗi khi lấy dữ liệu in:", error);
+      }
+    })();
+  }, [orderCode, mapPrintItemsToOrderData, mapPrintItemsToLiftData]);
 
   // const [formData, setFormData] = useState<any>(null);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
@@ -197,7 +251,7 @@ export default function LenhCapCongRong() {
         // 1. Kiểm tra filter form validation
         const isFilterValid = await filterRef.current?.validateForm();
         if (!isFilterValid) {
-          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+          errors.push("nhập đầy đủ thông tin!!!");
         }
 
         // 2. Kiểm tra filter form values
@@ -230,7 +284,6 @@ export default function LenhCapCongRong() {
           return;
         }
 
-        // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
       } catch (error) {
         showError("Có lỗi xảy ra khi kiểm tra dữ liệu");
@@ -251,12 +304,10 @@ export default function LenhCapCongRong() {
 
   const handlePrev = () => {
     if (currentStep > 0) {
-      // Nếu đang ở step 3 (xác nhận) và đã thanh toán thành công, quay về step 0 và clear hết
       if (currentStep === 3 && (isOrderSaved || isPaymentCompleted)) {
         handleCreateNewOrder();
       } else {
         setCurrentStep(currentStep - 1);
-        // Reset trạng thái đã lưu khi quay lại từ step xác nhận
         if (currentStep === 3) {
           setIsOrderSaved(false);
           setIsPaymentCompleted(false);
@@ -266,23 +317,20 @@ export default function LenhCapCongRong() {
   };
 
   const handleCreateNewOrder = () => {
-    // Reset tất cả state về trạng thái ban đầu
     setSelectedPayer("");
     setContainerListData([]);
-    setCurrentStep(0); // Quay về bước đầu tiên (step 0)
+    setCurrentStep(0);
     setOrderCode("");
-    setIsOrderSaved(false); // Reset trạng thái đã lưu
-    setIsPaymentCompleted(false); // Reset trạng thái thanh toán
+    setIsOrderSaved(false);
+    setIsPaymentCompleted(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setCurrentPaymentType("C"); // Reset về mặc định "Thu ngay"
+    setCurrentPaymentType("C"); 
 
-    // Reset form trong filterRef nếu có
     if (filterRef.current) {
       filterRef.current.resetForm?.();
     }
 
-    // Reset container list nếu có
     if (listRef.current) {
       listRef.current.resetData?.();
     }
@@ -372,6 +420,7 @@ export default function LenhCapCongRong() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
+                paymentType={currentPaymentType}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
@@ -387,9 +436,9 @@ export default function LenhCapCongRong() {
               <div className="displayNone">
                 <PrintAllTemplates
                   ref={componentRef}
-                  orderData={orderData}
-                  orderDataList={liftOrderData}
-                  templateType={templateType} // Sử dụng state động
+                  orderData={orderPrintData}
+                  orderDataList={liftData}
+                  templateType={templateType}
                 />
                 <TemplateInvoice ref={invoiceRef} />
               </div>

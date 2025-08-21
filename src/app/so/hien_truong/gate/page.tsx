@@ -19,7 +19,11 @@ import {
   saveGateIn,
   saveGateOut,
 } from "@/services/so/api";
-import { getBayByBlock, getRowByBlock, getTierByBlock } from "@/services/selectTableApi";
+import {
+  getBayByBlock,
+  getRowByBlock,
+  getTierByBlock,
+} from "@/services/selectTableApi";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -50,6 +54,7 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
+import { checkGatePos } from "@/services/so/api";
 import "./style.scss";
 
 type ContainerInOutInfo = {
@@ -97,7 +102,9 @@ export default function Page() {
   const [isMobile, setIsMobile] = useState(false);
 
   // States for block, bay, row, tier data
-  const [blockOptions, setBlockOptions] = useState<{ value: string; label: string }[]>([]);
+  const [blockOptions, setBlockOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [bayOptions, setBayOptions] = useState<string[]>([]);
   const [rowOptions, setRowOptions] = useState<string[]>([]);
   const [tierOptions, setTierOptions] = useState<string[]>([]);
@@ -167,30 +174,33 @@ export default function Page() {
     }
   }, []);
 
-  const loadBayRowTierData = useCallback(async (block: string) => {
-    if (!block) {
-      setBayOptions([]);
-      setRowOptions([]);
-      setTierOptions([]);
-      return;
-    }
-    try {
-      const sztp = containerDetailSelected?.isoSztp || "";
-      const [bayResponse, rowResponse, tierResponse] = await Promise.all([
-        getBayByBlock(block, sztp),
-        getRowByBlock(block),
-        getTierByBlock(block),
-      ]);
-      setBayOptions(bayResponse.data);
-      setRowOptions(rowResponse.data);
-      setTierOptions(tierResponse.data);
-    } catch (error) {
-      console.error("Error loading bay, row, tier data:", error);
-      setBayOptions([]);
-      setRowOptions([]);
-      setTierOptions([]);
-    }
-  }, [containerDetailSelected?.isoSztp]);
+  const loadBayRowTierData = useCallback(
+    async (block: string) => {
+      if (!block) {
+        setBayOptions([]);
+        setRowOptions([]);
+        setTierOptions([]);
+        return;
+      }
+      try {
+        const sztp = containerDetailSelected?.isoSztp || "";
+        const [bayResponse, rowResponse, tierResponse] = await Promise.all([
+          getBayByBlock(block, sztp),
+          getRowByBlock(block),
+          getTierByBlock(block),
+        ]);
+        setBayOptions(bayResponse.data);
+        setRowOptions(rowResponse.data);
+        setTierOptions(tierResponse.data);
+      } catch (error) {
+        console.error("Error loading bay, row, tier data:", error);
+        setBayOptions([]);
+        setRowOptions([]);
+        setTierOptions([]);
+      }
+    },
+    [containerDetailSelected?.isoSztp]
+  );
 
   const handleFetchGate = useCallback(async () => {
     try {
@@ -568,10 +578,10 @@ export default function Page() {
             area: allData.area ?? "",
           };
         });
-        
+
         setSelectedBlock(allData.block);
         setSelectedBay(allData.bay);
-        setSelectedRow(allData.row );
+        setSelectedRow(allData.row);
         setSelectedTier(allData.tier);
         showSuccess(t("success.containerInfoLoaded"));
       }
@@ -656,15 +666,21 @@ export default function Page() {
           showWarning(t("noData"));
         }
       } else {
-        showWarning(
-          t("checkInfo.pleaseEnterAtLeastOneOfTheFields")
-        );
+        showWarning(t("checkInfo.pleaseEnterAtLeastOneOfTheFields"));
       }
     } catch (error: any) {
       showError(t("errorFetchingGateData"));
       console.error("Error fetching gate data:", error);
     }
   };
+
+  function isEmpty(val: any) {
+    return (
+      val === undefined ||
+      val === null ||
+      (typeof val === "string" && val.trim() === "")
+    );
+  }
 
   const handleOpenGate = async (containerDetail: any) => {
     console.log("containerDetail", containerDetail);
@@ -676,12 +692,12 @@ export default function Page() {
     const currentDetail = containerDetailSelected || containerDetail;
 
     if (
-      !currentDetail.truckNo ||
-      !currentDetail.trailerWeight ||
-      !currentDetail.allowedTrailerWeight ||
-      !currentDetail.trailersNumber ||
-      !currentDetail.romoocWeight ||
-      !currentDetail.allowedRomoocWeight
+      isEmpty(currentDetail.truckNo) ||
+      isEmpty(currentDetail.trailersNumber) ||
+      isEmpty(currentDetail.trailerWeight) ||
+      isEmpty(currentDetail.allowedTrailerWeight) ||
+      isEmpty(currentDetail.romoocWeight) ||
+      isEmpty(currentDetail.allowedRomoocWeight)
     ) {
       showError(t("pleaseEnterTruckInfo"));
       return;
@@ -804,6 +820,26 @@ export default function Page() {
   }, []);
 
   // Đổi useEffect thành useLayoutEffect cho slider tab
+
+  useEffect(() => {
+    const run = async () => {
+      if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier) return;
+      try {
+        const res = await checkGatePos(selectedBlock, selectedBay, selectedRow, selectedTier);
+        if (res.status !== 204) {
+          showWarning(t("invalidPosition"));
+          setSelectedBlock("");
+          setSelectedBay("");
+          setSelectedRow("");
+          setSelectedTier("");
+        }
+      } catch {
+        showWarning(t("invalidPosition"));
+      }
+    };
+    run();
+  }, [selectedBlock, selectedBay, selectedRow, selectedTier]);
+  
   useLayoutEffect(() => {
     if (tabBarRef.current) {
       const tabNodes = tabBarRef.current.querySelectorAll(".custom-tab");
@@ -1544,7 +1580,10 @@ export default function Page() {
                           >
                             <Cselect
                               label={t("queryInfo.bay")}
-                              options={bayOptions.map(item => ({ value: item, label: item }))}
+                              options={bayOptions.map((item) => ({
+                                value: item,
+                                label: item,
+                              }))}
                               value={selectedBay}
                               onChange={(value) => setSelectedBay(value)}
                               allowClear
@@ -1559,7 +1598,10 @@ export default function Page() {
                           >
                             <Cselect
                               label={t("queryInfo.row")}
-                              options={rowOptions.map(item => ({ value: item, label: item }))}
+                              options={rowOptions.map((item) => ({
+                                value: item,
+                                label: item,
+                              }))}
                               value={selectedRow}
                               onChange={(value) => setSelectedRow(value)}
                               allowClear
@@ -1574,7 +1616,10 @@ export default function Page() {
                           >
                             <Cselect
                               label={t("queryInfo.tier")}
-                              options={tierOptions.map(item => ({ value: item, label: item }))}
+                              options={tierOptions.map((item) => ({
+                                value: item,
+                                label: item,
+                              }))}
                               value={selectedTier}
                               onChange={(value) => setSelectedTier(value)}
                               allowClear
@@ -1723,6 +1768,13 @@ export default function Page() {
                               value={
                                 containerDetailSelected?.trailerWeight ?? ""
                               }
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setContainerDetailSelected((prev) => ({
+                                  ...prev,
+                                  trailerWeight: value,
+                                }));
+                              }}
                             />
                           </Col>
                           <Col
@@ -1739,6 +1791,13 @@ export default function Page() {
                                 containerDetailSelected?.allowedTrailerWeight ??
                                 ""
                               }
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setContainerDetailSelected((prev) => ({
+                                  ...prev,
+                                  allowedTrailerWeight: value,
+                                }));
+                              }}
                             />
                           </Col>
                         </Row>
@@ -1798,6 +1857,13 @@ export default function Page() {
                               value={
                                 containerDetailSelected?.romoocWeight ?? ""
                               }
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setContainerDetailSelected((prev) => ({
+                                  ...prev,
+                                  romoocWeight: value,
+                                }));
+                              }}
                             />
                           </Col>
                           <Col
@@ -1814,6 +1880,13 @@ export default function Page() {
                                 containerDetailSelected?.allowedRomoocWeight ??
                                 ""
                               }
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setContainerDetailSelected((prev) => ({
+                                  ...prev,
+                                  allowedRomoocWeight: value,
+                                }));
+                              }}
                             />
                           </Col>
                         </Row>
@@ -1953,7 +2026,9 @@ export default function Page() {
                               <CDmgCodeSelect
                                 key={contStatusKey}
                                 style={{ width: "100%", height: 36 }}
-                                value={containerDetailSelected?.contCondition ?? ""}
+                                value={
+                                  containerDetailSelected?.contCondition ?? ""
+                                }
                                 onChange={async (value: string) => {
                                   // Update container detail with selected value
                                   setContainerDetailSelected((prev) => ({
@@ -1981,7 +2056,9 @@ export default function Page() {
                                         "Error calling getEquPosition:",
                                         error
                                       );
-                                      showError(t("errorFetchingEquipmentPosition"));
+                                      showError(
+                                        t("errorFetchingEquipmentPosition")
+                                      );
                                     }
                                   }
                                 }}

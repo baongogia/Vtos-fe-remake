@@ -844,6 +844,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           field: "vgm",
           headerName: "VGM",
           cellEditor: "agCheckboxCellEditor",
+          cellStyle: { display: "flex", justifyContent: "center" },
           cellRenderer: (params: any) => {
             const checked = params.data.vgm;
             return (
@@ -1243,7 +1244,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               fpod: "",
               cargoTypeCD: "",
               cmdCd: "",
-              vgm: "false",
               cmdWeight: "",
               sealNo: "",
               sealNo1: "",
@@ -1262,6 +1262,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               oogRight: "",
               oogBack: "",
               oogFront: "",
+              vgm: false,
               temperature: "",
               vent: "",
               ventUnit: "",

@@ -94,92 +94,92 @@ export default function ActachedServices({
 
   const t = useTranslations("UnloadCont");
 
-  // Hàm xử lý checkbox thay đổi
-  const handleCheckboxChange = useCallback(
-    (feeId: string, checked: boolean) => {
-      if (checked) {
-        // Nếu check và chỉ có 1 container, tự động tính luôn
-        if (containerAttachService.length === 1) {
-          const singleContainer = containerAttachService[0];
+  // // Hàm xử lý checkbox thay đổi
+  // const handleCheckboxChange = useCallback(
+  //   (feeId: string, checked: boolean) => {
+  //     if (checked) {
+  //       // Nếu check và chỉ có 1 container, tự động tính luôn
+  //       if (containerAttachService.length === 1) {
+  //         const singleContainer = containerAttachService[0];
 
-          // Cập nhật mapping
-          setFeeContainerMapping((prev) => ({
-            ...prev,
-            [feeId]: [singleContainer.id],
-          }));
+  //         // Cập nhật mapping
+  //         setFeeContainerMapping((prev) => ({
+  //           ...prev,
+  //           [feeId]: [singleContainer.id],
+  //         }));
 
-          // Cập nhật feeData với quantity = ContainerAttachService.length và tính toán amounts
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                const updatedFee = {
-                  ...fee,
-                  checkbox: true,
-                  quantity: containerAttachService.length,
-                };
+  //         // Cập nhật feeData với quantity = ContainerAttachService.length và tính toán amounts
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               const updatedFee = {
+  //                 ...fee,
+  //                 checkbox: true,
+  //                 quantity: containerAttachService.length,
+  //               };
 
-                return {
-                  ...updatedFee,
-                };
-              }
-              return fee;
-            })
-          );
-        } else if (containerAttachService.length > 1) {
-          // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                return {
-                  ...fee,
-                  checkbox: true,
-                };
-              }
-              return fee;
-            })
-          );
+  //               return {
+  //                 ...updatedFee,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
+  //       } else if (containerAttachService.length > 1) {
+  //         // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               return {
+  //                 ...fee,
+  //                 checkbox: true,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
 
-          // Mở modal để chọn
-          handleOpenContainerModal(feeId);
-        } else {
-          // Nếu không có container nào, chỉ cập nhật checkbox
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                return {
-                  ...fee,
-                  checkbox: true,
-                  quantity: 0,
-                };
-              }
-              return fee;
-            })
-          );
-        }
-      } else {
-        // Nếu uncheck, reset về 0 và xóa mapping
-        setFeeData((prev) =>
-          prev.map((fee) => {
-            if (fee.id === feeId) {
-              const updatedFee = { ...fee, checkbox: false, quantity: 0 };
-              return {
-                ...updatedFee,
-              };
-            }
-            return fee;
-          })
-        );
+  //         // Mở modal để chọn
+  //         handleOpenContainerModal(feeId);
+  //       } else {
+  //         // Nếu không có container nào, chỉ cập nhật checkbox
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               return {
+  //                 ...fee,
+  //                 checkbox: true,
+  //                 quantity: 0,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
+  //       }
+  //     } else {
+  //       // Nếu uncheck, reset về 0 và xóa mapping
+  //       setFeeData((prev) =>
+  //         prev.map((fee) => {
+  //           if (fee.id === feeId) {
+  //             const updatedFee = { ...fee, checkbox: false, quantity: 0 };
+  //             return {
+  //               ...updatedFee,
+  //             };
+  //           }
+  //           return fee;
+  //         })
+  //       );
 
-        // Xóa mapping
-        setFeeContainerMapping((prev) => {
-          const newMapping = { ...prev };
-          delete newMapping[feeId];
-          return newMapping;
-        });
-      }
-    },
-    [containerAttachService]
-  );
+  //       // Xóa mapping
+  //       setFeeContainerMapping((prev) => {
+  //         const newMapping = { ...prev };
+  //         delete newMapping[feeId];
+  //         return newMapping;
+  //       });
+  //     }
+  //   },
+  //   [containerAttachService]
+  // );
 
   // Hàm tạo payload với thông tin feeContainerMapping được thêm vào containerListData
   const createPayload = useCallback(() => {
@@ -249,7 +249,7 @@ export default function ActachedServices({
     }
 
     return payload;
-  }, [selectedPayer, paymentType, filterRef]);
+  }, [selectedPayer, paymentType, filterRef, feeContainerMapping]);
 
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async () => {
@@ -402,7 +402,7 @@ export default function ActachedServices({
         editable: false,
       },
     ],
-    [t, handleCheckboxChange] // Thêm dependencies
+    [t] // Thêm dependencies
   );
 
   const containerColumnDefs: ColDef[] = useMemo(

@@ -7116,7 +7116,8 @@
     "selectGate": "Chọn cổng",
     "printLocationSuccess": "Xe qua cổng thành công",
     "errorFetchingEquipmentPosition": "Lỗi khi lấy vị trí thiết bị",
-    "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!"
+    "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!",
+    "invalidPosition": "Vị trí không hợp lệ"
     
   },
   "InputEquipment": {

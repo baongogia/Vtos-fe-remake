@@ -562,7 +562,7 @@ const MainScreen: React.FC = () => {
         shipCD: form.getFieldValue("shipCD") || "*",
         ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,
-        hcChk: form.getFieldValue("hcChk") ? "HC" : "NonHC",
+        hcChk: form.getFieldValue("hcChk") ? "NonHC" : "HC",
         pod: form.getFieldValue("pod") || "*",
         laneCD: form.getFieldValue("laneCode") || "*",
         dmgCond: form.getFieldValue("dmgCond") || "*",

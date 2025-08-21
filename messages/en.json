@@ -7269,7 +7269,8 @@
     "selectGate": "Select gate",
     "printLocationSuccess": "Truck passed the gate successfully",
     "errorFetchingEquipmentPosition": "Error fetching equipment position",
-    "pleaseEnterTruckInfo": "Please enter truck information and remooc!"
+    "pleaseEnterTruckInfo": "Please enter truck information and remooc!",
+    "invalidPosition": "Invalid position"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",
