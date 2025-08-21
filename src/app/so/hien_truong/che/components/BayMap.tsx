@@ -395,8 +395,7 @@ const BayMap: React.FC<BayMapProps> = ({
                                 </strong>
                               </div>
 
-                              {renderData?.isFromCard ||
-                              renderData?.cntrClassCD ? (
+                              {renderData?.isFromCard ? (
                                 <div
                                   style={{
                                     backgroundColor: containerOnByBay.some(

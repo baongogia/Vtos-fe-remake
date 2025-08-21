@@ -24,7 +24,7 @@ import {
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Popover, Row, Tooltip } from "antd";
+import { Button, Col, Form, Input, Popover, Row, Space, Tooltip } from "antd";
 import { useForm } from "antd/lib/form/Form";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -32,10 +32,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import {
+  FaExpandArrowsAlt,
   FaLock,
   FaMousePointer,
   FaQuestionCircle,
   FaRegSnowflake,
+  FaSearchMinus,
+  FaSearchPlus,
 } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 import { PiBookOpenTextLight } from "react-icons/pi";
@@ -98,6 +101,13 @@ export default function ContainerLoadingPlan() {
   const [podValue, setPodValue] = useState<string | null>(null);
   const [blockalue, setBlockalue] = useState<string | null>(null);
   const [areaData, setAreaData] = useState<any[]>([]);
+  const contentRef = useRef<HTMLDivElement>(null);
+  // Zoom functionality
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const minZoomLevel = 0.3;
+  const maxZoomLevel = 2;
+  const [zoomInputValue, setZoomInputValue] = useState("100");
+  const [isEditingZoom, setIsEditingZoom] = useState(false);
   const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipKey || !shipData?.laneCD) return;
@@ -1054,6 +1064,107 @@ export default function ContainerLoadingPlan() {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  // Update zoom input value when zoom level changes
+  useEffect(() => {
+    if (!isEditingZoom) {
+      setZoomInputValue(Math.round(zoomLevel * 100).toString());
+    }
+  }, [zoomLevel, isEditingZoom]);
+
+  // Zoom functions
+  const handleZoomIn = useCallback(() => {
+    setZoomLevel((prev) => Math.min(prev + 0.1, maxZoomLevel));
+  }, [maxZoomLevel]);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomLevel((prev) => Math.max(prev - 0.1, minZoomLevel));
+  }, [minZoomLevel]);
+
+  const handleZoomReset = useCallback(() => {
+    setZoomLevel(1);
+    // Reset scroll position when zooming to 100%
+    if (contentRef.current) {
+      contentRef.current.scrollTo(0, 0);
+    }
+  }, []);
+
+  // Handle direct zoom input
+  const handleZoomInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setZoomInputValue(value);
+    },
+    []
+  );
+
+  const handleZoomInputBlur = useCallback(() => {
+    setIsEditingZoom(false);
+    const numericValue = parseFloat(zoomInputValue);
+    if (
+      !isNaN(numericValue) &&
+      numericValue >= minZoomLevel * 100 &&
+      numericValue <= maxZoomLevel * 100
+    ) {
+      setZoomLevel(numericValue / 100);
+    } else {
+      // Reset to current zoom level if invalid
+      setZoomInputValue(Math.round(zoomLevel * 100).toString());
+    }
+  }, [zoomInputValue, zoomLevel, minZoomLevel, maxZoomLevel]);
+
+  const handleZoomInputKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        e.currentTarget.blur();
+      }
+    },
+    []
+  );
+
+  const handleZoomInputClick = useCallback(() => {
+    setIsEditingZoom(true);
+  }, []);
+
+  // Handle wheel zoom on content
+  const handleWheelZoom = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        setZoomLevel((prev) =>
+          Math.min(Math.max(prev + delta, minZoomLevel), maxZoomLevel)
+        );
+      }
+    },
+    [minZoomLevel, maxZoomLevel]
+  );
+
+  // Handle keyboard shortcuts for zoom
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case "=":
+          case "+":
+            e.preventDefault();
+            handleZoomIn();
+            break;
+          case "-":
+          case "_":
+            e.preventDefault();
+            handleZoomOut();
+            break;
+          case "0":
+            e.preventDefault();
+            handleZoomReset();
+            break;
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [handleZoomIn, handleZoomOut, handleZoomReset]);
 
   return (
     <>
@@ -1068,15 +1179,11 @@ export default function ContainerLoadingPlan() {
           margin: 0,
           border: "1px solid #BBBBBB",
           alignItems: "center",
-          justifyContent: "space-between",
         }}
-        gutter={2}
+        gutter={12}
       >
         <Col className="gutter-row" span={3}>
-          <div
-            style={{ width: "100%", display: "flex", alignItems: "center" }}
-            className=""
-          >
+          <div style={{ width: "100%", display: "flex", alignItems: "center" }}>
             <div
               style={{
                 border: `${
@@ -1099,7 +1206,7 @@ export default function ContainerLoadingPlan() {
             </div>
 
             <Cselect
-              style={{ width: "150px", paddingLeft: "10px" }}
+              style={{ width: "155px", height: 40 }}
               value={weight}
               onChange={(value) => setWeight(value)}
               options={[
@@ -1128,50 +1235,89 @@ export default function ContainerLoadingPlan() {
             />
           </div>
         </Col>
-        <Col
-          className="gutter-row"
-          style={{
-            fontSize: "19px",
-            whiteSpace: "nowrap", // Ngăn xuống dòng
-            overflowX: "auto", // Cho phép scroll ngang
-            overflowY: "hidden", // Loại bỏ thanh cuộn dọc
-            WebkitOverflowScrolling: "touch", // Cải thiện cuộn trên thiết bị cảm ứng
-            scrollbarWidth: "none", // Ẩn thanh cuộn (Firefox)
-            display: "flex", // Sử dụng flexbox để căn giữa
-            justifyContent: "center", // Căn giữa nội dung ngang
-            alignItems: "center", // Căn giữa nội dung dọc
-          }}
-          span={13}
-        >
-          <p style={{ margin: 0 }}>{combinedPOD.join(" | ")}</p>
+        <Col span={4}>
+          <div
+            style={{
+              display: "flex",
+              gap: 12,
+              alignItems: "center",
+            }}
+          >
+            <Space>
+              <Button
+                size="large"
+                icon={<FaSearchMinus />}
+                onClick={handleZoomOut}
+                disabled={zoomLevel <= minZoomLevel}
+                title="Zoom Out (Ctrl + -)"
+              />
+              <Button
+                size="large"
+                icon={<FaExpandArrowsAlt />}
+                onClick={handleZoomReset}
+                title="Reset Zoom (Ctrl + 0)"
+              />
+              <Button
+                size="large"
+                icon={<FaSearchPlus />}
+                onClick={handleZoomIn}
+                disabled={zoomLevel >= maxZoomLevel}
+                title="Zoom In (Ctrl + +)"
+              />
+            </Space>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                border: "1px solid #BBBBBB",
+                height: 40,
+                overflow: "hidden",
+                padding: "0 12px",
+                color: "#666",
+                fontWeight: 600,
+                fontSize: "12px",
+                borderRadius: 8,
+              }}
+            >
+              <span>Zoom: </span>
+              <Input
+                className="zoom-input"
+                value={zoomInputValue}
+                onChange={handleZoomInputChange}
+                onBlur={handleZoomInputBlur}
+                onKeyDown={handleZoomInputKeyDown}
+                onClick={handleZoomInputClick}
+                suffix="%"
+                placeholder="100"
+                onWheel={(e) => {
+                  e.preventDefault();
+                  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                  setZoomLevel((prev) =>
+                    Math.min(Math.max(prev + delta, minZoomLevel), maxZoomLevel)
+                  );
+                }}
+              />
+            </div>
+          </div>
         </Col>
-
         <Col
-          span={2.5}
+          span={13}
           style={{
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "flex-end",
           }}
         >
           <h3>Current Action: </h3>
           <div
             style={{
-              // backgroundColor: selectedAction ? "#5dc9ef" : "#ccc",
-              // padding: 12,
               marginLeft: 8,
               width: 60,
               textAlign: "center",
-              // color: "black",
-              // border: "1.5px solid black",
-              // borderRadius: 8,
             }}
-            className=""
           >
             {selectActionElement(selectedAction)}
           </div>
-        </Col>
-        <Col className="gutter-row" style={{ cursor: "pointer" }} span={0.5}>
           <Popover
             placement="bottomRight"
             content={bookModal}
@@ -1190,10 +1336,28 @@ export default function ContainerLoadingPlan() {
             style={{ marginBottom: "0px" }}
             hideAdd
             hideDelete
+            hideDivider
             onSave={() => {
               setOnSaveProfile(true);
             }}
           />
+        </Col>
+        <Col
+          className="gutter-row"
+          style={{
+            fontSize: "19px",
+            whiteSpace: "nowrap", // Ngăn xuống dòng
+            overflowX: "auto", // Cho phép scroll ngang
+            overflowY: "hidden", // Loại bỏ thanh cuộn dọc
+            WebkitOverflowScrolling: "touch", // Cải thiện cuộn trên thiết bị cảm ứng
+            scrollbarWidth: "none", // Ẩn thanh cuộn (Firefox)
+            display: "flex", // Sử dụng flexbox để căn giữa
+            justifyContent: "center", // Căn giữa nội dung ngang
+            alignItems: "center", // Căn giữa nội dung dọc
+          }}
+          span={24}
+        >
+          <p style={{ margin: 0 }}>{combinedPOD.join(" | ")}</p>
         </Col>
       </Row>
       {/* Information */}
@@ -1216,24 +1380,39 @@ export default function ContainerLoadingPlan() {
       </Row>
       {/* Bay */}
       <div
+        ref={contentRef}
         style={{
           backgroundColor: "white",
           overflow: "auto",
           borderRadius: 8,
           marginTop: 12,
+          height: "calc(100vh - 300px)",
+          position: "relative",
+          border: "1px solid #e8e8e8",
         }}
-        className=""
+        onWheel={handleWheelZoom}
       >
-        <BayContainer
-          weight={weight}
-          selectedAction={selectedAction}
-          blockData={blockData}
-          selectedBlock={selectedBlock}
-          rowSelected={rowSelected}
-          setRowData={setRowData}
-          handeSaveProfile={onSaveProfile} // Truyền xuống component con
-          setOnSaveProfile={setOnSaveProfile} // Truyền cả hàm set state xuống
-        />
+        <div
+          style={{
+            transform: `scale(${zoomLevel})`,
+            transformOrigin: "top left",
+            transition: "transform 0.1s ease-out",
+            width: "fit-content",
+            minWidth: "100%",
+            padding: "20px",
+          }}
+        >
+          <BayContainer
+            weight={weight}
+            selectedAction={selectedAction}
+            blockData={blockData}
+            selectedBlock={selectedBlock}
+            rowSelected={rowSelected}
+            setRowData={setRowData}
+            handeSaveProfile={onSaveProfile} // Truyền xuống component con
+            setOnSaveProfile={setOnSaveProfile} // Truyền cả hàm set state xuống
+          />
+        </div>
       </div>
       {/* Modal */}
       {isModalOpen && (

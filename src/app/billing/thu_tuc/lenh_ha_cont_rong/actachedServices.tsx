@@ -255,7 +255,18 @@ export default function ActachedServices({
   const fetchFeeCalculation = useCallback(async () => {
     try {
       const response = await getFindAttachServices("TRAR");
-      setFeeData(response.data?.data || []);
+      setFeeData((prev) => {
+        const newData = response.data?.data || [];
+        // Giữ lại trạng thái checkbox/quantity nếu có
+        return newData.map((item: any) => {
+          const old = prev.find((f) => f.id === item.id);
+          return {
+            ...item,
+            checkbox: old?.checkbox || false,
+            quantity: old?.quantity || 0,
+          };
+        });
+      });
     } catch (error) {
       console.error("Error calculating fees:", error);
     }

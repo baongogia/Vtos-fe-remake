@@ -195,46 +195,46 @@ export default function UnloadCont() {
   const handleNext = async () => {
     if (currentStep === 0) {
       try {
-        // const errors: string[] = [];
+        const errors: string[] = [];
 
-        // // 1. Kiểm tra filter form validation
-        // const isFilterValid = await filterRef.current?.validateForm();
-        // if (!isFilterValid) {
-        //   errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
-        // }
+        // 1. Kiểm tra filter form validation
+        const isFilterValid = await filterRef.current?.validateForm();
+        if (!isFilterValid) {
+          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+        }
 
-        // // 2. Kiểm tra filter form values
-        // const filterFormValues = filterRef.current?.getFormValues();
-        // if (!filterFormValues?.shipKey) {
-        //   errors.push("chọn tàu");
-        // }
-        // if (!filterFormValues?.shipper) {
-        //   errors.push("nhập thông tin chủ hàng");
-        // }
+        // 2. Kiểm tra filter form values
+        const filterFormValues = filterRef.current?.getFormValues();
+        if (!filterFormValues?.shipKey) {
+          errors.push("chọn tàu");
+        }
+        if (!filterFormValues?.shipper) {
+          errors.push("nhập thông tin chủ hàng");
+        }
 
-        // // 3. Kiểm tra container list có dữ liệu
-        // if (!containerListData || containerListData.length === 0) {
-        //   errors.push("thêm ít nhất một container");
-        // }
+        // 3. Kiểm tra container list có dữ liệu
+        if (!containerListData || containerListData.length === 0) {
+          errors.push("thêm ít nhất một container");
+        }
 
-        // // 4. Validate container list rows
-        // const isContainerListValid = listRef.current?.validateRows();
-        // if (!isContainerListValid) {
-        //   errors.push("nhập đầy đủ thông tin cho tất cả container");
-        // }
+        // 4. Validate container list rows
+        const isContainerListValid = listRef.current?.validateRows();
+        if (!isContainerListValid) {
+          errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
 
-        // // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
-        // const hasValidationErrors = listRef.current?.hasValidationErrors();
-        // if (hasValidationErrors) {
-        //   errors.push("sửa các lỗi validation trong danh sách container");
-        // }
+        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        const hasValidationErrors = listRef.current?.hasValidationErrors();
+        if (hasValidationErrors) {
+          errors.push("sửa các lỗi validation trong danh sách container");
+        }
 
-        // // Hiển thị tất cả lỗi cùng một lúc
-        // if (errors.length > 0) {
-        //   const errorMessage = errors.join("\n,");
-        //   showWarning(`Vui lòng ${errorMessage}`);
-        //   return;
-        // }
+        // Hiển thị tất cả lỗi cùng một lúc
+        if (errors.length > 0) {
+          const errorMessage = errors.join("\n,");
+          showWarning(`Vui lòng ${errorMessage}`);
+          return;
+        }
 
         // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
@@ -275,9 +275,9 @@ export default function UnloadCont() {
     setSelectedPayer("");
     setSelectedShipper("");
     setContainerListData([]);
-    setCurrentStep(0); 
+    setCurrentStep(0);
     setPincode("");
-    setIsOrderSaved(false); 
+    setIsOrderSaved(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
     setCurrentPaymentType("M");
@@ -304,7 +304,7 @@ export default function UnloadCont() {
 
   useEffect(() => {
     if (pincode) {
-      fetchPrintData([pincode]); 
+      fetchPrintData([pincode]);
     }
   }, [pincode]);
 
@@ -347,7 +347,7 @@ export default function UnloadCont() {
     };
     const res = await createLenhHaContHang(payloadWithShipKey);
     setIsOrderSaved(true);
-    const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
+    const pinCode = res.data.data.pinCode || `PIN_${Date.now()}`;
     setPincode(pinCode); // Lưu pincode để hiển thị và in
     setCurrentStep(3); // Chuyển đến step 3
   };

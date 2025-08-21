@@ -44,7 +44,7 @@ export default function DichVuDinhKem() {
       const raw = res.data?.data ?? [];
       const normalized = (raw as any[]).map((it: any) => {
         const isCheck = it.isCheck === true || it.isCheck === "1" || it.isCheck === 1;
-        const checkPrint = it.chkPrint === 1 || it.chkPrint === "1" || it.chkPrint === true || it.checkPrint === 1 || it.checkPrint === "1";
+        const checkPrint = it.chkPrint === 1 || it.chkPrint === "1" || it.checkPrint === true || it.checkPrint === 1 || it.checkPrint === "1";
         return { ...it, isCheck, chkPrint: checkPrint, checkPrint: checkPrint }; // giữ cả tên trường
       });
 

@@ -353,10 +353,7 @@ const ChooseCategory = () => {
           <ModuleDivider title={group.title} />
           <Row
             justify={(group.modules?.length ?? 0) < 4 ? "center" : "start"}
-            style={{
-              gap: 0,
-            }}
-            gutter={[8, 8]}
+            gutter={[12, 12]}
           >
             {group.modules?.map((module: Module, index: number) => (
               <Col

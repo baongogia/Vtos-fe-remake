@@ -181,10 +181,7 @@ export default function LenhCapCongRong() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status:
-        currentPaymentType === "C"
-          ? ("error" as const)
-          : undefined,
+      status: currentPaymentType === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -278,7 +275,7 @@ export default function LenhCapCongRong() {
     setIsPaymentCompleted(false); // Reset trạng thái thanh toán
     setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setCurrentPaymentType("M"); // Reset về mặc định "Thu ngay"
+    setCurrentPaymentType("C"); // Reset về mặc định "Thu ngay"
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
@@ -330,11 +327,9 @@ export default function LenhCapCongRong() {
     const payloadWithShipKey = {
       ...currentPayload,
     };
-    console.log("Payload to save order:", payloadWithShipKey);
-
     const res = await createLenhHaContRong(payloadWithShipKey);
     setIsOrderSaved(true);
-    const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
+    const pinCode = res.data.data.pinCode || `PIN_${Date.now()}`;
     setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
     setCurrentStep(3); // Chuyển đến step 3
   };
