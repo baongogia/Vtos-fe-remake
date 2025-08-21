@@ -59,7 +59,7 @@ interface ActachedServicesProps {
   selectedPayerCode?: string;
   onPayerSelected?: (payer: PayerData) => void;
   onPayloadCreated?: (payload: any) => void;
-  onPaymentTypeChanged?: (paymentType: string) => void ;
+  onPaymentTypeChanged?: (paymentType: string) => void;
 }
 
 export default function ActachedServices({
@@ -203,15 +203,21 @@ export default function ActachedServices({
     });
 
     // Thêm thông tin attachedServices vào containerListData
+    // ...existing code...
     const updatedContainerListData = containerListData.map((container) => {
       const containerId = container.unitKey || container.cntrNo;
-      const attachedServices = containerToFeesMapping[containerId] || [];
+      const attachedServices = (containerToFeesMapping[containerId] || []).map(
+        (srvId) => ({
+          srvMoreId: srvId,
+        })
+      );
       return {
         ...container,
-        attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
+        attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
-    console.log("selectedPayer:", selectedPayer);
+    // ...existing code...
+    console.log("paymentType:", paymentType);
 
     const payload = {
       isTruckBarge: hasBargeInfo ? "B" : "T",
@@ -243,7 +249,7 @@ export default function ActachedServices({
     }
 
     return payload;
-  }, [selectedPayer]);
+  }, [selectedPayer, paymentType, filterRef]);
 
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async () => {
@@ -273,9 +279,9 @@ export default function ActachedServices({
     form.setFieldsValue({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
-      address: payer?.address,  
+      address: payer?.address,
     });
-    setPaymentType(payer?.paymentType === "Thu sau"? "C" : "M" );
+    setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
     setSelectedPayer(payer);
     setShowFeeGrid(true);
     if (onPayerSelected) {
@@ -283,8 +289,9 @@ export default function ActachedServices({
       onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
     }
 
-    showSuccess(t("paymentObjectSelected")); 
+    showSuccess(t("paymentObjectSelected"));
   };
+  console.log("Selected Payer:", paymentType);
 
   // Add a function to handle reopening the payer selection
   const handleReopenPayerSelection = () => {
@@ -624,12 +631,16 @@ export default function ActachedServices({
                     { value: "M", label: "Thu ngay" },
                   ]}
                   onChange={(value) => {
+                    console.log("Selected payment type:", value);
+
                     setPaymentType(value);
                     if (onPaymentTypeChanged) {
                       onPaymentTypeChanged(value);
                     }
                   }}
-                  defaultValue={selectedPayer?.paymentType === "Thu sau" ? "C" : "M"}
+                  defaultValue={
+                    selectedPayer?.paymentType === "Thu sau" ? "C" : "M"
+                  }
                 />
               </div>
 

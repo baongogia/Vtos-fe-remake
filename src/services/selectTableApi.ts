@@ -364,7 +364,7 @@ export const getRowByBlock = (
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/row-by-block${queryString}&block=${block}`);
+  return api.get(`/v1/dropdown/row-by-block${queryString}&block=${block}`);
 };
 //Trạng thái Tier by Block neww
 export const getTierByBlock = (
