@@ -2,6 +2,7 @@
 "use client";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 // import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
@@ -18,6 +19,8 @@ import {
   saveGateIn,
   saveGateOut,
 } from "@/services/so/api";
+import { getBayByBlock, getRowByBlock, getTierByBlock } from "@/services/selectTableApi";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
@@ -93,6 +96,17 @@ export default function Page() {
   // Add responsive state
   const [isMobile, setIsMobile] = useState(false);
 
+  // States for block, bay, row, tier data
+  const [blockOptions, setBlockOptions] = useState<{ value: string; label: string }[]>([]);
+  const [bayOptions, setBayOptions] = useState<string[]>([]);
+  const [rowOptions, setRowOptions] = useState<string[]>([]);
+  const [tierOptions, setTierOptions] = useState<string[]>([]);
+  const [selectedBlock, setSelectedBlock] = useState<string>("");
+  const [selectedBay, setSelectedBay] = useState<string>("");
+  const [selectedRow, setSelectedRow] = useState<string>("");
+  const [selectedTier, setSelectedTier] = useState<string>("");
+  const [contStatusKey, setContStatusKey] = useState<number>(0);
+
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
@@ -115,6 +129,11 @@ export default function Page() {
       setEirNo(containerDetail.eirNo || "");
       setPinCode(containerDetail.pinCd || "");
     }
+
+    setSelectedBlock(containerDetail.cBlock || "");
+    setSelectedBay(containerDetail.cBay || "");
+    setSelectedRow(containerDetail.cRow || "");
+    setSelectedTier(containerDetail.cTier || "");
   };
 
   // Handle window resize for responsive design
@@ -128,6 +147,50 @@ export default function Page() {
 
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // Load block data
+  const offsetRef = useRef<number>(0);
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      await fetchAllDropdownOptions(
+        {
+          setBlockOptions,
+        },
+        offsetRef,
+        {
+          block: true,
+        }
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+
+  const loadBayRowTierData = useCallback(async (block: string) => {
+    if (!block) {
+      setBayOptions([]);
+      setRowOptions([]);
+      setTierOptions([]);
+      return;
+    }
+    try {
+      const sztp = containerDetailSelected?.isoSztp || "";
+      const [bayResponse, rowResponse, tierResponse] = await Promise.all([
+        getBayByBlock(block, sztp),
+        getRowByBlock(block),
+        getTierByBlock(block),
+      ]);
+      setBayOptions(bayResponse.data);
+      setRowOptions(rowResponse.data);
+      setTierOptions(tierResponse.data);
+    } catch (error) {
+      console.error("Error loading bay, row, tier data:", error);
+      setBayOptions([]);
+      setRowOptions([]);
+      setTierOptions([]);
+    }
+  }, [containerDetailSelected?.isoSztp]);
 
   const handleFetchGate = useCallback(async () => {
     try {
@@ -232,7 +295,18 @@ export default function Page() {
       }, 100);
     }
     handleFetchGate();
-  }, [openSearchModal, handleFetchGate]);
+    fetchAllOptions(); // Load block data when component mounts
+  }, [openSearchModal, handleFetchGate, fetchAllOptions]);
+
+  useEffect(() => {
+    if (selectedBlock) {
+      loadBayRowTierData(selectedBlock);
+    } else {
+      setBayOptions([]);
+      setRowOptions([]);
+      setTierOptions([]);
+    }
+  }, [selectedBlock, loadBayRowTierData]);
 
   // Auto fetch weight data when truck number or remooc number changes
   useEffect(() => {
@@ -444,7 +518,7 @@ export default function Page() {
       } else if (cjModeCd === "TRAR") {
         const containerStatus = containerDetail.contCondition;
         if (!containerStatus) {
-          showWarning("Vui lòng chọn tình trạng vỏ");
+          showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
         }
       } else {
@@ -494,11 +568,16 @@ export default function Page() {
             area: allData.area ?? "",
           };
         });
+        
+        setSelectedBlock(allData.block);
+        setSelectedBay(allData.bay);
+        setSelectedRow(allData.row );
+        setSelectedTier(allData.tier);
         showSuccess(t("success.containerInfoLoaded"));
       }
     } catch (error) {
       console.error("Error fetching equipment position:", error);
-      showError("Lấy vị trí thất bại");
+      showError(t("errorFetchingEquipmentPosition"));
     }
   };
 
@@ -578,7 +657,7 @@ export default function Page() {
         }
       } else {
         showWarning(
-          "Vui lòng nhập ít nhất một trong các trường: Container No, EIR No, hoặc PIN Code"
+          t("checkInfo.pleaseEnterAtLeastOneOfTheFields")
         );
       }
     } catch (error: any) {
@@ -595,6 +674,18 @@ export default function Page() {
     }
 
     const currentDetail = containerDetailSelected || containerDetail;
+
+    if (
+      !currentDetail.truckNo ||
+      !currentDetail.trailerWeight ||
+      !currentDetail.allowedTrailerWeight ||
+      !currentDetail.trailersNumber ||
+      !currentDetail.romoocWeight ||
+      !currentDetail.allowedRomoocWeight
+    ) {
+      showError(t("pleaseEnterTruckInfo"));
+      return;
+    }
 
     const data = {
       ...currentDetail,
@@ -921,6 +1012,14 @@ export default function Page() {
                     setEirNo("");
                     setPinCode("");
                     setSearch("");
+                    setSelectedBlock("");
+                    setSelectedBay("");
+                    setSelectedRow("");
+                    setSelectedTier("");
+                    setBayOptions([]);
+                    setRowOptions([]);
+                    setTierOptions([]);
+                    setContStatusKey((k) => k + 1);
                     showSuccess(t("refreshSuccess"));
                   }}
                 >
@@ -1423,10 +1522,17 @@ export default function Page() {
                             lg={6}
                             className="custom-col"
                           >
-                            <CInputLabel
+                            <Cselect
                               label={t("queryInfo.block")}
-                              name="block"
-                              value={containerDetailSelected?.cBlock ?? ""}
+                              options={blockOptions}
+                              value={selectedBlock}
+                              onChange={(value) => {
+                                setSelectedBlock(value);
+                                setSelectedBay("");
+                                setSelectedRow("");
+                                setSelectedTier("");
+                              }}
+                              allowClear
                             />
                           </Col>
                           <Col
@@ -1436,10 +1542,12 @@ export default function Page() {
                             lg={6}
                             className="custom-col"
                           >
-                            <CInputLabel
+                            <Cselect
                               label={t("queryInfo.bay")}
-                              name="bay"
-                              value={containerDetailSelected?.cBay ?? ""}
+                              options={bayOptions.map(item => ({ value: item, label: item }))}
+                              value={selectedBay}
+                              onChange={(value) => setSelectedBay(value)}
+                              allowClear
                             />
                           </Col>
                           <Col
@@ -1449,10 +1557,12 @@ export default function Page() {
                             lg={6}
                             className="custom-col"
                           >
-                            <CInputLabel
+                            <Cselect
                               label={t("queryInfo.row")}
-                              name="row"
-                              value={containerDetailSelected?.cRow ?? ""}
+                              options={rowOptions.map(item => ({ value: item, label: item }))}
+                              value={selectedRow}
+                              onChange={(value) => setSelectedRow(value)}
+                              allowClear
                             />
                           </Col>
                           <Col
@@ -1462,10 +1572,12 @@ export default function Page() {
                             lg={6}
                             className="custom-col"
                           >
-                            <CInputLabel
+                            <Cselect
                               label={t("queryInfo.tier")}
-                              name="tier"
-                              value={containerDetailSelected?.cTier ?? ""}
+                              options={tierOptions.map(item => ({ value: item, label: item }))}
+                              value={selectedTier}
+                              onChange={(value) => setSelectedTier(value)}
+                              allowClear
                             />
                           </Col>
                         </Row>
@@ -1839,11 +1951,9 @@ export default function Page() {
                               style={{ marginBottom: 0, width: "100%" }}
                             >
                               <CDmgCodeSelect
+                                key={contStatusKey}
                                 style={{ width: "100%", height: 36 }}
-                                value={
-                                  containerDetailSelected?.contCondition ||
-                                  undefined
-                                }
+                                value={containerDetailSelected?.contCondition ?? ""}
                                 onChange={async (value: string) => {
                                   // Update container detail with selected value
                                   setContainerDetailSelected((prev) => ({
@@ -1871,7 +1981,7 @@ export default function Page() {
                                         "Error calling getEquPosition:",
                                         error
                                       );
-                                      showError("Lỗi khi lấy vị trí thiết bị");
+                                      showError(t("errorFetchingEquipmentPosition"));
                                     }
                                   }
                                 }}
