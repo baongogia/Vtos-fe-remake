@@ -819,18 +819,16 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               const output = batch.filter(
                 (item) => !arr2UnitKeys.includes(item.unitKey)
               );
-
+              setRowData(
+                (prev) => [...prev, ...output] as ContainerAttachService[]
+              );
               batchErrors = res.data.error.map((erro: any) => {
                 const mesError = {
                   unitKey: erro.item,
                   field: "cntrNo",
                   mes: erro.message,
                 };
-                console.log("Adding error for item:", output);
 
-                setRowData(
-                  (prev) => [...prev, ...output] as ContainerAttachService[]
-                );
                 return mesError;
               });
             } else {

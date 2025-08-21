@@ -126,7 +126,7 @@ function ShipDesignSidebar({
   }, []);
   const [selectedData, setSelectedData] = useState("");
   const [shouldPrint, setShouldPrint] = useState(false);
-
+  // Print function
   const printFn = useReactToPrint({
     contentRef: componentRef,
     documentTitle: "Ship Bay Plan",

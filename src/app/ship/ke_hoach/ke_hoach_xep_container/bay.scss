@@ -15,7 +15,6 @@
     border: 2px solid #04c2c2;
     z-index: 10;
     top: 100px;
-
   }
 }
 
@@ -57,9 +56,8 @@
 }
 .information {
   position: sticky;
-  top: 70px; /* Đặt ngay dưới menu nếu menu cao 60px */
+  top: 70px;
   z-index: 1;
-  background-color: white;
 }
 
 .hover-col:hover {
