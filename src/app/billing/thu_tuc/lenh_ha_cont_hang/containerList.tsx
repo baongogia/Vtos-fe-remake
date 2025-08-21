@@ -836,7 +836,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         {
           field: "vgm",
           headerName: "VGM",
-          //checkbox
           cellEditor: "agCheckboxCellEditor",
           editable: true,
           filter: true,
@@ -982,7 +981,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const handleImportData = async (data: Partial<ContainerData>[]) => {
       setLoading(true);
       try {
-        console.log("Importing data:", data);
         // Thêm dữ liệu vào rowData thay vì gọi API
         const newData: ContainerData[] = data.map((item) => ({
           unitKey: `${Date.now()}_${Math.random()}`,
