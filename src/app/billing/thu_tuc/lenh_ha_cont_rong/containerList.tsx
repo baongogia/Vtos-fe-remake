@@ -813,18 +813,23 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             let batchErrors: MesError[] = [];
             if (res.data.error) {
               // Thêm lỗi từ batch hiện tại
+              console.log("Batch errors:", batch);
+              console.log("Batch errors response:", res.data.error);
+              const arr2UnitKeys = res.data.error.map((item: any) => item.item);
+              const output = batch.filter(
+                (item) => !arr2UnitKeys.includes(item.unitKey)
+              );
+
               batchErrors = res.data.error.map((erro: any) => {
                 const mesError = {
                   unitKey: erro.item,
                   field: "cntrNo",
                   mes: erro.message,
                 };
+                console.log("Adding error for item:", output);
+
                 setRowData(
-                  (prev) =>
-                    [
-                      ...prev,
-                      ...batch.filter((item) => item.unitKey !== erro.item),
-                    ] as ContainerAttachService[]
+                  (prev) => [...prev, ...output] as ContainerAttachService[]
                 );
                 return mesError;
               });
@@ -869,10 +874,10 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           dataMes = [...dataMes, ...result.errors];
         });
 
-        const successfulBatches = batchResults.filter((r) => r.success).length;
-        showInfo(
-          `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
-        );
+        // const successfulBatches = batchResults.filter((r) => r.success).length;
+        // showInfo(
+        //   `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+        // );
         if (dataMes.length > 0) {
           showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
         }
