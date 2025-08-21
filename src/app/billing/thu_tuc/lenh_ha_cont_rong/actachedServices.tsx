@@ -203,14 +203,20 @@ export default function ActachedServices({
     });
 
     // Thêm thông tin attachedServices vào containerListData
+    // ...existing code...
     const updatedContainerListData = containerListData.map((container) => {
       const containerId = container.unitKey || container.cntrNo;
-      const attachedServices = containerToFeesMapping[containerId] || [];
+      const attachedServices = (containerToFeesMapping[containerId] || []).map(
+        (srvId) => ({
+          srvMoreId: srvId,
+        })
+      );
       return {
         ...container,
-        attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
+        attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
+    // ...existing code...
     console.log("paymentType:", paymentType);
 
     const payload = {
@@ -243,13 +249,7 @@ export default function ActachedServices({
     }
 
     return payload;
-  }, [
-    selectedPayer,
-    paymentType,
-    feeContainerMapping,
-    filterRef,
-    containerListData,
-  ]);
+  }, [selectedPayer, paymentType, filterRef]);
 
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async () => {

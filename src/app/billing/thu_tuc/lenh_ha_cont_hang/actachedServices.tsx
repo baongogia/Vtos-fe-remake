@@ -203,17 +203,24 @@ export default function ActachedServices({
     });
 
     // Thêm thông tin attachedServices vào containerListData
+    // ...existing code...
     const updatedContainerListData = containerListData.map((container) => {
       const containerId = container.unitKey || container.cntrNo;
-      const attachedServices = containerToFeesMapping[containerId] || [];
+      const attachedServices = (containerToFeesMapping[containerId] || []).map(
+        (srvId) => ({
+          srvMoreId: srvId,
+        })
+      );
       return {
         ...container,
-        cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
-        attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
+        vgm: container.vgm ? 1 : 0,
+        attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
+    // ...existing code...
 
     const payload = {
+      isTruckBarge: hasBargeInfo ? "B" : "T",
       paymentType: paymentType,
       cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
       dMethodCD: hasBargeInfo
@@ -231,6 +238,7 @@ export default function ActachedServices({
       cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
       listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật
     };
+    console.log("Payload created:", payload);
 
     // Truyền payload ra ngoài qua callback
     if (onPayloadCreated) {
@@ -238,7 +246,7 @@ export default function ActachedServices({
     }
 
     return payload;
-  }, [selectedPayer]);
+  }, [selectedPayer, paymentType, filterRef]);
 
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async (payload: any) => {
@@ -256,7 +264,13 @@ export default function ActachedServices({
       const payload = createPayload();
       fetchFeeCalculation(payload);
     }
-  }, [selectedPayer, containerListData, createPayload, fetchFeeCalculation]);
+  }, [
+    selectedPayer,
+    containerListData,
+    paymentType,
+    createPayload,
+    fetchFeeCalculation,
+  ]);
 
   const handleSelectPayer = (payer: PayerData) => {
     form.setFieldsValue({
@@ -283,7 +297,7 @@ export default function ActachedServices({
     form.resetFields();
 
     if (onPaymentTypeChanged) {
-      onPaymentTypeChanged("M");
+      onPaymentTypeChanged(paymentType);
     }
   };
 
@@ -615,7 +629,7 @@ export default function ActachedServices({
                 <Select
                   options={[
                     { value: "C", label: "Thu sau" },
-                    { value: "T", label: "Thu ngay" },
+                    { value: "M", label: "Thu ngay" },
                   ]}
                   onChange={(value) => {
                     setPaymentType(value);
