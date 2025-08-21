@@ -2,18 +2,19 @@
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CRadio from "@/components/basicUI/Cradio";
 import { BayDesign } from "@/model/enums";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
-import { Col, Popconfirm, Radio, Row } from "antd";
+import { Button, Col, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { FaPencilAlt } from "react-icons/fa";
 import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
-import { TiDelete } from "react-icons/ti";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Cselect from "@/components/basicUI/Cselect";
+import BayDiagramDrawer from "./BayDiagramDrawer";
+import { useReactToPrint } from "react-to-print";
+import BayContainerPrint from "@/components/BayDesign";
 
 interface Option {
   label: string;
@@ -29,6 +30,7 @@ interface ShipDesignSidebarProps {
   selectedBay: string;
   hamTier: number | null;
   soKhoang: number | null;
+  rowCount?: number;
   handleInputChange: (
     e: React.ChangeEvent<HTMLInputElement>,
     field: "maxHoldTier" | "hatchAmount"
@@ -68,19 +70,15 @@ interface ShipDesignSidebarProps {
   handleDeleteBay: (bayToDelete: string) => void;
   handleClear: () => void;
   handleSave: () => void;
+  shipCD: string;
+  onRefreshBayData?: () => void;
 }
 
 function ShipDesignSidebar({
   selectedValues,
   handleChange,
-  value,
-  onChangeRadio,
   dataBay,
   selectedBay,
-  hamTier,
-  soKhoang,
-  handleInputChange,
-  handleInputKeyDown,
   handleCopyClick,
   handlePasteClick,
   isCopyActive,
@@ -97,21 +95,15 @@ function ShipDesignSidebar({
   handleDanger,
   handleHigh,
   handleSnow,
-  handleAddBay,
   handleBayClick,
-  isEditing,
-  editableValue,
-  editInputRef,
-  handleBayChange,
-  handleEditBlur,
-  handleKeyDown,
-  handleEditClick,
-  handleDeleteBay,
   handleClear,
   handleSave,
+  shipCD,
+  onRefreshBayData,
 }: ShipDesignSidebarProps) {
   const { DECK, COVER, HOLD } = BayDesign;
   const t = useTranslations("ShipDesign");
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const options: Option[] = [
     { label: t("deck"), value: DECK },
@@ -119,8 +111,404 @@ function ShipDesignSidebar({
     { label: t("cover"), value: COVER },
   ];
 
+  const bayOptions = useMemo(
+    () =>
+      (dataBay || []).map((b) => ({
+        label: `Bay ${b.bayAmount}`,
+        value: b.bayAmount,
+      })),
+    [dataBay]
+  );
+
+  const componentRef = useRef(null);
+  const handleAfterPrint = useCallback(() => {
+    document.body.style.overflow = "";
+  }, []);
+  const [selectedData, setSelectedData] = useState("");
+  const [shouldPrint, setShouldPrint] = useState(false);
+
+  const printFn = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: "Ship Bay Plan",
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+    @media print {
+      body {
+        zoom: ${
+          selectedData === "general" ? "100%" : "90%"
+        }; /* To lên để dễ nhìn */
+      }
+      @page {
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
+      }
+
+      /* Đảm bảo tất cả các page đều có cùng cấu hình */
+      @page :first {
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
+      }
+
+      @page :left {
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
+      }
+
+      @page :right {
+        size: ${selectedData === "general" ? "A3 landscape" : "A4 landscape"};
+        margin: 3mm;
+      }
+
+      /* Force odd pages only */
+      @media print {
+        @page {
+          orphans: 1;
+          widows: 1;
+        }
+      }
+
+      ${
+        selectedData === "details"
+          ? `      /* Mỗi trang chỉ chứa 1 bay */
+      .print-container__couple-bay {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        text-align: center !important; /* Center the bay box */
+      }
+
+      .couple-bay {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important; /* 2 bays (inside) per page */
+      }
+
+      .section__bay {
+        width: -webkit-fit-content !important;
+        width: fit-content !important; /* shrink to content while staying block-level */
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 auto !important; /* center horizontally */
+        padding: 3mm !important; /* tighter border-to-content */
+        box-sizing: border-box !important;
+        display: block !important; /* required so page-break works reliably */
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: auto !important; /* do not break after each single bay */
+        break-after: auto !important;
+        overflow: visible !important;
+      }
+
+      /* spacing between the 2 bays on the same page */
+      .section__bay + .section__bay {
+        margin-top: 6mm !important;
+      }
+
+      .section__bay:last-child {
+        page-break-after: auto !important;
+      }
+
+      /* Đảm bảo không có element nào tràn ra ngoài theo chiều ngang */
+      * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Đảm bảo các element con trong bay hiển thị đầy đủ */
+      .couple-bay * {
+        overflow: visible !important;
+      }
+
+      /* Căn chỉnh dãy số với các block container trong chế độ in chi tiết - chỉ cho phần boong */
+      .section__bay .boogn-mainn .row-boong {
+        display: flex !important;
+        gap: 0px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        margin-right: 2px !important;
+      }
+
+      .section__bay .boogn-mainn .row-item {
+        width: 36px !important;
+        height: 20px !important;
+        font-size: 13px !important;
+        padding: 2px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .boogn-mainn .tier-item {
+        width: 36px !important;
+        height: 20px !important;
+        font-size: 13px !important;
+        padding: 2px !important;
+        margin: 0 0 0 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .boogn-mainn .modal-cell {
+        width: 36px !important;
+        height: 20px !important;
+        border: 1px solid black !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+
+      .section__bay .boogn-mainn .modal-grid-horizontal {
+        display: flex !important;
+        gap: 0px !important;
+        align-items: flex-start !important;
+      }
+
+      .section__bay .boogn-mainn .modal-column {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0px !important;
+      }
+
+      /* Đảm bảo căn chỉnh chính xác giữa row numbers và grid cho phần boong */
+      .section__bay .boogn-mainn .row-boong-main {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        gap: 0px !important;
+      }
+
+      .section__bay .boogn-mainn .tier-boong-main {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        gap: 2px !important;
+      }
+
+      /* Điều chỉnh marginBottom cho chế độ in chi tiết - chỉ áp dụng khi in */
+      @media print {
+        .section__bay .row-boong {
+          margin-bottom: 0px !important;
+        }
+      }
+
+      /* Đảm bảo khoảng cách đồng đều giữa title và content */
+      .section__bay .title-bay__main {
+        margin-bottom: 8px !important;
+      }
+
+      .section__bay .modal-content-container {
+        margin-top: 0px !important;
+      }
+
+      /* Ship info header styles for detail print mode */
+      .ship-info-header {
+        background-color: #f8f9fa !important;
+        border: 1px solid #333 !important;
+        padding: 6px !important;
+        margin-bottom: 8px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .ship-info-simple {
+        text-align: center !important;
+        font-size: 14px !important;
+        font-weight: bold !important;
+        color: #333 !important;
+        line-height: 1.2 !important;
+      }
+      `
+          : selectedData === "general"
+          ? `
+      /* Cấu hình cho General */
+      .print-container {
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 3mm !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+        transform: none !important;
+        transform-origin: top left !important;
+      }
+
+      /* Lưới 4 cột cho mỗi dòng 4 bay */
+      .print-container__couple-bay {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6mm !important;
+        align-items: start !important;
+      }
+
+      /* Reset kích thước inline và margin để fit lưới */
+      .couple-bay {
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Mỗi trang chứa 6 couple-bay (mỗi couple = 2 bay) */
+      .couple-bay:nth-of-type(6n) {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .section__bay {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Thu nhỏ chi tiết để bay lớn không tràn */
+      .section__bay {
+        padding: 6px !important;
+      }
+      .section__bay .title-bay__main {
+        font-size: 16px !important;
+        margin: 8px 10px !important;
+      }
+      .section__bay .boong-title,
+      .section__bay .ham_title {
+        font-size: 18px !important;
+      }
+      /* Căn chỉnh dãy số với các block container trong chế độ in tổng quát - chỉ cho phần boong */
+      .section__bay .boogn-mainn .row-boong {
+        display: flex !important;
+        gap: 0px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        margin-right: 1px !important;
+      }
+
+      .section__bay .boogn-mainn .row-item {
+        width: 34px !important;
+        height: 18px !important;
+        font-size: 12px !important;
+        padding: 1px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .boogn-mainn .tier-item {
+        width: 34px !important;
+        height: 18px !important;
+        font-size: 12px !important;
+        padding: 1px !important;
+        margin: 0 0 0 4px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .boogn-mainn .modal-cell {
+        width: 34px !important;
+        height: 18px !important;
+        border: 1px solid black !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+
+      .section__bay .boogn-mainn .modal-grid-horizontal {
+        display: flex !important;
+        gap: 0px !important;
+        align-items: flex-start !important;
+      }
+
+      .section__bay .boogn-mainn .modal-column {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0px !important;
+      }
+
+      /* Đảm bảo căn chỉnh chính xác giữa row numbers và grid cho phần boong */
+      .section__bay .boogn-mainn .row-boong-main {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        gap: 0px !important;
+      }
+
+      .section__bay .boogn-mainn .tier-boong-main {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        gap: 1px !important;
+      }
+
+      /* Điều chỉnh marginBottom cho chế độ in tổng quát - chỉ áp dụng khi in */
+      @media print {
+        .section__bay .row-boong {
+          margin-bottom: 0px !important;
+        }
+      }
+
+      /* Đảm bảo khoảng cách đồng đều giữa title và content trong chế độ tổng quát */
+      .section__bay .title-bay__main {
+        margin-bottom: 4px !important;
+      }
+
+      .section__bay .modal-content-container {
+        margin-top: 0px !important;
+      }
+
+      /* CSS cho phần nắp hầm */
+      .section__bay .modal-cell_nap {
+        width: 7px !important;
+        height: 4px !important;
+      }
+
+      /* Đảm bảo không có element nào tràn ra ngoài */
+      * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      `
+          : ""
+      }
+    }
+  `,
+  });
+
+  const handlePrint = useCallback((mode: "general" | "details") => {
+    setSelectedData(mode);
+    setShouldPrint(true);
+  }, []);
+
+  useEffect(() => {
+    if (!shouldPrint || !selectedData) return;
+    const id = setTimeout(() => {
+      printFn();
+      setShouldPrint(false);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [shouldPrint, selectedData, printFn]);
+
   return (
     <>
+      {/* Hidden print content target */}
+      <div style={{ display: "none" }}>
+        <BayContainerPrint ref={componentRef} />
+      </div>
+
       <div className="option-coppy-feature">
         <div
           onClick={handleChoose}
@@ -164,89 +552,48 @@ function ShipDesignSidebar({
         >
           {t("bayNumber")}
         </h4>
-        <Row style={{ textAlign: "center" }}>
-          {dataBay.map((bayItem, index) => (
-            <Col key={index} span={8}>
-              <input
-                type="text"
-                placeholder={`Bay ${bayItem.bayAmount}`}
-                className={`row-bay ${
-                  selectedBay === bayItem.bayAmount ? "selected" : ""
-                }`}
-                value={
-                  isEditing === bayItem.bayAmount
-                    ? editableValue
-                    : bayItem.bayAmount
-                }
-                readOnly={isEditing !== bayItem.bayAmount}
-                ref={isEditing === bayItem.bayAmount ? editInputRef : null}
-                onChange={(e) => handleBayChange(e, bayItem)}
-                onBlur={handleEditBlur}
-                onClick={() => handleBayClick(bayItem)}
-                onKeyDown={handleKeyDown}
-              />
-              {selectedBay === bayItem.bayAmount && (
-                <>
-                  <FaPencilAlt
-                    className="edit-icon"
-                    onClick={() =>
-                      handleEditClick(bayItem.bayAmount, bayItem.bayAmount)
-                    }
-                  />
-                  <Popconfirm
-                    title={t("confirmDelete")}
-                    onConfirm={() => handleDeleteBay(bayItem.bayAmount)}
-                    okText={t("yes")}
-                    cancelText={t("no")}
-                  >
-                    <TiDelete className="delete-icon" />
-                  </Popconfirm>
-                </>
-              )}
-            </Col>
-          ))}
-          <Col span={8}>
+        <div style={{ padding: "0 8px 8px", marginTop: 12 }}>
+          <Cselect
+            style={{ width: "100%" }}
+            label="Chọn bay"
+            options={bayOptions}
+            value={selectedBay || undefined}
+            onChange={(val) => {
+              const found = dataBay.find((b) => b.bayAmount === val);
+              if (found) handleBayClick(found);
+            }}
+            showSearch
+          />
+          <div
+            style={{
+              marginTop: 8,
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
             <Cbutton
-              className="add-bay"
               origin={{
-                bgcolor: "transparent",
-                border: "1px solid black",
-                color: "gray",
-                hoverBgColor: "#add8e6",
+                bgcolor: "white",
+                border: "1px solid #1677ff",
+                color: "#1677ff",
+                hoverBgColor: "#1677ff",
+                hoverColor: "#fff",
               }}
-              style={{
-                width: "90px",
-                textAlign: "center",
-                height: "48px",
-                borderRadius: "4px",
-                margin: "5px",
-                fontSize: "30px",
-              }}
-              onClick={handleAddBay}
+              onClick={() => setIsDrawerOpen(true)}
             >
-              +
+              Xem sơ đồ bay
             </Cbutton>
-          </Col>
-        </Row>
+          </div>
+        </div>
       </div>
-      <div className="info-bay">
-        <CInputLabel
-          label={t("holdTierNumber")}
-          key={`hamTier-${hamTier}`}
-          value={hamTier !== null ? hamTier.toString() : ""}
-          style={{ width: "105px" }}
-          onChange={(e) => handleInputChange(e, "maxHoldTier")}
-          onKeyDown={(e) => handleInputKeyDown(e, "maxHoldTier")}
-        />
-        <CInputLabel
-          label={t("hatchNumber")}
-          key={`soKhoang-${soKhoang}`}
-          value={soKhoang !== null ? soKhoang.toString() : ""}
-          style={{ width: "105px" }}
-          onChange={(e) => handleInputChange(e, "hatchAmount")}
-          onKeyDown={(e) => handleInputKeyDown(e, "hatchAmount")}
-        />
-      </div>
+
+      <BayDiagramDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        dataBay={dataBay}
+        shipCD={shipCD}
+        onRefreshData={onRefreshBayData}
+      />
 
       <hr />
       <div className="#2" style={{ marginBottom: "12px" }}>
@@ -298,14 +645,26 @@ function ShipDesignSidebar({
             marginBottom: "10px",
           }}
         >
-          {t("review")}
+          {t("print")}
         </h4>
-        <Row>
-          <Col span={24} style={{ marginLeft: "30px" }}>
-            <Radio.Group onChange={onChangeRadio} value={value}>
-              <CRadio value={1}>{t("bayDiagram")}</CRadio>
-              <CRadio value={2}>{t("overallDiagram")}</CRadio>
-            </Radio.Group>
+        <Row gutter={12}>
+          <Col span={12}>
+            <Button
+              style={{ width: "100%", fontWeight: 600 }}
+              type="primary"
+              onClick={() => handlePrint("general")}
+            >
+              {t("printGeneral")}
+            </Button>
+          </Col>
+          <Col span={12}>
+            <Button
+              style={{ width: "100%", fontWeight: 600 }}
+              type="primary"
+              onClick={() => handlePrint("details")}
+            >
+              {t("printDetail")}
+            </Button>
           </Col>
         </Row>
       </div>

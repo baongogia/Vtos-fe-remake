@@ -88,17 +88,23 @@ function ShipDesign() {
 
   const fetchShipDesign = async () => {
     try {
+      console.log(
+        "🚢 fetchShipDesign called, shipCD:",
+        shipData.shipData?.shipCD
+      );
       if (shipData.shipData?.shipCD) {
         setShipCD(shipData.shipData.shipCD);
         const response = await getShipDesign(shipData.shipData?.shipCD || "");
+        console.log("📡 API response:", response.data);
         setLoadedBays([]);
         setShipDesignData([]);
         setInitialBayData([]);
         setDataBay(response.data);
         setSelectedBay(response.data[0]?.bayAmount || "");
+        console.log("✅ Bay data updated, count:", response.data.length);
       }
     } catch (error) {
-      console.log(error);
+      console.log("❌ fetchShipDesign error:", error);
     }
   };
   useEffect(() => {
@@ -1476,6 +1482,8 @@ function ShipDesign() {
             handleDeleteBay={handleDeleteBay}
             handleClear={handleClear}
             handleSave={handleSave}
+            shipCD={shipCD}
+            onRefreshBayData={fetchShipDesign}
           />
         }
         content2={

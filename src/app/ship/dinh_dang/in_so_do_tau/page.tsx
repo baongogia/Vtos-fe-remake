@@ -12,6 +12,7 @@ import { useReactToPrint } from "react-to-print";
 function PrintShipPlan() {
   const t = useTranslations("PrintShipPlan");
   const [selectedData, setSelectedData] = useState("");
+  const [shouldPrint, setShouldPrint] = useState(false);
   const componentRef = React.useRef(null);
   const handleAfterPrint = React.useCallback(() => {
     document.body.style.overflow = "";
@@ -34,7 +35,7 @@ function PrintShipPlan() {
     @media print {
       body {
         zoom: ${
-          selectedData === "general" ? "85%" : "90%"
+          selectedData === "general" ? "100%" : "90%"
         }; /* To lên để dễ nhìn */
       }
       @page {
@@ -68,42 +69,49 @@ function PrintShipPlan() {
 
       ${
         selectedData === "details"
-          ? `      /* Đảm bảo mỗi bay nằm trên một trang riêng */
-      .section__bay {
-        page-break-after: auto !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        width: 22% !important;
-        min-height: 100mm !important;
-        height: auto !important;
-        margin: 1mm !important;
-        padding: 3mm !important;
-        box-sizing: border-box !important;
-        display: inline-block !important;
-        vertical-align: top !important;
-        overflow: visible !important;
-      }
-
-      .section__bay:last-child {
-        page-break-after: auto !important;
-      }
-
-      /* Container chứa các bay */
-      .couple-bay {
-        display: inline-block !important;
-        width: 22% !important;
-        margin: 2% !important;
-        vertical-align: top !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }      
-      
+          ? `      /* Mỗi trang chỉ chứa 1 bay */
       .print-container__couple-bay {
         display: block !important;
         width: 100% !important;
         height: auto !important;
         overflow: visible !important;
-        text-align: left !important;
+        text-align: center !important; /* Center the bay box */
+      }
+
+      .couple-bay {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important; /* 2 bays (inside) per page */
+      }
+
+      .section__bay {
+        width: -webkit-fit-content !important;
+        width: fit-content !important; /* shrink to content while staying block-level */
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 auto !important; /* center horizontally */
+        padding: 3mm !important; /* tighter border-to-content */
+        box-sizing: border-box !important;
+        display: block !important; /* required so page-break works reliably */
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: auto !important; /* do not break after each single bay */
+        break-after: auto !important;
+        overflow: visible !important;
+      }
+
+      /* spacing between the 2 bays on the same page */
+      .section__bay + .section__bay {
+        margin-top: 6mm !important;
+      }
+
+      .section__bay:last-child {
+        page-break-after: auto !important;
       }
 
       /* Đảm bảo không có element nào tràn ra ngoài theo chiều ngang */
@@ -128,8 +136,72 @@ function PrintShipPlan() {
         padding: 3mm !important;
         box-sizing: border-box !important;
         overflow: visible !important;
-        transform: scale(0.95) !important;
+        transform: none !important;
         transform-origin: top left !important;
+      }
+
+      /* Lưới 4 cột cho mỗi dòng 4 bay */
+      .print-container__couple-bay {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6mm !important;
+        align-items: start !important;
+      }
+
+      /* Reset kích thước inline và margin để fit lưới */
+      .couple-bay {
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Mỗi trang chứa 6 couple-bay (mỗi couple = 2 bay) */
+      .couple-bay:nth-of-type(6n) {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .section__bay {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Thu nhỏ chi tiết để bay lớn không tràn */
+      .section__bay {
+        padding: 6px !important;
+      }
+      .section__bay .title-bay__main {
+        font-size: 16px !important;
+        margin: 8px 10px !important;
+      }
+      .section__bay .boong-title,
+      .section__bay .ham_title {
+        font-size: 18px !important;
+      }
+      /* Giữ dãy số hàng trên 1 dòng và căn khít với lưới */
+      .section__bay .row-boong {
+        gap: 1px !important;
+        flex-wrap: nowrap !important;
+      }
+      .section__bay .row-item,
+      .section__bay .tier-item {
+        width: 34px !important;
+        height: 18px !important;
+        font-size: 12px !important;
+        padding: 2px !important;
+        margin: 0 !important;
+      }
+      .section__bay .modal-cell {
+        width: 34px !important;
+        height: 16px !important;
+      }
+      .section__bay .modal-cell_nap {
+        width: 7px !important;
+        height: 4px !important;
       }
 
       /* Đảm bảo không có element nào tràn ra ngoài */
@@ -143,6 +215,20 @@ function PrintShipPlan() {
     }
   `,
   });
+
+  const handlePrint = React.useCallback((mode: "general" | "details") => {
+    setSelectedData(mode);
+    setShouldPrint(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!shouldPrint || !selectedData) return;
+    const id = setTimeout(() => {
+      printFn();
+      setShouldPrint(false);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [shouldPrint, selectedData, printFn]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -181,7 +267,7 @@ function PrintShipPlan() {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  printFn();
+                  handlePrint("general");
                 }}
                 className="modern-print-btn"
               >
@@ -212,16 +298,13 @@ function PrintShipPlan() {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  printFn();
+                  handlePrint("details");
                 }}
                 className="modern-print-btn"
               >
                 <HiClipboardDocumentList className="btn-icon" />
                 <span className="btn-text">Print Details</span>
               </button>
-              {/* <div className="print-tip-text">
-                💡 Select &quot;Odd pages only&quot; in print dialog
-              </div> */}
             </div>
           </div>
           <div className="card-overlay"></div>

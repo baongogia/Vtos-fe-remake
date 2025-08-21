@@ -3,19 +3,20 @@
 import LayoutContent from "@/components/layoutContent";
 import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
-import { ContainerData } from "@/model/billing/containerData";
+import { ContainerAttachService } from "@/model/billing/containerData";
+import { PayerData } from "@/model/billing/payerData";
+import { createLenhHaContRong } from "@/services/billing/apti";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
+import ActachedServices from "./actachedServices";
 import ContainerList, { ContainerListRef } from "./containerList";
+import FeeCalc from "./feeCalc";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
-import FeeCalc from "./feeCalc";
-import { createLenhHaContHang } from "@/services/billing/apti";
-import { PayerData } from "@/model/billing/payerData";
-import ActachedServices from "./actachedServices";
 import { PrintAllTemplates } from "./PrintAllTemplates";
+import TemplateInvoice from "./TemplateInvoice";
 
 const orderData = {
   orderCode: "2508120002",
@@ -107,9 +108,9 @@ export default function LenhCapCongRong() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [selectedPayer, setSelectedPayer] = useState<string>("");
-  const [containerListData, setContainerListData] = useState<ContainerData[]>(
-    []
-  );
+  const [containerListData, setContainerListData] = useState<
+    ContainerAttachService[]
+  >([]);
   const [isOrderSaved, setIsOrderSaved] = useState<boolean>(false);
   const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [templateType, setTemplateType] = useState<"order" | "lift">("order");
@@ -119,17 +120,22 @@ export default function LenhCapCongRong() {
   const [orderCode, setOrderCode] = useState<string>("");
 
   const componentRef = React.useRef(null);
+  const invoiceRef = React.useRef(null);
 
   // const [formData, setFormData] = useState<any>(null);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
   const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
     null
   );
+  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
   const handlePayerSelected = (payer: any) => {
     setSelectedPayerItem(payer);
+  };
+  const handlePaymentTypeChanged = (paymentType: string) => {
+    setCurrentPaymentType(paymentType);
   };
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
@@ -175,7 +181,10 @@ export default function LenhCapCongRong() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status: selectedPayerItem?.paymentType === "Thu sau" ? ("error" as const) : undefined,
+      status:
+        currentPaymentType === "C"
+          ? ("error" as const)
+          : undefined,
     },
     {
       title: "Xác nhận",
@@ -196,9 +205,6 @@ export default function LenhCapCongRong() {
 
         // 2. Kiểm tra filter form values
         const filterFormValues = filterRef.current?.getFormValues();
-        if (!filterFormValues?.shipKey) {
-          errors.push("chọn tàu");
-        }
         if (!filterFormValues?.shipper) {
           errors.push("nhập thông tin chủ hàng");
         }
@@ -212,6 +218,12 @@ export default function LenhCapCongRong() {
         const isContainerListValid = listRef.current?.validateRows();
         if (!isContainerListValid) {
           errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
+
+        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        const hasValidationErrors = listRef.current?.hasValidationErrors();
+        if (hasValidationErrors) {
+          errors.push("sửa các lỗi validation trong danh sách container");
         }
 
         // Hiển thị tất cả lỗi cùng một lúc
@@ -228,8 +240,8 @@ export default function LenhCapCongRong() {
         console.error("Form validation error:", error);
       }
     } else if (currentStep === 1) {
-      if (selectedPayerItem?.paymentType === "Thu sau") {
-        setCurrentStep(currentStep + 2); 
+      if (currentPaymentType === "C") {
+        setCurrentStep(currentStep + 2);
       } else {
         setCurrentStep(currentStep + 1);
       }
@@ -264,8 +276,9 @@ export default function LenhCapCongRong() {
     setOrderCode("");
     setIsOrderSaved(false); // Reset trạng thái đã lưu
     setIsPaymentCompleted(false); // Reset trạng thái thanh toán
-    setSelectedPayerItem(null); 
-    setCurrentPayload(null); 
+    setSelectedPayerItem(null);
+    setCurrentPayload(null);
+    setCurrentPaymentType("M"); // Reset về mặc định "Thu ngay"
 
     // Reset form trong filterRef nếu có
     if (filterRef.current) {
@@ -294,6 +307,21 @@ export default function LenhCapCongRong() {
     }, 100);
   };
 
+  // Hàm in hóa đơn
+  const handlePrintInvoice = useReactToPrint({
+    contentRef: invoiceRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    `,
+  });
+
   const handleSaveOrder = async () => {
     if (!selectedPayerItem) {
       showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
@@ -301,9 +329,10 @@ export default function LenhCapCongRong() {
     }
     const payloadWithShipKey = {
       ...currentPayload,
-      paymentType: "C",
     };
-    const res = await createLenhHaContHang(payloadWithShipKey);
+    console.log("Payload to save order:", payloadWithShipKey);
+
+    const res = await createLenhHaContRong(payloadWithShipKey);
     setIsOrderSaved(true);
     const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
     setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
@@ -333,6 +362,7 @@ export default function LenhCapCongRong() {
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
             onPayerSelected={handlePayerSelected}
+            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
@@ -346,8 +376,17 @@ export default function LenhCapCongRong() {
                 onCreateNew={handleCreateNewOrder}
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
-                title={isPaymentCompleted ? "THANH TOÁN HOÀN TẤT!" : "LỆNH ĐÃ ĐƯỢC LƯU!"}
-                subtitle={isPaymentCompleted ? "Thanh toán đã được hoàn tất thành công." : "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."}
+                onPrintInvoice={handlePrintInvoice}
+                title={
+                  isPaymentCompleted
+                    ? "THANH TOÁN HOÀN TẤT!"
+                    : "LỆNH ĐÃ ĐƯỢC LƯU!"
+                }
+                subtitle={
+                  isPaymentCompleted
+                    ? "Thanh toán đã được hoàn tất thành công."
+                    : "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                }
               />
 
               <div className="displayNone">
@@ -357,6 +396,7 @@ export default function LenhCapCongRong() {
                   orderDataList={liftOrderData}
                   templateType={templateType} // Sử dụng state động
                 />
+                <TemplateInvoice ref={invoiceRef} />
               </div>
             </>
           );
@@ -398,10 +438,7 @@ export default function LenhCapCongRong() {
         }}
         content1={
           <div className="unload-cont-page">
-            <Filter
-              ref={filterRef}
-              disabled={currentStep >= 1}
-            />
+            <Filter ref={filterRef} disabled={currentStep >= 1} />
           </div>
         }
         content2={
@@ -434,7 +471,7 @@ export default function LenhCapCongRong() {
 
                 {currentStep === 1 && selectedPayerItem ? (
                   <div>
-                    {selectedPayerItem?.paymentType === "Thu sau" ? (
+                    {currentPaymentType === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handleSaveOrder}

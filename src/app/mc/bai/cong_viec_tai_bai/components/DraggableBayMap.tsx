@@ -15,6 +15,8 @@ interface ContainerData {
   cntrDetailCD: string;
   isoSztp: string;
   status: string;
+  vesselInfo?: string;
+  imExVoy?: string;
   contCondition: string | null;
   cBlock: string;
   cBay: string;
@@ -25,10 +27,6 @@ interface ContainerData {
   pod: string | null;
   cntrClassCD: string | null;
   contCode: string | null;
-  cYardJob?: string;
-  ctractor?: string;
-  isFromCard?: boolean;
-  isTail?: boolean;
 }
 
 interface DraggableBayMapProps {
@@ -46,53 +44,13 @@ const DraggableBayMap: React.FC<DraggableBayMapProps> = ({
   visible,
   onClose,
   containerData = [],
-  bayData = { tier: "6", row: "8", bay: "01" },
+  bayData = { tier: "", row: "", bay: "" },
 }) => {
   const t = useTranslations("YardJob");
   const [isAnimating, setIsAnimating] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Sample container data for demo purposes
-  const sampleContainerData: ContainerData[] = [
-    {
-      id: "1",
-      cntrNo: "ABCD1234567",
-      oprCD: "MSK",
-      cntrDetailCD: "001",
-      isoSztp: "22G1",
-      status: "F",
-      contCondition: "D",
-      cBlock: "A1",
-      cBay: "01",
-      cRow: "02",
-      cTier: "01",
-      TruckNo: "TK001",
-      cmdWeight: "25000",
-      pod: "VNHPH",
-      cntrClassCD: "1",
-      contCode: "GP",
-    },
-    {
-      id: "2",
-      cntrNo: "EFGH9876543",
-      oprCD: "CMA",
-      cntrDetailCD: "002",
-      isoSztp: "42G1",
-      status: "E",
-      contCondition: "A",
-      cBlock: "A1",
-      cBay: "01",
-      cRow: "03",
-      cTier: "02",
-      TruckNo: "TK002",
-      cmdWeight: "28000",
-      pod: "VNSGN",
-      cntrClassCD: "2",
-      contCode: "GP",
-    },
-  ];
-
-  const displayData = containerData.length > 0 ? containerData : sampleContainerData;
+  const displayData = containerData.length > 0 ? containerData : [];
 
   const closeModalWithAnimation = () => {
     setIsAnimating(true);
@@ -113,9 +71,9 @@ const DraggableBayMap: React.FC<DraggableBayMapProps> = ({
 
   return (
     <div
-      className={`${isFullscreen ? 'fullscreen-overlay' : 'modal-background'} modal-content ${
-        isAnimating ? "hidden" : ""
-      }`}
+      className={`${
+        isFullscreen ? "fullscreen-overlay" : "modal-background"
+      } modal-content ${isAnimating ? "hidden" : ""}`}
     >
       {!isFullscreen ? (
         <Draggable handle=".draggable-handle">
@@ -126,7 +84,9 @@ const DraggableBayMap: React.FC<DraggableBayMapProps> = ({
             {/* Header with controls */}
             <div className="bay-map-header">
               <div className="header-title">
-                <h3>{t("yardmap")} - Bay {bayData.bay}</h3>
+                <h3>
+                  {t("yardmap")} - Bay {bayData.bay}
+                </h3>
               </div>
               <div className="header-controls">
                 <div
@@ -164,7 +124,9 @@ const DraggableBayMap: React.FC<DraggableBayMapProps> = ({
           {/* Fullscreen header */}
           <div className="fullscreen-header">
             <div className="fullscreen-title">
-              <h2>{t("yardmap")} - Bay {bayData.bay} (Fullscreen)</h2>
+              <h2>
+                {t("yardmap")} - Bay {bayData.bay} (Fullscreen)
+              </h2>
             </div>
             <div className="fullscreen-controls">
               <div

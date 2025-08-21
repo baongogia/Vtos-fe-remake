@@ -115,8 +115,14 @@ const BlockDraggable: React.FC<BlockDraggableProps> = ({
           // borderRight: "none",
           opacity: loadedBlocks[block.id] ? 1 : 0,
           transition:
-            isDraggable || isDragging ? "none" : "opacity 0.3s ease-in-out",
-          willChange: isDraggable ? "transform" : "auto",
+            isDraggable || isDragging
+              ? "none"
+              : "opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+          willChange: isDraggable
+            ? "transform"
+            : loadedBlocks[block.id]
+            ? "auto"
+            : "opacity, transform",
           // Flex direction based on rotation
           flexDirection:
             block.deg === 90 || block.deg === 270 ? "column" : "row",

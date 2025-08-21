@@ -216,6 +216,44 @@
     margin-top: 2px;
   }
 }
+/* Ship Information Header Styles */
+.ship-info-header {
+  border: 1px solid #333;
+  background-color: #f8f9fa;
+  padding: 8px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.ship-info-simple {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.2;
+}
+
+/* Print styles for ship info header */
+@media print {
+  .ship-info-header {
+    background-color: #f8f9fa !important;
+    border: 1px solid #333 !important;
+    margin-bottom: 10px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .ship-info-simple {
+    text-align: center !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+    color: #333 !important;
+    line-height: 1.2 !important;
+  }
+}
+
 // @media print {
 //   body {
 //     zoom: 100%; // Điều chỉnh tỷ lệ thu phóng khi in

@@ -13,6 +13,135 @@
   flex: 1;
   min-height: 200px;
 
+  // Logout button container
+  .logout-button-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: auto;
+
+    @media (max-width: 768px) {
+      top: clamp(8px, 1.5vw, 12px);
+      left: clamp(8px, 1.5vw, 12px);
+    }
+
+    @media (max-width: 480px) {
+      top: clamp(6px, 1vw, 8px);
+      left: clamp(6px, 1vw, 8px);
+    }
+
+    .logout-button {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.8vw, 8px);
+      padding: clamp(8px, 1.2vw, 12px) clamp(12px, 1.8vw, 16px);
+      background: linear-gradient(
+        135deg,
+        rgba(30, 144, 255, 0.95) 0%,
+        rgba(30, 144, 255, 0.9) 50%,
+        rgba(30, 144, 255, 0.85) 100%
+      );
+      border: 2px solid rgba(30, 144, 255, 0.7);
+      border-radius: clamp(20px, 3vw, 30px);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: clamp(12px, 1.4vw, 16px);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4),
+        0 4px 15px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      letter-spacing: 0.5px;
+      min-width: auto;
+      height: auto;
+      line-height: 1.2;
+
+      @media (max-width: 768px) {
+        padding: clamp(6px, 1vw, 8px) clamp(10px, 1.5vw, 12px);
+        font-size: clamp(10px, 1.2vw, 14px);
+        border-radius: clamp(15px, 2.5vw, 20px);
+        gap: clamp(3px, 0.6vw, 6px);
+      }
+
+      @media (max-width: 480px) {
+        padding: clamp(4px, 0.8vw, 6px) clamp(8px, 1.2vw, 10px);
+        font-size: clamp(9px, 1vw, 12px);
+        border-radius: clamp(12px, 2vw, 16px);
+        gap: clamp(2px, 0.5vw, 4px);
+      }
+
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          rgba(30, 144, 255, 1) 0%,
+          rgba(30, 144, 255, 0.95) 50%,
+          rgba(30, 144, 255, 0.9) 100%
+        );
+        border-color: rgba(30, 144, 255, 0.9);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 12px 35px rgba(30, 144, 255, 0.5),
+          0 6px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          0 0 20px rgba(30, 144, 255, 0.3);
+        color: #ffffff;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+
+        @media (max-width: 768px) {
+          transform: translateY(-1px) scale(1.02);
+          box-shadow: 0 8px 25px rgba(30, 144, 255, 0.45),
+            0 4px 15px rgba(0, 0, 0, 0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.35),
+            0 0 15px rgba(30, 144, 255, 0.25);
+        }
+
+        @media (max-width: 480px) {
+          transform: translateY(-1px) scale(1.01);
+          box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4),
+            0 3px 10px rgba(0, 0, 0, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3),
+            0 0 10px rgba(30, 144, 255, 0.2);
+        }
+      }
+
+      &:active {
+        transform: translateY(0) scale(0.98);
+        transition: all 0.1s ease-out;
+      }
+
+      .anticon {
+        font-size: clamp(14px, 1.6vw, 18px);
+        color: #ffffff;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+        transition: all 0.3s ease-out;
+
+        @media (max-width: 768px) {
+          font-size: clamp(12px, 1.4vw, 16px);
+        }
+
+        @media (max-width: 480px) {
+          font-size: clamp(10px, 1.2vw, 14px);
+        }
+      }
+
+      // Hide text on very small screens, show only icon
+      @media (max-width: 360px) {
+        span {
+          display: none;
+        }
+
+        .anticon {
+          margin: 0;
+        }
+      }
+
+      // Animation for button appearance
+      animation: logoutButtonSlideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        forwards;
+    }
+  }
+
   // Responsive padding adjustments
   @media (max-width: 768px) {
     padding: clamp(6px, 1vw, 8px);
@@ -110,41 +239,39 @@
 
     &__title {
       margin: 0 clamp(15px, 2vw, 25px);
-      padding: clamp(6px, 1vw, 12px) clamp(12px, 1.5vw, 20px);
-      background: linear-gradient(
-        135deg,
-        rgba(30, 144, 255, 0.15) 0%,
-        rgba(30, 144, 255, 0.25) 50%,
-        rgba(30, 144, 255, 0.15) 100%
-      );
-      border: 1px solid rgba(30, 144, 255, 0.3);
-      border-radius: clamp(20px, 3vw, 30px);
-      font-size: clamp(14px, 1.8vw, 30px);
-      font-weight: 700;
-      color: #0f3460;
-      letter-spacing: clamp(0.5px, 0.8vw, 1px);
+      padding: clamp(8px, 1.2vw, 16px) clamp(16px, 2vw, 24px);
+      background: #d9ecff;
+      border: 1px solid rgba(30, 144, 255, 0.4);
+      border-radius: clamp(12px, 2vw, 16px);
+      font-size: clamp(16px, 2vw, 32px);
+      font-weight: 900;
+      color: #002b5c;
+      letter-spacing: clamp(1px, 1.2vw, 2px);
       text-transform: uppercase;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      font-family: sans-serif;
-      box-shadow: 0 4px 15px rgba(30, 144, 255, 0.2),
-        0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", "Roboto", sans-serif;
+      box-shadow: 0 4px 12px rgba(0, 43, 92, 0.15), 0 2px 6px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
       transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       position: relative;
       z-index: 2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
       @media (max-width: 768px) {
-        margin: 0 clamp(10px, 1.5vw, 15px);
-        padding: clamp(4px, 0.8vw, 8px) clamp(8px, 1.2vw, 12px);
-        font-size: clamp(12px, 1.5vw, 14px);
-        border-radius: clamp(15px, 2.5vw, 20px);
+        margin: 0 clamp(12px, 1.8vw, 18px);
+        padding: clamp(6px, 1vw, 10px) clamp(12px, 1.8vw, 16px);
+        font-size: clamp(14px, 1.8vw, 18px);
+        border-radius: clamp(10px, 1.5vw, 14px);
+        letter-spacing: clamp(0.8px, 1vw, 1.5px);
       }
 
       @media (max-width: 480px) {
-        margin: 0 clamp(8px, 1vw, 10px);
-        padding: clamp(3px, 0.6vw, 6px) clamp(6px, 1vw, 8px);
-        font-size: clamp(10px, 1.2vw, 12px);
-        border-radius: clamp(12px, 2vw, 16px);
+        margin: 0 clamp(10px, 1.5vw, 12px);
+        padding: clamp(5px, 0.8vw, 8px) clamp(10px, 1.5vw, 14px);
+        font-size: clamp(12px, 1.5vw, 16px);
+        border-radius: clamp(8px, 1.2vw, 12px);
+        letter-spacing: clamp(0.6px, 0.8vw, 1.2px);
       }
 
       &::before {
@@ -154,32 +281,27 @@
         left: -1px;
         right: -1px;
         bottom: -1px;
-        background: linear-gradient(45deg, #1e90ff, #00bfff, #1e90ff);
+        background: linear-gradient(45deg, #002b5c, #1e90ff, #002b5c);
         border-radius: inherit;
         z-index: -1;
-        opacity: 0.3;
-        animation: titleGlow 2s ease-in-out infinite;
+        opacity: 0.05;
       }
 
       &:hover {
-        transform: translateY(-2px) scale(1.05);
-        background: linear-gradient(
-          135deg,
-          rgba(30, 144, 255, 0.25) 0%,
-          rgba(30, 144, 255, 0.35) 50%,
-          rgba(30, 144, 255, 0.25) 100%
-        );
-        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.3),
-          0 4px 15px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-        color: #0a2e5c;
-        text-shadow: 0 2px 8px rgba(30, 144, 255, 0.3);
+        transform: translateY(-2px) scale(1.01);
+        background: #e6f3ff;
+        border-color: rgba(30, 144, 255, 0.6);
+        box-shadow: 0 6px 20px rgba(0, 43, 92, 0.2),
+          0 3px 10px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        color: #001a3a;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 
         @media (max-width: 768px) {
-          transform: translateY(-1px) scale(1.02);
+          transform: translateY(-1px) scale(1.005);
         }
 
         @media (max-width: 480px) {
-          transform: translateY(-1px) scale(1.01);
+          transform: translateY(-1px) scale(1.002);
         }
       }
     }
@@ -1155,15 +1277,19 @@
   }
 }
 
-@keyframes titleGlow {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(1);
+// Logout button animation
+@keyframes logoutButtonSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50px) scale(0.8);
   }
-  50% {
-    opacity: 0.5;
-    transform: scale(1.02);
+  60% {
+    opacity: 1;
+    transform: translateX(5px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 

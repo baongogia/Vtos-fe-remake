@@ -5,13 +5,16 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 // import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
+import CDmgCodeSelect from "@/components/basicUI/CapiSelect/DmgCodeSelect";
+import { RootState } from "@/lib/store";
+import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 import {
   getALlGateList,
   getContInforGate,
-  getListContainerByGate,
-  getGateInOutInformation,
   getEquPosition,
+  getGateInOutInformation,
   getGateWeightTraffic,
+  getListContainerByGate,
   saveGateIn,
   saveGateOut,
 } from "@/services/so/api";
@@ -41,12 +44,10 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoAddCircleOutline } from "react-icons/io5";
-import LayoutContent from "./../../../../components/layoutContent/index";
-import "./style.scss";
-import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
-import { printLocationSlip } from "./locationSlipUtils";
-import { RootState } from "@/lib/store";
 import { useSelector } from "react-redux";
+import LayoutContent from "./../../../../components/layoutContent/index";
+import { printLocationSlip } from "./locationSlipUtils";
+import "./style.scss";
 
 type ContainerInOutInfo = {
   id: string;
@@ -65,6 +66,7 @@ export default function Page() {
   const [search, setSearch] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const gridRef2 = useRef<AgGridReact>(null);
+  const gridRef3 = useRef<AgGridReact>(null);
   const [openBlacklistModal, setOpenBlacklist] = useState(false);
   const [openPrintModal, setOpenPrintModal] = useState(false);
   const [openContainerModal, setOpenContainerModal] = useState(false);
@@ -80,6 +82,10 @@ export default function Page() {
   const [pinCode, setPinCode] = useState<string>("");
   const [containerDetailSelected, setContainerDetailSelected] =
     useState<ContainerInfoDetail>();
+  const [eirSelectModal, setEirSelectModal] = useState(false);
+  const [containerDetailToEir, setContainerDetailToEir] = useState<
+    ContainerInfoDetail[]
+  >([]);
   const lastTruckNoRef = useRef<string>("");
   const lastRemoocNoRef = useRef<string>("");
   const { userProfile } = useSelector((state: RootState) => state.auth);
@@ -136,6 +142,50 @@ export default function Page() {
       showError(t("errorFetchingGateData"));
     }
   }, [t, search]);
+
+  // Danh sách container thuộc về 1 số eir
+  const columnDefsContainerToEir: ColDef[] = [
+    {
+      headerName: t("queryInfo.containerNumber"),
+      field: "cntrNo",
+      editable: false,
+    },
+    {
+      headerName: t("commandInfo.carrier"),
+      field: "oprCd",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.isoSize"),
+      field: "isoSztp",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.block"),
+      field: "block",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.bay"),
+      field: "bay",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.row"),
+      field: "row",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.tier"),
+      field: "tier",
+      editable: false,
+    },
+    {
+      headerName: t("queryInfo.region"),
+      field: "area",
+      editable: false,
+    },
+  ];
 
   // Danh sách container in/out/survey
   const columnDefsContainerInOut: ColDef[] = [
@@ -336,23 +386,26 @@ export default function Page() {
       const selectedRow = selectedData[0];
       if (selectedRow.cntrNo) {
         const typeGate = selectedGate.includes("IN") ? "I" : "O";
-        getGateInOutInformation(typeGate, selectedRow.cntrNo)
-          .then(async (response) => {
+        getGateInOutInformation(typeGate, selectedRow.cntrNo).then(
+          async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
               setContainerDetailSelected(containerDetail);
-              updateInputFieldsFromContainer(containerDetail); 
-              // Get equipment position after setting container details
-              await getEPosition(containerDetail);
-              showSuccess(t("success.containerInfoLoaded"));
+              updateInputFieldsFromContainer(containerDetail);
+              try {
+                // Get equipment position after setting container details
+                await getEPosition(containerDetail);
+              } catch (error) {
+                // Position fetch failed, but container info was loaded
+                console.error("Position fetch error:", error);
+                showWarning(t("containerInfoLoadedButPositionFailed"));
+              }
               setOpenSearchModal(false);
             } else {
               showWarning(t("noData"));
             }
-          })
-          .catch(() => {
-            showError(t("errorFetchingGateData"));
-          });
+          }
+        );
       } else {
         showWarning(t("noData"));
       }
@@ -383,10 +436,47 @@ export default function Page() {
 
   const getEPosition = async (containerDetail: any) => {
     try {
+      // Kiểm tra điều kiện cjModeCd
+      const cjModeCd = containerDetail.cjModeCd;
+
+      if (cjModeCd === "HBAI") {
+        // Nếu là HBAI thì gọi API lấy vị trí thiết bị
+      } else if (cjModeCd === "TRAR") {
+        const containerStatus = containerDetail.contCondition;
+        if (!containerStatus) {
+          showWarning("Vui lòng chọn tình trạng vỏ");
+          return;
+        }
+      } else {
+        // Tạm thời chưa tới các case còn lại
+        console.log(`Không cần lấy vị trí thiết bị cho cjModeCd: ${cjModeCd}`);
+        return;
+      }
+
       const res = await getEquPosition(
         containerDetail.shipCd,
         containerDetail.shipYear,
-        containerDetail.shipVoy
+        containerDetail.shipVoy,
+        containerDetail.oprCd,
+        containerDetail.cntrClass,
+        containerDetail.status,
+        containerDetail.isoSztp,
+        containerDetail.hcChk,
+        containerDetail.portCd,
+        containerDetail.pod,
+        containerDetail.fpod,
+        containerDetail.cmdWeight,
+        containerDetail.cjModeCd,
+        containerDetail.gway,
+        containerDetail.cargoType,
+        containerDetail.blNo,
+        containerDetail.equNo,
+        containerDetail.equSeq,
+        containerDetail.transType,
+        containerDetail.fpod,
+        containerDetail.laneCd,
+        containerDetail.contCondition,
+        containerDetail.cntrNo
       );
       const allData = res.data;
       if (allData) {
@@ -404,10 +494,11 @@ export default function Page() {
             area: allData.area ?? "",
           };
         });
+        showSuccess(t("success.containerInfoLoaded"));
       }
     } catch (error) {
-      showError(t("errorFetchingEquipmentPosition"));
       console.error("Error fetching equipment position:", error);
+      showError("Lấy vị trí thất bại");
     }
   };
 
@@ -451,13 +542,37 @@ export default function Page() {
           res = await getGateInOutInformation(typeGate, searchValue);
         }
 
-        if (res.data.data && res.data.data.length > 0) {
-          const containerDetail = res.data.data[0];
-          setContainerDetailSelected(containerDetail);
-          updateInputFieldsFromContainer(containerDetail, searchType);
-          // Wait for the state to update and then get position
-          await getEPosition(containerDetail);
-          showSuccess(t("success.containerInfoLoaded"));
+        if (res.data.data && Array.isArray(res.data.data)) {
+          const arr = res.data.data;
+          if (arr.length === 1) {
+            // Chỉ có 1 kết quả thì hiện luôn
+            const containerDetail = arr[0];
+            setContainerDetailSelected(containerDetail);
+            updateInputFieldsFromContainer(containerDetail, searchType);
+            try {
+              await getEPosition(containerDetail);
+            } catch (error) {
+              console.error("Position fetch error:", error);
+              showWarning(t("containerInfoLoadedButPositionFailed"));
+            }
+          } else if (arr.length > 1 && searchType === "eir") {
+            // Có nhiều kết quả, mở modal chọn container
+            setEirSelectModal(true);
+            setContainerDetailToEir(arr);
+          } else if (arr.length > 1) {
+            // Nếu searchType khác eir, vẫn lấy cái đầu tiên như cũ
+            const containerDetail = arr[0];
+            setContainerDetailSelected(containerDetail);
+            updateInputFieldsFromContainer(containerDetail, searchType);
+            try {
+              await getEPosition(containerDetail);
+            } catch (error) {
+              console.error("Position fetch error:", error);
+              showWarning(t("containerInfoLoadedButPositionFailed"));
+            }
+          } else {
+            showWarning(t("noData"));
+          }
         } else {
           showWarning(t("noData"));
         }
@@ -1364,7 +1479,7 @@ export default function Page() {
                           >
                             <CInputLabel
                               label={t("queryInfo.region")}
-                              name="region"
+                              name="area"
                               value={containerDetailSelected?.retLocation ?? ""}
                             />
                           </Col>
@@ -1719,11 +1834,50 @@ export default function Page() {
                             lg={12}
                             className="custom-col"
                           >
-                            <CInputLabel
-                              label={t("checkInfo.containerStatus")}
-                              name="containerStatus"
-                              value={containerDetailSelected?.cmStatus ?? ""}
-                            />
+                            <Form.Item
+                              name="contCondition"
+                              style={{ marginBottom: 0, width: "100%" }}
+                            >
+                              <CDmgCodeSelect
+                                style={{ width: "100%", height: 36 }}
+                                value={
+                                  containerDetailSelected?.contCondition ||
+                                  undefined
+                                }
+                                onChange={async (value: string) => {
+                                  // Update container detail with selected value
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    contCondition: value,
+                                  }));
+
+                                  // If cjModeCd is TRAR, call getEquPosition API
+                                  if (
+                                    containerDetailSelected?.cjModeCd ===
+                                      "TRAR" &&
+                                    value &&
+                                    containerDetailSelected
+                                  ) {
+                                    try {
+                                      const updatedContainerDetail = {
+                                        ...containerDetailSelected,
+                                        contCondition: value,
+                                      };
+                                      await getEPosition(
+                                        updatedContainerDetail
+                                      );
+                                    } catch (error) {
+                                      console.error(
+                                        "Error calling getEquPosition:",
+                                        error
+                                      );
+                                      showError("Lỗi khi lấy vị trí thiết bị");
+                                    }
+                                  }
+                                }}
+                                label={t("checkInfo.containerStatus")}
+                              />
+                            </Form.Item>
                           </Col>
                           <Col
                             xs={24}
@@ -1821,6 +1975,39 @@ export default function Page() {
                     rowSelection="single"
                     columnFlex={1}
                     onSelectionChanged={() => handleSelectionChanged(gridRef2)}
+                    onRowSelected={(event) => handleRowClick(event)}
+                  />
+                </Col>
+              </Row>
+            </Modal>
+          )}
+          {/* Modal chọn container khi nhập EIR trả về nhiều kết quả */}
+          {eirSelectModal && (
+            <Modal
+              open={eirSelectModal}
+              onCancel={() => setEirSelectModal(false)}
+              footer={null}
+              centered
+              width={isMobile ? "95vw" : 600}
+            >
+              <Row gutter={[8, 8]}>
+                <Col span={24}>
+                  <AgGridComponent
+                    rowData={containerDetailToEir}
+                    columnDefs={columnDefsContainerToEir}
+                    showSearch={true}
+                    inputSearchProps={{
+                      id: "filter-text-box",
+                      placeholder: mes("search"),
+                      onInput: onFilterTextBoxChanged,
+                    }}
+                    gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
+                    rowSelection="single"
+                    columnFlex={0}
+                    onSelectionChanged={() => {
+                      handleSelectionChanged(gridRef3);
+                      setEirSelectModal(false);
+                    }}
                     onRowSelected={(event) => handleRowClick(event)}
                   />
                 </Col>

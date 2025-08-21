@@ -12,6 +12,8 @@ interface ContainerData {
   cntrDetailCD: string;
   isoSztp: string;
   status: string;
+  vesselInfo?: string | null;
+  imExVoy?: string | null;
   contCondition: string | null;
   cBlock: string;
   cBay: string;
@@ -393,7 +395,8 @@ const BayMap: React.FC<BayMapProps> = ({
                                 </strong>
                               </div>
 
-                              {renderData?.isFromCard ? (
+                              {renderData?.isFromCard ||
+                              renderData?.cntrClassCD ? (
                                 <div
                                   style={{
                                     backgroundColor: containerOnByBay.some(
@@ -407,9 +410,14 @@ const BayMap: React.FC<BayMapProps> = ({
                                   }}
                                   className="che-icon"
                                 >
-                                  {["LO", "GO", "YO"].includes(
-                                    renderData.cYardJob as string
-                                  ) ? (
+                                  {/* Ưu tiên hiển thị theo cntrClassCD trước, sau đó mới đến cYardJob */}
+                                  {renderData.cntrClassCD === "1" ? (
+                                    <FaChevronUp color="white" size={50} />
+                                  ) : renderData.cntrClassCD === "3" ? (
+                                    <FaChevronDown color="white" size={50} />
+                                  ) : ["LO", "GO", "YO"].includes(
+                                      renderData.cYardJob as string
+                                    ) ? (
                                     <FaChevronUp color="white" size={50} />
                                   ) : (
                                     <FaChevronDown color="white" size={50} />

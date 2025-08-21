@@ -115,6 +115,7 @@ const StowageBayPlan: React.FC = () => {
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
   const [loading, setLoading] = useState(false);
+  const [selectedShipData, setSelectedShipData] = useState<any>(null);
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -381,6 +382,7 @@ const StowageBayPlan: React.FC = () => {
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip);
+    setSelectedShipData(selectedShip);
   };
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
@@ -2499,7 +2501,9 @@ const StowageBayPlan: React.FC = () => {
               maxRowsVisible={14}
               showSearch={true}
               showExportExcel={true}
-              exportFileName="Mẫu-sơ-đồ-hầm-hàng.xlsx"
+              exportFileName={selectedShipData ? 
+                `SDHH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}` 
+                : "Mẫu-sổ-đồ-hàng-hóa"}
               importComponent={importExcelComponent}
               // pagination={true}
               inputSearchProps={{

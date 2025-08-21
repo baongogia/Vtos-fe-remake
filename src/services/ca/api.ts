@@ -344,5 +344,7 @@ export const getAllJobById = (id: string) => {
 // };
 
 export const getFindAttachServices = (orderType: string) => {
-  return api.get(`/v1/category/find-attach-services?orderType=${orderType}`);
+  return api.get(
+    `/v1/billing/danh-muc/find-attach-services?orderType=${orderType}`
+  );
 };

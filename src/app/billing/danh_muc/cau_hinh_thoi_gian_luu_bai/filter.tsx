@@ -10,8 +10,18 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import { getDropdownFreeDay } from "@/services/billing/apti";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+dayjs.extend(customParseFormat);
+
 interface FilterProps {
   disabled?: boolean;
+  onTemplateSelected?: (criteria: {
+    ptnrCode?: string;
+    shipper?: string;
+    isLocal?: string;
+    applyDate?: string;
+    expireDate?: string;
+  }) => void;
 }
 
 export interface FilterRef {
@@ -23,7 +33,7 @@ export interface FilterRef {
   rowData: any[];
 }
 
-const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) => {
+const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false, onTemplateSelected }, ref) => {
   const t = useTranslations("ThoiGianLuuBai");
   const [form] = Form.useForm();
   const [payerValue, setPayerValue] = useState<string | undefined>(undefined);
@@ -38,7 +48,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
       try {
         setLoading(true);
         const searchFilter: any = [];
-        
+
         if (payerName)
           searchFilter.push({
             key: "payerName",
@@ -88,12 +98,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
     fetchTemplateOptions();
   }, []);
 
-    // Handle template selection
+  // Handle template selection
   const handleTemplateChange = (value: string) => {
     setSelectedTemplate(value);
-    
+
     if (!value) {
-      // Reset form when template is cleared
       form.setFieldsValue({
         template: "",
         payerName: "",
@@ -103,20 +112,19 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
         expireDate: null,
       });
       setPayerValue(undefined);
+      onTemplateSelected?.({});
       return;
     }
 
-    // Parse template string
     const parts = value.split("_");
     if (parts.length < 5) return;
 
     const [ptnrCode, shipper, isLocal, applyDateStr, expireDateStr] = parts;
 
-    // Parse dates with error handling
-    const applyDate = dayjs(applyDateStr);
-    const expireDate = dayjs(expireDateStr);
+    // Parse theo định dạng DD/MM/YYYY để đảm bảo endDate hiển thị
+    const applyDate = dayjs(applyDateStr, "DD/MM/YYYY");
+    const expireDate = dayjs(expireDateStr, "DD/MM/YYYY");
 
-    // Set form values
     form.setFieldsValue({
       template: value,
       payerName: shipper,
@@ -126,21 +134,28 @@ const Filter = forwardRef<FilterRef, FilterProps>(({ disabled = false }, ref) =>
       expireDate: expireDate.isValid() ? expireDate : null,
     });
 
-    // Update payerValue for InputPayer component
     setPayerValue(shipper !== "*" ? shipper : "");
+
+    onTemplateSelected?.({
+      ptnrCode,
+      shipper,
+      isLocal,
+      applyDate: applyDate.isValid() ? applyDate.add(7, 'hour').toISOString() : undefined,
+      expireDate: expireDate.isValid() ? expireDate.add(7, 'hour').toISOString() : undefined,
+    });
   };
 
   useImperativeHandle(ref, () => ({
     submitForm: () => {
       const values = form.getFieldsValue();
       const { payerName, isLocal, operator, applyDate, expireDate } = values;
-      
+
       fetchData(
         payerName,
         isLocal,
         operator,
-        applyDate?.toISOString(),
-        expireDate?.toISOString()
+        applyDate.add(7, 'hour').toISOString(),
+        expireDate.add(7, 'hour').toISOString()
       );
     },
     getFormValues: () => form.getFieldsValue(),

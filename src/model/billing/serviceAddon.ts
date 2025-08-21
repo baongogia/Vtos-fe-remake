@@ -1,8 +1,11 @@
 export interface ServiceAddon {
-  id: string;
+  serviceAddons: ServiceForAttach[];
+}
+export interface ServiceForAttach {
+  // id: string;
   ordType: string;  
   cjModeCode: string;  
-  cjModeName: string;  
-  isChecked: string;  
+  // cjModeName: string;  
+  isCheck: string;  
   checkPrint: string; 
 }

@@ -68,6 +68,13 @@
     "dataCopy": "Data copied successfully for selected bay and options.",
     "noMatchingData": "No matching data found for the selected bay and options.",
     "noDataPaste": "No data to paste. Please copy data first.",
+    "printGeneral": "Print General",
+    "printDetail": "Print Detail",
+    "print": "Print ship diagram",
+    "search": "Search",
+    "bayAmount": "Bay",
+    "maxHoldTier": "Max Tier",
+    "hatchAmount": "Hatch",
     "dataPasteSuccess": "Data pasted successfully.",
     "toast": "All data in the compartment has been erased",
     "toastAddBaySuccess": "Added ship diagram information successfully",
@@ -7848,7 +7855,8 @@
     "transportMethod": "Transport Method",
     "confirmation": "Confirmation",
     "requiredShipper": "Enter shipper",
-    "cjModeCode": "CJ ModeCode"
+    "cjModeCode": "CJ ModeCode",
+    "blNo": "BL No"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7917,7 +7925,9 @@
     "stuffingCont": "Container stuffing",
     "unstuffingCont": "Container unstuffing",
     "transferCont": "Container transfer",
-    "yardServices": "Yard services"
+    "yardServices": "Yard services",
+    "chooseLeftTableRow": "Please select a row on the left table before saving.",
+    "notFoundID": "Cannot determine left row id."
   },
   "mauBieuCuoc": {
     "loaiBieuCuoc": "Tariff Type",
