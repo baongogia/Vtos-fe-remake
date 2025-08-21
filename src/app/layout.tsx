@@ -27,14 +27,14 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="light">
             <ReduxProvider>
-              <AntdThemeProvider>
-                {/* <BubbleCursor /> */}
-                <AntdRegistry>
+              <AntdRegistry>
+                <AntdThemeProvider>
+                  {/* <BubbleCursor /> */}
                   <NotificationHolder />
                   {children}
                   <Footer />
-                </AntdRegistry>
-              </AntdThemeProvider>
+                </AntdThemeProvider>
+              </AntdRegistry>
             </ReduxProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

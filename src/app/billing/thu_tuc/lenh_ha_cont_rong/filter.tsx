@@ -112,7 +112,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           initialValues={{
             orderDate: dayjs(),
             deadline: dayjs().endOf("day"),
-            
+
             paymentMethod: "THU_NGAY",
             portTransfer: "",
           }}
@@ -158,6 +158,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     >
                       <CdatePicker
                         allowClear
+                        disabled
                         label={
                           <>
                             {t("orderDate")}
@@ -172,7 +173,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         disabledDate={(current) =>
                           current && current < dayjs().startOf("day")
                         }
-                        
                       />
                     </Form.Item>
                   </Col>
