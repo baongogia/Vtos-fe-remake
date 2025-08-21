@@ -142,14 +142,14 @@ const InputCont: React.FC<InputContProps> = ({
           editable: false,
           sortable: true,
         },
+        // {
+        //   headerName: t("contCondition"),
+        //   field: "contCondition",
+        //   sortable: true,
+        //   editable: false,
+        // },
         {
-          headerName: t("contCondition"),
-          field: "contCondition",
-          sortable: true,
-          editable: false,
-        },
-        {
-          headerName: t("cTlhq"),
+          headerName: "TLHQ",
           field: "cTlhq",
           sortable: true,
           editable: false,
@@ -295,7 +295,7 @@ const InputCont: React.FC<InputContProps> = ({
   return (
     <div className="modalChooseCont">
       <Input
-        placeholder={t("selectCont")}
+        placeholder={t("contAmount")}
         value={inputValue}
         className="input-container"
         onClick={showModal}
@@ -313,7 +313,7 @@ const InputCont: React.FC<InputContProps> = ({
       <Modal
         title={
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>{t("selectCont")}</div>
+            <div>{t("contList")}</div>
             <div style={{ fontSize: 12, color: "#666" }}>
               {/* Hiển thị số đã chọn live */}
               {`Đã chọn ${selectedCount} / ${selectedQty}`}
@@ -357,7 +357,8 @@ const InputCont: React.FC<InputContProps> = ({
           <div className="modal-container__search" style={{ marginTop: 12 }}>
             <div style={{ marginTop: 8, fontSize: 13, color: "#444" }}>
               {/* Dòng này hiển thị gợi ý/ thông tin số đã chọn (live) */}
-              {`Đã chọn ${selectedCount} container`}
+              {t("selectedCount", { count: selectedCount })}
+              {/* {`Đã chọn ${selectedCount} container`t("selectedCount", { count: selectedCount })} */}
             </div>
           </div>
         </>
