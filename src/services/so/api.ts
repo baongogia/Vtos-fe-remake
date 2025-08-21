@@ -318,3 +318,8 @@ export const changePos = (cntrId: string, data: any) => {
 //   "equNo": "HAGS",
 //   "cTractor": "HAGS"
 // }
+
+export const checkGatePos = (block: string, bay: string, row: string, tier: string) => {
+  const params = new URLSearchParams({ block, bay, row, tier });
+  return api.get(`/v1/so/gate/check-gate-pos?${params.toString()}`, { validateStatus: () => true });
+};

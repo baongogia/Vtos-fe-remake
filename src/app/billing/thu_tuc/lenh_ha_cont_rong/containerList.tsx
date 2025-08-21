@@ -391,6 +391,13 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "oprCD", params);
           },
+          valueSetter: (params: any) => {
+            if (params.newValue) {
+              params.data.oprCD = params.newValue.toUpperCase();
+              return true;
+            }
+            return false;
+          },
         },
         {
           headerName: t("kichCoNoiBo"),

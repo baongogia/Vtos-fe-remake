@@ -54,6 +54,7 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
+import { checkGatePos } from "@/services/so/api";
 import "./style.scss";
 
 type ContainerInOutInfo = {
@@ -819,6 +820,26 @@ export default function Page() {
   }, []);
 
   // Đổi useEffect thành useLayoutEffect cho slider tab
+
+  useEffect(() => {
+    const run = async () => {
+      if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier) return;
+      try {
+        const res = await checkGatePos(selectedBlock, selectedBay, selectedRow, selectedTier);
+        if (res.status !== 204) {
+          showWarning(t("invalidPosition"));
+          setSelectedBlock("");
+          setSelectedBay("");
+          setSelectedRow("");
+          setSelectedTier("");
+        }
+      } catch {
+        showWarning(t("invalidPosition"));
+      }
+    };
+    run();
+  }, [selectedBlock, selectedBay, selectedRow, selectedTier]);
+  
   useLayoutEffect(() => {
     if (tabBarRef.current) {
       const tabNodes = tabBarRef.current.querySelectorAll(".custom-tab");

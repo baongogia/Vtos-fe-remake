@@ -1,0 +1,61 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+export interface PrintOrderItem {
+  pinCode: string | null;
+  orderNo: string | null;
+  bookingNo: string | null;
+  shipperName: string | null;
+  personalId: string | null;
+  nameDd: string | null;
+  cjModeCd: string | null;
+  issueDate: string | null;
+  expDate: string | null;
+  note: string | null;
+  shipCode: string | null;
+  shipName: string | null;
+  imExVoy: string | null;
+  berthDate: string | null;
+  oprCode: string | null;
+  sealNo1: string | null;
+  isLocal: string | null;
+  dMethodCd: string | null;
+  invNo: string | null;
+  cusName: string | null;
+  portCode: string | null;
+  expPluginDate: string | null;
+  vent: string | null;
+  ventUnit: string | null;
+  unno: string | null;
+  class: string | null;
+  oogTop: string | null;
+  oogLeft: string | null;
+  oogRight: string | null;
+  cTlhq: string | null;
+  draftInvNo: string | null;
+  oprExpDate: string | null;
+  eta: string | null;
+  etd: string | null;
+  orderType: string | null;
+  yardClose: string | null;
+  isTruckBarge: string | null;
+  paymentType: string | null;
+  address: string | null;
+  dateIn: string | null;
+  cntrNo: string | null;
+  isoSztp: string | null;
+  status: string | null;
+  freeDay: string | null;
+  cmdCode: string | null;
+  temperature: string | null;
+  cmdWeight: string | null;
+  cargoType: string | null;
+  retLocation: string | null;
+  sealNo: string | null;
+  pol: string | null;
+  pod: string | null;
+  fpod: string | null;
+  yardPosition: string | null;
+  remark: string | null;
+}
+
+
