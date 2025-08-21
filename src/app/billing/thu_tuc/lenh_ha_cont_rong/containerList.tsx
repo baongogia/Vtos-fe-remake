@@ -36,7 +36,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { getLocalSZPT } from "@/services/selectTableApi";
+import { getLocalSZPT, getOperatorDropdown } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useSelector } from "react-redux";
 
@@ -82,6 +82,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const [cargoOptions, setCargoOptions] = useState<
       { label: string; value: string }[]
     >([]);
+    const [oprOptions, setOprOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
     const offsetRef = useRef<number>(0);
     const itemErrorsFromRedux = useSelector(selectAllItemErrors);
     const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -108,6 +111,24 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         console.error("Error fetching data:", error);
       }
     }, []);
+
+    useEffect(() => {
+          const fetchFilter = async () => {
+            try {
+              const searchFilter: any = [];
+              const resOpr = await getOperatorDropdown(searchFilter);
+              setOprOptions(resOpr.data.data || []);
+        
+            } catch (error) {
+              console.error("Error fetching filter data:", error);
+            }
+          };
+          fetchFilter();
+      }, []);
+
+      console.log(oprOptions);
+      
+
     const collectErrorMessagesForItem =
       useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -179,19 +200,29 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       },
       [t, mes]
     );
+
     useEffect(() => {
       const fetchInitialLocalSztp = async () => {
         try {
           const response = await getLocalSZPT();
-          setLocalSztpOptions(response.data.data);
+    
+          // Sắp xếp theo localSztp (A -> Z, có hỗ trợ tiếng Việt)
+          const sorted = response.data.data
+            .slice()
+            .sort((a: { localSztp: string }, b: { localSztp: string }) =>
+              a.localSztp.localeCompare(b.localSztp, "vi")
+            );
+    
+          setLocalSztpOptions(sorted);
         } catch (error) {
           console.error("Error fetching initial localSztp data:", error);
         }
       };
-
+    
       fetchAllOptions();
       fetchInitialLocalSztp();
     }, []);
+    
 
     const onSelectionChanged = useCallback(() => {
       const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -387,6 +418,16 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           field: "oprCD",
           headerClass: "header-with-asterisk",
           editable: true,
+          cellEditor: AntdSelectCellEditor,
+          cellEditorParams: {
+            values: oprOptions,
+          },
+          valueFormatter: (params: any) => {
+            const found = oprOptions.find(
+              (item) => item.value === params.value
+            );
+            return found ? found.label : params.value;
+          },
           cellStyle: (params: any) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "oprCD", params);
@@ -485,6 +526,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       ],
       [
         cargoOptions,
+        oprOptions,
         duplicateCusIDs,
         hangNoiNgoaiOptions,
         itemErrorCellStyle,
@@ -567,9 +609,12 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               return;
             }
             const rowIndex = event.rowIndex ?? -1;
+            // const sortedOptions = sortOptions(options);
+
             if (rowIndex !== -1) {
               setRowOptions((prev) => ({
                 ...prev,
+                // [rowIndex]: options,
                 [rowIndex]: options,
               }));
             }
@@ -757,7 +802,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const handleGenerateTemplate = () => {
       generateExcelTemplate(
         columnDefs,
-        "lenh-ha-container-rong-template",
+        // "mau-lenh-ha-container-rong",
+        "Mẫu lệnh hạ container rỗng",
         foreignKeyMappings
       );
     };
@@ -938,7 +984,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           showSearch={false}
           showActionButtons={true}
           onSelectionChanged={onSelectionChanged}
-          exportFileName="Mẫu-lệnh-hạ-công-rỗng.xlsx"
+          exportFileName="Lệnh hạ container rỗng.xlsx"
           importComponent={importExcelComponent}
           showExportExcel={true}
           actionButtonsProps={{

@@ -267,7 +267,7 @@ export default function AssignBooking() {
             >
               <Cselect
                 showSearch
-                label={t("oprCd")}
+                label={t("oprCD")}
                 options={selectOperatorOptions}
                 onChange={(selectOpr) => setSelectedOpr(selectOpr)}
               />
