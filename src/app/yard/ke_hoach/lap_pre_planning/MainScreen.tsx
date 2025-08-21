@@ -28,7 +28,17 @@ import {
 } from "@/services/yard/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Modal, Row, Segmented, Spin, Switch } from "antd";
+import {
+  Button,
+  Col,
+  Form,
+  Modal,
+  Row,
+  Segmented,
+  Spin,
+  Switch,
+  Tooltip,
+} from "antd";
 import ColorPicker, { Color } from "antd/lib/color-picker";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -483,6 +493,7 @@ const MainScreen: React.FC = () => {
       (item: any) =>
         item.cBay === blockInfo.cBay && item.cRow === blockInfo.cRow
     );
+    console.log("Found item:", found);
 
     if (!found) return;
 
@@ -554,6 +565,7 @@ const MainScreen: React.FC = () => {
       console.log("Containers to Add:", containersToAdd);
       console.log("Containers to Update:", containersToUpdate);
       console.log("Containers to Delete:", containersToDelete);
+      console.log("Form Values:", form.getFieldValue("hcChk"));
 
       const payloadAdd = containersToAdd.map((item) => ({
         block: item.blockName,
@@ -562,7 +574,7 @@ const MainScreen: React.FC = () => {
         shipCD: form.getFieldValue("shipCD") || "*",
         ptnrCode: form.getFieldValue("oprCD") || "*",
         sz: item.sz,
-        hcChk: form.getFieldValue("hcChk") ? "NonHC" : "HC",
+        hcChk: form.getFieldValue("hcChk") ? "HC" : "NonHC",
         pod: form.getFieldValue("pod") || "*",
         laneCD: form.getFieldValue("laneCode") || "*",
         dmgCond: form.getFieldValue("dmgCond") || "*",
@@ -763,20 +775,24 @@ const MainScreen: React.FC = () => {
                       onClick={toggleProfileMode}
                     >
                       <Form.Item name="profile" style={{ height: 30 }}>
-                        <Image
-                          quality={100}
-                          width={30}
-                          height={30}
-                          style={profileButtonStyle}
-                          src="/assets/image/action/tsContextHelp.png"
-                          alt="help-icon"
-                          className={isProfileMode ? "profile-mode-active" : ""}
-                          title={
-                            isProfileMode
-                              ? "Switch to Add Mode"
-                              : "Switch to Profile Mode"
-                          }
-                        />
+                        <Tooltip title="Xem chi tiết">
+                          <Image
+                            quality={100}
+                            width={30}
+                            height={30}
+                            style={profileButtonStyle}
+                            src="/assets/image/action/tsContextHelp.png"
+                            alt="help-icon"
+                            className={
+                              isProfileMode ? "profile-mode-active" : ""
+                            }
+                            title={
+                              isProfileMode
+                                ? "Switch to Add Mode"
+                                : "Switch to Profile Mode"
+                            }
+                          />
+                        </Tooltip>
                       </Form.Item>
                     </div>
                     {tooltipVisible && tooltipData && (
@@ -1216,7 +1232,6 @@ const MainScreen: React.FC = () => {
                     <span>HC</span>
                     <Form.Item name="hcChk">
                       <Switch
-                        defaultChecked
                         onChange={onChange}
                         disabled={Boolean(lockField.isLockHcChk)}
                       />
