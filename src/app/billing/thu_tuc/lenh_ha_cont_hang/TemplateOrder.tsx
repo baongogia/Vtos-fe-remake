@@ -3,6 +3,7 @@
 import React from "react";
 import { QRCode } from "antd";
 import "./TemplateOrder.scss";
+import { PrintOrderItem } from "@/model/billing/printOrder";
 
 interface ContainerInfo {
   cntrNo: string;
@@ -36,6 +37,7 @@ interface OrderData {
   operator?: string;
   localForeign?: string;
   placeStopOff?: string;
+  raw?: PrintOrderItem; // để giữ nguyên một record nếu cần render thêm
 }
 
 interface TemplateOrderProps {

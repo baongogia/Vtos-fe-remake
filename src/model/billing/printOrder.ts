@@ -49,6 +49,7 @@ export interface PrintOrderItem {
   temperature: string | null;
   cmdWeight: string | null;
   cargoType: string | null;
+  cargoTypeName?: string | null;
   retLocation: string | null;
   sealNo: string | null;
   pol: string | null;
@@ -56,6 +57,17 @@ export interface PrintOrderItem {
   fpod: string | null;
   yardPosition: string | null;
   remark: string | null;
+}
+
+export interface PrintOrderContainerCount {
+  c20E: number; c20F: number; c20HCE: number; c20HCF: number;
+  c40E: number; c40F: number; c40HCE: number; c40HCF: number;
+  c45E: number; c45F: number; c48E: number; c48F: number;
+}
+
+export interface PrintOrderResponse {
+  containerCount: PrintOrderContainerCount;
+  orders: PrintOrderItem[];
 }
 
 

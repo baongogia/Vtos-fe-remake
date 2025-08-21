@@ -3,6 +3,7 @@
 "use client";
 import React from "react";
 import "./TemplateOrderLift.scss";
+import { PrintOrderContainerCount } from "@/model/billing/printOrder";
 
 interface ContainerLiftInfo {
   container: string;
@@ -52,6 +53,7 @@ interface OrderLiftData {
   };
   containers?: ContainerLiftInfo[];
   nguoiPhatHanh?: string;
+  containerCount?: PrintOrderContainerCount;
 }
 
 interface TemplateOrderLiftProps {
@@ -80,6 +82,22 @@ const TemplateOrderLift = React.forwardRef<
     containers = [],
     nguoiPhatHanh = "",
   } = data;
+
+  const containerCount: PrintOrderContainerCount | undefined = (data as any)?.containerCount;
+  const show = {
+    rong20: containerCount?.c20E ?? thongTinContainer.rong20 ?? 0,
+    rong20hc: containerCount?.c20HCE ?? 0,
+    rong40: containerCount?.c40E ?? thongTinContainer.rong40 ?? 0,
+    rong40hc: containerCount?.c40HCE ?? 0,
+    rong45: containerCount?.c45E ?? 0,
+    rong48: containerCount?.c48E ?? 0,
+    hang20: containerCount?.c20F ?? thongTinContainer.hang20 ?? 0,
+    hang20hc: containerCount?.c20HCF ?? 0,
+    hang40: containerCount?.c40F ?? thongTinContainer.hang40 ?? 0,
+    hang40hc: containerCount?.c40HCF ?? 0,
+    hang45: containerCount?.c45F ?? 0,
+    hang48: containerCount?.c48F ?? 0,
+  };
 
   return (
     <div ref={ref} className="template-order-container">
@@ -295,35 +313,35 @@ const TemplateOrderLift = React.forwardRef<
             <span className="size-label">Rỗng</span>
             <span className="size-label">Size: 20'</span>
             <span className="size-value">
-              <span className="value-number">{thongTinContainer.rong20 || 0}</span> Boxes
+              <span className="value-number">{show.rong20}</span> Boxes
             </span>
             <span className="size-label">20HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.rong20hc}</span> Boxes</span>
             <span className="size-label">40'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.rong40}</span> Boxes</span>
             <span className="size-label">40HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.rong40hc}</span> Boxes</span>
             <span className="size-label">45'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.rong45}</span> Boxes</span>
             <span className="size-label">48&#39;</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.rong48}</span> Boxes</span>
           </div>
           <div className="container-size-row">
             <span className="size-label">Hàng</span>
             <span className="size-label">Size: 20'</span>
-                         <span className="size-value">
-               <span className="value-number">{thongTinContainer.hang20 || 0}</span> Boxes
-             </span>
+            <span className="size-value">
+              <span className="value-number">{show.hang20}</span> Boxes
+            </span>
             <span className="size-label">20HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.hang20hc}</span> Boxes</span>
             <span className="size-label">40'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.hang40}</span> Boxes</span>
             <span className="size-label">40HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.hang40hc}</span> Boxes</span>
             <span className="size-label">45'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.hang45}</span> Boxes</span>
             <span className="size-label">48'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value"><span className="value-number">{show.hang48}</span> Boxes</span>
           </div>
         </div>
       </div>

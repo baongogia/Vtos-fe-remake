@@ -5,7 +5,7 @@ import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
-import { PrintOrderItem } from "@/model/billing/printOrder";
+import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
 import { createLenhHaContHang, getPrintOrder } from "@/services/billing/apti";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
@@ -256,7 +256,7 @@ export default function UnloadCont() {
         location: it.yardPosition || "",
         sealNumber: it.sealNo || "",
         weight: it.cmdWeight || "",
-        commodityType: it.cargoType || "",
+        commodityType: it.cargoTypeName || it.cargoType || "",
         remark: it.remark || "",
       })),
     };
@@ -363,7 +363,10 @@ export default function UnloadCont() {
     (async () => {
       try {
         const res = await getPrintOrder(pincode);
-        const items: PrintOrderItem[] = res.data;
+        const payload: PrintOrderResponse | PrintOrderItem[] = res.data;
+        const items: PrintOrderItem[] = Array.isArray(payload)
+          ? payload
+          : (payload?.orders || []);
 
         const mapped = mapPrintItemsToOrderData(items);
         const mappedLift = mapPrintItemsToLiftData(items);
