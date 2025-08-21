@@ -13,6 +13,7 @@ interface PaymentCompletePageProps {
   onPrintInvoice?: () => void;
   title?: string;
   subtitle?: string;
+  paymentType?: string;
 }
 
 const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
@@ -23,6 +24,7 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   onPrintInvoice,
   title = "HOÀN THÀNH !",
   subtitle = "Giao dịch đã được thực hiện thành công!",
+  paymentType,
 }) => {
   const printMenuItems: MenuProps["items"] = [
     {
@@ -82,6 +84,7 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
             size="large"
             onClick={onPrintInvoice}
             className="invoice-btn"
+            style={{ display: paymentType === 'C' ? 'none' : 'inline-flex' }}
           >
             IN HÓA ĐƠN
           </Button>

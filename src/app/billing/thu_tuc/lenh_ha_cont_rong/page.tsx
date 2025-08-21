@@ -420,6 +420,7 @@ export default function LenhCapCongRong() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
+                paymentType={currentPaymentType}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
