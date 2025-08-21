@@ -1,20 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
-import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import { BayDesign } from "@/model/enums";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
-import { Button, Col, Row } from "antd";
+import { Button, Col, Row, Switch } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { FcUnlock } from "react-icons/fc";
-import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Cselect from "@/components/basicUI/Cselect";
 import BayDiagramDrawer from "./BayDiagramDrawer";
 import { useReactToPrint } from "react-to-print";
 import BayContainerPrint from "@/components/BayDesign";
+import {
+  IoGridOutline,
+  IoSnowOutline,
+  IoCopyOutline,
+  IoDocumentOutline,
+  IoTrashOutline,
+  IoSaveOutline,
+  IoCloudUploadOutline,
+  IoLockOpenOutline,
+  IoArchiveOutline,
+  IoClipboardOutline,
+} from "react-icons/io5";
+import { FiBox, FiLayers, FiPackage } from "react-icons/fi";
+import {
+  MdDangerous,
+  MdHeight,
+  MdOutlineSelectAll,
+  MdOutlineDelete,
+  MdContentPaste,
+} from "react-icons/md";
 
 interface Option {
   label: string;
@@ -509,81 +525,105 @@ function ShipDesignSidebar({
         <BayContainerPrint ref={componentRef} />
       </div>
 
-      <div className="option-coppy-feature">
-        <div
-          onClick={handleChoose}
-          className={`tick ${isChoose ? "active" : ""}`}
-        >
-          <PiRectangleDashedDuotone size={40} />
-        </div>
-        <div
-          onClick={handleDelete}
-          className={`tick ${isDelete ? "active" : ""}`}
-        >
-          <PiRectangleDashedDuotone size={40} color="#fff" />
-        </div>
-        <div
-          onClick={handleBlock}
-          className={`tick ${isBlock ? "active" : ""}`}
-        >
-          <FcUnlock size={35} />
-        </div>
-        <div
-          onClick={handleDanger}
-          className={`tick ${isDanger ? "active" : ""}`}
-        >
-          DG
-        </div>
-        <div onClick={handleHigh} className={`tick ${isHigh ? "active" : ""}`}>
-          HI
-        </div>
-        <div onClick={handleSnow} className={`tick ${isSnow ? "active" : ""}`}>
-          RF
+      <div className="ship-tools-section">
+        <h4 className="section-title">
+          <IoArchiveOutline size={18} />
+          Công cụ
+        </h4>
+        <div className="tools-grid">
+          <div
+            onClick={handleChoose}
+            className={`tool-item ${isChoose ? "active" : ""}`}
+            title="Chọn vùng"
+          >
+            <MdOutlineSelectAll size={24} />
+            <span>Chọn</span>
+          </div>
+          <div
+            onClick={handleDelete}
+            className={`tool-item ${isDelete ? "active" : ""}`}
+            title="Xóa container"
+          >
+            <MdOutlineDelete size={24} />
+            <span>Xóa</span>
+          </div>
+          <div
+            onClick={handleBlock}
+            className={`tool-item ${isBlock ? "active" : ""}`}
+            title="Khóa/Mở khóa"
+          >
+            <IoLockOpenOutline size={24} />
+            <span>Khóa</span>
+          </div>
+          <div
+            onClick={handleDanger}
+            className={`tool-item ${isDanger ? "active" : ""}`}
+            title="Hàng nguy hiểm"
+          >
+            <MdDangerous size={24} />
+            <span>DG</span>
+          </div>
+          <div
+            onClick={handleHigh}
+            className={`tool-item ${isHigh ? "active" : ""}`}
+            title="Hàng cao"
+          >
+            <MdHeight size={24} />
+            <span>HI</span>
+          </div>
+          <div
+            onClick={handleSnow}
+            className={`tool-item ${isSnow ? "active" : ""}`}
+            title="Hàng lạnh"
+          >
+            <IoSnowOutline size={24} />
+            <span>RF</span>
+          </div>
         </div>
       </div>
       <hr />
-      <div className="numner_bay">
-        <h4
-          style={{
-            marginTop: "10px",
-            marginLeft: "8px",
-            color: "#5DC9EF",
-          }}
-        >
+      <div className="bay-selection-section">
+        <h4 className="section-title">
+          <FiBox size={18} />
           {t("bayNumber")}
         </h4>
         <div style={{ padding: "0 8px 8px", marginTop: 12 }}>
-          <Cselect
-            style={{ width: "100%" }}
-            label="Chọn bay"
-            options={bayOptions}
-            value={selectedBay || undefined}
-            onChange={(val) => {
-              const found = dataBay.find((b) => b.bayAmount === val);
-              if (found) handleBayClick(found);
-            }}
-            showSearch
-          />
-          <div
-            style={{
-              marginTop: 8,
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
-            <Cbutton
-              origin={{
-                bgcolor: "white",
-                border: "1px solid #1677ff",
-                color: "#1677ff",
-                hoverBgColor: "#1677ff",
-                hoverColor: "#fff",
-              }}
-              onClick={() => setIsDrawerOpen(true)}
-            >
-              Xem sơ đồ bay
-            </Cbutton>
-          </div>
+          <Row>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%" }}
+                label="Chọn bay"
+                options={bayOptions}
+                value={selectedBay || undefined}
+                onChange={(val) => {
+                  const found = dataBay.find((b) => b.bayAmount === val);
+                  if (found) handleBayClick(found);
+                }}
+                showSearch
+              />
+            </Col>
+            <Col span={12}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <Cbutton
+                  origin={{
+                    bgcolor: "rgb(93, 190, 239)",
+                    border: "1px solid rgb(93, 190, 239)",
+                    color: "#000",
+                    hoverBgColor: "rgb(93, 190, 239)",
+                    hoverColor: "#fff",
+                  }}
+                  onClick={() => setIsDrawerOpen(true)}
+                >
+                  Xem sơ đồ bay
+                </Cbutton>
+              </div>
+            </Col>
+          </Row>
         </div>
       </div>
 
@@ -596,72 +636,86 @@ function ShipDesignSidebar({
       />
 
       <hr />
-      <div className="#2" style={{ marginBottom: "12px" }}>
-        <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>
+      <div className="copy-options-section">
+        <h4 className="section-title">
+          <IoClipboardOutline size={18} />
           {t("copyOptions")}
         </h4>
-        <div className="option-coppy">
-          <CcheckBoxGroup
-            options={options}
-            value={selectedValues}
-            onChange={handleChange}
-            disabled={false}
-            className="custom-checkbox-group"
-          />
-          <div className="option-coppy-right">
-            <div
+        <div className="copy-options-content">
+          <div className="copy-toggles">
+            {options.map((option) => (
+              <div key={option.value} className="toggle-item">
+                <div className="toggle-label">
+                  {option.value === "DECK" && <FiLayers size={16} />}
+                  {option.value === "HOLD" && <IoArchiveOutline size={16} />}
+                  {option.value === "COVER" && <FiPackage size={16} />}
+                  <span>{option.label}</span>
+                </div>
+                <Switch
+                  size="small"
+                  checked={selectedValues.some((v) => v.value === option.value)}
+                  onChange={(checked) => {
+                    if (checked) {
+                      if (
+                        !selectedValues.some((v) => v.value === option.value)
+                      ) {
+                        handleChange([...selectedValues, option]);
+                      }
+                    } else {
+                      handleChange(
+                        selectedValues.filter((v) => v.value !== option.value)
+                      );
+                    }
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="copy-actions">
+            <Button
+              icon={<IoCopyOutline size={16} />}
               onClick={handleCopyClick}
-              className={isCopyActive ? "active" : ""}
+              className={`action-btn copy-btn ${isCopyActive ? "active" : ""}`}
+              size="small"
             >
-              <Image
-                alt="copy"
-                src="/assets/image/tsCopy.png"
-                width={15}
-                height={15}
-                style={{ marginTop: "6px" }}
-              />
-            </div>
-            <div
+              Copy
+            </Button>
+            <Button
+              icon={<MdContentPaste size={16} />}
               onClick={handlePasteClick}
-              className={isPasteActive ? "active" : ""}
+              className={`action-btn paste-btn ${
+                isPasteActive ? "active" : ""
+              }`}
+              size="small"
             >
-              <Image
-                alt="paste"
-                src="/assets/image/paste32.png"
-                width={15}
-                height={15}
-                style={{ marginTop: "6px" }}
-              />
-            </div>
+              Paste
+            </Button>
           </div>
         </div>
       </div>
       <hr />
-      <div className="#3">
-        <h4
-          style={{
-            marginTop: "10px",
-            color: "#5DC9EF",
-            marginBottom: "10px",
-          }}
-        >
+      <div className="print-section">
+        <h4 className="section-title">
+          <IoDocumentOutline size={18} />
           {t("print")}
         </h4>
         <Row gutter={12}>
           <Col span={12}>
             <Button
-              style={{ width: "100%", fontWeight: 600 }}
-              type="primary"
+              className="print-button"
+              icon={<IoGridOutline size={16} />}
               onClick={() => handlePrint("general")}
+              block
             >
               {t("printGeneral")}
             </Button>
           </Col>
           <Col span={12}>
             <Button
-              style={{ width: "100%", fontWeight: 600 }}
-              type="primary"
+              className="print-button"
+              icon={<FiBox size={16} />}
               onClick={() => handlePrint("details")}
+              block
             >
               {t("printDetail")}
             </Button>
@@ -669,46 +723,46 @@ function ShipDesignSidebar({
         </Row>
       </div>
 
-      <div
-        style={{
-          textAlign: "right",
-          marginTop: "20px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <div className="action-buttons-section">
         <Cbutton
           origin={{
             bgcolor: "white",
-            border: "1px solid green",
-            color: "green",
-            hoverBgColor: "green",
+            border: "1px solid #2563eb",
+            color: "#2563eb",
+            hoverBgColor: "#1d4ed8",
             hoverColor: "#fff",
           }}
+          className="action-button import-btn"
+          icon={<IoCloudUploadOutline size={16} />}
         >
           {t("import")}
         </Cbutton>
+
         <Cbutton
           origin={{
             bgcolor: "white",
-            border: "1px solid red",
-            color: "red",
-            hoverBgColor: "red",
+            border: "1px solid #dc2626",
+            color: "#dc2626",
+            hoverBgColor: "#b91c1c",
             hoverColor: "#fff",
           }}
+          className="action-button clear-btn"
+          icon={<IoTrashOutline size={16} />}
           onClick={handleClear}
         >
           {t("clear")}
         </Cbutton>
+
         <Cbutton
           origin={{
             bgcolor: "white",
-            border: "1px solid orange",
-            color: "orange",
-            hoverBgColor: "orange",
+            border: "1px solid #16a34a",
+            color: "#16a34a",
+            hoverBgColor: "#15803d",
             hoverColor: "#fff",
           }}
+          className="action-button save-btn"
+          icon={<IoSaveOutline size={16} />}
           onClick={handleSave}
         >
           {t("save")}

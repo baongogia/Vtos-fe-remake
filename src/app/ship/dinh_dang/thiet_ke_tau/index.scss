@@ -2,9 +2,11 @@
   display: flex;
   flex-direction: column;
   flex-wrap: wrap; // Cho phép các phần tử xuống dòng khi hết chiều ngang
-  overflow: auto; // Tạo thanh cuộn cả ngang và dọc
+  overflow: visible; // Changed from auto to visible for scaling
   // max-height: 1000px; // Chiều cao tối đa, có thể thay đổi theo nhu cầu
   max-width: 1700px; // Chiều rộng tối đa, có thể thay đổi theo nhu cầu
+  width: fit-content;
+  height: fit-content;
 
   .position_right,
   .position_right_ham {
@@ -161,105 +163,266 @@
   margin: 10px 0 10px 20px;
 }
 
-.option-coppy {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-
-  .custom-checkbox-group {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.print-button {
+  width: 100%;
+  height: 40px;
+  background-color: rgb(93, 190, 239);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-weight: 600;
+  border: none;
+  transition: all 0.3s ease;
+  &:hover {
+    background-color: rgb(93, 190, 239) !important;
+    color: #000 !important;
+    transform: scale(1.05);
   }
+}
 
-  .option-coppy-right {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
+// Giao diện mới cho sidebar
 
-    div {
+// Section titles styling
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f2937;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 16px 0 12px 0;
+  padding: 0 12px;
+
+  svg {
+    color: #5dc9ef;
+  }
+}
+
+// Ship tools section
+.ship-tools-section {
+  margin: 16px 0;
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 12px;
+
+    .tool-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
       cursor: pointer;
-      width: 30px;
-      border: 1px solid rgb(227, 223, 223);
-      text-align: center;
-      transition: background-color 0.2s;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      min-height: 60px;
+
+      svg {
+        color: #6b7280;
+        transition: color 0.2s ease;
+      }
+
+      span {
+        font-size: 12px;
+        font-weight: 500;
+        color: #6b7280;
+        transition: color 0.2s ease;
+      }
 
       &:hover {
-        background-color: #5dc9ef; // Màu nền khi hover
+        border-color: #5dc9ef;
+        background: #f0f9ff;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(93, 201, 239, 0.15);
+
+        svg,
+        span {
+          color: #0ea5e9;
+        }
       }
 
       &.active {
-        background-color: #5dc9ef; // Màu nền khi được chọn
-      }
+        border-color: #5dc9ef;
+        background: #5dc9ef;
 
-      img {
-        transition: transform 0.2s;
-
-        &:hover {
-          transform: scale(1.1); // Phóng to nhẹ khi hover vào ảnh
+        svg,
+        span {
+          color: #ffffff;
         }
       }
     }
   }
 }
 
-.option-coppy-feature {
-  margin: 12px 0px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  .tick {
-    cursor: pointer;
-    width: 85px;
-    height: 40px;
-    border: 1px solid rgb(227, 223, 223);
-    text-align: center;
-    transition: background-color 0.2s;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 20px;
-    font-weight: bold;
-    &:hover {
-      width: 85px;
-      height: 40px;
-      background-color: #5dc9ef; // Màu nền khi hover
+// Bay selection section
+.bay-selection-section {
+  .numner_bay {
+    max-height: 530px;
+    overflow-y: auto;
+    height: auto;
+    overflow-x: hidden;
+
+    &::-webkit-scrollbar {
+      display: none;
     }
 
-    &.active {
-      width: 85px !important;
-      height: 40px;
-      background-color: #5dc9ef; // Màu nền khi được chọn
-    }
+    scrollbar-width: none;
   }
-  div {
-    cursor: pointer;
-    width: 130px;
-    height: 40px;
-    border: 1px solid rgb(227, 223, 223);
-    text-align: center;
-    transition: background-color 0.2s;
+}
 
-    &:hover {
-      background-color: #5dc9ef; // Màu nền khi hover
+// Copy options section
+.copy-options-section {
+  margin: 16px 0;
+
+  .copy-options-content {
+    padding: 0 12px;
+
+    .copy-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+
+      .toggle-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #ffffff;
+        transition: all 0.2s ease;
+
+        &:hover {
+          border-color: #d1d5db;
+          background: #f9fafb;
+        }
+
+        .toggle-label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          svg {
+            color: #5dc9ef;
+          }
+
+          span {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+          }
+        }
+      }
     }
 
-    &.active {
-      background-color: #5dc9ef; // Màu nền khi được chọn
-    }
+    .copy-actions {
+      display: flex;
+      gap: 8px;
 
-    img {
-      transition: transform 0.2s;
+      .action-btn {
+        flex: 1;
+        border-radius: 6px;
+        font-weight: 500;
+        height: 36px;
+        transition: all 0.2s ease;
 
-      &:hover {
-        transform: scale(1.1); // Phóng to nhẹ khi hover vào ảnh
+        &.copy-btn {
+          border-color: #0ea5e9;
+          color: #0ea5e9;
+
+          &:hover,
+          &.active {
+            background: #0ea5e9;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
+          }
+        }
+
+        &.paste-btn {
+          border-color: #10b981;
+          color: #10b981;
+
+          &:hover,
+          &.active {
+            background: #10b981;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+          }
+        }
       }
     }
   }
+}
+
+// Print section
+.print-section {
+  margin: 16px 0;
+  padding: 0 12px;
+
+  .print-button {
+    height: 40px;
+    background-color: #5dc9ef;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #ffffff;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(93, 201, 239, 0.2);
+
+    &:hover {
+      background-color: #0ea5e9 !important;
+      color: #ffffff !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+  }
+}
+
+// Action buttons section
+.action-buttons-section {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 0 12px;
+
+  .action-button {
+    flex: 1;
+    border-radius: 6px;
+    font-weight: 500;
+    height: 40px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &.import-btn:hover {
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    &.clear-btn:hover {
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    }
+
+    &.save-btn:hover {
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+    }
+  }
+}
+
+// Legacy styles maintenance for compatibility
+.option-coppy {
+  display: none; // Hide old component
+}
+
+.option-coppy-feature {
+  display: none; // Hide old component
 }
 .temp-selected {
   border: 1px dashed #00f;
@@ -269,6 +432,44 @@
 .temp-selected.delete-active {
   background-color: #ffcccc; /* Màu đỏ nhạt để hiển thị ô đang bị xóa */
   border: 1px solid red;
+}
+
+/* Scale-to-fit wrapper for ship design content */
+.scale-container {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  /* Allow scrolling within the container */
+  overflow: auto !important;
+  /* Add padding to ensure content doesn't touch edges */
+  padding: 10px !important;
+  box-sizing: border-box !important;
+  /* Ensure container has proper dimensions */
+  min-height: 200px !important;
+  min-width: 200px !important;
+  /* Override parent container styles that might interfere */
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+}
+
+.scale-content {
+  display: block !important;
+  will-change: transform;
+  /* Ensure the scaled content doesn't create unwanted scrollbars */
+  max-width: none;
+  max-height: none;
+  transform-origin: top left !important;
+  flex-shrink: 0;
+
+  /* Ensure scroll-container within scale-content maintains its layout */
+  .scroll-container {
+    width: max-content;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 1024px) {

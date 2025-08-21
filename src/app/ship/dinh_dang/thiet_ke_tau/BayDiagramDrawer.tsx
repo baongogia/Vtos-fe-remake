@@ -1,19 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Drawer } from "antd";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { AgGridReact } from "@ag-grid-community/react";
-import { BayData } from "@/model/ship/ship-definition/shipInfo";
-import { useTranslations } from "next-intl";
-import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { useTranslations } from "next-intl";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
 import { useSelector } from "react-redux";
 import {
   clearAllItemErrors,
-  selectAllErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import {
@@ -21,7 +25,6 @@ import {
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
-import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import {
   showError,
@@ -29,12 +32,15 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import {
   addDesignSodobay,
   updateDesignSodobay,
   deleteDesignSodobay,
+  getShipDesign,
 } from "@/services/ship-planning/api";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { Drawer } from "antd";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
 
 interface BayDiagramDrawerProps {
   open: boolean;
@@ -44,42 +50,31 @@ interface BayDiagramDrawerProps {
   onRefreshData?: () => void;
 }
 
-export default function BayDiagramDrawer({
+const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
   open,
   onClose,
   dataBay,
   shipCD,
   onRefreshData,
-}: BayDiagramDrawerProps) {
-  const t = useTranslations("ShipDesign");
-  const gridRef = useRef<AgGridReact>(null);
-
-  const onFilterTextBoxChanged = useCallback(() => {
-    const input = document.getElementById(
-      "filter-text-box"
-    ) as HTMLInputElement | null;
-    if (gridRef.current?.api) {
-      gridRef.current.api.setGridOption("quickFilterText", input?.value || "");
-    }
-  }, []);
-
-  const mes = useTranslations("HandleNotion");
+}) => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<BayData[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<any[]>([]);
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [rowSelected, setRowSelected] = useState<number>(0);
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
+  const [editedRows, setEditedRows] = useState<BayData[]>([]);
+  const t = useTranslations("ShipDesign");
+  const mes = useTranslations("HandleNotion");
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<BayData[]>([]);
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-  // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [loading, setLoading] = useState(false);
+
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
-
-  useEffect(() => {
-    setRowData(dataBay);
-  }, [dataBay]);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -94,34 +89,54 @@ export default function BayDiagramDrawer({
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  // const fetchDataCus = async () => {
-  //   try {
-  //     const res = await getLoadingGuidelines();
-  //     const allData = res.data.data; // Retrieve all data
-  //     setRowData(allData);
-  //   } catch (error: any) {
-  //     console.error("Error fetching data:", error);
-  //     showError(mes("error.serverInfor"));
-  //   }
-  // };
-
+  const fetchDataCus = useCallback(
+    async (currentPage: number, pageSize: number) => {
+      setLoading(true);
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
+      }
+      try {
+        if (shipCD) {
+          const response = await getShipDesign(shipCD);
+          setRowData(response.data);
+        } else {
+          setRowData(dataBay);
+        }
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+        setRowData(dataBay);
+        showError(mes("error.serverInfor"));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [shipCD, dataBay, mes]
+  );
+  useEffect(() => {
+    fetchDataCus(currentPage, pageSize);
+  }, [fetchDataCus, currentPage, pageSize]);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
-  // useEffect(() => {
-  //   fetchDataCus();
-  // }, []);
-
-  //validate
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const validateRowData = useCallback(
     (data: BayData): boolean => {
       let isValid = true;
-      const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
+      const itemId = getItemId(data);
       const errorMessages: string[] = [];
-
       const requiredFields: Array<{
         field: keyof BayData;
         label: string;
@@ -130,7 +145,6 @@ export default function BayDiagramDrawer({
         { field: "maxHoldTier", label: t("maxHoldTier") },
         { field: "hatchAmount", label: t("hatchAmount") },
       ];
-
       requiredFields.forEach(({ field, label }) => {
         if (
           !validateField(label, data[field], true, field, "string", itemId, mes)
@@ -138,7 +152,6 @@ export default function BayDiagramDrawer({
           isValid = false;
         }
       });
-
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           getItemId(row) === itemId
@@ -151,25 +164,91 @@ export default function BayDiagramDrawer({
             : row
         )
       );
-
       return isValid;
     },
     [t]
   );
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
-  }, []);
+  }, [itemErrorsFromRedux]);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "bayAmount",
+        headerClass: "header-with-asterisk",
+        headerName: t("bayAmount"),
+        editable: true,
+        cellStyle: (params) => {
+          if (duplicateCusIDs.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "code", params);
+        },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            params.data.bayAmount = params.newValue;
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        field: "maxHoldTier",
+        headerClass: "header-with-asterisk",
+        headerName: t("maxHoldTier"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "nameGate", params);
+        },
+      },
+      {
+        field: "hatchAmount",
+        headerClass: "header-with-asterisk",
+        headerName: t("hatchAmount"),
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "nameYard", params);
+        },
+      },
+    ],
+    [t, itemErrorCellStyle, duplicateCusIDs]
+  );
+
   useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
 
     return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
+      document.head.removeChild(styleElement);
     };
   }, []);
+
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
 
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
@@ -180,14 +259,18 @@ export default function BayDiagramDrawer({
     }
   }, [t, mes]);
 
-  //track value changes
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       const { newValue } = event;
-      const id = event.data.id; // Lấy id của dòng
+      const id = event.data.id;
       const itemId = getItemId(event.data);
-      const fieldName: any = event.colDef.field; // Tên trường
+      const fieldName: any = event.colDef.field;
       validateField(
         fieldName,
         newValue,
@@ -197,14 +280,11 @@ export default function BayDiagramDrawer({
         itemId,
         mes
       );
-      // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
-
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
-
         if (existingItemIndex !== -1) {
           const updatedChangedValues = [...prevChangedValues];
           updatedChangedValues[existingItemIndex] = {
@@ -225,27 +305,26 @@ export default function BayDiagramDrawer({
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
-        const allCusIDs = rowData
+        // Detect duplicates by code across all rows
+        const allCodes = rowData
           .map((row) => row.bayAmount)
           .filter((id) => id && id.trim() !== "");
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
+        const duplicates = allCodes.filter(
+          (id, index) => allCodes.indexOf(id) !== index
         );
-        // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
             rowNodes: [event.node],
           });
         }
-
         return updatedRows;
       });
     },
     [rowData]
   );
+  // !! Step 7
   // Sử dụng hook để hỗ trợ dán dữ liệu
   usePasteHandler(
     () => rowData,
@@ -300,93 +379,7 @@ export default function BayDiagramDrawer({
       });
     }
   );
-
-  const columnDefs: ColDef[] = useMemo(
-    () => [
-      {
-        field: "bayAmount",
-        headerClass: "header-with-asterisk",
-        headerName: t("bayAmount"),
-        editable: true,
-        headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "bayAmount")
-            ?.message || "",
-        cellStyle: (params) => {
-          if (duplicateCusIDs.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-          }
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "bayAmount", params);
-        },
-        valueSetter: (params) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.bayAmount = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
-        },
-      },
-      {
-        field: "maxHoldTier",
-        headerClass: "header-with-asterisk",
-        headerName: t("maxHoldTier"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "maxHoldTier", params);
-        },
-      },
-      {
-        field: "hatchAmount",
-        headerClass: "header-with-asterisk",
-        headerName: t("hatchAmount"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "hatchAmount", params);
-        },
-      },
-    ],
-
-    [t, itemErrorCellStyle, duplicateCusIDs]
-  );
-
-  useEffect(() => {
-    // Apply custom CSS for tooltips
-    const styleElement = document.createElement("style");
-    styleElement.textContent = `
-      .ag-tooltip {
-        background-color: #ffeeee !important;
-        color: #d32f2f !important;
-        font-weight: bold !important;
-        border: 1px solid #d32f2f !important;
-        padding: 6px 10px !important;
-      }
-    `;
-    document.head.appendChild(styleElement);
-
-    return () => {
-      document.head.removeChild(styleElement);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
-    }
-  }, [t, validationErrorsFromRedux]);
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
-    }
-  }, [duplicateCusIDs, validationErrorsFromRedux]);
-
-  useEffect(() => {
-    setIsClient(true); // Client-side rendering
-  }, []);
-
-  //handle Save
+  // !! Step 8
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       if (duplicateCusIDs.length > 0) {
@@ -395,12 +388,12 @@ export default function BayDiagramDrawer({
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !row.id && row.uniqueKey !== undefined
+        (row) => !row.id && row.unitKey !== undefined
       );
 
       const updatedRows = editedRows.filter((row) => {
         if (row.id) {
-          updatedRowIds.add(row.bayAmount);
+          updatedRowIds.add(row.id.toString());
           return true;
         }
         return false;
@@ -453,15 +446,24 @@ export default function BayDiagramDrawer({
 
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          const addDataArray = newRows.map((row) => ({
-            unitKey: row.uniqueKey || "",
-            bayAmount: row.bayAmount || "",
-            maxHoldTier: row.maxHoldTier || 0,
-            hatchAmount: row.hatchAmount || 0,
-          }));
+          try {
+            // Gọi API từng bản ghi một để đảm bảo tất cả được lưu
+            for (let i = 0; i < newRows.length; i++) {
+              const row = newRows[i];
 
-          await addDesignSodobay(shipCD, addDataArray);
-          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
+              const addData = {
+                unitKey: row.unitKey || "",
+                bayAmount: row.bayAmount || "",
+                maxHoldTier: row.maxHoldTier || 0,
+                hatchAmount: row.hatchAmount || 0,
+              };
+              await addDesignSodobay(shipCD, [addData]); // Gửi từng bản ghi trong mảng
+            }
+            showSuccess(mes("success.rowsAdded", { count: newRows.length }));
+          } catch (error: any) {
+            console.error("❌ Error adding new rows:", error);
+            throw error; // Re-throw để catch block bên ngoài xử lý
+          }
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -497,12 +499,12 @@ export default function BayDiagramDrawer({
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        // fetchDataCus();
+        // Refresh data after successful save
+        await fetchDataCus(currentPage, pageSize);
         store.dispatch(clearAllItemErrors());
 
-        // Refresh bay data in parent component
+        // Refresh parent component data
         if (onRefreshData) {
-          console.log("🔄 Calling onRefreshData after save success");
           onRefreshData();
         }
       } catch (error: any) {
@@ -520,16 +522,17 @@ export default function BayDiagramDrawer({
     duplicateCusIDs,
     validateRowData,
     rowData,
-    onRefreshData,
+    currentPage,
+    pageSize,
   ]);
-
+  // Handler for adding rows
   const handleModalOk = useCallback(
     (count: number) => {
       if (count > 0) {
         const newRows: BayData[] = [];
         for (let i = 0; i < count; i++) {
           newRows.push({
-            uniqueKey: `${Date.now()}_${i}`,
+            unitKey: `${Date.now()}_${i}`,
             bayAmount: "",
             maxHoldTier: 0,
             hatchAmount: 0,
@@ -537,11 +540,7 @@ export default function BayDiagramDrawer({
         }
         // Use unshift to add new rows to the top
         setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-
-        // Thêm các dòng mới vào editedRows để được ghi nhận khi lưu
-        setEditedRows((prev) => [...newRows, ...prev]);
-
-        showSuccess(mes("success.rowsAdded", { count: count }));
+        showSuccess(mes("success.rowsAdded", { count }));
       } else {
         showError(mes("error.invalidRowCount"));
       }
@@ -549,7 +548,8 @@ export default function BayDiagramDrawer({
     [mes]
   );
 
-  //handle delete
+  // Xử lý khi nhấn Cancel trên Modal - Not needed anymore as this is handled by ActionButtons
+  // !! Step 11
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
@@ -587,9 +587,11 @@ export default function BayDiagramDrawer({
         setRowData(remainingRows);
         showSuccess(mes("success.rowsDeleted"));
 
+        // Refresh data after delete
+        await fetchDataCus(currentPage, pageSize);
+
         // Refresh bay data in parent component
         if (onRefreshData) {
-          console.log("🔄 Calling onRefreshData after delete success");
           onRefreshData();
         }
       } catch (error: any) {
@@ -602,8 +604,22 @@ export default function BayDiagramDrawer({
     }
   }, [rowData, mes, onRefreshData]);
 
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | ""
+    ) => {
+      if (!searchText && !filterValues) {
+        fetchDataCus(currentPage, pageSize);
+        return;
+      }
+      fetchDataCus(currentPage, pageSize);
+    },
+    [currentPage, pageSize]
+  );
   if (!isClient) {
-    return null;
+    return null; // Tránh render trên server
   }
 
   return (
@@ -616,32 +632,37 @@ export default function BayDiagramDrawer({
       width={800}
       styles={{ body: { padding: 12 } }}
     >
-      <AgGridComponent
-        rowData={rowData}
-        columnDefs={columnDefs}
-        onCellValueChanged={onCellValueChanged}
-        onSelectionChanged={onSelectionChanged}
-        gridRef={gridRef}
-        maxRowsVisible={10}
-        showExportExcel={true}
-        exportFileName="Mẫu-thiết-kế-tàu.xlsx"
-        showSearch={true}
-        columnFlex={1}
-        showActionButtons={true}
-        inputSearchProps={{
-          id: "filter-text-box",
-          placeholder: t("search"),
-          onInput: onFilterTextBoxChanged,
-        }}
-        actionButtonsProps={{
-          onDelete: deleteRow,
-          onSave: onSave,
-          rowSelected,
-          showAddRowsModal: true,
-          modalInitialCount: 1,
-          onModalOk: handleModalOk,
-        }}
-      />
+      <>
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
+          gridRef={gridRef}
+          maxRowsVisible={11.5}
+          columnFlex={1}
+          loading={loading}
+          pagination={true}
+          paginationPageSize={pageSize}
+          onChangePage={(currentPage, pageSize) => {
+            setCurrentPage(currentPage);
+            setPageSize(pageSize);
+          }}
+          showSearch={true}
+          onQuicksearch={handleQuicksearch}
+          showActionButtons={true}
+          actionButtonsProps={{
+            onSave: onSave,
+            onDelete: deleteRow,
+            onModalOk: handleModalOk,
+            rowSelected,
+            showAddRowsModal: true,
+            modalInitialCount: 1,
+          }}
+        />
+      </>
     </Drawer>
   );
-}
+};
+
+export default BayDiagramDrawer;
