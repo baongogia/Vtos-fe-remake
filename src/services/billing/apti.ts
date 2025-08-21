@@ -333,8 +333,8 @@ export const checkContainer = (
   return api.post(`/v1/billing/thu-tuc/check-cntr-no`, data);
 };
 
-export const getPrintOrder = (pincode: string[]) => {
+export const getPrintOrder = (pinCode: string) => {
   const url =
-    `/v1/billing/print-order?` + pincode.map((pincode) => `pincode=${pincode}`).join("&");
+    `/v1/billing/print-order?pinCode=${pinCode}`;
   return api.get(url);
 };
