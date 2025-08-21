@@ -57,47 +57,51 @@ export const getBooking = (
   searchFilter: SearchFilter[] = [],
   fromDate: string,
   toDate: string,
-  bookingNo?: string,
-  oprCd?: string,
-  shipKey?: string,
-  pol?: string,
-  pod?: string,
-  fpod?: string,
-  bookingType?: string,
-  bookingStatus?: string[]
+  params?: string
+  // bookingNo?: string,
+  // oprCd?: string,
+  // shipKey?: string,
+  // pol?: string,
+  // pod?: string,
+  // fpod?: string,
+  // bookingType?: string,
+  // bookingStatus?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/thu-tuc/booking${queryString}`;
-  if (fromDate !== undefined) {
-    url += `&fromDate=${fromDate}`;
+  let url = `/v1/billing/thu-tuc/booking${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  // if (fromDate !== undefined) {
+  //   url += `&fromDate=${fromDate}`;
+  // }
+  // if (toDate !== undefined) {
+  //   url += `&toDate=${toDate}`;
+  // }
+  if (params !== undefined) {
+    url += `&${params}`;
   }
-  if (toDate !== undefined) {
-    url += `&toDate=${toDate}`;
-  }
-  if (bookingNo !== undefined) {
-    url += `&bookingNo=${bookingNo}`;
-  }
-  if (oprCd !== undefined) {
-    url += `&oprCd=${oprCd}`;
-  }
-  if (shipKey !== undefined) {
-    url += `&shipKey=${shipKey}`;
-  }
-  if (pol !== undefined) {
-    url += `&pol=${pol}`;
-  }
-  if (pod !== undefined) {
-    url += `&pod=${pod}`;
-  }
-  if (fpod !== undefined) {
-    url += `&fpod=${fpod}`;
-  }
-  if (bookingType !== undefined) {
-    url += `&bookingType=${bookingType}`;
-  }
-  if (bookingStatus !== undefined) {
-    url += `&bookingStatus=${bookingStatus}`;
-  }
+  // if (bookingNo !== undefined) {
+  //   url += `&bookingNo=${bookingNo}`;
+  // }
+  // if (oprCd !== undefined) {
+  //   url += `&oprCd=${oprCd}`;
+  // }
+  // if (shipKey !== undefined) {
+  //   url += `&shipKey=${shipKey}`;
+  // }
+  // if (pol !== undefined) {
+  //   url += `&pol=${pol}`;
+  // }
+  // if (pod !== undefined) {
+  //   url += `&pod=${pod}`;
+  // }
+  // if (fpod !== undefined) {
+  //   url += `&fpod=${fpod}`;
+  // }
+  // if (bookingType !== undefined) {
+  //   url += `&bookingType=${bookingType}`;
+  // }
+  // if (bookingStatus !== undefined) {
+  //   url += `&bookingStatus=${bookingStatus}`;
+  // }
   return api.get(url);
 };
 

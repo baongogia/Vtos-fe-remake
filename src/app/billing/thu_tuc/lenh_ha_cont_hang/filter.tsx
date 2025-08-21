@@ -201,21 +201,21 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={24}>
                     <Form.Item
                       name="email"
-                      rules={[
-                        {
-                          type: "email",
-                          required: true,
-                          message: "Vui lòng nhập đúng định đạng email !!",
-                        },
-                      ]}
+                      // rules={[
+                      //   {
+                      //     type: "email",
+                      //     required: true,
+                      //     message: "Vui lòng nhập đúng định đạng email !!",
+                      //   },
+                      // ]}
                     >
                       <CInputLabel
                         label={
                           <>
                             {t("email")}
-                            <span style={{ color: "red", marginLeft: "4px" }}>
+                            {/* <span style={{ color: "red", marginLeft: "4px" }}>
                               *
-                            </span>
+                            </span> */}
                           </>
                         }
                       />

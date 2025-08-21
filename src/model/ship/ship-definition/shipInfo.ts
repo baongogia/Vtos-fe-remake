@@ -8,6 +8,7 @@ export interface ShipInfo {
 export interface BayData {
   id?: number;
   uniqueKey?: string;
+  unitKey?: string;
   bayAmount: string;
   maxHoldTier: number;
   hatchAmount: number;

@@ -149,6 +149,10 @@
 
   // Responsive padding adjustments
   @media (max-width: 768px) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     padding: clamp(6px, 1vw, 8px);
   }
 
@@ -179,6 +183,23 @@
 
     &:last-child {
       margin-bottom: 0;
+    }
+
+    // Consistent spacing in modal
+    .ant-modal.category-modal & {
+      margin-bottom: clamp(16px, 2vw, 20px);
+
+      @media (max-width: 768px) {
+        margin-bottom: clamp(12px, 1.8vw, 16px);
+      }
+
+      @media (max-width: 480px) {
+        margin-bottom: clamp(10px, 1.5vw, 14px);
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
   }
 
@@ -327,13 +348,13 @@
 
     @media (max-width: 768px) {
       height: clamp(65px, 9vh, 110px);
-      min-width: 160px;
+      min-width: 0;
       aspect-ratio: 3 / 1.5;
     }
 
     @media (max-width: 480px) {
       height: clamp(60px, 8vh, 100px);
-      min-width: 120px;
+      min-width: 0;
       aspect-ratio: 2.5 / 1.2;
     }
 
@@ -1360,7 +1381,7 @@ html
   }
 }
 
-// Remove divider margin inside modal
+// Consistent divider margin inside modal
 html
   body
   .ant-modal.category-modal
@@ -1368,8 +1389,20 @@ html
   .ant-modal-body
   .category
   .module-divider {
-  margin: 0 !important;
-  margin-bottom: 12px !important;
+  margin: clamp(8px, 1.2vw, 12px) 0 !important;
+
+  @media (max-width: 768px) {
+    margin: clamp(6px, 1vw, 10px) 0 !important;
+  }
+
+  @media (max-width: 480px) {
+    margin: clamp(4px, 0.8vw, 8px) 0 !important;
+  }
+
+  // First divider in first group - no top margin
+  .module-group:first-child & {
+    margin-top: 0 !important;
+  }
 }
 
 // Smaller group divider title when shown in modal
@@ -1409,5 +1442,51 @@ html
 
   @media (max-width: 480px) {
     font-size: clamp(10px, 1.3vw, 12px) !important;
+  }
+}
+
+// Fix row gap and column spacing in modal
+html
+  body
+  .ant-modal.category-modal
+  .ant-modal-content
+  .ant-modal-body
+  .category
+  .ant-row {
+  margin-left: -6px !important;
+  margin-right: -6px !important;
+  row-gap: 6px !important; // Force row gap in modal
+
+  @media (max-width: 768px) {
+    margin-left: -6px !important;
+    margin-right: -6px !important;
+    row-gap: 10px !important;
+  }
+
+  @media (max-width: 480px) {
+    margin-left: -4px !important;
+    margin-right: -4px !important;
+    row-gap: 8px !important;
+  }
+
+  .ant-col {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    margin-bottom: 0 !important; // Remove any conflicting margin
+
+    @media (max-width: 768px) {
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+    }
+
+    @media (max-width: 480px) {
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+    }
+
+    // Reset category card margin in modal to prevent conflict with Row gutter
+    .category__name {
+      margin: 0 !important; // Reset margin completely in modal
+    }
   }
 }

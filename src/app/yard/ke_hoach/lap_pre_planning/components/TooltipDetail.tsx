@@ -84,8 +84,8 @@ const TooltipDetail: React.FC<TooltipProps> = ({
         <strong>HC:</strong>{" "}
         <input
           type="checkbox"
-          checked={tooltipData.hcCheck === "Y"}
-          readOnly
+          checked={tooltipData.hcCheck === "HC"}
+          readOnly 
           style={{ marginLeft: "5px" }}
         />
       </div>

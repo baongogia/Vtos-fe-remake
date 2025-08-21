@@ -51,6 +51,16 @@ export const getTractor = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/so/tally/tractor?${queryString}`);
 };
 
+export const getArea = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/area?${queryString}`);
+};
+
+export const getEquipment = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/equipment-gate?${queryString}`);
+};
+
 export const updateAPRON = (id: string, data: any) => {
   return api.put(`/v1/so/tally/apron/${id}`, data);
 };

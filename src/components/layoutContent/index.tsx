@@ -206,7 +206,7 @@ function LayoutContent({
             style={{
               flex: defaultLeft,
               backgroundColor: "#fff",
-              height: "auto",
+              height: "calc(100vh - 80px)",
               padding: "12px",
               borderRadius: "10px",
             }}
@@ -218,8 +218,7 @@ function LayoutContent({
             style={{
               flex: defaultRight,
               backgroundColor: "#fff",
-              height: "auto",
-              maxHeight: "950px",
+              height: "calc(100vh - 80px)",
               padding: "12px",
               borderRadius: "10px",
               overflow: "auto",

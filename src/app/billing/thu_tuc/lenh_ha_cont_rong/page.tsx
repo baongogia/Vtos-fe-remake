@@ -375,11 +375,16 @@ export default function LenhCapCongRong() {
     const payloadWithShipKey = {
       ...currentPayload,
     };
-    const res = await createLenhHaContRong(payloadWithShipKey);
-    setIsOrderSaved(true);
-    const pinCode = res.data.data.pinCode || `PIN_${Date.now()}`;
-    setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
-    setCurrentStep(3); // Chuyển đến step 3
+    try {
+      const res = await createLenhHaContRong(payloadWithShipKey);
+      setIsOrderSaved(true);
+      const pinCode = res.data.data.pinCode || `PIN_${Date.now()}`;
+      setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
+      setCurrentStep(3); // Chuyển đến step 3
+    } catch (error: any) {
+      console.error("Error: ",error);
+      showWarning(error.response?.data?.message);
+    }
   };
 
   const handlePayment = () => {
@@ -420,6 +425,7 @@ export default function LenhCapCongRong() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
+                paymentType={currentPaymentType}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"

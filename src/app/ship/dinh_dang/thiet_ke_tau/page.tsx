@@ -16,7 +16,13 @@ import {
   updateShipDesign,
 } from "@/services/ship-planning/api";
 import { RadioChangeEvent } from "antd/lib";
-import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useLayoutEffect,
+} from "react";
 import { TbLockFilled } from "react-icons/tb";
 import { useSelector } from "react-redux";
 import "./index.scss";
@@ -288,6 +294,94 @@ function ShipDesign() {
   const [isDanger, setIsDanger] = useState(false);
   const [isHigh, setIsHigh] = useState(false);
   const [isSnow, setIsSnow] = useState(false);
+
+  // Auto-scaling for ship design content
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState<number>(1);
+
+  const updateScale = useCallback(() => {
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    // Give time for layout to settle
+    setTimeout(() => {
+      try {
+        // Measure available space in container
+        const containerRect = containerEl.getBoundingClientRect();
+        const availableWidth = Math.max(0, containerRect.width - 20); // Account for padding
+        const availableHeight = Math.max(0, containerRect.height - 20);
+
+        // Get the scroll-container element to measure actual content size
+        const scrollContainer = contentEl.querySelector(
+          ".scroll-container"
+        ) as HTMLElement;
+        if (!scrollContainer) {
+          setScale(1);
+          return;
+        }
+
+        // Measure content's natural size
+        const contentWidth =
+          scrollContainer.scrollWidth || scrollContainer.offsetWidth;
+        const contentHeight =
+          scrollContainer.scrollHeight || scrollContainer.offsetHeight;
+
+        if (
+          contentWidth === 0 ||
+          contentHeight === 0 ||
+          availableWidth === 0 ||
+          availableHeight === 0
+        ) {
+          setScale(1);
+          return;
+        }
+
+        // Calculate scale to fit within container
+        const scaleX = availableWidth / contentWidth;
+        const scaleY = availableHeight / contentHeight;
+
+        // Strategy: Always try to fill the container as much as possible
+        // Use minimum scale to ensure content fits, but prioritize using available space
+        let nextScale = Math.min(scaleX, scaleY);
+
+        // If content is much smaller than container, allow scaling up to use more space
+        if (nextScale > 1.2) {
+          // Content is small, scale up to use more space but not too much
+          nextScale = Math.min(nextScale, 1.8);
+        }
+
+        // Allow both scale up and scale down, but with reasonable limits
+        // Min: 0.2 (scale down to 20% minimum)
+        // Max: 2.0 (scale up to 200% maximum)
+        const clampedScale = Math.max(0.2, Math.min(nextScale, 2.0));
+
+        // Debug log
+        console.log("Scale calculation:", {
+          availableWidth,
+          availableHeight,
+          contentWidth,
+          contentHeight,
+          scaleX: scaleX.toFixed(3),
+          scaleY: scaleY.toFixed(3),
+          nextScale: nextScale.toFixed(3),
+          finalScale: clampedScale.toFixed(3),
+          action:
+            clampedScale > 1
+              ? "SCALE UP"
+              : clampedScale < 1
+              ? "SCALE DOWN"
+              : "NO SCALE",
+        });
+
+        setScale(clampedScale);
+      } catch (error) {
+        console.error("Error in updateScale:", error);
+        setScale(1);
+      }
+    }, 50);
+  }, []);
 
   const handleDanger = () => {
     setIsDanger((prev) => {
@@ -1099,6 +1193,88 @@ function ShipDesign() {
       });
     };
   }, []);
+
+  // Auto-scaling effect with ResizeObserver
+  useLayoutEffect(() => {
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateScale();
+    });
+
+    try {
+      resizeObserver.observe(containerEl);
+      resizeObserver.observe(contentEl);
+    } catch (e) {
+      console.error("ResizeObserver error:", e);
+    }
+
+    const raf = requestAnimationFrame(updateScale);
+
+    return () => {
+      try {
+        resizeObserver.disconnect();
+      } catch (e) {
+        console.error("ResizeObserver error:", e);
+      }
+      cancelAnimationFrame(raf);
+    };
+  }, [updateScale]);
+
+  // Recalculate on browser zoom changes (visual viewport)
+  useEffect(() => {
+    const handleVisualViewportChange = () => {
+      updateScale();
+    };
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener(
+        "resize",
+        handleVisualViewportChange
+      );
+      return () => {
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener(
+            "resize",
+            handleVisualViewportChange
+          );
+        }
+      };
+    }
+  }, [updateScale]);
+
+  // Trigger scaling when data changes or component mounts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      updateScale();
+    }, 100); // Small delay to ensure DOM has updated
+
+    return () => clearTimeout(timer);
+  }, [selectedBay, dataBay, data, dataHam, updateScale]);
+
+  // Handle window resize to recalculate scaling
+  useEffect(() => {
+    const handleWindowResize = () => {
+      updateScale();
+    };
+
+    window.addEventListener("resize", handleWindowResize);
+    return () => window.removeEventListener("resize", handleWindowResize);
+  }, [updateScale]);
+
+  // Test scaling manually (can remove later)
+  useEffect(() => {
+    const testScaling = () => {
+      console.log("Testing scaling manually...");
+      updateScale();
+    };
+
+    // Test after 2 seconds
+    const testTimer = setTimeout(testScaling, 2000);
+    return () => clearTimeout(testTimer);
+  }, [updateScale]);
   const debouncedInputChange = useCallback(
     debounce((value: string, field: "maxHoldTier" | "hatchAmount") => {
       const parsedValue = parseInt(value, 10);
@@ -1487,208 +1663,156 @@ function ShipDesign() {
           />
         }
         content2={
-          <div className="scroll-container">
-            {loading && (
-              <Loading fullscreen={true} message={t("savingMessage")} />
-            )}
-            <div className="position_top_or_bottom">
-              <div>
-                {Array.from({ length: data.row }).map((_, rowIndex) => (
-                  <input
-                    key={rowIndex}
-                    type="text"
-                    placeholder=""
-                    className="row-input"
-                    value={cBayRow[selectedBay]?.[rowIndex] || ""}
-                    onChange={(e) => handleInputChangeT(e, rowIndex, "row")}
-                    disabled={!isRowSelected(rowIndex)} // Disable if no cells in this row are selected
-                  />
-                ))}
-              </div>
-              <div className="position_right">
-                <div className="boong" onMouseDown={(e) => e.preventDefault()}>
-                  {Array.from({ length: data.tier }).map((_, tierIndex) => (
-                    <div key={tierIndex} className="tier">
-                      {Array.from({ length: data.row }).map((_, rowIndex) => {
-                        const key = `${DECK}-${tierIndex}-${rowIndex}`;
-                        return (
-                          <div
-                            key={rowIndex}
-                            onMouseDown={() => handleMouseDown(key)}
-                            onMouseMove={() => handleMouseMove(key)}
-                            onMouseUp={handleMouseUp}
-                            className={`item1 ${
-                              tempSelectedDivs.has(key)
-                                ? `temp-selected ${
-                                    isDelete ? "delete-active" : ""
-                                  }` // Vùng tạm thời
-                                : blockedDivs.has(key)
-                                ? "blocked"
-                                : selectedDivs.has(key)
-                                ? "selected"
-                                : dangeredDivs.has(key)
-                                ? "danger"
-                                : highedDivs.has(key)
-                                ? "high"
-                                : snowedDivs.has(key)
-                                ? "snow"
-                                : ""
-                            }`}
-                          >
-                            {blockedDivs.has(key) ? (
-                              <TbLockFilled
-                                size={18}
-                                style={{ color: "#8E979F" }}
-                              />
-                            ) : dangeredDivs.has(key) ? (
-                              <span
-                                style={{
-                                  color: " #C00202",
-                                  fontWeight: "bold",
-                                }}
-                              >
-                                DG
-                              </span> // Display "DG" for dangered cells
-                            ) : highedDivs.has(key) ? (
-                              <span
-                                style={{ color: "#FF5F09", fontWeight: "bold" }}
-                              >
-                                HI
-                              </span> // Display "HI" for high priority cells
-                            ) : snowedDivs.has(key) ? (
-                              <span
-                                style={{ color: "#0000FF", fontWeight: "bold" }}
-                              >
-                                RF
-                              </span> // Display "RF" for snowed cells
-                            ) : (
-                              ""
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-                {/* Các ô input cho tier (bên phải của boong) */}
-                <div className="inputs-right">
-                  {Array.from({ length: data.tier }).map((_, tierIndex) => (
-                    <input
-                      key={tierIndex}
-                      type="text"
-                      placeholder=""
-                      className="tier-input"
-                      value={cBayTier[selectedBay]?.[tierIndex] || ""}
-                      onChange={(e) => handleInputChangeT(e, tierIndex, "tier")}
-                      disabled={!isTierSelected(tierIndex)} // Disable if no cells in this tier are selected
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="nap" onMouseDown={(e) => e.preventDefault()}>
-              {Array.from({ length: dataNap.tierNap }).map((_, tierIndex) => (
-                <div key={tierIndex} className="tier">
-                  {Array.from({ length: dataNap.rowNap }).map((_, rowIndex) => {
-                    const key = `${COVER}-${tierIndex}-${rowIndex}`;
-                    return (
-                      <div
+          <div className="scale-container" ref={containerRef}>
+            <div
+              className="scale-content"
+              ref={contentRef}
+              style={{
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+                display: "inline-block",
+                willChange: "transform",
+              }}
+            >
+              <div className="scroll-container">
+                {loading && (
+                  <Loading fullscreen={true} message={t("savingMessage")} />
+                )}
+                <div className="position_top_or_bottom">
+                  <div>
+                    {Array.from({ length: data.row }).map((_, rowIndex) => (
+                      <input
                         key={rowIndex}
-                        // onClick={() =>
-                        //   handleDivClick(tierIndex, rowIndex, "nap_ham")
-                        // }
-                        onMouseDown={() => handleMouseDown(key)}
-                        onMouseMove={() => handleMouseMove(key)}
-                        onMouseUp={handleMouseUp}
-                        className={`nap_ham ${
-                          tempSelectedDivs.has(key)
-                            ? "temp-selected"
-                            : blockedDivs.has(key)
-                            ? "blocked"
-                            : selectedDivs.has(key)
-                            ? "selected"
-                            : ""
-                        }`}
-                      ></div>
-                    );
-                  })}
+                        type="text"
+                        placeholder=""
+                        className="row-input"
+                        value={cBayRow[selectedBay]?.[rowIndex] || ""}
+                        onChange={(e) => handleInputChangeT(e, rowIndex, "row")}
+                        disabled={!isRowSelected(rowIndex)} // Disable if no cells in this row are selected
+                      />
+                    ))}
+                  </div>
+                  <div className="position_right">
+                    <div
+                      className="boong"
+                      onMouseDown={(e) => e.preventDefault()}
+                    >
+                      {Array.from({ length: data.tier }).map((_, tierIndex) => (
+                        <div key={tierIndex} className="tier">
+                          {Array.from({ length: data.row }).map(
+                            (_, rowIndex) => {
+                              const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                              return (
+                                <div
+                                  key={rowIndex}
+                                  onMouseDown={() => handleMouseDown(key)}
+                                  onMouseMove={() => handleMouseMove(key)}
+                                  onMouseUp={handleMouseUp}
+                                  className={`item1 ${
+                                    tempSelectedDivs.has(key)
+                                      ? `temp-selected ${
+                                          isDelete ? "delete-active" : ""
+                                        }` // Vùng tạm thời
+                                      : blockedDivs.has(key)
+                                      ? "blocked"
+                                      : selectedDivs.has(key)
+                                      ? "selected"
+                                      : dangeredDivs.has(key)
+                                      ? "danger"
+                                      : highedDivs.has(key)
+                                      ? "high"
+                                      : snowedDivs.has(key)
+                                      ? "snow"
+                                      : ""
+                                  }`}
+                                >
+                                  {blockedDivs.has(key) ? (
+                                    <TbLockFilled
+                                      size={18}
+                                      style={{ color: "#8E979F" }}
+                                    />
+                                  ) : dangeredDivs.has(key) ? (
+                                    <span
+                                      style={{
+                                        color: " #C00202",
+                                        fontWeight: "bold",
+                                      }}
+                                    >
+                                      DG
+                                    </span> // Display "DG" for dangered cells
+                                  ) : highedDivs.has(key) ? (
+                                    <span
+                                      style={{
+                                        color: "#FF5F09",
+                                        fontWeight: "bold",
+                                      }}
+                                    >
+                                      HI
+                                    </span> // Display "HI" for high priority cells
+                                  ) : snowedDivs.has(key) ? (
+                                    <span
+                                      style={{
+                                        color: "#0000FF",
+                                        fontWeight: "bold",
+                                      }}
+                                    >
+                                      RF
+                                    </span> // Display "RF" for snowed cells
+                                  ) : (
+                                    ""
+                                  )}
+                                </div>
+                              );
+                            }
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    {/* Các ô input cho tier (bên phải của boong) */}
+                    <div className="inputs-right">
+                      {Array.from({ length: data.tier }).map((_, tierIndex) => (
+                        <input
+                          key={tierIndex}
+                          type="text"
+                          placeholder=""
+                          className="tier-input"
+                          value={cBayTier[selectedBay]?.[tierIndex] || ""}
+                          onChange={(e) =>
+                            handleInputChangeT(e, tierIndex, "tier")
+                          }
+                          disabled={!isTierSelected(tierIndex)} // Disable if no cells in this tier are selected
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
 
-            <div className="position_top_or_bottom">
-              <div className="position_right_ham">
-                <div className="ham" onMouseDown={(e) => e.preventDefault()}>
-                  {Array.from({ length: dataHam.tierHam }).map(
+                <div className="nap" onMouseDown={(e) => e.preventDefault()}>
+                  {Array.from({ length: dataNap.tierNap }).map(
                     (_, tierIndex) => (
                       <div key={tierIndex} className="tier">
-                        {Array.from({ length: dataHam.rowHam }).map(
+                        {Array.from({ length: dataNap.rowNap }).map(
                           (_, rowIndex) => {
-                            const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+                            const key = `${COVER}-${tierIndex}-${rowIndex}`;
                             return (
                               <div
                                 key={rowIndex}
                                 // onClick={() =>
-                                //   handleDivClick(tierIndex, rowIndex, "ham")
+                                //   handleDivClick(tierIndex, rowIndex, "nap_ham")
                                 // }
                                 onMouseDown={() => handleMouseDown(key)}
                                 onMouseMove={() => handleMouseMove(key)}
                                 onMouseUp={handleMouseUp}
-                                className={`item1 ${
+                                className={`nap_ham ${
                                   tempSelectedDivs.has(key)
-                                    ? `temp-selected ${
-                                        isDelete ? "delete-active" : ""
-                                      }` // Vùng tạm thời
+                                    ? "temp-selected"
                                     : blockedDivs.has(key)
                                     ? "blocked"
                                     : selectedDivs.has(key)
                                     ? "selected"
-                                    : dangeredDivs.has(key)
-                                    ? "danger"
-                                    : highedDivs.has(key)
-                                    ? "high"
-                                    : snowedDivs.has(key)
-                                    ? "snow"
                                     : ""
                                 }`}
-                              >
-                                {blockedDivs.has(key) ? (
-                                  <TbLockFilled
-                                    size={18}
-                                    style={{ color: "#8E979F" }}
-                                  />
-                                ) : dangeredDivs.has(key) ? (
-                                  <span
-                                    style={{
-                                      color: " #C00202",
-                                      fontWeight: "bold",
-                                    }}
-                                  >
-                                    DG
-                                  </span> // Display "DG" for dangered cells
-                                ) : highedDivs.has(key) ? (
-                                  <span
-                                    style={{
-                                      color: "#FF5F09",
-                                      fontWeight: "bold",
-                                    }}
-                                  >
-                                    HI
-                                  </span> // Display "HI" for high priority cells
-                                ) : snowedDivs.has(key) ? (
-                                  <span
-                                    style={{
-                                      color: "#0000FF",
-                                      fontWeight: "bold",
-                                    }}
-                                  >
-                                    RF
-                                  </span> // Display "RF" for snowed cells
-                                ) : (
-                                  ""
-                                )}
-                              </div>
+                              ></div>
                             );
                           }
                         )}
@@ -1696,36 +1820,125 @@ function ShipDesign() {
                     )
                   )}
                 </div>
-                <div className="inputs-right">
-                  {Array.from({ length: dataHam.tierHam }).map(
-                    (_, tierIndex) => (
-                      <input
-                        key={tierIndex}
-                        type="text"
-                        placeholder=""
-                        className="tier-input"
-                        value={cBayHamTier[selectedBay]?.[tierIndex] || ""}
-                        onChange={(e) =>
-                          handleInputChangeT(e, tierIndex, "tier-ham")
-                        }
-                        disabled={!isHamTierSelected(tierIndex)} // Disable if no cells in this "ham" tier are selected
-                      />
-                    )
-                  )}
+
+                <div className="position_top_or_bottom">
+                  <div className="position_right_ham">
+                    <div
+                      className="ham"
+                      onMouseDown={(e) => e.preventDefault()}
+                    >
+                      {Array.from({ length: dataHam.tierHam }).map(
+                        (_, tierIndex) => (
+                          <div key={tierIndex} className="tier">
+                            {Array.from({ length: dataHam.rowHam }).map(
+                              (_, rowIndex) => {
+                                const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+                                return (
+                                  <div
+                                    key={rowIndex}
+                                    // onClick={() =>
+                                    //   handleDivClick(tierIndex, rowIndex, "ham")
+                                    // }
+                                    onMouseDown={() => handleMouseDown(key)}
+                                    onMouseMove={() => handleMouseMove(key)}
+                                    onMouseUp={handleMouseUp}
+                                    className={`item1 ${
+                                      tempSelectedDivs.has(key)
+                                        ? `temp-selected ${
+                                            isDelete ? "delete-active" : ""
+                                          }` // Vùng tạm thời
+                                        : blockedDivs.has(key)
+                                        ? "blocked"
+                                        : selectedDivs.has(key)
+                                        ? "selected"
+                                        : dangeredDivs.has(key)
+                                        ? "danger"
+                                        : highedDivs.has(key)
+                                        ? "high"
+                                        : snowedDivs.has(key)
+                                        ? "snow"
+                                        : ""
+                                    }`}
+                                  >
+                                    {blockedDivs.has(key) ? (
+                                      <TbLockFilled
+                                        size={18}
+                                        style={{ color: "#8E979F" }}
+                                      />
+                                    ) : dangeredDivs.has(key) ? (
+                                      <span
+                                        style={{
+                                          color: " #C00202",
+                                          fontWeight: "bold",
+                                        }}
+                                      >
+                                        DG
+                                      </span> // Display "DG" for dangered cells
+                                    ) : highedDivs.has(key) ? (
+                                      <span
+                                        style={{
+                                          color: "#FF5F09",
+                                          fontWeight: "bold",
+                                        }}
+                                      >
+                                        HI
+                                      </span> // Display "HI" for high priority cells
+                                    ) : snowedDivs.has(key) ? (
+                                      <span
+                                        style={{
+                                          color: "#0000FF",
+                                          fontWeight: "bold",
+                                        }}
+                                      >
+                                        RF
+                                      </span> // Display "RF" for snowed cells
+                                    ) : (
+                                      ""
+                                    )}
+                                  </div>
+                                );
+                              }
+                            )}
+                          </div>
+                        )
+                      )}
+                    </div>
+                    <div className="inputs-right">
+                      {Array.from({ length: dataHam.tierHam }).map(
+                        (_, tierIndex) => (
+                          <input
+                            key={tierIndex}
+                            type="text"
+                            placeholder=""
+                            className="tier-input"
+                            value={cBayHamTier[selectedBay]?.[tierIndex] || ""}
+                            onChange={(e) =>
+                              handleInputChangeT(e, tierIndex, "tier-ham")
+                            }
+                            disabled={!isHamTierSelected(tierIndex)} // Disable if no cells in this "ham" tier are selected
+                          />
+                        )
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    {Array.from({ length: dataHam.rowHam }).map(
+                      (_, rowIndex) => (
+                        <input
+                          key={rowIndex}
+                          type="text"
+                          placeholder=""
+                          className="row-input-ham"
+                          value={cBayHamRow[selectedBay]?.[rowIndex] || ""}
+                          onChange={(e) =>
+                            handleInputChangeT(e, rowIndex, "row-ham")
+                          }
+                          disabled={!isHamRowSelected(rowIndex)} // Disable if no cells in this "ham" row are selected
+                        />
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div>
-                {Array.from({ length: dataHam.rowHam }).map((_, rowIndex) => (
-                  <input
-                    key={rowIndex}
-                    type="text"
-                    placeholder=""
-                    className="row-input-ham"
-                    value={cBayHamRow[selectedBay]?.[rowIndex] || ""}
-                    onChange={(e) => handleInputChangeT(e, rowIndex, "row-ham")}
-                    disabled={!isHamRowSelected(rowIndex)} // Disable if no cells in this "ham" row are selected
-                  />
-                ))}
               </div>
             </div>
           </div>

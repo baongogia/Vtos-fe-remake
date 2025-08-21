@@ -20,9 +20,9 @@ import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { HiOutlineDocumentText } from "react-icons/hi2";
 import { showError } from "@/hooks/useNotification";
 import { logout } from "@/services/sa/api";
+import { IoDocumentText } from "react-icons/io5";
 
 interface Module {
   moduleCode: string;
@@ -72,23 +72,16 @@ const ChooseCategory = () => {
     ];
 
     modulesToDisplay.forEach((module) => {
-      // Nhóm Plan: SHIP, CA, OM, MC
       if (["SHIP", "CA", "OM", "MC"].includes(module.moduleCode)) {
         groups[0].modules.push(module);
-      }
-      // Nhóm Do: YARD, CD, BERTH, HIS
-      else if (["YARD", "CD", "BERTH", "HIS"].includes(module.moduleCode)) {
+      } else if (["YARD", "CD", "BERTH", "HIS"].includes(module.moduleCode)) {
         groups[1].modules.push(module);
-      }
-      // Nhóm See: RP, EDI, SO, SA, BILLING
-      else if (
+      } else if (
         ["RP", "EDI", "SO", "SA", "BILLING"].includes(module.moduleCode)
       ) {
         groups[2].modules.push(module);
       }
     });
-
-    // Chỉ trả về các nhóm có module
     return groups.filter((group) => group.modules.length > 0);
   }, [modulesToDisplay]);
 
@@ -233,7 +226,7 @@ const ChooseCategory = () => {
       case "SA":
         return <MdManageAccounts size={48} />;
       case "BILLING":
-        return <HiOutlineDocumentText size={48} />;
+        return <IoDocumentText size={48} />;
       default:
         return "";
     }
@@ -266,7 +259,7 @@ const ChooseCategory = () => {
       case "SA":
         return <MdManageAccounts size={40} />;
       case "BILLING":
-        return <HiOutlineDocumentText size={40} />;
+        return <IoDocumentText size={40} />;
       default:
         return <BiSolidCategory size={40} />;
     }
@@ -275,9 +268,9 @@ const ChooseCategory = () => {
   const getColSpans = (count?: number) => {
     if (!count || count >= 4) {
       return {
-        xs: 24,
-        sm: 12,
-        md: 8,
+        xs: 6,
+        sm: 6,
+        md: 6,
         lg: 6,
         xl: 6,
         xxl: 6,

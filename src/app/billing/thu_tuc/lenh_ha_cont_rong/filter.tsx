@@ -110,8 +110,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           className="order-form"
           onFinish={handleFormSubmit}
           initialValues={{
-            orderDate: dayjs("2025-08-15 21:28:12"),
-            deadline: dayjs("2025-08-15 23:59:59"),
+            orderDate: dayjs(),
+            deadline: dayjs().endOf("day"),
+            
             paymentMethod: "THU_NGAY",
             portTransfer: "",
           }}
@@ -171,6 +172,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         disabledDate={(current) =>
                           current && current < dayjs().startOf("day")
                         }
+                        
                       />
                     </Form.Item>
                   </Col>
@@ -249,13 +251,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   <Col span={12}>
                     <Form.Item
                       name="email"
-                      rules={[
-                        {
-                          type: "email",
-                          required: true,
-                          message: "Vui lòng nhập đúng định đạng email !!",
-                        },
-                      ]}
+                      // rules={[
+                      //   {
+                      //     type: "email",
+                      //     required: true,
+                      //     message: "Vui lòng nhập đúng định đạng email !!",
+                      //   },
+                      // ]}
                     >
                       <CInputLabel label={t("email")} />
                     </Form.Item>

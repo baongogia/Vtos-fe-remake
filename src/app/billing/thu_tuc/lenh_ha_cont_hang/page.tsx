@@ -5,7 +5,7 @@ import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
-import { PrintOrderItem } from "@/model/billing/printOrder";
+import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
 import { createLenhHaContHang, getPrintOrder } from "@/services/billing/apti";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
@@ -114,46 +114,46 @@ export default function UnloadCont() {
   const handleNext = async () => {
     if (currentStep === 0) {
       try {
-        // const errors: string[] = [];
+        const errors: string[] = [];
 
-        // // 1. Kiểm tra filter form validation
-        // const isFilterValid = await filterRef.current?.validateForm();
-        // if (!isFilterValid) {
-        //   errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
-        // }
+        // 1. Kiểm tra filter form validation
+        const isFilterValid = await filterRef.current?.validateForm();
+        if (!isFilterValid) {
+          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
+        }
 
-        // // 2. Kiểm tra filter form values
-        // const filterFormValues = filterRef.current?.getFormValues();
-        // if (!filterFormValues?.shipKey) {
-        //   errors.push("chọn tàu");
-        // }
-        // if (!filterFormValues?.shipper) {
-        //   errors.push("nhập thông tin chủ hàng");
-        // }
+        // 2. Kiểm tra filter form values
+        const filterFormValues = filterRef.current?.getFormValues();
+        if (!filterFormValues?.shipKey) {
+          errors.push("chọn tàu");
+        }
+        if (!filterFormValues?.shipper) {
+          errors.push("nhập thông tin chủ hàng");
+        }
 
-        // // 3. Kiểm tra container list có dữ liệu
-        // if (!containerListData || containerListData.length === 0) {
-        //   errors.push("thêm ít nhất một container");
-        // }
+        // 3. Kiểm tra container list có dữ liệu
+        if (!containerListData || containerListData.length === 0) {
+          errors.push("thêm ít nhất một container");
+        }
 
-        // // 4. Validate container list rows
-        // const isContainerListValid = listRef.current?.validateRows();
-        // if (!isContainerListValid) {
-        //   errors.push("nhập đầy đủ thông tin cho tất cả container");
-        // }
+        // 4. Validate container list rows
+        const isContainerListValid = listRef.current?.validateRows();
+        if (!isContainerListValid) {
+          errors.push("nhập đầy đủ thông tin cho tất cả container");
+        }
 
-        // // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
-        // const hasValidationErrors = listRef.current?.hasValidationErrors();
-        // if (hasValidationErrors) {
-        //   errors.push("sửa các lỗi validation trong danh sách container");
-        // }
+        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
+        const hasValidationErrors = listRef.current?.hasValidationErrors();
+        if (hasValidationErrors) {
+          errors.push("sửa các lỗi validation trong danh sách container");
+        }
 
-        // // Hiển thị tất cả lỗi cùng một lúc
-        // if (errors.length > 0) {
-        //   const errorMessage = errors.join("\n,");
-        //   showWarning(`Vui lòng ${errorMessage}`);
-        //   return;
-        // }
+        // Hiển thị tất cả lỗi cùng một lúc
+        if (errors.length > 0) {
+          const errorMessage = errors.join("\n,");
+          showWarning(`Vui lòng ${errorMessage}`);
+          return;
+        }
 
         // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
@@ -256,7 +256,7 @@ export default function UnloadCont() {
         location: it.yardPosition || "",
         sealNumber: it.sealNo || "",
         weight: it.cmdWeight || "",
-        commodityType: it.cargoType || "",
+        commodityType: it.cargoTypeName || it.cargoType || "",
         remark: it.remark || "",
       })),
     };
@@ -363,7 +363,10 @@ export default function UnloadCont() {
     (async () => {
       try {
         const res = await getPrintOrder(pincode);
-        const items: PrintOrderItem[] = res.data;
+        const payload: PrintOrderResponse | PrintOrderItem[] = res.data;
+        const items: PrintOrderItem[] = Array.isArray(payload)
+          ? payload
+          : (payload?.orders || []);
 
         const mapped = mapPrintItemsToOrderData(items);
         const mappedLift = mapPrintItemsToLiftData(items);
@@ -435,6 +438,7 @@ export default function UnloadCont() {
                 onPrintInvoice={handlePrintInvoice}
                 title="LỆNH ĐÃ ĐƯỢC LƯU!"
                 subtitle="Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                paymentType={currentPaymentType}
               />
 
               <div className="displayNone">

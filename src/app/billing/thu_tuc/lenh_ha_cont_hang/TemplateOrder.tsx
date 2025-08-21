@@ -3,6 +3,7 @@
 import React from "react";
 import { QRCode } from "antd";
 import "./TemplateOrder.scss";
+import { PrintOrderItem } from "@/model/billing/printOrder";
 
 interface ContainerInfo {
   cntrNo: string;
@@ -36,6 +37,7 @@ interface OrderData {
   operator?: string;
   localForeign?: string;
   placeStopOff?: string;
+  raw?: PrintOrderItem; // để giữ nguyên một record nếu cần render thêm
 }
 
 interface TemplateOrderProps {
@@ -155,7 +157,11 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{validTo}</span>
               </div>
               <div className="field-sublabel">
-                <em>Valid to:</em> <span className="value">Lưu cont:</span>
+                <em>Valid to:</em>
+              </div>
+              <div className="storage-note">
+                <div>Lưu bãi:</div>
+                <div>Lưu cont:</div>
               </div>
             </div>
           </div>

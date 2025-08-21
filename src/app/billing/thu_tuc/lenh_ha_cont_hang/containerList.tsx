@@ -105,18 +105,19 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
     useEffect(() => {
-      setRowData((prevRowData) =>
-        prevRowData.map((row) => {
-          const itemId = getItemId(row);
-          const errorMessages = collectErrorMessagesForItem(itemId);
-          return {
-            ...row,
-            errorMessages: errorMessages,
-            isError: itemErrorsFromRedux.length > 0 ? true : false,
-            isSaved: itemErrorsFromRedux.length > 0 ? false : true,
-          };
-        })
-      );
+              setRowData((prevRowData) =>
+          prevRowData.map((row) => {
+            const itemId = getItemId(row);
+            const errorMessages = collectErrorMessagesForItem(itemId);
+            const hasErrors = errorMessages.length > 0;
+            return {
+              ...row,
+              errorMessages: errorMessages,
+              isError: hasErrors,
+              isSaved: !hasErrors,
+            };
+          })
+        );
     }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
     const gridRef = useRef<AgGridReact>(null);
@@ -401,15 +402,33 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         const { newValue, node } = event;
         const fieldName: any = event.colDef.field;
         const unitKey = event.data.unitKey;
-        validateField(
-          fieldName,
-          newValue,
-          true,
-          fieldName,
-          "string",
-          itemId,
-          mes
-        );
+        
+        // Chỉ validate các field required
+        const requiredFields = [
+          "cntrNo",
+          "bookingNo", 
+          "localSztp",
+          "oprCd",
+          "status",
+          "pod",
+          "fpod",
+          "cargoTypeCD",
+          "cmdWeight",
+          "isLocal",
+          "cmdCd"
+        ];
+        
+        if (requiredFields.includes(fieldName)) {
+          validateField(
+            fieldName,
+            newValue,
+            true,
+            fieldName,
+            "string",
+            itemId,
+            mes
+          );
+        }
         if (fieldName === "cntrNo") {
           // Sử dụng hàm checkContainerField đã được cập nhật để xử lý tất cả validation
           await checkContainerField(itemId, id, newValue, unitKey, node);
@@ -844,19 +863,24 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           field: "vgm",
           headerName: "VGM",
           cellEditor: "agCheckboxCellEditor",
+          cellStyle: { display: "flex", justifyContent: "center" },
           cellRenderer: (params: any) => {
             const checked = params.data.vgm;
+            const itemId = getItemId(params.data);
             return (
               <Checkbox
+                key={`vgm-${itemId}`}
                 checked={checked}
                 onChange={(e) => {
                   const newVal = e.target.checked;
                   // 1) cập nhật trực tiếp vào ag-grid row data
                   params.node.setDataValue("vgm", newVal);
-                  // 2) và cập nhật React state rowDataRight (để component bên ngoài và onSave dùng được)
                   setRowData((prev: any[]) =>
                     prev.map((item) => {
-                      return { ...item, vgm: newVal };
+                      if (getItemId(item) === itemId) {
+                        return { ...item, vgm: newVal };
+                      }
+                      return item;
                     })
                   );
                 }}
@@ -1243,7 +1267,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               fpod: "",
               cargoTypeCD: "",
               cmdCd: "",
-              vgm: "false",
               cmdWeight: "",
               sealNo: "",
               sealNo1: "",
@@ -1262,6 +1285,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               oogRight: "",
               oogBack: "",
               oogFront: "",
+              vgm: false,
               temperature: "",
               vent: "",
               ventUnit: "",
