@@ -41,6 +41,26 @@ export default function AntdThemeProvider({
     <ConfigProvider
       theme={{
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          // Thêm các token cơ bản để đảm bảo tương thích
+          borderRadius: 6,
+          colorPrimary: '#1890ff',
+        },
+        components: {
+          // Cấu hình cho các component cụ thể
+          Select: {
+            borderRadius: 6,
+            controlHeight: 36,
+          },
+          DatePicker: {
+            borderRadius: 6,
+            controlHeight: 36,
+          },
+          Input: {
+            borderRadius: 6,
+            controlHeight: 36,
+          },
+        },
       }}
     >
       {children}

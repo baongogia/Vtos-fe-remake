@@ -6,7 +6,7 @@ import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerAttachService } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
 import { createLenhHaContRong, getPrintOrder } from "@/services/billing/apti";
-import { PrintOrderItem } from "@/model/billing/printOrder";
+import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -63,7 +63,9 @@ export default function LenhCapCongRong() {
   const mapPrintItemsToOrderData = useCallback((items: PrintOrderItem[]) => {
     if (!items || items.length === 0) return null;
     const f = items[0];
-    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)].filter(Boolean).join(" / ");
+    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)]
+      .filter(Boolean)
+      .join(" / ");
     return {
       orderCode: f.orderNo || "",
       issueDate: formatDateTime(f.issueDate),
@@ -104,17 +106,21 @@ export default function LenhCapCongRong() {
     const counts = items.reduce(
       (acc, it) => {
         if (is20(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong20 += 1; else acc.hang20 += 1;
+          if (isEmpty(it.status)) acc.rong20 += 1;
+          else acc.hang20 += 1;
         } else if (is40(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong40 += 1; else acc.hang40 += 1;
+          if (isEmpty(it.status)) acc.rong40 += 1;
+          else acc.hang40 += 1;
         }
         return acc;
       },
       { rong20: 0, rong40: 0, hang20: 0, hang40: 0 }
     );
 
-    const paymentLabel = (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
-    const transportLabel = (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
+    const paymentLabel =
+      (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
+    const transportLabel =
+      (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
 
     return {
       soLenhGiaoNhan: f.orderNo || f.pinCode || "",
@@ -165,8 +171,13 @@ export default function LenhCapCongRong() {
     (async () => {
       try {
         const res = await getPrintOrder(orderCode);
-        const items: PrintOrderItem[] = res.data;
+        const payload: PrintOrderResponse | PrintOrderItem[] = res.data;
+        const items: PrintOrderItem[] = Array.isArray(payload)
+          ? payload
+          : payload?.orders || [];
         const mapped = mapPrintItemsToOrderData(items);
+        console.log("Mapped Order Data:", mapped);
+
         const mappedLift = mapPrintItemsToLiftData(items);
         setOrderPrintData(mapped);
         setLiftData(mappedLift);
@@ -325,7 +336,7 @@ export default function LenhCapCongRong() {
     setIsPaymentCompleted(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setCurrentPaymentType("C"); 
+    setCurrentPaymentType("C");
 
     if (filterRef.current) {
       filterRef.current.resetForm?.();
@@ -382,8 +393,12 @@ export default function LenhCapCongRong() {
       setOrderCode(pinCode); // Lưu pinCode vào orderCode để hiển thị
       setCurrentStep(3); // Chuyển đến step 3
     } catch (error: any) {
-      console.error("Error: ",error);
-      showWarning(error.response?.data?.message);
+      console.error("Error: ", error);
+      const msg =
+        error?.response?.data?.error?.length > 0
+          ? error.response.data.error.map((e: any) => `${e.item}`).join("\n")
+          : error?.response.data.message || "Không xác định lỗi";
+      showWarning(`Các container không có trong stacking: ${msg}`);
     }
   };
 
