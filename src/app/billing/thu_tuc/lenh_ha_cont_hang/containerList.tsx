@@ -3,7 +3,12 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import CargoTypeModal from "@/components/CargoTypeModal";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   addItemError,
@@ -12,6 +17,7 @@ import {
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ContainerData } from "@/model/billing/containerData";
+import { MesError } from "@/model/error";
 import { checkContainer } from "@/services/billing/apti";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -36,6 +42,7 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Card } from "antd";
+import { Checkbox } from "antd/lib";
 import { useTranslations } from "next-intl";
 import {
   forwardRef,
@@ -110,7 +117,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           };
         })
       );
-    }, [itemErrorsFromRedux, collectErrorMessagesForItem, setRowData]);
+    }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
     const gridRef = useRef<AgGridReact>(null);
     const [fe] = useState([
@@ -837,6 +844,25 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           field: "vgm",
           headerName: "VGM",
           cellEditor: "agCheckboxCellEditor",
+          cellRenderer: (params: any) => {
+            const checked = params.data.vgm;
+            return (
+              <Checkbox
+                checked={checked}
+                onChange={(e) => {
+                  const newVal = e.target.checked;
+                  // 1) cập nhật trực tiếp vào ag-grid row data
+                  params.node.setDataValue("vgm", newVal);
+                  // 2) và cập nhật React state rowDataRight (để component bên ngoài và onSave dùng được)
+                  setRowData((prev: any[]) =>
+                    prev.map((item) => {
+                      return { ...item, vgm: newVal };
+                    })
+                  );
+                }}
+              />
+            );
+          },
           editable: true,
           filter: true,
         },
@@ -977,56 +1003,156 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         ],
       },
     ];
+    const normalizeDataTypes = (item: Partial<ContainerData>) => {
+      // Danh sách các fields là string hoặc undefined
+      const stringFields = [
+        "cntrNo",
+        "bookingNo",
+        "oprCd",
+        "localSztp",
+        "isoSztp",
+        "status",
+        "pod",
+        "fpod",
+        "cargoTypeCD",
+        "cmdCd",
+        "vgm",
+        "cmdWeight",
+        "sealNo",
+        "sealNo1",
+        "isLocal",
+        "payerType",
+        "paymentType",
+        "cusCd",
+        "shipperName",
+        "terminalCode",
+        "class",
+        "unno",
+        "oogTop",
+        "oogLeft",
+        "oogRight",
+        "oogBack",
+        "oogFront",
+        "temperature",
+        "vent",
+        "ventUnit",
+      ];
+
+      const normalizedData: Partial<ContainerData> = { ...item };
+      stringFields.forEach((field) => {
+        const value = item[field as keyof ContainerData];
+        if (value === undefined || value === null || value === "") {
+          normalizedData[field as keyof ContainerData] = undefined;
+        } else {
+          normalizedData[field as keyof ContainerData] = String(value) as any;
+        }
+      });
+      return normalizedData;
+    };
 
     const handleImportData = async (data: Partial<ContainerData>[]) => {
       setLoading(true);
+      let dataMes: MesError[] = [];
+      const batchSize = 100;
+
       try {
-        // Thêm dữ liệu vào rowData thay vì gọi API
-        const newData: ContainerData[] = data.map((item) => ({
-          unitKey: `${Date.now()}_${Math.random()}`,
-          cntrNo: item.cntrNo || "",
-          bookingNo: item.bookingNo || "",
-          oprCd: item.oprCd || "",
-          localSztp: item.localSztp || "",
-          isoSztp: item.isoSztp || "",
-          status: item.status || "",
-          pod: item.pod || "",
-          fpod: item.fpod || "",
-          cargoTypeCD: item.cargoTypeCD || "",
-          cmdCd: item.cmdCd || "",
-          vgm: item.vgm || "true",
-          cmdWeight: item.cmdWeight || "",
-          sealNo: item.sealNo || "",
-          sealNo1: item.sealNo1 || "",
-          isLocal: item.isLocal || "",
-          berthDate: item.berthDate || new Date(),
-          issueDate: item.issueDate || new Date(),
-          payerType: item.payerType || "",
-          paymentType: item.paymentType || "",
-          cusCd: item.cusCd || selectedPayer || "",
-          shipperName: item.shipperName || selectedShipper || "",
-          terminalCode: item.terminalCode || "",
-          class: item.class || "",
-          unno: item.unno || "",
-          oogTop: item.oogTop || "",
-          oogLeft: item.oogLeft || "",
-          oogRight: item.oogRight || "",
-          oogBack: item.oogBack || "",
-          oogFront: item.oogFront || "",
-          temperature: item.temperature || "",
-          vent: item.vent || "",
-          ventUnit: item.ventUnit || "",
-          shipKey: selectedShipKey,
+        console.log("Importing data:", data);
+        const dataWithShipKey = data.map((item) => ({
+          ...normalizeDataTypes(item),
+          unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
         }));
-        setRowData((prev) => [...newData, ...prev]);
-        showSuccess(mes("success.rowsAdded", { count: data.length }));
-      } catch (error) {
-        console.error("Import error:", error);
-        showError("Có lỗi xảy ra khi import dữ liệu");
+
+        // Chia dữ liệu thành các batch
+        const batches = [];
+        for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+          batches.push(dataWithShipKey.slice(i, i + batchSize));
+        }
+
+        showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+        // Xử lý tất cả batch song song
+        const batchPromises = batches.map(async (batch, batchIndex) => {
+          try {
+            const data = batch.map((item) => ({
+              unitKey: item.unitKey,
+              cntrNo: item.cntrNo,
+              fe: item.status,
+            }));
+            const res = await checkContainer(data);
+
+            let batchErrors: MesError[] = [];
+            if (res.data.error) {
+              // Thêm lỗi từ batch hiện tại
+              const arr2UnitKeys = res.data.error.map((item: any) => item.item);
+              const output = batch.filter(
+                (item) => !arr2UnitKeys.includes(item.unitKey)
+              );
+              setRowData((prev) => [...prev, ...output] as ContainerData[]);
+              batchErrors = res.data.error.map((erro: any) => {
+                const mesError = {
+                  unitKey: erro.item,
+                  field: "cntrNo",
+                  mes: erro.message,
+                };
+                return mesError;
+              });
+            } else {
+              setRowData((prev) => [...prev, ...batch] as ContainerData[]);
+            }
+            return {
+              batchIndex,
+              success: true,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          } catch (batchError: any) {
+            console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+            // Tạo lỗi cho tất cả records trong batch này
+            const batchErrors = batch.map((item, index) => ({
+              unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+              field: "cntrNo",
+              mes:
+                batchError.response?.data?.message ||
+                batchError.message ||
+                "Lỗi không xác định",
+            }));
+
+            return {
+              batchIndex,
+              success: false,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          }
+        });
+
+        // Chờ tất cả batch hoàn thành
+        const batchResults = await Promise.all(batchPromises);
+        console.log("batchResults", batchResults);
+
+        // Tổng hợp kết quả
+        batchResults.forEach((result) => {
+          dataMes = [...dataMes, ...result.errors];
+        });
+
+        // const successfulBatches = batchResults.filter((r) => r.success).length;
+        // showInfo(
+        //   `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+        // );
+        if (dataMes.length > 0) {
+          showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+        }
+      } catch (error: any) {
+        console.error("Lỗi tổng quát khi import:", error);
+        showError(
+          error.response?.data?.message ||
+            error.message ||
+            "Lỗi không xác định khi import dữ liệu"
+        );
       } finally {
         setLoading(false);
       }
-      return [];
+      return dataMes;
     };
     const importExcelComponent = (
       <div
