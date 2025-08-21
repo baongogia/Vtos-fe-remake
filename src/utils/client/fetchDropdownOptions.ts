@@ -2,6 +2,9 @@
 import {
   getAreaTable,
   getBlockAll,
+  getBayByBlock,
+  getRowByBlock,
+  getTierByBlock,
   getCargoTypeTableNew,
   getCMDNew,
   getDeliveryMethodNew,
@@ -20,6 +23,9 @@ export interface DropdownFetchOptions {
   cargo?: boolean; // Loại hàng hóa
   method?: boolean; // Phương thức giao nhạn
   block?: boolean;
+  bay?: boolean;
+  row?: boolean;
+  tier?: boolean;
   area?: boolean;
   transit?: boolean; // Phương thức vận chuyển
   terminal?: boolean;
@@ -41,6 +47,15 @@ export interface DropdownStateSetters {
     SetStateAction<{ label: string; value: string }[]>
   >;
   setBlockOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setBayOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setRowOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setTierOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >;
   setContainerStatusOptions?: Dispatch<
@@ -70,6 +85,9 @@ export interface DropdownOptions {
   cargoOptions?: { label: string; value: string }[];
   methodOptions?: { label: string; value: string }[];
   blockOptions?: { label: string; value: string }[];
+  bayOptions?: { label: string; value: string }[];
+  rowOptions?: { label: string; value: string }[];
+  tierOptions?: { label: string; value: string }[];
   areaOptions?: string[];
   transitModeOptions?: { label: string; value: string }[];
   terminalOptions?: { label: string; value: string }[];
@@ -129,6 +147,18 @@ export const fetchAllDropdownOptions = async (
 
     if (options.block && stateSetters.setBlockOptions) {
       apiCalls.push(getBlockAll());
+    }
+
+    if (options.bay && stateSetters.setBayOptions) {
+      apiCalls.push(getBayByBlock("", ""));
+    }
+
+    if (options.row && stateSetters.setRowOptions) {
+      apiCalls.push(getRowByBlock(""));
+    }
+
+    if (options.tier && stateSetters.setTierOptions) {
+      apiCalls.push(getTierByBlock(""));
     }
 
     if (options.area && stateSetters.setAreaOptions) {
@@ -205,6 +235,24 @@ export const fetchAllDropdownOptions = async (
       const blockOptions = responses[responseIndex++].data.data;
       result.blockOptions = blockOptions;
       stateSetters.setBlockOptions(blockOptions);
+    }
+
+    if (options.bay && stateSetters.setBayOptions) {
+      const bayOptions = responses[responseIndex++].data;
+      result.bayOptions = bayOptions;
+      stateSetters.setBayOptions(bayOptions);
+    }
+
+    if (options.row && stateSetters.setRowOptions) {
+      const rowOptions = responses[responseIndex++].data;
+      result.rowOptions = rowOptions;
+      stateSetters.setRowOptions(rowOptions);
+    }
+
+    if (options.tier && stateSetters.setTierOptions) {
+      const tierOptions = responses[responseIndex++].data;
+      result.tierOptions = tierOptions;
+      stateSetters.setTierOptions(tierOptions);
     }
 
     if (options.area && stateSetters.setAreaOptions) {

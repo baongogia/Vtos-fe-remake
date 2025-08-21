@@ -7194,7 +7194,9 @@
       "containerNotInYard": "Container Not In Yard",
       "vgm": "VGM",
       "notes": "Notes",
-      "inspection": "Inspection"
+      "inspection": "Inspection",
+      "pleaseSelectContainerStatus": "Please select container status",
+      "pleaseEnterAtLeastOneOfTheFields": "Please enter at least one of the fields: Container No, EIR No, or PIN Code"
     },
     "containerList": {
       "showContainerList": "Show Container List",
@@ -7265,7 +7267,9 @@
     "noData": "No data",
     "pleaseSelectRow": "Please select row",
     "selectGate": "Select gate",
-    "printLocationSuccess": "Truck passed the gate successfully"
+    "printLocationSuccess": "Truck passed the gate successfully",
+    "errorFetchingEquipmentPosition": "Error fetching equipment position",
+    "pleaseEnterTruckInfo": "Please enter truck information and remooc!"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",

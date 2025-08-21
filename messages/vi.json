@@ -7039,7 +7039,9 @@
       "containerNotInYard": "Cont ko vào bãi",
       "vgm": "VGM",
       "notes": "Ghi chú",
-      "inspection": "Giám định"
+      "inspection": "Giám định",
+      "pleaseSelectContainerStatus": "Vui lòng chọn tình trạng vỏ",
+      "pleaseEnterAtLeastOneOfTheFields": "Vui lòng nhập ít nhất một trong các trường: Container No, EIR No, hoặc PIN Code"
     },
     "containerList": {
       "showContainerList": "Xem danh sách Container",
@@ -7112,7 +7114,10 @@
     "noData": "Không có dữ liệu",
     "pleaseSelectRow": "Vui lòng chọn dòng",
     "selectGate": "Chọn cổng",
-    "printLocationSuccess": "Xe qua cổng thành công"
+    "printLocationSuccess": "Xe qua cổng thành công",
+    "errorFetchingEquipmentPosition": "Lỗi khi lấy vị trí thiết bị",
+    "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!"
+    
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
