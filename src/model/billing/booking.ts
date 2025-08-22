@@ -16,7 +16,7 @@ export interface CreateAssignBooking {
   shipName?: string;
   note?: string;
   shipCode?: string;
-  shipYear?: string;
+  shipYear?: number;
   shipVoy?: string;
   pol?: string;
   pod?: string;

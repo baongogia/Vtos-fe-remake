@@ -7921,7 +7921,7 @@
     "shipVoy": "Chuyến",
     "pol": "Cảng xếp",
     "pod": "Cảng dỡ",
-    "fpol": "Cảng đích",
+    "fpod": "Cảng đích",
     "cargo": "Hàng hóa",
     "temperature": "Nhiệt độ",
     "createdBy": "Người tạo",

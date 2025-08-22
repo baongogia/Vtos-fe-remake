@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { Col, Form, Row } from "antd";
@@ -22,11 +22,11 @@ import { createAssignBooking } from "@/services/billing/apti";
 // **Import kiểu CreateBooking & ContainerItem từ model project của bạn**
 // Nếu đường dẫn khác, đổi '@/model/billing/booking' thành đường dẫn thực tế.
 import type { CreateAssignBooking, ContainerItem } from "@/model/billing/booking";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 export default function AssignBooking() {
   const t = useTranslations("BookingRegistration");
   const [form] = Form.useForm();
-
   const [saving, setSaving] = useState(false);
   const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     { label: string; value: string }[]
@@ -37,22 +37,67 @@ export default function AssignBooking() {
   const [cont, setCont] = useState<ContainerItem[]>([]);
   const [selectedOpr, setSelectedOpr] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
-  const [selectedQty, setSelectedQty] = useState(0);
+  const [selectedSizeFindCont, setSelectedSizeFindCont] = useState("");
 
-  const fetchFiter = async () => {
-    try {
-      const searchFilter: any = [];
-      const resOpr = await getOperatorDropdown(searchFilter);
-      setSelectOperatorOptions(resOpr.data.data);
-      const resSize = await getSizeDropdown(searchFilter);
-      setSelectSizeOptions(resSize.data.data);
-    } catch (error) {
-      console.error("Error fetching filter data:", error);
-    }
-  };
-  useEffect(() => {
-    fetchFiter();
-  }, []);
+  const [selectedQty, setSelectedQty] = useState(0);
+  const fieldOprValue = Form.useWatch("oprCode", form);
+  const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>({
+    shipCD: "",
+    shipVoy: "",
+    shipYear: 0,
+    createdBy: "",
+    shipKey: "",
+    oprCD: "",
+    shipArrStatus: 0,
+    imVoy: "",
+    exVoy: "",
+  });
+
+ const fetchOperatorFilter = async () => {
+     try {
+       const searchFilterOperator: any = [];
+ 
+       const resOpr = await getOperatorDropdown(searchFilterOperator);
+       setSelectOperatorOptions(resOpr.data.data || []);
+ 
+     } catch (error) {
+       console.error("Error fetching filter data:", error);
+     }
+   };
+ 
+   const fetchSizeFilter = useCallback(
+     async (
+       oprCD: any,
+     ) => {
+       try {
+         const searchFilter: any = [];
+         if (oprCD)
+           searchFilter.push({
+             key: "oprCD",
+             type: FilterOperationType.Eq,
+             value: oprCD,
+           });
+         const resSize = await getSizeDropdown(searchFilter);
+         const sorted = resSize.data.data
+           .slice()
+           .sort((a: { label: string }, b: { label: string }) =>
+             a.label.localeCompare(b.label, "vi")
+           );
+         setSelectSizeOptions(sorted || []);
+       } catch (error) {
+         console.error("Error fetching filter data:", error);
+       }
+     }, []);
+ 
+   useEffect(() => {
+     fetchOperatorFilter();
+   }, []);
+ 
+   useEffect(() => {
+     if (fieldOprValue) {
+       fetchSizeFilter(fieldOprValue);
+     }
+   }, [fieldOprValue, fetchSizeFilter]);
 
   const handleSelectCont = (selectedCont: ContainerItem[] | any) => {
     // Normalize to ContainerItem[]
@@ -82,6 +127,8 @@ export default function AssignBooking() {
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue(selectedShip);
+    setSelectedShip(selectedShip)
+    console.log("selectedShip",selectedShip);
   };
 
   // convert a form value (dayjs/date/string) -> Date | undefined
@@ -130,8 +177,8 @@ export default function AssignBooking() {
       const expDate = toDateIfPossible(values.expDate) ?? new Date();
 
       // determine isoSztp (try to use explicit field, otherwise selectedSize)
-      const isoSztpValue: string | undefined = (values.isoSztp ?? selectedSize ?? values.localSztp) || undefined;
-      const localSztpValue: string | undefined = values.localSztp ?? undefined;
+      const isoSztpValue: string | undefined = selectedSize ?? undefined;
+      const localSztpValue: string | undefined = selectedSizeFindCont ?? undefined;
 
       // Build payload exactly matching project CreateBooking interface (dates are Date)
       const payload: CreateAssignBooking = {
@@ -146,9 +193,9 @@ export default function AssignBooking() {
         localSztp: localSztpValue ?? "",
         shipName: values.shipName ?? values.vesselName ?? "",
         note: values.note ?? "",
-        shipCode: values.shipCode ?? values.shipCD ?? "",
-        shipYear: values.shipYear ?? "",
-        shipVoy: values.shipVoy ?? "",
+        shipCode: selectedShip.shipCD ?? "",
+        shipYear: selectedShip.shipYear ?? 0,
+        shipVoy: selectedShip.shipVoy ?? "",
         pol: values.pol ?? "",
         pod: values.pod ?? "",
         fpod: values.fpod ?? "",
@@ -283,7 +330,13 @@ export default function AssignBooking() {
                 showSearch
                 label={t("localSztp")}
                 options={selectSizeOptions}
-                onChange={(selectSize) => setSelectedSize(selectSize)}
+                onChange={(selectSize) => {
+                  setSelectedSize(selectSize);
+                  const label =
+                  selectSizeOptions.find((opt) => opt.value === selectSize)?.label ?? selectSize;
+                  setSelectedSizeFindCont(label);                  
+                console.log("Selected Size:", label);
+                }}
               />
             </Form.Item>
           </Col>
@@ -321,7 +374,7 @@ export default function AssignBooking() {
             >
               <InputCont
                 selectedOpr={selectedOpr}
-                selectedSize={selectedSize}
+                selectedSizeFindCont={selectedSizeFindCont}
                 selectedQty={selectedQty}
                 onSelectCont={(selectedCont: ContainerItem[]) => handleSelectCont(selectedCont)}
               />
