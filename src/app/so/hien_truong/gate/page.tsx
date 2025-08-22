@@ -47,7 +47,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters, AiOutlineReload } from "react-icons/ai";
 import { IoAddCircleOutline } from "react-icons/io5";
 import { BsPrinter, BsSearch, BsShieldExclamation } from "react-icons/bs";
-import { MdOutlineOpenInNew } from "react-icons/md";
+import { CgArrowRightR } from "react-icons/cg";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
@@ -1134,11 +1134,12 @@ export default function Page() {
         }}
       >
         <div
+          className="select-gate-button"
           style={{
             fontWeight: 600,
             fontSize: "0.9rem",
             color: "#fff",
-            background: " linear-gradient(135deg, #015c92, #00c4ff)",
+            background: "linear-gradient(135deg, #e74c3c, #c0392b)",
             marginRight: 12,
             letterSpacing: 0.5,
             padding: "0 16px 0 12px",
@@ -1153,7 +1154,7 @@ export default function Page() {
             clipPath:
               "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)",
             zIndex: 3,
-            boxShadow: "0 2px 8px rgba(25, 118, 210, 0.10)",
+            boxShadow: "0 2px 8px rgba(231, 76, 60, 0.25)",
             cursor: "pointer",
           }}
           onClick={() => setOpenModal(true)}
@@ -1415,7 +1416,9 @@ export default function Page() {
               fontWeight: 600,
               fontSize: "0.85rem",
               color: "#fff",
-              background: "linear-gradient(135deg, #015c92, #00c4ff)",
+              background: selectedGate.includes("OUT")
+                ? "linear-gradient(135deg, #ff9800, #ffb74d)"
+                : "linear-gradient(135deg, #015c92, #00c4ff)",
               textTransform: "uppercase",
               minWidth: 80,
               textAlign: "center",
@@ -1587,7 +1590,7 @@ export default function Page() {
                 e.currentTarget.style.boxShadow = "0 4px 12px rgba(40, 167, 69, 0.3)";
               }}
             >
-              <MdOutlineOpenInNew style={{ width: 16, height: 16, color: "white" }} />
+              <CgArrowRightR style={{ width: 16, height: 16, color: "white" }} />
               {t("openGate")}
             </Button>
           </Tooltip>

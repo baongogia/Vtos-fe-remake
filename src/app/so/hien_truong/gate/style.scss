@@ -612,6 +612,17 @@
   padding: 12px !important;
 }
 
+// CSS hover cho nút chọn cổng
+.select-gate-button {
+  transition: all 0.3s ease !important;
+  
+  &:hover {
+    background: linear-gradient(135deg, #c0392b, #a93226) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.35) !important;
+  }
+}
+
 @media (max-width: 768px) {
   .gate {
     &__sider {
