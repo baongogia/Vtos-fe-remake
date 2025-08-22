@@ -74,12 +74,12 @@ export default function BookingRegistration() {
             type: FilterOperationType.IContains,
             value: oprCD,
           });
-          if (shipKey)
-            searchFilter.push({
-              key: "shipName",
-              type: FilterOperationType.IContains,
-              value: shipKey,
-            });
+        if (shipKey)
+          searchFilter.push({
+            key: "shipName",
+            type: FilterOperationType.IContains,
+            value: shipKey,
+          });
         if (localSztp)
           searchFilter.push({
             key: "localSztp",
@@ -98,14 +98,13 @@ export default function BookingRegistration() {
             type: FilterOperationType.IContains,
             value: pod,
           });
-          if (bookingType !== undefined) {
-            searchFilter.push({
-              key: "isAssignCntr",
-              type: FilterOperationType.ArrayContains,
-              value: bookingType,
-            });
-          }
-          
+        if (bookingType !== undefined) {
+          searchFilter.push({
+            key: "isAssignCntr",
+            type: FilterOperationType.IContains,
+            value: bookingType,
+          });
+        }
         if (cusName)
           searchFilter.push({
             key: "shipName",
@@ -227,46 +226,22 @@ export default function BookingRegistration() {
     selectedCargoType,
     fetchData,
     params,
-    selectedLocalSztp, 
+    selectedLocalSztp,
     selectedShipKey,
   ]);
 
   const handleQuicksearch = useCallback(
-      (
-        searchText: string | "",
-        selectedFilterColumns: any[],
-        filterValues: string | "",
-      ) => {
-        if (!searchText && !filterValues) {
-          setParams(undefined);
-          fetchData(
-            selectedFromDate,
-            selectedToDate,
-            undefined,
-            selectedBookingNo,
-            selectedOprCd,
-            selectedShipKey,
-            selectedLocalSztp,
-            selectedPol,
-            selectedPod,
-            selectedFpod,
-            selectedBookingType,
-            selectedCusName,
-            selectedCargoType
-          );
-          return;
-        }
-        const params = buildQuicksearchParams(
-          searchText,
-          selectedFilterColumns,
-          filterValues,
-          columnDefs
-        );
-        setParams(params);
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
         fetchData(
           selectedFromDate,
           selectedToDate,
-          params,
+          undefined,
           selectedBookingNo,
           selectedOprCd,
           selectedShipKey,
@@ -278,9 +253,33 @@ export default function BookingRegistration() {
           selectedCusName,
           selectedCargoType
         );
-      },
-      []
-    );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchData(
+        selectedFromDate,
+        selectedToDate,
+        params,
+        selectedBookingNo,
+        selectedOprCd,
+        selectedShipKey,
+        selectedLocalSztp,
+        selectedPol,
+        selectedPod,
+        selectedFpod,
+        selectedBookingType,
+        selectedCusName,
+        selectedCargoType
+      );
+    },
+    []
+  );
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

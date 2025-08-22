@@ -10,22 +10,23 @@ import CDmgCodeSelect from "@/components/basicUI/CapiSelect/DmgCodeSelect";
 import { RootState } from "@/lib/store";
 import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 import {
+  getBayByBlock,
+  getRowByBlock,
+  getTierByBlock,
+} from "@/services/selectTableApi";
+import {
+  checkGatePos,
   getALlGateList,
+  getArea,
   getContInforGate,
+  getEquipment,
   getEquPosition,
   getGateInOutInformation,
   getGateWeightTraffic,
   getListContainerByGate,
   saveGateIn,
   saveGateOut,
-  getArea,
-  getEquipment,
 } from "@/services/so/api";
-import {
-  getBayByBlock,
-  getRowByBlock,
-  getTierByBlock,
-} from "@/services/selectTableApi";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -56,7 +57,6 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
-import { checkGatePos } from "@/services/so/api";
 import "./style.scss";
 
 type ContainerInOutInfo = {
@@ -281,27 +281,27 @@ export default function Page() {
     },
     {
       headerName: t("queryInfo.block"),
-      field: "block",
+      field: "cBlock",
       editable: false,
     },
     {
       headerName: t("queryInfo.bay"),
-      field: "bay",
+      field: "cBay",
       editable: false,
     },
     {
       headerName: t("queryInfo.row"),
-      field: "row",
+      field: "cRow",
       editable: false,
     },
     {
       headerName: t("queryInfo.tier"),
-      field: "tier",
+      field: "cTier",
       editable: false,
     },
     {
       headerName: t("queryInfo.region"),
-      field: "area",
+      field: "cArea",
       editable: false,
     },
   ];
@@ -773,7 +773,7 @@ export default function Page() {
       isEmpty(currentDetail.trailerWeight) ||
       isEmpty(currentDetail.allowedTrailerWeight) ||
       isEmpty(currentDetail.romoocWeight) ||
-      isEmpty(currentDetail.allowedRomoocWeight)
+      isEmpty(currentDetail.allowedRoomocWeight)
     ) {
       showError(t("pleaseEnterTruckInfo"));
       return;
@@ -834,7 +834,7 @@ export default function Page() {
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
-            updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
+            updates.allowedRoomocWeight = weightData.allowedRoomocWeight || "";
           }
 
           return updates;
@@ -1993,14 +1993,14 @@ export default function Page() {
                               label={t("vehicleInfo.ttcpRemooc")}
                               name="ttcpRemooc"
                               value={
-                                containerDetailSelected?.allowedRomoocWeight ??
+                                containerDetailSelected?.allowedRoomocWeight ??
                                 ""
                               }
                               onChange={(e) => {
                                 const value = e.target.value;
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
-                                  allowedRomoocWeight: value,
+                                  allowedRoomocWeight: value,
                                 }));
                               }}
                             />
