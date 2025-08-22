@@ -36,7 +36,6 @@ import {
   Col,
   Divider,
   Form,
-  Image,
   Input,
   Modal,
   Row,
@@ -45,13 +44,17 @@ import {
 } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { AiOutlineLoading3Quarters, AiOutlineReload } from "react-icons/ai";
 import { IoAddCircleOutline } from "react-icons/io5";
+import { BsPrinter, BsSearch, BsShieldExclamation } from "react-icons/bs";
+import { MdOutlineOpenInNew } from "react-icons/md";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
 import { checkGatePos } from "@/services/so/api";
+import { useReactToPrint } from "react-to-print";
 import "./style.scss";
+import { PrintAllTemplates } from "./components/printEirTemplate";
 
 type ContainerInOutInfo = {
   id: string;
@@ -61,6 +64,46 @@ type ContainerInOutInfo = {
   isInOut: "I" | "O" | "S";
   truckNo: string;
 };
+
+interface EirData {
+  eirNo: string;
+  issueDate: string;
+  expDate: string;
+  invoiceNo: string;
+  bookingNo: string;
+  fpod: string;
+  transist: string;
+  shipCD: string;
+  imVoy: string;
+  exVoy: string;
+  cBlock: string;
+  cBay: string;
+  cRow: string;
+  cTier: string;
+  cjModeCd: string;
+  shipperName: string;
+  expPluginDate: string;
+  cntrNo: string;
+  isoSztp: string;
+  oprCd: string;
+  sealNo: string;
+  sealNo1: string;
+  status: string;
+  cmdWeight: string;
+  dgCd: string;
+  unno: string;
+  temp: string;
+  truckNo: string;
+  trailersNumber: string;
+  timeIn: string;
+  timeOut: string;
+  note: string;
+  retLocation: string;
+  oogTop: string;
+  oogLeft: string;
+  oogRight: string;
+  signaturePersonName: string;
+}
 
 export default function Page() {
   const [form] = Form.useForm();
@@ -83,6 +126,10 @@ export default function Page() {
   const gridRef = useRef<AgGridReact>(null);
   const gridRef2 = useRef<AgGridReact>(null);
   const gridRef3 = useRef<AgGridReact>(null);
+
+  // Ref cho in phiếu EIR
+  const eirPrintRef = useRef<HTMLDivElement>(null);
+  const [eirData, setEirData] = useState<EirData | null>(null);
   const [openBlacklistModal, setOpenBlacklist] = useState(false);
   const [openPrintModal, setOpenPrintModal] = useState(false);
   const [openContainerModal, setOpenContainerModal] = useState(false);
@@ -170,6 +217,33 @@ export default function Page() {
 
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // Logic in phiếu EIR với useReactToPrint
+  const handleAfterPrint = useCallback(() => {
+    document.body.style.overflow = "";
+  }, []);
+
+  const handleBeforePrint = useCallback(() => {
+    document.body.style.overflow = "visible";
+    return Promise.resolve();
+  }, []);
+
+  const printEirFn = useReactToPrint({
+    contentRef: eirPrintRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+      @media print {
+        body {
+          zoom: 100%;
+        }
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+      }
+    `,
+  });
 
   // Load block data
   const offsetRef = useRef<number>(0);
@@ -303,14 +377,17 @@ export default function Page() {
   // Danh sách container in/out/survey
   const columnDefsContainerInOut: ColDef[] = [
     {
-      headerName: t("queryInfo.containerNumber"),
-      field: "cntrNo",
-      editable: false,
-    },
-    {
       headerName: "I/O",
       field: "isInOut",
       editable: false,
+      cellStyle: { display: "flex", justifyContent: "center" },
+      flex: 0.8,
+    },
+    {
+      headerName: t("queryInfo.containerNumber"),
+      field: "cntrNo",
+      editable: false,
+      flex: 1.4,
     },
     { headerName: t("vehicleInfo.truckNo"), field: "truckNo", editable: false },
     // {
@@ -318,11 +395,11 @@ export default function Page() {
     //   field: "gatePlate",
     //   editable: false,
     // },
-    {
-      headerName: "EIR",
-      field: "eirNo",
-      editable: false,
-    },
+    // {
+    //   headerName: "EIR",
+    //   field: "eirNo",
+    //   editable: false,
+    // },
   ];
 
   const handleSubmit = () => {
@@ -467,7 +544,6 @@ export default function Page() {
           async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
-              // Giữ lại giá trị contCondition hiện tại nếu có
               const currentContCondition =
                 containerDetailSelected?.contCondition;
               setContainerDetailSelected({
@@ -761,8 +837,55 @@ export default function Page() {
         // Default to saveGateIn if neither IN nor OUT is found
         await saveGateIn(data);
       }
-
       printLocationSlip(currentDetail, userProfile);
+
+      if (selectedGate.includes("OUT")) {
+        const newEirData: EirData = {
+          eirNo: currentDetail.eirNo || "",
+          issueDate: currentDetail.issueDate || new Date().toLocaleDateString("vi-VN"),
+          expDate: currentDetail.expDate || "",
+          invoiceNo: currentDetail.invoiceNo || "",
+          bookingNo: currentDetail.bookingNo || "",
+          fpod: currentDetail.fpod || "",
+          transist: currentDetail.transist || "",
+          shipCD: currentDetail.shipCD || "",
+          imVoy: currentDetail.imVoy || "",
+          exVoy: currentDetail.exVoy || "",
+          cBlock: currentDetail.cBlock || "",
+          cBay: currentDetail.cBay || "",
+          cRow: currentDetail.cRow || "",
+          cTier: currentDetail.cTier || "",
+          cjModeCd: currentDetail.cjModeCd === "HBAI" ? "Hạ bãi" : currentDetail.cjModeCd === "TRAR" ? "Trả rỗng" : currentDetail.cjModeName || "",
+          shipperName: currentDetail.shipperName || "",
+          expPluginDate: currentDetail.expPluginDate || "",
+          cntrNo: currentDetail.cntrNo || "",
+          isoSztp: currentDetail.isoSztp || "",
+          oprCd: currentDetail.oprCd || "",
+          sealNo: currentDetail.sealNo || "",
+          sealNo1: currentDetail.sealNo1 || "",
+          status: currentDetail.status || "",
+          cmdWeight: currentDetail.cmdWeight || "",
+          dgCd: currentDetail.dgCd || "",
+          unno: currentDetail.unno || "",
+          temp: currentDetail.temp || "",
+          truckNo: currentDetail.truckNo || "",
+          trailersNumber: currentDetail.trailersNumber || "",
+          timeIn: currentDetail.timeIn || "",
+          timeOut: currentDetail.timeOut || new Date().toLocaleString("vi-VN"),
+          note: currentDetail.note || "",
+          retLocation: currentDetail.retLocation || "",
+          oogTop: currentDetail.oogTop || "",
+          oogLeft: currentDetail.oogLeft || "",
+          oogRight: currentDetail.oogRight || "",
+          signaturePersonName: userProfile?.fullName || "",
+        };
+
+        setEirData(newEirData);
+        setTimeout(() => {
+          printEirFn();
+        }, 100);
+      }
+
       showSuccess(t("printLocationSuccess"));
     } catch (error: any) {
       console.error("Error in handleOpenGate:", error);
@@ -865,23 +988,27 @@ export default function Page() {
     const run = async () => {
       if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier)
         return;
-      try {
-        const res = await checkGatePos(
-          selectedBlock,
-          selectedBay,
-          selectedRow,
-          selectedTier
-        );
-        if (res.status !== 204) {
-          showWarning(t("invalidPosition"));
-          setSelectedBlock("");
-          setSelectedBay("");
-          setSelectedRow("");
-          setSelectedTier("");
-          setEquipmentValue("");
+
+      if (selectedGate.includes("IN")) {
+        try {
+          const res = await checkGatePos(
+            selectedBlock,
+            selectedBay,
+            selectedRow,
+            selectedTier
+          );
+          if (res.status !== 204) {
+            showWarning(t("invalidPosition"));
+            setSelectedBlock("");
+            setSelectedBay("");
+            setSelectedRow("");
+            setSelectedTier("");
+            setEquipmentValue("");
+          }
+        } catch (error: any) {
+          console.error("Error checking gate position:", error);
+          showWarning(error?.response?.data?.message);
         }
-      } catch {
-        showWarning(t("invalidPosition"));
       }
     };
     run();
@@ -924,7 +1051,7 @@ export default function Page() {
           style={{
             position: "relative",
             background: "#e3f2fd",
-            borderRadius: 12,
+            borderRadius: 8,
             padding: 4,
             display: "flex",
             gap: 4,
@@ -998,33 +1125,33 @@ export default function Page() {
         style={{
           position: "relative",
           background: "#e3f2fd",
-          borderRadius: 12,
-          padding: 4,
+          borderRadius: 8,
+          padding: 3,
           display: "flex",
-          gap: 8,
-          minHeight: 48,
+          gap: 6,
+          minHeight: 36,
           alignItems: "center",
         }}
       >
         <div
           style={{
-            fontWeight: 700,
-            fontSize: "1.08rem",
+            fontWeight: 600,
+            fontSize: "0.9rem",
             color: "#fff",
             background: " linear-gradient(135deg, #015c92, #00c4ff)",
-            marginRight: 18,
-            letterSpacing: 1,
-            padding: "0 32px 0 18px",
+            marginRight: 12,
+            letterSpacing: 0.5,
+            padding: "0 16px 0 12px",
             opacity: 0.95,
             userSelect: "none",
             display: "flex",
             alignItems: "center",
-            height: 40,
+            height: 32,
             position: "relative",
-            borderTopLeftRadius: 12,
-            borderBottomLeftRadius: 12,
+            borderTopLeftRadius: 8,
+            borderBottomLeftRadius: 8,
             clipPath:
-              "polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%)",
+              "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)",
             zIndex: 3,
             boxShadow: "0 2px 8px rgba(25, 118, 210, 0.10)",
             cursor: "pointer",
@@ -1066,7 +1193,7 @@ export default function Page() {
           <div
             style={{
               background: "linear-gradient(135deg, #e3f2fd, #f8fbff)",
-              borderRadius: "12px",
+              borderRadius: "8px",
               padding: "20px",
               marginBottom: "20px",
               border: "1px solid #e8f4fd",
@@ -1083,8 +1210,8 @@ export default function Page() {
             >
               <div
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  width: "40px",
+                  height: "40px",
                   background: "linear-gradient(135deg, #015c92, #00c4ff)",
                   borderRadius: "50%",
                   display: "flex",
@@ -1126,7 +1253,7 @@ export default function Page() {
                       background: "linear-gradient(135deg, #015c92, #00c4ff)",
                       color: "#fff",
                       padding: "16px 20px",
-                      borderRadius: "10px",
+                      borderRadius: "8px",
                       fontWeight: "600",
                       fontSize: "1rem",
                       cursor: "pointer",
@@ -1174,7 +1301,7 @@ export default function Page() {
           <div
             style={{
               background: "linear-gradient(135deg, #fff3e0, #fff8e1)",
-              borderRadius: "12px",
+              borderRadius: "8px",
               padding: "20px",
               border: "1px solid #ffe0b2",
             }}
@@ -1190,8 +1317,8 @@ export default function Page() {
             >
               <div
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  width: "40px",
+                  height: "40px",
                   background: "linear-gradient(135deg, #ff9800, #ffb74d)",
                   borderRadius: "50%",
                   display: "flex",
@@ -1233,7 +1360,7 @@ export default function Page() {
                       background: "linear-gradient(135deg, #ff9800, #ffb74d)",
                       color: "#fff",
                       padding: "16px 20px",
-                      borderRadius: "10px",
+                      borderRadius: "8px",
                       fontWeight: "600",
                       fontSize: "1rem",
                       cursor: "pointer",
@@ -1283,14 +1410,14 @@ export default function Page() {
             style={{
               position: "relative",
               zIndex: 2,
-              padding: "8px 32px",
-              borderRadius: 999,
-              fontWeight: 700,
-              fontSize: "1.08rem",
+              padding: "5px 12px",
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: "0.85rem",
               color: "#fff",
               background: "linear-gradient(135deg, #015c92, #00c4ff)",
               textTransform: "uppercase",
-              minWidth: 100,
+              minWidth: 80,
               textAlign: "center",
               border: "none",
               outline: "none",
@@ -1308,13 +1435,13 @@ export default function Page() {
             marginLeft: "auto",
             display: "flex",
             alignItems: "center",
-            gap: 8,
+            gap: 6,
           }}
         >
           <Tooltip placement="bottom" title={t("refresh")}>
             <Button
+              size="small"
               onClick={() => {
-                // setRowDataContainerInOutInfo([]);
                 setContainerDetailSelected(undefined);
                 setContainerNo("");
                 setEirNo("");
@@ -1332,93 +1459,136 @@ export default function Page() {
                 setContStatusKey((k) => k + 1);
                 showSuccess(t("refreshSuccess"));
               }}
+              style={{
+                height: 28,
+                padding: "0 8px",
+                fontSize: "0.75rem",
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                background: "linear-gradient(135deg, #e3f2fd, #bbdefb)",
+                border: "1px solid #2196f3",
+                color: "#1565c0",
+              }}
             >
-              <Image
-                className="action-icon"
-                preview={false}
-                src="/assets/image/action/clean.png"
-                alt=""
-              />
-            </Button>
-          </Tooltip>
-
-          <Tooltip placement="bottom" title={t("openGate")}>
-            <Button onClick={() => handleOpenGate(containerDetailSelected)}>
-              <Image
-                className="action-icon"
-                preview={false}
-                src="/assets/image/action/gatepass.png"
-                alt=""
-              />
+              <AiOutlineReload style={{ width: 14, height: 14, color: "#1565c0" }} />
+              {t("refresh")}
             </Button>
           </Tooltip>
 
           <Tooltip placement="bottom" title={t("reprint")}>
             <Button
+              size="small"
               onClick={() => setOpenPrintModal(true)}
               style={{
+                height: 28,
+                padding: "0 8px",
+                fontSize: "0.75rem",
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
                 background: openPrintModal
-                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
-                  : undefined,
+                  ? "linear-gradient(135deg, #17a2b8, #20c997)"
+                  : "linear-gradient(135deg, #fff3e0, #ffe0b2)",
+                border: "1px solid #ff9800",
+                color: openPrintModal ? "white" : "#e65100",
                 boxShadow: openPrintModal
-                  ? "0 4px 15px rgba(78, 205, 196, 0.4)"
+                  ? "0 2px 8px rgba(23, 162, 184, 0.3)"
                   : undefined,
-                transform: openPrintModal ? "scale(1.05)" : undefined,
+                transform: openPrintModal ? "scale(1.02)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image
-                className="action-icon"
-                preview={false}
-                src="/assets/image/action/query.png"
-                alt=""
-              />
+              <BsPrinter style={{ width: 14, height: 14, color: openPrintModal ? "white" : "#f57c00" }} />
+              {t("reprint")}
             </Button>
           </Tooltip>
 
           <Tooltip placement="bottom" title={t("queryContainerInfo")}>
             <Button
+              size="small"
               onClick={() => setOpenContainerModal(true)}
               style={{
+                height: 28,
+                padding: "0 8px",
+                fontSize: "0.75rem",
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
                 background: openContainerModal
-                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
-                  : undefined,
+                  ? "linear-gradient(135deg, #007bff, #0056b3)"
+                  : "linear-gradient(135deg, #e8f5e8, #c8e6c9)",
+                border: "1px solid #4caf50",
+                color: openContainerModal ? "white" : "#2e7d32",
                 boxShadow: openContainerModal
-                  ? "0 4px 15px rgba(69, 183, 209, 0.4)"
+                  ? "0 2px 8px rgba(0, 123, 255, 0.3)"
                   : undefined,
-                transform: openContainerModal ? "scale(1.05)" : undefined,
+                transform: openContainerModal ? "scale(1.02)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image
-                className="action-icon"
-                preview={false}
-                src="/assets/image/action/query-cont.png"
-                alt=""
-              />
+              <BsSearch style={{ width: 14, height: 14, color: openContainerModal ? "white" : "#388e3c" }} />
+              {t("queryContainerInfo")}
             </Button>
           </Tooltip>
 
           <Tooltip placement="bottom" title={t("addBlacklist")}>
             <Button
+              size="small"
               onClick={() => setOpenBlacklist(true)}
               style={{
+                height: 28,
+                padding: "0 8px",
+                fontSize: "0.75rem",
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
                 background: openBlacklistModal
-                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
-                  : undefined,
+                  ? "linear-gradient(135deg, #dc3545, #c82333)"
+                  : "linear-gradient(135deg, #ffebee, #ffcdd2)",
+                border: "1px solid #f44336",
+                color: openBlacklistModal ? "white" : "#c62828",
                 boxShadow: openBlacklistModal
-                  ? "0 4px 15px rgba(150, 206, 180, 0.4)"
+                  ? "0 2px 8px rgba(220, 53, 69, 0.3)"
                   : undefined,
-                transform: openBlacklistModal ? "scale(1.05)" : undefined,
+                transform: openBlacklistModal ? "scale(1.02)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image
-                className="action-icon"
-                preview={false}
-                src="/assets/image/action/block_truck.png"
-                alt=""
-              />
+              <BsShieldExclamation style={{ width: 14, height: 14, color: openBlacklistModal ? "white" : "#d32f2f" }} />
+              {t("addBlacklist")}
+            </Button>
+          </Tooltip>
+
+          <Tooltip placement="bottom" title={t("openGate")}>
+            <Button
+              size="small"
+              onClick={() => handleOpenGate(containerDetailSelected)}
+              style={{
+                height: 32,
+                padding: "0 12px",
+                fontSize: "0.8rem",
+                fontWeight: "600",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                background: "linear-gradient(135deg, #28a745, #20c997)",
+                border: "2px solid #28a745",
+                color: "white",
+                boxShadow: "0 4px 12px rgba(40, 167, 69, 0.3)",
+                transition: "all 0.3s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow = "0 6px 16px rgba(40, 167, 69, 0.4)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "0 4px 12px rgba(40, 167, 69, 0.3)";
+              }}
+            >
+              <MdOutlineOpenInNew style={{ width: 16, height: 16, color: "white" }} />
+              {t("openGate")}
             </Button>
           </Tooltip>
         </div>
@@ -1429,1441 +1599,1450 @@ export default function Page() {
   };
 
   return (
-    <LayoutContent
-      layoutType={5}
-      option={{ sizeAdjust: [3.5, 6.5], floatButton: true }}
-      content1={
-        <div className="gate__content">
-          {selectedGate ? (
-            <div className="gate-content-wrapper">
-              <Card className="card" title={t("queryInfo.queryInfo")}>
-                <Row gutter={[12, 12]} className="custom-row">
-                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <CInputLabel
-                      label={t("queryInfo.pinNumber")}
-                      name="pinNumber"
-                      value={pinCode}
-                      onChange={(e) => {
-                        setPinCode(e.target.value);
-                        if (e.target.value && (containerNo || eirNo)) {
-                          setContainerNo("");
-                          setEirNo("");
+    <>
+      <LayoutContent
+        layoutType={5}
+        option={{ sizeAdjust: [3.5, 6.5], floatButton: true }}
+        content1={
+          <div className="gate__content">
+            {selectedGate ? (
+              <div className="gate-content-wrapper">
+                <Card className="card" title={t("queryInfo.queryInfo")}>
+                  <Row gutter={[12, 12]} className="custom-row">
+                    <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                      <CInputLabel
+                        label={t("queryInfo.pinNumber")}
+                        name="pinNumber"
+                        value={pinCode}
+                        onChange={(e) => {
+                          setPinCode(e.target.value);
+                          if (e.target.value && (containerNo || eirNo)) {
+                            setContainerNo("");
+                            setEirNo("");
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleKeyDown("pin");
+                          }
+                        }}
+                      />
+                    </Col>
+                    <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                      <CInputLabel
+                        label={t("queryInfo.orderNumber")}
+                        name="orderNumber"
+                        value={eirNo}
+                        onChange={(e) => {
+                          setEirNo(e.target.value);
+                          // Clear other fields when typing in this field
+                          if (e.target.value && (containerNo || pinCode)) {
+                            setContainerNo("");
+                            setPinCode("");
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleKeyDown("eir");
+                          }
+                        }}
+                      />
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]} className="custom-row">
+                    <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                      <CInputLabel
+                        label={t("queryInfo.containerNumber")}
+                        name="containerNumber"
+                        value={containerNo}
+                        onChange={(e) => {
+                          setContainerNo(e.target.value);
+                          // Clear other fields when typing in this field
+                          if (e.target.value && (eirNo || pinCode)) {
+                            setEirNo("");
+                            setPinCode("");
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleKeyDown("cntr");
+                          }
+                        }}
+                      />
+                    </Col>
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <CInputLabel
+                        label={t("queryInfo.size")}
+                        name="size"
+                        value={containerDetailSelected?.localSztp ?? ""}
+                      />
+                    </Col>
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <CInputLabel
+                        label={t("queryInfo.isoSize")}
+                        name="isoSize"
+                        value={containerDetailSelected?.isoSztp ?? ""}
+                      />
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]} className="custom-row">
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.block")}
+                        options={blockOptions}
+                        value={selectedBlock}
+                        onChange={(value) => {
+                          setSelectedBlock(value);
+                          setSelectedBay("");
+                          setSelectedRow("");
+                          setSelectedTier("");
+                          setEquipmentValue("");
+                        }}
+                        allowClear
+                      />
+                    </Col>
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.bay")}
+                        options={bayOptions.map((item) => ({
+                          value: item,
+                          label: item,
+                        }))}
+                        value={selectedBay}
+                        onChange={(value) => setSelectedBay(value)}
+                        allowClear
+                      />
+                    </Col>
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.row")}
+                        options={rowOptions.map((item) => ({
+                          value: item,
+                          label: item,
+                        }))}
+                        value={selectedRow}
+                        onChange={(value) => setSelectedRow(value)}
+                        allowClear
+                      />
+                    </Col>
+                    <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.tier")}
+                        options={tierOptions.map((item) => ({
+                          value: item,
+                          label: item,
+                        }))}
+                        value={selectedTier}
+                        onChange={(value) => setSelectedTier(value)}
+                        allowClear
+                      />
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]} className="custom-row">
+                    <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.region")}
+                        value={regionValue}
+                        onChange={(value) => setRegionValue(value)}
+                        options={areaOptions}
+                        allowClear
+                      />
+                    </Col>
+                    <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                      <Cselect
+                        label={t("queryInfo.equipment")}
+                        value={equipmentValue}
+                        onChange={(value) => setEquipmentValue(value)}
+                        options={equipmentOptions}
+                        allowClear
+                      />
+                    </Col>
+                  </Row>
+                </Card>
+                <Card className="card container-list-card">
+                  <Row>
+                    <Col span={24}>
+                      <AgGridComponent
+                        rowData={rowDataContainerInOutInfo}
+                        columnDefs={columnDefsContainerInOut}
+                        showExportExcel={false}
+                        showSearch={true}
+                        maxRowsVisible={4.2}
+                        inputSearchProps={{
+                          id: "filter-text-box",
+                          placeholder: mes("search"),
+                          onInput: onFilterTextBoxChanged,
+                        }}
+                        gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
+                        rowSelection="single"
+                        columnFlex={1}
+                        onSelectionChanged={() =>
+                          handleSelectionChanged(gridRef2)
                         }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleKeyDown("pin");
-                        }
-                      }}
-                    />
-                  </Col>
-                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <CInputLabel
-                      label={t("queryInfo.orderNumber")}
-                      name="orderNumber"
-                      value={eirNo}
-                      onChange={(e) => {
-                        setEirNo(e.target.value);
-                        // Clear other fields when typing in this field
-                        if (e.target.value && (containerNo || pinCode)) {
-                          setContainerNo("");
-                          setPinCode("");
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleKeyDown("eir");
-                        }
-                      }}
-                    />
-                  </Col>
-                </Row>
-                <Row gutter={[12, 12]} className="custom-row">
-                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <CInputLabel
-                      label={t("queryInfo.containerNumber")}
-                      name="containerNumber"
-                      value={containerNo}
-                      onChange={(e) => {
-                        setContainerNo(e.target.value);
-                        // Clear other fields when typing in this field
-                        if (e.target.value && (eirNo || pinCode)) {
-                          setEirNo("");
-                          setPinCode("");
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleKeyDown("cntr");
-                        }
-                      }}
-                    />
-                  </Col>
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <CInputLabel
-                      label={t("queryInfo.size")}
-                      name="size"
-                      value={containerDetailSelected?.localSztp ?? ""}
-                    />
-                  </Col>
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <CInputLabel
-                      label={t("queryInfo.isoSize")}
-                      name="isoSize"
-                      value={containerDetailSelected?.isoSztp ?? ""}
-                    />
-                  </Col>
-                </Row>
-                <Row gutter={[12, 12]} className="custom-row">
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.block")}
-                      options={blockOptions}
-                      value={selectedBlock}
-                      onChange={(value) => {
-                        setSelectedBlock(value);
-                        setSelectedBay("");
-                        setSelectedRow("");
-                        setSelectedTier("");
-                        setEquipmentValue("");
-                      }}
-                      allowClear
-                    />
-                  </Col>
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.bay")}
-                      options={bayOptions.map((item) => ({
-                        value: item,
-                        label: item,
-                      }))}
-                      value={selectedBay}
-                      onChange={(value) => setSelectedBay(value)}
-                      allowClear
-                    />
-                  </Col>
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.row")}
-                      options={rowOptions.map((item) => ({
-                        value: item,
-                        label: item,
-                      }))}
-                      value={selectedRow}
-                      onChange={(value) => setSelectedRow(value)}
-                      allowClear
-                    />
-                  </Col>
-                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.tier")}
-                      options={tierOptions.map((item) => ({
-                        value: item,
-                        label: item,
-                      }))}
-                      value={selectedTier}
-                      onChange={(value) => setSelectedTier(value)}
-                      allowClear
-                    />
-                  </Col>
-                </Row>
-                <Row gutter={[12, 12]} className="custom-row">
-                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.region")}
-                      value={regionValue}
-                      onChange={(value) => setRegionValue(value)}
-                      options={areaOptions}
-                      allowClear
-                    />
-                  </Col>
-                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <Cselect
-                      label={t("queryInfo.equipment")}
-                      value={equipmentValue}
-                      onChange={(value) => setEquipmentValue(value)}
-                      options={equipmentOptions}
-                      allowClear
-                    />
-                  </Col>
-                </Row>
-              </Card>
-              <Card className="card container-list-card">
-                <Row>
+                        onRowSelected={(event) => handleRowClick(event)}
+                      />
+                    </Col>
+                  </Row>
+                </Card>
+              </div>
+            ) : null}
+          </div>
+        }
+        content2={
+          <Row className="gate">
+            <Col span={24} className="gate__content">
+              <div className="choose-gate">
+                <Tabs
+                  activeKey={selectedGate}
+                  onChange={handleSelectGate}
+                  items={gateList.map((gate) => ({ key: gate, label: gate }))}
+                  renderTabBar={renderTabBar}
+                  tabBarGutter={24}
+                  animated
+                />
+              </div>
+              {selectedGate ? (
+                <div className="gate-content-wrapper">
+                  <div className="right">
+                    <div className="wrapper">
+                      <div className="left">
+                        <Card
+                          className="card"
+                          title={t("commandInfo.commandInfo")}
+                        >
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.shipName")}
+                                name="shipName"
+                                value={containerDetailSelected?.shipName ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.importExportTrip")}
+                                name="importExportTrip"
+                                value={
+                                  containerDetailSelected?.imVoy
+                                    ? `${containerDetailSelected?.imVoy} / ${containerDetailSelected?.exVoy}`
+                                    : ""
+                                }
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.carrier")}
+                                name="OprID"
+                                value={containerDetailSelected?.oprCd ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.cargo")}
+                                name="cargo"
+                                value={containerDetailSelected?.cargoType ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.etb")}
+                                name="etb"
+                                value={formatDateTime(
+                                  containerDetailSelected?.etb
+                                )}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.etd")}
+                                name="etd"
+                                value={formatDateTime(
+                                  containerDetailSelected?.etd
+                                )}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.consignee")}
+                                name="shipperName"
+                                value={containerDetailSelected?.shipperName ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.solution")}
+                                name="CJModeName"
+                                value={containerDetailSelected?.cjModeCd ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.method")}
+                                name="DMethod_CD"
+                                value={containerDetailSelected?.dMethodCd ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.orderCreationDate")}
+                                name="IssueDate"
+                                value={formatDateTime(
+                                  containerDetailSelected?.issueDate
+                                )}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.orderDeadlineDate")}
+                                name="orderDeadlineDate"
+                                value={formatDateTime(
+                                  containerDetailSelected?.issueDate
+                                )}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.billOfLadingBookingNo")}
+                                name="billOfLadingBookingNo"
+                                value={containerDetailSelected?.bookingNo ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.electronicDeadlineDate")}
+                                name="electronicDeadlineDate"
+                                value={formatDateTime(
+                                  containerDetailSelected?.expDate
+                                )}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.class")}
+                                name="class"
+                                value={containerDetailSelected?.class ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.unno")}
+                                name="unno"
+                                value={containerDetailSelected?.unno ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.ventilation")}
+                                name="ventilation"
+                                value={containerDetailSelected?.vent ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.unit")}
+                                name="unit"
+                                value={containerDetailSelected?.ventUnit ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.cargoType")}
+                                name="cargoType"
+                                value={containerDetailSelected?.cargoType ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.podFpod")}
+                                name="podFpod"
+                                value={containerDetailSelected?.fpod ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("commandInfo.transitMode")}
+                                name="transitMode"
+                                value={containerDetailSelected?.transist ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("vehicleInfo.containerReturnLocation")}
+                                name="containerReturnLocation"
+                                value={containerDetailSelected?.gatePlate ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                        </Card>
+                      </div>
+                      <div className="right">
+                        <Card
+                          className="card"
+                          style={{ marginBottom: "5px" }}
+                          title={t("vehicleInfo.vehicleInformation")}
+                        >
+                          <Row gutter={[8, 4]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("vehicleInfo.driverInformation")}
+                                name="driverInformation"
+                                value={
+                                  containerDetailSelected?.driverPhoneNo ?? ""
+                                }
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("vehicleInfo.chassisType")}
+                                name="chassisType"
+                                value={containerDetailSelected?.equNo ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.truckNo")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                value={containerDetailSelected?.truckNo ?? ""}
+                                onChange={(e) => {
+                                  const truckNo = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    truckNo: truckNo,
+                                  }));
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === "Tab") {
+                                    const truckNo = e.currentTarget.value;
+                                    if (truckNo.trim()) {
+                                      fetchWeightData(truckNo.trim(), undefined);
+                                    }
+                                  }
+                                }}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("vehicleInfo.phoneNumber")}
+                                name="phoneNumber"
+                                value={
+                                  containerDetailSelected?.driverPhoneNo ?? ""
+                                }
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.remoocNumber")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                value={
+                                  containerDetailSelected?.trailersNumber ?? ""
+                                }
+                                onChange={(e) => {
+                                  const remoocNo = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    trailersNumber: remoocNo,
+                                  }));
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === "Tab") {
+                                    const remoocNo = e.currentTarget.value;
+                                    if (remoocNo.trim()) {
+                                      fetchWeightData(undefined, remoocNo.trim());
+                                    }
+                                  }
+                                }}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.tldk")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                name="tldk"
+                                value={
+                                  containerDetailSelected?.trailerWeight ?? ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    trailerWeight: value,
+                                  }));
+                                }}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={6}
+                              md={6}
+                              lg={6}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.ttcpDk")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                name="ttcpDk"
+                                value={
+                                  containerDetailSelected?.allowedTrailerWeight ??
+                                  ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    allowedTrailerWeight: value,
+                                  }));
+                                }}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.remoocWeight")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                name="remoocWeight"
+                                value={
+                                  containerDetailSelected?.romoocWeight ?? ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    romoocWeight: value,
+                                  }));
+                                }}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.ttcpRemooc")}
+                                    <span
+                                      style={{ color: "red", marginLeft: "4px" }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                name="ttcpRemooc"
+                                value={
+                                  containerDetailSelected?.allowedRomoocWeight ??
+                                  ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setContainerDetailSelected((prev) => ({
+                                    ...prev,
+                                    allowedRomoocWeight: value,
+                                  }));
+                                }}
+                              />
+                            </Col>
+                          </Row>
+                          <Row gutter={[12, 12]} className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.tractorRegistrationDeadline")}
+                                  </>
+                                }
+                                name="tractorRegistrationDeadline"
+                                value={formatDateTime(
+                                  containerDetailSelected?.trailerDate
+                                )}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={
+                                  <>
+                                    {t("vehicleInfo.remoocRegistrationDeadline")}
+                                  </>
+                                }
+                                name="remoocRegistrationDeadline"
+                                value={formatDateTime(
+                                  containerDetailSelected?.romoocDate
+                                )}
+                              />
+                            </Col>
+                          </Row>
+                        </Card>
+                        <Card className="card" title={t("checkInfo.checkInfo")}>
+                          <Row className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberHT")}
+                                name="checkInfo.sealNumberHT"
+                                value={containerDetailSelected?.sealNo ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberTT")}
+                                name="sealNumberTT"
+                                value={containerDetailSelected?.sealNo1 ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("checkInfo.sealNumberKH")}
+                                name="sealNumberKH"
+                                value={containerDetailSelected?.sealNo2 ?? ""}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("checkInfo.containerWeight")}
+                                name="containerWeight"
+                                value={containerDetailSelected?.cmdWeight ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <Form.Item
+                                name="contCondition"
+                                style={{ marginBottom: 0, width: "100%" }}
+                              >
+                                <CDmgCodeSelect
+                                  key={contStatusKey}
+                                  style={{ width: "100%", height: 36 }}
+                                  value={
+                                    containerDetailSelected?.contCondition ?? ""
+                                  }
+                                  onChange={async (value: string) => {
+                                    // Update container detail with selected value
+                                    setContainerDetailSelected((prev) => ({
+                                      ...prev,
+                                      contCondition: value,
+                                    }));
+
+                                    if (
+                                      containerDetailSelected?.cjModeCd ===
+                                      "TRAR" &&
+                                      value &&
+                                      containerDetailSelected
+                                    ) {
+                                      try {
+                                        const updatedContainerDetail = {
+                                          ...containerDetailSelected,
+                                          contCondition: value,
+                                        };
+                                        await getEPosition(
+                                          updatedContainerDetail
+                                        );
+                                      } catch (error) {
+                                        console.error(
+                                          "Error calling getEquPosition:",
+                                          error
+                                        );
+                                        showError(
+                                          t("errorFetchingEquipmentPosition")
+                                        );
+                                      }
+                                    }
+                                  }}
+                                  label={t("checkInfo.containerStatus")}
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <CInputLabel
+                                label={t("checkInfo.containerNotInYard")}
+                                name="containerWeight"
+                                value={containerDetailSelected?.cmdWeight ?? ""}
+                              />
+                            </Col>
+                          </Row>
+                          <Row className="custom-row">
+                            <Col
+                              xs={24}
+                              sm={24}
+                              md={24}
+                              lg={24}
+                              className="custom-col"
+                            >
+                              <Input.TextArea
+                                placeholder={t("checkInfo.notes")}
+                                autoSize={{ minRows: 1.5, maxRows: 1.5 }}
+                                style={{ width: "100%" }}
+                              />
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <Checkbox>{t("checkInfo.vgm")}</Checkbox>
+                            </Col>
+                            <Col
+                              xs={24}
+                              sm={12}
+                              md={12}
+                              lg={12}
+                              className="custom-col"
+                            >
+                              <Checkbox>{t("checkInfo.inspection")}</Checkbox>
+                            </Col>
+                          </Row>
+                        </Card>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <></>
+              )}
+            </Col>
+            {eirSelectModal && (
+              <Modal
+                open={eirSelectModal}
+                onCancel={() => setEirSelectModal(false)}
+                footer={null}
+                centered
+                width={isMobile ? "95vw" : 600}
+              >
+                <Row gutter={[8, 8]}>
                   <Col span={24}>
                     <AgGridComponent
-                      rowData={rowDataContainerInOutInfo}
-                      columnDefs={columnDefsContainerInOut}
+                      rowData={containerDetailToEir}
+                      columnDefs={columnDefsContainerToEir}
                       showSearch={true}
-                      maxRowsVisible={3}
+                      maxRowsVisible={20}
                       inputSearchProps={{
                         id: "filter-text-box",
                         placeholder: mes("search"),
                         onInput: onFilterTextBoxChanged,
                       }}
-                      gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
+                      gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
-                      columnFlex={1}
-                      onSelectionChanged={() =>
-                        handleSelectionChanged(gridRef2)
-                      }
+                      columnFlex={0}
+                      onSelectionChanged={() => {
+                        handleSelectionChanged(gridRef3);
+                        setEirSelectModal(false);
+                      }}
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   </Col>
                 </Row>
-              </Card>
-            </div>
-          ) : null}
-        </div>
-      }
-      content2={
-        <Row className="gate">
-          <Col span={24} className="gate__content">
-            <div className="choose-gate">
-              <Tabs
-                activeKey={selectedGate}
-                onChange={handleSelectGate}
-                items={gateList.map((gate) => ({ key: gate, label: gate }))}
-                renderTabBar={renderTabBar}
-                tabBarGutter={24}
-                animated
-              />
-            </div>
-            {selectedGate ? (
-              <div className="gate-content-wrapper">
-                <div className="right">
-                  <div className="wrapper">
-                    <div className="left">
-                      <Card
-                        className="card"
-                        title={t("commandInfo.commandInfo")}
-                      >
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={24}
-                            md={24}
-                            lg={24}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.shipName")}
-                              name="shipName"
-                              value={containerDetailSelected?.shipName ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.importExportTrip")}
-                              name="importExportTrip"
-                              value={
-                                containerDetailSelected?.imVoy
-                                  ? `${containerDetailSelected?.imVoy} / ${containerDetailSelected?.exVoy}`
-                                  : ""
-                              }
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.carrier")}
-                              name="OprID"
-                              value={containerDetailSelected?.oprCd ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.cargo")}
-                              name="cargo"
-                              value={containerDetailSelected?.cargoType ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.etb")}
-                              name="etb"
-                              value={formatDateTime(
-                                containerDetailSelected?.etb
-                              )}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.etd")}
-                              name="etd"
-                              value={formatDateTime(
-                                containerDetailSelected?.etd
-                              )}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={24}
-                            md={24}
-                            lg={24}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.consignee")}
-                              name="shipperName"
-                              value={containerDetailSelected?.shipperName ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.solution")}
-                              name="CJModeName"
-                              value={containerDetailSelected?.cjModeCd ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.method")}
-                              name="DMethod_CD"
-                              value={containerDetailSelected?.dMethodCd ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.orderCreationDate")}
-                              name="IssueDate"
-                              value={formatDateTime(
-                                containerDetailSelected?.issueDate
-                              )}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.orderDeadlineDate")}
-                              name="orderDeadlineDate"
-                              value={formatDateTime(
-                                containerDetailSelected?.issueDate
-                              )}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.billOfLadingBookingNo")}
-                              name="billOfLadingBookingNo"
-                              value={containerDetailSelected?.bookingNo ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.electronicDeadlineDate")}
-                              name="electronicDeadlineDate"
-                              value={formatDateTime(
-                                containerDetailSelected?.expDate
-                              )}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.class")}
-                              name="class"
-                              value={containerDetailSelected?.class ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.unno")}
-                              name="unno"
-                              value={containerDetailSelected?.unno ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.ventilation")}
-                              name="ventilation"
-                              value={containerDetailSelected?.vent ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.unit")}
-                              name="unit"
-                              value={containerDetailSelected?.ventUnit ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.cargoType")}
-                              name="cargoType"
-                              value={containerDetailSelected?.cargoType ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.podFpod")}
-                              name="podFpod"
-                              value={containerDetailSelected?.fpod ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("commandInfo.transitMode")}
-                              name="transitMode"
-                              value={containerDetailSelected?.transist ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("vehicleInfo.containerReturnLocation")}
-                              name="containerReturnLocation"
-                              value={containerDetailSelected?.gatePlate ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                      </Card>
-                    </div>
-                    <div className="right">
-                      <Card
-                        className="card"
-                        style={{ marginBottom: "5px" }}
-                        title={t("vehicleInfo.vehicleInformation")}
-                      >
-                        <Row gutter={[8, 4]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("vehicleInfo.driverInformation")}
-                              name="driverInformation"
-                              value={
-                                containerDetailSelected?.driverPhoneNo ?? ""
-                              }
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("vehicleInfo.chassisType")}
-                              name="chassisType"
-                              value={containerDetailSelected?.equNo ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.truckNo")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              value={containerDetailSelected?.truckNo ?? ""}
-                              onChange={(e) => {
-                                const truckNo = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  truckNo: truckNo,
-                                }));
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === "Tab") {
-                                  const truckNo = e.currentTarget.value;
-                                  if (truckNo.trim()) {
-                                    fetchWeightData(truckNo.trim(), undefined);
-                                  }
-                                }
-                              }}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("vehicleInfo.phoneNumber")}
-                              name="phoneNumber"
-                              value={
-                                containerDetailSelected?.driverPhoneNo ?? ""
-                              }
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.remoocNumber")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              value={
-                                containerDetailSelected?.trailersNumber ?? ""
-                              }
-                              onChange={(e) => {
-                                const remoocNo = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  trailersNumber: remoocNo,
-                                }));
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === "Tab") {
-                                  const remoocNo = e.currentTarget.value;
-                                  if (remoocNo.trim()) {
-                                    fetchWeightData(undefined, remoocNo.trim());
-                                  }
-                                }
-                              }}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.tldk")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              name="tldk"
-                              value={
-                                containerDetailSelected?.trailerWeight ?? ""
-                              }
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  trailerWeight: value,
-                                }));
-                              }}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={6}
-                            md={6}
-                            lg={6}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.ttcpDk")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              name="ttcpDk"
-                              value={
-                                containerDetailSelected?.allowedTrailerWeight ??
-                                ""
-                              }
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  allowedTrailerWeight: value,
-                                }));
-                              }}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.remoocWeight")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              name="remoocWeight"
-                              value={
-                                containerDetailSelected?.romoocWeight ?? ""
-                              }
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  romoocWeight: value,
-                                }));
-                              }}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.ttcpRemooc")}
-                                  <span
-                                    style={{ color: "red", marginLeft: "4px" }}
-                                  >
-                                    *
-                                  </span>
-                                </>
-                              }
-                              name="ttcpRemooc"
-                              value={
-                                containerDetailSelected?.allowedRomoocWeight ??
-                                ""
-                              }
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setContainerDetailSelected((prev) => ({
-                                  ...prev,
-                                  allowedRomoocWeight: value,
-                                }));
-                              }}
-                            />
-                          </Col>
-                        </Row>
-                        <Row gutter={[12, 12]} className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.tractorRegistrationDeadline")}
-                                </>
-                              }
-                              name="tractorRegistrationDeadline"
-                              value={formatDateTime(
-                                containerDetailSelected?.trailerDate
-                              )}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={
-                                <>
-                                  {t("vehicleInfo.remoocRegistrationDeadline")}
-                                </>
-                              }
-                              name="remoocRegistrationDeadline"
-                              value={formatDateTime(
-                                containerDetailSelected?.romoocDate
-                              )}
-                            />
-                          </Col>
-                        </Row>
-                      </Card>
-                      <Card className="card" title={t("checkInfo.checkInfo")}>
-                        <Row className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("checkInfo.sealNumberHT")}
-                              name="checkInfo.sealNumberHT"
-                              value={containerDetailSelected?.sealNo ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("checkInfo.sealNumberTT")}
-                              name="sealNumberTT"
-                              value={containerDetailSelected?.sealNo1 ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("checkInfo.sealNumberKH")}
-                              name="sealNumberKH"
-                              value={containerDetailSelected?.sealNo2 ?? ""}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("checkInfo.containerWeight")}
-                              name="containerWeight"
-                              value={containerDetailSelected?.cmdWeight ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <Form.Item
-                              name="contCondition"
-                              style={{ marginBottom: 0, width: "100%" }}
-                            >
-                              <CDmgCodeSelect
-                                key={contStatusKey}
-                                style={{ width: "100%", height: 36 }}
-                                value={
-                                  containerDetailSelected?.contCondition ?? ""
-                                }
-                                onChange={async (value: string) => {
-                                  // Update container detail with selected value
-                                  setContainerDetailSelected((prev) => ({
-                                    ...prev,
-                                    contCondition: value,
-                                  }));
-
-                                  if (
-                                    containerDetailSelected?.cjModeCd ===
-                                      "TRAR" &&
-                                    value &&
-                                    containerDetailSelected
-                                  ) {
-                                    try {
-                                      const updatedContainerDetail = {
-                                        ...containerDetailSelected,
-                                        contCondition: value,
-                                      };
-                                      await getEPosition(
-                                        updatedContainerDetail
-                                      );
-                                    } catch (error) {
-                                      console.error(
-                                        "Error calling getEquPosition:",
-                                        error
-                                      );
-                                      showError(
-                                        t("errorFetchingEquipmentPosition")
-                                      );
-                                    }
-                                  }
-                                }}
-                                label={t("checkInfo.containerStatus")}
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <CInputLabel
-                              label={t("checkInfo.containerNotInYard")}
-                              name="containerWeight"
-                              value={containerDetailSelected?.cmdWeight ?? ""}
-                            />
-                          </Col>
-                        </Row>
-                        <Row className="custom-row">
-                          <Col
-                            xs={24}
-                            sm={24}
-                            md={24}
-                            lg={24}
-                            className="custom-col"
-                          >
-                            <Input.TextArea
-                              placeholder={t("checkInfo.notes")}
-                              autoSize={{ minRows: 1.5, maxRows: 1.5 }}
-                              style={{ width: "100%" }}
-                            />
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <Checkbox>{t("checkInfo.vgm")}</Checkbox>
-                          </Col>
-                          <Col
-                            xs={24}
-                            sm={12}
-                            md={12}
-                            lg={12}
-                            className="custom-col"
-                          >
-                            <Checkbox>{t("checkInfo.inspection")}</Checkbox>
-                          </Col>
-                        </Row>
-                      </Card>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <></>
+              </Modal>
             )}
-          </Col>
-          {eirSelectModal && (
-            <Modal
-              open={eirSelectModal}
-              onCancel={() => setEirSelectModal(false)}
-              footer={null}
-              centered
-              width={isMobile ? "95vw" : 600}
-            >
-              <Row gutter={[8, 8]}>
-                <Col span={24}>
-                  <AgGridComponent
-                    rowData={containerDetailToEir}
-                    columnDefs={columnDefsContainerToEir}
-                    showSearch={true}
-                    maxRowsVisible={20}
-                    inputSearchProps={{
-                      id: "filter-text-box",
-                      placeholder: mes("search"),
-                      onInput: onFilterTextBoxChanged,
-                    }}
-                    gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
-                    rowSelection="single"
-                    columnFlex={0}
-                    onSelectionChanged={() => {
-                      handleSelectionChanged(gridRef3);
-                      setEirSelectModal(false);
-                    }}
-                    onRowSelected={(event) => handleRowClick(event)}
-                  />
-                </Col>
-              </Row>
-            </Modal>
-          )}
-          {openPrintModal && (
-            <Modal
-              width="95%"
-              style={{
-                maxWidth: isMobile ? "95vw" : 1300,
-                margin: isMobile ? "8px" : "auto",
-              }}
-              title={t("print")}
-              open={openPrintModal}
-              onCancel={() => setOpenPrintModal(false)}
-              footer={null}
-              centered
-            >
-              <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
-                <Col xs={24} sm={12} md={6} lg={4}>
-                  <CdatePicker
-                    label={t("fromDate")}
-                    style={{
-                      width: "100%",
-                      height: isMobile ? 32 : 36,
-                    }}
-                  />
-                </Col>
-                <Col xs={24} sm={12} md={6} lg={4}>
-                  <CdatePicker
-                    label={t("toDate")}
-                    style={{
-                      width: "100%",
-                      height: isMobile ? 32 : 36,
-                    }}
-                  />
-                </Col>
-                <Col xs={24} sm={12} md={6} lg={4}>
-                  <CInputLabel
-                    label={t("pinNumber")}
-                    name="pinNumber"
-                    value={containerDetailSelected?.pinCd ?? ""}
-                  />
-                </Col>
-                <Col xs={24} sm={12} md={6} lg={4}>
-                  <CInputLabel
-                    label={t("orderNumber")}
-                    name="orderNumber"
-                    value={containerDetailSelected?.eirNo ?? ""}
-                  />
-                </Col>
-                <Col xs={24} sm={24} md={12} lg={8}>
-                  <Button
-                    className="btn-query"
-                    htmlType="submit"
-                    style={{
-                      padding: isMobile ? "12px" : "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      textAlign: "center",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      width: "100%",
-                      fontSize: isMobile ? "0.9rem" : "1rem",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
-                    {t("truyvan")}
-                  </Button>
-                </Col>
-              </Row>
-
-              <Divider />
-
-              <Row>
-                <Col span={24}>
-                  <div className="gate-grid-container">
-                    <AgGridComponent
-                      rowData={rowData || []}
-                      columnDefs={columnDefs}
-                      gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                      maxRowsVisible={10}
-                      onSelectionChanged={() => handleSelectionChanged(gridRef)}
-                    />
-                  </div>
-                </Col>
-              </Row>
-
-              <div className="gate-print-buttons">
-                <Button
-                  style={{
-                    padding: "10px 20px",
-                    height: "36px",
-                    fontWeight: "bold",
-                    color: "#fff",
-                  }}
-                  type="primary"
-                  onClick={handlePrintLocation}
-                >
-                  Phiếu vị trí
-                </Button>
-                <Button
-                  style={{
-                    padding: "10px 20px",
-                    height: "36px",
-                    fontWeight: "bold",
-                    color: "#fff",
-                  }}
-                  type="primary"
-                  onClick={handlePrintCommand}
-                >
-                  Phiếu EIR
-                </Button>
-              </div>
-            </Modal>
-          )}
-          {openContainerModal && (
-            <Modal
-              open={openContainerModal}
-              onCancel={() => setOpenContainerModal(false)}
-              footer={null}
-              width="95%"
-              style={{
-                maxWidth: isMobile ? "95vw" : 800,
-                margin: isMobile ? "8px" : 30,
-              }}
-              centered
-            >
-              <Form form={formContainer} layout="vertical">
-                <Row gutter={[12, 12]}>
-                  <Row gutter={[12, 12]} className="gate-search-row">
-                    {/* Search container */}
-                    <Col xs={24} sm={16} md={16} lg={16}>
-                      <CInputLabel
-                        label={t("containerList.containerPlaceholder")}
-                        onChange={(e) => setContainerNo(e.target.value)}
-                      />
-                    </Col>
-                    <Col xs={24} sm={8} md={8} lg={8}>
-                      <Button
-                        className="btn-query"
-                        onClick={() => {
-                          getDetailCont(containerNo);
-                        }}
-                        style={{
-                          padding: isMobile ? "12px" : "17px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          textAlign: "center",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                          width: "100%",
-                          fontSize: isMobile ? "0.9rem" : "1rem",
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
-                        {t("truyvan")}
-                      </Button>
-                    </Col>
-                  </Row>
-
-                  <Col span={24}>
-                    <Card
-                      style={{
-                        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-                      }}
-                    >
-                      <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="localSztp"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("size")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="status" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("status")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="location"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("yardPosition")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="direction"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("direction")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="type" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("domesticForeign")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="solution"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("fullEmpty")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="solutionIn"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("entrySolution")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="vessel" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("vesselTrip")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="voyage" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("importExportTrip")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="dateIn" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("yardEntryDate")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="dateOut" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("yardExitDate")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="shippingLine"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("carrier")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="weight" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("weight")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="temperature"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("temperature")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="sealNumber"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("sealNumber")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="oversize"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("overSize")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="hazardous"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("dangerous")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="containerCondition"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("containerStatus")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="containerCondition2"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("containerStatus")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
-                            <CInputLabel label="POD/FPOD" />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="billOfLading"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("billOfLading")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="bookingNumber"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("bookingNumber")} />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} sm={12} md={12} lg={12}>
-                          <Form.Item
-                            name="consignee"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <CInputLabel label={t("shipper")} />
-                          </Form.Item>
-                        </Col>
-                        <Col span={24}>
-                          <Form.Item name="notes" style={{ marginBottom: 0 }}>
-                            <CInputLabel label={t("notes")} />
-                          </Form.Item>
-                        </Col>
-                      </Row>
-                    </Card>
-                  </Col>
-                </Row>
-              </Form>
-            </Modal>
-          )}
-          {openBlacklistModal && (
-            <Modal
-              title={t("blacklist.title")}
-              open={openBlacklistModal}
-              onCancel={() => setOpenBlacklist(false)}
-              footer={null}
-              width="95%"
-              style={{
-                maxWidth: isMobile ? "95vw" : 800,
-                margin: isMobile ? "8px" : "auto",
-              }}
-              centered
-            >
-              <Card
+            {openPrintModal && (
+              <Modal
+                width="95%"
                 style={{
-                  boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                  maxWidth: isMobile ? "95vw" : 1300,
+                  margin: isMobile ? "8px" : "auto",
                 }}
+                title={t("print")}
+                open={openPrintModal}
+                onCancel={() => setOpenPrintModal(false)}
+                footer={null}
+                centered
               >
-                <Form form={form} layout="vertical">
-                  <Row gutter={[12, 12]}>
-                    <Col span={24}>
-                      <Form.Item
-                        name="containerNo"
-                        style={{ marginBottom: 0 }}
-                        rules={[
-                          {
-                            required: true,
-                            message: t("pleaseEnterTruckNumber"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("truckNumber")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        style={{ marginBottom: 0 }}
-                        name="reason"
-                        rules={[
-                          { required: true, message: t("pleaseEnterReason") },
-                        ]}
-                      >
-                        <Input.TextArea
-                          style={{ minHeight: "200px" }}
-                          placeholder={t("reason")}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                    }}
-                  >
-                    <Button
-                      className="btn-add"
-                      type="primary"
-                      onClick={handleSubmit}
+                <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
+                  <Col xs={24} sm={12} md={6} lg={4}>
+                    <CdatePicker
+                      label={t("fromDate")}
                       style={{
-                        padding: "18px",
-                        border: "1px solid #265b8e",
+                        width: "100%",
+                        height: isMobile ? 32 : 36,
+                      }}
+                    />
+                  </Col>
+                  <Col xs={24} sm={12} md={6} lg={4}>
+                    <CdatePicker
+                      label={t("toDate")}
+                      style={{
+                        width: "100%",
+                        height: isMobile ? 32 : 36,
+                      }}
+                    />
+                  </Col>
+                  <Col xs={24} sm={12} md={6} lg={4}>
+                    <CInputLabel
+                      label={t("pinNumber")}
+                      name="pinNumber"
+                      value={containerDetailSelected?.pinCd ?? ""}
+                    />
+                  </Col>
+                  <Col xs={24} sm={12} md={6} lg={4}>
+                    <CInputLabel
+                      label={t("orderNumber")}
+                      name="orderNumber"
+                      value={containerDetailSelected?.eirNo ?? ""}
+                    />
+                  </Col>
+                  <Col xs={24} sm={24} md={12} lg={8}>
+                    <Button
+                      className="btn-query"
+                      htmlType="submit"
+                      style={{
+                        padding: isMobile ? "12px" : "17px",
+                        border: "1px solid #EFB008",
                         borderRadius: "4px",
-                        marginTop: "12px",
                         fontWeight: "bold",
                         backgroundColor: "white",
-                        color: "#265b8e",
+                        textAlign: "center",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        width: "100%",
+                        fontSize: isMobile ? "0.9rem" : "1rem",
                       }}
                     >
-                      <IoAddCircleOutline size={20} /> {t("addToBlacklist")}
+                      <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                      {t("truyvan")}
                     </Button>
-                  </div>
+                  </Col>
+                </Row>
+
+                <Divider />
+
+                <Row>
+                  <Col span={24}>
+                    <div className="gate-grid-container">
+                      <AgGridComponent
+                        rowData={rowData || []}
+                        columnDefs={columnDefs}
+                        gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                        maxRowsVisible={10}
+                        onSelectionChanged={() => handleSelectionChanged(gridRef)}
+                      />
+                    </div>
+                  </Col>
+                </Row>
+
+                <div className="gate-print-buttons">
+                  <Button
+                    style={{
+                      padding: "10px 20px",
+                      height: "36px",
+                      fontWeight: "bold",
+                      color: "#fff",
+                    }}
+                    type="primary"
+                    onClick={handlePrintLocation}
+                  >
+                    Phiếu vị trí
+                  </Button>
+                  <Button
+                    style={{
+                      padding: "10px 20px",
+                      height: "36px",
+                      fontWeight: "bold",
+                      color: "#fff",
+                    }}
+                    type="primary"
+                    onClick={handlePrintCommand}
+                  >
+                    Phiếu EIR
+                  </Button>
+                </div>
+              </Modal>
+            )}
+            {openContainerModal && (
+              <Modal
+                open={openContainerModal}
+                onCancel={() => setOpenContainerModal(false)}
+                footer={null}
+                width="95%"
+                style={{
+                  maxWidth: isMobile ? "95vw" : 800,
+                  margin: isMobile ? "8px" : 30,
+                }}
+                centered
+              >
+                <Form form={formContainer} layout="vertical">
+                  <Row gutter={[12, 12]}>
+                    <Row gutter={[12, 12]} className="gate-search-row">
+                      {/* Search container */}
+                      <Col xs={24} sm={16} md={16} lg={16}>
+                        <CInputLabel
+                          label={t("containerList.containerPlaceholder")}
+                          onChange={(e) => setContainerNo(e.target.value)}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8} md={8} lg={8}>
+                        <Button
+                          className="btn-query"
+                          onClick={() => {
+                            getDetailCont(containerNo);
+                          }}
+                          style={{
+                            padding: isMobile ? "12px" : "17px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            textAlign: "center",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            width: "100%",
+                            fontSize: isMobile ? "0.9rem" : "1rem",
+                          }}
+                        >
+                          <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                          {t("truyvan")}
+                        </Button>
+                      </Col>
+                    </Row>
+
+                    <Col span={24}>
+                      <Card
+                        style={{
+                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                        }}
+                      >
+                        <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="localSztp"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("size")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="status" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("status")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="location"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("yardPosition")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="direction"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("direction")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="type" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("domesticForeign")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="solution"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("fullEmpty")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="solutionIn"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("entrySolution")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="vessel" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("vesselTrip")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="voyage" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("importExportTrip")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="dateIn" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("yardEntryDate")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="dateOut" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("yardExitDate")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="shippingLine"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("carrier")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="weight" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("weight")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="temperature"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("temperature")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="sealNumber"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("sealNumber")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="oversize"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("overSize")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="hazardous"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("dangerous")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="containerCondition"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("containerStatus")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="containerCondition2"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("containerStatus")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
+                              <CInputLabel label="POD/FPOD" />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="billOfLading"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("billOfLading")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="bookingNumber"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("bookingNumber")} />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12} md={12} lg={12}>
+                            <Form.Item
+                              name="consignee"
+                              style={{ marginBottom: 0 }}
+                            >
+                              <CInputLabel label={t("shipper")} />
+                            </Form.Item>
+                          </Col>
+                          <Col span={24}>
+                            <Form.Item name="notes" style={{ marginBottom: 0 }}>
+                              <CInputLabel label={t("notes")} />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </Card>
+                    </Col>
+                  </Row>
                 </Form>
-              </Card>
-            </Modal>
-          )}
-        </Row>
-      }
-    />
+              </Modal>
+            )}
+            {openBlacklistModal && (
+              <Modal
+                title={t("blacklist.title")}
+                open={openBlacklistModal}
+                onCancel={() => setOpenBlacklist(false)}
+                footer={null}
+                width="95%"
+                style={{
+                  maxWidth: isMobile ? "95vw" : 800,
+                  margin: isMobile ? "8px" : "auto",
+                }}
+                centered
+              >
+                <Card
+                  style={{
+                    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
+                  <Form form={form} layout="vertical">
+                    <Row gutter={[12, 12]}>
+                      <Col span={24}>
+                        <Form.Item
+                          name="containerNo"
+                          style={{ marginBottom: 0 }}
+                          rules={[
+                            {
+                              required: true,
+                              message: t("pleaseEnterTruckNumber"),
+                            },
+                          ]}
+                        >
+                          <CInputLabel label={t("truckNumber")} />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24}>
+                        <Form.Item
+                          style={{ marginBottom: 0 }}
+                          name="reason"
+                          rules={[
+                            { required: true, message: t("pleaseEnterReason") },
+                          ]}
+                        >
+                          <Input.TextArea
+                            style={{ minHeight: "200px" }}
+                            placeholder={t("reason")}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                      }}
+                    >
+                      <Button
+                        className="btn-add"
+                        type="primary"
+                        onClick={handleSubmit}
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #265b8e",
+                          borderRadius: "4px",
+                          marginTop: "12px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          color: "#265b8e",
+                        }}
+                      >
+                        <IoAddCircleOutline size={20} /> {t("addToBlacklist")}
+                      </Button>
+                    </div>
+                  </Form>
+                </Card>
+              </Modal>
+            )}
+          </Row>
+        }
+      />
+
+      <div style={{ display: "none" }}>
+        {eirData && (
+          <PrintAllTemplates ref={eirPrintRef} eirData={eirData} />
+        )}
+      </div>
+    </>
   );
 }

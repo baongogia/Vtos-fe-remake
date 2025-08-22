@@ -109,7 +109,7 @@
 
     .choose-gate {
       width: 100%;
-      height: 60px;
+      height: 40px;
       margin-bottom: 6px;
       margin-left: auto;
 
@@ -256,7 +256,7 @@
       }
 
       .ant-card-body {
-        padding: 5px 10px;
+        padding: 10px 12px;
         background: #fff;
         border-radius: 0 0 12px 12px;
         animation: fadeIn 0.7s;
@@ -372,6 +372,10 @@
         background: #f5faff;
         color: #1976d2;
         animation: fadeIn 0.7s;
+        
+        .ant-tabs-tab {
+          padding: 6px !important;
+        }
       }
     }
 
@@ -393,6 +397,87 @@
         color: #fff !important;
         transform: translateY(-2px) scale(1.04);
         box-shadow: 0 4px 16px rgba(59, 170, 247, 0.13);
+      }
+    }
+
+    // Gate actions button hover effects
+    .gate-actions {
+      .ant-btn {
+        transition: all 0.3s ease;
+        
+        &:nth-child(1) {
+          &:hover {
+            background: #1976d2 !important;
+            color: white !important;
+            border-color: #1976d2 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+            
+            svg {
+              color: white !important;
+            }
+          }
+        }
+        
+        // Print button hover
+        &:nth-child(2) {
+          &:hover {
+            background: #ff9800 !important;
+            color: white !important;
+            border-color: #ff9800 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+            
+            svg {
+              color: white !important;
+            }
+          }
+        }
+        
+        // Search button hover
+        &:nth-child(3) {
+          &:hover {
+            background: #4caf50 !important;
+            color: white !important;
+            border-color: #4caf50 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            
+            svg {
+              color: white !important;
+            }
+          }
+        }
+        
+        // Blacklist button hover
+        &:nth-child(4) {
+          &:hover {
+            background: #f44336 !important;
+            color: white !important;
+            border-color: #f44336 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+            
+            svg {
+              color: white !important;
+            }
+          }
+        }
+        
+        // Open gate button hover
+        &:nth-child(5) {
+          &:hover {
+            background: #20c997 !important;
+            color: white !important;
+            border-color: #20c997 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(32, 201, 151, 0.4);
+            
+            svg {
+              color: white !important;
+            }
+          }
+        }
       }
     }
 

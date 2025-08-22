@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
+import "./printEirTemplate.scss";
 
 const sampleEirData = {
   eirNo: "EIR20250822",
@@ -16,7 +17,7 @@ const sampleEirData = {
   cBay: "35",
   cRow: "02",
   cTier: "1",
-  cjModeName: "Hạ bãi",
+  cjModeCd: "Hạ bãi",
   shipperName: "Công ty TNHH Vận tải ABC",
   expPluginDate: "22/08/2025 - 23/08/2025",
   cntrNo: "TGHU1234567",
@@ -67,7 +68,7 @@ const PrintAllTemplates = React.forwardRef<
     cBay,
     cRow,
     cTier,
-    cjModeName,
+    cjModeCd,
     cntrNo,
     isoSztp,
     oprCd,
@@ -88,7 +89,7 @@ const PrintAllTemplates = React.forwardRef<
     note,
     retLocation,
     signaturePersonName,
-  } = sampleEirData || {};
+  } = eirData || sampleEirData || {};
 
   return (
     <div ref={ref}>
@@ -201,7 +202,7 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Phương án:</span>{" "}
-                <span className="value">{cjModeName}</span>
+                <span className="value">{cjModeCd}</span>
               </div>
               <div className="field-sublabel">
                 <em>DeliveryMode:</em>
