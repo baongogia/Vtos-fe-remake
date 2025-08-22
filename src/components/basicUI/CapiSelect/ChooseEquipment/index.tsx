@@ -454,7 +454,12 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             {/* Danh sách Bay (hiện khi chọn Block) */}
             {selectedBlock?.type === "Block" && (
               <div
-                style={{ display: "flex", flexDirection: "column", flex: 1 }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                  gap: 0,
+                }}
               >
                 <div
                   style={{

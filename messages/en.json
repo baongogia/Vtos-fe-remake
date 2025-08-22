@@ -8062,7 +8062,9 @@
     "accountCode": "Method Code",
     "accountName": "Description",
     "accountNo": "Method Name",
-    "accountType": "Type"
+    "accountType": "Type",
+    "thuSau": "Collect later",
+    "thuNgay": "Collect now"
   },
   "CamRutDienLanh": {
     "ptnrCode": "Operator code",
