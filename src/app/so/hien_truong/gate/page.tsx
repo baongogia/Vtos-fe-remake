@@ -128,8 +128,12 @@ export default function Page() {
   const [selectedTier, setSelectedTier] = useState<string>("");
   const [regionValue, setRegionValue] = useState<string>("");
   const [equipmentValue, setEquipmentValue] = useState<string>("");
-  const [areaOptions, setAreaOptions] = useState<{ label: string; value: string }[]>([]);
-  const [equipmentOptions, setEquipmentOptions] = useState<{ label: string; value: string }[]>([]);
+  const [areaOptions, setAreaOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [equipmentOptions, setEquipmentOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [contStatusKey, setContStatusKey] = useState<number>(0);
 
   // Helper function to update input fields from container detail
@@ -517,10 +521,12 @@ export default function Page() {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
               // Giữ lại giá trị contCondition hiện tại nếu có
-              const currentContCondition = containerDetailSelected?.contCondition;
+              const currentContCondition =
+                containerDetailSelected?.contCondition;
               setContainerDetailSelected({
                 ...containerDetail,
-                contCondition: currentContCondition || containerDetail.contCondition
+                contCondition:
+                  currentContCondition || containerDetail.contCondition,
               });
               updateInputFieldsFromContainer(containerDetail);
               try {
@@ -573,7 +579,9 @@ export default function Page() {
       if (cjModeCd === "HBAI") {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
-        const containerStatus = containerDetailSelected?.contCondition || containerDetail.contCondition;
+        const containerStatus =
+          containerDetailSelected?.contCondition ||
+          containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -584,8 +592,9 @@ export default function Page() {
         return;
       }
 
-      const contCondition = containerDetailSelected?.contCondition || containerDetail.contCondition;
-      
+      const contCondition =
+        containerDetailSelected?.contCondition || containerDetail.contCondition;
+
       const res = await getEquPosition(
         containerDetail.shipCd,
         containerDetail.shipYear,
@@ -632,6 +641,7 @@ export default function Page() {
         setSelectedBay(allData.bay);
         setSelectedRow(allData.row);
         setSelectedTier(allData.tier);
+        setEquipmentValue(allData.equNo);
         showSuccess(t("success.containerInfoLoaded"));
       }
     } catch (error) {
@@ -688,7 +698,8 @@ export default function Page() {
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
-              contCondition: currentContCondition || containerDetail.contCondition
+              contCondition:
+                currentContCondition || containerDetail.contCondition,
             });
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
@@ -708,7 +719,8 @@ export default function Page() {
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
-              contCondition: currentContCondition || containerDetail.contCondition
+              contCondition:
+                currentContCondition || containerDetail.contCondition,
             });
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
@@ -889,25 +901,47 @@ export default function Page() {
 
   useEffect(() => {
     const run = async () => {
-      if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier) return;
+      if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier)
+        return;
       try {
-        const res = await checkGatePos(selectedBlock, selectedBay, selectedRow, selectedTier);
+        const res = await checkGatePos(
+          selectedBlock,
+          selectedBay,
+          selectedRow,
+          selectedTier
+        );
         if (res.status !== 204) {
           showWarning(t("invalidPosition"));
           setSelectedBlock("");
           setSelectedBay("");
           setSelectedRow("");
           setSelectedTier("");
+          setEquipmentValue("");
         }
       } catch {
         showWarning(t("invalidPosition"));
       }
     };
     run();
-    if (selectedGate.includes("IN") && equipmentValue === "" && selectedBlock && selectedBay && selectedRow && selectedTier) {
+    if (
+      selectedGate.includes("IN") &&
+      equipmentValue &&
+      selectedBlock &&
+      selectedBay &&
+      selectedRow &&
+      selectedTier
+    ) {
       showWarning("Vui lòng chọn thiết bị");
     }
-  }, [selectedBlock, selectedBay, selectedRow, selectedTier, selectedGate, equipmentValue, t]);
+  }, [
+    selectedBlock,
+    selectedBay,
+    selectedRow,
+    selectedTier,
+    selectedGate,
+    equipmentValue,
+    t,
+  ]);
 
   useLayoutEffect(() => {
     if (tabBarRef.current) {
@@ -1373,7 +1407,9 @@ export default function Page() {
                         <CInputLabel
                           label={t("commandInfo.orderCreationDate")}
                           name="IssueDate"
-                          value={formatDateTime(containerDetailSelected?.issueDate)}
+                          value={formatDateTime(
+                            containerDetailSelected?.issueDate
+                          )}
                         />
                       </Col>
                       <Col
@@ -1386,7 +1422,9 @@ export default function Page() {
                         <CInputLabel
                           label={t("commandInfo.orderDeadlineDate")}
                           name="orderDeadlineDate"
-                          value={formatDateTime(containerDetailSelected?.issueDate)}
+                          value={formatDateTime(
+                            containerDetailSelected?.issueDate
+                          )}
                         />
                       </Col>
                     </Row>
@@ -1414,7 +1452,9 @@ export default function Page() {
                         <CInputLabel
                           label={t("commandInfo.electronicDeadlineDate")}
                           name="electronicDeadlineDate"
-                          value={formatDateTime(containerDetailSelected?.expDate)}
+                          value={formatDateTime(
+                            containerDetailSelected?.expDate
+                          )}
                         />
                       </Col>
                     </Row>
@@ -1638,6 +1678,7 @@ export default function Page() {
                                 setSelectedBay("");
                                 setSelectedRow("");
                                 setSelectedTier("");
+                                setEquipmentValue("");
                               }}
                               allowClear
                             />
@@ -1978,7 +2019,9 @@ export default function Page() {
                                 "vehicleInfo.tractorRegistrationDeadline"
                               )}
                               name="tractorRegistrationDeadline"
-                              value={formatDateTime(containerDetailSelected?.trailerDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.trailerDate
+                              )}
                             />
                           </Col>
                           <Col
@@ -1993,7 +2036,9 @@ export default function Page() {
                                 "vehicleInfo.remoocRegistrationDeadline"
                               )}
                               name="remoocRegistrationDeadline"
-                              value={formatDateTime(containerDetailSelected?.romoocDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.romoocDate
+                              )}
                             />
                           </Col>
                         </Row>
@@ -2114,7 +2159,7 @@ export default function Page() {
                                   // If cjModeCd is TRAR, call getEquPosition API
                                   if (
                                     containerDetailSelected?.cjModeCd ===
-                                    "TRAR" &&
+                                      "TRAR" &&
                                     value &&
                                     containerDetailSelected
                                   ) {
