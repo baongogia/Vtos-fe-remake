@@ -588,7 +588,7 @@ function ShipDesignSidebar({
           {t("bayNumber")}
         </h4>
         <div style={{ padding: "0 8px 8px", marginTop: 12 }}>
-          <Row>
+          <Row gutter={12}>
             <Col span={12}>
               <Cselect
                 style={{ width: "100%" }}
@@ -603,25 +603,18 @@ function ShipDesignSidebar({
               />
             </Col>
             <Col span={12}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
+              <Cbutton
+                origin={{
+                  bgcolor: "rgb(93, 190, 239)",
+                  border: "1px solid rgb(93, 190, 239)",
+                  color: "#000",
+                  hoverBgColor: "rgb(93, 190, 239)",
+                  hoverColor: "#fff",
                 }}
+                onClick={() => setIsDrawerOpen(true)}
               >
-                <Cbutton
-                  origin={{
-                    bgcolor: "rgb(93, 190, 239)",
-                    border: "1px solid rgb(93, 190, 239)",
-                    color: "#000",
-                    hoverBgColor: "rgb(93, 190, 239)",
-                    hoverColor: "#fff",
-                  }}
-                  onClick={() => setIsDrawerOpen(true)}
-                >
-                  Xem sơ đồ bay
-                </Cbutton>
-              </div>
+                Xem sơ đồ bay
+              </Cbutton>
             </Col>
           </Row>
         </div>

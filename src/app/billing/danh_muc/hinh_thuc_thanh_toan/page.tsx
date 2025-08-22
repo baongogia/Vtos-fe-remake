@@ -41,6 +41,7 @@ import {
   createPayment,
   updatePayment,
 } from "@/services/billing/apti";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const PaymentMethod: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -53,6 +54,11 @@ const PaymentMethod: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
+
+  const hinhThucThanhToan = [
+    { value: "C", label: t("thuSau") },
+    { value: "M", label: t("thuNgay") },
+  ]
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -110,8 +116,9 @@ const PaymentMethod: React.FC = () => {
         field: keyof dtoPayment;
         label: string;
       }> = [
-        { field: "accountCode", label: t("accountCode") },
-      ];
+          { field: "accountCode", label: t("accountCode") },
+          { field: "accountType", label: t("accountType") },
+        ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -125,11 +132,11 @@ const PaymentMethod: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -150,7 +157,7 @@ const PaymentMethod: React.FC = () => {
         field: "accountCode",
         headerClass: "header-with-asterisk",
         headerName: t("accountCode"),
-        editable: true, 
+        editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "accountCode", params);
@@ -177,10 +184,18 @@ const PaymentMethod: React.FC = () => {
       {
         field: "accountType",
         headerName: t("accountType"),
+        headerClass: "header-with-asterisk",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: ["THU SAU", "THU NGAY"],
+          // values: ["THU SAU", "THU NGAY"],
+          values: hinhThucThanhToan,
+        },
+        valueFormatter: (params: any) => {
+          const found = hinhThucThanhToan.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -548,7 +563,7 @@ const PaymentMethod: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={11.5}
               columnFlex={1}
-              pagination={true}
+              pagination={false}
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: mes("search"),
