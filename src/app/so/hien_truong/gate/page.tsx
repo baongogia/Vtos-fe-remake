@@ -831,18 +831,13 @@ export default function Page() {
       // Check if the selected gate contains "IN" or "OUT" to determine which API to call
       if (selectedGate.includes("IN")) {
         await saveGateIn(data);
+        printLocationSlip(currentDetail, userProfile);
       } else if (selectedGate.includes("OUT")) {
         await saveGateOut(currentDetail.id, data);
-      } else {
-        // Default to saveGateIn if neither IN nor OUT is found
-        await saveGateIn(data);
-      }
-      printLocationSlip(currentDetail, userProfile);
-
-      if (selectedGate.includes("OUT")) {
         const newEirData: EirData = {
           eirNo: currentDetail.eirNo || "",
-          issueDate: currentDetail.issueDate || new Date().toLocaleDateString("vi-VN"),
+          issueDate:
+            currentDetail.issueDate || new Date().toLocaleDateString("vi-VN"),
           expDate: currentDetail.expDate || "",
           invoiceNo: currentDetail.invoiceNo || "",
           bookingNo: currentDetail.bookingNo || "",
@@ -855,7 +850,12 @@ export default function Page() {
           cBay: currentDetail.cBay || "",
           cRow: currentDetail.cRow || "",
           cTier: currentDetail.cTier || "",
-          cjModeCd: currentDetail.cjModeCd === "HBAI" ? "Hạ bãi" : currentDetail.cjModeCd === "TRAR" ? "Trả rỗng" : currentDetail.cjModeName || "",
+          cjModeCd:
+            currentDetail.cjModeCd === "HBAI"
+              ? "Hạ bãi"
+              : currentDetail.cjModeCd === "TRAR"
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -884,6 +884,10 @@ export default function Page() {
         setTimeout(() => {
           printEirFn();
         }, 100);
+      } else {
+        // Default to saveGateIn if neither IN nor OUT is found
+        await saveGateIn(data);
+        printLocationSlip(currentDetail, userProfile);
       }
 
       showSuccess(t("printLocationSuccess"));
@@ -1474,7 +1478,9 @@ export default function Page() {
                 color: "#1565c0",
               }}
             >
-              <AiOutlineReload style={{ width: 14, height: 14, color: "#1565c0" }} />
+              <AiOutlineReload
+                style={{ width: 14, height: 14, color: "#1565c0" }}
+              />
               {t("refresh")}
             </Button>
           </Tooltip>
@@ -1502,7 +1508,13 @@ export default function Page() {
                 transition: "all 0.3s ease",
               }}
             >
-              <BsPrinter style={{ width: 14, height: 14, color: openPrintModal ? "white" : "#f57c00" }} />
+              <BsPrinter
+                style={{
+                  width: 14,
+                  height: 14,
+                  color: openPrintModal ? "white" : "#f57c00",
+                }}
+              />
               {t("reprint")}
             </Button>
           </Tooltip>
@@ -1530,7 +1542,13 @@ export default function Page() {
                 transition: "all 0.3s ease",
               }}
             >
-              <BsSearch style={{ width: 14, height: 14, color: openContainerModal ? "white" : "#388e3c" }} />
+              <BsSearch
+                style={{
+                  width: 14,
+                  height: 14,
+                  color: openContainerModal ? "white" : "#388e3c",
+                }}
+              />
               {t("queryContainerInfo")}
             </Button>
           </Tooltip>
@@ -1558,7 +1576,13 @@ export default function Page() {
                 transition: "all 0.3s ease",
               }}
             >
-              <BsShieldExclamation style={{ width: 14, height: 14, color: openBlacklistModal ? "white" : "#d32f2f" }} />
+              <BsShieldExclamation
+                style={{
+                  width: 14,
+                  height: 14,
+                  color: openBlacklistModal ? "white" : "#d32f2f",
+                }}
+              />
               {t("addBlacklist")}
             </Button>
           </Tooltip>
@@ -1583,14 +1607,18 @@ export default function Page() {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 6px 16px rgba(40, 167, 69, 0.4)";
+                e.currentTarget.style.boxShadow =
+                  "0 6px 16px rgba(40, 167, 69, 0.4)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(40, 167, 69, 0.3)";
+                e.currentTarget.style.boxShadow =
+                  "0 4px 12px rgba(40, 167, 69, 0.3)";
               }}
             >
-              <CgArrowRightR style={{ width: 16, height: 16, color: "white" }} />
+              <CgArrowRightR
+                style={{ width: 16, height: 16, color: "white" }}
+              />
               {t("openGate")}
             </Button>
           </Tooltip>
@@ -1916,7 +1944,9 @@ export default function Page() {
                               <CInputLabel
                                 label={t("commandInfo.consignee")}
                                 name="shipperName"
-                                value={containerDetailSelected?.shipperName ?? ""}
+                                value={
+                                  containerDetailSelected?.shipperName ?? ""
+                                }
                               />
                             </Col>
                           </Row>
@@ -2171,7 +2201,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.truckNo")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2189,7 +2222,10 @@ export default function Page() {
                                   if (e.key === "Enter" || e.key === "Tab") {
                                     const truckNo = e.currentTarget.value;
                                     if (truckNo.trim()) {
-                                      fetchWeightData(truckNo.trim(), undefined);
+                                      fetchWeightData(
+                                        truckNo.trim(),
+                                        undefined
+                                      );
                                     }
                                   }
                                 }}
@@ -2224,7 +2260,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.remoocNumber")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2244,7 +2283,10 @@ export default function Page() {
                                   if (e.key === "Enter" || e.key === "Tab") {
                                     const remoocNo = e.currentTarget.value;
                                     if (remoocNo.trim()) {
-                                      fetchWeightData(undefined, remoocNo.trim());
+                                      fetchWeightData(
+                                        undefined,
+                                        remoocNo.trim()
+                                      );
                                     }
                                   }
                                 }}
@@ -2262,7 +2304,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.tldk")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2293,7 +2338,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.ttcpDk")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2327,7 +2375,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.remoocWeight")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2358,7 +2409,10 @@ export default function Page() {
                                   <>
                                     {t("vehicleInfo.ttcpRemooc")}
                                     <span
-                                      style={{ color: "red", marginLeft: "4px" }}
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
                                     >
                                       *
                                     </span>
@@ -2390,7 +2444,9 @@ export default function Page() {
                               <CInputLabel
                                 label={
                                   <>
-                                    {t("vehicleInfo.tractorRegistrationDeadline")}
+                                    {t(
+                                      "vehicleInfo.tractorRegistrationDeadline"
+                                    )}
                                   </>
                                 }
                                 name="tractorRegistrationDeadline"
@@ -2409,7 +2465,9 @@ export default function Page() {
                               <CInputLabel
                                 label={
                                   <>
-                                    {t("vehicleInfo.remoocRegistrationDeadline")}
+                                    {t(
+                                      "vehicleInfo.remoocRegistrationDeadline"
+                                    )}
                                   </>
                                 }
                                 name="remoocRegistrationDeadline"
@@ -2504,7 +2562,7 @@ export default function Page() {
 
                                     if (
                                       containerDetailSelected?.cjModeCd ===
-                                      "TRAR" &&
+                                        "TRAR" &&
                                       value &&
                                       containerDetailSelected
                                     ) {
@@ -2700,7 +2758,9 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                        onSelectionChanged={() => handleSelectionChanged(gridRef)}
+                        onSelectionChanged={() =>
+                          handleSelectionChanged(gridRef)
+                        }
                       />
                     </div>
                   </Col>
@@ -2776,7 +2836,9 @@ export default function Page() {
                             fontSize: isMobile ? "0.9rem" : "1rem",
                           }}
                         >
-                          <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                          <AiOutlineLoading3Quarters
+                            size={isMobile ? 16 : 20}
+                          />{" "}
                           {t("truyvan")}
                         </Button>
                       </Col>
@@ -2798,7 +2860,10 @@ export default function Page() {
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="status" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="status"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("status")} />
                             </Form.Item>
                           </Col>
@@ -2840,22 +2905,34 @@ export default function Page() {
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="vessel" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="vessel"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("vesselTrip")} />
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="voyage" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="voyage"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("importExportTrip")} />
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="dateIn" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="dateIn"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("yardEntryDate")} />
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="dateOut" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="dateOut"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("yardExitDate")} />
                             </Form.Item>
                           </Col>
@@ -2868,7 +2945,10 @@ export default function Page() {
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="weight" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="weight"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label={t("weight")} />
                             </Form.Item>
                           </Col>
@@ -2921,7 +3001,10 @@ export default function Page() {
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
-                            <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
+                            <Form.Item
+                              name="podFpod"
+                              style={{ marginBottom: 0 }}
+                            >
                               <CInputLabel label="POD/FPOD" />
                             </Form.Item>
                           </Col>
@@ -3042,9 +3125,7 @@ export default function Page() {
       />
 
       <div style={{ display: "none" }}>
-        {eirData && (
-          <PrintAllTemplates ref={eirPrintRef} eirData={eirData} />
-        )}
+        {eirData && <PrintAllTemplates ref={eirPrintRef} eirData={eirData} />}
       </div>
     </>
   );
