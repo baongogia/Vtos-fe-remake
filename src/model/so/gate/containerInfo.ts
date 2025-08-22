@@ -75,7 +75,7 @@ export interface ContainerInfoDetail {
   shipId?: string;
   surveyChk?: string;
   yardId?: string;
-  allowedRomoocWeight?: string;
+  allowedRoomocWeight?: string;
   allowedTrailerWeight?: string;
   cArea?: string;
   cBay?: string;

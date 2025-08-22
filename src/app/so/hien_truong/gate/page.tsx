@@ -60,7 +60,7 @@ import { printLocationSlip } from "./locationSlipUtils";
 import "./style.scss";
 
 type ContainerInOutInfo = {
-  id: string;  
+  id: string;
   cntrNo: string;
   eirNo: string;
   gatePlate: string | null;
@@ -773,7 +773,7 @@ export default function Page() {
       isEmpty(currentDetail.trailerWeight) ||
       isEmpty(currentDetail.allowedTrailerWeight) ||
       isEmpty(currentDetail.romoocWeight) ||
-      isEmpty(currentDetail.allowedRomoocWeight)
+      isEmpty(currentDetail.allowedRoomocWeight)
     ) {
       showError(t("pleaseEnterTruckInfo"));
       return;
@@ -834,7 +834,7 @@ export default function Page() {
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
-            updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
+            updates.allowedRoomocWeight = weightData.allowedRoomocWeight || "";
           }
 
           return updates;
@@ -1993,14 +1993,14 @@ export default function Page() {
                               label={t("vehicleInfo.ttcpRemooc")}
                               name="ttcpRemooc"
                               value={
-                                containerDetailSelected?.allowedRomoocWeight ??
+                                containerDetailSelected?.allowedRoomocWeight ??
                                 ""
                               }
                               onChange={(e) => {
                                 const value = e.target.value;
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
-                                  allowedRomoocWeight: value,
+                                  allowedRoomocWeight: value,
                                 }));
                               }}
                             />
