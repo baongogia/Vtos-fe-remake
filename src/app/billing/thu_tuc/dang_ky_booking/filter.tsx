@@ -158,7 +158,13 @@ export default function FilterBooking(props: FilterProps) {
           </Col>
 
           <Col span={24}>
-            <Form.Item name="isAssignCntr" valuePropName="checked">
+            <Form.Item name="isAssignCntr" valuePropName="checked"
+              style={{    
+                width: "100%",
+                // display: "flex",
+                // justifyContent: "space-around"
+              }}
+            >
               <Radio.Group>
                 <Radio className="custom-radio" value={true}>
                   {t("assign")}

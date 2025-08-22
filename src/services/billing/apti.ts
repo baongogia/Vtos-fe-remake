@@ -177,9 +177,16 @@ export const createLenhHaContRong = (data: any) => {
 };
 
 // Unit Code
-export const getUnitCodes = (searchFilter: SearchFilter[] = []) => {
+export const getUnitCodes = (
+  searchFilter: SearchFilter[] = [],
+  params?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/unit-code${queryString}`);
+  let url = `/v1/category/unit-code${queryString}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
 };
 
 export const createUnitCode = (data: dtoUnitCode) => {
