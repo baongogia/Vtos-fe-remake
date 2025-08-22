@@ -7958,7 +7958,9 @@
     "accountCode": "Mã hình thức",
     "accountName": "Mô tả",
     "accountNo": "Tên hình thức",
-    "accountType": "Loại"
+    "accountType": "Loại",
+    "thuSau": "Thu sau",
+    "thuNgay": "Thu ngay"
   },
   "CamRutDienLanh": {
     "ptnrCode": "Hãng KT",

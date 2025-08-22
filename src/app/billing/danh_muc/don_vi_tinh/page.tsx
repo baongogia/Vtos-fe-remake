@@ -538,6 +538,7 @@ const MeasureUnit: React.FC = () => {
                 placeholder: mes("search"),
                 onInput: onFilterTextBoxChanged,
               }}
+              exportFileName="Đơn vị tính"
               showSearch={true}
               showActionButtons={true}
               actionButtonsProps={{
