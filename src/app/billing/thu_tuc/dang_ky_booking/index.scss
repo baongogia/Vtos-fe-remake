@@ -13,6 +13,13 @@
     justify-content: end;
   }
 
+  .ant-radio-group {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+  }
+
   .assign-booking-page {
     .ant-form-item {
       margin-bottom: 0px !important;

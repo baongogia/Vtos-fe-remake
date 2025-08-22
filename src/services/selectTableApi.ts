@@ -424,7 +424,7 @@ export const getSizeDropdown = (searchFilter: SearchFilter[] = []) => {
 // Container Booking
 export const getBookingContainer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/dropdown/size-type-mapping${queryString}`);
+  return api.get(`/v1/billing/thu-tuc/booking/booking-container${queryString}`);
 };
 
 export const getMauBieuCuoc = (searchFilter: SearchFilter[] = []) => {

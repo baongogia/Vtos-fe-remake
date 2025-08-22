@@ -30,7 +30,7 @@ interface InputContProps extends InputProps {
   onSelectCont?: (selectedCont: SelectedContainer[]) => void;
   disabled?: boolean;
   selectedOpr: string;
-  selectedSize: string;
+  selectedSizeFindCont: string;
   selectedQty: number;
 }
 
@@ -38,7 +38,7 @@ const InputCont: React.FC<InputContProps> = ({
   onSelectCont,
   disabled,
   selectedOpr,
-  selectedSize,
+  selectedSizeFindCont,
   selectedQty,
 }) => {
   const t = useTranslations("InputCont");
@@ -76,14 +76,14 @@ const InputCont: React.FC<InputContProps> = ({
 
         if (oprCd)
           searchFilter.push({
-            key: "oprCd",
-            type: FilterOperationType.IContains,
+            key: "oprCD",
+            type: FilterOperationType.Eq,
             value: oprCd,
           });
         if (localSztp)
           searchFilter.push({
             key: "localSztp",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Contains,
             value: localSztp,
           });
 
@@ -100,9 +100,9 @@ const InputCont: React.FC<InputContProps> = ({
   );
 
   useEffect(() => {
-    // fetch with current selectedOpr & selectedSize
-    fetchDataCus(selectedOpr, selectedSize);
-  }, [fetchDataCus, selectedOpr, selectedSize]);
+    // fetch with current selectedOpr & selectedSizeFindCont
+    fetchDataCus(selectedOpr, selectedSizeFindCont);
+  }, [fetchDataCus, selectedOpr, selectedSizeFindCont]);
 
   useEffect(() => {
     return () => {
@@ -304,7 +304,7 @@ const InputCont: React.FC<InputContProps> = ({
         suffix={
           <MdChangeCircle
             size={20}
-            style={{ color: "#EFB008" }}
+            style={{ color: "#0078d7" }}
             onClick={showModal}
           />
         }
@@ -356,7 +356,6 @@ const InputCont: React.FC<InputContProps> = ({
           />
           <div className="modal-container__search" style={{ marginTop: 12 }}>
             <div style={{ marginTop: 8, fontSize: 13, color: "#444" }}>
-              {/* Dòng này hiển thị gợi ý/ thông tin số đã chọn (live) */}
               {t("selectedCount", { count: selectedCount })}
               {/* {`Đã chọn ${selectedCount} container`t("selectedCount", { count: selectedCount })} */}
             </div>
