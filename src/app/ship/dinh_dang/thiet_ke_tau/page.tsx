@@ -201,14 +201,21 @@ function ShipDesign() {
     setIsCopyActive((prev) => !prev);
     setIsPasteActive(false);
     setCopiedData([]); // Clear previous copied data
+    console.log("selectedBay", selectedBay);
+    console.log("selectedValues", selectedValues);
+    console.log("shipDesignData", shipDesignData);
+
     // Filter to include only data from the selected bay and matching position prefixes
     const dataToCopy: SavedData[] = shipDesignData.filter((data: SavedData) => {
-      const posxiosPrefix = data.position.split("-")[0]; // Get prefix from position
+      const posxiosPrefix = data.cLoai; // Get prefix from position
+      console.log("data.posit", data.position.split("-")[0]);
 
       return (
-        data.cBay === selectedBay && selectedValues.includes(posxiosPrefix)
+        data.cBay === selectedBay &&
+        selectedValues.map((v: any) => v.value).includes(posxiosPrefix)
       );
     });
+    console.log("dataToCopy", dataToCopy);
 
     // Set the copied data state and provide feedback
     setCopiedData(dataToCopy);
