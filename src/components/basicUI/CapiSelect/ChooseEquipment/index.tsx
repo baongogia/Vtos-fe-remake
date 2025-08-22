@@ -2,13 +2,14 @@
 "use client";
 import { getBayChe, getBlockChe, getThietBiChe } from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Input, List, Modal, notification, Typography } from "antd";
+import { Input, List, Modal, notification } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../../Cbutton";
 import "./index.scss";
+import { IoSearch } from "react-icons/io5";
 
 interface InputEquipmentProps {
   onSelectEquip?: (selectedDevice: any) => void;
@@ -37,6 +38,11 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     type: string;
   } | null>(initialBlock || null);
   const [selectedBay, setSelectedBay] = useState<string>(initialBay || "");
+
+  // Search states
+  const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
+  const [blockSearchTerm, setBlockSearchTerm] = useState("");
+  const [baySearchTerm, setBaySearchTerm] = useState("");
 
   // Update state when props change
   useEffect(() => {
@@ -134,6 +140,20 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   React.useEffect(() => {
     fetchAllOptions();
   }, [fetchAllOptions]);
+
+  // Filtered data based on search terms
+  const filteredDevices = devices.filter((device) =>
+    device.toLowerCase().includes(deviceSearchTerm.toLowerCase())
+  );
+
+  const filteredBlocks = (blocksByDevice[selectedDevice] || []).filter(
+    (block: any) =>
+      block.location.toLowerCase().includes(blockSearchTerm.toLowerCase())
+  );
+
+  const filteredBays = (baysByBlock[selectedBlock as any] || []).filter((bay) =>
+    bay.toLowerCase().includes(baySearchTerm.toLowerCase())
+  );
 
   const handleOk = () => {
     if (onSelectEquip && selectedDevice) {
@@ -260,10 +280,51 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               overflow: "auto",
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-              <Typography.Title style={{ color: "white" }} level={4}>
-                {t("device")}
-              </Typography.Title>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                gap: 0,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginBottom: "8px",
+                  padding: "8px 12px",
+                  backgroundColor: "rgba(255, 255, 255, 0.1)",
+                  borderRadius: "4px",
+                  maxHeight: "40px",
+                  border: "1px solid rgba(255, 255, 255, 0.2)",
+                }}
+              >
+                <span
+                  style={{
+                    color: "white",
+                    margin: 0,
+                    fontSize: 16,
+                    fontWeight: 600,
+                  }}
+                >
+                  {t("device")}
+                </span>
+                <Input
+                  value={deviceSearchTerm}
+                  onChange={(e) => setDeviceSearchTerm(e.target.value)}
+                  suffix={<IoSearch />}
+                  style={{
+                    flex: 1,
+                    backgroundColor: "transparent",
+                    color: "white",
+                    border: "none",
+                    boxShadow: "none",
+                  }}
+                  allowClear
+                />
+              </div>
               {/* Danh sách Thiết bị */}
               <div
                 style={{
@@ -276,7 +337,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 className="scroll-list hide-scrollbar"
               >
                 <List
-                  dataSource={devices}
+                  dataSource={filteredDevices}
                   renderItem={(item) => (
                     <List.Item
                       onClick={() => {
@@ -284,6 +345,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                         setInputValue(item);
                         setSelectedBlock(null);
                         setSelectedBay("");
+                        setDeviceSearchTerm("");
                       }}
                       style={{
                         cursor: "pointer",
@@ -304,11 +366,50 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
             {/* Danh sách Block (hiện khi chọn Thiết bị) */}
             {selectedDevice && (
               <div
-                style={{ display: "flex", flexDirection: "column", flex: 1 }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                  gap: 0,
+                }}
               >
-                <Typography.Title style={{ color: "white" }} level={4}>
-                  Block
-                </Typography.Title>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "8px",
+                    padding: "8px 12px",
+                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    borderRadius: "4px",
+                    border: "1px solid rgba(255, 255, 255, 0.2)",
+                    maxHeight: "40px",
+                  }}
+                >
+                  <span
+                    style={{
+                      color: "white",
+                      margin: 0,
+                      fontSize: 16,
+                      fontWeight: 600,
+                    }}
+                  >
+                    Block
+                  </span>
+                  <Input
+                    value={blockSearchTerm}
+                    onChange={(e) => setBlockSearchTerm(e.target.value)}
+                    suffix={<IoSearch />}
+                    style={{
+                      flex: 1,
+                      backgroundColor: "transparent",
+                      color: "white",
+                      border: "none",
+                      boxShadow: "none",
+                    }}
+                    allowClear
+                  />
+                </div>
                 <div
                   style={{
                     flex: 1,
@@ -320,12 +421,13 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                   className="scroll-list hide-scrollbar"
                 >
                   <List
-                    dataSource={blocksByDevice[selectedDevice] || []}
+                    dataSource={filteredBlocks}
                     renderItem={(item: any) => (
                       <List.Item
                         onClick={() => {
                           setSelectedBlock(item as any);
                           setSelectedBay("");
+                          setBlockSearchTerm("");
                         }}
                         style={{
                           cursor: "pointer",
@@ -354,9 +456,43 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               <div
                 style={{ display: "flex", flexDirection: "column", flex: 1 }}
               >
-                <Typography.Title style={{ color: "white" }} level={4}>
-                  Bay
-                </Typography.Title>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "8px",
+                    padding: "8px 12px",
+                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    borderRadius: "4px",
+                    border: "1px solid rgba(255, 255, 255, 0.2)",
+                    maxHeight: "40px",
+                  }}
+                >
+                  <span
+                    style={{
+                      color: "white",
+                      margin: 0,
+                      fontSize: 16,
+                      fontWeight: 600,
+                    }}
+                  >
+                    Bay
+                  </span>
+                  <Input
+                    value={baySearchTerm}
+                    onChange={(e) => setBaySearchTerm(e.target.value)}
+                    suffix={<IoSearch />}
+                    style={{
+                      flex: 1,
+                      backgroundColor: "transparent",
+                      color: "white",
+                      border: "none",
+                      boxShadow: "none",
+                    }}
+                    allowClear
+                  />
+                </div>
                 {/* Danh sách Bay */}
                 <div
                   style={{
@@ -370,11 +506,12 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 >
                   <List
                     style={{}}
-                    dataSource={baysByBlock[selectedBlock as any] || []}
+                    dataSource={filteredBays}
                     renderItem={(item) => (
                       <List.Item
                         onClick={() => {
                           setSelectedBay(item);
+                          setBaySearchTerm("");
                         }}
                         style={{
                           cursor: "pointer",

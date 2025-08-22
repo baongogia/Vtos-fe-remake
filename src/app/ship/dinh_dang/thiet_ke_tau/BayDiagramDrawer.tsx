@@ -642,7 +642,7 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
           maxRowsVisible={11.5}
           columnFlex={1}
           loading={loading}
-          pagination={true}
+          pagination={false}
           paginationPageSize={pageSize}
           onChangePage={(currentPage, pageSize) => {
             setCurrentPage(currentPage);
