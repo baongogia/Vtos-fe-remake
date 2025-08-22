@@ -41,6 +41,7 @@ import {
   createUnitCode,
   updateUnitCode,
 } from "@/services/billing/apti";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 
 const MeasureUnit: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -53,6 +54,10 @@ const MeasureUnit: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [params, setParams] = useState<any | undefined>(undefined);
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -71,9 +76,23 @@ const MeasureUnit: React.FC = () => {
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   // Fetch data from API
-  const fetchDataCus = async () => {
+  const fetchDataCus = async (
+    currentPage: number,
+    pageSize: number,
+    params?: any,
+  ) => {
     try {
-      const res = await getUnitCodes();
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
+      }
+      const searchFilter: any = [
+        { key: "limit", type: "=", value: pageSize },
+        { key: "offset", type: "=", value: offset },
+      ];
+      const res = await getUnitCodes(searchFilter, params);
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
@@ -88,8 +107,12 @@ const MeasureUnit: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchDataCus();
-  }, []);
+    fetchDataCus(
+      currentPage,
+      pageSize,
+      params
+    );
+  }, [params]);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -110,8 +133,8 @@ const MeasureUnit: React.FC = () => {
         field: keyof dtoUnitCode;
         label: string;
       }> = [
-        { field: "unitCode", label: t("unitCode") },
-      ];
+          { field: "unitCode", label: t("unitCode") },
+        ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -125,11 +148,11 @@ const MeasureUnit: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-                ...row,
-                isError: !isValid,
-                isSaved: isValid,
-                errorMessages: errorMessages.join("\n"),
-              }
+              ...row,
+              isError: !isValid,
+              isSaved: isValid,
+              errorMessages: errorMessages.join("\n"),
+            }
             : row
         )
       );
@@ -216,7 +239,7 @@ const MeasureUnit: React.FC = () => {
 
   useEffect(() => {
     if (isClient) {
-      fetchDataCus();
+      fetchDataCus(currentPage, pageSize, params);
     }
   }, [isClient]);
 
@@ -437,7 +460,7 @@ const MeasureUnit: React.FC = () => {
         setEditedRows([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
-        fetchDataCus();
+        fetchDataCus(currentPage, pageSize, params);
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -506,12 +529,37 @@ const MeasureUnit: React.FC = () => {
     }
   }, [rowData, mes]);
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+      paginationSize: number
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          currentPage,
+          paginationSize,
+          undefined,
+        );
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(
+        currentPage,
+        paginationSize,
+        params,
+      );
+    },
+    []
+  );
 
   if (!isClient) {
     return null;
@@ -526,6 +574,7 @@ const MeasureUnit: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onQuicksearch={handleQuicksearch}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               onFillChanges={fillChangesHandler}
@@ -533,10 +582,20 @@ const MeasureUnit: React.FC = () => {
               maxRowsVisible={11.5}
               columnFlex={1}
               pagination={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: mes("search"),
-                onInput: onFilterTextBoxChanged,
+              // inputSearchProps={{
+              //   id: "filter-text-box",
+              //   placeholder: mes("search"),
+              //   onInput: onFilterTextBoxChanged,
+              // }}
+              paginationPageSize={pageSize}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
+                fetchDataCus(
+                  currentPage,
+                  pageSize,
+                  params,
+                );
               }}
               exportFileName="Đơn vị tính"
               showSearch={true}
