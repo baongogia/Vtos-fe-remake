@@ -10,22 +10,23 @@ import CDmgCodeSelect from "@/components/basicUI/CapiSelect/DmgCodeSelect";
 import { RootState } from "@/lib/store";
 import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 import {
+  getBayByBlock,
+  getRowByBlock,
+  getTierByBlock,
+} from "@/services/selectTableApi";
+import {
+  checkGatePos,
   getALlGateList,
+  getArea,
   getContInforGate,
+  getEquipment,
   getEquPosition,
   getGateInOutInformation,
   getGateWeightTraffic,
   getListContainerByGate,
   saveGateIn,
   saveGateOut,
-  getArea,
-  getEquipment,
 } from "@/services/so/api";
-import {
-  getBayByBlock,
-  getRowByBlock,
-  getTierByBlock,
-} from "@/services/selectTableApi";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -56,11 +57,10 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import LayoutContent from "./../../../../components/layoutContent/index";
 import { printLocationSlip } from "./locationSlipUtils";
-import { checkGatePos } from "@/services/so/api";
 import "./style.scss";
 
 type ContainerInOutInfo = {
-  id: string;
+  id: string;  
   cntrNo: string;
   eirNo: string;
   gatePlate: string | null;
@@ -281,27 +281,27 @@ export default function Page() {
     },
     {
       headerName: t("queryInfo.block"),
-      field: "block",
+      field: "cBlock",
       editable: false,
     },
     {
       headerName: t("queryInfo.bay"),
-      field: "bay",
+      field: "cBay",
       editable: false,
     },
     {
       headerName: t("queryInfo.row"),
-      field: "row",
+      field: "cRow",
       editable: false,
     },
     {
       headerName: t("queryInfo.tier"),
-      field: "tier",
+      field: "cTier",
       editable: false,
     },
     {
       headerName: t("queryInfo.region"),
-      field: "area",
+      field: "cArea",
       editable: false,
     },
   ];
