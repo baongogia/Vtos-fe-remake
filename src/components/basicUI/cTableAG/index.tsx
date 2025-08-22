@@ -1103,7 +1103,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     }
     const visibleRows = Math.min(rowData.length, maxRowsVisible);
     const calculatedHeight = visibleRows * rowHeight;
-    const minHeight = rowHeight * 3;
+    // Chỉ áp dụng minHeight khi maxRowsVisible >= 5, nếu không thì để người dùng tự kiểm soát
+    const minHeight = maxRowsVisible >= 5 ? rowHeight * 3 : rowHeight * 1;
     return Math.max(calculatedHeight, minHeight);
   }, [rowData.length, maxRowsVisible, rowHeight]);
 
@@ -1252,7 +1253,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         onMouseUp={handleMouseUp}
         style={{
           position: "relative",
-          height: `${gridHeight + 240}px`,
+          height: `${gridHeight + (maxRowsVisible < 5 ? 120 : 240)}px`,
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto",
