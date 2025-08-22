@@ -34,6 +34,7 @@ const Cbutton: React.FC<CustomButtonProps> = ({
           : origin?.bgcolor || "#5DC9EF",
         borderRadius: "4px",
         transition: "background-color 0.3s, color 0.3s",
+        textAlign: "center",
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
