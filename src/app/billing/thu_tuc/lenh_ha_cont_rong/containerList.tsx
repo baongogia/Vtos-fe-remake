@@ -49,6 +49,7 @@ import { checkContainer } from "@/services/billing/apti";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { MesError } from "@/model/error";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 
 interface ContainerListProps {
   selectedOwner?: string;
@@ -113,21 +114,19 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     }, []);
 
     useEffect(() => {
-          const fetchFilter = async () => {
-            try {
-              const searchFilter: any = [];
-              const resOpr = await getOperatorDropdown(searchFilter);
-              setOprOptions(resOpr.data.data || []);
-        
-            } catch (error) {
-              console.error("Error fetching filter data:", error);
-            }
-          };
-          fetchFilter();
-      }, []);
+      const fetchFilter = async () => {
+        try {
+          const searchFilter: any = [];
+          const resOpr = await getOperatorDropdown(searchFilter);
+          setOprOptions(resOpr.data.data || []);
+        } catch (error) {
+          console.error("Error fetching filter data:", error);
+        }
+      };
+      fetchFilter();
+    }, []);
 
-      console.log(oprOptions);
-      
+    console.log(oprOptions);
 
     const collectErrorMessagesForItem =
       useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -205,24 +204,23 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       const fetchInitialLocalSztp = async () => {
         try {
           const response = await getLocalSZPT();
-    
+
           // Sắp xếp theo localSztp (A -> Z, có hỗ trợ tiếng Việt)
           const sorted = response.data.data
             .slice()
             .sort((a: { localSztp: string }, b: { localSztp: string }) =>
               a.localSztp.localeCompare(b.localSztp, "vi")
             );
-    
+
           setLocalSztpOptions(sorted);
         } catch (error) {
           console.error("Error fetching initial localSztp data:", error);
         }
       };
-    
+
       fetchAllOptions();
       fetchInitialLocalSztp();
     }, []);
-    
 
     const onSelectionChanged = useCallback(() => {
       const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -966,6 +964,34 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         </Button>
       </div>
     );
+    const { handleFillChanges: fillChangesHandler } = usePasteHandler(
+      () => rowData,
+      (newData) => {
+        // Convert string boolean values to actual booleans
+        const processedData = newData.map((item) => {
+          const processedItem = { ...item };
+
+          // Check for boolean fields based on columnDefs
+          columnDefs.forEach((col) => {
+            const field = col.field as string;
+            if (field && processedItem[field] !== undefined) {
+              // Handle known boolean fields explicitly
+              if (field === "vgm") {
+                if (typeof processedItem[field] === "string") {
+                  processedItem[field] =
+                    processedItem[field]?.toString().toLowerCase() === "true" ||
+                    processedItem[field] === "1";
+                }
+              }
+            }
+          });
+          return processedItem;
+        });
+        setRowData(processedData);
+      },
+      gridRef,
+      () => {}
+    );
 
     return (
       <Card
@@ -987,6 +1013,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           exportFileName="Lệnh hạ container rỗng.xlsx"
           importComponent={importExcelComponent}
           showExportExcel={true}
+          onFillChanges={fillChangesHandler}
           actionButtonsProps={{
             rowSelected,
             hideSave: true,
