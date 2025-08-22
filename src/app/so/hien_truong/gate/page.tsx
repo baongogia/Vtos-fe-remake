@@ -121,8 +121,12 @@ export default function Page() {
   const [selectedTier, setSelectedTier] = useState<string>("");
   const [regionValue, setRegionValue] = useState<string>("");
   const [equipmentValue, setEquipmentValue] = useState<string>("");
-  const [areaOptions, setAreaOptions] = useState<{ label: string; value: string }[]>([]);
-  const [equipmentOptions, setEquipmentOptions] = useState<{ label: string; value: string }[]>([]);
+  const [areaOptions, setAreaOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [equipmentOptions, setEquipmentOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [contStatusKey, setContStatusKey] = useState<number>(0);
   const [openModal, setOpenModal] = useState(true);
 
@@ -347,8 +351,6 @@ export default function Page() {
     }
   }, [selectedBlock, loadBayRowTierData]);
 
-
-
   interface RowData {
     eirNo?: string;
     pinCd?: string;
@@ -539,7 +541,9 @@ export default function Page() {
       if (cjModeCd === "HBAI") {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
-        const containerStatus = containerDetailSelected?.contCondition || containerDetail.contCondition;
+        const containerStatus =
+          containerDetailSelected?.contCondition ||
+          containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -550,7 +554,8 @@ export default function Page() {
         return;
       }
 
-      const contCondition = containerDetailSelected?.contCondition || containerDetail.contCondition;
+      const contCondition =
+        containerDetailSelected?.contCondition || containerDetail.contCondition;
 
       const res = await getEquPosition(
         containerDetail.shipCd,
@@ -655,7 +660,8 @@ export default function Page() {
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
-              contCondition: currentContCondition || containerDetail.contCondition
+              contCondition:
+                currentContCondition || containerDetail.contCondition,
             });
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
@@ -675,7 +681,8 @@ export default function Page() {
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
-              contCondition: currentContCondition || containerDetail.contCondition
+              contCondition:
+                currentContCondition || containerDetail.contCondition,
             });
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
@@ -1028,17 +1035,19 @@ export default function Page() {
         </div>
         <Modal
           title={
-            <div style={{
-              textAlign: "center",
-              fontSize: "1.5rem",
-              fontWeight: "bold",
-              color: "#015c92",
-              padding: "16px 0",
-              borderBottom: "2px solid #e8f4fd",
-              background: "linear-gradient(135deg, #f8fbff, #e3f2fd)",
-              borderRadius: "8px 8px 0 0"
-            }}>
-               CHỌN CỔNG
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: "1.5rem",
+                fontWeight: "bold",
+                color: "#015c92",
+                padding: "16px 0",
+                borderBottom: "2px solid #e8f4fd",
+                background: "linear-gradient(135deg, #f8fbff, #e3f2fd)",
+                borderRadius: "8px 8px 0 0",
+              }}
+            >
+              CHỌN CỔNG
             </div>
           }
           open={openModal}
@@ -1050,45 +1059,53 @@ export default function Page() {
           }}
           bodyStyle={{
             padding: "24px",
-            background: "#fafbfc"
+            background: "#fafbfc",
           }}
         >
           {/* Gate IN Section */}
-          <div style={{
-            background: "linear-gradient(135deg, #e3f2fd, #f8fbff)",
-            borderRadius: "12px",
-            padding: "20px",
-            marginBottom: "20px",
-            border: "1px solid #e8f4fd"
-          }}>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "16px",
-              paddingBottom: "12px",
-              borderBottom: "2px solid #015c92"
-            }}>
-              <div style={{
-                width: "32px",
-                height: "32px",
-                background: "linear-gradient(135deg, #015c92, #00c4ff)",
-                borderRadius: "50%",
+          <div
+            style={{
+              background: "linear-gradient(135deg, #e3f2fd, #f8fbff)",
+              borderRadius: "12px",
+              padding: "20px",
+              marginBottom: "20px",
+              border: "1px solid #e8f4fd",
+            }}
+          >
+            <div
+              style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                marginRight: "16px",
-                color: "white",
-                fontSize: "16px",
-                fontWeight: "bold"
-              }}>
+                marginBottom: "16px",
+                paddingBottom: "12px",
+                borderBottom: "2px solid #015c92",
+              }}
+            >
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginRight: "16px",
+                  color: "white",
+                  fontSize: "16px",
+                  fontWeight: "bold",
+                }}
+              >
                 IN
               </div>
-              <h3 style={{
-                margin: 0,
-                color: "#015c92",
-                fontSize: "1.4rem",
-                fontWeight: "bold"
-              }}>
+              <h3
+                style={{
+                  margin: 0,
+                  color: "#015c92",
+                  fontSize: "1.4rem",
+                  fontWeight: "bold",
+                }}
+              >
                 Cổng Nhập (Gate IN)
               </h3>
             </div>
@@ -1097,7 +1114,7 @@ export default function Page() {
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
                 gap: "16px",
-                justifyContent: "center"
+                justifyContent: "center",
               }}
             >
               {gateList
@@ -1118,16 +1135,18 @@ export default function Page() {
                       textAlign: "center",
                       border: "2px solid transparent",
                       position: "relative",
-                      overflow: "hidden"
+                      overflow: "hidden",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow = "0 6px 20px rgba(25, 118, 210, 0.3)";
+                      e.currentTarget.style.boxShadow =
+                        "0 6px 20px rgba(25, 118, 210, 0.3)";
                       e.currentTarget.style.borderColor = "#fff";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(25, 118, 210, 0.2)";
+                      e.currentTarget.style.boxShadow =
+                        "0 4px 12px rgba(25, 118, 210, 0.2)";
                       e.currentTarget.style.borderColor = "transparent";
                     }}
                     onClick={() => {
@@ -1135,14 +1154,16 @@ export default function Page() {
                       setOpenModal(false);
                     }}
                   >
-                    <div style={{
-                      position: "absolute",
-                      top: "0",
-                      left: "0",
-                      right: "0",
-                      height: "3px",
-                      background: "linear-gradient(90deg, #fff, #e3f2fd)"
-                    }} />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "0",
+                        left: "0",
+                        right: "0",
+                        height: "3px",
+                        background: "linear-gradient(90deg, #fff, #e3f2fd)",
+                      }}
+                    />
                     {gate}
                   </div>
                 ))}
@@ -1150,40 +1171,48 @@ export default function Page() {
           </div>
 
           {/* Gate OUT Section */}
-          <div style={{
-            background: "linear-gradient(135deg, #fff3e0, #fff8e1)",
-            borderRadius: "12px",
-            padding: "20px",
-            border: "1px solid #ffe0b2"
-          }}>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "16px",
-              paddingBottom: "12px",
-              borderBottom: "2px solid #ff9800"
-            }}>
-              <div style={{
-                width: "32px",
-                height: "32px",
-                background: "linear-gradient(135deg, #ff9800, #ffb74d)",
-                borderRadius: "50%",
+          <div
+            style={{
+              background: "linear-gradient(135deg, #fff3e0, #fff8e1)",
+              borderRadius: "12px",
+              padding: "20px",
+              border: "1px solid #ffe0b2",
+            }}
+          >
+            <div
+              style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                marginRight: "16px",
-                color: "white",
-                fontSize: "16px",
-                fontWeight: "bold"
-              }}>
+                marginBottom: "16px",
+                paddingBottom: "12px",
+                borderBottom: "2px solid #ff9800",
+              }}
+            >
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginRight: "16px",
+                  color: "white",
+                  fontSize: "16px",
+                  fontWeight: "bold",
+                }}
+              >
                 OUT
               </div>
-              <h3 style={{
-                margin: 0,
-                color: "#ff9800",
-                fontSize: "1.4rem",
-                fontWeight: "bold"
-              }}>
+              <h3
+                style={{
+                  margin: 0,
+                  color: "#ff9800",
+                  fontSize: "1.4rem",
+                  fontWeight: "bold",
+                }}
+              >
                 Cổng Xuất (Gate OUT)
               </h3>
             </div>
@@ -1192,7 +1221,7 @@ export default function Page() {
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
                 gap: "16px",
-                justifyContent: "center"
+                justifyContent: "center",
               }}
             >
               {gateList
@@ -1213,16 +1242,18 @@ export default function Page() {
                       textAlign: "center",
                       border: "2px solid transparent",
                       position: "relative",
-                      overflow: "hidden"
+                      overflow: "hidden",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow = "0 6px 20px rgba(255, 152, 0, 0.3)";
+                      e.currentTarget.style.boxShadow =
+                        "0 6px 20px rgba(255, 152, 0, 0.3)";
                       e.currentTarget.style.borderColor = "#fff";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(255, 152, 0, 0.2)";
+                      e.currentTarget.style.boxShadow =
+                        "0 4px 12px rgba(255, 152, 0, 0.2)";
                       e.currentTarget.style.borderColor = "transparent";
                     }}
                     onClick={() => {
@@ -1230,14 +1261,16 @@ export default function Page() {
                       setOpenModal(false);
                     }}
                   >
-                    <div style={{
-                      position: "absolute",
-                      top: "0",
-                      left: "0",
-                      right: "0",
-                      height: "3px",
-                      background: "linear-gradient(90deg, #fff, #fff3e0)"
-                    }} />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "0",
+                        left: "0",
+                        right: "0",
+                        height: "3px",
+                        background: "linear-gradient(90deg, #fff, #fff3e0)",
+                      }}
+                    />
                     {gate}
                   </div>
                 ))}
@@ -1300,13 +1333,23 @@ export default function Page() {
                 showSuccess(t("refreshSuccess"));
               }}
             >
-              <Image className="action-icon" preview={false} src="/assets/image/action/clean.png" alt="" />
+              <Image
+                className="action-icon"
+                preview={false}
+                src="/assets/image/action/clean.png"
+                alt=""
+              />
             </Button>
           </Tooltip>
 
           <Tooltip placement="bottom" title={t("openGate")}>
             <Button onClick={() => handleOpenGate(containerDetailSelected)}>
-              <Image className="action-icon" preview={false} src="/assets/image/action/gatepass.png" alt="" />
+              <Image
+                className="action-icon"
+                preview={false}
+                src="/assets/image/action/gatepass.png"
+                alt=""
+              />
             </Button>
           </Tooltip>
 
@@ -1314,13 +1357,22 @@ export default function Page() {
             <Button
               onClick={() => setOpenPrintModal(true)}
               style={{
-                background: openPrintModal ? "linear-gradient(135deg, #45b7d1, #74b9ff)" : undefined,
-                boxShadow: openPrintModal ? "0 4px 15px rgba(78, 205, 196, 0.4)" : undefined,
+                background: openPrintModal
+                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                  : undefined,
+                boxShadow: openPrintModal
+                  ? "0 4px 15px rgba(78, 205, 196, 0.4)"
+                  : undefined,
                 transform: openPrintModal ? "scale(1.05)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image className="action-icon" preview={false} src="/assets/image/action/query.png" alt="" />
+              <Image
+                className="action-icon"
+                preview={false}
+                src="/assets/image/action/query.png"
+                alt=""
+              />
             </Button>
           </Tooltip>
 
@@ -1328,13 +1380,22 @@ export default function Page() {
             <Button
               onClick={() => setOpenContainerModal(true)}
               style={{
-                background: openContainerModal ? "linear-gradient(135deg, #45b7d1, #74b9ff)" : undefined,
-                boxShadow: openContainerModal ? "0 4px 15px rgba(69, 183, 209, 0.4)" : undefined,
+                background: openContainerModal
+                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                  : undefined,
+                boxShadow: openContainerModal
+                  ? "0 4px 15px rgba(69, 183, 209, 0.4)"
+                  : undefined,
                 transform: openContainerModal ? "scale(1.05)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image className="action-icon" preview={false} src="/assets/image/action/query-cont.png" alt="" />
+              <Image
+                className="action-icon"
+                preview={false}
+                src="/assets/image/action/query-cont.png"
+                alt=""
+              />
             </Button>
           </Tooltip>
 
@@ -1342,13 +1403,22 @@ export default function Page() {
             <Button
               onClick={() => setOpenBlacklist(true)}
               style={{
-                background: openBlacklistModal ? "linear-gradient(135deg, #45b7d1, #74b9ff)" : undefined,
-                boxShadow: openBlacklistModal ? "0 4px 15px rgba(150, 206, 180, 0.4)" : undefined,
+                background: openBlacklistModal
+                  ? "linear-gradient(135deg, #45b7d1, #74b9ff)"
+                  : undefined,
+                boxShadow: openBlacklistModal
+                  ? "0 4px 15px rgba(150, 206, 180, 0.4)"
+                  : undefined,
                 transform: openBlacklistModal ? "scale(1.05)" : undefined,
                 transition: "all 0.3s ease",
               }}
             >
-              <Image className="action-icon" preview={false} src="/assets/image/action/block_truck.png" alt="" />
+              <Image
+                className="action-icon"
+                preview={false}
+                src="/assets/image/action/block_truck.png"
+                alt=""
+              />
             </Button>
           </Tooltip>
         </div>
@@ -1361,20 +1431,14 @@ export default function Page() {
   return (
     <LayoutContent
       layoutType={5}
-      option={{ sizeAdjust: [3.5, 6.5], floatButton: true, }}
+      option={{ sizeAdjust: [3.5, 6.5], floatButton: true }}
       content1={
         <div className="gate__content">
           {selectedGate ? (
             <div className="gate-content-wrapper">
               <Card className="card" title={t("queryInfo.queryInfo")}>
                 <Row gutter={[12, 12]} className="custom-row">
-                  <Col
-                    xs={24}
-                    sm={12}
-                    md={12}
-                    lg={12}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                     <CInputLabel
                       label={t("queryInfo.pinNumber")}
                       name="pinNumber"
@@ -1393,13 +1457,7 @@ export default function Page() {
                       }}
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={12}
-                    md={12}
-                    lg={12}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                     <CInputLabel
                       label={t("queryInfo.orderNumber")}
                       name="orderNumber"
@@ -1407,10 +1465,7 @@ export default function Page() {
                       onChange={(e) => {
                         setEirNo(e.target.value);
                         // Clear other fields when typing in this field
-                        if (
-                          e.target.value &&
-                          (containerNo || pinCode)
-                        ) {
+                        if (e.target.value && (containerNo || pinCode)) {
                           setContainerNo("");
                           setPinCode("");
                         }
@@ -1424,13 +1479,7 @@ export default function Page() {
                   </Col>
                 </Row>
                 <Row gutter={[12, 12]} className="custom-row">
-                  <Col
-                    xs={24}
-                    sm={12}
-                    md={12}
-                    lg={12}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                     <CInputLabel
                       label={t("queryInfo.containerNumber")}
                       name="containerNumber"
@@ -1450,26 +1499,14 @@ export default function Page() {
                       }}
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <CInputLabel
                       label={t("queryInfo.size")}
                       name="size"
                       value={containerDetailSelected?.localSztp ?? ""}
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <CInputLabel
                       label={t("queryInfo.isoSize")}
                       name="isoSize"
@@ -1478,13 +1515,7 @@ export default function Page() {
                   </Col>
                 </Row>
                 <Row gutter={[12, 12]} className="custom-row">
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <Cselect
                       label={t("queryInfo.block")}
                       options={blockOptions}
@@ -1499,13 +1530,7 @@ export default function Page() {
                       allowClear
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <Cselect
                       label={t("queryInfo.bay")}
                       options={bayOptions.map((item) => ({
@@ -1517,13 +1542,7 @@ export default function Page() {
                       allowClear
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <Cselect
                       label={t("queryInfo.row")}
                       options={rowOptions.map((item) => ({
@@ -1535,13 +1554,7 @@ export default function Page() {
                       allowClear
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={6}
-                    md={6}
-                    lg={6}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                     <Cselect
                       label={t("queryInfo.tier")}
                       options={tierOptions.map((item) => ({
@@ -1555,13 +1568,7 @@ export default function Page() {
                   </Col>
                 </Row>
                 <Row gutter={[12, 12]} className="custom-row">
-                  <Col
-                    xs={24}
-                    sm={12}
-                    md={12}
-                    lg={12}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                     <Cselect
                       label={t("queryInfo.region")}
                       value={regionValue}
@@ -1570,13 +1577,7 @@ export default function Page() {
                       allowClear
                     />
                   </Col>
-                  <Col
-                    xs={24}
-                    sm={12}
-                    md={12}
-                    lg={12}
-                    className="custom-col"
-                  >
+                  <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                     <Cselect
                       label={t("queryInfo.equipment")}
                       value={equipmentValue}
@@ -1603,7 +1604,9 @@ export default function Page() {
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
-                      onSelectionChanged={() => handleSelectionChanged(gridRef2)}
+                      onSelectionChanged={() =>
+                        handleSelectionChanged(gridRef2)
+                      }
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   </Col>
@@ -1631,7 +1634,10 @@ export default function Page() {
                 <div className="right">
                   <div className="wrapper">
                     <div className="left">
-                      <Card className="card" title={t("commandInfo.commandInfo")}>
+                      <Card
+                        className="card"
+                        title={t("commandInfo.commandInfo")}
+                      >
                         <Row gutter={[12, 12]} className="custom-row">
                           <Col
                             xs={24}
@@ -1665,14 +1671,26 @@ export default function Page() {
                               }
                             />
                           </Col>
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.carrier")}
                               name="OprID"
                               value={containerDetailSelected?.oprCd ?? ""}
                             />
                           </Col>
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.cargo")}
                               name="cargo"
@@ -1691,7 +1709,9 @@ export default function Page() {
                             <CInputLabel
                               label={t("commandInfo.etb")}
                               name="etb"
-                              value={formatDateTime(containerDetailSelected?.etb)}
+                              value={formatDateTime(
+                                containerDetailSelected?.etb
+                              )}
                             />
                           </Col>
                           <Col
@@ -1704,7 +1724,9 @@ export default function Page() {
                             <CInputLabel
                               label={t("commandInfo.etd")}
                               name="etd"
-                              value={formatDateTime(containerDetailSelected?.etd)}
+                              value={formatDateTime(
+                                containerDetailSelected?.etd
+                              )}
                             />
                           </Col>
                         </Row>
@@ -1762,7 +1784,9 @@ export default function Page() {
                             <CInputLabel
                               label={t("commandInfo.orderCreationDate")}
                               name="IssueDate"
-                              value={formatDateTime(containerDetailSelected?.issueDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.issueDate
+                              )}
                             />
                           </Col>
                           <Col
@@ -1775,7 +1799,9 @@ export default function Page() {
                             <CInputLabel
                               label={t("commandInfo.orderDeadlineDate")}
                               name="orderDeadlineDate"
-                              value={formatDateTime(containerDetailSelected?.issueDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.issueDate
+                              )}
                             />
                           </Col>
                         </Row>
@@ -1803,33 +1829,59 @@ export default function Page() {
                             <CInputLabel
                               label={t("commandInfo.electronicDeadlineDate")}
                               name="electronicDeadlineDate"
-                              value={formatDateTime(containerDetailSelected?.expDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.expDate
+                              )}
                             />
                           </Col>
                         </Row>
                         <Row gutter={[12, 12]} className="custom-row">
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.class")}
                               name="class"
                               value={containerDetailSelected?.class ?? ""}
                             />
                           </Col>
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.unno")}
                               name="unno"
                               value={containerDetailSelected?.unno ?? ""}
                             />
                           </Col>
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.ventilation")}
                               name="ventilation"
                               value={containerDetailSelected?.vent ?? ""}
                             />
                           </Col>
-                          <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                          <Col
+                            xs={24}
+                            sm={6}
+                            md={6}
+                            lg={6}
+                            className="custom-col"
+                          >
                             <CInputLabel
                               label={t("commandInfo.unit")}
                               name="unit"
@@ -1943,7 +1995,9 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.truckNo")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
@@ -1994,7 +2048,9 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.remoocNumber")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
@@ -2030,7 +2086,9 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.tldk")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
@@ -2059,7 +2117,9 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.ttcpDk")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
@@ -2080,7 +2140,6 @@ export default function Page() {
                           </Col>
                         </Row>
                         <Row gutter={[12, 12]} className="custom-row">
-
                           <Col
                             xs={24}
                             sm={12}
@@ -2092,7 +2151,9 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.remoocWeight")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
@@ -2121,14 +2182,16 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.ttcpRemooc")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
+                                  <span
+                                    style={{ color: "red", marginLeft: "4px" }}
+                                  >
                                     *
                                   </span>
                                 </>
                               }
                               name="ttcpRemooc"
                               value={
-                                containerDetailSelected?.allowedRoomocWeight ??
+                                containerDetailSelected?.allowedRomoocWeight ??
                                 ""
                               }
                               onChange={(e) => {
@@ -2153,13 +2216,12 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.tractorRegistrationDeadline")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
-                                    *
-                                  </span>
                                 </>
                               }
                               name="tractorRegistrationDeadline"
-                              value={formatDateTime(containerDetailSelected?.trailerDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.trailerDate
+                              )}
                             />
                           </Col>
                           <Col
@@ -2173,13 +2235,12 @@ export default function Page() {
                               label={
                                 <>
                                   {t("vehicleInfo.remoocRegistrationDeadline")}
-                                  <span style={{ color: "red", marginLeft: "4px" }}>
-                                    *
-                                  </span>
                                 </>
                               }
                               name="remoocRegistrationDeadline"
-                              value={formatDateTime(containerDetailSelected?.romoocDate)}
+                              value={formatDateTime(
+                                containerDetailSelected?.romoocDate
+                              )}
                             />
                           </Col>
                         </Row>
@@ -2268,7 +2329,7 @@ export default function Page() {
 
                                   if (
                                     containerDetailSelected?.cjModeCd ===
-                                    "TRAR" &&
+                                      "TRAR" &&
                                     value &&
                                     containerDetailSelected
                                   ) {
@@ -2343,7 +2404,6 @@ export default function Page() {
                           </Col>
                         </Row>
                       </Card>
-
                     </div>
                   </div>
                 </div>

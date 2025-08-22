@@ -9,6 +9,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import useSocket from "@/hooks/useSocket";
 import {
   changeJobPosition,
   changeJobPositionDaoChuyen,
@@ -46,7 +47,6 @@ import { IoFilter } from "react-icons/io5";
 import BayMap from "./components/BayMap";
 import SearchContKeyboard from "./components/SearchCont";
 import "./index.scss";
-import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 
 interface ContainerData {
   id: string;
@@ -142,6 +142,7 @@ function CHE() {
   // Filter modal state
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<string>(t("all"));
+  const socket = useSocket();
 
   // Auto-scaling for renderBayMap inside content3
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -155,35 +156,27 @@ function CHE() {
     height: 0,
   });
 
-  const boardCastQuickSearch = useBroadcastChannel<any>("CREATE_YARDJOB");
-
   useEffect(() => {
-    if (boardCastQuickSearch.message) {
+    const handleDataYardJob = (data: any) => {
       console.log("Eq, Block, Bay:", equip, block, bay);
-      const { equNo, cBlock } = boardCastQuickSearch.message.extraInfo;
-      if (equNo === equip && cBlock === block?.location) {
-        setFilteredJobs((prev) => ({
-          ...prev,
-          jobList: [
-            ...prev.jobList,
-            boardCastQuickSearch.message.containerData,
-          ],
-        }));
-        console.log(
-          "Received broadcast message:",
-          boardCastQuickSearch.message.containerData
-        );
-      } else if (equNo === equip && isAutoGetJob) {
-        setFilteredJobs((prev) => ({
-          ...prev,
-          jobList: [
-            ...prev.jobList,
-            boardCastQuickSearch.message.containerData,
-          ],
-        }));
+      if (data) {
+        const { equNo, cBlock } = data.extraInfo;
+        if (equNo === equip && cBlock === block?.location) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+          console.log("Received broadcast message:", data.containerData);
+        } else if (equNo === equip && isAutoGetJob) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+        }
       }
-    }
-  }, [boardCastQuickSearch.message]);
+    };
+    socket.on("CREATE_YARDJOB", handleDataYardJob);
+  }, [socket.connect, block, equip, bay, isAutoGetJob]);
 
   const updateScale = useCallback(() => {
     const containerEl = containerRef.current;
