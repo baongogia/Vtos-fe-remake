@@ -46,6 +46,7 @@ import { IoFilter } from "react-icons/io5";
 import BayMap from "./components/BayMap";
 import SearchContKeyboard from "./components/SearchCont";
 import "./index.scss";
+import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
 
 interface ContainerData {
   id: string;
@@ -153,6 +154,36 @@ function CHE() {
     width: 0,
     height: 0,
   });
+
+  const boardCastQuickSearch = useBroadcastChannel<any>("CREATE_YARDJOB");
+
+  useEffect(() => {
+    if (boardCastQuickSearch.message) {
+      console.log("Eq, Block, Bay:", equip, block, bay);
+      const { equNo, cBlock } = boardCastQuickSearch.message.extraInfo;
+      if (equNo === equip && cBlock === block?.location) {
+        setFilteredJobs((prev) => ({
+          ...prev,
+          jobList: [
+            ...prev.jobList,
+            boardCastQuickSearch.message.containerData,
+          ],
+        }));
+        console.log(
+          "Received broadcast message:",
+          boardCastQuickSearch.message.containerData
+        );
+      } else if (equNo === equip && isAutoGetJob) {
+        setFilteredJobs((prev) => ({
+          ...prev,
+          jobList: [
+            ...prev.jobList,
+            boardCastQuickSearch.message.containerData,
+          ],
+        }));
+      }
+    }
+  }, [boardCastQuickSearch.message]);
 
   const updateScale = useCallback(() => {
     const containerEl = containerRef.current;
