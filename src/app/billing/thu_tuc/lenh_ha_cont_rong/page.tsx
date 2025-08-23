@@ -71,7 +71,7 @@ export default function LenhCapCongRong() {
       issueDate: formatDateTime(f.issueDate),
       expiryDate: formatDateOnly(f.expDate),
       deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.bookingNo || "",
+      billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       validTo: formatDateOnly(f.expDate),
       vesselName: f.shipName || "",
       voyageNo: f.imExVoy || "",
@@ -124,7 +124,7 @@ export default function LenhCapCongRong() {
 
     return {
       soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.bookingNo || "",
+      soBillBooking: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       phuongAn: f.dMethodCd || "",
       kieuThanhToan: paymentLabel,
       hangKhaiThac: f.oprCode || "",

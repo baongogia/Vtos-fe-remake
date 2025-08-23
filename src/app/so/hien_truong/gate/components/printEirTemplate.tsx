@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import "./printEirTemplate.scss";
+import dayjs from "dayjs";
 
 const sampleEirData = {
   eirNo: "EIR20250822",
@@ -141,7 +142,13 @@ const PrintAllTemplates = React.forwardRef<
             <span className="label-bold">
               Ngày lệnh <em>(Eir Date):</em>
             </span>{" "}
-            <span className="value">{issueDate}</span>
+            <span className="value">
+              {issueDate
+                ? dayjs(issueDate, ["DD/MM/YYYY", "DD/MM/YYYY HH:mm"]).format(
+                    "DD/MM/YYYY HH:mm:ss"
+                  )
+                : ""}
+            </span>
           </div>
           <div className="info-row">
             <span className="label-bold">
@@ -186,7 +193,16 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Lưu bãi đến ngày:</span>{" "}
-                <span className="value">{expDate}</span>
+                <span className="value">
+                  <span className="value">
+                    {expDate
+                      ? dayjs(expDate, [
+                          "DD/MM/YYYY",
+                          "DD/MM/YYYY HH:mm",
+                        ]).format("DD/MM/YYYY HH:mm:ss")
+                      : ""}
+                  </span>
+                </span>
               </div>
             </div>
           </div>
