@@ -57,6 +57,7 @@ import { checkGatePos } from "@/services/so/api";
 import { useReactToPrint } from "react-to-print";
 import "./style.scss";
 import { PrintAllTemplates } from "./components/printEirTemplate";
+import useSocket from "@/hooks/useSocket";
 
 type ContainerInOutInfo = {
   id: string;
@@ -111,7 +112,7 @@ export default function Page() {
   const [form] = Form.useForm();
   const t = useTranslations("Gate");
   const mes = useTranslations("HandleNotion");
-
+  const socket = useSocket();
   const formatDateTime = (iso?: string | null) => {
     if (!iso) return "";
     const d = new Date(iso);
@@ -153,6 +154,19 @@ export default function Page() {
   >([]);
 
   const { userProfile } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    const handleSuccess = (data: any) => {
+      if (data && selectedGate.includes("OUT")) {
+        handleFetchGate();
+      }
+    };
+    socket.on("GATE_IN_SUCCESS", handleSuccess);
+
+    return () => {
+      socket.off("GATE_IN_SUCCESS", handleSuccess);
+    };
+  }, [socket.connect, selectedGate]);
 
   // Add responsive state
   const [isMobile, setIsMobile] = useState(false);

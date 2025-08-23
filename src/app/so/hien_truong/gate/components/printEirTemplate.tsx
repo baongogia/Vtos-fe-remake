@@ -233,7 +233,7 @@ const PrintAllTemplates = React.forwardRef<
             </div>
           </div>
 
-          <div className="content-row row-two">
+          <div className="content-row row-three">
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Tàu/chuyến:</span>{" "}
@@ -242,6 +242,8 @@ const PrintAllTemplates = React.forwardRef<
               <div className="field-sublabel">
                 <em>Vessel/Voyage:</em>
               </div>
+            </div>
+            <div className="field-group">
             </div>
             <div className="field-group">
               <div className="field-line">
