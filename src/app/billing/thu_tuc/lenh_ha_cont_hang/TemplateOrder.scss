@@ -162,7 +162,6 @@
         .field-group:last-child {
           text-align: center;
           transform: translateX(1px);
-          padding-right: 0px; // chừa chỗ cho .storage-note góc phải
         }
       }
 
@@ -170,7 +169,7 @@
       &.row-three {
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
-        gap: 15px;
+        gap: 5px;
 
         .field-group:first-child {
           justify-self: start;
@@ -222,9 +221,6 @@
         }
 
         .storage-note {
-          position: absolute;
-          right: 0;
-          top: 0;
           text-align: right;
           font-size: 11px;
           line-height: 1.1;
@@ -355,7 +351,6 @@
 
     .form-row {
       display: flex;
-      gap: 15px;
       margin-bottom: 10px;
       align-items: center;
 

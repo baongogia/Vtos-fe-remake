@@ -18,6 +18,7 @@ interface OrderData {
   orderCode?: string;
   issueDate?: string;
   expiryDate?: string;
+  expPluginDate?:string;
   deliverTo?: string;
   invoiceNo?: string;
   voyage?: string;
@@ -47,7 +48,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
     const {
       orderCode = "",
       issueDate = "",
-      expiryDate = "",
+      // expiryDate = "",
       deliverTo = "",
       invoiceNo = "",
       voyage = "",
@@ -63,6 +64,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       operator = "",
       localForeign = "",
       placeStopOff = "",
+      expPluginDate = "",
     } = data;
 
     return (
@@ -118,9 +120,9 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
           </div>
           <div className="info-row">
             <span className="label-bold">
-              Hạn lệnh <em>(Plug exp. date):</em>
+              Hạn điện <em>(Plug exp. date):</em>
             </span>{" "}
-            <span className="value">{expiryDate}</span>
+            <span className="value">{expPluginDate}</span>
           </div>
         </div>
 
@@ -139,7 +141,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             </div>
           </div>
 
-          <div className="content-row row-two">
+          <div className="content-row row-three">
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Số vận đơn/ Số Booking:</span>{" "}
@@ -155,7 +157,16 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{validTo}</span>
               </div>
               <div className="field-sublabel">
-                <em>Valid to:</em> <span className="value">Lưu cont:</span>
+                <em>Valid to:</em>
+              </div>
+            </div>
+            <div className="field-group">
+              <div className="field-line">
+                <span className="label">Lưu bãi:</span>{" "}
+                <span className="value">{expPluginDate}</span>
+              </div>
+              <div className="field-sublabel">
+                <em>Lưu cont:</em>
               </div>
             </div>
           </div>

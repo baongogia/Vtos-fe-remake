@@ -4,6 +4,8 @@ import React from "react";
 import { QRCode } from "antd";
 import "./TemplateOrder.scss";
 import { PrintOrderItem } from "@/model/billing/printOrder";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/RootReducer";
 
 interface ContainerInfo {
   cntrNo: string;
@@ -18,7 +20,7 @@ interface ContainerInfo {
 interface OrderData {
   orderCode?: string;
   issueDate?: string;
-  expiryDate?: string;
+  // expiryDate?: string;
   deliverTo?: string;
   invoiceNo?: string;
   voyage?: string;
@@ -37,6 +39,8 @@ interface OrderData {
   operator?: string;
   localForeign?: string;
   placeStopOff?: string;
+  expPluginDate?: string;
+  expDate?:string;
   raw?: PrintOrderItem; // để giữ nguyên một record nếu cần render thêm
 }
 
@@ -46,10 +50,33 @@ interface TemplateOrderProps {
 
 const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
   ({ data = {} }, ref) => {
+    const { userProfile } = useSelector((state: RootState) => state.auth);
+
+    // Hàm format date thành YYYY-MM-DD HH:mm:ss
+    const formatDateTime = (dateString?: string) => {
+      if (!dateString) return "";
+      try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      } catch {
+        return dateString;
+      }
+    };
+
     const {
       orderCode = "",
       issueDate = "",
-      expiryDate = "",
+      // expiryDate = "",
+      expPluginDate,
       deliverTo = "",
       invoiceNo = "",
       voyage = "",
@@ -58,13 +85,14 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       containers = [],
       signaturePersonName = "",
       billBookingNo = "",
-      validTo = "",
+      // validTo = "",
       vesselName = "",
       voyageNo = "",
       etaEtd = "",
       operator = "",
       localForeign = "",
       placeStopOff = "",
+      expDate= "",
     } = data;
 
     return (
@@ -116,13 +144,13 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <span className="label-bold">
               Ngày lệnh <em>(Issue Date):</em>
             </span>{" "}
-            <span className="value">{issueDate}</span>
+            <span className="value">{formatDateTime(issueDate)}</span>
           </div>
           <div className="info-row">
             <span className="label-bold">
-              Hạn lệnh <em>(Plug exp. date):</em>
+              Hạn điện <em>(Plug exp. date):</em>
             </span>{" "}
-            <span className="value">{expiryDate}</span>
+            <span className="value">{formatDateTime(expPluginDate)}</span>
           </div>
         </div>
 
@@ -153,15 +181,12 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             </div>
             <div className="field-group">
               <div className="field-line">
-                <span className="label">Giá trị đến:</span>{" "}
-                <span className="value">{validTo}</span>
+                <span className="label">Giá trị đến:</span>
+                <span className="value">Lưu bãi: {formatDateTime(expDate)}</span>
               </div>
               <div className="field-sublabel">
                 <em>Valid to:</em>
-              </div>
-              <div className="storage-note">
-                <div>Lưu bãi:</div>
-                <div>Lưu cont:</div>
+                <span className="value">Lưu cont: </span>
               </div>
             </div>
           </div>
@@ -189,7 +214,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Ngày đến/ đi:</span>{" "}
-                <span className="value">{etaEtd}</span>
+                <span className="value">{formatDateTime(etaEtd)}</span>
               </div>
               <div className="field-sublabel">
                 <em>ETA / ETD:</em>
@@ -330,7 +355,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
           <div className="signature-section">
             <div className="signature-label">Người phát hành</div>
             <div className="signature-name">
-              <strong>{signaturePersonName}</strong>
+              <strong>{userProfile?.userName || signaturePersonName}</strong>
             </div>
           </div>
         </div>
