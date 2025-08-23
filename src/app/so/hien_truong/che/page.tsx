@@ -176,6 +176,10 @@ function CHE() {
       }
     };
     socket.on("CREATE_YARDJOB", handleDataYardJob);
+
+    return () => {
+      socket.off("CREATE_YARDJOB", handleDataYardJob);
+    };
   }, [socket.connect, block, equip, bay, isAutoGetJob]);
 
   const updateScale = useCallback(() => {
