@@ -231,6 +231,7 @@
         padding: 0;
         min-height: 28px !important;
         animation: fadeInDown 0.5s;
+
         .ant-card-head-wrapper {
           width: 100%;
           display: flex;
@@ -239,6 +240,7 @@
           position: relative;
           min-height: 28px !important;
         }
+
         .ant-card-head-title {
           width: 100%;
           text-align: center;
@@ -247,6 +249,7 @@
           justify-content: center;
           margin: 0 auto;
         }
+
         .ant-card-extra {
           position: absolute;
           right: 8px;
@@ -372,7 +375,7 @@
         background: #f5faff;
         color: #1976d2;
         animation: fadeIn 0.7s;
-        
+
         .ant-tabs-tab {
           padding: 6px !important;
         }
@@ -404,7 +407,7 @@
     .gate-actions {
       .ant-btn {
         transition: all 0.3s ease;
-        
+
         &:nth-child(1) {
           &:hover {
             background: #1976d2 !important;
@@ -412,13 +415,13 @@
             border-color: #1976d2 !important;
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
-            
+
             svg {
               color: white !important;
             }
           }
         }
-        
+
         // Print button hover
         &:nth-child(2) {
           &:hover {
@@ -427,13 +430,13 @@
             border-color: #ff9800 !important;
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
-            
+
             svg {
               color: white !important;
             }
           }
         }
-        
+
         // Search button hover
         &:nth-child(3) {
           &:hover {
@@ -442,13 +445,13 @@
             border-color: #4caf50 !important;
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
-            
+
             svg {
               color: white !important;
             }
           }
         }
-        
+
         // Blacklist button hover
         &:nth-child(4) {
           &:hover {
@@ -457,13 +460,13 @@
             border-color: #f44336 !important;
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
-            
+
             svg {
               color: white !important;
             }
           }
         }
-        
+
         // Open gate button hover
         &:nth-child(5) {
           &:hover {
@@ -472,7 +475,7 @@
             border-color: #20c997 !important;
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(32, 201, 151, 0.4);
-            
+
             svg {
               color: white !important;
             }
@@ -608,14 +611,15 @@
     }
   }
 }
-.padding12{
+
+.padding12 {
   padding: 12px !important;
 }
 
 // CSS hover cho nút chọn cổng
 .select-gate-button {
   transition: all 0.3s ease !important;
-  
+
   &:hover {
     background: linear-gradient(135deg, #c0392b, #a93226) !important;
     transform: translateY(-1px) !important;
@@ -967,5 +971,21 @@
 
   div[style*="overflow"] {
     overflow: visible !important;
+  }
+}
+
+// CSS cho nút Qua cổng
+.gate-pass-button {
+  &:hover {
+    background: linear-gradient(135deg, #1e7e34, #1a6b2e) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4) !important;
+  }
+
+  &:active {
+    background: linear-gradient(135deg, #155724, #0f4c1a) !important;
+    transform: translateY(0) !important;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
   }
 }
