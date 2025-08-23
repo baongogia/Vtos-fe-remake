@@ -842,6 +842,7 @@ export default function Page() {
       if (selectedGate.includes("IN")) {
         await saveGateIn(data);
         printLocationSlip(currentDetail, userProfile);
+        await handleFetchGate();
       } else if (selectedGate.includes("OUT")) {
         await saveGateOut(currentDetail.id, data);
         const newEirData: EirData = {
@@ -898,6 +899,7 @@ export default function Page() {
         // Default to saveGateIn if neither IN nor OUT is found
         await saveGateIn(data);
         printLocationSlip(currentDetail, userProfile);
+        await handleFetchGate();
       }
 
       showSuccess(t("printLocationSuccess"));
