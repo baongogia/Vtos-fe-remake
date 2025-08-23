@@ -5,12 +5,12 @@ import dayjs from "dayjs";
 
 const sampleEirData = {
   eirNo: "EIR20250822",
-  issueDate: "22/08/2025",
-  expDate: "25/08/2025",
+  issueDate: "2025-08-22T00:00:00",
+  expDate: "2025-08-25T00:00:00",
   invoiceNo: "INV20250822",
   bookingNo: "BL123456789",
   fpod: "Hải Phòng",
-  transist: "28/08/2025",
+  transist: "2025-08-28T00:00:00",
   shipCD: "5ANHEMSIEUNHAN",
   imVoy: "5DDW",
   exVoy: "5DQ",
@@ -20,7 +20,7 @@ const sampleEirData = {
   cTier: "1",
   cjModeCd: "Hạ bãi",
   shipperName: "Công ty TNHH Vận tải ABC",
-  expPluginDate: "22/08/2025 - 23/08/2025",
+  expPluginDate: "2025-08-22T00:00:00",
   cntrNo: "TGHU1234567",
   isoSztp: "40HC",
   oprCd: "VINALINES",
@@ -33,8 +33,8 @@ const sampleEirData = {
   temp: "",
   truckNo: "51C-12345",
   trailersNumber: "R12345",
-  timeIn: "22/08/2025 08:30",
-  timeOut: "22/08/2025 09:45",
+  timeIn: "2025-08-22T08:30:00",
+  timeOut: new Date().toISOString(),
   note: "Không rách vỏ",
   retLocation: "HAI PHONG",
   oogTop: "",
@@ -143,11 +143,7 @@ const PrintAllTemplates = React.forwardRef<
               Ngày lệnh <em>(Eir Date):</em>
             </span>{" "}
             <span className="value">
-              {issueDate
-                ? dayjs(issueDate, ["DD/MM/YYYY", "DD/MM/YYYY HH:mm"]).format(
-                    "DD/MM/YYYY HH:mm:ss"
-                  )
-                : ""}
+              {issueDate ? dayjs(issueDate).format("DD/MM/YYYY HH:mm:ss") : ""}
             </span>
           </div>
           <div className="info-row">
@@ -178,7 +174,12 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Lưu cont đến ngày:</span>{" "}
-                <span className="value">{expPluginDate}</span>
+                <span className="value">
+                  {" "}
+                  {expPluginDate
+                    ? dayjs(expPluginDate).format("DD/MM/YYYY HH:mm:ss")
+                    : ""}
+                </span>
               </div>
             </div>
             <div className="field-group">
@@ -196,10 +197,7 @@ const PrintAllTemplates = React.forwardRef<
                 <span className="value">
                   <span className="value">
                     {expDate
-                      ? dayjs(expDate, [
-                          "DD/MM/YYYY",
-                          "DD/MM/YYYY HH:mm",
-                        ]).format("DD/MM/YYYY HH:mm:ss")
+                      ? dayjs(expDate).format("DD/MM/YYYY HH:mm:ss")
                       : ""}
                   </span>
                 </span>
@@ -272,7 +270,7 @@ const PrintAllTemplates = React.forwardRef<
                 <em>Size</em>
               </th>
               <th className="col-operator">
-                Kích cỡ
+                Hãng khai thác
                 <br />
                 <em>Operator</em>
               </th>
@@ -392,7 +390,11 @@ const PrintAllTemplates = React.forwardRef<
                 <div>
                   <p>
                     Thời gian xe vào cổng (Tractor In-Gate Time):{" "}
-                    <strong>{timeIn}</strong>
+                    <strong>
+                      {timeIn
+                        ? dayjs(timeIn).format("DD/MM/YYYY HH:mm:ss")
+                        : dayjs().format("DD/MM/YYYY HH:mm:ss")}
+                    </strong>
                   </p>
                 </div>
               </td>
@@ -400,7 +402,12 @@ const PrintAllTemplates = React.forwardRef<
                 <div>
                   <p>
                     Thời gian xe ra cổng (Tractor Out-Gate Time):{" "}
-                    <strong>{timeOut}</strong>
+                    <strong>
+                      {" "}
+                      {timeOut
+                        ? dayjs(timeOut).format("DD/MM/YYYY HH:mm:ss")
+                        : dayjs().format("DD/MM/YYYY HH:mm:ss")}
+                    </strong>
                   </p>
                 </div>
               </td>

@@ -178,7 +178,8 @@ export default function Page() {
   >([]);
   const [contStatusKey, setContStatusKey] = useState<number>(0);
   const [openModal, setOpenModal] = useState(true);
-  const [lastProcessedContainer, setLastProcessedContainer] = useState<string>("");
+  const [lastProcessedContainer, setLastProcessedContainer] =
+    useState<string>("");
   const [showContainerList, setShowContainerList] = useState(true);
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
@@ -847,8 +848,7 @@ export default function Page() {
         await saveGateOut(currentDetail.id, data);
         const newEirData: EirData = {
           eirNo: currentDetail.eirNo || "",
-          issueDate:
-            currentDetail.issueDate || new Date().toLocaleDateString("vi-VN"),
+          issueDate: currentDetail.issueDate || new Date().toISOString(),
           expDate: currentDetail.expDate || "",
           invoiceNo: currentDetail.invoiceNo || "",
           bookingNo: currentDetail.bookingNo || "",
@@ -865,8 +865,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-                ? "Trả rỗng"
-                : currentDetail.cjModeName || "",
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -882,7 +882,7 @@ export default function Page() {
           truckNo: currentDetail.truckNo || "",
           trailersNumber: currentDetail.trailersNumber || "",
           timeIn: currentDetail.timeIn || "",
-          timeOut: currentDetail.timeOut || new Date().toLocaleString("vi-VN"),
+          timeOut: currentDetail.timeOut || new Date().toISOString(),
           note: currentDetail.note || "",
           retLocation: currentDetail.retLocation || "",
           oogTop: currentDetail.oogTop || "",
@@ -927,7 +927,8 @@ export default function Page() {
 
           if (truckNo) {
             updates.trailerWeight = weightData.trailerWeight || "";
-            updates.allowedTrailerWeight = weightData.allowedTrailerWeight || "";
+            updates.allowedTrailerWeight =
+              weightData.allowedTrailerWeight || "";
             updates.trailersNumber = weightData.rmNo || "";
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
@@ -1031,14 +1032,7 @@ export default function Page() {
       }
     };
     run();
-  }, [
-    selectedBlock,
-    selectedBay,
-    selectedRow,
-    selectedTier,
-    selectedGate,
-    t,
-  ]);
+  }, [selectedBlock, selectedBay, selectedRow, selectedTier, selectedGate, t]);
 
   // useLayoutEffect(() => {
   //   if (tabBarRef.current) {
@@ -1610,13 +1604,29 @@ export default function Page() {
                 <Card className="card container-list-card">
                   <Row>
                     <Col span={24}>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          alignItems: "center",
+                        }}
+                      >
                         <Button
                           type="primary"
-                          onClick={() => setShowContainerList(!showContainerList)}
-                          icon={showContainerList ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                          onClick={() =>
+                            setShowContainerList(!showContainerList)
+                          }
+                          icon={
+                            showContainerList ? (
+                              <EyeInvisibleOutlined />
+                            ) : (
+                              <EyeOutlined />
+                            )
+                          }
                         >
-                          {showContainerList ? 'Ẩn danh sách' : 'Hiện danh sách'}
+                          {showContainerList
+                            ? "Ẩn danh sách"
+                            : "Hiện danh sách"}
                         </Button>
                       </div>
                       {showContainerList && (
@@ -1631,7 +1641,9 @@ export default function Page() {
                             placeholder: mes("search"),
                             onInput: onFilterTextBoxChanged,
                           }}
-                          gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
+                          gridRef={
+                            gridRef2 as React.RefObject<AgGridReact<any>>
+                          }
                           rowSelection="single"
                           columnFlex={1}
                           // onSelectionChanged={() =>
@@ -1795,7 +1807,6 @@ export default function Page() {
                     </Col>
                   </Row>
                 </Card>
-
               </div>
             ) : null}
           </div>
@@ -1942,7 +1953,9 @@ export default function Page() {
                               <CInputLabel
                                 label={t("commandInfo.solution")}
                                 name="CJModeName"
-                                value={containerDetailSelected?.cjModeName || ""}
+                                value={
+                                  containerDetailSelected?.cjModeName || ""
+                                }
                               />
                             </Col>
                             <Col
@@ -2431,20 +2444,34 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Form.Item name="tractorRegistrationDeadline" style={{ margin: 0 }}>
+                              <Form.Item
+                                name="tractorRegistrationDeadline"
+                                style={{ margin: 0 }}
+                              >
                                 <CdatePicker
                                   style={{ width: "100%" }}
                                   label={
                                     <>
-                                      {t("vehicleInfo.tractorRegistrationDeadline")}
-                                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                                      {t(
+                                        "vehicleInfo.tractorRegistrationDeadline"
+                                      )}
+                                      <span
+                                        style={{
+                                          color: "red",
+                                          marginLeft: "4px",
+                                        }}
+                                      >
+                                        *
+                                      </span>
                                     </>
                                   }
                                   format="YYYY-MM-DD HH:mm:ss"
-                                  value={formContainer.getFieldValue("tractorRegistrationDeadline")}
+                                  value={formContainer.getFieldValue(
+                                    "tractorRegistrationDeadline"
+                                  )}
                                   onChange={(value) => {
                                     formContainer.setFieldsValue({
-                                      tractorRegistrationDeadline: value
+                                      tractorRegistrationDeadline: value,
                                     });
                                   }}
                                 />
@@ -2457,20 +2484,34 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Form.Item name="remoocRegistrationDeadline" style={{ margin: 0 }}>
+                              <Form.Item
+                                name="remoocRegistrationDeadline"
+                                style={{ margin: 0 }}
+                              >
                                 <CdatePicker
                                   style={{ width: "100%" }}
                                   label={
                                     <>
-                                      {t("vehicleInfo.remoocRegistrationDeadline")}
-                                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                                      {t(
+                                        "vehicleInfo.remoocRegistrationDeadline"
+                                      )}
+                                      <span
+                                        style={{
+                                          color: "red",
+                                          marginLeft: "4px",
+                                        }}
+                                      >
+                                        *
+                                      </span>
                                     </>
                                   }
                                   format="YYYY-MM-DD HH:mm:ss"
-                                  value={formContainer.getFieldValue("remoocRegistrationDeadline")}
+                                  value={formContainer.getFieldValue(
+                                    "remoocRegistrationDeadline"
+                                  )}
                                   onChange={(value) => {
                                     formContainer.setFieldsValue({
-                                      remoocRegistrationDeadline: value
+                                      remoocRegistrationDeadline: value,
                                     });
                                   }}
                                 />
@@ -2564,7 +2605,7 @@ export default function Page() {
 
                                     if (
                                       containerDetailSelected?.cjModeCd ===
-                                      "TRAR" &&
+                                        "TRAR" &&
                                       value &&
                                       containerDetailSelected
                                     ) {
@@ -2659,7 +2700,9 @@ export default function Page() {
                           <Tooltip placement="bottom" title={t("openGate")}>
                             <Button
                               size="large"
-                              onClick={() => handleOpenGate(containerDetailSelected)}
+                              onClick={() =>
+                                handleOpenGate(containerDetailSelected)
+                              }
                               style={{
                                 height: 30,
                                 padding: "5px",
@@ -2670,7 +2713,8 @@ export default function Page() {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 gap: 8,
-                                background: "linear-gradient(135deg, #28a745, #20c997)",
+                                background:
+                                  "linear-gradient(135deg, #28a745, #20c997)",
                                 border: "2px solid #28a745",
                                 color: "white",
                                 boxShadow: "0 4px 12px rgba(40, 167, 69, 0.3)",
@@ -2678,10 +2722,13 @@ export default function Page() {
                                 cursor: "pointer",
                               }}
                               className="gate-pass-button"
-
                             >
                               <CgArrowRightR
-                                style={{ width: 18, height: 18, color: "white" }}
+                                style={{
+                                  width: 18,
+                                  height: 18,
+                                  color: "white",
+                                }}
                               />
                               {t("openGate")}
                             </Button>
@@ -2808,9 +2855,9 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                      // onSelectionChanged={() =>
-                      //   handleSelectionChanged(gridRef)
-                      // }
+                        // onSelectionChanged={() =>
+                        //   handleSelectionChanged(gridRef)
+                        // }
                       />
                     </div>
                   </Col>
@@ -2920,10 +2967,10 @@ export default function Page() {
                                   containerDetailSelected?.status === "L"
                                     ? "Hàng nội"
                                     : containerDetailSelected?.status === "F"
-                                      ? "Hàng ngoại"
-                                      : containerDetailSelected?.status === "E"
-                                        ? "Empty"
-                                        : containerDetailSelected?.status || ""
+                                    ? "Hàng ngoại"
+                                    : containerDetailSelected?.status === "E"
+                                    ? "Empty"
+                                    : containerDetailSelected?.status || ""
                                 }
                               />
                             </Form.Item>
@@ -3018,7 +3065,10 @@ export default function Page() {
                               name="temperature"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("temperature")} type="number" />
+                              <CInputLabel
+                                label={t("temperature")}
+                                type="number"
+                              />
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
@@ -3026,7 +3076,10 @@ export default function Page() {
                               name="sealNumber"
                               style={{ marginBottom: 0 }}
                             >
-                              <CInputLabel label={t("sealNumber")} type="number" />
+                              <CInputLabel
+                                label={t("sealNumber")}
+                                type="number"
+                              />
                             </Form.Item>
                           </Col>
                           <Col xs={24} sm={12} md={12} lg={12}>
