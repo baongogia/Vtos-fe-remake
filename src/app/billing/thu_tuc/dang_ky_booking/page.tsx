@@ -24,6 +24,7 @@ import { buildQuicksearchParams } from '@/utils/client/buildQuicksearchParams/bu
 export default function BookingRegistration() {
   const t = useTranslations("BookingRegistration");
   const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [selectedFromDate, setSelectedFromDate] = useState("");
   const [selectedToDate, setSelectedToDate] = useState("");
@@ -98,10 +99,16 @@ export default function BookingRegistration() {
             type: FilterOperationType.IContains,
             value: pod,
           });
+          if (fpod)
+            searchFilter.push({
+              key: "fpod",
+              type: FilterOperationType.IContains,
+              value: fpod,
+            });
         if (bookingType !== undefined) {
           searchFilter.push({
             key: "isAssignCntr",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.Eq,
             value: bookingType,
           });
         }
@@ -122,7 +129,7 @@ export default function BookingRegistration() {
         const allData = res.data.data;
         setRowData(allData);
         if (!allData || allData.length === 0) {
-          showWarning(t("noData"));
+          showWarning(mes("nofind"));
         } else {
           showSuccess(t("success"));
         }
@@ -318,6 +325,7 @@ export default function BookingRegistration() {
             }}
             bodyStyle={{
               padding: "24px 5px !important",
+              overflowY: "auto",
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

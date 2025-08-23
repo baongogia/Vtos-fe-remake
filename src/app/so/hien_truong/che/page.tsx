@@ -9,6 +9,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import useSocket from "@/hooks/useSocket";
 import {
   changeJobPosition,
   changeJobPositionDaoChuyen,
@@ -141,6 +142,7 @@ function CHE() {
   // Filter modal state
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<string>(t("all"));
+  const socket = useSocket();
 
   // Auto-scaling for renderBayMap inside content3
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -153,6 +155,28 @@ function CHE() {
     width: 0,
     height: 0,
   });
+
+  useEffect(() => {
+    const handleDataYardJob = (data: any) => {
+      console.log("Eq, Block, Bay:", equip, block, bay);
+      if (data) {
+        const { equNo, cBlock } = data.extraInfo;
+        if (equNo === equip && cBlock === block?.location) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+          console.log("Received broadcast message:", data.containerData);
+        } else if (equNo === equip && isAutoGetJob) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+        }
+      }
+    };
+    socket.on("CREATE_YARDJOB", handleDataYardJob);
+  }, [socket.connect, block, equip, bay, isAutoGetJob]);
 
   const updateScale = useCallback(() => {
     const containerEl = containerRef.current;

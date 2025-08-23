@@ -105,19 +105,19 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
     useEffect(() => {
-              setRowData((prevRowData) =>
-          prevRowData.map((row) => {
-            const itemId = getItemId(row);
-            const errorMessages = collectErrorMessagesForItem(itemId);
-            const hasErrors = errorMessages.length > 0;
-            return {
-              ...row,
-              errorMessages: errorMessages,
-              isError: hasErrors,
-              isSaved: !hasErrors,
-            };
-          })
-        );
+      setRowData((prevRowData) =>
+        prevRowData.map((row) => {
+          const itemId = getItemId(row);
+          const errorMessages = collectErrorMessagesForItem(itemId);
+          const hasErrors = errorMessages.length > 0;
+          return {
+            ...row,
+            errorMessages: errorMessages,
+            isError: hasErrors,
+            isSaved: !hasErrors,
+          };
+        })
+      );
     }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
     const gridRef = useRef<AgGridReact>(null);
@@ -402,11 +402,11 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         const { newValue, node } = event;
         const fieldName: any = event.colDef.field;
         const unitKey = event.data.unitKey;
-        
+
         // Chỉ validate các field required
         const requiredFields = [
           "cntrNo",
-          "bookingNo", 
+          "bookingNo",
           "localSztp",
           "oprCd",
           "status",
@@ -415,9 +415,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           "cargoTypeCD",
           "cmdWeight",
           "isLocal",
-          "cmdCd"
+          "cmdCd",
         ];
-        
+
         if (requiredFields.includes(fieldName)) {
           validateField(
             fieldName,

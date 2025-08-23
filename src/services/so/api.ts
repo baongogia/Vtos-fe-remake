@@ -330,6 +330,5 @@ export const changePos = (cntrId: string, data: any) => {
 // }
 
 export const checkGatePos = (block: string, bay: string, row: string, tier: string) => {
-  const params = new URLSearchParams({ block, bay, row, tier });
-  return api.get(`/v1/so/gate/check-gate-pos?${params.toString()}`, { validateStatus: () => true });
+  return api.get(`/v1/so/gate/check-gate-pos?block=${block}&bay=${bay}&row=${row}&tier=${tier}`);
 };

@@ -105,6 +105,8 @@ const YardJob: React.FC = () => {
     let cBlock = "";
     let cBay = "";
     const selectedRows = gridRef.current?.api.getSelectedRows();
+    if (!selectedRows || !selectedRows[0]?.cBlock || !selectedRows[0]?.cBay)
+      return;
     if (selectedRows && selectedRows.length > 0) {
       cBlock = selectedRows[0]?.cBlock || "";
       cBay = selectedRows[0]?.cBay || "";

@@ -871,7 +871,7 @@ function TrainSchedule() {
               <AgGridComponent
                 rowData={oprData}
                 columnDefs={columnDefs}
-                maxRowsVisible={9}
+                maxRowsVisible={1}
                 columnFlex={1}
                 gridRef={gridRef}
                 onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm

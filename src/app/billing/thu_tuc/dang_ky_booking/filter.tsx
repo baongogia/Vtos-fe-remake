@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { Button, Col, Form, Radio, Row } from "antd";
@@ -12,6 +12,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputShip from "@/components/chooseShip";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface FormValues {
   filterDateRange?: [dayjs.Dayjs, dayjs.Dayjs];
@@ -23,7 +24,6 @@ interface FormValues {
   pod?: string;
   fpod?: string;
   isAssignCntr?: boolean;
-  // bookingStatus?: string[]; // nếu cần
   cusName?: string;
   cargoType?: string;
 }
@@ -40,7 +40,6 @@ interface FilterProps {
   setSelectedPod: React.Dispatch<React.SetStateAction<string>>;
   setSelectedFpod: React.Dispatch<React.SetStateAction<string>>;
   setSelectedBookingType: React.Dispatch<React.SetStateAction<boolean>>;
-  // setSelectedBookingStatus: React.Dispatch<React.SetStateAction<string[]>>;
   setSelectedCusName?: React.Dispatch<React.SetStateAction<string>>; // optional
   setSelectedCargoType?: React.Dispatch<React.SetStateAction<string>>; // optional
 }
@@ -58,7 +57,6 @@ export default function FilterBooking(props: FilterProps) {
     setSelectedPod,
     setSelectedFpod,
     setSelectedBookingType,
-    // setSelectedBookingStatus,
     setSelectedCusName,
     setSelectedCargoType,
   } = props;
@@ -74,27 +72,56 @@ export default function FilterBooking(props: FilterProps) {
     { label: string; value: string }[]
   >([]);
   const [selectedShipName, setSelectedShipName] = useState<string>("");
+  const selectedOpr = Form.useWatch("oprCD", filterForm);
 
-  const fetchFilter = async () => {
+  const fetchOperatorFilter = async () => {
     try {
-      const searchFilter: any = [];
-      const resOpr = await getOperatorDropdown(searchFilter);
+      const searchFilterOperator: any = [];
+
+      const resOpr = await getOperatorDropdown(searchFilterOperator);
       setSelectOperatorOptions(resOpr.data.data || []);
 
-      const resSize = await getSizeDropdown(searchFilter);
-      setSelectSizeOptions(resSize.data.data || []);
     } catch (error) {
       console.error("Error fetching filter data:", error);
     }
   };
 
+  const fetchSizeFilter = useCallback(
+    async (
+      oprCD: any,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        const resSize = await getSizeDropdown(searchFilter);
+        const sorted = resSize.data.data
+          .slice()
+          .sort((a: { label: string }, b: { label: string }) =>
+            a.label.localeCompare(b.label, "vi")
+          );
+        setSelectSizeOptions(sorted || []);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    }, []);
+
   useEffect(() => {
-    fetchFilter();
-    // set initial form dateRange
+    fetchOperatorFilter();
     filterForm.setFieldsValue({
       filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
     });
   }, []);
+
+  useEffect(() => {
+    if (selectedOpr) {
+      fetchSizeFilter(selectedOpr);
+    }
+  }, [selectedOpr, fetchSizeFilter]);
 
   const toUtcStartOfDay = (d: dayjs.Dayjs) =>
     new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
@@ -118,12 +145,13 @@ export default function FilterBooking(props: FilterProps) {
     if (setSelectedCusName) setSelectedCusName(values.cusName || "");
     if (setSelectedCargoType) setSelectedCargoType(values.cargoType || "");
     setFilterAction(true);
+    console.log("selectSizeOptions", selectSizeOptions);
+
   };
 
   const handleSelectShip = (selectedShip: any) => {
     filterForm.setFieldsValue({ shipName: (selectedShip as any).shipName });
     setSelectedShipName(selectedShip.vessel.shipName);
-    console.log("shipName",selectedShip.vessel.shipName);
   };
 
 
@@ -134,6 +162,7 @@ export default function FilterBooking(props: FilterProps) {
         onFinish={onFinish}
         initialValues={{
           filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+          isAssignCntr: true,
         }}
       >
         <Row gutter={[16, 16]}>
@@ -159,10 +188,8 @@ export default function FilterBooking(props: FilterProps) {
 
           <Col span={24}>
             <Form.Item name="isAssignCntr" valuePropName="checked"
-              style={{    
+              style={{
                 width: "100%",
-                // display: "flex",
-                // justifyContent: "space-around"
               }}
             >
               <Radio.Group>
@@ -184,13 +211,13 @@ export default function FilterBooking(props: FilterProps) {
 
           <Col span={24}>
             <Form.Item name="oprCD">
-              <Cselect showSearch label={t("oprCD")} options={selectOperatorOptions} allowClear/>
+              <Cselect showSearch label={t("oprCD")} options={selectOperatorOptions} allowClear />
             </Form.Item>
           </Col>
 
           <Col span={24}>
             <Form.Item name="localSztp">
-              <Cselect showSearch label={t("localSztp")} options={selectSizeOptions} allowClear/>
+              <Cselect showSearch label={t("localSztp")} options={selectSizeOptions} allowClear />
             </Form.Item>
           </Col>
 
@@ -219,7 +246,7 @@ export default function FilterBooking(props: FilterProps) {
           <Col span={24}>
             <Form.Item
               name="cusName"
-              // rules={[{ required: true, message: t("ownerRequired") || "Owner bắt buộc" }]}
+            // rules={[{ required: true, message: t("ownerRequired") || "Owner bắt buộc" }]}
             >
               <CInputLabel label={t("owner")} />
             </Form.Item>
@@ -232,7 +259,7 @@ export default function FilterBooking(props: FilterProps) {
           </Col>
 
           <Col span={24}>
-          <div className="action-button">
+            <div className="action-button">
               <Button
                 className="query-btn"
                 type="primary"
@@ -250,7 +277,7 @@ export default function FilterBooking(props: FilterProps) {
                 <AiOutlineLoading3Quarters size={20} className="loading-icon" />
                 {t("query")}
               </Button>
-              </div>
+            </div>
           </Col>
         </Row>
       </Form>
