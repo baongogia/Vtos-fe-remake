@@ -167,7 +167,6 @@ export default function Page() {
       socket.off("GATE_IN_SUCCESS", handleSuccess);
     };
   }, [socket.connect, selectedGate]);
-
   // Add responsive state
   const [isMobile, setIsMobile] = useState(false);
 
@@ -195,6 +194,10 @@ export default function Page() {
   const [lastProcessedContainer, setLastProcessedContainer] =
     useState<string>("");
   const [showContainerList, setShowContainerList] = useState(true);
+  const [tractorRegistrationDeadline, setTractorRegistrationDeadline] = useState<any>(null);
+  const [remoocRegistrationDeadline, setRemoocRegistrationDeadline] = useState<any>(null);
+  const [vgmChecked, setVgmChecked] = useState<boolean>(false);
+  const [inspectionChecked, setInspectionChecked] = useState<boolean>(false);
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
@@ -879,8 +882,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-              ? "Trả rỗng"
-              : currentDetail.cjModeName || "",
+                ? "Trả rỗng"
+                : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -2458,38 +2461,29 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Form.Item
-                                name="tractorRegistrationDeadline"
-                                style={{ margin: 0 }}
-                              >
-                                <CdatePicker
-                                  style={{ width: "100%" }}
-                                  label={
-                                    <>
-                                      {t(
-                                        "vehicleInfo.tractorRegistrationDeadline"
-                                      )}
-                                      <span
-                                        style={{
-                                          color: "red",
-                                          marginLeft: "4px",
-                                        }}
-                                      >
-                                        *
-                                      </span>
-                                    </>
-                                  }
-                                  format="YYYY-MM-DD HH:mm:ss"
-                                  value={formContainer.getFieldValue(
-                                    "tractorRegistrationDeadline"
-                                  )}
-                                  onChange={(value) => {
-                                    formContainer.setFieldsValue({
-                                      tractorRegistrationDeadline: value,
-                                    });
-                                  }}
-                                />
-                              </Form.Item>
+                              <CdatePicker
+                                style={{ width: "100%" }}
+                                label={
+                                  <>
+                                    {t(
+                                      "vehicleInfo.tractorRegistrationDeadline"
+                                    )}
+                                    <span
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                format="YYYY-MM-DD HH:mm:ss"
+                                value={tractorRegistrationDeadline}
+                                onChange={(value) => {
+                                  setTractorRegistrationDeadline(value);
+                                }}
+                              />
                             </Col>
                             <Col
                               xs={24}
@@ -2498,38 +2492,29 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Form.Item
-                                name="remoocRegistrationDeadline"
-                                style={{ margin: 0 }}
-                              >
-                                <CdatePicker
-                                  style={{ width: "100%" }}
-                                  label={
-                                    <>
-                                      {t(
-                                        "vehicleInfo.remoocRegistrationDeadline"
-                                      )}
-                                      <span
-                                        style={{
-                                          color: "red",
-                                          marginLeft: "4px",
-                                        }}
-                                      >
-                                        *
-                                      </span>
-                                    </>
-                                  }
-                                  format="YYYY-MM-DD HH:mm:ss"
-                                  value={formContainer.getFieldValue(
-                                    "remoocRegistrationDeadline"
-                                  )}
-                                  onChange={(value) => {
-                                    formContainer.setFieldsValue({
-                                      remoocRegistrationDeadline: value,
-                                    });
-                                  }}
-                                />
-                              </Form.Item>
+                              <CdatePicker
+                                style={{ width: "100%" }}
+                                label={
+                                  <>
+                                    {t(
+                                      "vehicleInfo.remoocRegistrationDeadline"
+                                    )}
+                                    <span
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
+                                    >
+                                      *
+                                    </span>
+                                  </>
+                                }
+                                format="YYYY-MM-DD HH:mm:ss"
+                                value={remoocRegistrationDeadline}
+                                onChange={(value) => {
+                                  setRemoocRegistrationDeadline(value);
+                                }}
+                              />
                             </Col>
                           </Row>
                         </Card>
@@ -2619,7 +2604,7 @@ export default function Page() {
 
                                     if (
                                       containerDetailSelected?.cjModeCd ===
-                                        "TRAR" &&
+                                      "TRAR" &&
                                       value &&
                                       containerDetailSelected
                                     ) {
@@ -2696,7 +2681,12 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Checkbox>{t("checkInfo.vgm")}</Checkbox>
+                              <Checkbox
+                                checked={vgmChecked}
+                                onChange={(e) => setVgmChecked(e.target.checked)}
+                              >
+                                {t("checkInfo.vgm")}
+                              </Checkbox>
                             </Col>
                             <Col
                               xs={24}
@@ -2705,7 +2695,12 @@ export default function Page() {
                               lg={12}
                               className="custom-col"
                             >
-                              <Checkbox>{t("checkInfo.inspection")}</Checkbox>
+                              <Checkbox
+                                checked={inspectionChecked}
+                                onChange={(e) => setInspectionChecked(e.target.checked)}
+                              >
+                                {t("checkInfo.inspection")}
+                              </Checkbox>
                             </Col>
                           </Row>
                         </Card>
@@ -2869,9 +2864,9 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                        // onSelectionChanged={() =>
-                        //   handleSelectionChanged(gridRef)
-                        // }
+                      // onSelectionChanged={() =>
+                      //   handleSelectionChanged(gridRef)
+                      // }
                       />
                     </div>
                   </Col>
@@ -2981,10 +2976,10 @@ export default function Page() {
                                   containerDetailSelected?.status === "L"
                                     ? "Hàng nội"
                                     : containerDetailSelected?.status === "F"
-                                    ? "Hàng ngoại"
-                                    : containerDetailSelected?.status === "E"
-                                    ? "Empty"
-                                    : containerDetailSelected?.status || ""
+                                      ? "Hàng ngoại"
+                                      : containerDetailSelected?.status === "E"
+                                        ? "Empty"
+                                        : containerDetailSelected?.status || ""
                                 }
                               />
                             </Form.Item>
