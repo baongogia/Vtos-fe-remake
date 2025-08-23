@@ -249,7 +249,15 @@ export const printLocationSlip = (
             Phương án thực hiện:<br>
             <span class="label-english">(Transaction mode)</span>
           </div>
-          <div class="value">${containerDetail.cjModeCd || "N/A"}</div>
+          <div class="value">${
+            containerDetail.cjModeCd === "TRAR"
+              ? "Trả rỗng"
+              : containerDetail.cjModeCd === "HBAI"
+              ? "Hạ bãi"
+              : containerDetail.cjModeCd === "XGTH"
+              ? "Xuất gia thẳng"
+              : "Khác"
+          }</div>
         </div>
         <div class="field-row">
           <div class="label">
@@ -292,21 +300,21 @@ export const printLocationSlip = (
             Số Seal:<br>
             <span class="label-english">(SealNo)</span>
           </div>
-          <div class="value">${containerDetail.sealNo || "N/A"}</div>
+          <div class="value">${containerDetail.sealNo || ""}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Cảng dỡ/Cảng chuyển tải:<br>
             <span class="label-english">(POD)</span>
           </div>
-          <div class="value">${containerDetail.fpod || "N/A"}</div>
+          <div class="value">${containerDetail.fpod || ""}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Thiết bị nâng hạ:<br>
             <span class="label-english">(LOLO CHE)</span>
           </div>
-          <div class="value">${containerDetail.equNo || "N/A"}</div>
+          <div class="value">${containerDetail.equNo || ""}</div>
         </div>
         <div class="field-row">
           <div class="label">
@@ -314,7 +322,7 @@ export const printLocationSlip = (
             <span class="label-english">(Cargo Type)</span>
           </div>
           <div class="value cargo-type">${
-            containerDetail.cargoType || "General"
+            containerDetail.cargoType || ""
           }</div>
         </div>
         <div class="field-row">
