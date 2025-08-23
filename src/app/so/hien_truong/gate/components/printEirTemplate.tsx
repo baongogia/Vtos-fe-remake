@@ -20,7 +20,7 @@ const sampleEirData = {
   cTier: "1",
   cjModeCd: "Hạ bãi",
   shipperName: "Công ty TNHH Vận tải ABC",
-  expPluginDate: "2025-08-22T00:00:00 - 2025-08-23T00:00:00",
+  expPluginDate: "2025-08-22T00:00:00",
   cntrNo: "TGHU1234567",
   isoSztp: "40HC",
   oprCd: "VINALINES",
@@ -34,7 +34,7 @@ const sampleEirData = {
   truckNo: "51C-12345",
   trailersNumber: "R12345",
   timeIn: "2025-08-22T08:30:00",
-  timeOut: "2025-08-22T09:45:00",
+  timeOut: new Date().toISOString(),
   note: "Không rách vỏ",
   retLocation: "HAI PHONG",
   oogTop: "",
@@ -174,7 +174,12 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Lưu cont đến ngày:</span>{" "}
-                <span className="value">{expPluginDate}</span>
+                <span className="value">
+                  {" "}
+                  {expPluginDate
+                    ? dayjs(expPluginDate).format("DD/MM/YYYY HH:mm:ss")
+                    : ""}
+                </span>
               </div>
             </div>
             <div className="field-group">
