@@ -393,7 +393,7 @@ const PrintAllTemplates = React.forwardRef<
                     <strong>
                       {timeIn
                         ? dayjs(timeIn).format("DD/MM/YYYY HH:mm:ss")
-                        : ""}
+                        : dayjs().format("DD/MM/YYYY HH:mm:ss")}
                     </strong>
                   </p>
                 </div>
@@ -406,7 +406,7 @@ const PrintAllTemplates = React.forwardRef<
                       {" "}
                       {timeOut
                         ? dayjs(timeOut).format("DD/MM/YYYY HH:mm:ss")
-                        : ""}
+                        : dayjs().format("DD/MM/YYYY HH:mm:ss")}
                     </strong>
                   </p>
                 </div>
