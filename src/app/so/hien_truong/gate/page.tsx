@@ -176,6 +176,7 @@ export default function Page() {
   >([]);
   const [contStatusKey, setContStatusKey] = useState<number>(0);
   const [openModal, setOpenModal] = useState(true);
+  const [lastProcessedContainer, setLastProcessedContainer] = useState<string>("");
 
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
@@ -516,14 +517,14 @@ export default function Page() {
     },
   ];
 
-  const handleSelectionChanged = (
-    gridRefToUse?: React.RefObject<AgGridReact>
-  ) => {
-    const refToUse = gridRefToUse || gridRef;
-    const selectedNodes = refToUse.current?.api.getSelectedNodes();
-    const selectedData = selectedNodes?.map((node) => node.data);
-    setSelectedRows(selectedData || []);
-  };
+  // const handleSelectionChanged = (
+  //   gridRefToUse?: React.RefObject<AgGridReact>
+  // ) => {
+  //   const refToUse = gridRefToUse || gridRef;
+  //   const selectedNodes = refToUse.current?.api.getSelectedNodes();
+  //   const selectedData = selectedNodes?.map((node) => node.data);
+  //   setSelectedRows(selectedData || []);
+  // };
 
   const handleRowClick = (event?: any) => {
     let selectedData: any[] = [];
@@ -538,7 +539,14 @@ export default function Page() {
 
     if (selectedData && selectedData.length > 0) {
       const selectedRow = selectedData[0];
+      setSelectedRows([selectedRow]);
+      
       if (selectedRow.cntrNo) {
+        if (lastProcessedContainer === selectedRow.cntrNo) {
+          return;
+        }
+        
+        setLastProcessedContainer(selectedRow.cntrNo);
         const typeGate = selectedGate.includes("IN") ? "I" : "O";
         getGateInOutInformation(typeGate, selectedRow.cntrNo).then(
           async (response) => {
@@ -606,6 +614,7 @@ export default function Page() {
     setRowOptions([]);
     setTierOptions([]);
     setContStatusKey((k) => k + 1);
+    setLastProcessedContainer("");
     setSelectedGate(gate);
   };
 
@@ -799,11 +808,10 @@ export default function Page() {
 
     const currentDetail = containerDetailSelected || containerDetail;
 
-    // // Yêu cầu chọn thiết bị khi Gate IN
-    // if (selectedGate.includes("IN") && isEmpty(equipmentValue)) {
-    //   showWarning("Vui lòng chọn thiết bị");
-    //   return;
-    // }
+    if (selectedGate.includes("IN") && isEmpty(equipmentValue)) {
+      showWarning(t("pleaseSelectEquipment"));
+      return;
+    }
 
     if (
       isEmpty(currentDetail.truckNo) ||
@@ -854,8 +862,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-              ? "Trả rỗng"
-              : currentDetail.cjModeName || "",
+                ? "Trả rỗng"
+                : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -913,11 +921,14 @@ export default function Page() {
           if (!prev) return prev;
           const updates: any = { ...prev };
 
-          // Update trailer weight fields if truck number is provided
           if (truckNo) {
             updates.trailerWeight = weightData.trailerWeight || "";
-            updates.allowedTrailerWeight =
-              weightData.allowedTrailerWeight || "";
+            updates.allowedTrailerWeight = weightData.allowedTrailerWeight || "";
+            updates.trailersNumber = weightData.rmNo || "";
+            updates.romoocWeight = weightData.romoocWeight || "";
+            updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
+            updates.trailerDate = weightData.trailerDate || "";
+            updates.romoocDate = weightData.romoocDate || "";
           }
 
           // Update remooc weight fields if remooc number is provided
@@ -1016,23 +1027,12 @@ export default function Page() {
       }
     };
     run();
-    if (
-      selectedGate.includes("IN") &&
-      equipmentValue &&
-      selectedBlock &&
-      selectedBay &&
-      selectedRow &&
-      selectedTier
-    ) {
-      showWarning("Vui lòng chọn thiết bị");
-    }
   }, [
     selectedBlock,
     selectedBay,
     selectedRow,
     selectedTier,
     selectedGate,
-    equipmentValue,
     t,
   ]);
 
@@ -1464,6 +1464,7 @@ export default function Page() {
                 setRowOptions([]);
                 setTierOptions([]);
                 setContStatusKey((k) => k + 1);
+                setLastProcessedContainer("");
                 showSuccess(t("refreshSuccess"));
               }}
               style={{
@@ -1807,9 +1808,9 @@ export default function Page() {
                         gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                         rowSelection="single"
                         columnFlex={1}
-                        onSelectionChanged={() =>
-                          handleSelectionChanged(gridRef2)
-                        }
+                        // onSelectionChanged={() =>
+                        //   handleSelectionChanged(gridRef2)
+                        // }
                         onRowSelected={(event) => handleRowClick(event)}
                       />
                     </Col>
@@ -2447,6 +2448,14 @@ export default function Page() {
                                     {t(
                                       "vehicleInfo.tractorRegistrationDeadline"
                                     )}
+                                    <span
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
+                                    >
+                                      *
+                                    </span>
                                   </>
                                 }
                                 name="tractorRegistrationDeadline"
@@ -2468,6 +2477,14 @@ export default function Page() {
                                     {t(
                                       "vehicleInfo.remoocRegistrationDeadline"
                                     )}
+                                    <span
+                                      style={{
+                                        color: "red",
+                                        marginLeft: "4px",
+                                      }}
+                                    >
+                                      *
+                                    </span>
                                   </>
                                 }
                                 name="remoocRegistrationDeadline"
@@ -2562,7 +2579,7 @@ export default function Page() {
 
                                     if (
                                       containerDetailSelected?.cjModeCd ===
-                                        "TRAR" &&
+                                      "TRAR" &&
                                       value &&
                                       containerDetailSelected
                                     ) {
@@ -2668,10 +2685,10 @@ export default function Page() {
                       gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={0}
-                      onSelectionChanged={() => {
-                        handleSelectionChanged(gridRef3);
-                        setEirSelectModal(false);
-                      }}
+                                              // onSelectionChanged={() => {
+                        //   handleSelectionChanged(gridRef3);
+                        //   setEirSelectModal(false);
+                        // }}
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   </Col>
@@ -2758,9 +2775,9 @@ export default function Page() {
                         columnDefs={columnDefs}
                         gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                         maxRowsVisible={10}
-                        onSelectionChanged={() =>
-                          handleSelectionChanged(gridRef)
-                        }
+                        // onSelectionChanged={() =>
+                        //   handleSelectionChanged(gridRef)
+                        // }
                       />
                     </div>
                   </Col>

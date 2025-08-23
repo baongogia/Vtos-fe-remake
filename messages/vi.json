@@ -7117,6 +7117,7 @@
     "printLocationSuccess": "Xe qua cổng thành công",
     "errorFetchingEquipmentPosition": "Lỗi khi lấy vị trí thiết bị",
     "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!",
+    "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
     "invalidPosition": "Vị trí không hợp lệ"
     
   },
