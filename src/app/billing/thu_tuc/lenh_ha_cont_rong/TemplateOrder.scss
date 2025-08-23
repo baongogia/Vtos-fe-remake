@@ -281,7 +281,7 @@
   .order-footer {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: flex-start;
     padding: 10px 0;
     margin: 0;
 
@@ -317,8 +317,9 @@
     }
 
     .signature-section {
-      text-align: center;
-      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       .signature-label {
         font-size: 13px;
         font-weight: bold;
@@ -328,7 +329,7 @@
       .signature-name {
         font-size: 13px;
         font-weight: bold;
-        // margin-top: 50px;
+        margin-top: 50px;
       }
     }
   }

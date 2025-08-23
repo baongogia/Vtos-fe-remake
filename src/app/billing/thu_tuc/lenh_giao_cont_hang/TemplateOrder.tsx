@@ -118,7 +118,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
           </div>
           <div className="info-row">
             <span className="label-bold">
-              Hạn điện <em>(Plug exp. date):</em>
+              Hạn lệnh <em>(Plug exp. date):</em>
             </span>{" "}
             <span className="value">{expiryDate}</span>
           </div>

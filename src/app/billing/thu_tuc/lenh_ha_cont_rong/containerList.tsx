@@ -126,8 +126,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       fetchFilter();
     }, []);
 
-    console.log(oprOptions);
-
     const collectErrorMessagesForItem =
       useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -967,6 +965,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const { handleFillChanges: fillChangesHandler } = usePasteHandler(
       () => rowData,
       (newData) => {
+        console.log("Filling changes with new data:", newData);
+
         // Convert string boolean values to actual booleans
         const processedData = newData.map((item) => {
           const processedItem = { ...item };
