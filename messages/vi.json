@@ -7041,7 +7041,8 @@
       "notes": "Ghi chú",
       "inspection": "Giám định",
       "pleaseSelectContainerStatus": "Vui lòng chọn tình trạng vỏ",
-      "pleaseEnterAtLeastOneOfTheFields": "Vui lòng nhập ít nhất một trong các trường: Container No, EIR No, hoặc PIN Code"
+      "pleaseEnterAtLeastOneOfTheFields": "Vui lòng nhập ít nhất một trong các trường: Container No, EIR No, hoặc PIN Code",
+      "pleaseSelectContainer": "Vui lòng chọn container."
     },
     "containerList": {
       "showContainerList": "Xem danh sách Container",

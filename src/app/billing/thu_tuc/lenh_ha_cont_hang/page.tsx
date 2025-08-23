@@ -53,7 +53,6 @@ export default function UnloadCont() {
     setSelectedPayerItem(payer);
   };
   const handlePaymentTypeChanged = (paymentType: string) => {
-
     setCurrentPaymentType(paymentType);
   };
   const handleAfterPrint = useCallback(() => {
@@ -232,13 +231,15 @@ export default function UnloadCont() {
   const mapPrintItemsToOrderData = useCallback((items: PrintOrderItem[]) => {
     if (!items || items.length === 0) return null;
     const f = items[0];
-    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)].filter(Boolean).join(" / ");
+    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)]
+      .filter(Boolean)
+      .join(" / ");
     return {
       orderCode: f.orderNo || "",
       issueDate: formatDateTime(f.issueDate),
       expiryDate: formatDateOnly(f.expDate),
       deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.bookingNo || "",
+      billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       validTo: formatDateOnly(f.expDate),
       vesselName: f.shipName || "",
       voyageNo: f.imExVoy || "",
@@ -247,7 +248,7 @@ export default function UnloadCont() {
       invoiceNo: f.invNo || f.draftInvNo || "",
       receivingMethod: f.dMethodCd || "",
       placeStopOff: f.retLocation || "",
-      localForeign: f.isLocal || "",
+      localForeign: f.isLocal === "L" ? "Nội" : "Ngoại",
       freeFreeTime: f.freeDay || "",
       signaturePersonName: f.nameDd || "",
       containers: items.map((it) => ({
@@ -273,21 +274,25 @@ export default function UnloadCont() {
     const counts = items.reduce(
       (acc, it) => {
         if (is20(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong20 += 1; else acc.hang20 += 1;
+          if (isEmpty(it.status)) acc.rong20 += 1;
+          else acc.hang20 += 1;
         } else if (is40(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong40 += 1; else acc.hang40 += 1;
+          if (isEmpty(it.status)) acc.rong40 += 1;
+          else acc.hang40 += 1;
         }
         return acc;
       },
       { rong20: 0, rong40: 0, hang20: 0, hang40: 0 }
     );
 
-    const paymentLabel = (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
-    const transportLabel = (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
+    const paymentLabel =
+      (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
+    const transportLabel =
+      (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
 
     return {
       soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.bookingNo || "",
+      soBillBooking: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       phuongAn: f.dMethodCd || "",
       kieuThanhToan: paymentLabel,
       hangKhaiThac: f.oprCode || "",
@@ -329,8 +334,6 @@ export default function UnloadCont() {
     };
   }, []);
 
-
-
   const handlePrintSingleOrder = () => {
     setTemplateType("order");
     setTimeout(() => {
@@ -366,7 +369,7 @@ export default function UnloadCont() {
         const payload: PrintOrderResponse | PrintOrderItem[] = res.data;
         const items: PrintOrderItem[] = Array.isArray(payload)
           ? payload
-          : (payload?.orders || []);
+          : payload?.orders || [];
 
         const mapped = mapPrintItemsToOrderData(items);
         const mappedLift = mapPrintItemsToLiftData(items);

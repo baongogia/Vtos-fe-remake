@@ -66,7 +66,7 @@ export interface GateWork {
   emptyReturnLocation: string; // Nơi trả rỗng
   chkClear: string; // ChkClear
   chkRepair: string; // ChkRepair
-  electricityExpDate: string; // Hạn điện
+  electricityExpDate: string; // Hạn lệnh
   inOutbound: string; // Vào/ra
   gateIn: string; // Cổng vào
   incomingVehicle: string; // Xe vào
@@ -341,8 +341,7 @@ const GateWork: React.FC = () => {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

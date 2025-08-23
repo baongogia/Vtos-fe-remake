@@ -7186,10 +7186,10 @@
     },
     "checkInfo": {
       "checkInfo": "Inspection Information",
-      "sealNumberHT": "Seal Number HT",
-      "sealNumberTT": "Seal Number TT",
-      "sealNumberKH": "Seal Number KH",
-      "containerWeight": "Container Weight",
+      "sealNumberHT": "Seal No HT",
+      "sealNumberTT": "Seal No TT",
+      "sealNumberKH": "Seal No KH",
+      "containerWeight": "Cont Weight",
       "containerStatus": "Container Status",
       "containerNotInYard": "Container Not In Yard",
       "vgm": "VGM",
@@ -7271,7 +7271,8 @@
     "errorFetchingEquipmentPosition": "Error fetching equipment position",
     "pleaseEnterTruckInfo": "Please enter truck information and remooc!",
     "invalidPosition": "Invalid position",
-    "pleaseSelectEquipment": "Please select equipment"
+    "pleaseSelectEquipment": "Please select equipment",
+    "pleaseSelectContainer": "Please select container"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",

@@ -22,6 +22,7 @@ export interface ContainerInfoDetail {
   oprCd?: string;
   cusCd?: string;
   cjModeCd?: string;
+  cjModeName?: string; 
   status?: string;
   temperature?: string;
   sealNo?: string;
@@ -73,7 +74,7 @@ export interface ContainerInfoDetail {
   cntrNo2?: string;
   timeOut?: string;
   shipId?: string;
-  surveyChk?: string;
+  surveyChk?: boolean; // Thay đổi từ string sang boolean
   yardId?: string;
   // allowedRoomocWeight?: string;
   allowedRomoocWeight?: string;
@@ -97,4 +98,10 @@ export interface ContainerInfoDetail {
   oog?: string;
   dangerous?: string;
   contCondition?: string;
+  bayIdx?: string;
+  cntrDetailCd?: string;
+  contClassifyCd?: string;
+  paymentChk?: string;
+  rowIdx?: string;
+  terHoldChk?: boolean;
 }
