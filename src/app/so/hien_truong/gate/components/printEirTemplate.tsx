@@ -270,7 +270,7 @@ const PrintAllTemplates = React.forwardRef<
                 <em>Size</em>
               </th>
               <th className="col-operator">
-                Kích cỡ
+                Hãng khai thác
                 <br />
                 <em>Operator</em>
               </th>
