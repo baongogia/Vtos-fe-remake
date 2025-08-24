@@ -193,8 +193,10 @@ export default function Page() {
   const [lastProcessedContainer, setLastProcessedContainer] =
     useState<string>("");
   const [showContainerList, setShowContainerList] = useState(true);
-  const [tractorRegistrationDeadline, setTractorRegistrationDeadline] = useState<any>(null);
-  const [remoocRegistrationDeadline, setRemoocRegistrationDeadline] = useState<any>(null);
+  const [tractorRegistrationDeadline, setTractorRegistrationDeadline] =
+    useState<any>(null);
+  const [remoocRegistrationDeadline, setRemoocRegistrationDeadline] =
+    useState<any>(null);
   const [vgmChecked, setVgmChecked] = useState<boolean>(false);
   const [inspectionChecked, setInspectionChecked] = useState<boolean>(false);
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
@@ -578,8 +580,7 @@ export default function Page() {
           async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
-              const currentContCondition =
-                containerDetailSelected?.cntrCond;
+              const currentContCondition = containerDetailSelected?.cntrCond;
               setContainerDetailSelected({
                 ...containerDetail,
                 contCondition:
@@ -655,8 +656,7 @@ export default function Page() {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
         const containerStatus =
-          containerDetailSelected?.cntrCond ||
-          containerDetail.contCondition;
+          containerDetailSelected?.cntrCond || containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -867,6 +867,8 @@ export default function Page() {
       // Check if the selected gate contains "IN" or "OUT" to determine which API to call
       if (selectedGate.includes("IN")) {
         await saveGateIn(data);
+        console.log("currentDetail", currentDetail);
+
         printLocationSlip(currentDetail, userProfile);
         await handleFetchGate();
         clearGateForm();
@@ -891,8 +893,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-                ? "Trả rỗng"
-                : currentDetail.cjModeName || "",
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -1651,9 +1653,7 @@ export default function Page() {
                   >
                     <Button
                       type="primary"
-                      onClick={() =>
-                        setShowContainerList(!showContainerList)
-                      }
+                      onClick={() => setShowContainerList(!showContainerList)}
                       icon={
                         showContainerList ? (
                           <EyeInvisibleOutlined />
@@ -1662,9 +1662,7 @@ export default function Page() {
                         )
                       }
                     >
-                      {showContainerList
-                        ? "Ẩn danh sách"
-                        : "Hiện danh sách"}
+                      {showContainerList ? "Ẩn danh sách" : "Hiện danh sách"}
                     </Button>
                   </div>
                   {showContainerList && (
@@ -1679,9 +1677,7 @@ export default function Page() {
                         placeholder: mes("search"),
                         onInput: onFilterTextBoxChanged,
                       }}
-                      gridRef={
-                        gridRef2 as React.RefObject<AgGridReact<any>>
-                      }
+                      gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
                       // onSelectionChanged={() =>
@@ -1865,10 +1861,7 @@ export default function Page() {
               <div className="right">
                 <div className="wrapper">
                   <div className="left">
-                    <Card
-                      className="card"
-                      title={t("commandInfo.commandInfo")}
-                    >
+                    <Card className="card" title={t("commandInfo.commandInfo")}>
                       <Row gutter={[12, 12]} className="custom-row">
                         <Col
                           xs={24}
@@ -1940,9 +1933,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.etb")}
                             name="etb"
-                            value={formatDateTime(
-                              containerDetailSelected?.etb
-                            )}
+                            value={formatDateTime(containerDetailSelected?.etb)}
                           />
                         </Col>
                         <Col
@@ -1955,9 +1946,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.etd")}
                             name="etd"
-                            value={formatDateTime(
-                              containerDetailSelected?.etd
-                            )}
+                            value={formatDateTime(containerDetailSelected?.etd)}
                           />
                         </Col>
                       </Row>
@@ -1972,9 +1961,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.consignee")}
                             name="shipperName"
-                            value={
-                              containerDetailSelected?.shipperName || ""
-                            }
+                            value={containerDetailSelected?.shipperName || ""}
                           />
                         </Col>
                       </Row>
@@ -1989,9 +1976,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.solution")}
                             name="CJModeName"
-                            value={
-                              containerDetailSelected?.cjModeName || ""
-                            }
+                            value={containerDetailSelected?.cjModeName || ""}
                           />
                         </Col>
                         <Col
@@ -2203,12 +2188,9 @@ export default function Page() {
                           <CInputLabel
                             label={t("vehicleInfo.driverInformation")}
                             name="driverInformation"
-                            value={
-                              containerDetailSelected?.driverPhoneNo ?? ""
-                            }
+                            value={containerDetailSelected?.driverPhoneNo ?? ""}
                           />
                         </Col>
-
                       </Row>
                       <Row gutter={[12, 12]} className="custom-row">
                         <Col
@@ -2236,9 +2218,7 @@ export default function Page() {
                             label={t("vehicleInfo.phoneNumber")}
                             name="phoneNumber"
                             type="number"
-                            value={
-                              containerDetailSelected?.driverPhoneNo ?? ""
-                            }
+                            value={containerDetailSelected?.driverPhoneNo ?? ""}
                           />
                         </Col>
                       </Row>
@@ -2277,10 +2257,7 @@ export default function Page() {
                               if (e.key === "Enter" || e.key === "Tab") {
                                 const truckNo = e.currentTarget.value;
                                 if (truckNo.trim()) {
-                                  fetchWeightData(
-                                    truckNo.trim(),
-                                    undefined
-                                  );
+                                  fetchWeightData(truckNo.trim(), undefined);
                                 }
                               }
                             }}
@@ -2297,9 +2274,7 @@ export default function Page() {
                             style={{ width: "100%" }}
                             label={
                               <>
-                                {t(
-                                  "vehicleInfo.tractorRegistrationDeadline"
-                                )}
+                                {t("vehicleInfo.tractorRegistrationDeadline")}
                                 <span
                                   style={{
                                     color: "red",
@@ -2320,7 +2295,6 @@ export default function Page() {
                       </Row>
 
                       <Row gutter={[12, 12]} className="custom-row">
-
                         <Col
                           xs={24}
                           sm={12}
@@ -2344,9 +2318,7 @@ export default function Page() {
                             }
                             name="tldk"
                             type="number"
-                            value={
-                              containerDetailSelected?.trailerWeight ?? ""
-                            }
+                            value={containerDetailSelected?.trailerWeight ?? ""}
                             onChange={(e) => {
                               const value = e.target.value;
                               setContainerDetailSelected((prev) => ({
@@ -2429,10 +2401,7 @@ export default function Page() {
                               if (e.key === "Enter" || e.key === "Tab") {
                                 const remoocNo = e.currentTarget.value;
                                 if (remoocNo.trim()) {
-                                  fetchWeightData(
-                                    undefined,
-                                    remoocNo.trim()
-                                  );
+                                  fetchWeightData(undefined, remoocNo.trim());
                                 }
                               }
                             }}
@@ -2449,9 +2418,7 @@ export default function Page() {
                             style={{ width: "100%" }}
                             label={
                               <>
-                                {t(
-                                  "vehicleInfo.remoocRegistrationDeadline"
-                                )}
+                                {t("vehicleInfo.remoocRegistrationDeadline")}
                                 <span
                                   style={{
                                     color: "red",
@@ -2494,9 +2461,7 @@ export default function Page() {
                             }
                             name="remoocWeight"
                             type="number"
-                            value={
-                              containerDetailSelected?.romoocWeight ?? ""
-                            }
+                            value={containerDetailSelected?.romoocWeight ?? ""}
                             onChange={(e) => {
                               const value = e.target.value;
                               setContainerDetailSelected((prev) => ({
@@ -2530,8 +2495,7 @@ export default function Page() {
                             name="ttcpRemooc"
                             type="number"
                             value={
-                              containerDetailSelected?.allowedRomoocWeight ??
-                              ""
+                              containerDetailSelected?.allowedRomoocWeight ?? ""
                             }
                             onChange={(e) => {
                               const value = e.target.value;
@@ -2618,9 +2582,7 @@ export default function Page() {
                             <CDmgCodeSelect
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
-                              value={
-                                containerDetailSelected?.cntrCond ?? ""
-                              }
+                              value={containerDetailSelected?.cntrCond ?? ""}
                               onChange={async (value: string) => {
                                 // Update container detail with selected value
                                 setContainerDetailSelected((prev) => ({
@@ -2630,7 +2592,7 @@ export default function Page() {
 
                                 if (
                                   containerDetailSelected?.cjModeCd ===
-                                  "TRAR" &&
+                                    "TRAR" &&
                                   value &&
                                   containerDetailSelected
                                 ) {
@@ -2639,9 +2601,7 @@ export default function Page() {
                                       ...containerDetailSelected,
                                       contCondition: value,
                                     };
-                                    await getEPosition(
-                                      updatedContainerDetail
-                                    );
+                                    await getEPosition(updatedContainerDetail);
                                   } catch (error) {
                                     console.error(
                                       "Error calling getEquPosition:",
@@ -2667,14 +2627,14 @@ export default function Page() {
                           <CInputLabel
                             label={t("checkInfo.containerNotInYard")}
                             name="containerNotInYard"
-                          // value={containerDetailSelected?.note ?? ""}
-                          // onChange={(e) => {
-                          //   const value = e.target.value;
-                          //   setContainerDetailSelected((prev) => ({
-                          //     ...prev,
-                          //     note: value,
-                          //   }));
-                          // }}
+                            // value={containerDetailSelected?.note ?? ""}
+                            // onChange={(e) => {
+                            //   const value = e.target.value;
+                            //   setContainerDetailSelected((prev) => ({
+                            //     ...prev,
+                            //     note: value,
+                            //   }));
+                            // }}
                           />
                         </Col>
                       </Row>
@@ -2709,7 +2669,9 @@ export default function Page() {
                         >
                           <CcheckBox
                             checked={vgmChecked}
-                            onChange={(e: any) => setVgmChecked(e.target.checked)}
+                            onChange={(e: any) =>
+                              setVgmChecked(e.target.checked)
+                            }
                           >
                             {t("checkInfo.vgm")}
                           </CcheckBox>
@@ -2723,7 +2685,9 @@ export default function Page() {
                         >
                           <CcheckBox
                             checked={inspectionChecked}
-                            onChange={(e: any) => setInspectionChecked(e.target.checked)}
+                            onChange={(e: any) =>
+                              setInspectionChecked(e.target.checked)
+                            }
                           >
                             {t("checkInfo.inspection")}
                           </CcheckBox>
@@ -2890,9 +2854,9 @@ export default function Page() {
                     columnDefs={columnDefs}
                     gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                     maxRowsVisible={10}
-                  // onSelectionChanged={() =>
-                  //   handleSelectionChanged(gridRef)
-                  // }
+                    // onSelectionChanged={() =>
+                    //   handleSelectionChanged(gridRef)
+                    // }
                   />
                 </div>
               </Col>
@@ -2968,9 +2932,7 @@ export default function Page() {
                         fontSize: isMobile ? "0.9rem" : "1rem",
                       }}
                     >
-                      <AiOutlineLoading3Quarters
-                        size={isMobile ? 16 : 20}
-                      />{" "}
+                      <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
                       {t("truyvan")}
                     </Button>
                   </Col>
@@ -2984,45 +2946,33 @@ export default function Page() {
                   >
                     <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="localSztp"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="localSztp" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("size")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="status"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="status" style={{ marginBottom: 0 }}>
                           <CInputLabel
                             label={t("status")}
                             value={
                               containerDetailSelected?.status === "L"
                                 ? "Hàng nội"
                                 : containerDetailSelected?.status === "F"
-                                  ? "Hàng ngoại"
-                                  : containerDetailSelected?.status === "E"
-                                    ? "Empty"
-                                    : containerDetailSelected?.status || ""
+                                ? "Hàng ngoại"
+                                : containerDetailSelected?.status === "E"
+                                ? "Empty"
+                                : containerDetailSelected?.status || ""
                             }
                           />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="location"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="location" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("yardPosition")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="direction"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="direction" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("direction")} />
                         </Form.Item>
                       </Col>
@@ -3032,10 +2982,7 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="solution"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="solution" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("fullEmpty")} />
                         </Form.Item>
                       </Col>
@@ -3048,34 +2995,22 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="vessel"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="vessel" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("vesselTrip")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="voyage"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="voyage" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("importExportTrip")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="dateIn"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="dateIn" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("yardEntryDate")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="dateOut"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="dateOut" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("yardExitDate")} />
                         </Form.Item>
                       </Col>
@@ -3088,10 +3023,7 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="weight"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="weight" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("weight")} type="number" />
                         </Form.Item>
                       </Col>
@@ -3100,10 +3032,7 @@ export default function Page() {
                           name="temperature"
                           style={{ marginBottom: 0 }}
                         >
-                          <CInputLabel
-                            label={t("temperature")}
-                            type="number"
-                          />
+                          <CInputLabel label={t("temperature")} type="number" />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
@@ -3111,25 +3040,16 @@ export default function Page() {
                           name="sealNumber"
                           style={{ marginBottom: 0 }}
                         >
-                          <CInputLabel
-                            label={t("sealNumber")}
-                            type="number"
-                          />
+                          <CInputLabel label={t("sealNumber")} type="number" />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="oversize"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="oversize" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("overSize")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="hazardous"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="hazardous" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("dangerous")} />
                         </Form.Item>
                       </Col>
@@ -3150,10 +3070,7 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="podFpod"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
                           <CInputLabel label="POD/FPOD" />
                         </Form.Item>
                       </Col>
@@ -3174,10 +3091,7 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="consignee"
-                          style={{ marginBottom: 0 }}
-                        >
+                        <Form.Item name="consignee" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("shipper")} />
                         </Form.Item>
                       </Col>

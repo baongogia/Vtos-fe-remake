@@ -20,6 +20,7 @@ interface ContainerDetail {
   equNo?: string;
   cargoType?: string;
   driverName?: string;
+  note?: string;
 }
 
 export const printLocationSlip = (
@@ -285,7 +286,7 @@ export const printLocationSlip = (
           <div class="value">${
             containerDetail.shipName && containerDetail.imVoy
               ? `${containerDetail.shipName} - ${containerDetail.imVoy}`
-              : "N/A"
+              : ""
           }</div>
         </div>
         <div class="field-row">
@@ -321,16 +322,16 @@ export const printLocationSlip = (
             Loại hàng:<br>
             <span class="label-english">(Cargo Type)</span>
           </div>
-          <div class="value cargo-type">${
-            containerDetail.cargoType || ""
-          }</div>
+          <div class="value cargo-type">${containerDetail.cargoType || ""}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Ghi chú:<br>
             <span class="label-english">(Note)</span>
           </div>
-          <div class="value"></div>
+          <div class="value">
+          ${containerDetail.note || ""}
+          </div>
         </div>
         <div class="field-row">
           <div class="label">
