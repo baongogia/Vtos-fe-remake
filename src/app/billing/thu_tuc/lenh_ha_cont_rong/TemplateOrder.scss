@@ -131,7 +131,7 @@
 
       .value {
         font-weight: bold;
-        min-width: 150px;
+        min-width: 120px;
         color: #000;
         font-size: 12px;
         // white-space: nowrap;
@@ -173,7 +173,7 @@
       // Row có 3 fields - left middle right
       &.row-three {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: 1fr 0.9fr 1.1fr;
         gap: 5px;
 
         .field-group:first-child {
