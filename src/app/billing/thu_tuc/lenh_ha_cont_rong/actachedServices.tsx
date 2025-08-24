@@ -230,7 +230,8 @@ export default function ActachedServices({
       deliveryOrder: filterFormValues.deliveryOrder || "",
       taxCode: selectedPayer?.vatCode || "",
       cusCD: selectedPayer?.cusCD || "",
-      // oprCode: filterFormValues.shipper || "",
+      // oprCode: filterFormValues.shipper || "",note
+      note: filterFormValues.note || "",
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.deadline,
       personalCd: filterFormValues.idPhone || "",

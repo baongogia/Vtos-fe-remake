@@ -232,6 +232,7 @@ export default function ActachedServices({
       issueDate: dayjs().toISOString(),
       personalCd: filterFormValues.idPhone || "",
       nameDD: filterFormValues.representativeName || "",
+      note: filterFormValues.note || "",
       shipperName: filterFormValues.shipper || "",
       mail: filterFormValues.email || "",
       bargeCd: filterFormValues.bargeCode || "",

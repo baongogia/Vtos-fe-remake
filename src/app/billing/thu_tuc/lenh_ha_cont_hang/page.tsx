@@ -76,7 +76,7 @@ export default function UnloadCont() {
         }
         @page {
           size: A4;
-          margin: 15mm;
+          margin: 5mm;
         }
         .template-order-container {
           -webkit-print-color-adjust: exact !important;
