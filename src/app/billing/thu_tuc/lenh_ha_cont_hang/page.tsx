@@ -238,7 +238,7 @@ export default function UnloadCont() {
     return {
       orderCode: f.orderNo || "",
       issueDate: formatDateTime(f.issueDate),
-      expiryDate: dayjs(f.expDate).format("DD/MM/YYYY HH:mm:ss") || "",
+      expiryDate: dayjs(f.expDate).format("DD/MM/YYYY HH:mm") || "",
       deliverTo: f.cusName || f.shipperName || "",
       billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       validTo: formatDateOnly(f.expDate),
