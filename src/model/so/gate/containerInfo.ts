@@ -98,6 +98,7 @@ export interface ContainerInfoDetail {
   oog?: string;
   dangerous?: string;
   cntrCond?: string;
+  contCondition?:string;
   bayIdx?: string;
   cntrDetailCd?: string;
   contClassifyCd?: string;

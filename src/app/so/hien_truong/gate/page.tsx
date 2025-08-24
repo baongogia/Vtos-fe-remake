@@ -44,6 +44,7 @@ import {
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import dayjs from "dayjs";
 
 import { AiOutlineLoading3Quarters, AiOutlineReload } from "react-icons/ai";
 import { IoAddCircleOutline } from "react-icons/io5";
@@ -104,6 +105,7 @@ interface EirData {
   oogTop: string;
   oogLeft: string;
   oogRight: string;
+  driverPhoneNo?: string;
   signaturePersonName: string;
 }
 
@@ -193,17 +195,14 @@ export default function Page() {
   const [lastProcessedContainer, setLastProcessedContainer] =
     useState<string>("");
   const [showContainerList, setShowContainerList] = useState(true);
-  const [tractorRegistrationDeadline, setTractorRegistrationDeadline] =
-    useState<any>(null);
-  const [remoocRegistrationDeadline, setRemoocRegistrationDeadline] =
-    useState<any>(null);
+
   const [vgmChecked, setVgmChecked] = useState<boolean>(false);
   const [inspectionChecked, setInspectionChecked] = useState<boolean>(false);
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
-    searchType?: "cntr" | "eir" | "pin"
+    searchType?: "cntr" | "eir" | "pin",
   ) => {
     // Chỉ cập nhật các trường không phải là trường đang được sử dụng để tìm kiếm
     if (searchType !== "cntr") {
@@ -580,12 +579,17 @@ export default function Page() {
           async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
-              const currentContCondition = containerDetailSelected?.cntrCond;
+              const currentContCondition = containerDetailSelected?.contCondition;
               setContainerDetailSelected({
                 ...containerDetail,
                 contCondition:
                   currentContCondition || containerDetail.contCondition,
               });
+              setSelectedBlock("");
+              setSelectedBay("");
+              setSelectedRow("");
+              setSelectedTier("");
+              setEquipmentValue("");
               updateInputFieldsFromContainer(containerDetail);
               try {
                 // Get equipment position after setting container details
@@ -656,7 +660,7 @@ export default function Page() {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
         const containerStatus =
-          containerDetailSelected?.cntrCond || containerDetail.contCondition;
+          containerDetailSelected?.contCondition || containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -666,10 +670,6 @@ export default function Page() {
         console.log(`Không cần lấy vị trí thiết bị cho cjModeCd: ${cjModeCd}`);
         return;
       }
-
-      const contCondition =
-        containerDetailSelected?.cntrCond || containerDetail.contCondition;
-
       const res = await getEquPosition(
         containerDetail.shipCd,
         containerDetail.shipYear,
@@ -692,7 +692,7 @@ export default function Page() {
         containerDetail.transType,
         containerDetail.fpod,
         containerDetail.laneCd,
-        contCondition,
+        containerDetail.contCondition,
         containerDetail.cntrNo
       );
       const allData = res.data;
@@ -770,12 +770,17 @@ export default function Page() {
           if (arr.length === 1) {
             // Chỉ có 1 kết quả thì hiện luôn
             const containerDetail = arr[0];
-            const currentContCondition = containerDetailSelected?.cntrCond;
+            const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
               contCondition:
                 currentContCondition || containerDetail.contCondition,
             });
+            setSelectedBlock("");
+            setSelectedBay("");
+            setSelectedRow("");
+            setSelectedTier("");
+            setEquipmentValue("");
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
               await getEPosition(containerDetail);
@@ -791,12 +796,17 @@ export default function Page() {
             // Nếu searchType khác eir, vẫn lấy cái đầu tiên như cũ
             const containerDetail = arr[0];
             // Giữ lại giá trị contCondition hiện tại nếu có
-            const currentContCondition = containerDetailSelected?.cntrCond;
+            const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
               contCondition:
                 currentContCondition || containerDetail.contCondition,
             });
+            setSelectedBlock("");
+            setSelectedBay("");
+            setSelectedRow("");
+            setSelectedTier("");
+            setEquipmentValue("");
             updateInputFieldsFromContainer(containerDetail, searchType);
             try {
               await getEPosition(containerDetail);
@@ -857,8 +867,10 @@ export default function Page() {
       ...currentDetail,
       cntrClassCd: currentDetail.cntrClass,
       gateName: selectedGate,
-      // Lưu số thiết bị từ lựa chọn
       equNo: equipmentValue || currentDetail.equNo,
+      trailerDate: currentDetail.trailerDate ? dayjs(currentDetail.trailerDate).toISOString() : dayjs().toISOString(),
+      romoocDate: currentDetail.romoocDate ? dayjs(currentDetail.romoocDate).toISOString() : dayjs().toISOString(),
+      driverPhoneNo: containerDetailSelected?.driverPhoneNo,
     };
 
     console.log("Data being sent to API:", data);
@@ -869,7 +881,8 @@ export default function Page() {
         await saveGateIn(data);
         console.log("currentDetail", currentDetail);
 
-        printLocationSlip(currentDetail, userProfile);
+        const locationData = containerDetailSelected || currentDetail;
+        printLocationSlip(locationData, userProfile);
         await handleFetchGate();
         clearGateForm();
       } else if (selectedGate.includes("OUT")) {
@@ -893,8 +906,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-              ? "Trả rỗng"
-              : currentDetail.cjModeName || "",
+                ? "Trả rỗng"
+                : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -916,6 +929,7 @@ export default function Page() {
           oogTop: currentDetail.oogTop || "",
           oogLeft: currentDetail.oogLeft || "",
           oogRight: currentDetail.oogRight || "",
+          driverPhoneNo: currentDetail.driverPhoneNo || "",
           signaturePersonName: userProfile?.fullName || "",
         };
 
@@ -923,10 +937,11 @@ export default function Page() {
         setTimeout(() => {
           printEirFn();
         }, 100);
+        clearGateForm();
       } else {
-        // Default to saveGateIn if neither IN nor OUT is found
         await saveGateIn(data);
-        printLocationSlip(currentDetail, userProfile);
+        const locationData = containerDetailSelected || currentDetail;
+        printLocationSlip(locationData, userProfile);
         await handleFetchGate();
         clearGateForm();
       }
@@ -956,8 +971,6 @@ export default function Page() {
     setLastProcessedContainer("");
     setVgmChecked(false);
     setInspectionChecked(false);
-    setTractorRegistrationDeadline(null);
-    setRemoocRegistrationDeadline(null);
   };
 
   useEffect(() => {
@@ -992,12 +1005,16 @@ export default function Page() {
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
             updates.trailerDate = weightData.trailerDate || "";
             updates.romoocDate = weightData.romoocDate || "";
+
+
           }
 
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
+
+
           }
 
           return updates;
@@ -1036,7 +1053,7 @@ export default function Page() {
           sealNumber: allInfor.sealNo,
           oversize: allInfor.oog,
           hazardous: allInfor.dangerous,
-          containerCondition: allInfor.contCondition,
+          contCondition: allInfor.contCondition,
           podFpod: allInfor.podFpod,
           billOfLading: allInfor.blNo,
           bookingNumber: allInfor.bookingNo,
@@ -1779,6 +1796,13 @@ export default function Page() {
                       setSelectedRow("");
                       setSelectedTier("");
                       setEquipmentValue("");
+                      setContainerDetailSelected((prev) => ({
+                        ...prev,
+                        cBlock: value,
+                        cBay: "",
+                        cRow: "",
+                        cTier: "",
+                      }));
                     }}
                     allowClear
                   />
@@ -1791,7 +1815,13 @@ export default function Page() {
                       label: item,
                     }))}
                     value={selectedBay}
-                    onChange={(value) => setSelectedBay(value)}
+                    onChange={(value) => {
+                      setSelectedBay(value);
+                      setContainerDetailSelected((prev) => ({
+                        ...prev,
+                        cBay: value,
+                      }));
+                    }}
                     allowClear
                   />
                 </Col>
@@ -1803,7 +1833,14 @@ export default function Page() {
                       label: item,
                     }))}
                     value={selectedRow}
-                    onChange={(value) => setSelectedRow(value)}
+                    onChange={(value) => {
+                      setSelectedRow(value);
+                      // Cập nhật vị trí trong containerDetailSelected
+                      setContainerDetailSelected((prev) => ({
+                        ...prev,
+                        cRow: value,
+                      }));
+                    }}
                     allowClear
                   />
                 </Col>
@@ -1815,7 +1852,13 @@ export default function Page() {
                       label: item,
                     }))}
                     value={selectedTier}
-                    onChange={(value) => setSelectedTier(value)}
+                    onChange={(value) => {
+                      setSelectedTier(value);
+                      setContainerDetailSelected((prev) => ({
+                        ...prev,
+                        cTier: value,
+                      }));
+                    }}
                     allowClear
                   />
                 </Col>
@@ -1917,12 +1960,8 @@ export default function Page() {
                         >
                           <CInputLabel
                             label={t("commandInfo.cargo")}
-                            name="cargoType"
-                            value={
-                              containerDetailSelected?.status === "E"
-                                ? "Empty"
-                                : "Full"
-                            }
+                            name="status"
+                            value={containerDetailSelected?.status || ""}
                           />
                         </Col>
                       </Row>
@@ -2192,7 +2231,6 @@ export default function Page() {
                           <CInputLabel
                             label={t("vehicleInfo.driverInformation")}
                             name="driverInformation"
-                            value={containerDetailSelected?.driverPhoneNo ?? ""}
                           />
                         </Col>
                       </Row>
@@ -2220,9 +2258,16 @@ export default function Page() {
                         >
                           <CInputLabel
                             label={t("vehicleInfo.phoneNumber")}
-                            name="phoneNumber"
+                            name="driverPhoneNo"
                             type="number"
                             value={containerDetailSelected?.driverPhoneNo ?? ""}
+                            onChange={(e) => {
+                              const phoneNo = e.target.value;
+                              setContainerDetailSelected((prev) => ({
+                                ...prev,
+                                driverPhoneNo: phoneNo,
+                              }));
+                            }}
                           />
                         </Col>
                       </Row>
@@ -2290,9 +2335,13 @@ export default function Page() {
                               </>
                             }
                             format="YYYY-MM-DD HH:mm:ss"
-                            value={tractorRegistrationDeadline}
+                            showTime={true}
+                            value={containerDetailSelected?.trailerDate ? dayjs(containerDetailSelected.trailerDate, "YYYY-MM-DD HH:mm:ss") : null}
                             onChange={(value) => {
-                              setTractorRegistrationDeadline(value);
+                              setContainerDetailSelected((prev) => ({
+                                ...prev,
+                                trailerDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                              }));
                             }}
                           />
                         </Col>
@@ -2434,9 +2483,13 @@ export default function Page() {
                               </>
                             }
                             format="YYYY-MM-DD HH:mm:ss"
-                            value={remoocRegistrationDeadline}
+                            showTime={true}
+                            value={containerDetailSelected?.romoocDate ? dayjs(containerDetailSelected.romoocDate, "YYYY-MM-DD HH:mm:ss") : null}
                             onChange={(value) => {
-                              setRemoocRegistrationDeadline(value);
+                              setContainerDetailSelected((prev) => ({
+                                ...prev,
+                                romoocDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                              }));
                             }}
                           />
                         </Col>
@@ -2586,9 +2639,8 @@ export default function Page() {
                             <CDmgCodeSelect
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
-                              value={containerDetailSelected?.cntrCond ?? ""}
+                              value={containerDetailSelected?.contCondition ?? ""}
                               onChange={async (value: string) => {
-                                // Update container detail with selected value
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
                                   contCondition: value,
@@ -2596,7 +2648,7 @@ export default function Page() {
 
                                 if (
                                   containerDetailSelected?.cjModeCd ===
-                                    "TRAR" &&
+                                  "TRAR" &&
                                   value &&
                                   containerDetailSelected
                                 ) {
@@ -2631,14 +2683,14 @@ export default function Page() {
                           <CInputLabel
                             label={t("checkInfo.containerNotInYard")}
                             name="containerNotInYard"
-                            // value={containerDetailSelected?.note ?? ""}
-                            // onChange={(e) => {
-                            //   const value = e.target.value;
-                            //   setContainerDetailSelected((prev) => ({
-                            //     ...prev,
-                            //     note: value,
-                            //   }));
-                            // }}
+                          // value={containerDetailSelected?.note ?? ""}
+                          // onChange={(e) => {
+                          //   const value = e.target.value;
+                          //   setContainerDetailSelected((prev) => ({
+                          //     ...prev,
+                          //     note: value,
+                          //   }));
+                          // }}
                           />
                         </Col>
                       </Row>
@@ -2858,9 +2910,9 @@ export default function Page() {
                     columnDefs={columnDefs}
                     gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                     maxRowsVisible={10}
-                    // onSelectionChanged={() =>
-                    //   handleSelectionChanged(gridRef)
-                    // }
+                  // onSelectionChanged={() =>
+                  //   handleSelectionChanged(gridRef)
+                  // }
                   />
                 </div>
               </Col>
@@ -3059,7 +3111,7 @@ export default function Page() {
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
                         <Form.Item
-                          name="containerCondition"
+                          name="contCondition"
                           style={{ marginBottom: 0 }}
                         >
                           <CInputLabel label={t("containerStatus")} />
@@ -3067,7 +3119,7 @@ export default function Page() {
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
                         <Form.Item
-                          name="containerCondition2"
+                          name="contCondition"
                           style={{ marginBottom: 0 }}
                         >
                           <CInputLabel label={t("containerStatus")} />
