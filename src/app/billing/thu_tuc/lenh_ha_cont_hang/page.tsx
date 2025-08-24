@@ -18,6 +18,7 @@ import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import { PrintAllTemplates } from "./PrintAllTemplates";
 import TemplateInvoice from "./TemplateInvoice";
+import dayjs from "dayjs";
 
 export default function UnloadCont() {
   const t = useTranslations("UnloadCont");
@@ -237,7 +238,7 @@ export default function UnloadCont() {
     return {
       orderCode: f.orderNo || "",
       issueDate: formatDateTime(f.issueDate),
-      expiryDate: formatDateOnly(f.expDate),
+      expiryDate: dayjs(f.expDate).format("DD/MM/YYYY HH:mm") || "",
       deliverTo: f.cusName || f.shipperName || "",
       billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
       validTo: formatDateOnly(f.expDate),

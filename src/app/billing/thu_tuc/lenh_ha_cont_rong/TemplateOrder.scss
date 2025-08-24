@@ -105,7 +105,11 @@
 
   // Order info section - right corner
   .order-info-section {
-    text-align: right;
+    display: flex;
+    flex-direction: column;
+    // justify-content: flex-start;
+    align-items: flex-end;
+    gap: 2px;
     padding: 0;
     margin: 0;
 
@@ -113,11 +117,11 @@
       font-size: 13px;
       line-height: 1.1;
       display: flex;
-      justify-content: flex-end;
-      align-items: center;
+      gap: 5px;
 
       .label-bold {
-        font-weight: bold;
+        min-width: 100px; // Thêm dòng này, có thể điều chỉnh số px cho phù hợp
+        display: inline-block;
 
         em {
           font-style: italic;
@@ -126,11 +130,11 @@
       }
 
       .value {
-        font-weight: normal;
-        margin-left: 1px;
+        font-weight: bold;
+        min-width: 150px;
         color: #000;
         font-size: 12px;
-        white-space: nowrap;
+        // white-space: nowrap;
       }
     }
   }
@@ -153,16 +157,15 @@
 
       // Row có 2 fields - trái và phải sát lề
       &.row-two {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
         .field-group:first-child {
-          text-align: left;
+          justify-self: start;
         }
 
         .field-group:last-child {
-          text-align: center;
+          justify-self: end;
           transform: translateX(1px);
         }
       }
