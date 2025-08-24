@@ -231,7 +231,7 @@ export default function ActachedServices({
       taxCode: selectedPayer?.vatCode || "",
       cusCD: selectedPayer?.cusCD || "",
       // oprCode: filterFormValues.shipper || "",note
-      notes: filterFormValues.note || "",
+      note: filterFormValues.note || "",
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.deadline,
       personalCd: filterFormValues.idPhone || "",
