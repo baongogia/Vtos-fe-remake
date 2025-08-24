@@ -110,7 +110,7 @@
     .choose-gate {
       width: 100%;
       height: 40px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       margin-left: auto;
 
       .gate-actions {
@@ -260,6 +260,7 @@
 
       .ant-card-body {
         padding: 10px 12px;
+        padding-bottom: 4px !important;
         background: #fff;
         border-radius: 0 0 12px 12px;
         animation: fadeIn 0.7s;
@@ -484,19 +485,6 @@
       }
     }
 
-    // Checkbox animation
-    .ant-checkbox-inner {
-      border-radius: 4px;
-      background: #fff;
-      border: 1px solid #bbdefb;
-      transition: box-shadow 0.2s;
-
-      &:hover,
-      &:focus {
-        box-shadow: 0 0 0 2px #2196f333;
-      }
-    }
-
     // Fade/slide animation keyframes
     @keyframes fadeIn {
       from {
@@ -603,10 +591,10 @@
 
     &__content {
       .choose-gate {
-        height: auto;
+        height: auto; 
         min-height: 50px;
         margin-bottom: 10px;
-        padding: 9px;
+        padding: 13px;
       }
     }
   }
@@ -923,6 +911,23 @@
   }
 }
 
+.container-gate {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 12px;
+  
+  .content1 {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .content2 {
+    flex: 2;
+    min-width: 0;
+  }
+}
+
 // Fix scrolling on mobile
 @media (max-width: 768px) {
   .gate {
@@ -956,6 +961,22 @@
       }
     }
   }
+  .container-gate{
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 20px;
+    
+    .content1 {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .content2 {
+      flex: 2;
+      min-width: 0;
+    }
+  }
 
   .content1,
   .content2 {
@@ -974,17 +995,15 @@
   }
 }
 
-// CSS cho nút Qua cổng
-.gate-pass-button {
+.gate__content .ant-btn.gate-pass-button {
   &:hover {
-    background: linear-gradient(135deg, #1e7e34, #1a6b2e) !important;
+    background: linear-gradient(135deg, #20c997, #28a745) !important;
     color: #ffffff !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4) !important;
   }
-
   &:active {
-    background: linear-gradient(135deg, #155724, #0f4c1a) !important;
+    background: linear-gradient(135deg, #1a6b2e, #1e7e34) !important;
     transform: translateY(0) !important;
     box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
   }
