@@ -19,6 +19,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
+  valueMain?: string | string[] | number | number[] | null;
   activeLabelBgColor?: string;
 };
 
@@ -28,7 +29,7 @@ type dmgCodeData = {
 };
 
 const CDmgCodeSelect: React.FC<MySelectProps> = ({
-  value,
+  valueMain,
   defaultValue,
   onChange,
   placeholder,
@@ -46,8 +47,8 @@ const CDmgCodeSelect: React.FC<MySelectProps> = ({
   const [isLabelFloating, setIsLabelFloating] = useState(false);
 
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
+    setIsLabelFloating(!!valueMain || valueMain === null);
+  }, [valueMain]);
   const [isFocused, setIsFocused] = useState(false);
   const fetchDataCus = async () => {
     try {
@@ -80,7 +81,7 @@ const CDmgCodeSelect: React.FC<MySelectProps> = ({
           style={{
             backgroundColor: isFocused ? activeLabelBgColor : "transparent",
             ...(isFocused ||
-            (value !== undefined && value !== "") ||
+            (valueMain !== undefined && valueMain !== "") ||
             (defaultValue !== undefined && defaultValue !== "") ||
             disabled
               ? { background: activeLabelBgColor }
@@ -95,7 +96,7 @@ const CDmgCodeSelect: React.FC<MySelectProps> = ({
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "" : value}
+        value={valueMain}
         onChange={(val, option) => {
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);

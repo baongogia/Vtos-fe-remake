@@ -202,7 +202,7 @@ export default function Page() {
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
-    searchType?: "cntr" | "eir" | "pin",
+    searchType?: "cntr" | "eir" | "pin"
   ) => {
     // Chỉ cập nhật các trường không phải là trường đang được sử dụng để tìm kiếm
     if (searchType !== "cntr") {
@@ -579,7 +579,8 @@ export default function Page() {
           async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
-              const currentContCondition = containerDetailSelected?.contCondition;
+              const currentContCondition =
+                containerDetailSelected?.contCondition;
               setContainerDetailSelected({
                 ...containerDetail,
                 contCondition:
@@ -660,7 +661,8 @@ export default function Page() {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
         const containerStatus =
-          containerDetailSelected?.contCondition || containerDetail.contCondition;
+          containerDetailSelected?.contCondition ||
+          containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -868,8 +870,12 @@ export default function Page() {
       cntrClassCd: currentDetail.cntrClass,
       gateName: selectedGate,
       equNo: equipmentValue || currentDetail.equNo,
-      trailerDate: currentDetail.trailerDate ? dayjs(currentDetail.trailerDate).toISOString() : dayjs().toISOString(),
-      romoocDate: currentDetail.romoocDate ? dayjs(currentDetail.romoocDate).toISOString() : dayjs().toISOString(),
+      trailerDate: currentDetail.trailerDate
+        ? dayjs(currentDetail.trailerDate).toISOString()
+        : dayjs().toISOString(),
+      romoocDate: currentDetail.romoocDate
+        ? dayjs(currentDetail.romoocDate).toISOString()
+        : dayjs().toISOString(),
       driverPhoneNo: containerDetailSelected?.driverPhoneNo,
     };
 
@@ -906,8 +912,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-                ? "Trả rỗng"
-                : currentDetail.cjModeName || "",
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -1005,16 +1011,12 @@ export default function Page() {
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
             updates.trailerDate = weightData.trailerDate || "";
             updates.romoocDate = weightData.romoocDate || "";
-
-
           }
 
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
-
-
           }
 
           return updates;
@@ -2336,11 +2338,20 @@ export default function Page() {
                             }
                             format="YYYY-MM-DD HH:mm:ss"
                             showTime={true}
-                            value={containerDetailSelected?.trailerDate ? dayjs(containerDetailSelected.trailerDate, "YYYY-MM-DD HH:mm:ss") : null}
+                            value={
+                              containerDetailSelected?.trailerDate
+                                ? dayjs(
+                                    containerDetailSelected.trailerDate,
+                                    "YYYY-MM-DD HH:mm:ss"
+                                  )
+                                : null
+                            }
                             onChange={(value) => {
                               setContainerDetailSelected((prev) => ({
                                 ...prev,
-                                trailerDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                                trailerDate: value
+                                  ? value.format("YYYY-MM-DD HH:mm:ss")
+                                  : "",
                               }));
                             }}
                           />
@@ -2484,11 +2495,20 @@ export default function Page() {
                             }
                             format="YYYY-MM-DD HH:mm:ss"
                             showTime={true}
-                            value={containerDetailSelected?.romoocDate ? dayjs(containerDetailSelected.romoocDate, "YYYY-MM-DD HH:mm:ss") : null}
+                            value={
+                              containerDetailSelected?.romoocDate
+                                ? dayjs(
+                                    containerDetailSelected.romoocDate,
+                                    "YYYY-MM-DD HH:mm:ss"
+                                  )
+                                : null
+                            }
                             onChange={(value) => {
                               setContainerDetailSelected((prev) => ({
                                 ...prev,
-                                romoocDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                                romoocDate: value
+                                  ? value.format("YYYY-MM-DD HH:mm:ss")
+                                  : "",
                               }));
                             }}
                           />
@@ -2639,7 +2659,9 @@ export default function Page() {
                             <CDmgCodeSelect
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
-                              value={containerDetailSelected?.contCondition ?? ""}
+                              valueMain={
+                                containerDetailSelected?.contCondition ?? ""
+                              }
                               onChange={async (value: string) => {
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
@@ -2648,7 +2670,7 @@ export default function Page() {
 
                                 if (
                                   containerDetailSelected?.cjModeCd ===
-                                  "TRAR" &&
+                                    "TRAR" &&
                                   value &&
                                   containerDetailSelected
                                 ) {
@@ -2683,14 +2705,14 @@ export default function Page() {
                           <CInputLabel
                             label={t("checkInfo.containerNotInYard")}
                             name="containerNotInYard"
-                          // value={containerDetailSelected?.note ?? ""}
-                          // onChange={(e) => {
-                          //   const value = e.target.value;
-                          //   setContainerDetailSelected((prev) => ({
-                          //     ...prev,
-                          //     note: value,
-                          //   }));
-                          // }}
+                            // value={containerDetailSelected?.note ?? ""}
+                            // onChange={(e) => {
+                            //   const value = e.target.value;
+                            //   setContainerDetailSelected((prev) => ({
+                            //     ...prev,
+                            //     note: value,
+                            //   }));
+                            // }}
                           />
                         </Col>
                       </Row>
@@ -2910,9 +2932,9 @@ export default function Page() {
                     columnDefs={columnDefs}
                     gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                     maxRowsVisible={10}
-                  // onSelectionChanged={() =>
-                  //   handleSelectionChanged(gridRef)
-                  // }
+                    // onSelectionChanged={() =>
+                    //   handleSelectionChanged(gridRef)
+                    // }
                   />
                 </div>
               </Col>
