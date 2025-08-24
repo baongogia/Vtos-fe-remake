@@ -1918,7 +1918,11 @@ export default function Page() {
                           <CInputLabel
                             label={t("commandInfo.cargo")}
                             name="cargoType"
-                            value={containerDetailSelected?.cargoType || ""}
+                            value={
+                              containerDetailSelected?.status === "E"
+                                ? "Empty"
+                                : "Full"
+                            }
                           />
                         </Col>
                       </Row>
