@@ -40,7 +40,7 @@ interface OrderData {
   localForeign?: string;
   placeStopOff?: string;
   expPluginDate?: string;
-  expDate?:string;
+  expiryDate?: string;
   raw?: PrintOrderItem; // để giữ nguyên một record nếu cần render thêm
 }
 
@@ -58,14 +58,14 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       try {
         const date = new Date(dateString);
         if (isNaN(date.getTime())) return dateString;
-        
+
         const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
-        
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        const seconds = String(date.getSeconds()).padStart(2, "0");
+
         return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
       } catch {
         return dateString;
@@ -92,7 +92,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       operator = "",
       localForeign = "",
       placeStopOff = "",
-      expDate= "",
+      expiryDate = "",
     } = data;
 
     return (
@@ -136,7 +136,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
         <div className="order-info-section">
           <div className="info-row">
             <span className="label-bold">
-              Số Lệnh <em>(Order No):</em>
+              Số Lệnh <em>(Order No) :</em>
             </span>{" "}
             <span className="value">{orderCode}</span>
           </div>
@@ -169,7 +169,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             </div>
           </div>
 
-          <div className="content-row row-two">
+          <div className="content-row row-three">
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Số vận đơn/ Số Booking:</span>{" "}
@@ -179,14 +179,16 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <em>Bill No./ Booking No.</em>
               </div>
             </div>
+            <div className="field-group"></div>
             <div className="field-group">
               <div className="field-line">
-                <span className="label">Giá trị đến:</span>
-                <span className="value">Lưu bãi: {formatDateTime(expDate)}</span>
+                <span className="label">Giá trị đến:</span>&nbsp;&nbsp;&nbsp;
+                <span className="value">Lưu bãi: {expiryDate}</span>
               </div>
               <div className="field-sublabel">
                 <em>Valid to:</em>
-                <span className="value">Lưu cont: </span>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Lưu
+                cont:
               </div>
             </div>
           </div>
@@ -344,9 +346,9 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
         {/* Footer */}
         <div className="order-footer">
           <div className="qr-section">
-            <div className="qr-label">
+            {/* <div className="qr-label">
               <strong>QR Code</strong>
-            </div>
+            </div> */}
             <div className="qr-container">
               <QRCode value={orderCode} size={120} level="M" bordered={false} />
             </div>
@@ -355,7 +357,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
           <div className="signature-section">
             <div className="signature-label">Người phát hành</div>
             <div className="signature-name">
-              <strong>{userProfile?.userName || signaturePersonName}</strong>
+              <strong>{userProfile?.fullName || signaturePersonName}</strong>
             </div>
           </div>
         </div>
