@@ -112,6 +112,9 @@ function CHE() {
   const [filteredJobs, setFilteredJobs] = useState<JobListResponse>({
     jobList: [],
   });
+  const [lockedDevices, setLockedDevices] = useState<Map<string, string>>(
+    new Map()
+  );
   const [actionType, setActionType] = useState<
     "DROP" | "REPOSITION" | "REPOSITION_TO_BLOCK_BAY" | null
   >(null);
@@ -158,7 +161,6 @@ function CHE() {
 
   useEffect(() => {
     const handleDataYardJob = (data: any) => {
-      console.log("Eq, Block, Bay:", equip, block, bay);
       if (data) {
         const { equNo, cBlock } = data.extraInfo;
         if (equNo === equip && cBlock === block?.location) {
@@ -175,10 +177,34 @@ function CHE() {
         }
       }
     };
+
+    const handleLockEvent = (data: any) => {
+      const [receiveKey, lockBy] = data.split("-");
+      setLockedDevices((prev) => {
+        const updated = new Map(prev);
+        updated.set(receiveKey, lockBy);
+        return updated;
+      });
+    };
+
+    const handleUnlockEvent = (data: any) => {
+      const [receiveKey, lockBy] = data.split("-");
+      console.log(lockBy);
+      setLockedDevices((prev) => {
+        const updated = new Map(prev);
+        updated.delete(receiveKey);
+        return updated;
+      });
+    };
+
     socket.on("CREATE_YARDJOB", handleDataYardJob);
+    socket.on("LOCK_DOING_TASK_CHE", handleLockEvent);
+    socket.on("UNLOCK_DOING_TASK_CHE", handleUnlockEvent);
 
     return () => {
       socket.off("CREATE_YARDJOB", handleDataYardJob);
+      socket.off("LOCK_DOING_TASK_CHE", handleLockEvent);
+      socket.off("UNLOCK_DOING_TASK_CHE", handleUnlockEvent);
     };
   }, [socket.connect, block, equip, bay, isAutoGetJob]);
 
@@ -1021,6 +1047,12 @@ function CHE() {
                       onBayListChange={setBayList}
                       initialBay={bay}
                       initialBlock={block}
+                      lockedDevices={Array.from(lockedDevices.entries()).map(
+                        ([key, value]) => ({
+                          device: key,
+                          lockedBy: value,
+                        })
+                      )}
                     />
                   </Form.Item>
                 </Col>

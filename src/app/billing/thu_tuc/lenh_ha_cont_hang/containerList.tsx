@@ -149,7 +149,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           label: string;
         }> = [
           { field: "cntrNo", label: t("containerNo") },
-          { field: "bookingNo", label: t("bookingNo") },
+          { field: "bookingNo", label: t("bookingNoOrBL") },
           { field: "localSztp", label: t("internalSize") },
           { field: "oprCd", label: t("operatingCarrier") },
           { field: "status", label: t("fullEmpty") },
@@ -313,7 +313,14 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       const fetchInitialLocalSztp = async () => {
         try {
           const response = await getLocalSZPT();
-          setLocalSztpOptions(response.data.data);
+          // Sắp xếp theo localSztp (A -> Z, có hỗ trợ tiếng Việt)
+          const sorted = response.data.data
+            .slice()
+            .sort((a: { localSztp: string }, b: { localSztp: string }) =>
+              a.localSztp.localeCompare(b.localSztp, "vi")
+            );
+
+          setLocalSztpOptions(sorted);
         } catch (error) {
           console.error("Error fetching initial localSztp data:", error);
         }

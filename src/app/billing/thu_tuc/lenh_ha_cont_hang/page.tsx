@@ -16,9 +16,9 @@ import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
-import { PrintAllTemplates } from "./PrintAllTemplates";
-import TemplateInvoice from "./TemplateInvoice";
 import dayjs from "dayjs";
+import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
+import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 
 export default function UnloadCont() {
   const t = useTranslations("UnloadCont");

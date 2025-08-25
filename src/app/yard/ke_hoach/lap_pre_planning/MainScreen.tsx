@@ -1054,11 +1054,11 @@ const MainScreen: React.FC = () => {
                       showSearch
                       options={[
                         { value: "*", label: "*" },
-                        { value: "dry", label: t("dry") },
-                        { value: "reefer", label: t("reefer") },
-                        { value: "openTop", label: t("openTop") },
-                        { value: "tank", label: t("tank") },
-                        { value: "flatRack", label: t("flatRack") },
+                        { value: "G0", label: t("dry") },
+                        { value: "R0", label: t("reefer") },
+                        { value: "U0", label: t("openTop") },
+                        { value: "T0", label: t("tank") },
+                        { value: "P0", label: t("flatRack") },
                       ]}
                       disabled={Boolean(lockField.isLockType)}
                     />

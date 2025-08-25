@@ -7123,7 +7123,7 @@
   },
   "Gate": {
     "commandInfo": {
-      "commandInfo": "Command Information",
+      "commandInfo": "Description",
       "shipName": "Ship Name",
       "importExportTrip": "Import/Export Trip",
       "carrier": "Carrier",
@@ -7272,7 +7272,9 @@
     "pleaseEnterTruckInfo": "Please enter truck information and remooc!",
     "invalidPosition": "Invalid position",
     "pleaseSelectEquipment": "Please select equipment",
-    "pleaseSelectContainer": "Please select container"
+    "pleaseSelectContainer": "Please select container",
+    "passedGate": "Container has passed the gate",
+    "dataLoaded": "Data loaded successfully"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",
@@ -7863,7 +7865,8 @@
     "confirmation": "Confirmation",
     "requiredShipper": "Enter shipper",
     "cjModeCode": "CJ ModeCode",
-    "blNo": "BL No"
+    "blNo": "BL No",
+    "bookingNoOrBL": "BK/BL"
   },
   "SiderBilling": {
     "billing": "Billing",

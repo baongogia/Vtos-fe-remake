@@ -6970,7 +6970,7 @@
   },
   "Gate": {
     "commandInfo": {
-      "commandInfo": "Thông Tin Lệnh",
+      "commandInfo": "Mô tả",
       "shipName": "Tên tàu",
       "importExportTrip": "Chuyến N/X",
       "carrier": "Hãng KT",
@@ -7119,8 +7119,9 @@
     "errorFetchingEquipmentPosition": "Lỗi khi lấy vị trí thiết bị",
     "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!",
     "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
-    "invalidPosition": "Vị trí không hợp lệ"
-    
+    "invalidPosition": "Vị trí không hợp lệ",
+    "passedGate": "Container đã qua cổng",
+    "dataLoaded": "Dữ liệu đã được tải thành công"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
@@ -7680,7 +7681,8 @@
     "confirmation": "Xác nhận",
     "requiredShipper": "Nhập chủ hàng",
     "cjModeCode": "Mã Phương Án",
-    "blNo": "Số vận đơn"
+    "blNo": "Số vận đơn",
+    "bookingNoOrBL": "Số BK/BL"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7938,8 +7940,8 @@
     "assign": "Chỉ định",
     "notAssign": "Không chỉ định",
     "query": "Truy vấn",
-    "fromDate":"Từ ngày",
-    "toDate":"Đến ngày"
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
   },
   "MeasureUnit": {
     "unitCode": "Mã",
@@ -7989,12 +7991,12 @@
   "InputCont": {
     "cntrNo": "Số container",
     "viTriBai": "Vị trí bãi",
-    "sealNo":"Số chì",
+    "sealNo": "Số chì",
     "cmStatus": "Tình trạng",
-    "note":"Ghi chú",
+    "note": "Ghi chú",
     "contList": "Danh sách container",
     "contAmount": "Số container",
-    "choose":"Chọn",
+    "choose": "Chọn",
     "cancel": "Hủy",
     "selectedCount": "Đã chọn {count} container"
   }
