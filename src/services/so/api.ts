@@ -178,7 +178,7 @@ export const getEquPosition = (
   shipCD: string,
   shipYear: string,
   shipVoy: string,
-  prntCode?: string,
+  ptnrCode?: string,
   ixCD?: string,
   fe?: string,
   sztp?: string,
@@ -200,8 +200,8 @@ export const getEquPosition = (
   cntrNo?: string
 ) => {
   let url = `/v1/so/gate/equ-position?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`;
-  if (prntCode) {
-    url += `&prntCode=${prntCode}`;
+  if (ptnrCode) {
+    url += `&ptnrCode=${ptnrCode}`;
   }
   if (ixCD) {
     url += `&ixCD=${ixCD}`;

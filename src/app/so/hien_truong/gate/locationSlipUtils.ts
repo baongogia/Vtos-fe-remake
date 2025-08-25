@@ -27,8 +27,14 @@ export const printLocationSlip = (
   containerDetail: ContainerDetail,
   userProfile: any
 ): void => {
-  // Get current date and time
+  const formatValue = (value: string | undefined | null): string => {
+    if (!value || value === "N/A" || value === "null" || value === "undefined") {
+      return "";
+    }
+    return value;
+  };
 
+  // Get current date and time
   const now = new Date();
   const printDate = now
     .toLocaleString("vi-VN", {
@@ -228,7 +234,7 @@ export const printLocationSlip = (
                   containerDetail.romoocNumber ||
                   ""
                 }`
-              : containerDetail.truckNo || "N/A"
+              : containerDetail.truckNo || ""
           }</div>
         </div>
         <div class="field-row">
@@ -242,7 +248,7 @@ export const printLocationSlip = (
             containerDetail.cRow &&
             containerDetail.cTier
               ? `${containerDetail.cBlock}-${containerDetail.cBay}-${containerDetail.cRow}-${containerDetail.cTier}`
-              : containerDetail.retLocation || "N/A"
+              : containerDetail.retLocation || ""
           }</div>
         </div>
         <div class="field-row">
@@ -257,7 +263,9 @@ export const printLocationSlip = (
               ? "Hạ bãi"
               : containerDetail.cjModeCd === "XGTH"
               ? "Xuất gia thẳng"
-              : "Khác"
+              : containerDetail.cjModeCd && containerDetail.cjModeCd !== "N/A"
+              ? containerDetail.cjModeCd
+              : ""
           }</div>
         </div>
         <div class="field-row">
@@ -266,7 +274,7 @@ export const printLocationSlip = (
             <span class="label-english">(Container No.)</span>
           </div>
           <div class="value container-number">${
-            containerDetail.cntrNo || "N/A"
+            formatValue(containerDetail.cntrNo)
           }</div>
         </div>
         <div class="field-row">
@@ -275,7 +283,7 @@ export const printLocationSlip = (
             <span class="label-english">(Cont SizeType)</span>
           </div>
           <div class="value">${
-            containerDetail.localSztp || containerDetail.isoSztp || "N/A"
+            formatValue(containerDetail.localSztp) || formatValue(containerDetail.isoSztp)
           }</div>
         </div>
         <div class="field-row">
@@ -284,8 +292,8 @@ export const printLocationSlip = (
             <span class="label-english">(ShipVoy)</span>
           </div>
           <div class="value">${
-            containerDetail.shipName && containerDetail.imVoy
-              ? `${containerDetail.shipName} - ${containerDetail.imVoy}`
+            formatValue(containerDetail.shipName) && formatValue(containerDetail.imVoy)
+              ? `${formatValue(containerDetail.shipName)} - ${formatValue(containerDetail.imVoy)}`
               : ""
           }</div>
         </div>
@@ -294,35 +302,35 @@ export const printLocationSlip = (
             Hãng tàu:<br>
             <span class="label-english">(Operation)</span>
           </div>
-          <div class="value">${containerDetail.oprCd || "N/A"}</div>
+          <div class="value">${formatValue(containerDetail.oprCd)}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Số Seal:<br>
             <span class="label-english">(SealNo)</span>
           </div>
-          <div class="value">${containerDetail.sealNo || ""}</div>
+          <div class="value">${formatValue(containerDetail.sealNo)}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Cảng dỡ/Cảng chuyển tải:<br>
             <span class="label-english">(POD)</span>
           </div>
-          <div class="value">${containerDetail.fpod || ""}</div>
+          <div class="value">${formatValue(containerDetail.fpod)}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Thiết bị nâng hạ:<br>
             <span class="label-english">(LOLO CHE)</span>
           </div>
-          <div class="value">${containerDetail.equNo || ""}</div>
+          <div class="value">${formatValue(containerDetail.equNo)}</div>
         </div>
         <div class="field-row">
           <div class="label">
             Loại hàng:<br>
             <span class="label-english">(Cargo Type)</span>
           </div>
-          <div class="value cargo-type">${containerDetail.cargoType || ""}</div>
+          <div class="value cargo-type">${formatValue(containerDetail.cargoType)}</div>
         </div>
         <div class="field-row">
           <div class="label">
@@ -330,7 +338,7 @@ export const printLocationSlip = (
             <span class="label-english">(Note)</span>
           </div>
           <div class="value">
-          ${containerDetail.note || ""}
+          ${formatValue(containerDetail.note)}
           </div>
         </div>
         <div class="field-row">
@@ -345,7 +353,7 @@ export const printLocationSlip = (
             In bởi:<br>
             <span class="label-english">(Printed by)</span>
           </div>
-          <div class="value">${userProfile.fullName || "N/A"}</div>
+          <div class="value">${formatValue(userProfile.fullName)}</div>
         </div>
       </div>
 

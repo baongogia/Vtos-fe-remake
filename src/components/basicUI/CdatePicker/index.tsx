@@ -39,9 +39,8 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   useEffect(() => {
-    // Sử dụng Boolean để đảm bảo giá trị là boolean
     setIsLabelFloating(
-      Boolean(value || value === null || disabled || isFocused)
+      Boolean(value && value !== null) || disabled || isFocused
     );
   }, [value, disabled, isFocused]);
 
@@ -56,10 +55,10 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
         defaultValue={defaultValue ? dayjs(defaultValue) : null}
         picker={picker}
         className={`custom-select ${className || ""}`}
-        value={value ? dayjs(value) : null}
+        value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsLabelFloating(!!val || val === null || disabled);
+          setIsLabelFloating(Boolean(val && val !== null) || Boolean(disabled));
         }}
         disabledDate={disabledDate}
         onFocus={() => setIsFocused(true)}

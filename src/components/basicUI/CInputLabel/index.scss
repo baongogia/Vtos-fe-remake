@@ -17,6 +17,18 @@
     padding-bottom: 7px;
   }
 
+  .input-field[name="driverPhoneNo"] {
+    -moz-appearance: textfield; 
+    -webkit-appearance: textfield; 
+    appearance: textfield;
+    
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+
   .label {
     position: absolute;
     left: 12px;
