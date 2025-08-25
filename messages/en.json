@@ -7865,7 +7865,8 @@
     "confirmation": "Confirmation",
     "requiredShipper": "Enter shipper",
     "cjModeCode": "CJ ModeCode",
-    "blNo": "BL No"
+    "blNo": "BL No",
+    "bookingNoOrBL": "BK/BL"
   },
   "SiderBilling": {
     "billing": "Billing",
