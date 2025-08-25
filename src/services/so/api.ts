@@ -361,6 +361,23 @@ export const changePos = (cntrId: string, data: any) => {
 //   "cTractor": "HAGS"
 // }
 
-export const checkGatePos = (block: string, bay: string, row: string, tier: string) => {
-  return api.get(`/v1/so/gate/check-gate-pos?block=${block}&bay=${bay}&row=${row}&tier=${tier}`);
+export const checkGatePos = (
+  block: string,
+  bay: string,
+  row: string,
+  tier: string
+) => {
+  return api.get(
+    `/v1/so/gate/check-gate-pos?block=${block}&bay=${bay}&row=${row}&tier=${tier}`
+  );
+};
+
+// Khóa thiết bị
+export const lockEquipment = (equipment: string) => {
+  return api.post(`/v1/so/che/lock-equipment/${equipment}`);
+};
+
+// Khóa thiết bị
+export const unLockEquipment = (equipment: string) => {
+  return api.post(`/v1/so/che/unlock-equipment/${equipment}`);
 };
