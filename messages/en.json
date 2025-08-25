@@ -7201,6 +7201,7 @@
       "notes": "Notes",
       "inspection": "Inspection",
       "pleaseSelectContainerStatus": "Please select container status",
+      "pleaseSelectContainer": "Please select container",
       "pleaseEnterAtLeastOneOfTheFields": "Please enter at least one of the fields: Container No, EIR No, or PIN Code"
     },
     "containerList": {
@@ -7279,7 +7280,10 @@
     "pleaseSelectEquipment": "Please select equipment",
     "pleaseSelectContainer": "Please select container",
     "passedGate": "Container has passed the gate",
-    "dataLoaded": "Data loaded successfully"
+    "dataLoaded": "Data loaded successfully",
+    "cntrClass": "Direction",
+    "hideContainerList": "Hide container list",
+    "showContainerList": "Show container list"
   },
   "InputEquipment": {
     "selectEquipment": "Equipment...",

@@ -486,26 +486,19 @@ export default function Page() {
     async () => {
       try {
         const searchFilter: any = [];
-        
-       
-          searchFilter.push({
-            key: "eirNo",
-            type: FilterOperationType.Contains,
-            value: formModal.getFieldValue("eirNo"),
-          });
-
-        
-          searchFilter.push({
-            key: "cntrNo",
-            type: FilterOperationType.Contains,
-            value: formModal.getFieldValue("cntrNo"),
-          });
-
+        searchFilter.push({
+          key: "eirNo",
+          type: FilterOperationType.Contains,
+          value: formModal.getFieldValue("eirNo"),
+        });
+        searchFilter.push({
+          key: "cntrNo",
+          type: FilterOperationType.Contains,
+          value: formModal.getFieldValue("cntrNo"),
+        });
         const fromDate = formModal.getFieldValue("fromDate").toISOString();
         const toDate = formModal.getFieldValue("toDate").toISOString();
-
         const res = await getReprintData(searchFilter, fromDate, toDate);
-
 
         if (res?.data?.data.length > 0) {
           const formattedData = res.data.data.map((item: any) => ({
@@ -540,82 +533,54 @@ export default function Page() {
     {
       headerName: t("orderNumber"),
       field: "eirNo",
-      width: 200,
       minWidth: 100,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("pinNumber"),
       field: "pinCd",
-      width: 200,
-      minWidth: 80,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("queryInfo.containerNumber"),
       field: "cntrNo",
       width: 160,
-      minWidth: 120,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("carrier"),
       field: "oprCd",
-      width: 140,
-      minWidth: 100,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("isoSize"),
       field: "isoSztp",
-      width: 150,
-      minWidth: 100,
       editable: false,
-      flex: 1,
     },
     {
-      headerName: t("class"),
+      headerName: t("cntrClass"),
       field: "cntrClass",
-      width: 120,
-      minWidth: 80,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("solution"),
       field: "cjModeName",
-      width: 150,
-      minWidth: 100,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("position"),
       field: "viTriBai",
-      width: 100,
-      minWidth: 80,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("timeIn"),
       field: "timeIn",
-      width: 140,
-      minWidth: 100,
       editable: false,
-      flex: 1,
     },
     {
       headerName: t("timeOut"),
       field: "timeOut",
-      width: 140,
-      minWidth: 100,
       editable: false,
-      flex: 1,
     },
   ];
 
@@ -694,33 +659,32 @@ export default function Page() {
     const handlePrint = await rePrintGateout(selectedRow.cntrNo);
     const printData = handlePrint.data.data[0]
     const locationData = {
-      cntrNo: printData.cntrNo,
-      truckNo: printData.truckNo,
-      trailersNumber: printData.trailersNumber,
-      romoocNumber: printData.romoocNumber,
-      cBlock: printData.cBlock,
-      cBay: printData.cBay,
-      cRow: printData.cRow,
-      cTier: printData.cTier,
-      pod: printData.pod,
-      retLocation: printData.retLocation,
-      cjModeCd: printData.cjModeCd,
-      localSztp: printData.localSztp,
-      isoSztp: printData.isoSztp,
-      shipName: printData.shipName,
-      imVoy: printData.imVoy,
-      oprCd: printData.oprCd,
-      sealNo: printData.sealNo,
-      fpod: printData.fpod,
-      equNo: printData.equNo,
-      cargoType: printData.cargoType,
-      driverName: printData.driverName,
-      note: printData.note,
-      shipVoy: printData.shipName + "/" + printData.shipVoy,
+      cntrNo: printData.cntrNo || "",
+      truckNo: printData.truckNo || "",
+      trailersNumber: printData.trailersNumber || "",
+      romoocNumber: printData.romoocNumber || "",
+      cBlock: printData.cBlock || "",
+      cBay: printData.cBay || "",
+      cRow: printData.cRow || "",
+      cTier: printData.cTier || "",
+      pod: printData.pod || "",
+      retLocation: printData.retLocation || "",
+      cjModeCd: printData.cjModeCd || "",
+      localSztp: printData.localSztp || "",
+      isoSztp: printData.isoSztp || "",
+      shipName: printData.shipName || "",
+      imVoy: printData.imVoy || "",
+      oprCd: printData.oprCd || "",
+      sealNo: printData.sealNo || "",
+      fpod: printData.fpod || "",
+      equNo: printData.equNo || "",
+      cargoType: printData.cargoType || "",
+      driverName: printData.driverName || "",
+      note: printData.note || "",
+      shipVoy: printData.shipName + "/" + printData.imVoy || "",
 
 
     };
-    console.log("locationData", locationData);
     await printLocationSlip(locationData, userProfile);
   };
 
@@ -735,44 +699,44 @@ export default function Page() {
       const resp = await rePrintGateout(selectedRow.cntrNo);
       const apiData = resp?.data?.data[0];
       const eirData = {
-        eirNo: apiData.eirNo,
+        eirNo: apiData.eirNo || "",
         issueDate: apiData.issueDate,
         expDate: apiData.expDate,
-        invoiceNo: apiData.invoiceNo,
-        bookingNo: apiData.bookingNo,
-        fpod: apiData.fpod,
-        transist: apiData.transist,
-        shipCD: apiData.shipCd,
-        imVoy: apiData.imVoy,
-        exVoy: apiData.exVoy,
-        cBlock: apiData.cBlock,
-        cBay: apiData.cBay,
-        cRow: apiData.cRow,
-        cTier: apiData.cTier,
-        cjModeCd: apiData.cjModeCd,
-        shipperName: apiData.shipperName,
-        expPluginDate: apiData.expPluginDate,
-        cntrNo: apiData.cntrNo,
-        isoSztp: apiData.isoSztp,
-        oprCd: apiData.oprCd,
-        sealNo: apiData.sealNo,
-        sealNo1: apiData.sealNo1,
-        status: apiData.status,
-        cmdWeight: apiData.cmdWeight,
-        dgCd: apiData.dgCd,
-        unno: apiData.unno,
-        temp: apiData.temp,
-        truckNo: apiData.truckNo,
-        trailersNumber: apiData.trailersNumber,
-        timeIn: apiData.timeIn,
-        timeOut: apiData.timeOut,
-        note: apiData.note,
-        retLocation: apiData.retLocation,
-        oogTop: apiData.oogTop,
-        oogLeft: apiData.oogLeft,
-        oogRight: apiData.oogRight,
+        invoiceNo: apiData.invoiceNo || "",
+        bookingNo: apiData.bookingNo || "",
+        fpod: apiData.fpod || "",
+        transist: apiData.transist || "",
+        shipCD: apiData.shipCd || "",
+        imVoy: apiData.imVoy || "",
+        exVoy: apiData.exVoy || "",
+        cBlock: apiData.cBlock || "",
+        cBay: apiData.cBay || "",
+        cRow: apiData.cRow || "",
+        cTier: apiData.cTier || "",
+        cjModeCd: apiData.cjModeCd || "",
+        shipperName: apiData.shipperName || "",
+        expPluginDate: apiData.expPluginDate || "",
+        cntrNo: apiData.cntrNo || "",
+        isoSztp: apiData.isoSztp || "",
+        oprCd: apiData.oprCd || "",
+        sealNo: apiData.sealNo || "",
+        sealNo1: apiData.sealNo1 || "",
+        status: apiData.status || "",
+        cmdWeight: apiData.cmdWeight || "",
+        dgCd: apiData.dgCd || "",
+        unno: apiData.unno || "",
+        temp: apiData.temp || "",
+        truckNo: apiData.truckNo || "",
+        trailersNumber: apiData.trailersNumber || "",
+        timeIn: apiData.timeIn || "",
+        timeOut: apiData.timeOut || "",
+        note: apiData.note || "",
+        retLocation: apiData.retLocation || "",
+        oogTop: apiData.oogTop || "",
+        oogLeft: apiData.oogLeft || "",
+        oogRight: apiData.oogRight || "",
         signaturePersonName: userProfile?.fullName || "",
-        transit: apiData.transit,
+        transit: apiData.transit || "",
       };
 
       setEirDataPrint(eirData);
@@ -1052,8 +1016,6 @@ export default function Page() {
       // Check if the selected gate contains "IN" or "OUT" to determine which API to call
       if (selectedGate.includes("IN")) {
         await saveGateIn(data);
-        console.log("currentDetail", currentDetail);
-
         const locationData = containerDetailSelected || currentDetail;
         printLocationSlip(locationData, userProfile);
         await handleFetchGate();
@@ -1171,18 +1133,12 @@ export default function Page() {
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
             updates.trailerDate = weightData.trailerDate || "";
             updates.romoocDate = weightData.romoocDate || "";
-
-
           }
-
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
-
-
           }
-
           return updates;
         });
       }
@@ -1274,16 +1230,6 @@ export default function Page() {
     };
     run();
   }, [selectedBlock, selectedBay, selectedRow, selectedTier, selectedGate, t]);
-
-  // useLayoutEffect(() => {
-  //   if (tabBarRef.current) {
-  //     const tabNodes = tabBarRef.current.querySelectorAll(".custom-tab");
-  //     const rects = Array.from(tabNodes).map((node) =>
-  //       (node as HTMLDivElement).getBoundingClientRect()
-  //     );
-  //     setTabRects(rects);
-  //   }
-  // }, [selectedGate]);
 
   const renderTabBar = () => {
     if (isMobile) {
@@ -1418,7 +1364,7 @@ export default function Page() {
                 borderRadius: "8px 8px 0 0",
               }}
             >
-              CHỌN CỔNG
+              {t("selectGate")}
             </div>
           }
           open={openModal}
@@ -1493,6 +1439,7 @@ export default function Page() {
                 .map((gate) => (
                   <div
                     key={gate}
+                    className="gate-item gate-item-in"
                     style={{
                       background: "linear-gradient(135deg, #015c92, #00c4ff)",
                       color: "#fff",
@@ -1507,18 +1454,6 @@ export default function Page() {
                       border: "2px solid transparent",
                       position: "relative",
                       overflow: "hidden",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow =
-                        "0 6px 20px rgba(25, 118, 210, 0.3)";
-                      e.currentTarget.style.borderColor = "#fff";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow =
-                        "0 4px 12px rgba(25, 118, 210, 0.2)";
-                      e.currentTarget.style.borderColor = "transparent";
                     }}
                     onClick={() => {
                       handleSelectGate(gate);
@@ -1600,6 +1535,7 @@ export default function Page() {
                 .map((gate) => (
                   <div
                     key={gate}
+                    className="gate-item gate-item-out"
                     style={{
                       background: "linear-gradient(135deg, #ff9800, #ffb74d)",
                       color: "#fff",
@@ -1614,18 +1550,6 @@ export default function Page() {
                       border: "2px solid transparent",
                       position: "relative",
                       overflow: "hidden",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow =
-                        "0 6px 20px rgba(255, 152, 0, 0.3)";
-                      e.currentTarget.style.borderColor = "#fff";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow =
-                        "0 4px 12px rgba(255, 152, 0, 0.2)";
-                      e.currentTarget.style.borderColor = "transparent";
                     }}
                     onClick={() => {
                       handleSelectGate(gate);
@@ -1845,7 +1769,7 @@ export default function Page() {
                         )
                       }
                     >
-                      {showContainerList ? "Ẩn danh sách" : "Hiện danh sách"}
+                      {showContainerList ? t("hideContainerList") : t("showContainerList")}
                     </Button>
                   </div>
                   {showContainerList && (
@@ -2443,7 +2367,7 @@ export default function Page() {
                           <CInputLabel
                             label={t("vehicleInfo.chassisType")}
                             name="chassisType"
-                            value={containerDetailSelected?.equNo || ""}
+                          // value={containerDetailSelected?.equNo || ""}
                           />
                         </Col>
 

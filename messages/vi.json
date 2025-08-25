@@ -7126,7 +7126,10 @@
     "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
     "invalidPosition": "Vị trí không hợp lệ",
     "passedGate": "Container đã qua cổng",
-    "dataLoaded": "Dữ liệu đã được tải thành công"
+    "dataLoaded": "Dữ liệu đã được tải thành công",
+    "cntrClass": "Huớng",
+    "hideContainerList": "Ẩn danh sách",
+    "showContainerList": "Hiện danh sách"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
