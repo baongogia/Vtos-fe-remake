@@ -6970,7 +6970,7 @@
   },
   "Gate": {
     "commandInfo": {
-      "commandInfo": "Thông Tin Lệnh",
+      "commandInfo": "Mô tả",
       "shipName": "Tên tàu",
       "importExportTrip": "Chuyến N/X",
       "carrier": "Hãng KT",
@@ -7119,8 +7119,9 @@
     "errorFetchingEquipmentPosition": "Lỗi khi lấy vị trí thiết bị",
     "pleaseEnterTruckInfo": "Vui lòng nhập đầy đủ thông tin xe và remooc!",
     "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
-    "invalidPosition": "Vị trí không hợp lệ"
-    
+    "invalidPosition": "Vị trí không hợp lệ",
+    "passedGate": "Container đã qua cổng",
+    "dataLoaded": "Dữ liệu đã được tải thành công"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
