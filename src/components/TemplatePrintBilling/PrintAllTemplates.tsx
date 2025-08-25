@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import TemplateOrder from "./TemplateOrder";
 import TemplateOrderLift from "./TemplateOrderLift";
+import TemplateOrder from "./TemplateOrder";
 
 interface PrintAllTemplatesProps {
   orderData?: any;

@@ -16,9 +16,9 @@ import ContainerList, { ContainerListRef } from "./containerList";
 import FeeCalc from "./feeCalc";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
-import { PrintAllTemplates } from "./PrintAllTemplates";
-import TemplateInvoice from "./TemplateInvoice";
 import dayjs from "dayjs";
+import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
+import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 
 // Dữ liệu in sẽ lấy từ API khi có orderCode
 

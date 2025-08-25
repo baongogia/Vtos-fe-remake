@@ -696,7 +696,7 @@ export default function ActachedServices({
                 gridRef={gridRef}
                 rowData={feeData}
                 columnDefs={columnDefs}
-                maxRowsVisible={1}
+                maxRowsVisible={3}
                 columnFlex={1}
                 rowSelection="multiple"
                 showActionButtons={false}

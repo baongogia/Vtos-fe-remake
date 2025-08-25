@@ -13,12 +13,12 @@ import {
   FolderOpenOutlined,
   MessageOutlined,
 } from "@ant-design/icons";
-import { Card, Checkbox, Col, Divider, Form, Modal } from "antd";
+import { Card, Checkbox, Col, Divider, Form, Modal, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PiUserSwitchDuotone } from "react-icons/pi";
+import { FilterRef } from "../lenh_ha_cont_rong/filter";
 import dayjs from "dayjs";
-import { FilterRef } from "./Filterr";
 
 export interface FeeData {
   id: string;
@@ -59,12 +59,14 @@ interface ActachedServicesProps {
   selectedPayerCode?: string;
   onPayerSelected?: (payer: PayerData) => void;
   onPayloadCreated?: (payload: any) => void;
+  onPaymentTypeChanged?: (paymentType: string) => void;
 }
 
 export default function ActachedServices({
   containerListData = [],
   onPayerSelected,
   onPayloadCreated,
+  onPaymentTypeChanged,
   filterRef,
 }: ActachedServicesProps) {
   const gridRef = useRef<AgGridReact>(null);
@@ -73,6 +75,7 @@ export default function ActachedServices({
   const [showFeeGrid, setShowFeeGrid] = useState(false);
   const mes = useTranslations("HandleNotion");
   const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+  const [paymentType, setPaymentType] = useState<string>("");
   const [isContainerModalVisible, setIsContainerModalVisible] = useState(false);
   const [selectedFeeId, setSelectedFeeId] = useState<string>("");
   const [feeData, setFeeData] = useState<any[]>([]);
@@ -92,91 +95,91 @@ export default function ActachedServices({
   const t = useTranslations("UnloadCont");
 
   // Hàm xử lý checkbox thay đổi
-  const handleCheckboxChange = useCallback(
-    (feeId: string, checked: boolean) => {
-      if (checked) {
-        // Nếu check và chỉ có 1 container, tự động tính luôn
-        if (containerData.length === 1) {
-          const singleContainer = containerData[0];
+  // const handleCheckboxChange = useCallback(
+  //   (feeId: string, checked: boolean) => {
+  //     if (checked) {
+  //       // Nếu check và chỉ có 1 container, tự động tính luôn
+  //       if (containerData.length === 1) {
+  //         const singleContainer = containerData[0];
 
-          // Cập nhật mapping
-          setFeeContainerMapping((prev) => ({
-            ...prev,
-            [feeId]: [singleContainer.id],
-          }));
+  //         // Cập nhật mapping
+  //         setFeeContainerMapping((prev) => ({
+  //           ...prev,
+  //           [feeId]: [singleContainer.id],
+  //         }));
 
-          // Cập nhật feeData với quantity = containerData.length và tính toán amounts
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                const updatedFee = {
-                  ...fee,
-                  checkbox: true,
-                  quantity: containerData.length,
-                };
+  //         // Cập nhật feeData với quantity = containerData.length và tính toán amounts
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               const updatedFee = {
+  //                 ...fee,
+  //                 checkbox: true,
+  //                 quantity: containerData.length,
+  //               };
 
-                return {
-                  ...updatedFee,
-                };
-              }
-              return fee;
-            })
-          );
-        } else if (containerData.length > 1) {
-          // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                return {
-                  ...fee,
-                  checkbox: true,
-                };
-              }
-              return fee;
-            })
-          );
+  //               return {
+  //                 ...updatedFee,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
+  //       } else if (containerData.length > 1) {
+  //         // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               return {
+  //                 ...fee,
+  //                 checkbox: true,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
 
-          // Mở modal để chọn
-          handleOpenContainerModal(feeId);
-        } else {
-          // Nếu không có container nào, chỉ cập nhật checkbox
-          setFeeData((prev) =>
-            prev.map((fee) => {
-              if (fee.id === feeId) {
-                return {
-                  ...fee,
-                  checkbox: true,
-                  quantity: 0,
-                };
-              }
-              return fee;
-            })
-          );
-        }
-      } else {
-        // Nếu uncheck, reset về 0 và xóa mapping
-        setFeeData((prev) =>
-          prev.map((fee) => {
-            if (fee.id === feeId) {
-              const updatedFee = { ...fee, checkbox: false, quantity: 0 };
-              return {
-                ...updatedFee,
-              };
-            }
-            return fee;
-          })
-        );
+  //         // Mở modal để chọn
+  //         handleOpenContainerModal(feeId);
+  //       } else {
+  //         // Nếu không có container nào, chỉ cập nhật checkbox
+  //         setFeeData((prev) =>
+  //           prev.map((fee) => {
+  //             if (fee.id === feeId) {
+  //               return {
+  //                 ...fee,
+  //                 checkbox: true,
+  //                 quantity: 0,
+  //               };
+  //             }
+  //             return fee;
+  //           })
+  //         );
+  //       }
+  //     } else {
+  //       // Nếu uncheck, reset về 0 và xóa mapping
+  //       setFeeData((prev) =>
+  //         prev.map((fee) => {
+  //           if (fee.id === feeId) {
+  //             const updatedFee = { ...fee, checkbox: false, quantity: 0 };
+  //             return {
+  //               ...updatedFee,
+  //             };
+  //           }
+  //           return fee;
+  //         })
+  //       );
 
-        // Xóa mapping
-        setFeeContainerMapping((prev) => {
-          const newMapping = { ...prev };
-          delete newMapping[feeId];
-          return newMapping;
-        });
-      }
-    },
-    [containerData]
-  );
+  //       // Xóa mapping
+  //       setFeeContainerMapping((prev) => {
+  //         const newMapping = { ...prev };
+  //         delete newMapping[feeId];
+  //         return newMapping;
+  //       });
+  //     }
+  //   },
+  //   [containerData]
+  // );
 
   // Hàm tạo payload với thông tin feeContainerMapping được thêm vào containerListData
   const createPayload = useCallback(() => {
@@ -200,33 +203,43 @@ export default function ActachedServices({
     });
 
     // Thêm thông tin attachedServices vào containerListData
+    // ...existing code...
     const updatedContainerListData = containerListData.map((container) => {
       const containerId = container.unitKey || container.cntrNo;
-      const attachedServices = containerToFeesMapping[containerId] || [];
+      const attachedServices = (containerToFeesMapping[containerId] || []).map(
+        (srvId) => ({
+          cjModeCD: srvId,
+        })
+      );
       return {
         ...container,
-        cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
-        attachedServices: attachedServices, // Thêm danh sách các dịch vụ đính kèm
+        vgm: container.vgm ? 1 : 0,
+        attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
+    // ...existing code...
 
     const payload = {
+      isTruckBarge: hasBargeInfo ? "B" : "T",
+      paymentType: paymentType,
       cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
       dMethodCD: hasBargeInfo
         ? filterFormValues.phuongan?.split("/")[3]
         : filterFormValues.phuongan?.split("/")[2],
       taxCode: selectedPayer?.vatCode || "",
       cusCode: selectedPayer?.cusCD || "",
-      oprCode: filterFormValues.shipper || "",
+      // oprCode: filterFormValues.shipper || "",
       issueDate: dayjs().toISOString(),
       personalCd: filterFormValues.idPhone || "",
       nameDD: filterFormValues.representativeName || "",
-      shipperName: selectedPayer?.cusName || "",
+      note: filterFormValues.note || "",
+      shipperName: filterFormValues.shipper || "",
       mail: filterFormValues.email || "",
       bargeCd: filterFormValues.bargeCode || "",
       cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
       listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật
     };
+    console.log("Payload created:", payload);
 
     // Truyền payload ra ngoài qua callback
     if (onPayloadCreated) {
@@ -234,13 +247,24 @@ export default function ActachedServices({
     }
 
     return payload;
-  }, [selectedPayer]);
+  }, [selectedPayer, paymentType, filterRef, feeContainerMapping]);
 
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async (payload: any) => {
     try {
       const response = await getFindAttachServices(payload.cjModeCD);
-      setFeeData(response.data?.data || []);
+      setFeeData((prev) => {
+        const newData = response.data?.data || [];
+        // Giữ lại trạng thái checkbox/quantity nếu có
+        return newData.map((item: any) => {
+          const old = prev.find((f) => f.id === item.id);
+          return {
+            ...item,
+            checkbox: old?.checkbox || false,
+            quantity: old?.quantity || 0,
+          };
+        });
+      });
     } catch (error) {
       console.error("Error calculating fees:", error);
     }
@@ -252,21 +276,27 @@ export default function ActachedServices({
       const payload = createPayload();
       fetchFeeCalculation(payload);
     }
-  }, [selectedPayer, containerListData, createPayload, fetchFeeCalculation]);
+  }, [
+    selectedPayer,
+    containerListData,
+    paymentType,
+    createPayload,
+    fetchFeeCalculation,
+  ]);
 
   const handleSelectPayer = (payer: PayerData) => {
     form.setFieldsValue({
       paymentObject: payer?.cusCD,
       paymentObjectName: payer?.cusName,
       address: payer?.address,
-      paymentMethod: "THU_NGAY",
     });
-
+    setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
     setSelectedPayer(payer);
     setShowFeeGrid(true);
 
     if (onPayerSelected) {
       onPayerSelected(payer);
+      onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
     }
 
     showSuccess(t("paymentObjectSelected"));
@@ -277,6 +307,10 @@ export default function ActachedServices({
     setSelectedPayer(null);
     setShowFeeGrid(false);
     form.resetFields();
+
+    if (onPaymentTypeChanged) {
+      onPaymentTypeChanged(paymentType);
+    }
   };
 
   // Sửa lại columnDefs với dependencies đầy đủ
@@ -370,7 +404,7 @@ export default function ActachedServices({
         editable: false,
       },
     ],
-    [t, handleCheckboxChange] // Thêm dependencies
+    [t] // Thêm dependencies
   );
 
   const containerColumnDefs: ColDef[] = useMemo(
@@ -603,12 +637,22 @@ export default function ActachedServices({
                 />
               </div>
               <div className="info-item">
-                <span className="label">Email:</span>
-                <span className="value">
-                  {selectedPayer?.email}
-                  {/* {t("Amount")} */}
-                  {/* {totalAmount.toLocaleString("vi-VN")} */}
-                </span>
+                <span className="label">HTTT:</span>
+                <Select
+                  options={[
+                    { value: "C", label: "Thu sau" },
+                    { value: "M", label: "Thu ngay" },
+                  ]}
+                  onChange={(value) => {
+                    setPaymentType(value);
+                    if (onPaymentTypeChanged) {
+                      onPaymentTypeChanged(value);
+                    }
+                  }}
+                  defaultValue={
+                    selectedPayer?.paymentType === "Thu sau" ? "C" : "M"
+                  }
+                />
               </div>
 
               <div className="info-item">

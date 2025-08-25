@@ -13,9 +13,9 @@ import ContainerList from "./containerList";
 import ActachedServices from "./actachedServices";
 import Filter, { FilterRef } from "./Filterr";
 import "./index.scss";
-import { PrintAllTemplates } from "./PrintAllTemplates";
 import FeeCalculation from "./feeCalculation";
 import { createLenhHaContHang } from "@/services/billing/apti";
+import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
 
 const orderData = {
   orderCode: "2508120002",
@@ -327,7 +327,9 @@ export default function DeliveryOrderContainer() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 title={"LỆNH ĐÃ ĐƯỢC LƯU!"}
-                subtitle={"Lệnh đã được lưu thành công, bạn có thể thanh toán sau."}
+                subtitle={
+                  "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                }
               />
 
               <div className="displayNone">

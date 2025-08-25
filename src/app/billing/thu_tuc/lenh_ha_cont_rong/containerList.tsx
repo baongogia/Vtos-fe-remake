@@ -202,7 +202,6 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       const fetchInitialLocalSztp = async () => {
         try {
           const response = await getLocalSZPT();
-
           // Sắp xếp theo localSztp (A -> Z, có hỗ trợ tiếng Việt)
           const sorted = response.data.data
             .slice()

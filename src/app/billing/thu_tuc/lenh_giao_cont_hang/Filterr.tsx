@@ -217,6 +217,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           className="order-form"
           onFinish={handleFormSubmit}
           initialValues={{
+            returnDeadline: dayjs(),
             cutoffTime: dayjs().startOf("day"),
             freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
           }}
@@ -380,6 +381,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     <Form.Item name="emptyReturnLocation">
                       <Cselect
                         showSearch
+                        disabled={!showEmptyReturnFields}
                         label={t("emptyReturnLocation")}
                         options={selectRelocationOptions}
                       />
@@ -410,9 +412,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                               </>
                             }
                             style={{ width: "100%", height: 36 }}
-                            defaultValue={dayjs("2025-08-01 11:29:12")}
                             showTime
                             format="DD/MM/YYYY HH:mm:ss"
+                            disabledDate={(current) =>
+                              current && current < dayjs().startOf("day")
+                            }
                           />
                         </Form.Item>
                       </Col>
