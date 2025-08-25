@@ -231,6 +231,7 @@ export default function Page() {
     setSelectedBay(containerDetail.cBay || "");
     setSelectedRow(containerDetail.cRow || "");
     setSelectedTier(containerDetail.cTier || "");
+    setEquipmentValue(containerDetail.equNo || "");
     setVgmChecked(false);
     setInspectionChecked(false);
   };
@@ -1967,6 +1968,7 @@ export default function Page() {
                         cBay: "",
                         cRow: "",
                         cTier: "",
+                        equNo: "",
                       }));
                     }}
                     allowClear
@@ -2042,8 +2044,18 @@ export default function Page() {
                   <Cselect
                     label={t("queryInfo.equipment")}
                     value={equipmentValue}
-                    onChange={(value) => setEquipmentValue(value)}
-                    options={equipmentOptions}
+                    // onChange={(value) => setEquipmentValue(value)}
+                    onChange={(value) => {
+                      setEquipmentValue(value);
+                      setContainerDetailSelected((prev) => ({
+                        ...prev,
+                        equNo: value,
+                      }));
+                    }}
+                    options={equipmentOptions.map((item) => ({
+                      value: item.value,
+                      label: item.label,
+                    }))}
                     allowClear
                   />
                 </Col>
