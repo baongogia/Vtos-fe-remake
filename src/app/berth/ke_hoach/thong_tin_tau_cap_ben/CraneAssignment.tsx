@@ -376,12 +376,7 @@ export default function CraneAssignment({
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+
   const buttonProps = {
     return: (
       <div
@@ -482,11 +477,6 @@ export default function CraneAssignment({
             maxRowsVisible={12}
             columnFlex={1}
             showSearch={false}
-            inputSearchProps={{
-              id: "filter-text-box",
-              placeholder: t("search"),
-              onInput: onFilterTextBoxChanged,
-            }}
           />
         </div>
       </Modal>
@@ -499,11 +489,6 @@ export default function CraneAssignment({
         rowSelection="single"
         onCellValueChanged={handleCellValueChange}
         showSearch={false}
-        inputSearchProps={{
-          id: "filter-text-box",
-          placeholder: t("search"),
-          onInput: onFilterTextBoxChanged,
-        }}
         showActionButtons={true}
         actionButtonsProps={{
           onSave: onSave,
