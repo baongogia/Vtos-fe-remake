@@ -160,7 +160,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{deliverTo}</span>
               </div>
               <div className="field-sublabel">
-                <em>Delivered to / Received fr:</em>
+                <em>Delivered to / Received By:</em>
               </div>
             </div>
           </div>
@@ -185,7 +185,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 </span>
               </div>
               <div className="field-sublabel">
-                <em>Valid to:</em>
+                <em>Valid Until:</em>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Lưu
                 cont:
               </div>
@@ -209,7 +209,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{voyageNo || voyage}</span>
               </div>
               <div className="field-sublabel">
-                <em>Voy:</em>
+                <em>Voyage:</em>
               </div>
             </div>
             <div className="field-group">
@@ -249,7 +249,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{receivingMethod}</span>
               </div>
               <div className="field-sublabel">
-                <em>Delivering / Receiving task:</em>
+                <em>Delivering / Receiving Method:</em>
               </div>
             </div>
           </div>
@@ -262,7 +262,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <span className="value">{placeStopOff}</span>
               </div>
               <div className="field-sublabel">
-                <em>PLACE stop off:</em>
+                <em>Drop-off Location:</em>
               </div>
             </div>
             <div className="field-group">
@@ -318,12 +318,12 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
               <th className="col-commodity">
                 Loại hàng
                 <br />
-                <em>Commodity</em>
+                <em>Goods</em>
               </th>
               <th className="col-remark">
                 Ghi chú
                 <br />
-                <em>Remark</em>
+                <em>Notes</em>
               </th>
             </tr>
           </thead>

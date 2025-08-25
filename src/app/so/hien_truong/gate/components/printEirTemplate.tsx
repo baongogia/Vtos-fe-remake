@@ -126,7 +126,7 @@ const PrintAllTemplates = React.forwardRef<
         <div className="title-section">
           <h1 className="main-title">PHIẾU GIAO NHẬN CONTAINER</h1>
           <h2 className="sub-title">
-            <em>EQUIPMENT INTERCHANGE ORDER</em>
+            <em>Equipment Interchange Receipt</em>
           </h2>
         </div>
 
@@ -173,7 +173,7 @@ const PrintAllTemplates = React.forwardRef<
           <div className="content-row row-three">
             <div className="field-group">
               <div className="field-line">
-                <span className="label">Lưu cont đến ngày:</span>{" "}
+                <span className="label">Cont stored until:</span>{" "}
                 <span className="value">
                   {" "}
                   {expPluginDate
@@ -228,7 +228,7 @@ const PrintAllTemplates = React.forwardRef<
                 <span className="value">{fpod}</span>
               </div>
               <div className="field-sublabel">
-                <em>Dest:</em>
+                <em>Destination:</em>
               </div>
             </div>
           </div>
@@ -243,8 +243,7 @@ const PrintAllTemplates = React.forwardRef<
                 <em>Vessel/Voyage:</em>
               </div>
             </div>
-            <div className="field-group">
-            </div>
+            <div className="field-group"></div>
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Cảng chuyển tải:</span>{" "}
@@ -356,7 +355,7 @@ const PrintAllTemplates = React.forwardRef<
             <tr>
               <td colSpan={4}>
                 <div className="note-center">
-                  <p>Ghi chú (Remark)</p>
+                  <p>Ghi chú (Notes)</p>
                   <div>{note}</div>
                 </div>
               </td>
@@ -391,7 +390,7 @@ const PrintAllTemplates = React.forwardRef<
               <td colSpan={4}>
                 <div>
                   <p>
-                    Thời gian xe vào cổng (Tractor In-Gate Time):{" "}
+                    Thời gian xe vào cổng (Truck Gate-in Time):{" "}
                     <strong>
                       {timeIn
                         ? dayjs(timeIn).format("DD/MM/YYYY HH:mm:ss")
@@ -403,7 +402,7 @@ const PrintAllTemplates = React.forwardRef<
               <td colSpan={7}>
                 <div>
                   <p>
-                    Thời gian xe ra cổng (Tractor Out-Gate Time):{" "}
+                    Thời gian xe ra cổng (Truck Gate-out Time):{" "}
                     <strong>
                       {" "}
                       {timeOut
