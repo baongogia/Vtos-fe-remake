@@ -147,10 +147,42 @@ export const getALlGateList = () => {
   return api.get(`/v1/dropdown/thiet-bi-cong`);
 };
 
+export const getReprintData = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/so/gate/re-print${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
 export const getListContainerByGate = (cntrNo?: string) => {
   let url = "/v1/so/gate/list-container";
   if (cntrNo) {
     url += `?cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};
+
+export const rePrintGateout = (
+  cntrNo?: string,
+  pinCode?: string,
+  eirNo?: string
+) => {
+  let url = `/v1/so/gate/re-print-gate-out?cntrNo=${cntrNo}`;
+
+  if (pinCode !== undefined && pinCode !== "") {
+    url += `&pinCode=${pinCode}`;
+  }
+  if (eirNo !== undefined && eirNo !== "") {
+    url += `&eirNo=${eirNo}`;
   }
   return api.get(url);
 };

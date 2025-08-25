@@ -16,10 +16,12 @@ import {
   getGateInOutInformation,
   getGateWeightTraffic,
   getListContainerByGate,
+  rePrintGateout,
   saveGateIn,
   saveGateOut,
   getArea,
   getEquipment,
+  getReprintData,
 } from "@/services/so/api";
 import {
   getBayByBlock,
@@ -58,6 +60,7 @@ import { useReactToPrint } from "react-to-print";
 import "./style.scss";
 import { PrintAllTemplates } from "./components/printEirTemplate";
 import useSocket from "@/hooks/useSocket";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 type ContainerInOutInfo = {
   id: string;
@@ -111,6 +114,7 @@ interface EirData {
 
 export default function Page() {
   const [form] = Form.useForm();
+  const [formModal] = Form.useForm();
   const t = useTranslations("Gate");
   const mes = useTranslations("HandleNotion");
   const socket = useSocket();
@@ -133,6 +137,8 @@ export default function Page() {
 
   // Ref cho in phiếu EIR
   const eirPrintRef = useRef<HTMLDivElement>(null);
+  const [eirDataPrint, setEirDataPrint] = useState<EirData | null>(null);
+  const [isPrint, setIsPrint] = useState(false);
   const [eirData, setEirData] = useState<EirData | null>(null);
   const [openBlacklistModal, setOpenBlacklist] = useState(false);
   const [openPrintModal, setOpenPrintModal] = useState(false);
@@ -466,14 +472,76 @@ export default function Page() {
     etd?: string;
   }
 
-  const rowData: RowData[] = [];
+  const [printRowData, setPrintRowData] = useState<RowData[]>([]);
+
+  useEffect(() => {
+    if (!openPrintModal) {
+      setEirDataPrint(null);
+      setIsPrint(false);
+    }
+  }, [openPrintModal]);
+
+  const fetchPrintData = useCallback(
+    async () => {
+      try {
+        const searchFilter: any = [];
+        
+       
+          searchFilter.push({
+            key: "eirNo",
+            type: FilterOperationType.Contains,
+            value: formModal.getFieldValue("eirNo"),
+          });
+
+        
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.Contains,
+            value: formModal.getFieldValue("cntrNo"),
+          });
+
+        const fromDate = formModal.getFieldValue("fromDate").toISOString();
+        const toDate = formModal.getFieldValue("toDate").toISOString();
+
+        const res = await getReprintData(searchFilter, fromDate, toDate);
+
+
+        if (res?.data?.data.length > 0) {
+          const formattedData = res.data.data.map((item: any) => ({
+            eirNo: item.eirNo ?? "",
+            pinCd: item.pinCd ?? "",
+            cntrNo: item.cntrNo ?? "",
+            oprCd: item.oprCd ?? "",
+            isoSztp: item.isoSztp ?? "",
+            cntrClass: item.cntrClass ?? "",
+            cjModeName: item.cjModeName ?? "",
+            viTriBai: item.viTriBai ?? "",
+            timeIn: item.timeIn ? formatDateTime(item.timeIn) : "",
+            timeOut: item.timeOut ? formatDateTime(item.timeOut) : "",
+          }));
+          setPrintRowData(formattedData);
+          showSuccess(t("dataLoaded"));
+        } else {
+          setPrintRowData([]);
+          showWarning(t("noData"));
+        }
+      } catch (error) {
+        console.error("Error searching print data:", error);
+        showError(t("errorFetchingGateData"));
+        setPrintRowData([]);
+      }
+    },
+    [t]
+  );
+
 
   const columnDefs: ColDef[] = [
     {
       headerName: t("orderNumber"),
-      field: "containerNo",
+      field: "eirNo",
       width: 200,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
     {
@@ -481,6 +549,7 @@ export default function Page() {
       field: "pinCd",
       width: 200,
       minWidth: 80,
+      editable: false,
       flex: 1,
     },
     {
@@ -488,13 +557,15 @@ export default function Page() {
       field: "cntrNo",
       width: 160,
       minWidth: 120,
+      editable: false,
       flex: 1,
     },
     {
       headerName: t("carrier"),
-      field: "shipName",
+      field: "oprCd",
       width: 140,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
     {
@@ -502,53 +573,50 @@ export default function Page() {
       field: "isoSztp",
       width: 150,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
     {
-      headerName: t("direction"),
-      field: "cargoType",
+      headerName: t("class"),
+      field: "cntrClass",
       width: 120,
       minWidth: 80,
+      editable: false,
       flex: 1,
     },
     {
       headerName: t("solution"),
-      field: "dMethodCd",
+      field: "cjModeName",
       width: 150,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
     {
       headerName: t("position"),
-      field: "status",
+      field: "viTriBai",
       width: 100,
       minWidth: 80,
+      editable: false,
       flex: 1,
     },
     {
       headerName: t("timeIn"),
-      field: "etb",
+      field: "timeIn",
       width: 140,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
     {
       headerName: t("timeOut"),
-      field: "etd",
+      field: "timeOut",
       width: 140,
       minWidth: 100,
+      editable: false,
       flex: 1,
     },
   ];
-
-  // const handleSelectionChanged = (
-  //   gridRefToUse?: React.RefObject<AgGridReact>
-  // ) => {
-  //   const refToUse = gridRefToUse || gridRef;
-  //   const selectedNodes = refToUse.current?.api.getSelectedNodes();
-  //   const selectedData = selectedNodes?.map((node) => node.data);
-  //   setSelectedRows(selectedData || []);
-  // };
 
   const handleRowClick = (event?: any) => {
     let selectedData: any[] = [];
@@ -576,6 +644,12 @@ export default function Page() {
           async (response) => {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
+
+              if (selectedGate.includes("IN") && containerDetail.isInOut === "I") {
+                showWarning(t("passedGate"));
+                return;
+              }
+
               const currentContCondition = containerDetailSelected?.contCondition;
               setContainerDetailSelected({
                 ...containerDetail,
@@ -592,7 +666,6 @@ export default function Page() {
                 // Get equipment position after setting container details
                 await getEPosition(containerDetail);
               } catch (error) {
-                // Position fetch failed, but container info was loaded
                 console.error("Position fetch error:", error);
                 showWarning(t("containerInfoLoadedButPositionFailed"));
               }
@@ -610,20 +683,107 @@ export default function Page() {
     }
   };
 
-  const handlePrintLocation = () => {
+  const handlePrintLocation = async () => {
     if (selectedRows.length === 0) {
       showError(t("pleaseSelectRow"));
       return;
     }
-    showSuccess(t("printLocationSuccess"));
+
+    const selectedRow = selectedRows[0];
+    const handlePrint = await rePrintGateout(selectedRow.cntrNo);
+    const printData = handlePrint.data.data[0]
+    const locationData = {
+      cntrNo: printData.cntrNo,
+      truckNo: printData.truckNo,
+      trailersNumber: printData.trailersNumber,
+      romoocNumber: printData.romoocNumber,
+      cBlock: printData.cBlock,
+      cBay: printData.cBay,
+      cRow: printData.cRow,
+      cTier: printData.cTier,
+      pod: printData.pod,
+      retLocation: printData.retLocation,
+      cjModeCd: printData.cjModeCd,
+      localSztp: printData.localSztp,
+      isoSztp: printData.isoSztp,
+      shipName: printData.shipName,
+      imVoy: printData.imVoy,
+      oprCd: printData.oprCd,
+      sealNo: printData.sealNo,
+      fpod: printData.fpod,
+      equNo: printData.equNo,
+      cargoType: printData.cargoType,
+      driverName: printData.driverName,
+      note: printData.note,
+      shipVoy: printData.shipName + "/" + printData.shipVoy,
+
+
+    };
+    console.log("locationData", locationData);
+    await printLocationSlip(locationData, userProfile);
   };
 
-  const handlePrintCommand = () => {
+  const handlePrintCommand = async () => {
     if (selectedRows.length === 0) {
       showError(t("pleaseSelectRow"));
       return;
     }
-    showSuccess(t("printCommandSuccess"));
+
+    const selectedRow = selectedRows[0];
+    try {
+      const resp = await rePrintGateout(selectedRow.cntrNo);
+      const apiData = resp?.data?.data[0];
+      const eirData = {
+        eirNo: apiData.eirNo,
+        issueDate: apiData.issueDate,
+        expDate: apiData.expDate,
+        invoiceNo: apiData.invoiceNo,
+        bookingNo: apiData.bookingNo,
+        fpod: apiData.fpod,
+        transist: apiData.transist,
+        shipCD: apiData.shipCd,
+        imVoy: apiData.imVoy,
+        exVoy: apiData.exVoy,
+        cBlock: apiData.cBlock,
+        cBay: apiData.cBay,
+        cRow: apiData.cRow,
+        cTier: apiData.cTier,
+        cjModeCd: apiData.cjModeCd,
+        shipperName: apiData.shipperName,
+        expPluginDate: apiData.expPluginDate,
+        cntrNo: apiData.cntrNo,
+        isoSztp: apiData.isoSztp,
+        oprCd: apiData.oprCd,
+        sealNo: apiData.sealNo,
+        sealNo1: apiData.sealNo1,
+        status: apiData.status,
+        cmdWeight: apiData.cmdWeight,
+        dgCd: apiData.dgCd,
+        unno: apiData.unno,
+        temp: apiData.temp,
+        truckNo: apiData.truckNo,
+        trailersNumber: apiData.trailersNumber,
+        timeIn: apiData.timeIn,
+        timeOut: apiData.timeOut,
+        note: apiData.note,
+        retLocation: apiData.retLocation,
+        oogTop: apiData.oogTop,
+        oogLeft: apiData.oogLeft,
+        oogRight: apiData.oogRight,
+        signaturePersonName: userProfile?.fullName || "",
+        transit: apiData.transit,
+      };
+
+      setEirDataPrint(eirData);
+      setIsPrint(true)
+
+    } catch {
+    }
+
+
+    setTimeout(() => {
+      printEirFn();
+    }, 0);
   };
 
   const handleSelectGate = (gate: string) => {
@@ -650,7 +810,12 @@ export default function Page() {
 
   const getEPosition = async (containerDetail: any) => {
     try {
-      // Kiểm tra điều kiện cjModeCd
+
+      if (selectedGate.includes("OUT")) {
+        showSuccess(t("success.containerInfoLoaded"));
+        return;
+      }
+
       const cjModeCd = containerDetail.cjModeCd;
 
       if (cjModeCd === "HBAI") {
@@ -767,6 +932,14 @@ export default function Page() {
           if (arr.length === 1) {
             // Chỉ có 1 kết quả thì hiện luôn
             const containerDetail = arr[0];
+
+            const containerInListForCheck = rowDataContainerInOutInfo.find(item => item.cntrNo === containerDetail.cntrNo);
+            const isContainerGatedIn = containerInListForCheck?.isInOut === "I";
+            if (selectedGate.includes("IN") && isContainerGatedIn) {
+              showWarning(t("passedGate"));
+              return;
+            }
+
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
@@ -790,9 +963,15 @@ export default function Page() {
             setEirSelectModal(true);
             setContainerDetailToEir(arr);
           } else if (arr.length > 1) {
-            // Nếu searchType khác eir, vẫn lấy cái đầu tiên như cũ
             const containerDetail = arr[0];
-            // Giữ lại giá trị contCondition hiện tại nếu có
+
+            const containerInListForCheck2 = rowDataContainerInOutInfo.find(item => item.cntrNo === containerDetail.cntrNo);
+            const isContainerGatedIn2 = containerInListForCheck2?.isInOut === "I";
+            if (selectedGate.includes("IN") && isContainerGatedIn2) {
+              showWarning(t("passedGate"));
+              return;
+            }
+
             const currentContCondition = containerDetailSelected?.contCondition;
             setContainerDetailSelected({
               ...containerDetail,
@@ -833,14 +1012,11 @@ export default function Page() {
       (typeof val === "string" && val.trim() === "")
     );
   }
-
   const handleOpenGate = async (containerDetail: any) => {
-    console.log("containerDetail", containerDetail);
     if (!containerDetail) {
-      showError(t("pleaseSelectContainer"));
+      showWarning(t("checkInfo.pleaseSelectContainer"));
       return;
     }
-
     const currentDetail = containerDetailSelected || containerDetail;
 
     if (selectedGate.includes("IN") && isEmpty(equipmentValue)) {
@@ -862,6 +1038,7 @@ export default function Page() {
 
     const data = {
       ...currentDetail,
+      pinCode: currentDetail.pinCd,
       cntrClassCd: currentDetail.cntrClass,
       gateName: selectedGate,
       equNo: equipmentValue || currentDetail.equNo,
@@ -869,8 +1046,6 @@ export default function Page() {
       romoocDate: currentDetail.romoocDate ? dayjs(currentDetail.romoocDate).toISOString() : dayjs().toISOString(),
       driverPhoneNo: containerDetailSelected?.driverPhoneNo,
     };
-
-    console.log("Data being sent to API:", data);
 
     try {
       // Check if the selected gate contains "IN" or "OUT" to determine which API to call
@@ -1904,6 +2079,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.shipName")}
                             name="shipName"
                             value={containerDetailSelected?.shipName || ""}
@@ -1919,6 +2095,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.importExportTrip")}
                             name="importExportTrip"
                             value={
@@ -1936,6 +2113,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.carrier")}
                             name="OprID"
                             value={containerDetailSelected?.oprCd || ""}
@@ -1949,6 +2127,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.cargo")}
                             name="status"
                             value={containerDetailSelected?.status || ""}
@@ -1964,6 +2143,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.etb")}
                             name="etb"
                             value={formatDateTime(containerDetailSelected?.etb)}
@@ -1977,6 +2157,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.etd")}
                             name="etd"
                             value={formatDateTime(containerDetailSelected?.etd)}
@@ -1992,6 +2173,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.consignee")}
                             name="shipperName"
                             value={containerDetailSelected?.shipperName || ""}
@@ -2007,6 +2189,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.solution")}
                             name="CJModeName"
                             value={containerDetailSelected?.cjModeName || ""}
@@ -2020,6 +2203,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.method")}
                             name="DMethod_CD"
                             value={containerDetailSelected?.dMethodCd || ""}
@@ -2035,6 +2219,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.orderCreationDate")}
                             name="IssueDate"
                             value={formatDateTime(
@@ -2050,6 +2235,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.orderDeadlineDate")}
                             name="orderDeadlineDate"
                             value={formatDateTime(
@@ -2067,6 +2253,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.billOfLadingBookingNo")}
                             name="billOfLadingBookingNo"
                             value={containerDetailSelected?.bookingNo || ""}
@@ -2080,6 +2267,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.electronicDeadlineDate")}
                             name="electronicDeadlineDate"
                             value={formatDateTime(
@@ -2097,6 +2285,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.class")}
                             name="class"
                             type="number"
@@ -2111,6 +2300,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.unno")}
                             name="unno"
                             type="number"
@@ -2125,6 +2315,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.ventilation")}
                             name="ventilation"
                             type="number"
@@ -2139,6 +2330,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.unit")}
                             name="unit"
                             type="number"
@@ -2155,6 +2347,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.cargoType")}
                             name="cargoType"
                             value={containerDetailSelected?.cargoType || ""}
@@ -2168,6 +2361,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.podFpod")}
                             name="podFpod"
                             value={containerDetailSelected?.fpod || ""}
@@ -2183,6 +2377,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("commandInfo.transitMode")}
                             name="transitMode"
                             value={containerDetailSelected?.transist || ""}
@@ -2196,6 +2391,7 @@ export default function Page() {
                           className="custom-col"
                         >
                           <CInputLabel
+                            disabled
                             label={t("vehicleInfo.containerReturnLocation")}
                             name="containerReturnLocation"
                             value={containerDetailSelected?.gatePlate || ""}
@@ -2629,7 +2825,7 @@ export default function Page() {
                             <CDmgCodeSelect
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
-                              value={containerDetailSelected?.contCondition ?? ""}
+                              valueMain={containerDetailSelected?.contCondition ?? ""}
                               onChange={async (value: string) => {
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
@@ -2810,10 +3006,6 @@ export default function Page() {
                   gridRef={gridRef3 as React.RefObject<AgGridReact<any>>}
                   rowSelection="single"
                   columnFlex={0}
-                  // onSelectionChanged={() => {
-                  //   handleSelectionChanged(gridRef3);
-                  //   setEirSelectModal(false);
-                  // }}
                   onRowSelected={(event) => handleRowClick(event)}
                 />
               </Col>
@@ -2833,107 +3025,135 @@ export default function Page() {
             footer={null}
             centered
           >
-            <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
-              <Col xs={24} sm={12} md={6} lg={4}>
-                <CdatePicker
-                  label={t("fromDate")}
-                  style={{
-                    width: "100%",
-                    height: isMobile ? 32 : 36,
-                  }}
-                />
-              </Col>
-              <Col xs={24} sm={12} md={6} lg={4}>
-                <CdatePicker
-                  label={t("toDate")}
-                  style={{
-                    width: "100%",
-                    height: isMobile ? 32 : 36,
-                  }}
-                />
-              </Col>
-              <Col xs={24} sm={12} md={6} lg={4}>
-                <CInputLabel
-                  label={t("pinNumber")}
-                  name="pinNumber"
-                  value={containerDetailSelected?.pinCd || ""}
-                />
-              </Col>
-              <Col xs={24} sm={12} md={6} lg={4}>
-                <CInputLabel
-                  label={t("orderNumber")}
-                  name="orderNumber"
-                  value={containerDetailSelected?.eirNo || ""}
-                />
-              </Col>
-              <Col xs={24} sm={24} md={12} lg={8}>
-                <Button
-                  className="btn-query"
-                  htmlType="submit"
-                  style={{
-                    padding: isMobile ? "12px" : "17px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    textAlign: "center",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                    width: "100%",
-                    fontSize: isMobile ? "0.9rem" : "1rem",
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
-                  {t("truyvan")}
-                </Button>
-              </Col>
-            </Row>
-
-            <Divider />
-
-            <Row>
-              <Col span={24}>
-                <div className="gate-grid-container">
-                  <AgGridComponent
-                    rowData={rowData || []}
-                    columnDefs={columnDefs}
-                    gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                    maxRowsVisible={10}
-                  // onSelectionChanged={() =>
-                  //   handleSelectionChanged(gridRef)
-                  // }
+            <Form form={formModal} onFinish={fetchPrintData} initialValues={{
+              fromDate: dayjs().startOf('day'),
+              toDate: dayjs().endOf('day'),
+              cntrNo: "",
+              eirNo: "",
+            }}>
+              <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
+                <Col xs={24} sm={12} md={6} lg={4}>
+                  <Form.Item name="fromDate">
+                  <CdatePicker
+                    label={t("fromDate")}
+                    format="DD/MM/YYYY HH:mm:ss"
+                    showTime
+                    style={{
+                      width: "100%",
+                      height: isMobile ? 32 : 36,
+                    }}
                   />
-                </div>
-              </Col>
-            </Row>
+                  </Form.Item>
+                </Col>
 
-            <div className="gate-print-buttons">
-              <Button
-                style={{
-                  padding: "10px 20px",
-                  height: "36px",
-                  fontWeight: "bold",
-                  color: "#fff",
-                }}
-                type="primary"
-                onClick={handlePrintLocation}
-              >
-                Phiếu vị trí
-              </Button>
-              <Button
-                style={{
-                  padding: "10px 20px",
-                  height: "36px",
-                  fontWeight: "bold",
-                  color: "#fff",
-                }}
-                type="primary"
-                onClick={handlePrintCommand}
-              >
-                Phiếu EIR
-              </Button>
-            </div>
+                <Col xs={24} sm={12} md={6} lg={4}>
+                <Form.Item name="toDate">
+                  <CdatePicker
+                    label={t("toDate")}
+                    format="DD/MM/YYYY HH:mm:ss"
+                    showTime
+                    style={{
+                      width: "100%",
+                      height: isMobile ? 32 : 36,
+                    }}
+                  />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={4}>
+                <Form.Item name="cntrNo">
+                  <CInputLabel
+                    label={t("queryInfo.containerNumber")}
+                  />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={4}>
+                <Form.Item name="eirNo">
+                  <CInputLabel
+                    label={t("orderNumber")}
+                  />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={4}>
+                  <Button
+                    className="btn-query"
+                    onClick={() => formModal.submit()}
+                    style={{
+                      padding: isMobile ? "12px" : "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      textAlign: "center",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      width: "100%",
+                      fontSize: isMobile ? "0.9rem" : "1rem",
+                      height: "40px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={isMobile ? 16 : 20} />{" "}
+                    {t("truyvan")}
+                  </Button>
+                </Col>
+              </Row>
+              </Form>
+              <Divider />
+
+              <Row>
+                <Col span={24}>
+                  <div className="gate-grid-container">
+                    <AgGridComponent
+                      rowData={printRowData || []}
+                      columnDefs={columnDefs}
+                      gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                      maxRowsVisible={10}
+                      rowSelection="single"
+                      onSelectionChanged={() => {
+                        const selectedNodes =
+                          gridRef.current?.api.getSelectedNodes();
+                        const selectedData = selectedNodes?.map(
+                          (node) => node.data
+                        );
+                        setSelectedRows(selectedData || []);
+                      }}
+
+                    />
+                  </div>
+                </Col>
+              </Row>
+
+              <div className="gate-print-buttons">
+                <Button
+                  style={{
+                    padding: "10px 20px",
+                    height: "36px",
+                    fontWeight: "bold",
+                    color: "#fff",
+                  }}
+                  type="primary"
+                  onClick={handlePrintLocation}
+                >
+                  Phiếu vị trí
+                </Button>
+                <Button
+                  style={{
+                    padding: "10px 20px",
+                    height: "36px",
+                    fontWeight: "bold",
+                    color: "#fff",
+                  }}
+                  type="primary"
+                  onClick={handlePrintCommand}
+                  disabled={!selectedRows?.[0]?.timeOut}
+                >
+                  Phiếu EIR
+                </Button>
+              </div>
           </Modal>
         )}
         {openContainerModal && (
@@ -3231,7 +3451,7 @@ export default function Page() {
         )}
       </div>
       <div style={{ display: "none" }}>
-        {eirData && <PrintAllTemplates ref={eirPrintRef} eirData={eirData} />}
+        {(eirData || eirDataPrint) && <PrintAllTemplates ref={eirPrintRef} eirData={isPrint ? eirDataPrint : eirData} />}
       </div>
     </div>
   );

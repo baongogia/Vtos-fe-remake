@@ -104,8 +104,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
       shouldForceActive ||
       hasFocus ||
       (inputValue !== undefined && inputValue !== "") ||
-      (defaultValue !== undefined && defaultValue !== "") ||
-      disabled
+      (defaultValue !== undefined && defaultValue !== "")
         ? "active"
         : ""
     }
@@ -115,8 +114,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
             ...(shouldForceActive ||
             hasFocus ||
             (inputValue !== undefined && inputValue !== "") ||
-            (defaultValue !== undefined && defaultValue !== "") ||
-            disabled
+            (defaultValue !== undefined && defaultValue !== "")
               ? { background: activeLabelBgColor }
               : {}),
           }}
