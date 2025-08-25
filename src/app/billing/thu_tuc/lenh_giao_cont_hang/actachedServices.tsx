@@ -17,8 +17,8 @@ import { Card, Checkbox, Col, Divider, Form, Modal, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PiUserSwitchDuotone } from "react-icons/pi";
-import { FilterRef } from "../lenh_ha_cont_rong/filter";
 import dayjs from "dayjs";
+import { FilterRef } from "./Filterr";
 
 export interface FeeData {
   id: string;
