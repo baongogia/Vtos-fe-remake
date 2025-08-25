@@ -7,6 +7,7 @@ import permissionsReducer from "./store/slices/permissions";
 import siderReducer from "./store/slices/breadcrumb";
 import shipReducer from "./store/slices/shipDataSlice";
 import messagesReducer from "./store/slices/messagesSlice";
+import lockedDeviceReducer from "./store/slices/lockedDeviceSlice";
 import validationErrorsReducer from "./store/slices/validationErrorsSlice";
 // import darkModeReducer from "./store/slices/darkModeSlice";
 
@@ -18,6 +19,7 @@ const rootReducer = combineReducers({
   permissions: permissionsReducer,
   sider: siderReducer,
   ship: shipReducer,
+  lockedDevice: lockedDeviceReducer,
   messages: messagesReducer,
   validationErrors: validationErrorsReducer,
 });

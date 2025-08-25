@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { getBayChe, getBlockChe, getThietBiChe } from "@/services/so/api";
+import {
+  getBayChe,
+  getBlockChe,
+  getThietBiChe,
+  lockEquipment,
+  unLockEquipment,
+} from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Input, List, Modal, notification } from "antd";
 import { useTranslations } from "next-intl";
@@ -10,6 +16,13 @@ import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../../Cbutton";
 import "./index.scss";
 import { IoSearch } from "react-icons/io5";
+import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import { useSelector } from "react-redux";
+
+interface LockedDevice {
+  device: string;
+  lockedBy: string;
+}
 
 interface InputEquipmentProps {
   onSelectEquip?: (selectedDevice: any) => void;
@@ -18,6 +31,7 @@ interface InputEquipmentProps {
   onBayListChange?: (bayList: string[]) => void;
   initialBlock?: { location: string; type: string } | null;
   initialBay?: string;
+  lockedDevices?: LockedDevice[];
 }
 
 const InputEquipment: React.FC<InputEquipmentProps> = ({
@@ -27,7 +41,10 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   onBayListChange,
   initialBlock,
   initialBay,
+  lockedDevices,
 }) => {
+  console.log("lockedDevicesABC", lockedDevices);
+
   const t = useTranslations("InputEquipment");
   const [api, contextHolder] = notification.useNotification();
   const [inputValue, setInputValue] = useState("");
@@ -38,6 +55,11 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     type: string;
   } | null>(initialBlock || null);
   const [selectedBay, setSelectedBay] = useState<string>(initialBay || "");
+  const [currentLockedDevice, setCurrentLockedDevice] = useState<string | null>(
+    null
+  );
+  const currentUser = useSelector(selectAuthLogin);
+  const currentUserName = currentUser.userProfile.userName;
 
   // Search states
   const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
@@ -155,7 +177,24 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     bay.toLowerCase().includes(baySearchTerm.toLowerCase())
   );
 
-  const handleOk = () => {
+  const handleOk = async () => {
+    const lockInfo = lockedDevices?.find((d) => d.device === selectedDevice);
+    if (lockInfo && lockInfo.lockedBy !== currentUserName) {
+      api.warning({
+        message: t("notify"),
+        description: "Đã khóa thiết bị",
+        placement: "topRight",
+        duration: 3,
+      });
+      return;
+    }
+    // Nếu đang có thiết bị cũ được currentUser lock -> unlock trước
+    if (currentLockedDevice && currentLockedDevice !== selectedDevice) {
+      await unLockEquipment(currentLockedDevice);
+    }
+    // Gán lại thiết bị mới đang giữ
+    setCurrentLockedDevice(selectedDevice);
+
     if (onSelectEquip && selectedDevice) {
       onSelectEquip(selectedDevice);
     }
@@ -171,6 +210,11 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       }`
     );
     setIsModalOpen(false);
+    if (!lockInfo || lockInfo.lockedBy !== currentUserName) {
+      const res = await lockEquipment(selectedDevice);
+      console.log(res);
+    }
+
     api.success({
       message: t("success"),
       description: t("load_success"),
@@ -187,6 +231,20 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     e.stopPropagation();
     setIsModalOpen(true);
   };
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (currentLockedDevice) {
+        unLockEquipment(currentLockedDevice);
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [currentLockedDevice]);
 
   return (
     <>
@@ -338,27 +396,47 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               >
                 <List
                   dataSource={filteredDevices}
-                  renderItem={(item) => (
-                    <List.Item
-                      onClick={() => {
-                        setSelectedDevice(item);
-                        setInputValue(item);
-                        setSelectedBlock(null);
-                        setSelectedBay("");
-                        setDeviceSearchTerm("");
-                      }}
-                      style={{
-                        cursor: "pointer",
-                        paddingLeft: "12px",
-                        borderBottom: "1px solid #fff",
-                        background:
-                          selectedDevice === item ? "white" : "transparent",
-                        color: selectedDevice === item ? "#0056b3" : "white",
-                      }}
-                    >
-                      {item}
-                    </List.Item>
-                  )}
+                  renderItem={(item) => {
+                    const lockInfo = lockedDevices?.find(
+                      (d) => d.device === item
+                    );
+                    const isLockedByOther =
+                      lockInfo && lockInfo.lockedBy !== currentUserName;
+                    return (
+                      <List.Item
+                        onClick={() => {
+                          if (isLockedByOther) {
+                            api.warning({
+                              message: t("notify"),
+                              description: `Thiết bị ${item} đã được sử dụng bởi ${lockInfo?.lockedBy}`,
+                              placement: "topRight",
+                              duration: 3,
+                            });
+                            return;
+                          }
+                          setSelectedDevice(item);
+                          setInputValue(item);
+                          setSelectedBlock(null);
+                          setSelectedBay("");
+                          setDeviceSearchTerm("");
+                        }}
+                        style={{
+                          cursor: "pointer",
+                          paddingLeft: "12px",
+                          borderBottom: "1px solid #fff",
+                          background:
+                            selectedDevice === item ? "white" : "transparent",
+                          color: selectedDevice === item ? "#0056b3" : "white",
+                        }}
+                      >
+                        {item}{" "}
+                        {lockInfo &&
+                          (lockInfo.lockedBy === currentUserName
+                            ? "🔓 (Bạn)"
+                            : "🔒")}
+                      </List.Item>
+                    );
+                  }}
                 />
               </div>
             </div>
