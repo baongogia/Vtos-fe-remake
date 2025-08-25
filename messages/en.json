@@ -6848,7 +6848,12 @@
     "oprCD": "Operator",
     "pleaseEnterFromToDate": "Please enter from date to date",
     "fromDateIsGreaterThanToDate": "From date is not greater than to date",
-    "pleaseSelectEquipment": "Please select equipment"
+    "pleaseSelectEquipment": "Please select equipment",
+    "imVoy": "Import voyage",
+    "exVoy": "Export voyage",
+    "pleaseEnterImVoy": "Please enter import voyage",
+    "pleaseEnterExVoy": "Please enter export voyage",
+    "mustNumber": "Please enter a number"
   },
   "InformationShip": {
     "ship_infor": "Ship Information",

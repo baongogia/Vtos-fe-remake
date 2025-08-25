@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { SaveOutlined } from "@ant-design/icons";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
 
 interface ShipPlanProps {
   shipKey: string;
@@ -26,16 +27,42 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
   const t = useTranslations("ShipArrivalInformation");
   const [form] = Form.useForm();
   const [vesselScheduleID, setVesselScheduleID] = useState("");
-  // const [oprCD, setOprCD] = useState("");
   const [isFormValid, setIsFormValid] = useState(false);
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (shipKey: string) => {
     try {
       const res = await getVesselPlan(shipKey);
       const data = res.data;
       setVesselScheduleID(data.id);
-      // setOprCD(data.oprCD);
-      form.setFieldsValue(data);
+
+      const formattedData = {
+        ...data,
+        yardOpen: data.yardOpen ? dayjs(data.yardOpen) : undefined,
+        etw: data.etw ? dayjs(data.etw) : undefined,
+        yardClose: data.yardClose ? dayjs(data.yardClose) : undefined,
+        etc: data.etc ? dayjs(data.etc) : undefined,
+        btr: data.btr ? dayjs(data.btr) : undefined,
+        etd: data.etd ? dayjs(data.etd) : undefined,
+        eta: data.eta ? dayjs(data.eta) : undefined,
+        etb: data.etb ? dayjs(data.etb) : undefined,
+        ata: data.ata ? dayjs(data.ata) : undefined,
+        atw: data.atw ? dayjs(data.atw) : undefined,
+        berthDate: data.berthDate ? dayjs(data.berthDate) : undefined,
+        atc: data.atc ? dayjs(data.atc) : undefined,
+        atd: data.atd ? dayjs(data.atd) : undefined,
+        atcd: data.atcd ? dayjs(data.atcd) : undefined,
+        atwl: data.atwl ? dayjs(data.atwl) : undefined,
+        fromGpcm: data.fromGpcm ? dayjs(data.fromGpcm) : undefined,
+        toGpcm: data.toGpcm ? dayjs(data.toGpcm) : undefined,
+        topTier: data.topTier ?? undefined,
+        disQty: data.disQty ?? undefined,
+        loadQty: data.loadQty ?? undefined,
+        shiftQty: data.shiftQty ?? undefined,
+        bbQty: data.bbQty ?? undefined,
+        tsQty: data.tsQty ?? undefined,
+      };
+
+      form.setFieldsValue(formattedData);
       if (data <= 0) {
         showWarning(mes("nofind"));
       } else {
@@ -44,7 +71,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
     } catch (error) {
       console.log(error);
     }
-  }, [shipKey]);
+  }, [form, mes]);
 
   const handleSave = async () => {
     try {
@@ -62,33 +89,33 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
           alongside: formData.alongside,
           oprCD: operator,
           agency: formData.agency,
-          topTier: formData.topTier,
+          topTier: formData.topTier !== "" ? formData.topTier : null,
           fromPos: formData.fromPos,
-          loadQty: formData.loadQty,
-          bbQty: formData.bbQty,
-          disQty: formData.disQty,
-          shiftQty: formData.shiftQty,
-          tsQty: formData.tsQty,
-          yardOpen: formData.yardOpen,
-          yardClose: formData.yardClose,
-          btr: formData.btr,
-          eta: formData.eta,
-          etb: formData.etb,
-          etw: formData.etw,
-          etc: formData.etc,
-          ata: formData.ata,
-          atw: formData.atw,
-          berthDate: formData.berthDate,
-          atc: formData.atc,
-          atd: formData.atd,
-          atcd: formData.atcd,
-          atwl: formData.atwl,
-          etd: formData.etd,
+          loadQty: formData.loadQty !== "" ? formData.topTier : null,
+          bbQty: formData.bbQty !== "" ? formData.topTier : null,
+          disQty: formData.disQty !== "" ? formData.topTier : null,
+          shiftQty: formData.shiftQty !== "" ? formData.topTier : null,
+          tsQty: formData.tsQty !== "" ? formData.topTier : null,
+          yardOpen: formData.yardOpen ? formData.yardOpen.toISOString() : null,
+          yardClose: formData.yardClose ? formData.yardClose.toISOString() : null,
+          btr: formData.btr ? formData.btr.toISOString() : null,
+          eta: formData.eta ? formData.eta.toISOString() : null,
+          etb: formData.etb ? formData.etb.toISOString() : null,
+          etw: formData.etw ? formData.etw.toISOString() : null,
+          etc: formData.etc ? formData.etc.toISOString() : null,
+          ata: formData.ata ? formData.ata.toISOString() : null,
+          atw: formData.atw ? formData.atw.toISOString() : null,
+          berthDate: formData.berthDate ? formData.berthDate.toISOString() : null,
+          atc: formData.atc ? formData.atc.toISOString() : null,
+          atd: formData.atd ? formData.atd.toISOString() : null,
+          atcd: formData.atcd ? formData.atcd.toISOString() : null,
+          atwl: formData.atwl ? formData.atwl.toISOString() : null,
+          etd: formData.etd ? formData.etd.toISOString() : null,
           pilotOff: formData.pilotOff,
           pilotOn: formData.pilotOn,
           gpcm: formData.gpcm,
-          fromGpcm: formData.fromGpcm,
-          toGpcm: formData.toGpcm,
+          fromGpcm: formData.fromGpcm ? formData.fromGpcm.toISOString() : null,
+          toGpcm: formData.toGpcm ? formData.toGpcm.toISOString() : null,
           remark: formData.remark,
           terminalCD: formData.terminalCD,
         });
@@ -110,9 +137,15 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
     setIsFormValid(!hasErrors && isTouched);
   };
 
+  const numberValidator = (_: any, value: any) => {
+    if (value === undefined || value === null || value === "") return Promise.resolve();
+    const num = Number(value);
+    return Number.isFinite(num) ? Promise.resolve() : Promise.reject(new Error(t("mustNumber")));
+  };
+
   useEffect(() => {
     if (shipKey) {
-      fetchData();
+      fetchData(shipKey);
     }
   }, [shipKey, fetchData]);
 
@@ -139,8 +172,21 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item name="imVoy" style={{ margin: 0 }}>
-                <CInputLabel label={t("Voyage")} className="full" />
+              <Form.Item
+                name="imVoy"
+                style={{ margin: 0 }}
+                rules={[{ required: true, message: t("pleaseEnterImVoy") }]}
+              >
+                <CInputLabel
+                  label={
+                    <>
+                      {t("imVoy")}
+                      <span style={{ color: "red", marginLeft: "4px" }}>
+                        *
+                      </span>
+                    </>
+                  }
+                  className="full" />
               </Form.Item>
             </Col>
             <Col span={24}>
@@ -163,8 +209,22 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item name="exVoy" style={{ margin: 0 }}>
-                <CInputLabel className="full" label={t("Voyage")} />
+              <Form.Item
+                name="exVoy"
+                style={{ margin: 0 }}
+                rules={[{ required: true, message: t("pleaseEnterExVoy") }]}
+              >
+                <CInputLabel
+                  className="full"
+                  label={
+                    <>
+                      {t("exVoy")}
+                      <span style={{ color: "red", marginLeft: "4px" }}>
+                        *
+                      </span>
+                    </>
+                  }
+                />
               </Form.Item>
             </Col>
             <Col span={24}>
@@ -209,12 +269,14 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                   />
                 </Form.Item>
               </Col>
-              <Col style={{ position: "relative" }} span={24}>
-                <div className="subinput">Tier</div>
-                <Form.Item name="topTier" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"Top Tier"} />
-                </Form.Item>
-              </Col>
+
+                <Col style={{ position: "relative" }} span={24}>
+                  <div className="subinput">Tier</div>
+                  <Form.Item name="topTier" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+                    <CInputLabel className="full" label={"Top Tier"} />
+                  </Form.Item>
+                </Col>
+
               <Col style={{ position: "relative" }} span={24}>
                 <div className="subinput">m</div>
                 <Form.Item name="chuaco" style={{ margin: 0 }}>
@@ -229,31 +291,31 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
               <Col style={{ fontWeight: 600, marginTop: 12 }} span={24}>
                 {t("Container Oty")}
               </Col>
-              <Col span={24}>
-                <Form.Item name="loadQty" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"Load"} />
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-                <Form.Item name="bbQty" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"BB"} />
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-                <Form.Item name="disQty" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"Dish"} />
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-                <Form.Item name="shiftQty" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"Shift"} />
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-                <Form.Item name="tsQty" style={{ margin: 0 }}>
-                  <CInputLabel className="full" label={"T/S"} />
-                </Form.Item>
-              </Col>
+  <Col span={24}>
+    <Form.Item name="loadQty" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+      <CInputLabel className="full" label={"Load"} />
+    </Form.Item>
+  </Col>
+  <Col span={24}>
+    <Form.Item name="bbQty" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+      <CInputLabel className="full" label={"BB"} />
+    </Form.Item>
+  </Col>
+  <Col span={24}>
+    <Form.Item name="disQty" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+      <CInputLabel className="full" label={"Dish"} />
+    </Form.Item>
+  </Col>
+  <Col span={24}>
+    <Form.Item name="shiftQty" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+      <CInputLabel className="full" label={"Shift"} />
+    </Form.Item>
+  </Col>
+  <Col span={24}>
+    <Form.Item name="tsQty" style={{ margin: 0 }} rules={[{ validator: numberValidator }]}>
+      <CInputLabel className="full" label={"T/S"} />
+    </Form.Item>
+  </Col>
             </Row>
           </div>
 
@@ -268,6 +330,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     className="full"
                     label="YOT"
                     format="YYYY-MM-DD HH:mm:ss"
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -277,6 +340,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="ETW"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -286,6 +350,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="YCT"
                     className="full"
                     format="YYYY-MM-DD HH:mm:ss"
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -295,6 +360,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="ETC"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -304,6 +370,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label={"ICD CT"}
                     className="full"
                     format="YYYY-MM-DD HH:mm:ss"
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -313,6 +380,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="ETD"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -322,6 +390,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="ETA"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -336,6 +405,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                     label="ETB"
                     format="YYYY-MM-DD HH:mm:ss"
                     style={{ width: "100%", height: "36px" }}
+                    showTime
                   />
                 </Form.Item>
               </Col>
@@ -366,6 +436,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                 format="YYYY-MM-DD HH:mm:ss"
                 label={t("from")}
                 style={{ width: "100%", height: "36px" }}
+                showTime
               />
             </Form.Item>
           </Col>
@@ -375,6 +446,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
                 format="YYYY-MM-DD HH:mm:ss"
                 label={t("to")}
                 style={{ width: "100%", height: "36px" }}
+                showTime
               />
             </Form.Item>
           </Col>
@@ -393,8 +465,11 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
         </Row>
         <div className="antd-form__save">
           <Button
-            // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
-            onClick={handleSave}
+            style={{
+              border: "1px solid #106754",
+              backgroundColor: "#ffffff",
+              color: "#106754",
+            }} onClick={handleSave}
             htmlType="submit"
             disabled={!isFormValid}
           >
