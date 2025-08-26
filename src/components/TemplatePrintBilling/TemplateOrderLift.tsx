@@ -45,10 +45,18 @@ interface OrderLiftData {
     ngayKetThuc?: string;
   };
   thongTinContainer?: {
-    rong20?: number;
-    rong40?: number;
-    hang20?: number;
-    hang40?: number;
+    c20E: number;
+    c20F: number;
+    c20HCE: number;
+    c20HCF: number;
+    c40E: number;
+    c40F: number;
+    c40HCE: number;
+    c40HCF: number;
+    c45E: number;
+    c45F: number;
+    c48E: number;
+    c48F: number;
   };
   containers?: ContainerLiftInfo[];
   nguoiPhatHanh?: string;
@@ -76,7 +84,20 @@ const TemplateOrderLift = React.forwardRef<
     noiDongRoi = "",
     chiTietChuHang = {},
     chiTietTau = {},
-    thongTinContainer = {},
+    thongTinContainer = {
+      c20E: 0,
+      c20F: 0,
+      c20HCE: 0,
+      c20HCF: 0,
+      c40E: 0,
+      c40F: 0,
+      c40HCE: 0,
+      c40HCF: 0,
+      c45E: 0,
+      c45F: 0,
+      c48E: 0,
+      c48F: 0,
+    },
     containers = [],
     nguoiPhatHanh = "",
   } = data;
@@ -223,7 +244,9 @@ const TemplateOrderLift = React.forwardRef<
         </div>
 
         {/* Chi tiết Chủ hàng section */}
-        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Chi tiết Chủ hàng</span>
+        <span style={{ fontSize: "14px", fontWeight: "bold", margin: "3px" }}>
+          Chi tiết Chủ hàng
+        </span>
         <div className="ship-details-row">
           <div className="ship-column">
             <div className="form-field">
@@ -241,12 +264,11 @@ const TemplateOrderLift = React.forwardRef<
               <span className="field-value">{chiTietChuHang.daiDienBoi}</span>
             </div>
             <div className="form-field">
-              <span className="field-label">Số CMND/CCCD:</span>
+              <span className="field-label">Số CMND/Số ĐT:</span>
               <span className="field-value">{chiTietChuHang.soCMND}</span>
             </div>
           </div>
-          <div className="ship-column">
-          </div>
+          <div className="ship-column"></div>
         </div>
         <div className="ship-details-row">
           <div className="ship-column">
@@ -258,7 +280,9 @@ const TemplateOrderLift = React.forwardRef<
           <div className="ship-column"></div>
           <div className="ship-column"></div>
         </div>
-        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Chi tiết tàu</span>
+        <span style={{ fontSize: "14px", fontWeight: "bold", margin: "3px" }}>
+          Chi tiết tàu
+        </span>
         <div className="ship-details-row">
           <div className="ship-column">
             <div className="form-field">
@@ -289,41 +313,75 @@ const TemplateOrderLift = React.forwardRef<
         </div>
 
         {/* Thông tin Container section */}
-        <span style={{ fontSize: '14px', fontWeight: 'bold', margin: '3px' }}>Thông tin Container</span>
+        <span style={{ fontSize: "14px", fontWeight: "bold", margin: "3px" }}>
+          Thông tin Container
+        </span>
         <div className="container-info-grid">
           <div className="container-size-row">
             <span className="size-label">Rỗng</span>
             <span className="size-label">Size: 20'</span>
             <span className="size-value">
-              <span className="value-number">{thongTinContainer.rong20 || 0}</span> Boxes
+              <span className="value-number">{thongTinContainer.c20E}</span>{" "}
+              Boxes
             </span>
             <span className="size-label">20HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c20HCE}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">40'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c40E}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">40HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c40HCE}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">45'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c45E}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">48&#39;</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c48E}</span>{" "}
+              Boxes
+            </span>
           </div>
           <div className="container-size-row">
             <span className="size-label">Hàng</span>
             <span className="size-label">Size: 20'</span>
-                         <span className="size-value">
-               <span className="value-number">{thongTinContainer.hang20 || 0}</span> Boxes
-             </span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c20F}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">20HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c20HCF}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">40'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c40F}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">40HC</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c40HCF}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">45'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c45F}</span>{" "}
+              Boxes
+            </span>
             <span className="size-label">48'</span>
-            <span className="size-value"><span className="value-number">0</span> Boxes</span>
+            <span className="size-value">
+              <span className="value-number">{thongTinContainer.c48F}</span>{" "}
+              Boxes
+            </span>
           </div>
         </div>
       </div>
