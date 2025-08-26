@@ -9,6 +9,8 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { useDynamicTitle } from "@/hooks/useDynamicTitle";
+
 const { Content } = Layout;
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
@@ -22,6 +24,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   const savedSubmodule = getCookieDECODE("submodule");
   const [loading, setLoading] = useState(false); // Trạng thái hiển thị LoadingTruck
   const pathname = usePathname(); // Lấy URL hiện tại
+  useDynamicTitle();
   useEffect(() => {
     // Bật LoadingTruck khi route thay đổi
     setLoading(true);
