@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { useUnlockOnExit } from "@/hooks/useLockOnExit";
+import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import {
   getBayChe,
   getBlockChe,
@@ -7,17 +9,17 @@ import {
   lockEquipment,
   unLockEquipment,
 } from "@/services/so/api";
+import { getCookie } from "@/utils/client/getCookie";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Input, List, Modal, notification } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
+import { IoSearch } from "react-icons/io5";
 import { MdChangeCircle } from "react-icons/md";
+import { useSelector } from "react-redux";
 import Cbutton from "../../Cbutton";
 import "./index.scss";
-import { IoSearch } from "react-icons/io5";
-import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
-import { useSelector } from "react-redux";
 
 interface LockedDevice {
   device: string;
@@ -43,8 +45,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   initialBay,
   lockedDevices,
 }) => {
-  console.log("lockedDevicesABC", lockedDevices);
-
+  const authToken = getCookie("token");
   const t = useTranslations("InputEquipment");
   const [api, contextHolder] = notification.useNotification();
   const [inputValue, setInputValue] = useState("");
@@ -178,19 +179,42 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   );
 
   const handleOk = async () => {
-    const lockInfo = lockedDevices?.find((d) => d.device === selectedDevice);
-    if (lockInfo && lockInfo.lockedBy !== currentUserName) {
+    // Nếu đang có thiết bị cũ được currentUser lock -> unlock trước
+    if (currentLockedDevice && currentLockedDevice !== selectedDevice) {
+      await unLockEquipment(currentLockedDevice);
+    }
+
+    try {
+      // Lấy thiết bị lock có = với thiết bị đang được chọn
+      const deviceLock = lockedDevices?.find(
+        (d) => d.device === selectedDevice
+      );
+      if (deviceLock) {
+        if (deviceLock.lockedBy === currentUserName) {
+          // Đã lock bởi chính mình -> Thao tác
+        } else {
+          // Đã lock bởi người khác -> Warning
+          api.warning({
+            message: t("error"),
+            description: "Thiết bị đang được sử dụng",
+            placement: "topRight",
+            duration: 3,
+          });
+          return;
+        }
+      } else {
+        const res = await lockEquipment(selectedDevice);
+        console.log(res);
+      }
+    } catch (error: any) {
+      console.log(error.message);
       api.warning({
-        message: t("notify"),
-        description: "Đã khóa thiết bị",
+        message: t("error"),
+        description: "Thiết bị đang được sử dụng",
         placement: "topRight",
         duration: 3,
       });
       return;
-    }
-    // Nếu đang có thiết bị cũ được currentUser lock -> unlock trước
-    if (currentLockedDevice && currentLockedDevice !== selectedDevice) {
-      await unLockEquipment(currentLockedDevice);
     }
     // Gán lại thiết bị mới đang giữ
     setCurrentLockedDevice(selectedDevice);
@@ -210,11 +234,6 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
       }`
     );
     setIsModalOpen(false);
-    if (!lockInfo || lockInfo.lockedBy !== currentUserName) {
-      const res = await lockEquipment(selectedDevice);
-      console.log(res);
-    }
-
     api.success({
       message: t("success"),
       description: t("load_success"),
@@ -232,19 +251,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     setIsModalOpen(true);
   };
 
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (currentLockedDevice) {
-        unLockEquipment(currentLockedDevice);
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, [currentLockedDevice]);
+  useUnlockOnExit(currentLockedDevice, authToken);
 
   return (
     <>
@@ -429,11 +436,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                           color: selectedDevice === item ? "#0056b3" : "white",
                         }}
                       >
-                        {item}{" "}
-                        {lockInfo &&
-                          (lockInfo.lockedBy === currentUserName
-                            ? "🔓 (Bạn)"
-                            : "🔒")}
+                        {item}
                       </List.Item>
                     );
                   }}

@@ -6695,7 +6695,12 @@
     "oprCD": "Hãng khai thác",
     "pleaseEnterFromToDate": "Vui lòng nhập từ ngày đến ngày",
     "fromDateIsGreaterThanToDate": "Ngày bắt đầu không được lớn hơn ngày kết thúc",
-    "pleaseSelectEquipment": "Vui lòng chọn thiết bị"
+    "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
+    "imVoy": "Chuyến nhập",
+    "exVoy": "Chuyến xuất",
+    "pleaseEnterImVoy": "Vui lòng nhập chuyến nhập",
+    "pleaseEnterExVoy": "Vui lòng nhập chuyến xuất",
+    "mustNumber": "Vui lòng chuyên thành dạng số"
   },
   "InformationShip": {
     "ship_infor": "Thông tin tàu",
@@ -7121,7 +7126,10 @@
     "pleaseSelectEquipment": "Vui lòng chọn thiết bị",
     "invalidPosition": "Vị trí không hợp lệ",
     "passedGate": "Container đã qua cổng",
-    "dataLoaded": "Dữ liệu đã được tải thành công"
+    "dataLoaded": "Dữ liệu đã được tải thành công",
+    "cntrClass": "Huớng",
+    "hideContainerList": "Ẩn danh sách",
+    "showContainerList": "Hiện danh sách"
   },
   "InputEquipment": {
     "selectEquipment": "Thiết bị...",
