@@ -536,12 +536,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           }
         }
       },
-      [
-        mes,
-        selectedShipKey,
-        updateRowDataAndTrackChanges,
-        fetchFilteredLocalSZPTOptions,
-      ]
+      [mes, fetchFilteredLocalSZPTOptions, updateRowDataAndTrackChanges]
     );
 
     useEffect(() => {
@@ -550,6 +545,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         for (let i = 0; i < rowData.length; i++) {
           const row = rowData[i];
           if (row.oprCd) {
+            // Luôn fetch lại options theo oprCd hiện tại
             const options = fetchFilteredLocalSZPTOptions(row.oprCd);
             newRowOptions[i] = options;
           } else {
@@ -562,7 +558,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       if (rowData.length > 0) {
         loadRowOptions();
       }
-    }, [rowData, fetchFilteredLocalSZPTOptions]);
+    }, [rowData, localSztpOptions, fetchFilteredLocalSZPTOptions]);
 
     // Hàm kiểm tra trùng lặp container trong danh sách hiện tại
     const checkDuplicateContainers = useCallback(

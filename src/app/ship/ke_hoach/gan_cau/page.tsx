@@ -182,7 +182,7 @@ function CraneAllocation() {
     lockEvent: "LOCK_ASSIGN_CRANE",
     unlockEvent: "UNLOCK_ASSIGN_CRANE",
     fetchCurrentActionSilent: fetchCurrentActionSilent,
-    getLockMessage: (lockBy) => t("cannotOperateLocked", { lockBy }),
+    getLockMessage: (lockBy) => `Tàu này đã bị khóa bởi ${lockBy}`,
   });
 
   const handleLockGanCau = async () => {

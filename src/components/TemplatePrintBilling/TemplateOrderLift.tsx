@@ -254,8 +254,8 @@ const TemplateOrderLift = React.forwardRef<
               <span className="field-value">{chiTietChuHang.chuHang}</span>
             </div>
             <div className="form-field">
-              <span className="field-label">Địa chỉ:</span>
-              <span className="field-value">{chiTietChuHang.diaChi}</span>
+              <span className="field-label">Ghi chú:</span>
+              <span className="field-value">{chiTietChuHang.ghiChu}</span>
             </div>
           </div>
           <div className="ship-column">
@@ -272,10 +272,10 @@ const TemplateOrderLift = React.forwardRef<
         </div>
         <div className="ship-details-row">
           <div className="ship-column">
-            <div className="form-field">
+            {/* <div className="form-field">
               <span className="field-label">Ghi chú:</span>
               <span className="field-value">{chiTietChuHang.ghiChu}</span>
-            </div>
+            </div> */}
           </div>
           <div className="ship-column"></div>
           <div className="ship-column"></div>

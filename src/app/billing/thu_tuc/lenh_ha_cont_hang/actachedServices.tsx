@@ -208,7 +208,7 @@ export default function ActachedServices({
       const containerId = container.unitKey || container.cntrNo;
       const attachedServices = (containerToFeesMapping[containerId] || []).map(
         (srvId) => ({
-          cjModeCD: srvId,
+          srvMoreId: srvId,
         })
       );
       return {
