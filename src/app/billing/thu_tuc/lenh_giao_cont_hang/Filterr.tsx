@@ -30,7 +30,7 @@ export interface FilterRef {
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ setContainerListData, excludedIds }, ref) => {
+  ({ disabled = false, setContainerListData, excludedIds }, ref) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -216,6 +216,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           layout="vertical"
           className="order-form"
           onFinish={handleFormSubmit}
+          disabled={disabled}
           initialValues={{
             returnDeadline: dayjs(),
             cutoffTime: dayjs().startOf("day"),
@@ -284,7 +285,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                               <Tooltip title="Chuyển đổi sang số vận đơn">
                                 <MdSwapHorizontalCircle
                                   color="orange"
-                                  style={{ cursor: "pointer" }}
+                                  style={{
+                                    cursor: "pointer",
+                                    boxShadow:
+                                      "0 2px 8px rgba(255, 165, 0, 0.4)",
+                                    borderRadius: "50%",
+                                    backgroundColor: "#fffbe6",
+                                    padding: 2,
+                                    transition: "box-shadow 0.2s",
+                                  }}
                                   size={20}
                                   onClick={handleExportContainerChange}
                                 />

@@ -2,20 +2,20 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import PaymentComplete from "@/components/PaymentComplete";
+import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
+import { createLenhGiaoContHang } from "@/services/billing/apti";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import ContainerList from "./containerList";
 import ActachedServices from "./actachedServices";
+import ContainerList from "./containerList";
+import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./Filterr";
 import "./index.scss";
-import FeeCalculation from "./feeCalculation";
-import { createLenhHaContHang } from "@/services/billing/apti";
-import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
 
 const orderData = {
   orderCode: "2508120002",
@@ -119,11 +119,12 @@ export default function DeliveryOrderContainer() {
 
   const filterRef = useRef<FilterRef>(null);
   const componentRef = React.useRef(null);
-
+  const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
   const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
     null
   );
+  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
 
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
@@ -131,6 +132,9 @@ export default function DeliveryOrderContainer() {
 
   const handlePayerSelected = (payer: any) => {
     setSelectedPayerItem(payer);
+  };
+  const handlePaymentTypeChanged = (paymentType: string) => {
+    setCurrentPaymentType(paymentType);
   };
 
   const handleAfterPrint = useCallback(() => {
@@ -176,10 +180,7 @@ export default function DeliveryOrderContainer() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status:
-        selectedPayerItem?.paymentType === "Thu sau" && currentStep >= 2
-          ? ("error" as const)
-          : undefined,
+      status: currentPaymentType === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -196,7 +197,7 @@ export default function DeliveryOrderContainer() {
         console.error("Form validation error:", error);
       }
     } else if (currentStep === 1) {
-      if (selectedPayerItem?.paymentType === "Thu sau") {
+      if (currentPaymentType === "C") {
         setCurrentStep(currentStep + 2);
       } else {
         setCurrentStep(currentStep + 1);
@@ -210,12 +211,13 @@ export default function DeliveryOrderContainer() {
 
   const handlePrev = () => {
     if (currentStep > 0) {
-      if (currentStep === 3 && isOrderSaved) {
+      if (currentStep === 3 && (isOrderSaved || isPaymentCompleted)) {
         handleCreateNewOrder();
       } else {
         setCurrentStep(currentStep - 1);
         if (currentStep === 3) {
           setIsOrderSaved(false);
+          setIsPaymentCompleted(false);
         }
       }
     }
@@ -230,11 +232,13 @@ export default function DeliveryOrderContainer() {
     setCurrentStep(0);
     setOrderCode("");
     setIsOrderSaved(false);
+    setIsPaymentCompleted(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
     setExcludedIds([]);
     setPaymentType("");
     setShowCompletePage(false);
+    setCurrentPaymentType("C");
 
     if (filterRef.current) {
       // Reset form nếu có method resetForm
@@ -266,9 +270,8 @@ export default function DeliveryOrderContainer() {
     }
     const payloadWithShipKey = {
       ...currentPayload,
-      paymentType: "C",
     };
-    const res = await createLenhHaContHang(payloadWithShipKey);
+    const res = await createLenhGiaoContHang(payloadWithShipKey);
     setIsOrderSaved(true);
     const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
     setOrderCode(pinCode);
@@ -313,12 +316,13 @@ export default function DeliveryOrderContainer() {
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
             onPayerSelected={handlePayerSelected}
+            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
         return <FeeCalculation />;
       case 3:
-        if (isOrderSaved) {
+        if (isOrderSaved || isPaymentCompleted) {
           return (
             <>
               <PaymentComplete
@@ -326,9 +330,16 @@ export default function DeliveryOrderContainer() {
                 onCreateNew={handleCreateNewOrder}
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
-                title={"LỆNH ĐÃ ĐƯỢC LƯU!"}
+                paymentType={currentPaymentType}
+                title={
+                  isPaymentCompleted
+                    ? "THANH TOÁN HOÀN TẤT!"
+                    : "LỆNH ĐÃ ĐƯỢC LƯU!"
+                }
                 subtitle={
-                  "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                  isPaymentCompleted
+                    ? "Thanh toán đã được hoàn tất thành công."
+                    : "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
                 }
               />
 
@@ -356,6 +367,7 @@ export default function DeliveryOrderContainer() {
                   const finalPinCode = `PIN_${Date.now()}`;
                   setOrderCode(finalPinCode);
                   setIsOrderSaved(true);
+                  setIsPaymentCompleted(true);
                 }}
               >
                 Xác nhận thanh toán
@@ -401,6 +413,7 @@ export default function DeliveryOrderContainer() {
         <div className="delivery-order-page">
           <Filter
             ref={filterRef}
+            disabled={currentStep >= 1}
             excludedIds={excludedIds}
             setContainerListData={setContainerListData}
             onPaymentTypeChange={setPaymentType}
@@ -440,7 +453,7 @@ export default function DeliveryOrderContainer() {
 
                 {currentStep === 1 && selectedPayerItem ? (
                   <div>
-                    {selectedPayerItem?.paymentType === "Thu sau" ? (
+                    {currentPaymentType === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handleSaveOrder}

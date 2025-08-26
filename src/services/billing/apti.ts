@@ -176,6 +176,11 @@ export const createLenhHaContRong = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong", data);
 };
 
+//lệnh giao cont hàng
+export const createLenhGiaoContHang = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-giao-cont-hang", data);
+};
+
 // Unit Code
 export const getUnitCodes = (
   searchFilter: SearchFilter[] = [],
@@ -345,7 +350,6 @@ export const checkContainer = (
 };
 
 export const getPrintOrder = (pinCode: string) => {
-  const url =
-    `/v1/billing/print-order?pinCode=${pinCode}`;
+  const url = `/v1/billing/print-order?pinCode=${pinCode}`;
   return api.get(url);
 };

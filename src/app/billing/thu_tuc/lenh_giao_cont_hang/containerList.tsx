@@ -71,6 +71,18 @@ export default function ContainerList({
         field: "cntrClass",
         headerName: t("cntrClass"),
         sortable: true,
+        valueFormatter: (params) => {
+          const value = params.data.cntrClass;
+          return value === "1"
+            ? "Nhập"
+            : value === "3"
+            ? "Xuất"
+            : value === "4"
+            ? "Nhập chuyển cảng"
+            : value === "5"
+            ? "Xuất chuyển cảng"
+            : "";
+        },
       },
       {
         field: "oprCd",
@@ -173,6 +185,10 @@ export default function ContainerList({
       {
         field: "cTlhq",
         headerName: "TLHQ",
+        valueFormatter: (params) => {
+          const value = params.data.cTlhq;
+          return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
+        },
         editable: false,
         filter: true,
       },
