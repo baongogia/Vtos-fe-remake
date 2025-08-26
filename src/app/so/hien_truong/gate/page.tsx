@@ -1840,6 +1840,7 @@ export default function Page() {
               <Row gutter={[12, 12]} className="custom-row">
                 <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.block")}
                     options={blockOptions}
                     value={selectedBlock}
@@ -1863,6 +1864,7 @@ export default function Page() {
                 </Col>
                 <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.bay")}
                     options={bayOptions.map((item) => ({
                       value: item,
@@ -1881,6 +1883,7 @@ export default function Page() {
                 </Col>
                 <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.row")}
                     options={rowOptions.map((item) => ({
                       value: item,
@@ -1900,6 +1903,7 @@ export default function Page() {
                 </Col>
                 <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.tier")}
                     options={tierOptions.map((item) => ({
                       value: item,
@@ -1920,6 +1924,7 @@ export default function Page() {
               <Row gutter={[12, 12]} className="custom-row">
                 <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.region")}
                     value={regionValue}
                     onChange={(value) => setRegionValue(value)}
@@ -1929,6 +1934,7 @@ export default function Page() {
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
                   <Cselect
+                    showSearch
                     label={t("queryInfo.equipment")}
                     value={equipmentValue}
                     // onChange={(value) => setEquipmentValue(value)}
@@ -2024,19 +2030,19 @@ export default function Page() {
                         labelStyle={{ fontWeight: 600 }}
                         contentStyle={{ fontWeight: 400 }}
                       >
-                        <Descriptions.Item label={t("commandInfo.shipName")} span={4}>
+                        <Descriptions.Item label={t("commandInfo.shipName")} span={2}>
                           {containerDetailSelected?.shipName}
                         </Descriptions.Item>
 
-                        <Descriptions.Item label={t("commandInfo.importExportTrip")} span={1.5}>
+                        <Descriptions.Item label={t("commandInfo.importExportTrip")} span={2}>
                           {containerDetailSelected?.imVoy && containerDetailSelected?.exVoy
                             ? `${containerDetailSelected.imVoy} / ${containerDetailSelected.exVoy}`
                             : containerDetailSelected?.imVoy || containerDetailSelected?.exVoy || ""}
                         </Descriptions.Item>
-                        <Descriptions.Item label={t("commandInfo.carrier")} span={1.25}>
+                        <Descriptions.Item label={t("commandInfo.carrier")} span={2}>
                           {containerDetailSelected?.oprCd}
                         </Descriptions.Item>
-                        <Descriptions.Item label={t("commandInfo.cargo")} span={1.25}>
+                        <Descriptions.Item label={t("commandInfo.cargo")} span={2}>
                           {containerDetailSelected?.status === 'E' ? 'Empty' : 
                            containerDetailSelected?.status === 'F' ? 'Full' : 
                            containerDetailSelected?.status}
@@ -2545,6 +2551,7 @@ export default function Page() {
                             style={{ marginBottom: 0, width: "100%" }}
                           >
                             <CDmgCodeSelect
+                              showSearch
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
                               valueMain={
