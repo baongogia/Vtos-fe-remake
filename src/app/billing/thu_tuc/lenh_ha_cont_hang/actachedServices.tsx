@@ -217,11 +217,30 @@ export default function ActachedServices({
         attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
-    // ...existing code...
+
+    const payerType = selectedPayer?.isOwner
+      ? "CNS"
+      : selectedPayer?.isAgency
+      ? "SHA"
+      : selectedPayer?.isOpr
+      ? "SHP"
+      : selectedPayer?.isLogis
+      ? "FWD"
+      : selectedPayer?.isTrans
+      ? "TRK"
+      : selectedPayer?.isOther
+      ? "DIF"
+      : "";
 
     const payload = {
+      payerType: payerType,
       isTruckBarge: hasBargeInfo ? "B" : "T",
       paymentType: paymentType,
+      ...(hasBargeInfo && {
+        bargeCd: filterFormValues.bargeCd || "",
+        bargeYear: filterFormValues.bargeYear || "",
+        bargeCallSeq: filterFormValues.bargeTrip || "",
+      }),
       cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
       dMethodCD: hasBargeInfo
         ? filterFormValues.phuongan?.split("/")[3]

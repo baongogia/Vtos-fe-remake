@@ -456,14 +456,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           headerName: t("kichCoISO"),
           field: "isoSztp",
           headerClass: "header-with-asterisk",
-          editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: (params: any) => {
-            const rowIndex = params.node.rowIndex;
-            return {
-              values: rowOptions[rowIndex] || [],
-            };
-          },
+          editable: false,
+
           cellStyle: (params: any) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "isoSztp", params);
@@ -645,7 +639,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             }
 
             const isoSztp = res.data.data[0]?.isoSztp || "";
-            updateRowDataAndTrackChanges(itemId, id, { isoSztp });
+            const cargoTypeCD = "MT";
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp, cargoTypeCD });
             setValidationErrors((prev) =>
               prev.filter((error) => error !== "localSztp")
             );
@@ -698,6 +693,12 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           const index = remainingRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
           );
+          console.log("Deleting row with itemId:", getItemId(data));
+
+          store.dispatch(
+            removeItemError({ itemId: getItemId(data), field: "" })
+          );
+
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }

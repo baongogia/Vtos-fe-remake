@@ -216,14 +216,27 @@ export default function ActachedServices({
         attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
-    // ...existing code...
-    console.log("paymentType:", paymentType);
+    const payerType = selectedPayer?.isOwner
+      ? "CNS"
+      : selectedPayer?.isAgency
+      ? "SHA"
+      : selectedPayer?.isOpr
+      ? "SHP"
+      : selectedPayer?.isLogis
+      ? "FWD"
+      : selectedPayer?.isTrans
+      ? "TRK"
+      : selectedPayer?.isOther
+      ? "DIF"
+      : "";
 
     const payload = {
+      payerType: payerType,
       isTruckBarge: hasBargeInfo ? "B" : "T",
       ...(hasBargeInfo && {
-        bargeCD: filterFormValues.bargeCd || "",
+        bargeCd: filterFormValues.bargeCd || "",
         bargeYear: filterFormValues.bargeYear || "",
+        bargeCallSeq: filterFormValues.bargeTrip || "",
       }),
       paymentType: paymentType,
       blNo: filterFormValues.blNo || "",
@@ -234,7 +247,7 @@ export default function ActachedServices({
       note: filterFormValues.note || "",
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.deadline,
-      personalCd: filterFormValues.idPhone || "",
+      personalId: filterFormValues.idPhone || "",
       nameDD: filterFormValues.representativeName || "",
       shipperName: filterFormValues.shipper || "",
       mail: filterFormValues.email || "",
