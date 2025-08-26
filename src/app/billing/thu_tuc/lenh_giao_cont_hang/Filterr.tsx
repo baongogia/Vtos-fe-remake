@@ -256,7 +256,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         <Form.Item name="billOfLading">
                           <CInputLabel
                             label={t("billOfLading")}
-                            placeholder="Nhập số vận đơn sau đó nhấn Enter"
+                            placeholder="Nhập sau đó nhấn Enter"
                             onPressEnter={handleBillOfLadingEnter}
                             suffix={
                               <Tooltip title="Chuyển đổi sang số booking">
@@ -279,7 +279,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         <Form.Item name="bookingNumber">
                           <CInputLabel
                             label={t("bookingNumber")}
-                            placeholder="Nhập số booking sau đó nhấn Enter"
+                            placeholder="Nhập sau đó nhấn Enter"
                             suffix={
                               <Tooltip title="Chuyển đổi sang số vận đơn">
                                 <MdSwapHorizontalCircle
@@ -381,7 +381,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     <Form.Item name="emptyReturnLocation">
                       <Cselect
                         showSearch
-                        disabled={!showEmptyReturnFields}
+                        // disabled={!showEmptyReturnFields}
                         label={t("emptyReturnLocation")}
                         options={selectRelocationOptions}
                       />

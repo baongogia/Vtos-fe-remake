@@ -11,7 +11,17 @@ import {
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
 import { BsBookmark, BsCodeSlash } from "react-icons/bs";
-import { MdAccessTime, MdAttachMoney, MdMiscellaneousServices, MdOutlineBookOnline, MdOutlineMap, MdOutlineMiscellaneousServices, MdOutlinePower, MdOutlineStraighten, MdPayment } from "react-icons/md";
+import {
+  MdAccessTime,
+  MdAttachMoney,
+  MdMiscellaneousServices,
+  MdOutlineBookOnline,
+  MdOutlineMap,
+  MdOutlineMiscellaneousServices,
+  MdOutlinePower,
+  MdOutlineStraighten,
+  MdPayment,
+} from "react-icons/md";
 
 interface GroupMapping {
   [key: string]: {
@@ -62,9 +72,9 @@ export default function SiderBilling() {
       icon: <AiOutlineLock />,
       title: t("lenh_ha_cont_rong"),
     },
-    lenh_cap_cont_rong: {
+    lenh_giao_cont_rong: {
       icon: <AiOutlineSetting />,
-      title: t("lenh_cap_cont_rong"),
+      title: t("lenh_giao_cont_rong"),
     },
     cau_hinh_dich_vu_dinh_kem: {
       icon: <MdMiscellaneousServices />,

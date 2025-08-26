@@ -31,14 +31,14 @@ import InputSearch, {
   InputSearchProps,
 } from "@/components/basicUI/InputSearch";
 import { excelUtils } from "@/utils/client/importExport/excelUtils";
-import { BsFiletypeXlsx } from "react-icons/bs";
-import FilterArrayModal from "./FilterArrayModal";
-import { Tooltip } from "antd/lib";
-import Dropdown from "antd/es/dropdown/dropdown";
-import { FiUpload } from "react-icons/fi";
-import { Pagination } from "antd";
 import "@ag-grid-community/styles/ag-grid.css";
 import "@ag-grid-community/styles/ag-theme-quartz.css";
+import { Pagination } from "antd";
+import Dropdown from "antd/es/dropdown/dropdown";
+import { Tooltip } from "antd/lib";
+import { BsFiletypeXlsx } from "react-icons/bs";
+import { FiUpload } from "react-icons/fi";
+import FilterArrayModal from "./FilterArrayModal";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -100,7 +100,9 @@ interface AgGridComponentProps {
     pageSize: number
   ) => void; // Thêm prop onQuicksearch để xử lý tìm kiếm nhanh
   total?: number; // Thêm prop total để custom tổng số dòng
-  onFillChanges?: (changes: { id: string; data: Record<string, any> }[]) => void; // Prop để xử lý fill operation
+  onFillChanges?: (
+    changes: { id: string; data: Record<string, any> }[]
+  ) => void; // Prop để xử lý fill operation
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -165,7 +167,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [searchText, setSearchText] = useState<string>("");
   const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
   const [pageSize, setPageSize] = useState(paginationPageSize);
-  
+
   // Sync internal state with props when they change
   useEffect(() => {
     setCurrentPage(paginationCurrentPage);
@@ -174,17 +176,22 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   useEffect(() => {
     setPageSize(paginationPageSize);
   }, [paginationPageSize]);
-  
+
   // Fill handle states
   const [fillHandleVisible, setFillHandleVisible] = useState(false);
-  const [fillHandlePosition, setFillHandlePosition] = useState({ top: 0, left: 0 });
+  const [fillHandlePosition, setFillHandlePosition] = useState({
+    top: 0,
+    left: 0,
+  });
   const [fillSourceCell, setFillSourceCell] = useState<{
     rowIndex: number;
     colField: string;
     value: any;
   } | null>(null);
   const [isDraggingFill, setIsDraggingFill] = useState(false);
-  const [fillTargetCells, setFillTargetCells] = useState<Set<string>>(new Set());
+  const [fillTargetCells, setFillTargetCells] = useState<Set<string>>(
+    new Set()
+  );
   // Multi-selection fill support
   const [multiSelectionBounds, setMultiSelectionBounds] = useState<{
     startRow: number;
@@ -192,14 +199,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     startColIndex: number;
     endColIndex: number;
   } | null>(null);
-  const [multiSelectionPattern, setMultiSelectionPattern] = useState<any[][] | null>(null);
+  const [multiSelectionPattern, setMultiSelectionPattern] = useState<
+    any[][] | null
+  >(null);
 
   const getColumnOrder = useCallback(() => {
     return columnDefs
       .map((col) => col.field)
       .filter((field): field is string => !!field);
   }, [columnDefs]);
-  
+
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
     // Only update original data if we're not in filtered state or if this is first load
@@ -463,30 +472,38 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   // Hàm hiển thị fill handle khi có ô được chọn
   const showFillHandle = (event: any) => {
-    if (selectedCells.size >= 1 && event.rowIndex != null && event.colDef?.field) {
+    if (
+      selectedCells.size >= 1 &&
+      event.rowIndex != null &&
+      event.colDef?.field
+    ) {
       // Sử dụng setTimeout để đảm bảo DOM đã được render
       setTimeout(() => {
-        const cellElement = event.event?.target?.closest('.ag-cell');
+        const cellElement = event.event?.target?.closest(".ag-cell");
         if (cellElement && gridWrapperRef.current) {
           const rect = cellElement.getBoundingClientRect();
           const gridRect = gridWrapperRef.current.getBoundingClientRect();
-          
+
           // Tính vị trí absolute trong grid wrapper
-          const scrollTop = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollTop || 0;
-          const scrollLeft = gridWrapperRef.current.querySelector('.ag-body-viewport')?.scrollLeft || 0;
-          
+          const scrollTop =
+            gridWrapperRef.current.querySelector(".ag-body-viewport")
+              ?.scrollTop || 0;
+          const scrollLeft =
+            gridWrapperRef.current.querySelector(".ag-body-viewport")
+              ?.scrollLeft || 0;
+
           // Vị trí góc dưới bên phải của cell
           setFillHandlePosition({
             top: rect.bottom - gridRect.top - scrollTop - 5,
-            left: rect.right - gridRect.left - scrollLeft - 5
+            left: rect.right - gridRect.left - scrollLeft - 5,
           });
-          
+
           setFillSourceCell({
             rowIndex: event.rowIndex,
             colField: event.colDef.field,
-            value: event.data[event.colDef.field]
+            value: event.data[event.colDef.field],
           });
-          
+
           setFillHandleVisible(true);
         }
       }, 10);
@@ -525,6 +542,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Hàm xử lý khi drag fill handle qua các cell
   const handleFillDrag = (event: any) => {
     if (!isDraggingFill) return;
+    console.log("Dragging fill over", event.colDef);
 
     if (event.rowIndex != null && event.colDef?.field) {
       const targetRowIndex = event.rowIndex;
@@ -535,11 +553,24 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       const fillCells = new Set<string>();
 
       // Trường hợp chọn nhiều ô: kéo để fill cả block theo pattern
-      if (selectedCells.size > 1 && multiSelectionBounds && multiSelectionPattern) {
-        const startRow = Math.min(multiSelectionBounds.startRow, targetRowIndex);
+      if (
+        selectedCells.size > 1 &&
+        multiSelectionBounds &&
+        multiSelectionPattern
+      ) {
+        const startRow = Math.min(
+          multiSelectionBounds.startRow,
+          targetRowIndex
+        );
         const endRow = Math.max(multiSelectionBounds.endRow, targetRowIndex);
-        const startCol = Math.min(multiSelectionBounds.startColIndex, targetColIndex);
-        const endCol = Math.max(multiSelectionBounds.endColIndex, targetColIndex);
+        const startCol = Math.min(
+          multiSelectionBounds.startColIndex,
+          targetColIndex
+        );
+        const endCol = Math.max(
+          multiSelectionBounds.endColIndex,
+          targetColIndex
+        );
 
         for (let r = startRow; r <= endRow; r++) {
           for (let c = startCol; c <= endCol; c++) {
@@ -573,13 +604,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   };
 
   // Hàm xử lý khi kết thúc drag fill handle
-  const handleFillMouseUp = () => {
+  const handleFillMouseUp = async () => {
     if (isDraggingFill && fillTargetCells.size > 0) {
       const newRowData = [...(isFiltered ? filteredData : rowData)];
       const changes: { id: string; data: Record<string, any> }[] = [];
       const columnOrder = getColumnOrder();
 
-      if (selectedCells.size > 1 && multiSelectionBounds && multiSelectionPattern) {
+      if (
+        selectedCells.size > 1 &&
+        multiSelectionBounds &&
+        multiSelectionPattern
+      ) {
         // Tính bounds của vùng đích từ fillTargetCells
         let minRow = Number.POSITIVE_INFINITY;
         let maxRow = Number.NEGATIVE_INFINITY;
@@ -605,11 +640,42 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           for (let c = minColIdx; c <= maxColIdx; c++) {
             const field = columnOrder[c];
             if (!field) continue;
-            const relRow = ((r - multiSelectionBounds.startRow) % patternH + patternH) % patternH;
-            const relCol = ((c - multiSelectionBounds.startColIndex) % patternW + patternW) % patternW;
+            const relRow =
+              (((r - multiSelectionBounds.startRow) % patternH) + patternH) %
+              patternH;
+            const relCol =
+              (((c - multiSelectionBounds.startColIndex) % patternW) +
+                patternW) %
+              patternW;
             const newValue = multiSelectionPattern[relRow]?.[relCol];
+            if (
+              r === fillSourceCell?.rowIndex &&
+              field === fillSourceCell?.colField
+            ) {
+              continue;
+            }
 
-            if (r < newRowData.length && newRowData[r]) {
+            // Kiểm tra nếu cột là select thì chỉ set nếu hợp lệ
+            const colDef = columnDefs.find((col) => col.field === field);
+            let isValid = true;
+            if (
+              colDef &&
+              colDef.cellEditorParams &&
+              Array.isArray(colDef.cellEditorParams.values)
+            ) {
+              const options = colDef.cellEditorParams.values;
+              // Nếu là select mà options rỗng thì không cho fill
+              if (options.length === 0) {
+                isValid = false;
+              } else {
+                isValid = options.some(
+                  (opt: any) =>
+                    (typeof opt === "object" ? opt.value : opt) === newValue
+                );
+              }
+            }
+
+            if (isValid && r < newRowData.length && newRowData[r]) {
               const oldValue = newRowData[r][field];
               if (oldValue !== newValue) {
                 newRowData[r][field] = newValue;
@@ -629,9 +695,33 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       } else if (fillSourceCell && fillTargetCells.size > 1) {
         // Trường hợp 1 ô nguồn: giữ nguyên hành vi cũ
         fillTargetCells.forEach((cellId) => {
-          const [rowIndexStr, colField] = cellId.split('-');
+          const [rowIndexStr, colField] = cellId.split("-");
           const rowIndex = parseInt(rowIndexStr, 10);
-          if (rowIndex < newRowData.length && newRowData[rowIndex]) {
+
+          // BỎ QUA Ô GÓC (ô bắt đầu fill)
+          if (
+            rowIndex === fillSourceCell?.rowIndex &&
+            colField === fillSourceCell?.colField
+          ) {
+            return;
+          }
+
+          // Kiểm tra nếu cột là select thì chỉ set nếu hợp lệ
+          const colDef = columnDefs.find((col) => col.field === colField);
+          let isValid = true;
+          if (
+            colDef &&
+            colDef.cellEditorParams &&
+            Array.isArray(colDef.cellEditorParams.values)
+          ) {
+            const options = colDef.cellEditorParams.values;
+            isValid = options.some(
+              (opt: any) =>
+                (typeof opt === "object" ? opt.value : opt) ===
+                fillSourceCell.value
+            );
+          }
+          if (isValid && rowIndex < newRowData.length && newRowData[rowIndex]) {
             const oldValue = newRowData[rowIndex][colField];
             const newValue = fillSourceCell.value;
             if (oldValue !== newValue) {
@@ -648,6 +738,48 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             }
           }
         });
+      }
+      let isoSztpSource: any = null;
+      if (fillSourceCell) {
+        const sourceRow = newRowData[fillSourceCell.rowIndex];
+        if (sourceRow) {
+          isoSztpSource = sourceRow.isoSztp;
+        }
+      }
+
+      // Sau khi fill localSztp, dán luôn isoSztp của ô gốc cho các ô đang fill localSztp
+      const localSztpField = columnDefs.find(
+        (col) => col.field === "localSztp"
+      );
+      if (localSztpField && isoSztpSource !== undefined) {
+        const filledLocalSztpCells = Array.from(fillTargetCells).filter(
+          (cellId) => {
+            const [, colField] = cellId.split("-");
+            return colField === "localSztp";
+          }
+        );
+
+        for (const cellId of filledLocalSztpCells) {
+          const [rowIndexStr] = cellId.split("-");
+          const rowIndex = parseInt(rowIndexStr, 10);
+          const row = newRowData[rowIndex];
+          if (!row) continue;
+          // BỎ QUA nếu chưa có hãng khai thác (oprCd hoặc oprCD)
+          if (!row.oprCd && !row.oprCD) continue;
+          // Dán isoSztp của ô gốc
+          if (row.isoSztp !== isoSztpSource) {
+            row.isoSztp = isoSztpSource;
+            const rowId = row.id;
+            if (rowId) {
+              const existing = changes.find((ch) => ch.id === rowId);
+              if (existing) {
+                existing.data["isoSztp"] = isoSztpSource;
+              } else {
+                changes.push({ id: rowId, data: { isoSztp: isoSztpSource } });
+              }
+            }
+          }
+        }
       }
 
       if (isFiltered) {
@@ -815,23 +947,30 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("mouseup", handleMouseUp);
-    
+
     // Thêm scroll listener
     const gridElement = gridWrapperRef.current;
     if (gridElement) {
       gridElement.addEventListener("scroll", handleScroll);
     }
-    
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mouseup", handleMouseUp);
-      
+
       if (gridElement) {
         gridElement.removeEventListener("scroll", handleScroll);
       }
     };
-  }, [selectedCells, handleKeyDown, isDraggingFill, fillSourceCell, fillTargetCells, handleScroll]);
+  }, [
+    selectedCells,
+    handleKeyDown,
+    isDraggingFill,
+    fillSourceCell,
+    fillTargetCells,
+    handleScroll,
+  ]);
 
   const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
@@ -1136,8 +1275,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     });
   };
 
-
-
   // Tính toán dữ liệu hiển thị theo trang
   const pagedData = useMemo(() => {
     const data = isFiltered ? filteredData : rowData;
@@ -1149,7 +1286,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       return data.slice(start, end);
     }
     return data;
-  }, [isFiltered, filteredData, rowData, pagination, currentPage, pageSize, onChangePage]);
+  }, [
+    isFiltered,
+    filteredData,
+    rowData,
+    pagination,
+    currentPage,
+    pageSize,
+    onChangePage,
+  ]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
 
@@ -1327,7 +1472,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           <div
             className="fill-handle"
             style={{
-              position: 'absolute',
+              position: "absolute",
               top: `${fillHandlePosition.top}px`,
               left: `${fillHandlePosition.left}px`,
               zIndex: 1001,
