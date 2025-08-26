@@ -1,11 +1,11 @@
 export interface ContainerItem {
-  id: string;
-  cntrNo: string;  
+  cntrDetailId: string;
+  assignedCont: string;  
 }
 
 export interface CreateAssignBooking {
   isAssignCntr: boolean;
-  cntrDetail: ContainerItem[];
+  bookingContainers: ContainerItem[];
   bookingDate: Date;
   expDate: Date;
   bookingNo: string;
