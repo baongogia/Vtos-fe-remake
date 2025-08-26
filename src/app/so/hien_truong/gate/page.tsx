@@ -1140,8 +1140,8 @@ export default function Page() {
             updates.trailersNumber = weightData.rmNo || "";
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
-            updates.trailerDate = weightData.trailerDate || "";
-            updates.romoocDate = weightData.romoocDate || "";
+            updates.trailerDate = dayjs(weightData.trailerDate) || "";
+            updates.romoocDate = dayjs(weightData.romoocDate) || "";
           }
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
@@ -2028,16 +2028,18 @@ export default function Page() {
                           {containerDetailSelected?.shipName}
                         </Descriptions.Item>
 
-                        <Descriptions.Item label={t("commandInfo.importExportTrip")} span={2}>
+                        <Descriptions.Item label={t("commandInfo.importExportTrip")} span={1.5}>
                           {containerDetailSelected?.imVoy && containerDetailSelected?.exVoy
                             ? `${containerDetailSelected.imVoy} / ${containerDetailSelected.exVoy}`
                             : containerDetailSelected?.imVoy || containerDetailSelected?.exVoy || ""}
                         </Descriptions.Item>
-                        <Descriptions.Item label={t("commandInfo.carrier")} span={1}>
+                        <Descriptions.Item label={t("commandInfo.carrier")} span={1.25}>
                           {containerDetailSelected?.oprCd}
                         </Descriptions.Item>
-                        <Descriptions.Item label={t("commandInfo.cargo")} span={1}>
-                          {containerDetailSelected?.status}
+                        <Descriptions.Item label={t("commandInfo.cargo")} span={1.25}>
+                          {containerDetailSelected?.status === 'E' ? 'Empty' : 
+                           containerDetailSelected?.status === 'F' ? 'Full' : 
+                           containerDetailSelected?.status}
                         </Descriptions.Item>
 
                         <Descriptions.Item label={t("commandInfo.etb")} span={2}>
