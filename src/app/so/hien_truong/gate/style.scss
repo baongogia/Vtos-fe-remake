@@ -397,7 +397,7 @@
 
       &:hover,
       &:focus {
-        background: #1976d2 !important;
+        // background: #1976d2 !important;
         color: #fff !important;
         transform: translateY(-2px) scale(1.04);
         box-shadow: 0 4px 16px rgba(59, 170, 247, 0.13);
@@ -1006,5 +1006,26 @@
     background: linear-gradient(135deg, #1a6b2e, #1e7e34) !important;
     transform: translateY(0) !important;
     box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
+  }
+}
+
+.gate-item {
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+
+  &.gate-item-in {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(25, 118, 210, 0.3);
+      border-color: #fff;
+    }
+  }
+
+  &.gate-item-out {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 152, 0, 0.3);
+      border-color: #fff;
+    }
   }
 }

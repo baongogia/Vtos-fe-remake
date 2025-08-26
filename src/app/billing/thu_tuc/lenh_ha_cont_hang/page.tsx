@@ -298,7 +298,7 @@ export default function UnloadCont() {
       kieuThanhToan: paymentLabel,
       hangKhaiThac: f.oprCode || "",
       ngay: formatDateTime(f.issueDate),
-      hieuUocDen: formatDateOnly(f.expDate),
+      hieuUocDen: formatDateTime(f.expDate),
       phuongXa: transportLabel,
       phuocGiaoNhan: f.dMethodCd || "",
       phatHanhBoi: f.nameDd || "",

@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { SaveOutlined } from "@ant-design/icons";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
 
 interface DockPlanProps {
   shipKey: string;
@@ -31,7 +32,14 @@ const DockPlan: React.FC<DockPlanProps> = ({ shipKey, operator }) => {
       // setOprCD(data.oprCD);
       setImVoy(data.imVoy);
       setExVoy(data.exVoy);
-      form.setFieldsValue(data);
+      const formattedData = {
+        ...data,
+        ata: data.ata ? dayjs(data.ata) : undefined,
+        berthDate: data.berthDate ? dayjs(data.berthDate) : undefined,
+        atw: data.atw ? dayjs(data.atw) : undefined,
+        atcd: data.atcd ? dayjs(data.atcd) : undefined,
+      };
+      form.setFieldsValue(formattedData);
       if (data <= 0) {
         showWarning(mes("nofind"));
       } else {
@@ -122,56 +130,60 @@ const DockPlan: React.FC<DockPlanProps> = ({ shipKey, operator }) => {
         name="validateOnly"
         layout="vertical"
         className="antd-form"
-        // onValuesChange={handleFormChange}
+      // onValuesChange={handleFormChange}
       >
         <Row gutter={[12, 12]}>
           <Col style={{ fontWeight: 600 }} span={24}>
             {t("Inbound")}
           </Col>
           <Col span={12}>
-          <Form.Item name="" style={{ margin: 0 }}>
-            <Cselect className="full" label={t("DelayReason")} />
+            <Form.Item name="" style={{ margin: 0 }}>
+              <Cselect className="full" label={t("DelayReason")} />
             </Form.Item>
           </Col>
           <Col span={12}>
-          <Form.Item name="" style={{ margin: 0 }}>
-            <Cselect className="full" label={t("Anchor")} />
+            <Form.Item name="" style={{ margin: 0 }}>
+              <Cselect className="full" label={t("Anchor")} />
             </Form.Item>
           </Col>
           <Col span={12}>
-          <Form.Item name="ata" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATA"} 
-            />
+            <Form.Item name="ata" style={{ margin: 0 }}>
+              <CdatePicker
+                className="full"
+                format="YYYY-MM-DD HH:mm:ss"
+                label={"ATA"}
+                showTime
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
-          <Form.Item name="berthDate" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATB"} 
-            />
+            <Form.Item name="berthDate" style={{ margin: 0 }}>
+              <CdatePicker
+                className="full"
+                format="YYYY-MM-DD HH:mm:ss"
+                label={"ATB"}
+                showTime
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item name="atw" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATW"} 
-            />
+              <CdatePicker
+                className="full"
+                format="YYYY-MM-DD HH:mm:ss"
+                label={"ATW"}
+                showTime
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item name="atcd" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATCD"} 
-            />
+              <CdatePicker
+                className="full"
+                format="YYYY-MM-DD HH:mm:ss"
+                label={"ATCD"}
+                showTime
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -188,30 +200,33 @@ const DockPlan: React.FC<DockPlanProps> = ({ shipKey, operator }) => {
             </Col>
             <Col span={24}>
               <Form.Item name="atd" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATD"} 
-            />
-            </Form.Item>
+                <CdatePicker
+                  className="full"
+                  format="YYYY-MM-DD HH:mm:ss"
+                  label={"ATD"}
+                  showTime
+                />
+              </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item name="atwl" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATWL"} 
-            />
-            </Form.Item>
+                <CdatePicker
+                  className="full"
+                  format="YYYY-MM-DD HH:mm:ss"
+                  label={"ATWL"}
+                  showTime
+                />
+              </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item name="atc" style={{ margin: 0 }}>
-            <CdatePicker 
-            className="full" 
-            format="YYYY-MM-DD HH:mm:ss"
-            label={"ATC"} 
-            />
-            </Form.Item>
+                <CdatePicker
+                  className="full"
+                  format="YYYY-MM-DD HH:mm:ss"
+                  label={"ATC"}
+                  showTime
+                />
+              </Form.Item>
             </Col>
           </Row>
           <Row style={{ width: "51%" }} gutter={[12, 12]}>
@@ -240,7 +255,7 @@ const DockPlan: React.FC<DockPlanProps> = ({ shipKey, operator }) => {
           <Button
             onClick={handleSave}
             htmlType="submit"
-            // disabled={!isFormValid}
+          // disabled={!isFormValid}
           >
             <span>
               <SaveOutlined />
