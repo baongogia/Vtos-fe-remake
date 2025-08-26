@@ -1248,10 +1248,10 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: billing("cau_hinh_thoi_gian_luu_bai"),
       },
       {
-        menu: "/billing/thu_tuc/lenh_cap_cont_rong",
+        menu: "/billing/thu_tuc/lenh_giao_cont_rong",
         moduleName: billing("billing"),
         category: billing("title_group_1"),
-        subCategoryName: billing("lenh_cap_cont_rong"),
+        subCategoryName: billing("lenh_giao_cont_rong"),
       },
       {
         menu: "/billing/thu_tuc/lenh_giao_cont_hang",

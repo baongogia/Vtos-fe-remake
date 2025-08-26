@@ -18,7 +18,6 @@ import {
   IoDocumentOutline,
   IoTrashOutline,
   IoSaveOutline,
-  IoCloudUploadOutline,
   IoLockOpenOutline,
   IoArchiveOutline,
   IoClipboardOutline,
@@ -610,6 +609,7 @@ function ShipDesignSidebar({
                   color: "#000",
                   hoverBgColor: "rgb(93, 190, 239)",
                   hoverColor: "#fff",
+                  width: "100%",
                 }}
                 onClick={() => setIsDrawerOpen(true)}
               >
@@ -717,49 +717,42 @@ function ShipDesignSidebar({
       </div>
 
       <div className="action-buttons-section">
-        <Cbutton
-          origin={{
-            bgcolor: "white",
-            border: "1px solid #2563eb",
-            color: "#2563eb",
-            hoverBgColor: "#1d4ed8",
-            hoverColor: "#fff",
-          }}
-          className="action-button import-btn"
-          icon={<IoCloudUploadOutline size={16} />}
-        >
-          {t("import")}
-        </Cbutton>
-
-        <Cbutton
-          origin={{
-            bgcolor: "white",
-            border: "1px solid #dc2626",
-            color: "#dc2626",
-            hoverBgColor: "#b91c1c",
-            hoverColor: "#fff",
-          }}
-          className="action-button clear-btn"
-          icon={<IoTrashOutline size={16} />}
-          onClick={handleClear}
-        >
-          {t("clear")}
-        </Cbutton>
-
-        <Cbutton
-          origin={{
-            bgcolor: "white",
-            border: "1px solid #16a34a",
-            color: "#16a34a",
-            hoverBgColor: "#15803d",
-            hoverColor: "#fff",
-          }}
-          className="action-button save-btn"
-          icon={<IoSaveOutline size={16} />}
-          onClick={handleSave}
-        >
-          {t("save")}
-        </Cbutton>
+        <Row style={{ width: "100%" }} gutter={12}>
+          <Col span={12}>
+            <Cbutton
+              origin={{
+                bgcolor: "white",
+                border: "1px solid #dc2626",
+                color: "#dc2626",
+                hoverBgColor: "#b91c1c",
+                hoverColor: "#fff",
+                width: "100%",
+              }}
+              className="action-button clear-btn"
+              icon={<IoTrashOutline size={16} />}
+              onClick={handleClear}
+            >
+              {t("clear")}
+            </Cbutton>
+          </Col>
+          <Col span={12}>
+            <Cbutton
+              origin={{
+                bgcolor: "white",
+                border: "1px solid #16a34a",
+                color: "#16a34a",
+                hoverBgColor: "#15803d",
+                hoverColor: "#fff",
+                width: "100%",
+              }}
+              className="action-button save-btn"
+              icon={<IoSaveOutline size={16} />}
+              onClick={handleSave}
+            >
+              {t("save")}
+            </Cbutton>
+          </Col>
+        </Row>
       </div>
     </>
   );

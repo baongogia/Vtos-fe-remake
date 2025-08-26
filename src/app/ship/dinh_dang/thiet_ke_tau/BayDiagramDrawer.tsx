@@ -73,6 +73,13 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -447,18 +454,16 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           try {
-            // Gọi API từng bản ghi một để đảm bảo tất cả được lưu
-            for (let i = 0; i < newRows.length; i++) {
-              const row = newRows[i];
+            // Tạo mảng dữ liệu để gửi một lần
+            const addDataArray = newRows.map((row) => ({
+              unitKey: row.unitKey || "",
+              bayAmount: row.bayAmount || "",
+              maxHoldTier: row.maxHoldTier || 0,
+              hatchAmount: row.hatchAmount || 0,
+            }));
 
-              const addData = {
-                unitKey: row.unitKey || "",
-                bayAmount: row.bayAmount || "",
-                maxHoldTier: row.maxHoldTier || 0,
-                hatchAmount: row.hatchAmount || 0,
-              };
-              await addDesignSodobay(shipCD, [addData]); // Gửi từng bản ghi trong mảng
-            }
+            // Gọi API một lần với mảng dữ liệu
+            await addDesignSodobay(shipCD, addDataArray);
             showSuccess(mes("success.rowsAdded", { count: newRows.length }));
           } catch (error: any) {
             console.error("❌ Error adding new rows:", error);
@@ -549,7 +554,6 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
   );
 
   // Xử lý khi nhấn Cancel trên Modal - Not needed anymore as this is handled by ActionButtons
-  // !! Step 11
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
@@ -632,35 +636,38 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
       width={800}
       styles={{ body: { padding: 12 } }}
     >
-      <>
-        <AgGridComponent
-          rowData={rowData}
-          columnDefs={columnDefs}
-          onCellValueChanged={onCellValueChanged}
-          onSelectionChanged={onSelectionChanged}
-          gridRef={gridRef}
-          maxRowsVisible={11.5}
-          columnFlex={1}
-          loading={loading}
-          pagination={false}
-          paginationPageSize={pageSize}
-          onChangePage={(currentPage, pageSize) => {
-            setCurrentPage(currentPage);
-            setPageSize(pageSize);
-          }}
-          showSearch={true}
-          onQuicksearch={handleQuicksearch}
-          showActionButtons={true}
-          actionButtonsProps={{
-            onSave: onSave,
-            onDelete: deleteRow,
-            onModalOk: handleModalOk,
-            rowSelected,
-            showAddRowsModal: true,
-            modalInitialCount: 1,
-          }}
-        />
-      </>
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        onCellValueChanged={onCellValueChanged}
+        onSelectionChanged={onSelectionChanged}
+        gridRef={gridRef}
+        maxRowsVisible={11.5}
+        columnFlex={1}
+        loading={loading}
+        pagination={false}
+        paginationPageSize={pageSize}
+        onChangePage={(currentPage, pageSize) => {
+          setCurrentPage(currentPage);
+          setPageSize(pageSize);
+        }}
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        onQuicksearch={handleQuicksearch}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onSave: onSave,
+          onDelete: deleteRow,
+          onModalOk: handleModalOk,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+        }}
+      />
     </Drawer>
   );
 };

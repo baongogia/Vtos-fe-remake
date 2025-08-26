@@ -993,6 +993,19 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       () => {}
     );
 
+    useEffect(() => {
+      // Tự động cập nhật rowOptions cho từng dòng khi rowData hoặc localSztpOptions thay đổi
+      const newRowOptions: Record<number, string[]> = {};
+      rowData.forEach((row, idx) => {
+        if (row.oprCD) {
+          newRowOptions[idx] = fetchFilteredLocalSZPTOptions(row.oprCD);
+        } else {
+          newRowOptions[idx] = [];
+        }
+      });
+      setRowOptions(newRowOptions);
+    }, [rowData, localSztpOptions, fetchFilteredLocalSZPTOptions]);
+
     return (
       <Card
         style={{

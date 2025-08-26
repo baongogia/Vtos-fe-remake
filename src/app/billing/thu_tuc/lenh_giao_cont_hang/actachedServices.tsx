@@ -208,7 +208,7 @@ export default function ActachedServices({
       const containerId = container.unitKey || container.cntrNo;
       const attachedServices = (containerToFeesMapping[containerId] || []).map(
         (srvId) => ({
-          cjModeCD: srvId,
+          srvMoreId: srvId,
         })
       );
       return {
@@ -217,24 +217,50 @@ export default function ActachedServices({
         attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });
-    // ...existing code...
-
+    const payerType = selectedPayer?.isOwner
+      ? "CNS"
+      : selectedPayer?.isAgency
+      ? "SHA"
+      : selectedPayer?.isOpr
+      ? "SHP"
+      : selectedPayer?.isLogis
+      ? "FWD"
+      : selectedPayer?.isTrans
+      ? "TRK"
+      : selectedPayer?.isOther
+      ? "DIF"
+      : "";
     const payload = {
+      issueDate: dayjs().toISOString(),
+      expDate: filterFormValues.cutoffTime || "",
+      oprExpDate: filterFormValues.freeTimeForContainer || "",
+      isReturnEmpty: filterFormValues.isEmptyReturn || false,
+      retLocation: filterFormValues.emptyReturnLocation || "",
+      retExpDate: filterFormValues.returnDeadline || "",
+      do: filterFormValues.deliveryOrder || "",
+      noteTrare: filterFormValues.emptyReturnNote || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
+      ...(hasBargeInfo && {
+        bargeCd: filterFormValues.bargeCd || "",
+        bargeYear: filterFormValues.bargeYear || "",
+        bargeCallSeq: filterFormValues.bargeTrip || "",
+      }),
+      shipperName: filterFormValues.cargoOwner || "",
+      personalCd: filterFormValues.idNumber || "",
+      nameDD: filterFormValues.representativeName || "",
+      mail: filterFormValues.email || "",
+      note: filterFormValues.note || "",
+      transit: filterFormValues.transshipment || "",
+      terminalCD: filterFormValues.port || "",
+      cusCode: selectedPayer?.cusCD || "",
+      taxCode: selectedPayer?.vatCode || "",
+      payerType: payerType,
       paymentType: paymentType,
       cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
       dMethodCD: hasBargeInfo
         ? filterFormValues.phuongan?.split("/")[3]
         : filterFormValues.phuongan?.split("/")[2],
-      taxCode: selectedPayer?.vatCode || "",
-      cusCode: selectedPayer?.cusCD || "",
-      // oprCode: filterFormValues.shipper || "",
-      issueDate: dayjs().toISOString(),
-      personalCd: filterFormValues.idPhone || "",
-      nameDD: filterFormValues.representativeName || "",
-      note: filterFormValues.note || "",
-      shipperName: filterFormValues.shipper || "",
-      mail: filterFormValues.email || "",
+
       bargeCd: filterFormValues.bargeCode || "",
       cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
       listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật

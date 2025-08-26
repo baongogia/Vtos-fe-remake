@@ -213,6 +213,35 @@ function CHE() {
     const contentEl = contentRef.current;
     if (!containerEl || !contentEl) return;
 
+    // If user selects area instead of flying device block, set scale to fit full width
+    if (selectedArea) {
+      // Measure available space
+      const containerRect = containerEl.getBoundingClientRect();
+      const containerWidth = Math.max(0, containerRect.width);
+
+      // Measure content's natural size (unscaled)
+      const contentWidth =
+        contentEl.scrollWidth || contentEl.getBoundingClientRect().width;
+
+      if (contentWidth === 0 || containerWidth === 0) {
+        setScale(1);
+        return;
+      }
+
+      // Calculate scale to fit full width
+      const scaleX = containerWidth / contentWidth;
+      const paddedScaleX = scaleX * 0.99;
+      const clampedScale = Math.max(0.5, Math.min(3, paddedScaleX));
+
+      setContentSize({
+        width: contentWidth,
+        height:
+          contentEl.scrollHeight || contentEl.getBoundingClientRect().height,
+      });
+      setScale(clampedScale);
+      return;
+    }
+
     // Measure available space
     const containerRect = containerEl.getBoundingClientRect();
     const containerWidth = Math.max(0, containerRect.width);
@@ -241,7 +270,7 @@ function CHE() {
 
     setContentSize({ width: contentWidth, height: contentHeight });
     setScale(clampedScale);
-  }, []);
+  }, [selectedArea]);
 
   // Keep scale in sync when container/content resize (after component split)
   useEffect(() => {
@@ -1025,14 +1054,11 @@ function CHE() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
                   background: "#0056b3",
-                  padding: "10px",
+                  padding: "4px 8px",
                   borderRadius: "8px",
                 }}
                 className="che-content1-row"
-                gutter={[12, 12]}
-                align="middle"
               >
                 {/* Chọn thiết bị */}
                 <Col xs={24} sm={12} md={24} lg={6} xl={6}>
@@ -1056,9 +1082,8 @@ function CHE() {
                     />
                   </Form.Item>
                 </Col>
-
                 {/* Thông tin thiết bị */}
-                <Col xs={24} sm={12} md={24} lg={15} xl={15}>
+                <Col xs={24} sm={12} md={24} lg={15} xl={16}>
                   <div
                     className="equipment-info-container"
                     style={{
@@ -1456,14 +1481,14 @@ function CHE() {
                   >
                     <div
                       style={{
-                        width: "max-content",
+                        width: "100%",
                         minWidth: "800px",
                         height: 60,
                         backgroundColor: "rgb(35, 85, 173)",
                         borderRadius: 8,
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-evenly",
+                        justifyContent: "space-between",
                         padding: "0 20px",
                       }}
                     >
@@ -1563,7 +1588,7 @@ function CHE() {
                       <div
                         style={{
                           display: "flex",
-                          gap: "50px",
+                          gap: "12px",
                           alignItems: "center",
                         }}
                       >

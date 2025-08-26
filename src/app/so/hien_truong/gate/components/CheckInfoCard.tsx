@@ -1,0 +1,87 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import React, { useCallback } from "react";
+import { Card, Col, Form, Input, Row } from "antd";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CDmgCodeSelect from "@/components/basicUI/CapiSelect/DmgCodeSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import { useTranslations } from "next-intl";
+
+type Props = {
+    containerDetailSelected: any;
+    setContainerDetailSelected: (updater: any) => void;
+    contStatusKey: number;
+    getEPosition: (containerDetail: any) => Promise<void>;
+};
+
+const CheckInfoCard: React.FC<Props> = ({ containerDetailSelected, setContainerDetailSelected, contStatusKey, getEPosition }) => {
+    const t = useTranslations("Gate");
+    const [vgmChecked, setVgmChecked] = React.useState(false);
+    const [inspectionChecked, setInspectionChecked] = React.useState(false);
+    const onChangeContCondition = useCallback(async (value: string) => {
+        setContainerDetailSelected((prev: any) => ({ ...prev, contCondition: value }));
+        if (containerDetailSelected?.cjModeCd === "TRAR" && value && containerDetailSelected) {
+            await getEPosition({ ...containerDetailSelected, contCondition: value });
+        }
+    }, [containerDetailSelected, getEPosition, setContainerDetailSelected]);
+    return (
+        <Card className="card" title={t("checkInfo.checkInfo")}>
+            <Row className="custom-row">
+                <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                    <CInputLabel label={t("checkInfo.sealNumberHT")} name="checkInfo.sealNumberHT" type="number" value={containerDetailSelected?.sealNo || ""} />
+                </Col>
+                <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                    <CInputLabel label={t("checkInfo.sealNumberTT")} name="sealNumberTT" type="number" value={containerDetailSelected?.sealNo1 || ""} />
+                </Col>
+                <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                    <CInputLabel label={t("checkInfo.sealNumberKH")} name="sealNumberKH" type="number" value={containerDetailSelected?.sealNo2 || ""} />
+                </Col>
+                <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
+                    <CInputLabel label={t("checkInfo.containerWeight")} name="containerWeight" type="number" value={containerDetailSelected?.cmdWeight || ""} />
+                </Col>
+            </Row>
+            <Row className="custom-row">
+                <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                    <Form.Item name="contCondition" style={{ marginBottom: 0, width: "100%" }}>
+                        <CDmgCodeSelect
+                            showSearch
+                            key={contStatusKey}
+                            style={{ width: "100%", height: 36 }}
+                            valueMain={containerDetailSelected?.contCondition ?? ""}
+                            onChange={onChangeContCondition}
+                            label={t("checkInfo.containerStatus")}
+                        />
+                    </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                    <CInputLabel label={t("checkInfo.containerNotInYard")} name="containerNotInYard" />
+                </Col>
+            </Row>
+            <Row className="custom-row">
+                <Col xs={24} sm={24} md={24} lg={24} className="custom-col">
+                    <Input.TextArea
+                        placeholder={t("checkInfo.notes")}
+                        autoSize={{ minRows: 1.5, maxRows: 1.5 }}
+                        style={{ width: "100%" }}
+                        value={containerDetailSelected?.note || ""}
+                        onChange={(e) => setContainerDetailSelected((prev: any) => ({ ...prev, note: e.target.value }))}
+                    />
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                    <CcheckBox checked={vgmChecked} onChange={(e: any) => setVgmChecked(e.target.checked)}>
+                        {t("checkInfo.vgm")}
+                    </CcheckBox>
+                </Col>
+                <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
+                    <CcheckBox checked={inspectionChecked} onChange={(e: any) => setInspectionChecked(e.target.checked)}>
+                        {t("checkInfo.inspection")}
+                    </CcheckBox>
+                </Col>
+            </Row>
+        </Card>
+    );
+};
+
+export default CheckInfoCard;
+
+

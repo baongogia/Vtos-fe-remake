@@ -3,6 +3,7 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import Loading from "@/components/LoadingPage";
+import BaySelectionModal from "@/components/BaySelectionModal";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BayDesign } from "@/model/enums";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
@@ -83,6 +84,9 @@ function ShipDesign() {
   const [isChoose, setIsChoose] = useState(false);
   const [isBlock, setIsBlock] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
+  // BaySelectionModal state
+  const [isBaySelectionModalVisible, setIsBaySelectionModalVisible] =
+    useState(false);
   const [dataHam, setDataHam] = useState({ rowHam: 24, tierHam: 2 });
   useEffect(() => {
     if (hamTier !== null) {
@@ -237,22 +241,67 @@ function ShipDesign() {
       return;
     }
 
-    const newData = copiedData.map((data) => ({
-      ...data,
-      cBay: selectedBay, // Update to the currently selected bay
-    }));
-    const updatedData = shipDesignData.filter(
-      (data: SavedData) => data.cBay !== selectedBay
-    );
+    // Show bay selection modal instead of directly pasting
+    setIsBaySelectionModalVisible(true);
+  };
 
-    updatedData.push(...newData);
+  const handlePasteToBays = (selectedBays: string[]) => {
+    if (copiedData.length === 0) {
+      showWarning(t("noDataPaste"));
+      return;
+    }
+
+    // Create new data for each selected bay
+    let updatedData = [...shipDesignData];
+
+    selectedBays.forEach((bay) => {
+      const newData = copiedData.map((data) => ({
+        ...data,
+        cBay: bay, // Update to the selected bay
+      }));
+
+      // Remove existing data for this bay
+      updatedData = updatedData.filter((data: SavedData) => data.cBay !== bay);
+      // Add new data for this bay
+      updatedData.push(...newData);
+    });
 
     setShipDesignData(updatedData);
 
-    // console.log("Data pasted into bay:", selectedBay, newData);
+    // Update the current bay state if it's one of the selected bays
+    if (selectedBays.includes(selectedBay)) {
+      updateBayState(selectedBay, updatedData);
+    }
+
+    // Update configurations with the new data
+    updateBayConfigurations(updatedData);
+
+    // Ensure data persistence by updating loadedBays for pasted bays
+    selectedBays.forEach((bay) => {
+      if (!loadedBays.includes(bay)) {
+        setLoadedBays((prev) => [...prev, bay]);
+      }
+
+      // Update initialBayData to prevent data loss
+      const bayData = updatedData.filter(
+        (data: SavedData) => data.cBay === bay
+      );
+      setInitialBayData((prev) => {
+        const existingIndex = prev.findIndex((item) => item.bayAmount === bay);
+        if (existingIndex >= 0) {
+          // Update existing bay data
+          const updated = [...prev];
+          updated[existingIndex] = { bayAmount: bay, fetchedBayData: bayData };
+          return updated;
+        } else {
+          // Add new bay data
+          return [...prev, { bayAmount: bay, fetchedBayData: bayData }];
+        }
+      });
+    });
+
     showSuccess(t("dataPasteSuccess"));
-    updateBayState(selectedBay, updatedData);
-    updateBayConfigurations(shipDesignData);
+    setIsBaySelectionModalVisible(false);
   };
 
   const handleChoose = () => {
@@ -1950,6 +1999,14 @@ function ShipDesign() {
             </div>
           </div>
         }
+      />
+
+      {/* BaySelectionModal for paste functionality */}
+      <BaySelectionModal
+        visible={isBaySelectionModalVisible}
+        onCancel={() => setIsBaySelectionModalVisible(false)}
+        onConfirm={handlePasteToBays}
+        availableBays={dataBay.map((bay) => bay.bayAmount)}
       />
     </>
   );

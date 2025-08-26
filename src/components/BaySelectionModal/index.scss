@@ -1,0 +1,100 @@
+.bay-selection-modal {
+  .modal-info {
+    margin-bottom: 20px;
+
+    p {
+      margin: 8px 0;
+      color: #666;
+      font-size: 14px;
+
+      strong {
+        color: #1890ff;
+      }
+    }
+  }
+
+  .bay-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    background-color: #fafafa;
+
+    .bay-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      background-color: #ffffff;
+      border: 2px solid #d9d9d9;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      color: #333;
+      transition: all 0.2s ease;
+      user-select: none;
+
+      &:hover {
+        border-color: #1890ff;
+        background-color: rgb(28, 197, 243, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(24, 144, 255, 0.15);
+      }
+
+      &.selected {
+        background-color: #1890ff;
+        border-color: #1890ff;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+
+        &:hover {
+          background-color: #40a9ff;
+          border-color: #40a9ff;
+        }
+      }
+    }
+  }
+
+  .selection-summary {
+    background-color: rgb(20, 191, 222, 0.2);
+    border: 1px solid #0e97d6;
+    border-radius: 6px;
+    padding: 12px;
+
+    p {
+      color: #1a67c4;
+      font-size: 14px;
+
+      strong {
+        color: #1a67c4;
+      }
+    }
+  }
+}
+
+// Custom scrollbar for bay grid
+.bay-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bay-grid::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.bay-grid::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+
+  &:hover {
+    background: #a8a8a8;
+  }
+}

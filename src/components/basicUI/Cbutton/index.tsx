@@ -9,6 +9,7 @@ interface CustomButtonProps extends ButtonProps {
     hoverBgColor?: string; // Màu nền khi hover
     hoverColor?: string; // Màu chữ khi hover
     border?: string;
+    width?: string;
   };
 }
 
@@ -35,6 +36,7 @@ const Cbutton: React.FC<CustomButtonProps> = ({
         borderRadius: "4px",
         transition: "background-color 0.3s, color 0.3s",
         textAlign: "center",
+        width: origin?.width,
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

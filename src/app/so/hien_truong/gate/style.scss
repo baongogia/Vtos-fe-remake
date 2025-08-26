@@ -25,39 +25,6 @@
         align-items: center;
         padding: 0 5px;
         transition: background 0.3s, box-shadow 0.3s;
-
-        button {
-          height: 90%;
-          width: 85%;
-          background: rgb(227, 242, 253);
-          color: #1976d2;
-          font-size: 44px;
-          border-radius: 16px;
-          box-shadow: 0 2px 8px rgba(59, 170, 247, 0.08);
-          border: none;
-          transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          &:hover {
-            background: #bbdefb;
-            color: #1565c0;
-            transform: scale(1.06);
-            box-shadow: 0 4px 16px rgba(59, 170, 247, 0.13);
-          }
-
-          &.selected {
-            background: #2196f3;
-            color: #fff;
-            font-weight: bold;
-            border: none;
-            box-shadow: 0 0 16px 2px rgba(33, 150, 243, 0.13);
-            transform: scale(1.1);
-            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-          }
-        }
       }
     }
 
@@ -391,7 +358,6 @@
       letter-spacing: 0.5px;
       transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
       box-shadow: 0 2px 8px rgba(59, 170, 247, 0.08);
-      background: #2196f3;
       color: #fff;
       border: none;
 
@@ -454,7 +420,7 @@
         }
 
         // Blacklist button hover
-        &:nth-child(4) {
+        &:nth-child(3) {
           &:hover {
             background: #f44336 !important;
             color: white !important;
@@ -469,7 +435,7 @@
         }
 
         // Open gate button hover
-        &:nth-child(5) {
+        &:nth-child(4) {
           &:hover {
             background: #20c997 !important;
             color: white !important;
@@ -1039,9 +1005,4 @@
 
 .gate .card .ant-divider-horizontal {
   margin: 0 !important;
-}
-
-:where(.css-dev-only-do-not-override-1bwe9hl).ant-descriptions.ant-descriptions-bordered >.ant-descriptions-view .ant-descriptions-row >.ant-descriptions-item-label, 
-:where(.css-dev-only-do-not-override-1bwe9hl).ant-descriptions.ant-descriptions-bordered >.ant-descriptions-view .ant-descriptions-row >.ant-descriptions-item-content { 
-  padding: 8px 8px !important; 
 }
