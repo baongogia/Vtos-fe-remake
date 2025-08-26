@@ -207,7 +207,7 @@ export default function Page() {
   // Helper function to update input fields from container detail
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
-    searchType?: "cntr" | "eir" | "pin",
+    searchType?: "cntr" | "eir" | "pin"
   ) => {
     // Chỉ cập nhật các trường không phải là trường đang được sử dụng để tìm kiếm
     if (searchType !== "cntr") {
@@ -482,59 +482,52 @@ export default function Page() {
     }
   }, [openPrintModal]);
 
-  const fetchPrintData = useCallback(
-    async () => {
-      try {
-        const searchFilter: any = [];
-        
-       
-          searchFilter.push({
-            key: "eirNo",
-            type: FilterOperationType.Contains,
-            value: formModal.getFieldValue("eirNo"),
-          });
+  const fetchPrintData = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
 
-        
-          searchFilter.push({
-            key: "cntrNo",
-            type: FilterOperationType.Contains,
-            value: formModal.getFieldValue("cntrNo"),
-          });
+      searchFilter.push({
+        key: "eirNo",
+        type: FilterOperationType.Contains,
+        value: formModal.getFieldValue("eirNo"),
+      });
 
-        const fromDate = formModal.getFieldValue("fromDate").toISOString();
-        const toDate = formModal.getFieldValue("toDate").toISOString();
+      searchFilter.push({
+        key: "cntrNo",
+        type: FilterOperationType.Contains,
+        value: formModal.getFieldValue("cntrNo"),
+      });
 
-        const res = await getReprintData(searchFilter, fromDate, toDate);
+      const fromDate = formModal.getFieldValue("fromDate").toISOString();
+      const toDate = formModal.getFieldValue("toDate").toISOString();
 
+      const res = await getReprintData(searchFilter, fromDate, toDate);
 
-        if (res?.data?.data.length > 0) {
-          const formattedData = res.data.data.map((item: any) => ({
-            eirNo: item.eirNo ?? "",
-            pinCd: item.pinCd ?? "",
-            cntrNo: item.cntrNo ?? "",
-            oprCd: item.oprCd ?? "",
-            isoSztp: item.isoSztp ?? "",
-            cntrClass: item.cntrClass ?? "",
-            cjModeName: item.cjModeName ?? "",
-            viTriBai: item.viTriBai ?? "",
-            timeIn: item.timeIn ? formatDateTime(item.timeIn) : "",
-            timeOut: item.timeOut ? formatDateTime(item.timeOut) : "",
-          }));
-          setPrintRowData(formattedData);
-          showSuccess(t("dataLoaded"));
-        } else {
-          setPrintRowData([]);
-          showWarning(t("noData"));
-        }
-      } catch (error) {
-        console.error("Error searching print data:", error);
-        showError(t("errorFetchingGateData"));
+      if (res?.data?.data.length > 0) {
+        const formattedData = res.data.data.map((item: any) => ({
+          eirNo: item.eirNo ?? "",
+          pinCd: item.pinCd ?? "",
+          cntrNo: item.cntrNo ?? "",
+          oprCd: item.oprCd ?? "",
+          isoSztp: item.isoSztp ?? "",
+          cntrClass: item.cntrClass ?? "",
+          cjModeName: item.cjModeName ?? "",
+          viTriBai: item.viTriBai ?? "",
+          timeIn: item.timeIn ? formatDateTime(item.timeIn) : "",
+          timeOut: item.timeOut ? formatDateTime(item.timeOut) : "",
+        }));
+        setPrintRowData(formattedData);
+        showSuccess(t("dataLoaded"));
+      } else {
         setPrintRowData([]);
+        showWarning(t("noData"));
       }
-    },
-    [t]
-  );
-
+    } catch (error) {
+      console.error("Error searching print data:", error);
+      showError(t("errorFetchingGateData"));
+      setPrintRowData([]);
+    }
+  }, [t]);
 
   const columnDefs: ColDef[] = [
     {
@@ -646,12 +639,16 @@ export default function Page() {
             if (response.data.data && response.data.data.length > 0) {
               const containerDetail = response.data.data[0];
 
-              if (selectedGate.includes("IN") && containerDetail.isInOut === "I") {
+              if (
+                selectedGate.includes("IN") &&
+                containerDetail.isInOut === "I"
+              ) {
                 showWarning(t("passedGate"));
                 return;
               }
 
-              const currentContCondition = containerDetailSelected?.contCondition;
+              const currentContCondition =
+                containerDetailSelected?.contCondition;
               setContainerDetailSelected({
                 ...containerDetail,
                 contCondition:
@@ -692,7 +689,7 @@ export default function Page() {
 
     const selectedRow = selectedRows[0];
     const handlePrint = await rePrintGateout(selectedRow.cntrNo);
-    const printData = handlePrint.data.data[0]
+    const printData = handlePrint.data.data[0];
     const locationData = {
       cntrNo: printData.cntrNo,
       truckNo: printData.truckNo,
@@ -717,8 +714,6 @@ export default function Page() {
       driverName: printData.driverName,
       note: printData.note,
       shipVoy: printData.shipName + "/" + printData.shipVoy,
-
-
     };
     console.log("locationData", locationData);
     await printLocationSlip(locationData, userProfile);
@@ -776,11 +771,8 @@ export default function Page() {
       };
 
       setEirDataPrint(eirData);
-      setIsPrint(true)
-
-    } catch {
-    }
-
+      setIsPrint(true);
+    } catch {}
 
     setTimeout(() => {
       printEirFn();
@@ -811,7 +803,6 @@ export default function Page() {
 
   const getEPosition = async (containerDetail: any) => {
     try {
-
       if (selectedGate.includes("OUT")) {
         showSuccess(t("success.containerInfoLoaded"));
         return;
@@ -823,7 +814,8 @@ export default function Page() {
         // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
         const containerStatus =
-          containerDetailSelected?.contCondition || containerDetail.contCondition;
+          containerDetailSelected?.contCondition ||
+          containerDetail.contCondition;
         if (!containerStatus) {
           showWarning(t("checkInfo.pleaseSelectContainerStatus"));
           return;
@@ -934,7 +926,9 @@ export default function Page() {
             // Chỉ có 1 kết quả thì hiện luôn
             const containerDetail = arr[0];
 
-            const containerInListForCheck = rowDataContainerInOutInfo.find(item => item.cntrNo === containerDetail.cntrNo);
+            const containerInListForCheck = rowDataContainerInOutInfo.find(
+              (item) => item.cntrNo === containerDetail.cntrNo
+            );
             const isContainerGatedIn = containerInListForCheck?.isInOut === "I";
             if (selectedGate.includes("IN") && isContainerGatedIn) {
               showWarning(t("passedGate"));
@@ -966,8 +960,11 @@ export default function Page() {
           } else if (arr.length > 1) {
             const containerDetail = arr[0];
 
-            const containerInListForCheck2 = rowDataContainerInOutInfo.find(item => item.cntrNo === containerDetail.cntrNo);
-            const isContainerGatedIn2 = containerInListForCheck2?.isInOut === "I";
+            const containerInListForCheck2 = rowDataContainerInOutInfo.find(
+              (item) => item.cntrNo === containerDetail.cntrNo
+            );
+            const isContainerGatedIn2 =
+              containerInListForCheck2?.isInOut === "I";
             if (selectedGate.includes("IN") && isContainerGatedIn2) {
               showWarning(t("passedGate"));
               return;
@@ -1043,8 +1040,12 @@ export default function Page() {
       cntrClassCd: currentDetail.cntrClass,
       gateName: selectedGate,
       equNo: equipmentValue || currentDetail.equNo,
-      trailerDate: currentDetail.trailerDate ? dayjs(currentDetail.trailerDate).toISOString() : dayjs().toISOString(),
-      romoocDate: currentDetail.romoocDate ? dayjs(currentDetail.romoocDate).toISOString() : dayjs().toISOString(),
+      trailerDate: currentDetail.trailerDate
+        ? dayjs(currentDetail.trailerDate).toISOString()
+        : dayjs().toISOString(),
+      romoocDate: currentDetail.romoocDate
+        ? dayjs(currentDetail.romoocDate).toISOString()
+        : dayjs().toISOString(),
       driverPhoneNo: containerDetailSelected?.driverPhoneNo,
     };
 
@@ -1079,8 +1080,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-                ? "Trả rỗng"
-                : currentDetail.cjModeName || "",
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -1171,16 +1172,12 @@ export default function Page() {
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
             updates.trailerDate = weightData.trailerDate || "";
             updates.romoocDate = weightData.romoocDate || "";
-
-
           }
 
           // Update remooc weight fields if remooc number is provided
           if (romoocNo) {
             updates.romoocWeight = weightData.romoocWeight || "";
             updates.allowedRomoocWeight = weightData.allowedRoomocWeight || "";
-
-
           }
 
           return updates;
@@ -1203,26 +1200,28 @@ export default function Page() {
         formContainer.resetFields();
       } else {
         const newData = {
-          localSztp: allInfor.localSztp,
+          isoSztp: allInfor.isoSztp,
           status: allInfor.status,
           location: allInfor.yardPosition,
           direction: allInfor.cntrClass,
           type: allInfor.isLocal,
+          cmStatus: allInfor.cmStatus,
           solution: allInfor.cjModeCD,
           vessel: allInfor.shipValue,
-          voyage: allInfor.voy,
-          dateIn: allInfor.dateIn,
-          dateOut: allInfor.dateOut,
+          voyage: allInfor.voy ?? "",
+          dateIn: allInfor.dateIn ? formatDateTime(allInfor.dateIn) : "",
+          dateOut: allInfor.dateOut ? formatDateTime(allInfor.dateOut) : "",
           shippingLine: allInfor.oprCD,
           weight: allInfor.cmdWeight,
-          temperature: allInfor.temperature,
-          sealNumber: allInfor.sealNo,
+          temperature: allInfor.temperature ?? "",
+          sealNumber: allInfor.sealNo ?? "",
           oversize: allInfor.oog,
-          hazardous: allInfor.dangerous,
+          hazardous: allInfor.dangerous ?? "",
           contCondition: allInfor.contCondition,
           podFpod: allInfor.podFpod,
-          billOfLading: allInfor.blNo,
-          bookingNumber: allInfor.bookingNo,
+          billOfLading: allInfor.blNo ?? "",
+          cusCD: allInfor.cusCD ?? "",
+          bookingNumber: allInfor.bookingNo ?? "",
           notes: allInfor.note || "",
         };
         formContainer.setFieldsValue(newData);
@@ -2534,11 +2533,20 @@ export default function Page() {
                             }
                             format="YYYY-MM-DD HH:mm:ss"
                             showTime={true}
-                            value={containerDetailSelected?.trailerDate ? dayjs(containerDetailSelected.trailerDate, "YYYY-MM-DD HH:mm:ss") : null}
+                            value={
+                              containerDetailSelected?.trailerDate
+                                ? dayjs(
+                                    containerDetailSelected.trailerDate,
+                                    "YYYY-MM-DD HH:mm:ss"
+                                  )
+                                : null
+                            }
                             onChange={(value) => {
                               setContainerDetailSelected((prev) => ({
                                 ...prev,
-                                trailerDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                                trailerDate: value
+                                  ? value.format("YYYY-MM-DD HH:mm:ss")
+                                  : "",
                               }));
                             }}
                           />
@@ -2682,11 +2690,20 @@ export default function Page() {
                             }
                             format="YYYY-MM-DD HH:mm:ss"
                             showTime={true}
-                            value={containerDetailSelected?.romoocDate ? dayjs(containerDetailSelected.romoocDate, "YYYY-MM-DD HH:mm:ss") : null}
+                            value={
+                              containerDetailSelected?.romoocDate
+                                ? dayjs(
+                                    containerDetailSelected.romoocDate,
+                                    "YYYY-MM-DD HH:mm:ss"
+                                  )
+                                : null
+                            }
                             onChange={(value) => {
                               setContainerDetailSelected((prev) => ({
                                 ...prev,
-                                romoocDate: value ? value.format("YYYY-MM-DD HH:mm:ss") : "",
+                                romoocDate: value
+                                  ? value.format("YYYY-MM-DD HH:mm:ss")
+                                  : "",
                               }));
                             }}
                           />
@@ -2837,7 +2854,9 @@ export default function Page() {
                             <CDmgCodeSelect
                               key={contStatusKey}
                               style={{ width: "100%", height: 36 }}
-                              valueMain={containerDetailSelected?.contCondition ?? ""}
+                              valueMain={
+                                containerDetailSelected?.contCondition ?? ""
+                              }
                               onChange={async (value: string) => {
                                 setContainerDetailSelected((prev) => ({
                                   ...prev,
@@ -2846,7 +2865,7 @@ export default function Page() {
 
                                 if (
                                   containerDetailSelected?.cjModeCd ===
-                                  "TRAR" &&
+                                    "TRAR" &&
                                   value &&
                                   containerDetailSelected
                                 ) {
@@ -2881,14 +2900,14 @@ export default function Page() {
                           <CInputLabel
                             label={t("checkInfo.containerNotInYard")}
                             name="containerNotInYard"
-                          // value={containerDetailSelected?.note ?? ""}
-                          // onChange={(e) => {
-                          //   const value = e.target.value;
-                          //   setContainerDetailSelected((prev) => ({
-                          //     ...prev,
-                          //     note: value,
-                          //   }));
-                          // }}
+                            // value={containerDetailSelected?.note ?? ""}
+                            // onChange={(e) => {
+                            //   const value = e.target.value;
+                            //   setContainerDetailSelected((prev) => ({
+                            //     ...prev,
+                            //     note: value,
+                            //   }));
+                            // }}
                           />
                         </Col>
                       </Row>
@@ -3037,52 +3056,52 @@ export default function Page() {
             footer={null}
             centered
           >
-            <Form form={formModal} onFinish={fetchPrintData} initialValues={{
-              fromDate: dayjs().startOf('day'),
-              toDate: dayjs().endOf('day'),
-              cntrNo: "",
-              eirNo: "",
-            }}>
+            <Form
+              form={formModal}
+              onFinish={fetchPrintData}
+              initialValues={{
+                fromDate: dayjs().startOf("day"),
+                toDate: dayjs().endOf("day"),
+                cntrNo: "",
+                eirNo: "",
+              }}
+            >
               <Row gutter={[isMobile ? 8 : 12, isMobile ? 8 : 12]}>
                 <Col xs={24} sm={12} md={6} lg={4}>
                   <Form.Item name="fromDate">
-                  <CdatePicker
-                    label={t("fromDate")}
-                    format="DD/MM/YYYY HH:mm:ss"
-                    showTime
-                    style={{
-                      width: "100%",
-                      height: isMobile ? 32 : 36,
-                    }}
-                  />
+                    <CdatePicker
+                      label={t("fromDate")}
+                      format="DD/MM/YYYY HH:mm:ss"
+                      showTime
+                      style={{
+                        width: "100%",
+                        height: isMobile ? 32 : 36,
+                      }}
+                    />
                   </Form.Item>
                 </Col>
 
                 <Col xs={24} sm={12} md={6} lg={4}>
-                <Form.Item name="toDate">
-                  <CdatePicker
-                    label={t("toDate")}
-                    format="DD/MM/YYYY HH:mm:ss"
-                    showTime
-                    style={{
-                      width: "100%",
-                      height: isMobile ? 32 : 36,
-                    }}
-                  />
+                  <Form.Item name="toDate">
+                    <CdatePicker
+                      label={t("toDate")}
+                      format="DD/MM/YYYY HH:mm:ss"
+                      showTime
+                      style={{
+                        width: "100%",
+                        height: isMobile ? 32 : 36,
+                      }}
+                    />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={4}>
-                <Form.Item name="cntrNo">
-                  <CInputLabel
-                    label={t("queryInfo.containerNumber")}
-                  />
+                  <Form.Item name="cntrNo">
+                    <CInputLabel label={t("queryInfo.containerNumber")} />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={4}>
-                <Form.Item name="eirNo">
-                  <CInputLabel
-                    label={t("orderNumber")}
-                  />
+                  <Form.Item name="eirNo">
+                    <CInputLabel label={t("orderNumber")} />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={4}>
@@ -3113,59 +3132,58 @@ export default function Page() {
                   </Button>
                 </Col>
               </Row>
-              </Form>
-              <Divider />
+            </Form>
+            <Divider />
 
-              <Row>
-                <Col span={24}>
-                  <div className="gate-grid-container">
-                    <AgGridComponent
-                      rowData={printRowData || []}
-                      columnDefs={columnDefs}
-                      gridRef={gridRef as React.RefObject<AgGridReact<any>>}
-                      maxRowsVisible={10}
-                      rowSelection="single"
-                      onSelectionChanged={() => {
-                        const selectedNodes =
-                          gridRef.current?.api.getSelectedNodes();
-                        const selectedData = selectedNodes?.map(
-                          (node) => node.data
-                        );
-                        setSelectedRows(selectedData || []);
-                      }}
+            <Row>
+              <Col span={24}>
+                <div className="gate-grid-container">
+                  <AgGridComponent
+                    rowData={printRowData || []}
+                    columnDefs={columnDefs}
+                    gridRef={gridRef as React.RefObject<AgGridReact<any>>}
+                    maxRowsVisible={10}
+                    rowSelection="single"
+                    onSelectionChanged={() => {
+                      const selectedNodes =
+                        gridRef.current?.api.getSelectedNodes();
+                      const selectedData = selectedNodes?.map(
+                        (node) => node.data
+                      );
+                      setSelectedRows(selectedData || []);
+                    }}
+                  />
+                </div>
+              </Col>
+            </Row>
 
-                    />
-                  </div>
-                </Col>
-              </Row>
-
-              <div className="gate-print-buttons">
-                <Button
-                  style={{
-                    padding: "10px 20px",
-                    height: "36px",
-                    fontWeight: "bold",
-                    color: "#fff",
-                  }}
-                  type="primary"
-                  onClick={handlePrintLocation}
-                >
-                  Phiếu vị trí
-                </Button>
-                <Button
-                  style={{
-                    padding: "10px 20px",
-                    height: "36px",
-                    fontWeight: "bold",
-                    color: "#fff",
-                  }}
-                  type="primary"
-                  onClick={handlePrintCommand}
-                  disabled={!selectedRows?.[0]?.timeOut}
-                >
-                  Phiếu EIR
-                </Button>
-              </div>
+            <div className="gate-print-buttons">
+              <Button
+                style={{
+                  padding: "10px 20px",
+                  height: "36px",
+                  fontWeight: "bold",
+                  color: "#fff",
+                }}
+                type="primary"
+                onClick={handlePrintLocation}
+              >
+                Phiếu vị trí
+              </Button>
+              <Button
+                style={{
+                  padding: "10px 20px",
+                  height: "36px",
+                  fontWeight: "bold",
+                  color: "#fff",
+                }}
+                type="primary"
+                onClick={handlePrintCommand}
+                disabled={!selectedRows?.[0]?.timeOut}
+              >
+                Phiếu EIR
+              </Button>
+            </div>
           </Modal>
         )}
         {openContainerModal && (
@@ -3224,24 +3242,13 @@ export default function Page() {
                   >
                     <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item name="localSztp" style={{ marginBottom: 0 }}>
+                        <Form.Item name="isoSztp" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("size")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item name="status" style={{ marginBottom: 0 }}>
-                          <CInputLabel
-                            label={t("status")}
-                            value={
-                              containerDetailSelected?.status === "L"
-                                ? "Hàng nội"
-                                : containerDetailSelected?.status === "F"
-                                  ? "Hàng ngoại"
-                                  : containerDetailSelected?.status === "E"
-                                    ? "Empty"
-                                    : containerDetailSelected?.status || ""
-                            }
-                          />
+                        <Form.Item name="cmStatus" style={{ marginBottom: 0 }}>
+                          <CInputLabel label={t("status")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
@@ -3260,13 +3267,13 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item name="solution" style={{ marginBottom: 0 }}>
+                        <Form.Item name="status" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("fullEmpty")} />
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
                         <Form.Item
-                          name="solutionIn"
+                          name="solution"
                           style={{ marginBottom: 0 }}
                         >
                           <CInputLabel label={t("entrySolution")} />
@@ -3340,14 +3347,6 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item
-                          name="contCondition"
-                          style={{ marginBottom: 0 }}
-                        >
-                          <CInputLabel label={t("containerStatus")} />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12} md={12} lg={12}>
                         <Form.Item name="podFpod" style={{ marginBottom: 0 }}>
                           <CInputLabel label="POD/FPOD" />
                         </Form.Item>
@@ -3369,7 +3368,7 @@ export default function Page() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} sm={12} md={12} lg={12}>
-                        <Form.Item name="consignee" style={{ marginBottom: 0 }}>
+                        <Form.Item name="cusCD" style={{ marginBottom: 0 }}>
                           <CInputLabel label={t("shipper")} />
                         </Form.Item>
                       </Col>
@@ -3463,7 +3462,12 @@ export default function Page() {
         )}
       </div>
       <div style={{ display: "none" }}>
-        {(eirData || eirDataPrint) && <PrintAllTemplates ref={eirPrintRef} eirData={isPrint ? eirDataPrint : eirData} />}
+        {(eirData || eirDataPrint) && (
+          <PrintAllTemplates
+            ref={eirPrintRef}
+            eirData={isPrint ? eirDataPrint : eirData}
+          />
+        )}
       </div>
     </div>
   );
