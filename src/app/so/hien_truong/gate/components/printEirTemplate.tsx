@@ -380,7 +380,7 @@ const PrintAllTemplates = React.forwardRef<
               <td colSpan={7}>
                 <div>
                   <p>
-                    Số Re-mooc (Chassis No): <strong>{trailersNumber}</strong>
+                    Số Chassis (Chassis No): <strong>{trailersNumber}</strong>
                   </p>
                 </div>
               </td>
