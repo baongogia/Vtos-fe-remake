@@ -7690,7 +7690,8 @@
     "requiredShipper": "Nhập chủ hàng",
     "cjModeCode": "Mã Phương Án",
     "blNo": "Số vận đơn",
-    "bookingNoOrBL": "Số BK/BL"
+    "bookingNoOrBL": "Số BK/BL",
+    "titleContEmpty": "Thông tin lệnh - LỆNH CẤP CONT RỖNG"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7791,7 +7792,8 @@
     "tenBieuCuoc": "Tên biểu cước",
     "dvt": "ĐVT",
     "loaiCongViec": "Loại công việc",
-    "ptgn": "PTGN"
+    "ptgn": "PTGN",
+    "booking": "Tạo booking"
   },
   "InputBarge": {
     "barge": "Sà lan",

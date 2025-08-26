@@ -120,7 +120,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         >
           <Card
             className="order-info-card"
-            title="Thông tin lệnh - Hạ container rỗng"
+            title= {t("titleContEmpty")}
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",

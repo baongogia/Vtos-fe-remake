@@ -4704,7 +4704,8 @@
     "dvt": "Unit",
     "dkdv": "Attach service",
     "loaiCongViec": "Type of work",
-    "ptgn": "PTGN"
+    "ptgn": "PTGN",
+    "booking": "Create booking"
   },
   "GroupingCriteria": {
     "LocalExport": "Local Export",
@@ -7875,7 +7876,8 @@
     "requiredShipper": "Enter shipper",
     "cjModeCode": "CJ ModeCode",
     "blNo": "BL No",
-    "bookingNoOrBL": "BK/BL"
+    "bookingNoOrBL": "BK/BL",
+    "titleContEmpty": "Command Information - Empty Container Issuance Order"
   },
   "SiderBilling": {
     "billing": "Billing",
