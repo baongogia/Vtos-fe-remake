@@ -18,9 +18,6 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import { toInteger } from "lodash";
 import { createAssignBooking } from "@/services/billing/apti";
-
-// **Import kiểu CreateBooking & ContainerItem từ model project của bạn**
-// Nếu đường dẫn khác, đổi '@/model/billing/booking' thành đường dẫn thực tế.
 import type { CreateAssignBooking, ContainerItem } from "@/model/billing/booking";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
@@ -39,7 +36,7 @@ export default function AssignBooking() {
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedSizeFindCont, setSelectedSizeFindCont] = useState("");
 
-  const [selectedQty, setSelectedQty] = useState(0);
+  const [selectedQty, setSelectedQty] = useState(1);
   const fieldOprValue = Form.useWatch("oprCode", form);
   const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>({
     shipCD: "",
@@ -56,10 +53,8 @@ export default function AssignBooking() {
  const fetchOperatorFilter = async () => {
      try {
        const searchFilterOperator: any = [];
- 
        const resOpr = await getOperatorDropdown(searchFilterOperator);
        setSelectOperatorOptions(resOpr.data.data || []);
- 
      } catch (error) {
        console.error("Error fetching filter data:", error);
      }
@@ -104,22 +99,22 @@ export default function AssignBooking() {
     let arr: ContainerItem[] = [];
     if (Array.isArray(selectedCont)) {
       arr = selectedCont.map((c) => ({
-        id: String(c.id ?? c.containerId ?? c.cntrId ?? c.uuid ?? c.cntrNo ?? ""),
-        cntrNo: String(c.cntrNo ?? ""),
+        cntrDetailId: String(c.id ?? c.cntrDetailId ?? ""),
+        assignedCont: String(c.assignedCont ?? ""),
       }));
     } else if (selectedCont && typeof selectedCont === "object") {
       arr = [
         {
-          id: String(selectedCont.id ?? selectedCont.containerId ?? selectedCont.cntrId ?? selectedCont.uuid ?? selectedCont.cntrNo ?? ""),
-          cntrNo: String(selectedCont.cntrNo ?? ""),
+          cntrDetailId: String(selectedCont.id ?? selectedCont.cntrDetailId ?? ""),
+          assignedCont: String(selectedCont.assignedCont ?? ""),
         },
       ];
     }
 
     // set CSV for form display and structured array
     form.setFieldsValue({
-      cntrNo: arr.map((i) => i.cntrNo).join(","),
-      cntrDetail: arr,
+      cntrNo: arr.map((i) => i.assignedCont).join(","),
+      bookingContainers: arr,
     });
 
     setCont(arr);
@@ -128,7 +123,6 @@ export default function AssignBooking() {
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue(selectedShip);
     setSelectedShip(selectedShip)
-    console.log("selectedShip",selectedShip);
   };
 
   // convert a form value (dayjs/date/string) -> Date | undefined
@@ -168,8 +162,8 @@ export default function AssignBooking() {
 
       // normalize cont -> ContainerItem[]
       const cntrDetail: ContainerItem[] = cont.map((c) => ({
-        id: String(c.id ?? ""),
-        cntrNo: String(c.cntrNo ?? ""),
+        cntrDetailId: String(c.cntrDetailId ?? ""),
+        assignedCont: String(c.assignedCont ?? ""),
       }));
 
       // Convert dates to Date objects (API expects Date)
@@ -182,7 +176,7 @@ export default function AssignBooking() {
 
       // Build payload exactly matching project CreateBooking interface (dates are Date)
       const payload: CreateAssignBooking = {
-        cntrDetail: cntrDetail,
+        bookingContainers: cntrDetail,
         isAssignCntr: true,
         bookingDate: bookingDate,
         expDate: expDate,
@@ -215,7 +209,7 @@ export default function AssignBooking() {
       if (!payload.bookAmount || payload.bookAmount < 1) {
         throw new Error(t("bookAmountMin") || "bookAmount must be >= 1");
       }
-      if (!payload.cntrDetail || payload.cntrDetail.length === 0) {
+      if (!payload.bookingContainers || payload.bookingContainers.length === 0) {
         throw new Error(t("cntrNoRequired") || "At least one container must be selected");
       }
 
@@ -254,7 +248,7 @@ export default function AssignBooking() {
         initialValues={{
           bookingDate: dayjs(),
           bookAmount: 1,
-          cntrDetail: [],
+          bookingContainers: [],
         }}
         layout="vertical"
       >
@@ -292,6 +286,7 @@ export default function AssignBooking() {
                 format="YYYY-MM-DD HH:mm:ss"
                 style={{ width: "100%", height: 36 }}
                 label={t("expDate")}
+                showTime
               />
             </Form.Item>
           </Col>
@@ -345,7 +340,7 @@ export default function AssignBooking() {
             <Form.Item
               name="bookAmount"
               rules={[
-                { required: true, message: t("bookAmountRequired") || "Quantity bắt buộc" },
+                // { required: true, message: t("bookAmountRequired") || "Quantity bắt buộc" },
                 {
                   validator: (_, value) => {
                     if (value === undefined || value === null || value === "") {
@@ -389,17 +384,17 @@ export default function AssignBooking() {
 
           <Col span={8}>
             <Form.Item name="pol">
-              <CInputLabel label="POL" />
+              <CInputLabel label={t("pol")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="pod">
-              <CInputLabel label="POD" />
+              <CInputLabel label={t("pod")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="fpod">
-              <CInputLabel label="FPOD" />
+              <CInputLabel label={t("fpod")} />
             </Form.Item>
           </Col>
 
