@@ -26,12 +26,19 @@ export function useUnlockOnExit(
 
     // pagehide: reliable cho mobile + Safari
     window.addEventListener("pagehide", handleUnload);
-    // beforeunload: hỗ trợ browser
-    window.addEventListener("beforeunload", handleUnload);
+
+    // beforeunload: hiện hộp thoại xác nhận mặc định của browser
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      handleUnload();
+      e.preventDefault();
+      e.returnValue = "Bạn có chắc muốn thoát không?";
+      return "Bạn có chắc muốn thoát không?";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
       window.removeEventListener("pagehide", handleUnload);
-      window.removeEventListener("beforeunload", handleUnload);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [deviceId, authToken]);
 }
