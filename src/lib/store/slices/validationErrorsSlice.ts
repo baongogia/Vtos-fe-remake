@@ -100,9 +100,11 @@ const validationErrorsSlice = createSlice({
       const { itemId, field } = action.payload;
       if (!state.itemErrors) return;
 
-      // Check if itemErrors exists
-      if (!state.itemErrors) {
-        state.itemErrors = [];
+      if (field === "") {
+        // Xóa toàn bộ lỗi của itemId này
+        state.itemErrors = state.itemErrors.filter(
+          (item) => item.itemId !== itemId
+        );
         return;
       }
 

@@ -186,8 +186,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
               </div>
               <div className="field-sublabel">
                 <em>Valid Until:</em>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Lưu
-                cont:
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Lưu cont:
               </div>
             </div>
           </div>

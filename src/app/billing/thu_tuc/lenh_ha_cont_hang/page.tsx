@@ -234,7 +234,7 @@ export default function UnloadCont() {
     const f = items[0];
     const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)]
       .filter(Boolean)
-      .join(" / ");
+      .join(" - ");
     return {
       orderCode: f.orderNo || "",
       issueDate: formatDateTime(f.issueDate),

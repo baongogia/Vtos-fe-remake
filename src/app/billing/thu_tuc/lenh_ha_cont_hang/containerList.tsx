@@ -787,6 +787,10 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           valueGetter: (params: any) => {
             return params.data.localSztp ? params.data.isoSztp : null;
           },
+          cellStyle: (params: any) => {
+            const itemId = params.data ? getItemId(params.data) : "";
+            return itemErrorCellStyle(itemId, "isoSztp", params);
+          },
         },
         {
           field: "status",
@@ -1218,6 +1222,9 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         for (const data of selectedData) {
           const index = remainingRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
+          );
+          store.dispatch(
+            removeItemError({ itemId: getItemId(data), field: "" })
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);

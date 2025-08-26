@@ -260,7 +260,7 @@
 
       .ant-card-body {
         padding: 10px 12px;
-        padding-bottom: 4px !important;
+        padding-bottom: 6px !important;
         background: #fff;
         border-radius: 0 0 12px 12px;
         animation: fadeIn 0.7s;
@@ -1028,4 +1028,20 @@
       border-color: #fff;
     }
   }
+}
+.ant-divider-horizontal {
+  margin: 0 !important;
+}
+
+.gate .ant-divider-horizontal {
+  margin: 0 !important;
+}
+
+.gate .card .ant-divider-horizontal {
+  margin: 0 !important;
+}
+
+:where(.css-dev-only-do-not-override-1bwe9hl).ant-descriptions.ant-descriptions-bordered >.ant-descriptions-view .ant-descriptions-row >.ant-descriptions-item-label, 
+:where(.css-dev-only-do-not-override-1bwe9hl).ant-descriptions.ant-descriptions-bordered >.ant-descriptions-view .ant-descriptions-row >.ant-descriptions-item-content { 
+  padding: 8px 8px !important; 
 }
