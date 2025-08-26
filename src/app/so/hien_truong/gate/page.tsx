@@ -35,6 +35,7 @@ import {
   Button,
   Card,
   Col,
+  Descriptions,
   Divider,
   Form,
   Input,
@@ -743,7 +744,7 @@ export default function Page() {
 
       setEirDataPrint(eirData);
       setIsPrint(true);
-    } catch {}
+    } catch { }
 
     setTimeout(() => {
       printEirFn();
@@ -1049,8 +1050,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-              ? "Trả rỗng"
-              : currentDetail.cjModeName || "",
+                ? "Trả rỗng"
+                : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -1758,54 +1759,6 @@ export default function Page() {
       <div className="gate__content content1">
         {selectedGate ? (
           <div className="gate-content-wrapper">
-            <Card className="card container-list-card">
-              <Row>
-                <Col span={24}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      alignItems: "center",
-                    }}
-                  >
-                    <Button
-                      type="primary"
-                      onClick={() => setShowContainerList(!showContainerList)}
-                      icon={
-                        showContainerList ? (
-                          <EyeInvisibleOutlined />
-                        ) : (
-                          <EyeOutlined />
-                        )
-                      }
-                    >
-                      {showContainerList ? t("hideContainerList") : t("showContainerList")}
-                    </Button>
-                  </div>
-                  {showContainerList && (
-                    <AgGridComponent
-                      rowData={rowDataContainerInOutInfo}
-                      columnDefs={columnDefsContainerInOut}
-                      showExportExcel={false}
-                      showSearch={true}
-                      maxRowsVisible={3.3}
-                      inputSearchProps={{
-                        id: "filter-text-box",
-                        placeholder: mes("search"),
-                        onInput: onFilterTextBoxChanged,
-                      }}
-                      gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
-                      rowSelection="single"
-                      columnFlex={1}
-                      // onSelectionChanged={() =>
-                      //   handleSelectionChanged(gridRef2)
-                      // }
-                      onRowSelected={(event) => handleRowClick(event)}
-                    />
-                  )}
-                </Col>
-              </Row>
-            </Card>
             <Card className="card" title={t("queryInfo.queryInfo")}>
               <Row gutter={[12, 12]} className="custom-row">
                 <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
@@ -1995,6 +1948,54 @@ export default function Page() {
                 </Col>
               </Row>
             </Card>
+            <Card className="card container-list-card">
+              <Row>
+                <Col span={24}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Button
+                      type="primary"
+                      onClick={() => setShowContainerList(!showContainerList)}
+                      icon={
+                        showContainerList ? (
+                          <EyeInvisibleOutlined />
+                        ) : (
+                          <EyeOutlined />
+                        )
+                      }
+                    >
+                      {showContainerList ? t("hideContainerList") : t("showContainerList")}
+                    </Button>
+                  </div>
+                  {showContainerList && (
+                    <AgGridComponent
+                      rowData={rowDataContainerInOutInfo}
+                      columnDefs={columnDefsContainerInOut}
+                      showExportExcel={false}
+                      showSearch={true}
+                      maxRowsVisible={3.3}
+                      inputSearchProps={{
+                        id: "filter-text-box",
+                        placeholder: mes("search"),
+                        onInput: onFilterTextBoxChanged,
+                      }}
+                      gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
+                      rowSelection="single"
+                      columnFlex={1}
+                      // onSelectionChanged={() =>
+                      //   handleSelectionChanged(gridRef2)
+                      // }
+                      onRowSelected={(event) => handleRowClick(event)}
+                    />
+                  )}
+                </Col>
+              </Row>
+            </Card>
           </div>
         ) : null}
       </div>
@@ -2016,334 +2017,89 @@ export default function Page() {
                 <div className="wrapper">
                   <div className="left">
                     <Card className="card" title={t("commandInfo.commandInfo")}>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={24}
-                          md={24}
-                          lg={24}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.shipName")}
-                            name="shipName"
-                            value={containerDetailSelected?.shipName || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.importExportTrip")}
-                            name="importExportTrip"
-                            value={
-                              containerDetailSelected?.imVoy
-                                ? `${containerDetailSelected?.imVoy} / ${containerDetailSelected?.exVoy}`
-                                : ""
-                            }
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.carrier")}
-                            name="OprID"
-                            value={containerDetailSelected?.oprCd || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.cargo")}
-                            name="status"
-                            value={containerDetailSelected?.status || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.etb")}
-                            name="etb"
-                            value={formatDateTime(containerDetailSelected?.etb)}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.etd")}
-                            name="etd"
-                            value={formatDateTime(containerDetailSelected?.etd)}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={24}
-                          md={24}
-                          lg={24}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.consignee")}
-                            name="shipperName"
-                            value={containerDetailSelected?.shipperName || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.solution")}
-                            name="CJModeName"
-                            value={containerDetailSelected?.cjModeName || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.method")}
-                            name="DMethod_CD"
-                            value={containerDetailSelected?.dMethodCd || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.orderCreationDate")}
-                            name="IssueDate"
-                            value={formatDateTime(
-                              containerDetailSelected?.issueDate
-                            )}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.orderDeadlineDate")}
-                            name="orderDeadlineDate"
-                            value={formatDateTime(
-                              containerDetailSelected?.expDate
-                            )}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.billOfLadingBookingNo")}
-                            name="billOfLadingBookingNo"
-                            value={containerDetailSelected?.bookingNo || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.electronicDeadlineDate")}
-                            name="electronicDeadlineDate"
-                            value={formatDateTime(
-                              containerDetailSelected?.expPluginDate
-                            )}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.class")}
-                            name="class"
-                            type="number"
-                            value={containerDetailSelected?.class || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.unno")}
-                            name="unno"
-                            type="number"
-                            value={containerDetailSelected?.unno || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.ventilation")}
-                            name="ventilation"
-                            type="number"
-                            value={containerDetailSelected?.vent || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={6}
-                          md={6}
-                          lg={6}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.unit")}
-                            name="unit"
-                            type="number"
-                            value={containerDetailSelected?.ventUnit || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.cargoType")}
-                            name="cargoType"
-                            value={containerDetailSelected?.cargoType || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.podFpod")}
-                            name="podFpod"
-                            value={containerDetailSelected?.fpod || ""}
-                          />
-                        </Col>
-                      </Row>
-                      <Row gutter={[12, 12]} className="custom-row">
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("commandInfo.transitMode")}
-                            name="transitMode"
-                            value={containerDetailSelected?.transist || ""}
-                          />
-                        </Col>
-                        <Col
-                          xs={24}
-                          sm={12}
-                          md={12}
-                          lg={12}
-                          className="custom-col"
-                        >
-                          <CInputLabel
-                            disabled
-                            label={t("vehicleInfo.containerReturnLocation")}
-                            name="containerReturnLocation"
-                            value={containerDetailSelected?.gatePlate || ""}
-                          />
-                        </Col>
-                      </Row>
+                      <Descriptions
+                        bordered
+                        column={4}
+                        size="small"
+                        labelStyle={{ fontWeight: 600 }}
+                        contentStyle={{ fontWeight: 400 }}
+                      >
+                        <Descriptions.Item label={t("commandInfo.shipName")} span={4}>
+                          {containerDetailSelected?.shipName}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.importExportTrip")} span={2}>
+                          {containerDetailSelected?.imVoy && containerDetailSelected?.exVoy
+                            ? `${containerDetailSelected.imVoy} / ${containerDetailSelected.exVoy}`
+                            : containerDetailSelected?.imVoy || containerDetailSelected?.exVoy || ""}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.carrier")} span={1}>
+                          {containerDetailSelected?.oprCd}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.cargo")} span={1}>
+                          {containerDetailSelected?.status}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.etb")} span={2}>
+                          {formatDateTime(containerDetailSelected?.etb)}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.etd")} span={2}>
+                          {formatDateTime(containerDetailSelected?.etd)}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.consignee")} span={4}>
+                          {containerDetailSelected?.shipperName}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.solution")} span={2}>
+                          {containerDetailSelected?.cjModeName}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.method")} span={2}>
+                          {containerDetailSelected?.dMethodCd}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.orderCreationDate")} span={2}>
+                          {formatDateTime(containerDetailSelected?.issueDate)}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.orderDeadlineDate")} span={2}>
+                          {formatDateTime(containerDetailSelected?.expDate)}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.billOfLadingBookingNo")} span={2}>
+                          {containerDetailSelected?.bookingNo}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.electronicDeadlineDate")} span={2}>
+                          {formatDateTime(containerDetailSelected?.expPluginDate)}
+                        </Descriptions.Item>
+
+                        {/* Đây là hàng 4 cột */}
+                        <Descriptions.Item label={t("commandInfo.class")} span={1}>
+                          {containerDetailSelected?.class}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.unno")} span={1}>
+                          {containerDetailSelected?.unno}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.ventilation")} span={1}>
+                          {containerDetailSelected?.vent}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.unit")} span={1}>
+                          {containerDetailSelected?.ventUnit}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.cargoType")} span={2}>
+                          {containerDetailSelected?.cargoType}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.podFpod")} span={2}>
+                          {containerDetailSelected?.fpod}
+                        </Descriptions.Item>
+
+                        <Descriptions.Item label={t("commandInfo.transitMode")} span={2}>
+                          {containerDetailSelected?.transist}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t("commandInfo.containerReturnLocation")} span={2}>
+                          {containerDetailSelected?.gatePlate}
+                        </Descriptions.Item>
+                      </Descriptions>
                     </Card>
                   </div>
                   <div className="right">
@@ -2471,9 +2227,9 @@ export default function Page() {
                             value={
                               containerDetailSelected?.trailerDate
                                 ? dayjs(
-                                    containerDetailSelected.trailerDate,
-                                    "YYYY-MM-DD HH:mm:ss"
-                                  )
+                                  containerDetailSelected.trailerDate,
+                                  "YYYY-MM-DD HH:mm:ss"
+                                )
                                 : null
                             }
                             onChange={(value) => {
@@ -2628,9 +2384,9 @@ export default function Page() {
                             value={
                               containerDetailSelected?.romoocDate
                                 ? dayjs(
-                                    containerDetailSelected.romoocDate,
-                                    "YYYY-MM-DD HH:mm:ss"
-                                  )
+                                  containerDetailSelected.romoocDate,
+                                  "YYYY-MM-DD HH:mm:ss"
+                                )
                                 : null
                             }
                             onChange={(value) => {
@@ -2800,7 +2556,7 @@ export default function Page() {
 
                                 if (
                                   containerDetailSelected?.cjModeCd ===
-                                    "TRAR" &&
+                                  "TRAR" &&
                                   value &&
                                   containerDetailSelected
                                 ) {
@@ -2835,14 +2591,14 @@ export default function Page() {
                           <CInputLabel
                             label={t("checkInfo.containerNotInYard")}
                             name="containerNotInYard"
-                            // value={containerDetailSelected?.note ?? ""}
-                            // onChange={(e) => {
-                            //   const value = e.target.value;
-                            //   setContainerDetailSelected((prev) => ({
-                            //     ...prev,
-                            //     note: value,
-                            //   }));
-                            // }}
+                          // value={containerDetailSelected?.note ?? ""}
+                          // onChange={(e) => {
+                          //   const value = e.target.value;
+                          //   setContainerDetailSelected((prev) => ({
+                          //     ...prev,
+                          //     note: value,
+                          //   }));
+                          // }}
                           />
                         </Col>
                       </Row>

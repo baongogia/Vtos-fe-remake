@@ -7128,7 +7128,7 @@
   },
   "Gate": {
     "commandInfo": {
-      "commandInfo": "Description",
+      "commandInfo": "Command Information",
       "shipName": "Ship Name",
       "importExportTrip": "Import/Export Trip",
       "carrier": "Carrier",

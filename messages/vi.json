@@ -6975,7 +6975,7 @@
   },
   "Gate": {
     "commandInfo": {
-      "commandInfo": "Mô tả",
+      "commandInfo": "Thông tin lệnh",
       "shipName": "Tên tàu",
       "importExportTrip": "Chuyến N/X",
       "carrier": "Hãng KT",
