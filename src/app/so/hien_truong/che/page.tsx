@@ -471,7 +471,12 @@ function CHE() {
           isFromCard: true,
         }));
 
-      setContainerOnByBay([...containerData, ...jobsWithFromCard]);
+      // setContainerOnByBay([...containerData, ...jobsWithFromCard]);
+        setContainerOnByBay([
+            ...jobsWithFromCard,
+            ...containerData
+        ]);
+
     } catch (error) {
       console.log("Error in CHE component:", error);
     }
@@ -948,6 +953,7 @@ function CHE() {
       cntrDetailCD: job.cntrDetailCD || container.cntrDetailCD || container.ID,
       cntrNo: job.cntrNo || container.cntrNo,
       cYardJob: job.cYardJob || container.cYardJob,
+      cjModeCD: job.cjModeCD || container.cjModeCD,
       equPre: equip,
       cBlock:
         job.cBlock || container.cBlock || (block ? block.location : undefined),
@@ -1910,7 +1916,12 @@ function CHE() {
           cancelText={t("cancel")}
           title={t("job_confirm_complete")}
         >
-          <div>{t("job_confirm_complete_description")}</div>
+          <div>
+            {completeModal.job?.cjModeCD === "LAYN" ||
+            completeModal.job?.cjModeCD === "CAPR"
+              ? "Bạn có chắc chắn muốn xuất container này ?"
+              : t("job_confirm_complete_description")}
+          </div>
         </Modal>
 
         {/* Modal bộ lọc */}
