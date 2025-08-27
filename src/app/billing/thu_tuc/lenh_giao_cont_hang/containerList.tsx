@@ -65,12 +65,14 @@ export default function ContainerList({
       {
         field: "blNo",
         headerName: "BL/ BK",
+        editable: false,
         sortable: true,
       },
       {
         field: "cntrClass",
         headerName: t("cntrClass"),
         sortable: true,
+        editable: false,
         valueFormatter: (params) => {
           const value = params.data.cntrClass;
           return value === "1"
@@ -149,7 +151,7 @@ export default function ContainerList({
         },
       },
       {
-        field: "cargoType",
+        field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
         headerName: t("cargoType"),
         editable: false,
