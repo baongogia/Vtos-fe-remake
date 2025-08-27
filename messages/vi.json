@@ -7231,7 +7231,8 @@
     "luu": "Lưu",
     "saveSuccess": "Lưu dữ liệu thành công!!",
     "saveError": "Lưu dữ liệu thất bại!",
-    "equipment": "Thiết bị"
+    "equipment": "Thiết bị",
+    "allColumnsMustBeFilled": "Tất cả các cột phải được điền đầy đủ trước khi lưu!"
   },
   "CHE": {
     "equipment_not_selected": "Chưa chọn thiết bị",
@@ -7698,7 +7699,7 @@
     "title_group_1": "Thủ tục",
     "lenh_ha_cont_rong": "Lệnh hạ container rỗng",
     "lenh_ha_cont_hang": "Lệnh hạ container hàng",
-    "lenh_giao_cont_rong": "Lệnh cấp container rỗng",
+    "lenh_giao_cont_rong": "Lệnh giao container rỗng",
     "lenh_giao_cont_hang": "Lệnh giao container hàng",
     "title_group_2": "Danh mục",
     "cau_hinh_dich_vu_dinh_kem": "Cấu hình dịch vụ đính kèm",

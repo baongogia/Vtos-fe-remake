@@ -41,6 +41,7 @@ export interface PayerData {
 }
 
 export interface CreatePayerRequest {
+  unitKey: string;
   cusName: string;
   vatCode: string; 
   address: string;

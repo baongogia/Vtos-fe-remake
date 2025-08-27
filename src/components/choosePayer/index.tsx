@@ -169,11 +169,13 @@ const InputPayer: React.FC<InputPayerProps> = ({
           // Lọc ra các row có đủ thông tin bắt buộc
           const validPayers: CreatePayerRequest[] = newRows
             .filter(payer => 
+              payer.unitKey?.trim() &&
               payer.cusName?.trim() && 
               payer.vatCode?.trim() && 
               payer.address?.trim()
             )
             .map(payer => ({
+              unitKey: payer.unitKey!.trim(),
               cusName: payer.cusName!.trim(),
               vatCode: payer.vatCode!.trim(), 
               address: payer.address!.trim()

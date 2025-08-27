@@ -112,6 +112,7 @@ const Reconcile: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+
   // Fetch data
   const fetchDataCus = useCallback(
     async (
@@ -1330,7 +1331,7 @@ const Reconcile: React.FC = () => {
   }, [mes, fetchDataCus, changedValues, form]);
 
   // Hàm kiểm tra một hàng có hợp lệ hay không
-  const isRowValid = (row: any): boolean => {
+  const isRowValid = useCallback((row: any): boolean => {
     // Danh sách các cặp field cần so sánh
     const fieldPairs: [string, string][] = [
       ["mCntrNo", "cCntrNo"],
@@ -1355,7 +1356,19 @@ const Reconcile: React.FC = () => {
 
     // Nếu có bất kỳ cặp nào mà giá trị không khớp thì hàng đó được coi là có lỗi (sẽ hiển thị màu đỏ)
     return fieldPairs.every(([mField, cField]) => row[mField] === row[cField]);
-  };
+  }, []);
+
+  const handleCheckAll = useCallback(() => {
+    const updatedData = rowData.map((row) => ({
+      ...row,
+      hasCompared: isRowValid(row) ? true : row.hasCompared,
+    }));
+    setRowData(updatedData);
+    const newChangedValues = updatedData.filter(
+      (row, index) => row.hasCompared !== rowData[index]?.hasCompared
+    );
+    setChangedValues(newChangedValues as any);
+  }, [rowData, isRowValid]);
 
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
@@ -1475,13 +1488,7 @@ const Reconcile: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
-              onClick={() => {
-                const updatedData = rowData.map((row) => ({
-                  ...row,
-                  hasCompared: isRowValid(row) ? true : row.hasCompared,
-                }));
-                setRowData(updatedData);
-              }}
+              onClick={handleCheckAll}
             >
               {t("checkall")}
             </Button>

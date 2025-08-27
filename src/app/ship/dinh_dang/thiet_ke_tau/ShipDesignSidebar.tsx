@@ -507,6 +507,19 @@ function ShipDesignSidebar({
     setSelectedData(mode);
     setShouldPrint(true);
   }, []);
+  const [isCopyAll, setIsCopyAll] = useState(false);
+  const handleCopyAll = useCallback(() => {
+    setIsCopyAll(!isCopyAll);
+    const newSelectedValues = options.map((value) => ({
+      label: value.label,
+      value: value.value,
+    }));
+    if (!isCopyAll) {
+      handleChange(newSelectedValues as any);
+    } else {
+      handleChange([]);
+    }
+  }, [handleChange, options, isCopyAll]);
 
   useEffect(() => {
     if (!shouldPrint || !selectedData) return;
@@ -630,10 +643,31 @@ function ShipDesignSidebar({
 
       <hr />
       <div className="copy-options-section">
-        <h4 className="section-title">
-          <IoClipboardOutline size={18} />
-          {t("copyOptions")}
-        </h4>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <h4 className="section-title">
+            <IoClipboardOutline size={18} />
+            {t("copyOptions")}
+          </h4>
+          <div
+            style={{
+              marginRight: 24,
+              marginTop: 6,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <span style={{ fontWeight: 600 }}>Tất cả</span>
+            <Switch size="small" checked={isCopyAll} onChange={handleCopyAll} />
+          </div>
+        </div>
+
         <div className="copy-options-content">
           <div className="copy-toggles">
             {options.map((option) => (

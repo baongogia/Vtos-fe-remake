@@ -66,6 +66,7 @@ export interface ContainerInfoDetail {
   trailersNumber?: string;
   gatePlate?: string;
   driverPhoneNo?: string;
+  driverInfo?: string;
   truckNo?: string;
   payerType?: string;
   chzGroup?: string;

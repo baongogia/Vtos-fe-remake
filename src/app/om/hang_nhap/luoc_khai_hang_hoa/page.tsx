@@ -1987,7 +1987,7 @@ const ProductManifest: React.FC = () => {
       />
       <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
         Tải mẫu Excel
-      </Button>handleGenerateTemplate
+      </Button>
     </div>
   );
   const handleQuicksearch = useCallback(
@@ -2130,9 +2130,11 @@ const ProductManifest: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               showExportExcel={true}
-              exportFileName={selectedShipData ? 
-                `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}` 
-                : "Mẫu-lược-khai-hàng-hóa"}
+              exportFileName={
+                selectedShipData
+                  ? `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
+                  : "Mẫu-lược-khai-hàng-hóa"
+              }
               importComponent={importExcelComponent}
               pagination={true}
               total={total}

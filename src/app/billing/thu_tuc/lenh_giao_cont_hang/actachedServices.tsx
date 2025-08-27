@@ -143,13 +143,16 @@ export default function ActachedServices({
       : selectedPayer?.isOther
       ? "DIF"
       : "";
+
     const payload = {
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.cutoffTime.toISOString() || "",
       oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
       isReturnEmpty: filterFormValues.isEmptyReturn || false,
       retLocation: filterFormValues.emptyReturnLocation || "",
-      retExpDate: filterFormValues.returnDeadline.toISOString() || "",
+      retExpDate: !filterFormValues.isEmptyReturn
+        ? ""
+        : filterFormValues.returnDeadline.toISOString(),
       do: filterFormValues.deliveryOrder || "",
       noteTrare: filterFormValues.emptyReturnNote || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
