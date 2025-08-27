@@ -6,7 +6,7 @@
   position: relative;
   z-index: 1000;
   box-sizing: border-box;
-  overflow: visible;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   contain: layout style;
@@ -171,8 +171,6 @@
 
   // Module group styling
   .module-group {
-    margin-bottom: clamp(20px, 3vw, 30px);
-
     @media (max-width: 768px) {
       margin-bottom: clamp(15px, 2.5vw, 20px);
     }
@@ -1005,6 +1003,13 @@
     right: 0 !important;
     bottom: 0 !important;
   }
+}
+
+// Scaler wrapper ensures content scales to fit viewport
+.category__scaler {
+  transform-origin: top center;
+  will-change: transform;
+  display: block;
 }
 // Active category styles
 .category__name--active {

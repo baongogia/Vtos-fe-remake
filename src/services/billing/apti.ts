@@ -58,55 +58,30 @@ export const getBooking = (
   fromDate: string,
   toDate: string,
   params?: string
-  // bookingNo?: string,
-  // oprCd?: string,
-  // shipKey?: string,
-  // pol?: string,
-  // pod?: string,
-  // fpod?: string,
-  // bookingType?: string,
-  // bookingStatus?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/billing/thu-tuc/booking${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
-  // if (fromDate !== undefined) {
-  //   url += `&fromDate=${fromDate}`;
-  // }
-  // if (toDate !== undefined) {
-  //   url += `&toDate=${toDate}`;
-  // }
   if (params !== undefined) {
     url += `&${params}`;
   }
-  // if (bookingNo !== undefined) {
-  //   url += `&bookingNo=${bookingNo}`;
-  // }
-  // if (oprCd !== undefined) {
-  //   url += `&oprCd=${oprCd}`;
-  // }
-  // if (shipKey !== undefined) {
-  //   url += `&shipKey=${shipKey}`;
-  // }
-  // if (pol !== undefined) {
-  //   url += `&pol=${pol}`;
-  // }
-  // if (pod !== undefined) {
-  //   url += `&pod=${pod}`;
-  // }
-  // if (fpod !== undefined) {
-  //   url += `&fpod=${fpod}`;
-  // }
-  // if (bookingType !== undefined) {
-  //   url += `&bookingType=${bookingType}`;
-  // }
-  // if (bookingStatus !== undefined) {
-  //   url += `&bookingStatus=${bookingStatus}`;
-  // }
   return api.get(url);
 };
 
 export const createAssignBooking = (data: CreateAssignBooking) => {
   return api.post("/v1/billing/thu-tuc/booking", data);
+};
+
+export const updateBooking = (id: string, data: any) => {
+  return api.put(`/v1/billing/thu-tuc/booking/${id}`, data);
+};
+
+export const deleteBooking = (id: string) => {
+  return api.delete(`/v1/billing/thu-tuc/booking/${id}`);
+};
+
+export const getBookingContainerTable = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/billing/thu-tuc/booking/assignable-container${queryString}`);
 };
 
 // Lenh ha cont rong
@@ -174,6 +149,11 @@ export const createLenhHaContHang = (data: any) => {
 //createLenh
 export const createLenhHaContRong = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong", data);
+};
+
+//lệnh giao cont hàng
+export const createLenhGiaoContHang = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-giao-cont-hang", data);
 };
 
 // Unit Code
@@ -345,7 +325,6 @@ export const checkContainer = (
 };
 
 export const getPrintOrder = (pinCode: string) => {
-  const url =
-    `/v1/billing/print-order?pinCode=${pinCode}`;
+  const url = `/v1/billing/print-order?pinCode=${pinCode}`;
   return api.get(url);
 };

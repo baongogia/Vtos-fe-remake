@@ -63,6 +63,7 @@ export function middleware(req: NextRequest) {
       // Lưu submodule hiện tại vào cookie nếu chưa có cookie
       const res = NextResponse.next();
       res.cookies.set("submodule", currentSubmodule, { path: "/" });
+      res.headers.set("x-pathname", pathname);
       return res;
     }
     // else if (savedSubmodule !== currentSubmodule) {
@@ -71,7 +72,9 @@ export function middleware(req: NextRequest) {
     // }
   }
   // Nếu không thỏa mãn điều kiện, cho phép yêu cầu tiếp tục
-  return NextResponse.next();
+  const res = NextResponse.next();
+  res.headers.set("x-pathname", pathname);
+  return res;
 }
 // Define the paths where the middleware will apply
 export const config = {

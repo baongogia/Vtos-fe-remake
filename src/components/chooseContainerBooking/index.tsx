@@ -22,10 +22,9 @@ import { PiShippingContainerBold } from "react-icons/pi";
 import { MdChangeCircle } from "react-icons/md";
 
 interface SelectedContainer {
-  id: string;
-  cntrNo: string;
+  cntrDetailId: string;
+  assignedCont: string;
 }
-
 interface InputContProps extends InputProps {
   onSelectCont?: (selectedCont: SelectedContainer[]) => void;
   disabled?: boolean;
@@ -52,13 +51,6 @@ const InputCont: React.FC<InputContProps> = ({
   const prevSelectedRef = useRef<string[]>([]);
   const [selectedCount, setSelectedCount] = useState(0); // số container đang chọn trong modal
 
-  // Search quick filter handler
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
@@ -77,13 +69,13 @@ const InputCont: React.FC<InputContProps> = ({
         if (oprCd)
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.Contains,
             value: oprCd,
           });
         if (localSztp)
           searchFilter.push({
             key: "localSztp",
-            type: FilterOperationType.Contains,
+            type: FilterOperationType.Eq,
             value: localSztp,
           });
 
@@ -106,9 +98,43 @@ const InputCont: React.FC<InputContProps> = ({
 
   useEffect(() => {
     return () => {
-      localStorage.removeItem("cntrNo");
+      localStorage.removeItem("assignedCont");
     };
   }, []);
+
+  // When modal opens and rowData available, preselect rows from localStorage.cntrNo
+  useEffect(() => {
+    if (!isModalOpen) return;
+    if (!gridRef.current?.api) return;
+
+    const csv = localStorage.getItem("assignedCont") || "";
+    const initial = csv
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (initial.length === 0) {
+      prevSelectedRef.current = [];
+      setSelectedCount(0);
+      return;
+    }
+
+    // wait until nodes exist; forEachNode works even if some nodes not rendered yet
+    gridRef.current.api.forEachNode((node: any) => {
+      if (!node || !node.data) return;
+      const cntr = String(node.data.cntrNo ?? "");
+      if (initial.includes(cntr)) {
+        // but respect selectedQty limit: only select up to selectedQty
+        // we will select only first selectedQty items from initial
+        node.setSelected(initial.indexOf(cntr) < selectedQty);
+      } else {
+        node.setSelected(false);
+      }
+    });
+
+    const allowed = initial.slice(0, selectedQty);
+    prevSelectedRef.current = allowed;
+    setSelectedCount(allowed.length);
+  }, [isModalOpen, rowData, selectedQty]);
 
   // columnDefs: đặt checkboxSelection trên cột đầu để luôn có checkbox đầu dòng
   const columnDefs = useMemo<ColDef[]>(
@@ -142,12 +168,6 @@ const InputCont: React.FC<InputContProps> = ({
           editable: false,
           sortable: true,
         },
-        // {
-        //   headerName: t("contCondition"),
-        //   field: "contCondition",
-        //   sortable: true,
-        //   editable: false,
-        // },
         {
           headerName: "TLHQ",
           field: "cTlhq",
@@ -170,26 +190,31 @@ const InputCont: React.FC<InputContProps> = ({
   // Helper to get currently selected data
   const getSelectedData = useCallback(() => {
     if (!gridRef.current?.api) return [];
-    return gridRef.current.api.getSelectedRows() as any[];
+    return (gridRef.current.api.getSelectedRows?.() as any[]) || [];
   }, []);
 
   // map raw row object to {id, cntrNo}
   const mapToSimple = (row: any): SelectedContainer => {
-    const id =
+    const cntrDetailId =
       row?.id ??
       row?.containerId ??
       row?.cntrId ??
       row?.bookingContainerId ??
       row?.uuid ??
       String(row?.cntrNo ?? "");
-    const cntrNo = String(row?.cntrNo ?? "");
-    return { id, cntrNo };
+    const assignedCont = String(row?.cntrNo ?? "");
+    return { cntrDetailId, assignedCont };
   };
 
   // selection changed handler: enforce max selectedQty and update selectedCount
   const onSelectionChanged = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes() || [];
-    const selectedKeys = selectedNodes.map((n: any) => n.data?.cntrNo).filter(Boolean) as string[];
+    const api = gridRef.current?.api;
+    if (!api) return;
+
+    const selectedNodes = api.getSelectedNodes() || [];
+    const selectedKeys = selectedNodes
+      .map((n: any) => n.data?.cntrNo)
+      .filter(Boolean) as string[];
 
     // update selected count for UI
     setSelectedCount(selectedKeys.length);
@@ -214,7 +239,7 @@ const InputCont: React.FC<InputContProps> = ({
 
       showError(t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`);
 
-      const allowedSelectedNodes = gridRef.current?.api
+      const allowedSelectedNodes = api
         .getSelectedNodes()
         .map((n: any) => n.data?.cntrNo)
         .filter(Boolean) as string[];
@@ -230,10 +255,12 @@ const InputCont: React.FC<InputContProps> = ({
   // double click handler
   const handleDoubleClick = (event: RowDoubleClickedEvent) => {
     const selectedData = event.data as any;
+    if (!event.node) return;
+
     if (selectedQty === 1) {
       // single selection behavior: return array with one item and set input to "Đã chọn 1 container"
       const out = [mapToSimple(selectedData)];
-      localStorage.setItem("cntrNo", out.map((o) => o.cntrNo).join(","));
+      localStorage.setItem("assignedCont", out.map((o) => o.assignedCont).join(","));
       setInputValue(`Đã chọn ${out.length} container`);
       if (onSelectCont) onSelectCont(out);
       setIsModalOpen(false);
@@ -243,7 +270,7 @@ const InputCont: React.FC<InputContProps> = ({
     // multi-select: toggle selection on double click but enforce limit
     const api = gridRef.current?.api;
     if (!api) return;
-    const node = event.node?.id ? api.getRowNode(event.node.id) : null;
+    const node = event.node;
     if (!node) return;
     const currentlySelected = api.getSelectedNodes().map((n: any) => n.data?.cntrNo);
     const isSelected = node.isSelected();
@@ -270,8 +297,8 @@ const InputCont: React.FC<InputContProps> = ({
     const mapped: SelectedContainer[] = chosen.map(mapToSimple);
 
     // store container numbers as CSV string (backward compatibility)
-    const cntrNosCsv = mapped.map((c) => c.cntrNo).join(",");
-    localStorage.setItem("cntrNo", cntrNosCsv);
+    const cntrNosCsv = mapped.map((c) => c.assignedCont).join(",");
+    localStorage.setItem("assignedCont", cntrNosCsv);
 
     // set input to "Đã chọn X container"
     setInputValue(`Đã chọn ${mapped.length} container`);
@@ -283,6 +310,7 @@ const InputCont: React.FC<InputContProps> = ({
   };
 
   const showModal = () => {
+    // Clear prev; useEffect will reapply saved selection when rowData ready
     prevSelectedRef.current = [];
     setSelectedCount(0);
     setIsModalOpen(true);
@@ -348,16 +376,10 @@ const InputCont: React.FC<InputContProps> = ({
             onRowDoubleClicked={handleDoubleClick}
             onSelectionChanged={onSelectionChanged}
             loading={loading}
-            inputSearchProps={{
-              id: "filter-text-box",
-              placeholder: t("search"),
-              onInput: onFilterTextBoxChanged,
-            }}
           />
           <div className="modal-container__search" style={{ marginTop: 12 }}>
             <div style={{ marginTop: 8, fontSize: 13, color: "#444" }}>
               {t("selectedCount", { count: selectedCount })}
-              {/* {`Đã chọn ${selectedCount} container`t("selectedCount", { count: selectedCount })} */}
             </div>
           </div>
         </>

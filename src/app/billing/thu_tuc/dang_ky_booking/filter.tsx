@@ -162,7 +162,7 @@ export default function FilterBooking(props: FilterProps) {
         onFinish={onFinish}
         initialValues={{
           filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
-          isAssignCntr: true,
+          // isAssignCntr: true,
         }}
       >
         <Row gutter={[16, 16]}>
@@ -186,22 +186,12 @@ export default function FilterBooking(props: FilterProps) {
             </Form.Item>
           </Col>
 
-          <Col span={24}>
-            <Form.Item name="isAssignCntr" valuePropName="checked"
-              style={{
-                width: "100%",
-              }}
-            >
-              <Radio.Group>
-                <Radio className="custom-radio" value={true}>
-                  {t("assign")}
-                </Radio>
-                <Radio style={{ marginBottom: 6 }} className="custom-radio" value={false}>
-                  {t("notAssign")}
-                </Radio>
-              </Radio.Group>
-            </Form.Item>
-          </Col>
+          <Form.Item name="isAssignCntr" initialValue={true} style={{ width: "100%" }}>
+  <Radio.Group>
+    <Radio className="custom-radio" value={true}>{t("assign")}</Radio>
+    <Radio style={{ marginBottom: 6 }} className="custom-radio" value={false}>{t("notAssign")}</Radio>
+  </Radio.Group>
+</Form.Item>
 
           <Col span={24}>
             <Form.Item name="bookingNo">
@@ -229,17 +219,17 @@ export default function FilterBooking(props: FilterProps) {
 
           <Col span={8}>
             <Form.Item name="pol">
-              <CInputLabel label="POL" />
+              <CInputLabel label={t("pol")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="pod">
-              <CInputLabel label="POD" />
+              <CInputLabel label={t("pod")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="fpod">
-              <CInputLabel label="FPOD" />
+              <CInputLabel label={t("fpod")} />
             </Form.Item>
           </Col>
 

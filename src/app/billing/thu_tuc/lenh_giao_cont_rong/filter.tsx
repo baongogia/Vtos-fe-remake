@@ -1,213 +1,453 @@
-import CInputLabel from "@/components/basicUI/CInputLabel";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import Cselect from "@/components/basicUI/Cselect";
-import { Card, Col, Form, Row, Checkbox, Button } from "antd";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import InputBarge from "@/components/chooseBarge";
+import { ContainerData } from "@/model/billing/containerData";
+import { getContainerData } from "@/services/billing/apti";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Card, Col, Divider, Form, Modal, Row } from "antd";
+import { CheckboxChangeEvent } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import ActionButtons from "@/components/action-button";
-import { IoAddCircleOutline } from "react-icons/io5";
-import "./index.scss";
-import { FaAddressCard, FaPrint } from "react-icons/fa";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import { IoSearchOutline } from "react-icons/io5";
+import ContainerGrid from "./ContainerInFo";
+import { FilterProps } from "./indexProp";
+import Cselect from "@/components/basicUI/Cselect";
+import {
+  getEmptyReturnLocation,
+  getTransshipment,
+} from "@/services/selectTableApi";
 
-interface FilterProps {
-  selectedTab: string;
-  setSelectedTab: (tab: string) => void;
+// Add ref type
+export interface FilterRef {
+  submitForm: () => void;
+  getFormValues: () => any;
+  validateForm: () => Promise<boolean>;
 }
 
-export default function Filter({ selectedTab, setSelectedTab }: FilterProps) {
-  const t = useTranslations("EmptyContReleaseOrder");
+const Filter = forwardRef<FilterRef, FilterProps>(
+  ({ setContainerListData, excludedIds }, ref) => {
+    const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
-  const [isSaLan, setIsSaLan] = useState(false);
+    const [showBargeInput, setShowBargeInput] = useState(false);
+    const [isContainerModalVisible, setIsContainerModalVisible] =
+      useState(false);
+    const [selectedContainers, setSelectedContainers] = useState<
+      ContainerData[]
+    >([]);
+    const [containerLoading, setContainerLoading] = useState(false);
+    const [containerItems, setContainerItems] = useState<ContainerData>();
+    const [selectTransitOptions, setSelectTransitOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
+    const [selectRelocationOptions, setSelectRelocationOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
 
-  const tabOptions = [
-    { label: t("containerList"), value: "containerList" },
-    { label: t("feeCalc"), value: "feeCalc" },
-  ];
+    const handleSelectBarge = (barge: any) => {
+      form.setFieldsValue({
+        bargeInfo: barge?.name
+          ? `${barge?.name}/${barge?.year}/${barge?.trip}`
+          : "",
+        bargeCode: barge?.code,
+        bargeName: barge?.name,
+        bargeYear: barge?.year,
+        bargeTrip: barge?.trip,
+      });
+    };
+    const fetchFiter = async () => {
+      try {
+        const searchFilter: any = [];
+        const resRelocation = await getEmptyReturnLocation(searchFilter);
+        setSelectRelocationOptions(resRelocation.data.data);
+        const resTRransit = await getTransshipment(searchFilter);
+        setSelectTransitOptions(resTRransit.data.data);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    };
+    useEffect(() => {
+      fetchFiter();
+    }, []);
+
+    const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
+      const checked = e.target.checked;
+      setShowBargeInput(checked);
+      if (!checked) {
+        // Reset barge data when uncheck
+        form.setFieldsValue({
+          bargeInfo: "",
+          bargeCode: "",
+          bargeName: "",
+          bargeYear: "",
+          bargeTrip: "",
+        });
+      }
+    };
+
+    const handleSearchContainer = () => {
+      setIsContainerModalVisible(true);
+    };
+
+
+    const handleContainerModalClose = () => {
+      setIsContainerModalVisible(false);
+      setSelectedContainers([]); // Reset selected containers when closing
+      setContainerLoading(false); // Reset loading state when closing modal
+    };
+
+    const handleContainerModalOk = () => {
+      console.log("Selected containers:", selectedContainers);
+      setContainerListData(selectedContainers);
+      setIsContainerModalVisible(false);
+      setContainerLoading(false); // Reset loading state when closing modal
+    };
+
+    const handleContainerSelection = (containers: ContainerData[]) => {
+      setSelectedContainers(containers);
+      if (containers && containers.length > 0) {
+        const lastItem = containers[containers.length - 1];
+        if (lastItem && lastItem.shipperName) {
+          form.setFieldsValue({ cargoOwner: lastItem.shipperName });
+        }
+      }
+    };
+
+    const handleContainerLoadingChange = (loading: boolean) => {
+      setContainerLoading(loading);
+    };
+
+    // Expose form methods through ref
+    useImperativeHandle(ref, () => ({
+      submitForm: () => {
+        form.submit();
+      },
+      getFormValues: () => {
+        return form.getFieldsValue();
+      },
+      validateForm: async () => {
+        try {
+          await form.validateFields();
+          return true;
+        } catch (error: any) {
+          console.log("Form validation error:", error);
+          return false;
+        }
+      },
+    }));
+
+    // Add form submit handler
+    const handleFormSubmit = (values: any) => {
+      console.log("Form submitted with values:", values);
+      // Handle form submission logic here
+    };
+
+    const handleAddContainer = async () => {
+      try {
+        const cntrNo = form.getFieldValue("containerNumber");
+        if (!cntrNo?.trim()) {
+          return;
+        }
+        const searchFilter: any = [];
+        searchFilter.push({
+          key: "cntrNo",
+          type: FilterOperationType.Eq,
+          value: cntrNo.trim(),
+        });
+        const res = await getContainerData(searchFilter);
+        setContainerItems(res.data.data?.[0]);
+        form.setFieldsValue({ billOfLading: res.data.data?.[0].blNo });
+      } catch (error) {
+        console.error("Error fetching container data:", error);
+      }
+    };
+
+    // Khi containerItems thay đổi, tự động thêm vào selectedContainers, ContainerList và check dòng
+    useEffect(() => {
+      if (containerItems) {
+        setSelectedContainers((prev) => {
+          // Nếu đã có thì không thêm lại
+          if (prev.some((item) => item.id === containerItems.id)) return prev;
+          return [...prev, containerItems];
+        });
+        // Thêm vào ContainerList (danh sách ngoài modal) nếu chưa có
+        setContainerListData((prev) => {
+          if (prev.some((item) => item.id === containerItems.id)) return prev;
+          return [...prev, containerItems];
+        });
+      }
+    }, [containerItems, setContainerListData]);
 
   return (
-    <div className="">
+      <>
+        <Form
+          form={form}
+          layout="vertical"
+          className="order-form"
+          onFinish={handleFormSubmit}
+          initialValues={{
+            orderDate: dayjs(),
+            returnDeadline: dayjs(),
+            cutoffTime: dayjs().startOf("day"),
+            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
+          }}
+        >
       <Card
-        style={{
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-          borderRadius: 8,
-          marginTop: 12,
-        }}
-        title={t("orderInfo")}
-      >
-        <Form form={form} layout="vertical" className="order-form">
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="ngayLenh" style={{ marginBottom: 0 }}>
+            className="order-info-card"
+            title= {t("titleContEmpty")}
+            headStyle={{
+              background:
+                "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
+              textAlign: "center",
+              textTransform: "uppercase",
+              fontSize: "16px",
+              fontWeight: "bold",
+              color: "white", // White text for better contrast
+              padding: "12px",
+            }}
+            bodyStyle={{
+              padding: "24px 5px !important",
+            }}
+          >
+            {/* Layout */}
+            <Row gutter={16} className="order-form-row">
+              {/* Col 1 */}
+              <Col span={24}>
+                {/* Col 2 */}
+                <Row gutter={6}>
+                  <Col span={24}>
+                    <Form.Item name="deliveryOrder">
+                      <CInputLabel label={t("deliveryOrder")} />
+                    </Form.Item>
+                  </Col>
+                    <>
+                      <Col span={12}>
+                        <Form.Item name="bookingNumber">
+                          <CInputLabel
+                            label={
+                              <>
+                                {t("bookingNumber")}<span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                              </>
+                            }
+                          />
+                        </Form.Item>
+                      </Col>
+                    </>
+                  <Col span={12}>
+                    <Form.Item name="containerNumber">
+                      <CInputLabel
+                        label={t("containerNumber")}
+                        
+                        placeholder={t("containerNumberPlaceholder")}
+                        allowClear
+                        onPressEnter={handleAddContainer}
+                        
+                        suffix={
+                          <IoSearchOutline
+                            size={20}
+                            style={{ color: "#EFB008", cursor: "pointer" }}
+                            onClick={handleSearchContainer}
+                          />
+                        }
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Col>
+              <Col span={24}>
+                <Row gutter={6}>
+                <Col span={12}>
+                    <Form.Item
+                      name="orderDate"
+                    >
                 <CdatePicker
-                  label={t("ngayLenh")}
+                        allowClear
+                        label={
+                          <>
+                            {t("orderDate")}
+                          </>
+                        }
                   style={{ width: "100%", height: 36 }}
                   showTime
                   format="DD/MM/YYYY HH:mm:ss"
+                        disabledDate={(current) =>
+                          current && current < dayjs().startOf("day")
+                        }
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="hanLenh" required style={{ marginBottom: 0 }}>
+                  <Col span={12}>
+                    <Form.Item
+                      name="cutoffTime"
+                      rules={[
+                        { required: true, message: t("cutoffTimeRequired") },
+                      ]}
+                    >
                 <CdatePicker
-                  label={t("hanLenh")}
+                        allowClear
+                        label={
+                          <>
+                            {t("cutoffTime")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
                   style={{ width: "100%", height: 36 }}
                   showTime
                   format="DD/MM/YYYY HH:mm:ss"
+                        disabledDate={(current) =>
+                          current && current < dayjs().startOf("day")
+                        }
                 />
               </Form.Item>
             </Col>
-            <Col
-              xs={24}
-              sm={12}
-              md={6}
-              lg={6}
-              style={{ display: "flex", alignItems: "center" }}
-            >
-              <Checkbox
-                checked={isSaLan}
-                onChange={(e) => setIsSaLan(e.target.checked)}
-                style={{ marginRight: 8 }}
-              >
-                {t("saLan")}
-              </Checkbox>
-              <Form.Item name="saLanDate" style={{ flex: 1, marginBottom: 0 }}>
-                <CInputLabel label={t("maNamChuyen")} disabled={!isSaLan} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="chuyenCang" style={{ marginBottom: 0 }}>
-                <Cselect
-                  style={{ width: "100%" }}
-                  options={[]}
-                  placeholder={t("chuyenCang")}
+                </Row>
+              </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Thông tin chủ hàng
+                </Divider>
+              </Col>
+              <Col span={24}>
+                {/* Col 3 */}
+                <Row gutter={6}>
+                  <Col span={12}>
+                    <Form.Item
+                      name="cargoOwner"
+                      rules={[
+                        { required: true, message: t("cargoOwnerRequired") },
+                      ]}
+                    >
+                      <CInputLabel
+                        label={
+                          <>
+                            {t("cargoOwner")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="do" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("do")} />
+                  <Col span={12}>
+                    <Form.Item name="idNumber">
+                      <CInputLabel label={t("idNumber")} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="soBooking" required style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("soBooking")} />
+                  <Col span={12}>
+                    <Form.Item name="representativeName">
+                      <CInputLabel label={t("representativeName")} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="soContainer" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("soContainer")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="chuHang" required style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("chuHang")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="tenNguoiDaiDien" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("tenNguoiDaiDien")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="nguoiDaiDien" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("nguoiDaiDien")} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="email" style={{ marginBottom: 0 }}>
+                  <Col span={12}>
+                    <Form.Item name="email">
                 <CInputLabel label={t("email")} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="ghiChu" style={{ marginBottom: 0 }}>
-                <CInputLabel label={t("ghiChu")} />
+                  <Col span={24}>
+                    <Form.Item name="note">
+                      <CInputLabel label={t("note")} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="dttt" required style={{ marginBottom: 0 }}>
-                <CInputLabel
-                  label={t("dttt")}
-                  suffix={<FaAddressCard size={20} />}
+                  <Col span={12}>
+                    <Form.Item name="transshipment">
+                      <Cselect
+                        showSearch
+                        label={t("transshipment")}
+                        options={selectTransitOptions}
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} md={6} lg={6}>
-              <Form.Item name="httt" required style={{ marginBottom: 0 }}>
+                  <Col span={12}>
+                    <Form.Item name="port">
                 <Cselect
-                  style={{ width: "100%" }}
-                  label={t("httt")}
-                  options={[{ value: "THU_NGAY", label: t("httt") }]}
+                        showSearch
+                        label={t("port")}
+                        options={selectRelocationOptions}
                 />
               </Form.Item>
             </Col>
-          </Row>
-        </Form>
-      </Card>
-      {/* Button và Tab Switcher */}
-      <Card
+
+                  <Col span={24}>
+                    <Divider
         style={{
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-          borderRadius: 8,
-          marginTop: 12,
-        }}
-      >
-        <Col span={24}>
-          <Row justify="space-between" align="middle">
-            <Col>
-              <div className="tabSwitcherWrapper">
-                <div className="tabSwitcher">
-                  {tabOptions.map((tab) => (
-                    <button
-                      key={tab.value}
-                      className={
-                        "tabButton" +
-                        (selectedTab === tab.value ? " active" : "")
-                      }
-                      onClick={() => setSelectedTab(tab.value)}
-                      type="button"
+                        color: "orange",
+                        fontWeight: "bold",
+                        borderColor: "orange",
+                      }}
                     >
-                      {tab.label}
-                    </button>
-                  ))}
-                  <div
-                    className="tabSlider"
-                    style={{
-                      transform: `translateX(${
-                        tabOptions.findIndex((t) => t.value === selectedTab) *
-                        100
-                      }%)`,
-                    }}
-                  />
-                </div>
-              </div>
+                      Phương thức vận chuyển
+                    </Divider>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="barge" valuePropName="checked">
+                      <CcheckBox onChange={handleBargeCheckboxChange}>
+                        {t("barge")}
+                      </CcheckBox>
+                    </Form.Item>
             </Col>
-            <Col>
-              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                <ActionButtons
-                  style={{ margin: 0 }}
-                  hideAdd
-                  hideDivider
-                  hideSave
-                />
-                <Button
-                  style={{
-                    height: 38,
-                    borderColor: "#0a378c",
-                    color: "#0a378c",
-                    fontWeight: "bold",
-                  }}
-                  icon={<IoAddCircleOutline size={20} />}
-                >
-                  {t("taoBooking")}
-                </Button>
-                <Button icon={<FaPrint size={18} />} className="payButton">
-                  {t("pay")}
-                </Button>
-              </div>
+                  <Col span={18}>
+                    <Form.Item name="bargeInfo">
+                      <InputBarge
+                        onSelectBarge={handleSelectBarge}
+                        disabled={!showBargeInput}
+                      />
+                    </Form.Item>
             </Col>
           </Row>
         </Col>
+            </Row>
       </Card>
-    </div>
-  );
-}
+        </Form>
+
+        <Modal
+          title={t("selectContainer")}
+          open={isContainerModalVisible}
+          onCancel={handleContainerModalClose}
+          onOk={handleContainerModalOk}
+          width={1200}
+          style={{ top: 20 }}
+          footer={[
+            <>
+              <Button key="cancel" onClick={handleContainerModalClose}>
+                {t("cancel")}
+              </Button>
+              <Button
+                key="ok"
+                type="primary"
+                onClick={handleContainerModalOk}
+                loading={containerLoading}
+                disabled={containerLoading || selectedContainers.length === 0}
+              >
+                {t("ok")} ({selectedContainers.length} {t("containerSelected")})
+              </Button>
+            </>,
+          ]}
+        >
+          <ContainerGrid
+            excludedIds={excludedIds}
+            soVanDon={form.getFieldValue("billOfLading")}
+            isVisible={isContainerModalVisible}
+            onSelectRows={handleContainerSelection}
+            onLoadingChange={handleContainerLoadingChange}
+            containerItems={containerItems} // truyền containerItems vào
+          />
+        </Modal>
+      </>
+    );
+  }
+);
+
+Filter.displayName = "Filter";
+export default Filter;

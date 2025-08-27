@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import { Col, Form, Row } from "antd";
@@ -16,7 +16,8 @@ import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import { createAssignBooking } from "@/services/billing/apti";
-import type { CreateAssignBooking, ContainerItem } from "@/model/billing/booking";
+import type { CreateAssignBooking } from "@/model/billing/booking";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 export default function NotAssignBooking() {
   const t = useTranslations("BookingRegistration");
@@ -29,28 +30,70 @@ export default function NotAssignBooking() {
   const [selectSizeOptions, setSelectSizeOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [cont, setCont] = useState<ContainerItem[]>([]);
   const [selectedOpr, setSelectedOpr] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+    const fieldOprValue = Form.useWatch("oprCode", form);
+    const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>({
+      shipCD: "",
+      shipVoy: "",
+      shipYear: 0,
+      createdBy: "",
+      shipKey: "",
+      oprCD: "",
+      shipArrStatus: 0,
+      imVoy: "",
+      exVoy: "",
+    });
 
-  const fetchFiter = async () => {
-    try {
-      const searchFilter: any = [];
-      const resOpr = await getOperatorDropdown(searchFilter);
-      setSelectOperatorOptions(resOpr.data.data);
-      const resSize = await getSizeDropdown(searchFilter);
-      setSelectSizeOptions(resSize.data.data);
-    } catch (error) {
-      console.error("Error fetching filter data:", error);
-    }
-  };
+  
+   const fetchOperatorFilter = async () => {
+       try {
+         const searchFilterOperator: any = [];
+         const resOpr = await getOperatorDropdown(searchFilterOperator);
+         setSelectOperatorOptions(resOpr.data.data || []);
+       } catch (error) {
+         console.error("Error fetching filter data:", error);
+       }
+     };
+   
+     const fetchSizeFilter = useCallback(
+       async (
+         oprCD: any,
+       ) => {
+         try {
+           const searchFilter: any = [];
+           if (oprCD)
+             searchFilter.push({
+               key: "oprCD",
+               type: FilterOperationType.Eq,
+               value: oprCD,
+             });
+           const resSize = await getSizeDropdown(searchFilter);
+           const sorted = resSize.data.data
+             .slice()
+             .sort((a: { label: string }, b: { label: string }) =>
+               a.label.localeCompare(b.label, "vi")
+             );
+           setSelectSizeOptions(sorted || []);
+         } catch (error) {
+           console.error("Error fetching filter data:", error);
+         }
+       }, []);
 
-  useEffect(() => {
-    fetchFiter();
-  }, []);
+ useEffect(() => {
+      fetchOperatorFilter();
+    }, []);
+  
+    useEffect(() => {
+      if (fieldOprValue) {
+        fetchSizeFilter(fieldOprValue);
+      }
+    }, [fieldOprValue, fetchSizeFilter]);
 
-  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+ const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue(selectedShip);
+    setSelectedShip(selectedShip)
+    console.log("selectedShip",selectedShip);
   };
 
   // convert a form value (dayjs/date/string) -> Date | undefined
@@ -88,12 +131,6 @@ export default function NotAssignBooking() {
       setSaving(true);
       const values = await form.validateFields();
 
-      // normalize cont -> ContainerItem[]
-      const cntrDetail: ContainerItem[] = cont.map((c) => ({
-        id: String(c.id ?? ""),
-        cntrNo: String(c.cntrNo ?? ""),
-      }));
-
       // Convert dates to Date objects (API expects Date)
       const bookingDate = toDateIfPossible(values.bookingDate) ?? new Date();
       const expDate = toDateIfPossible(values.expDate) ?? new Date();
@@ -104,7 +141,7 @@ export default function NotAssignBooking() {
 
       // Build payload exactly matching project CreateBooking interface (dates are Date)
       const payload: CreateAssignBooking = {
-        cntrDetail: cntrDetail,
+        bookingContainers: [],
         isAssignCntr: false,
         bookingDate: bookingDate,
         expDate: expDate,
@@ -115,9 +152,9 @@ export default function NotAssignBooking() {
         localSztp: localSztpValue ?? "",
         shipName: values.shipName ?? values.vesselName ?? "",
         note: values.note ?? "",
-        shipCode: values.shipCode ?? values.shipCD ?? "",
-        shipYear: values.shipYear ?? "",
-        shipVoy: values.shipVoy ?? "",
+        shipCode: selectedShip.shipCD ?? "",
+        shipYear: selectedShip.shipYear ?? 0,
+        shipVoy: selectedShip.shipVoy ?? "",
         pol: values.pol ?? "",
         pod: values.pod ?? "",
         fpod: values.fpod ?? "",
@@ -137,10 +174,6 @@ export default function NotAssignBooking() {
       if (!payload.bookAmount || payload.bookAmount < 1) {
         throw new Error(t("bookAmountMin") || "bookAmount must be >= 1");
       }
-      if (!payload.cntrDetail || payload.cntrDetail.length === 0) {
-        throw new Error(t("cntrNoRequired") || "At least one container must be selected");
-      }
-
       // Strip undefined (not strictly necessary here since payload has all keys)
       const cleanPayload = stripUndefined(payload) as CreateAssignBooking;
 
@@ -151,7 +184,6 @@ export default function NotAssignBooking() {
 
       // reset UI
       form.resetFields();
-      setCont([]);
       form.setFieldsValue({
         bookingDate: dayjs(),
         bookAmount: 1,
@@ -214,6 +246,7 @@ export default function NotAssignBooking() {
                 format="YYYY-MM-DD HH:mm:ss"
                 style={{ width: "100%", height: 36 }}
                 label={t("expDate")}
+                showTime
               />
             </Form.Item>
           </Col>
@@ -284,23 +317,23 @@ export default function NotAssignBooking() {
 
           <Col span={24}>
             <Form.Item name="shipKey">
-              <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => handleSelectShip(selectedShip)} />
+            <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => handleSelectShip(selectedShip)} />
             </Form.Item>
           </Col>
 
           <Col span={8}>
             <Form.Item name="pol">
-              <CInputLabel label="POL" />
+              <CInputLabel label={t("pol")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="pod">
-              <CInputLabel label="POD" />
+              <CInputLabel label={t("pod")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item name="fpod">
-              <CInputLabel label="FPOD" />
+              <CInputLabel label={t("fpod")} />
             </Form.Item>
           </Col>
 

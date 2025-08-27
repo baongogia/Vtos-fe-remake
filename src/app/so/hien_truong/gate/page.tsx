@@ -313,7 +313,12 @@ export default function Page() {
         ]);
         setBayOptions(bayResponse.data);
         setRowOptions(rowResponse.data);
-        setTierOptions(tierResponse.data);
+        const tier = tierResponse.data;
+        setTierOptions(
+        tier.length === 1 && !isNaN(+tier[0])
+          ? Array.from({ length: +tier[0] }, (_, i) => String(i + 1))
+          : tier
+      );
       } catch (error) {
         console.error("Error loading bay, row, tier data:", error);
         setBayOptions([]);

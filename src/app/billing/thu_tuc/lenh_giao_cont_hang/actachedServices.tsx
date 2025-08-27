@@ -94,93 +94,6 @@ export default function ActachedServices({
 
   const t = useTranslations("UnloadCont");
 
-  // Hàm xử lý checkbox thay đổi
-  // const handleCheckboxChange = useCallback(
-  //   (feeId: string, checked: boolean) => {
-  //     if (checked) {
-  //       // Nếu check và chỉ có 1 container, tự động tính luôn
-  //       if (containerData.length === 1) {
-  //         const singleContainer = containerData[0];
-
-  //         // Cập nhật mapping
-  //         setFeeContainerMapping((prev) => ({
-  //           ...prev,
-  //           [feeId]: [singleContainer.id],
-  //         }));
-
-  //         // Cập nhật feeData với quantity = containerData.length và tính toán amounts
-  //         setFeeData((prev) =>
-  //           prev.map((fee) => {
-  //             if (fee.id === feeId) {
-  //               const updatedFee = {
-  //                 ...fee,
-  //                 checkbox: true,
-  //                 quantity: containerData.length,
-  //               };
-
-  //               return {
-  //                 ...updatedFee,
-  //               };
-  //             }
-  //             return fee;
-  //           })
-  //         );
-  //       } else if (containerData.length > 1) {
-  //         // Nếu có nhiều hơn 1 container, chỉ cập nhật checkbox state và mở modal
-  //         setFeeData((prev) =>
-  //           prev.map((fee) => {
-  //             if (fee.id === feeId) {
-  //               return {
-  //                 ...fee,
-  //                 checkbox: true,
-  //               };
-  //             }
-  //             return fee;
-  //           })
-  //         );
-
-  //         // Mở modal để chọn
-  //         handleOpenContainerModal(feeId);
-  //       } else {
-  //         // Nếu không có container nào, chỉ cập nhật checkbox
-  //         setFeeData((prev) =>
-  //           prev.map((fee) => {
-  //             if (fee.id === feeId) {
-  //               return {
-  //                 ...fee,
-  //                 checkbox: true,
-  //                 quantity: 0,
-  //               };
-  //             }
-  //             return fee;
-  //           })
-  //         );
-  //       }
-  //     } else {
-  //       // Nếu uncheck, reset về 0 và xóa mapping
-  //       setFeeData((prev) =>
-  //         prev.map((fee) => {
-  //           if (fee.id === feeId) {
-  //             const updatedFee = { ...fee, checkbox: false, quantity: 0 };
-  //             return {
-  //               ...updatedFee,
-  //             };
-  //           }
-  //           return fee;
-  //         })
-  //       );
-
-  //       // Xóa mapping
-  //       setFeeContainerMapping((prev) => {
-  //         const newMapping = { ...prev };
-  //         delete newMapping[feeId];
-  //         return newMapping;
-  //       });
-  //     }
-  //   },
-  //   [containerData]
-  // );
-
   // Hàm tạo payload với thông tin feeContainerMapping được thêm vào containerListData
   const createPayload = useCallback(() => {
     const filterFormValues =
@@ -232,11 +145,11 @@ export default function ActachedServices({
       : "";
     const payload = {
       issueDate: dayjs().toISOString(),
-      expDate: filterFormValues.cutoffTime || "",
-      oprExpDate: filterFormValues.freeTimeForContainer || "",
+      expDate: filterFormValues.cutoffTime.toISOString() || "",
+      oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
       isReturnEmpty: filterFormValues.isEmptyReturn || false,
       retLocation: filterFormValues.emptyReturnLocation || "",
-      retExpDate: filterFormValues.returnDeadline || "",
+      retExpDate: filterFormValues.returnDeadline.toISOString() || "",
       do: filterFormValues.deliveryOrder || "",
       noteTrare: filterFormValues.emptyReturnNote || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
@@ -256,13 +169,6 @@ export default function ActachedServices({
       taxCode: selectedPayer?.vatCode || "",
       payerType: payerType,
       paymentType: paymentType,
-      cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
-      dMethodCD: hasBargeInfo
-        ? filterFormValues.phuongan?.split("/")[3]
-        : filterFormValues.phuongan?.split("/")[2],
-
-      bargeCd: filterFormValues.bargeCode || "",
-      cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
       listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật
     };
     console.log("Payload created:", payload);
@@ -276,9 +182,9 @@ export default function ActachedServices({
   }, [selectedPayer, paymentType, filterRef, feeContainerMapping]);
 
   // Hàm gọi API tính cước
-  const fetchFeeCalculation = useCallback(async (payload: any) => {
+  const fetchFeeCalculation = useCallback(async () => {
     try {
-      const response = await getFindAttachServices(payload.cjModeCD);
+      const response = await getFindAttachServices("LAYN");
       setFeeData((prev) => {
         const newData = response.data?.data || [];
         // Giữ lại trạng thái checkbox/quantity nếu có
@@ -299,8 +205,8 @@ export default function ActachedServices({
   // Effect để tự động gọi API khi selectedPayer thay đổi
   useEffect(() => {
     if (selectedPayer && containerListData.length > 0) {
-      const payload = createPayload();
-      fetchFeeCalculation(payload);
+      createPayload();
+      fetchFeeCalculation();
     }
   }, [
     selectedPayer,
