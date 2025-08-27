@@ -149,7 +149,7 @@ export default function ContainerList({
         },
       },
       {
-        field: "cargoType",
+        field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
         headerName: t("cargoType"),
         editable: false,

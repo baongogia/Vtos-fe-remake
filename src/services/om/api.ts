@@ -383,10 +383,7 @@ export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/lkhh/${id}`, data);
 };
 export const createListContainerExport = (data: Partial<dtoMnfLd>[]) => {
-  const dataMain = {
-    data: data,
-  };
-  return api.post(`/v1/om/lkhh`, dataMain);
+  return api.post(`/v1/om/lkhh`, data);
 };
 
 export const deleteListContainerExport = (id: string) => {
