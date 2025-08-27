@@ -106,8 +106,9 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
         offset = (currentPage - 1) * pageSize;
       }
       try {
+        const searchFilter: any[] = [];
         if (shipCD) {
-          const response = await getShipDesign(shipCD);
+          const response = await getShipDesign(shipCD, searchFilter);
           setRowData(response.data);
         } else {
           setRowData(dataBay);

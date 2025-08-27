@@ -98,8 +98,12 @@ export const getShipDefinition = () => {
   return api.get(url);
 };
 //Thiết kế tàu
-export const getShipDesign = (shipCD: string) => {
-  const url = `/v1/ship-planning/find-bay?shipCD=${shipCD}`;
+export const getShipDesign = (
+  shipCD: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  const url = `/v1/ship-planning/find-bay${queryString}&shipCD=${shipCD}`;
   return api.get(url);
 };
 

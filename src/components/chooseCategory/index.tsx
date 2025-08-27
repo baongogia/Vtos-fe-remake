@@ -15,7 +15,7 @@ import {
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
-import { useCallback, useEffect, useState, useMemo, useRef } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
@@ -53,8 +53,6 @@ const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
-  const scalerRef = useRef<HTMLDivElement | null>(null);
-  const contentRef = useRef<HTMLDivElement | null>(null);
   const dispatch = useDispatch();
   const { listModule } = useSelector(selectAuthLogin) as {
     listModule: Module[];
@@ -335,36 +333,6 @@ const ChooseCategory = () => {
     }
   };
 
-  // Auto-scale content to fit within viewport without overflow
-  useEffect(() => {
-    const updateScale = () => {
-      if (!scalerRef.current || !contentRef.current) return;
-      // Temporarily reset scale to 1 to measure natural size
-      scalerRef.current.style.transform = "scale(1)";
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const rect = contentRef.current.getBoundingClientRect();
-      const width = rect.width || 1;
-      const height = rect.height || 1;
-      const padding = 16; // small safety padding
-      const scaleX = (viewportWidth - padding) / width;
-      const scaleY = (viewportHeight - padding) / height;
-      const nextScale = Math.min(1, scaleX, scaleY);
-      scalerRef.current.style.transform = `scale(${nextScale})`;
-    };
-
-    updateScale();
-    const ro = new ResizeObserver(() => updateScale());
-    if (contentRef.current) ro.observe(contentRef.current);
-    window.addEventListener("resize", updateScale);
-    window.addEventListener("orientationchange", updateScale);
-    return () => {
-      window.removeEventListener("resize", updateScale);
-      window.removeEventListener("orientationchange", updateScale);
-      ro.disconnect();
-    };
-  }, [modulesToDisplay.length]);
-
   return (
     <div className="category">
       {/* Nút đăng xuất */}
@@ -379,59 +347,58 @@ const ChooseCategory = () => {
           Đăng xuất
         </Button>
       </div>
-
       <div
-        ref={scalerRef}
-        className="category__scaler"
-        style={{ transformOrigin: "top center" }}
+        style={{
+          height: "100%",
+          marginTop: 27,
+        }}
+        className="category__module"
       >
-        <div ref={contentRef}>
-          {groupedModules?.map((group, groupIndex) => (
-            <div key={groupIndex} className="module-group">
-              <ModuleDivider title={group.title} />
-              <Row justify={"start"} gutter={[12, 12]}>
-                {group.modules?.map((module: Module, index: number) => (
-                  <Col
-                    key={index}
-                    {...colSpans}
-                    onClick={() => handleClick(module?.moduleCode)}
+        {groupedModules?.map((group, groupIndex) => (
+          <div key={groupIndex} className="module-group">
+            <ModuleDivider title={group.title} />
+            <Row justify={"start"} gutter={[12, 12]}>
+              {group.modules?.map((module: Module, index: number) => (
+                <Col
+                  key={index}
+                  {...colSpans}
+                  onClick={() => handleClick(module?.moduleCode)}
+                >
+                  <div
+                    className={`category__name ${getAnimationClass(index)} ${
+                      activeModule === module?.moduleCode
+                        ? "category__name--active"
+                        : ""
+                    }`}
                   >
-                    <div
-                      className={`category__name ${getAnimationClass(index)} ${
-                        activeModule === module?.moduleCode
-                          ? "category__name--active"
-                          : ""
-                      }`}
-                    >
-                      {/* Quarter-circle in top-left corner with icon */}
-                      <div className="category__name-quarter-circle">
-                        <div className="category__name-icon">
-                          {icon(module?.moduleCode)}
-                        </div>
+                    {/* Quarter-circle in top-left corner with icon */}
+                    <div className="category__name-quarter-circle">
+                      <div className="category__name-icon">
+                        {icon(module?.moduleCode)}
                       </div>
-
-                      <div className="category__name-bg-icon">
-                        {getBackgroundIcon(module?.moduleCode)}
-                      </div>
-
-                      {loadingModule === module?.moduleCode ? (
-                        <div className="category__name-loading">
-                          <Spin size="large" />
-                        </div>
-                      ) : (
-                        <div className="category__name-content">
-                          <div className="category__name-text">
-                            {module?.moduleName}
-                          </div>
-                        </div>
-                      )}
                     </div>
-                  </Col>
-                ))}
-              </Row>
-            </div>
-          ))}
-        </div>
+
+                    <div className="category__name-bg-icon">
+                      {getBackgroundIcon(module?.moduleCode)}
+                    </div>
+
+                    {loadingModule === module?.moduleCode ? (
+                      <div className="category__name-loading">
+                        <Spin size="large" />
+                      </div>
+                    ) : (
+                      <div className="category__name-content">
+                        <div className="category__name-text">
+                          {module?.moduleName}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </Col>
+              ))}
+            </Row>
+          </div>
+        ))}
       </div>
     </div>
   );

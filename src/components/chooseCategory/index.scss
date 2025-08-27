@@ -1,7 +1,5 @@
 .category {
-  padding: clamp(8px, 1.5vw, 12px);
   width: 100%;
-  max-height: 100%;
   scroll-behavior: smooth;
   position: relative;
   z-index: 1000;
@@ -848,7 +846,6 @@
   body .ant-modal.category-modal {
     // Đảm bảo modal luôn cao hơn waves animation
     z-index: 9999 !important;
-
     // Đảm bảo modal không ảnh hưởng đến header
     position: fixed !important;
     top: 50% !important;
@@ -1493,5 +1490,15 @@ html
     .category__name {
       margin: 0 !important; // Reset margin completely in modal
     }
+  }
+}
+html
+  body
+  .ant-modal.category-modal
+  .ant-modal-content
+  .ant-modal-body
+  .category {
+  .category__module {
+    margin-top: 0 !important;
   }
 }
