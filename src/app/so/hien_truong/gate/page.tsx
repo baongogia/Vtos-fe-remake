@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -9,13 +10,13 @@ import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 import {
   getALlGateList,
   getEquPosition,
+  getEquipmentByBlock,
   getGateInOutInformation,
   getGateWeightTraffic,
   getListContainerByGate,
   saveGateIn,
   saveGateOut,
   getArea,
-  getEquipment,
 } from "@/services/so/api";
 import {
   getBayByBlock,
@@ -110,14 +111,7 @@ export default function Page() {
   const socket = useSocket();
   const formatDateTime = (iso?: string | null) => {
     if (!iso) return "";
-    const d = new Date(iso);
-    const dd = d.getDate().toString().padStart(2, "0");
-    const mm = (d.getMonth() + 1).toString().padStart(2, "0");
-    const yyyy = d.getFullYear();
-    const hh = d.getHours().toString().padStart(2, "0");
-    const min = d.getMinutes().toString().padStart(2, "0");
-    const ss = d.getSeconds().toString().padStart(2, "0");
-    return `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss}`;
+    return dayjs(iso).format("DD/MM/YYYY HH:mm:ss");
   };
   const [selectedGate, setSelectedGate] = useState("");
   const [search, setSearch] = useState("");
@@ -259,14 +253,15 @@ export default function Page() {
   useEffect(() => {
     const fetchFiter = async () => {
       try {
-        const res = await getEquipment();
+        const res = await getEquipmentByBlock(selectedBlock);
         setEquipmentOptions(res.data?.data);
       } catch (error) {
         console.log("Error fetching filter data:", error);
       }
     };
     fetchFiter();
-  }, []);
+},[selectedBlock]);
+
 
   useEffect(() => {
     const fetchFiter = async () => {
@@ -478,7 +473,6 @@ export default function Page() {
               setEquipmentValue("");
               updateInputFieldsFromContainer(containerDetail);
               try {
-                // Get equipment position after setting container details
                 await getEPosition(containerDetail);
               } catch (error) {
                 console.error("Position fetch error:", error);
@@ -528,7 +522,6 @@ export default function Page() {
       const cjModeCd = containerDetail.cjModeCd;
 
       if (cjModeCd === "HBAI") {
-        // Nếu là HBAI thì gọi API lấy vị trí thiết bị
       } else if (cjModeCd === "TRAR") {
         const containerStatus =
           containerDetailSelected?.contCondition ||
@@ -899,9 +892,6 @@ export default function Page() {
     }
   };
 
-  // const [tabRects, setTabRects] = useState<
-  //   Array<{ left: number; width: number; height: number }>
-  // >([]);
   const tabBarRef = useRef<HTMLDivElement | null>(null);
   const onFilterTextBoxChanged = useCallback(() => {
     if (gridRef2.current?.api) {
@@ -912,13 +902,12 @@ export default function Page() {
     }
   }, []);
 
-  // Đổi useEffect thành useLayoutEffect cho slider tab
-
   useEffect(() => {
-    const run = async () => {
+    const checkPos = async () => {
       if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier)
         return;
-
+      const checkCjModeCd = containerDetailSelected?.cjModeCd || "";
+      if(checkCjModeCd === "LAYN" || checkCjModeCd === "CAPR") return;
       if (selectedGate.includes("IN")) {
         try {
           const res = await checkGatePos(
@@ -941,12 +930,11 @@ export default function Page() {
         }
       }
     };
-    run();
+    checkPos();
   }, [selectedBlock, selectedBay, selectedRow, selectedTier, selectedGate, t]);
 
   const renderTabBar = () => {
     if (isMobile) {
-      // Simplified mobile tab bar
       return (
         <div
           ref={tabBarRef}
@@ -1020,7 +1008,6 @@ export default function Page() {
       );
     }
 
-    // Desktop tab bar (original)
     return (
       <div
         ref={tabBarRef}
@@ -1188,8 +1175,6 @@ export default function Page() {
                 ))}
             </div>
           </div>
-
-          {/* Gate OUT Section */}
           <div
             style={{
               background: "linear-gradient(135deg, #fff3e0, #fff8e1)",
@@ -1310,8 +1295,6 @@ export default function Page() {
             {selectedGate}
           </div>
         )}
-
-        {/* Nhóm icon từ content1 đưa lên thanh chọn cổng */}
         <div
           className="gate-actions"
           style={{
@@ -1388,7 +1371,6 @@ export default function Page() {
                     value={eirNo}
                     onChange={(e) => {
                       setEirNo(e.target.value);
-                      // Clear other fields when typing in this field
                       if (e.target.value && (containerNo || pinCode)) {
                         setContainerNo("");
                         setPinCode("");
@@ -1410,7 +1392,7 @@ export default function Page() {
                     value={containerNo}
                     onChange={(e) => {
                       setContainerNo(e.target.value);
-                      // Clear other fields when typing in this field
+                     
                       if (e.target.value && (eirNo || pinCode)) {
                         setEirNo("");
                         setPinCode("");
@@ -1427,12 +1409,14 @@ export default function Page() {
                   <CInputLabel
                     label={t("queryInfo.size")}
                     name="size"
+                    disabled
                     value={containerDetailSelected?.localSztp || ""}
                   />
                 </Col>
                 <Col xs={24} sm={6} md={6} lg={6} className="custom-col">
                   <CInputLabel
                     label={t("queryInfo.isoSize")}
+                    disabled
                     name="isoSize"
                     value={containerDetailSelected?.isoSztp || ""}
                   />
@@ -1493,7 +1477,7 @@ export default function Page() {
                     value={selectedRow}
                     onChange={(value) => {
                       setSelectedRow(value);
-                      // Cập nhật vị trí trong containerDetailSelected
+                     
                       setContainerDetailSelected((prev) => ({
                         ...prev,
                         cRow: value,
@@ -1594,9 +1578,7 @@ export default function Page() {
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
-                      // onSelectionChanged={() =>
-                      //   handleSelectionChanged(gridRef2)
-                      // }
+                      
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   )}
@@ -1629,9 +1611,10 @@ export default function Page() {
                     />
                   </div>
                   <div className="right">
-                    <VehicleInfoCard
+                  <VehicleInfoCard
+                      contStatusKey={contStatusKey}
                       containerDetailSelected={containerDetailSelected}
-                      setContainerDetailSelected={setContainerDetailSelected as any}
+                      setContainerDetailSelected={setContainerDetailSelected}
                       fetchWeightData={fetchWeightData}
                     />
                     <CheckInfoCard
