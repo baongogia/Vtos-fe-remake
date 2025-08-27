@@ -61,6 +61,10 @@ export const getEquipment = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/dropdown/equipment-gate?${queryString}`);
 };
 
+export const getEquipmentByBlock = (block: string) => {
+  return api.get(`/v1/dropdown/tb-equ-cover?block=${block}`);
+};
+
 export const updateAPRON = (id: string, data: any) => {
   return api.put(`/v1/so/tally/apron/${id}`, data);
 };
@@ -380,4 +384,9 @@ export const lockEquipment = (equipment: string) => {
 // Khóa thiết bị
 export const unLockEquipment = (equipment: string) => {
   return api.post(`/v1/so/che/unlock-equipment/${equipment}`);
+};
+
+export const getChassisWeight = (localSztp?: string) => {
+  const url = `/v1/dropdown/chs-wgt?localSztp=${localSztp}`;
+  return api.get(url);
 };

@@ -10,7 +10,7 @@ import { IoMdClose } from "react-icons/io";
 import "./index.scss";
 import { saveDefineYard } from "@/services/yard/api";
 import { MdOutlineSaveAs } from "react-icons/md";
-import { showSuccess } from "@/hooks/useNotification";
+import { showSuccess, showError } from "@/hooks/useNotification";
 
 // Hàm tạo mảng string từ số đầu vào
 const generateNumberArray = (count: number): string[] => {
@@ -218,10 +218,36 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
     return <div className="grid-container">{grid}</div>;
   };
 
+  // Validation function để kiểm tra xem tất cả các cột có được fill hay không
+  const validateAllColumnsFilled = (): boolean => {
+    const bayCount = Number(blockData?.bay) || 0;
+    const currentGridValues = value === "20" ? gridValues20 : gridValues40;
+
+    // Kiểm tra tất cả các cột ở hàng đầu tiên (row 0) từ cột 1 đến bayCount
+    for (let col = 1; col <= bayCount; col++) {
+      const key = `0-${col}`;
+      const cellValue = currentGridValues[key];
+
+      // Kiểm tra nếu ô trống hoặc chỉ chứa khoảng trắng
+      if (!cellValue || cellValue.trim() === "") {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const handleSave = async () => {
     if (!blockData) {
       return;
     }
+
+    // Kiểm tra validation trước khi lưu
+    if (!validateAllColumnsFilled()) {
+      showError(t("allColumnsMustBeFilled"));
+      return;
+    }
+
     try {
       // Xử lý lưu dữ liệu ở đây
       const rowData = generateNumberArray(Number(blockData?.row) || 0);
@@ -239,11 +265,11 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
       };
       await saveDefineYard(dataToSave);
       showSuccess(`${t("saveSuccess")}`);
+      handleClose();
     } catch (e) {
       console.error("Error converting grid values:", e);
+      showError(t("saveError"));
     }
-
-    handleClose();
   };
 
   return (

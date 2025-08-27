@@ -21,9 +21,10 @@ import { FilterOperationType } from '@chax-at/prisma-filter-common';
 import { buildQuicksearchParams } from '@/utils/client/buildQuicksearchParams/buildQuicksearchParams';
 import { ChangedValue } from '@/model/dtoUpdate';
 import { validateField } from '@/utils/client/validateTable/validateField ';
-import { dtoCntrSztpMap } from '@/model/ca/container/cntrSztpMap';
+// import { dtoCntrSztpMap } from '@/model/ca/container/cntrSztpMap';
 import { store } from '@/lib/store';
 import ModalContPicker from './chooseContModal';
+import { ContainerItem } from '@/model/billing/booking';
 
 
 export default function BookingRegistration() {
@@ -165,32 +166,46 @@ export default function BookingRegistration() {
     setIsModalPickerOpen(true);
   };
 
-  // NEW: handle containers selected in modal -> update rowData for that booking (in-memory)
-  const handleModalSelect = (selected: { cntrDetailId: string; assignedCont: string }[]) => {
-    if (!modalRow) {
-      setIsModalPickerOpen(false);
-      return;
-    }
-
-    const bookingNo = modalRow.bookingNo;
-    const updatedRowData = rowData.map((r) => {
-      if (r.bookingNo === bookingNo) {
-        const newBookingContainers = selected.map((s) => ({
-          cntrDetailId: s.cntrDetailId,
-          assignedCont: s.assignedCont,
-        }));
-        return {
-          ...r,
-          bookingContainers: newBookingContainers,
-        };
-      }
-      return r;
-    });
-
-    setRowData(updatedRowData);
-    // optionally: call API to persist containers assignment for that booking here
-    setIsModalPickerOpen(false);
-  };
+  // handleModalSelect: nhận từ ModalContPicker và cập nhật rowData / changedValues / editedRows
+  const handleModalSelect = useCallback(
+    (selectedConts: ContainerItem[]) => {
+      if (!modalRow) return;
+      const rowId = modalRow.id;
+  
+      // selectedConts là full list (bao gồm cả isAddCont=false)
+      const bookingContainers = (selectedConts || []).map((s) => ({
+        cntrDetailId: typeof s.cntrDetailId === "number" ? s.cntrDetailId : Number(s.cntrDetailId) || s.cntrDetailId,
+        assignedCont: s.assignedCont || "",
+        isAddCont: !!s.isAddCont,
+      }));
+  
+      // cập nhật rowData (ghi lại bookingContainers đầy đủ vào dòng tương ứng)
+      setRowData((prev) => prev.map((r) => (r.id === rowId ? { ...r, bookingContainers } : r)));
+  
+      // đánh dấu changedValues để onSave sẽ gửi payload
+      setChangedValues((prev: any[]) => {
+        const idx = prev.findIndex((p) => p.id === rowId);
+        const entry = { id: rowId, data: { bookingContainers } };
+        if (idx > -1) {
+          const copy = [...prev];
+          copy[idx] = { ...copy[idx], data: { ...copy[idx].data, bookingContainers } };
+          return copy;
+        }
+        return [...prev, entry];
+      });
+  
+      // cập nhật editedRows để UI biết dòng đã chỉnh
+      setEditedRows((prev) => {
+        const filtered = prev.filter((r) => getItemId(r) !== getItemId(modalRow));
+        return [...filtered, { ...modalRow, bookingContainers }];
+      });
+  
+      // đóng modal
+      closeModalPicker();
+    },
+    [modalRow]
+  );
+  
 
   const closeModalPicker = () => {
     setIsModalPickerOpen(false);
@@ -202,31 +217,31 @@ export default function BookingRegistration() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "bookStatus", headerName: t("status"), editable: false },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: false },
+      { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       {
         field: "expDate",
         headerName: t("expDate"),
-        editable: false,
+        editable: true,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       {
-        field: "oprCD", headerName: t("oprCD"), editable: false,
+        field: "oprCD", headerName: t("oprCD"), editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "oprCD", params);
         },
       },
-      { field: "localSztp", headerName: t("localSztp"), editable: false },
-      { field: "isoSztp", headerName: t("isoSztp"), editable: false },
-      { field: "bookAmount", headerName: t("quantityRegis"), editable: false },
+      { field: "localSztp", headerName: t("localSztp"), editable: true },
+      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
+      { field: "bookAmount", headerName: t("quantityRegis"), editable: true },
       { field: "stackingAmount", headerName: t("quantityIssued"), editable: false },
       {
         field: "bookingContainers",
         headerName: t("registedCont"),
-        editable: false,
+        editable: true,
         valueGetter: (params: any) => {
           const containers = params.data?.bookingContainers;
           if (!containers || !Array.isArray(containers) || containers.length === 0) return "";
@@ -263,23 +278,22 @@ export default function BookingRegistration() {
           return <span>{assignedText}</span>;
         },
       },
-      { field: "cargoType", headerName: t("cargoType"), editable: false },
+      { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "cusName", headerName: t("owner"), editable: false },
-      { field: "note", headerName: t("note"), editable: false },
-      { field: "shipName", headerName: t("shipName"), editable: false },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-      { field: "pol", headerName: t("pol"), editable: false },
-      { field: "pod", headerName: t("pod"), editable: false },
-      { field: "fpod", headerName: t("fpod"), editable: false },
+      { field: "note", headerName: t("note"), editable: true },
+      { field: "shipName", headerName: t("shipName"), editable: true },
+      { field: "shipVoy", headerName: t("shipVoy"), editable: true },
+      { field: "pol", headerName: t("pol"), editable: true },
+      { field: "pod", headerName: t("pod"), editable: true },
+      { field: "fpod", headerName: t("fpod"), editable: true },
       { field: "cmdCode", headerName: t("cargo"), editable: false },
-      { field: "temperature", headerName: t("temperature"), editable: false },
-      { field: "dgCd", headerName: t("dgCD"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "dgCd", headerName: t("dgCD"), editable: true },
       { field: "createdBy", headerName: t("createdBy"), editable: false },
       // { field: "isAssignCntr", headerName: "isAssignCntr", hide: true },
     ],
     [t, itemErrorCellStyle, selectedBookingType]
   );
-
 
   useEffect(() => {
     if (filterAction) {
@@ -354,16 +368,6 @@ export default function BookingRegistration() {
         setEditedRows((prev) => {
           const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
           updatedRows.push({ ...event.data, [fieldName]: newValue });
-          // Detect duplicates by cusCDacross all rows
-          // const allCusIDs = rowData
-          //   .map((row) => row.localSztp)
-          //   .filter((id) => id && id.trim() !== "");
-          // const duplicates = allCusIDs.filter(
-          //   (id, index) => allCusIDs.indexOf(id) !== index
-          // );
-          // // Update duplicateCusIDs with only duplicate IDs
-          // setDuplicateCusIDs(Array.from(new Set(duplicates)));
-  
           if (gridRef.current && gridRef.current.api) {
             gridRef.current.api.refreshCells({
               force: true,
@@ -377,170 +381,169 @@ export default function BookingRegistration() {
       [rowData]
     );
 
-    const validateRowData = useCallback(
-        (data: dtoCntrSztpMap): boolean => {
-          let isValid = true;
-          const itemId = getItemId(data); // Hoặc một hàm getItemId(data) nếu bạn có sẵn
-          const errorMessages: string[] = [];
+    const onSave = useCallback(async () => {
+      if (editedRows.length > 0) {
+        try {
+          if (changedValues.length > 0) {
+            await Promise.all(
+              changedValues.map(async (row: any) => {
+                // Lấy dữ liệu gốc hiện tại từ rowData (nếu có) và merge với phần changed
+                const original = rowData.find((r) => r.id === row.id) || {};
+                const merged = { ...original, ...(row.data || {}) };
     
-          const requiredFields: Array<{
-            field: keyof dtoCntrSztpMap;
-            label: string;
-          }> = [
-              { field: "localSztp", label: t("size") },
-              { field: "isoSztp", label: t("isoSize") },
-              { field: "szCD", label: t("SZ_CD") },
-              { field: "heighCD", label: t("heigh_CD") },
-              { field: "cntrType", label: t("cntrType_CD") },
-            ];
+                // Chuẩn hóa bookingContainers từ merged
+                const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
+                  cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
+                  assignedCont: b.assignedCont ?? b.cntrNo ?? "",
+                  isAddCont: b.isAddCont,
+                }));
     
-          requiredFields.forEach(({ field, label }) => {
-            if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
-              isValid = false;
-            }
-          });
+                // chuẩn hóa expDate -> ISO nếu có
+                let expDateIso: string | null = null;
+                if (merged.expDate) {
+                  const d = new Date(merged.expDate);
+                  if (!Number.isNaN(d.getTime())) expDateIso = d.toISOString();
+                }
     
+                // Build payload theo yêu cầu
+                const payload: any = {
+                  bookingNo: merged.bookingNo ?? "",
+                  bookingContainers,
+                  expDate: expDateIso,
+                  oprCD: merged.oprCD ?? "",
+                  localSztp: merged.localSztp ?? "",
+                  isoSztp: merged.isoSztp ?? "",
+                  bookAmount: Number(merged.bookAmount) || 0,
+                  cargoType: merged.cargoType ?? "",
+                  shipName: merged.shipName ?? merged.vesselName ?? "",
+                  note: merged.note ?? "",
+                  vesselName: merged.vesselName ?? "",
+                  shipVoy: merged.shipVoy ?? "",
+                  pol: merged.pol ?? "",
+                  pod: merged.pod ?? "",
+                  fpod: merged.fpod ?? "",
+                  cmdCD: merged.cmdCode ?? merged.cmdCD ?? "",
+                  temperature: merged.temperature ?? "",
+                  dgCD: merged.dgCd ?? merged.dgCD ?? "",
+                };
+    
+                // Gọi API update với payload đã format
+                await updateBooking(row.id, payload);
+              })
+            );
+    
+            showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+          }
+    
+          // Sau khi save: cập nhật trạng thái UI giống trước
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              getItemId(row) === itemId
-                ? {
-                  ...row,
-                  isError: !isValid,
-                  isSaved: isValid,
-                  errorMessages: errorMessages.join("\n"),
-                }
+              editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-    
-          return isValid;
-        },
-        [t]
-      );
-      
-    const onSave = useCallback(async () => {
-        if (editedRows.length > 0) {
-          // if (duplicateCusIDs.length > 0) {
-          //   showError(mes("error.duplicateIDs"));
-          //   return;
-          // }
-          const updatedRowIds = new Set<string>();
-          const newRows = editedRows.filter(
-            (row) => !row.id && row.unitKey !== undefined
+          setEditedRows([]);
+          setChangedValues([]);
+          await fetchData(
+            selectedFromDate,
+            selectedToDate,
+            params,
+            selectedBookingNo,
+            selectedOprCd,
+            selectedShipKey,
+            selectedLocalSztp,
+            selectedPol,
+            selectedPod,
+            selectedFpod,
+            selectedBookingType,
+            selectedCusName,
+            selectedCargoType
           );
+          store.dispatch(clearAllItemErrors());
+        } catch (error: any) {
+          const errorMessage = error.response?.data?.message || error.message || "Unknown error";
+          showError(mes("error.processingRows", { error: errorMessage }));
+        }
+      } else {
+        showInfo(mes("info.noChanges"));
+      }
+    }, [
+      editedRows,
+      mes,
+      changedValues,
+      fetchData,
+      params,
+      selectedBookingNo,
+      selectedBookingType,
+      selectedCargoType,
+      selectedCusName,
+      selectedFpod,
+      selectedFromDate,
+      selectedLocalSztp,
+      selectedOprCd,
+      selectedPod,
+      selectedPol,
+      selectedShipKey,
+      selectedToDate,
+      rowData,
+    ]);
     
-          const updatedRows = editedRows.filter((row) => {
-            if (row.id) {
-              updatedRowIds.add(row.id);
-              return true;
-            }
-            return false;
-          });
+      const deleteRow = useCallback(async () => {
+        const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    
+        if (selectedNodes && selectedNodes.length > 0) {
+          const selectedData = selectedNodes.map((node) => node.data);
+          const remainingRows = [...rowData];
     
           try {
-            let allRowsToValidate: any[] = [];
-    
-            if (newRows.length > 0) {
-              allRowsToValidate = [...allRowsToValidate, ...newRows];
-            }
-    
-            if (updatedRows.length > 0) {
-              allRowsToValidate = [...allRowsToValidate, ...updatedRows];
-            }
-    
-            const invalidRows = allRowsToValidate.filter(
-              (row) => !validateRowData(row)
-            );
-    
-            if (invalidRows.length > 0) {
-              setRowData((prevRowData) =>
-                prevRowData.map((row) =>
-                  invalidRows.some(
-                    (invalidRow) => getItemId(invalidRow) === getItemId(row)
-                  )
-                    ? { ...row, isError: true, isSaved: false }
-                    : row
-                )
-              );
-    
-              if (
-                gridRef.current &&
-                gridRef.current.api &&
-                invalidRows.length > 0
-              ) {
-                const firstInvalidRowIndex = rowData.findIndex(
-                  (row) => getItemId(row) === getItemId(invalidRows[0])
+            for (const data of selectedData) {
+              if (data.id) {
+                // Xóa thông qua API nếu có id
+                await deleteBooking(data.id);
+                fetchData(
+                  selectedFromDate,
+                  selectedToDate,
+                  undefined,
+                  selectedBookingNo,
+                  selectedOprCd,
+                  selectedShipKey,
+                  selectedLocalSztp,
+                  selectedPol,
+                  selectedPod,
+                  selectedFpod,
+                  selectedBookingType,
+                  selectedCusName,
+                  selectedCargoType
                 );
-                if (firstInvalidRowIndex >= 0) {
-                  gridRef.current.api.ensureIndexVisible(
-                    firstInvalidRowIndex,
-                    "middle"
-                  );
-                }
               }
-    
-              return;
-            }
-    
-            // Xử lý cập nhật các hàng đã có
-            if (changedValues.length > 0) {
-              await Promise.all(
-                changedValues.map(async (row: any) => {
-                  const updateData: any = {
-                    ...row.data, 
-                  };
-                  await updateBooking(row.id, updateData);
-                })
+              // Dù có id hay không, cũng xóa dòng khỏi rowData
+              const index = remainingRows.findIndex(
+                (row) => row.localSztp === data.localSztp
               );
-              showSuccess(
-                mes("success.customersUpdated", { count: changedValues.length })
-              );
+              if (index !== -1) {
+                remainingRows.splice(index, 1);
+              }
             }
-    
-            setRowData((prevRowData) =>
-              prevRowData.map((row) =>
-                editedRows.some(
-                  (editedRow) => getItemId(editedRow) === getItemId(row)
-                )
-                  ? { ...row, isError: false, isSaved: true }
-                  : row
+            setEditedRows((prevEditedRows) =>
+              prevEditedRows.filter(
+                (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
               )
             );
-            setEditedRows([]);
-            // setDuplicateCusIDs([]);
-            setChangedValues([]);
-            fetchData(
-              selectedFromDate,
-              selectedToDate,
-              params,
-              selectedBookingNo,
-              selectedOprCd,
-              selectedShipKey,
-              selectedLocalSztp,
-              selectedPol,
-              selectedPod,
-              selectedFpod,
-              selectedBookingType,
-              selectedCusName,
-              selectedCargoType
-            );
-            store.dispatch(clearAllItemErrors());
+            setRowData(remainingRows);
+            showSuccess(mes("success.rowsDeleted"));
           } catch (error: any) {
-            const errorMessage =
-              error.response?.data?.message || error.message || "Unknown error";
-            showError(mes("error.processingRows", { error: errorMessage }));
+            showError(
+              mes("error.deletingRows", { error: error.response?.data?.message })
+            );
           }
         } else {
-          showInfo(mes("info.noChanges"));
+          showWarning(mes("warning.noRowsSelected"));
         }
       }, [
-        editedRows,
-        mes,
-        changedValues,
-        validateRowData,
         rowData,
+        mes,
         fetchData,
-        params,
         selectedBookingNo,
         selectedBookingType,
         selectedCargoType,
@@ -605,75 +608,6 @@ export default function BookingRegistration() {
     },
     []
   );
-
-  const deleteRow = useCallback(async () => {
-      const selectedNodes = gridRef.current?.api.getSelectedNodes();
-  
-      if (selectedNodes && selectedNodes.length > 0) {
-        const selectedData = selectedNodes.map((node) => node.data);
-        const remainingRows = [...rowData];
-  
-        try {
-          for (const data of selectedData) {
-            if (data.id) {
-              // Xóa thông qua API nếu có id
-              await deleteBooking(data.id);
-              fetchData(
-                selectedFromDate,
-                selectedToDate,
-                undefined,
-                selectedBookingNo,
-                selectedOprCd,
-                selectedShipKey,
-                selectedLocalSztp,
-                selectedPol,
-                selectedPod,
-                selectedFpod,
-                selectedBookingType,
-                selectedCusName,
-                selectedCargoType
-              );
-            }
-            // Dù có id hay không, cũng xóa dòng khỏi rowData
-            const index = remainingRows.findIndex(
-              (row) => row.localSztp === data.localSztp
-            );
-            if (index !== -1) {
-              remainingRows.splice(index, 1);
-            }
-          }
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter(
-              (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
-            )
-          );
-          setRowData(remainingRows);
-          showSuccess(mes("success.rowsDeleted"));
-        } catch (error: any) {
-          showError(
-            mes("error.deletingRows", { error: error.response?.data?.message })
-          );
-        }
-      } else {
-        showWarning(mes("warning.noRowsSelected"));
-      }
-    }, [
-      rowData,
-      mes,
-      fetchData,
-      selectedBookingNo,
-      selectedBookingType,
-      selectedCargoType,
-      selectedCusName,
-      selectedFpod,
-      selectedFromDate,
-      selectedLocalSztp,
-      selectedOprCd,
-      selectedPod,
-      selectedPol,
-      selectedShipKey,
-      selectedToDate,
-    ]);
 
   const onSelectionChanged = useCallback(() => {
       // Cập nhật số lượng dòng được chọn
@@ -753,7 +687,7 @@ export default function BookingRegistration() {
             </div>
           </Card>
         }
-        content2={
+        content2={                                                                                                                                                                                                                                                                                                                                                                            
           <div>
             <AgGridComponent
               rowData={rowData}

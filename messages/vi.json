@@ -7231,7 +7231,8 @@
     "luu": "Lưu",
     "saveSuccess": "Lưu dữ liệu thành công!!",
     "saveError": "Lưu dữ liệu thất bại!",
-    "equipment": "Thiết bị"
+    "equipment": "Thiết bị",
+    "allColumnsMustBeFilled": "Tất cả các cột phải được điền đầy đủ trước khi lưu!"
   },
   "CHE": {
     "equipment_not_selected": "Chưa chọn thiết bị",

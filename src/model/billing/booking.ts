@@ -1,6 +1,7 @@
 export interface ContainerItem {
   cntrDetailId: string;
   assignedCont: string;  
+  isAddCont?: boolean;
 }
 
 export interface CreateAssignBooking {
