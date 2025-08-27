@@ -29,6 +29,7 @@ export default function UnloadCont() {
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
     []
   );
+  const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [isOrderSaved, setIsOrderSaved] = useState<boolean>(false);
   const [templateType, setTemplateType] = useState<"order" | "lift">("order");
 
@@ -173,13 +174,14 @@ export default function UnloadCont() {
   const handlePrev = () => {
     if (currentStep > 0) {
       // Nếu đang ở step 3 (xác nhận) và đã thanh toán thành công, quay về step 0 và clear hết
-      if (currentStep === 3 && isOrderSaved) {
+      if (currentStep === 3 && (isOrderSaved || isPaymentCompleted)) {
         handleCreateNewOrder();
       } else {
         setCurrentStep(currentStep - 1);
         // Reset trạng thái đã lưu khi quay lại từ step xác nhận
         if (currentStep === 3) {
           setIsOrderSaved(false);
+          setIsPaymentCompleted(false);
         }
       }
     }
@@ -197,6 +199,7 @@ export default function UnloadCont() {
     setCurrentStep(0);
     setPincode("");
     setIsOrderSaved(false);
+    setIsPaymentCompleted(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
     setCurrentPaymentType("M");
@@ -431,7 +434,7 @@ export default function UnloadCont() {
         return <FeeCalculation />;
       case 3:
         // Nếu đã lưu lệnh thì hiển thị PaymentComplete
-        if (isOrderSaved) {
+        if (isOrderSaved || isPaymentCompleted) {
           return (
             <>
               <PaymentComplete
@@ -440,8 +443,16 @@ export default function UnloadCont() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
-                title="LỆNH ĐÃ ĐƯỢC LƯU!"
-                subtitle="Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                title={
+                  isPaymentCompleted
+                    ? "THANH TOÁN HOÀN TẤT!"
+                    : "LỆNH ĐÃ ĐƯỢC LƯU!"
+                }
+                subtitle={
+                  isPaymentCompleted
+                    ? "Thanh toán đã được hoàn tất thành công."
+                    : "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
+                }
                 paymentType={currentPaymentType}
               />
 
@@ -471,6 +482,7 @@ export default function UnloadCont() {
                   const finalPinCode = `PIN_${Date.now()}`;
                   setPincode(finalPinCode); // Lưu pincode
                   setIsOrderSaved(true); // Đánh dấu đã hoàn thành thanh toán
+                  setIsPaymentCompleted(true);
                 }}
               >
                 Xác nhận thanh toán

@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { getContainerData } from "@/services/billing/apti";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
@@ -48,6 +50,26 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         value: soVanDon.trim(),
       });
       const res = await getContainerData(searchFilter);
+      if (res.data.data.length === 0) {
+        setServices([]);
+        showWarning(
+          `Số vận đơn [${soVanDon.trim()}] không đủ điều kiện làm lệnh!`
+        );
+        return;
+      }
+      if (res.data.data) {
+        //kiểm tra nếu tất cả các res.data.data điều có terHoldCHK = 1 thì return
+        const allChecked = res.data.data.every(
+          (item: any) => item.terHoldCHK === true
+        );
+        if (allChecked) {
+          setServices([]);
+          showWarning(
+            `Toàn bộ container thuộc số vận đơn [${soVanDon.trim()}] đang bị giữ tại Cảng!`
+          );
+          return;
+        }
+      }
       setServices(res.data.data || []);
     } catch (error) {
       console.error("Error fetching container data:", error);
@@ -74,6 +96,31 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   const onSelectionChanged = () => {
     if (gridRef.current?.api && onSelectRows) {
       const selectedRows = gridRef.current.api.getSelectedRows();
+      console.log("selectedRows", selectedRows);
+      // Nếu container chưa thanh lý hải quan (cTLHQ != '1') và không phải container nội địa (IsLocal != 'L'):
+      const notClearedContainers = selectedRows.filter(
+        (item: any) => item.cTLHQ !== "1" && item.isLocal !== "L"
+      );
+      if (notClearedContainers.length > 0) {
+        //lấy số cntr của item cuối
+        const lastCntrNo =
+          selectedRows.length > 0
+            ? selectedRows[selectedRows.length - 1].cntrNo
+            : "";
+        showWarning(`Số container [${lastCntrNo}] chưa thanh lý hải quan!`);
+        //mở modal comfirm
+        Modal.confirm({
+          title: "Xác nhận",
+          content: `Container [${lastCntrNo}] chưa thanh lý hải quan. Bạn có muốn tiếp tục?`,
+          okText: "Tiếp tục",
+          cancelText: "Hủy",
+          onOk() {
+            onSelectRows(selectedRows);
+            return Promise.resolve();
+          },
+          onCancel() {},
+        });
+      }
       onSelectRows(selectedRows);
     }
   };
@@ -120,10 +167,14 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         editable: false,
       },
       {
-        headerName: t("containerGrid.customsSettlement"),
         field: "cTlhq",
-        width: 200,
+        headerName: t("containerGrid.customsSettlement"),
+        valueFormatter: (params) => {
+          const value = params.data.cTlhq;
+          return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
+        },
         editable: false,
+        filter: true,
       },
       {
         headerName: t("containerGrid.localForeign"),

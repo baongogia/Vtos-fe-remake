@@ -21,12 +21,14 @@ import {
   getEmptyReturnLocation,
   getTransshipment,
 } from "@/services/selectTableApi";
+import { showWarning } from "@/hooks/useNotification";
 
 // Add ref type
 export interface FilterRef {
   submitForm: () => void;
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
+  resetForm: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
@@ -156,6 +158,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       getFormValues: () => {
         return form.getFieldsValue();
       },
+      resetForm: () => {
+        form.resetFields();
+        setShowBargeInput(false);
+        setIsExportContainer(false);
+        setShowEmptyReturnFields(false);
+        setSelectedContainers([]);
+        setContainerItems(undefined);
+      },
       validateForm: async () => {
         try {
           await form.validateFields();
@@ -186,8 +196,56 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           value: cntrNo.trim(),
         });
         const res = await getContainerData(searchFilter);
+        if (res.data.data.length === 0) {
+          showWarning(
+            `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
+          );
+          return;
+        }
+        if (res.data.data) {
+          //kiểm tra nếu tất cả các res.data.data điều có terHoldCHK = 1 thì return
+          const allChecked = res.data.data.every(
+            (item: any) => item.terHoldCHK === true
+          );
+          if (allChecked) {
+            showWarning(
+              `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
+            );
+            return;
+          }
+          // Nếu container chưa thanh lý hải quan (cTLHQ != '1') và không phải container nội địa (IsLocal != 'L'):
+          const notClearedContainers = res.data.data.filter(
+            (item: any) => item.cTLHQ !== "1" && item.isLocal !== "L"
+          );
+          if (notClearedContainers.length > 0) {
+            showWarning(
+              `Số container [${cntrNo.trim()}] chưa thanh lý hải quan!`
+            );
+            //mở modal comfirm
+            Modal.confirm({
+              title: "Xác nhận",
+              content: `Container ${cntrNo.trim()} chưa thanh lý hải quan. Bạn có muốn tiếp tục?`,
+              okText: "Tiếp tục",
+              cancelText: "Hủy",
+              onOk() {
+                setContainerItems(res.data.data?.[0]);
+                form.setFieldsValue({
+                  billOfLading: res.data.data?.[0].blNo,
+                  cargoOwner: res.data.data?.[0].shipperName,
+                });
+                return Promise.resolve();
+              },
+              onCancel() {
+                form.setFieldsValue({ containerNumber: "" });
+              },
+            });
+          }
+        }
         setContainerItems(res.data.data?.[0]);
-        form.setFieldsValue({ billOfLading: res.data.data?.[0].blNo });
+        form.setFieldsValue({
+          billOfLading: res.data.data?.[0].blNo,
+          cargoOwner: res.data.data?.[0].shipperName,
+        });
       } catch (error) {
         console.error("Error fetching container data:", error);
       }
