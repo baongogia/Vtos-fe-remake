@@ -16,6 +16,7 @@ import { getBookingContainerTable } from "@/services/billing/apti";
 interface SelectedContainer {
   cntrDetailId: string;
   assignedCont: string;
+  isAddCont: boolean;
 }
 interface ModalContProps extends Partial<InputProps> {
   open: boolean;
@@ -25,7 +26,6 @@ interface ModalContProps extends Partial<InputProps> {
   selectedSizeFindCont?: string;
   selectedQty: number;
   selectedBookingNoRow?: any;
-  /** optional initial CSV of container numbers to preselect (e.g. "AAA,BBB") */
   initialAssignedCsv?: string | null;
 }
 
@@ -46,6 +46,14 @@ const ModalContPicker: React.FC<ModalContProps> = ({
   const prevSelectedRef = useRef<string[]>([]);
   const [selectedCount, setSelectedCount] = useState(0);
 
+  // map to remember original isAddCont per-row so we can return ONLY changed rows
+  const originalMapRef = useRef<Record<string, boolean>>({});
+
+  const getRowKey = (r: any) => {
+    // prefer detail id, fallback to container number
+    return String(r?.cntrDetailId ?? r?.id ?? r?.containerId ?? r?.cntrId ?? r?.bookingContainerId ?? r?.uuid ?? r?.cntrNo ?? r?.assignedCont ?? "");
+  };
+
   const fetchDataCus = useCallback(
     async (oprCd?: string, localSztp?: string, bookingNo?: string) => {
       try {
@@ -53,11 +61,31 @@ const ModalContPicker: React.FC<ModalContProps> = ({
         const searchFilter: any = [];
         if (oprCd) searchFilter.push({ key: "oprCD", type: FilterOperationType.Contains, value: oprCd });
         if (localSztp) searchFilter.push({ key: "localSztp", type: FilterOperationType.EqString, value: localSztp });
-        if (bookingNo) searchFilter.push({ key: "bookingNo", type: FilterOperationType.Contains, value: bookingNo });
+        if (bookingNo) searchFilter.push({ key: "bookingNo", type: FilterOperationType.Eq, value: bookingNo });
 
         const res = await getBookingContainerTable(searchFilter);
         const allData = res?.data?.data || [];
-        setRowData(allData);
+
+        // --- UPDATED: normalize isAddCont to boolean (true/false), also respect select states
+        const normalized = allData.map((r: any) => {
+          const selectFlag = r?.select;
+          // xác định selected ban đầu CHỈ dựa vào selectFlag
+          const initiallySelected = selectFlag === "SELECTED_EDITABLE" || selectFlag === "SELECTED_LOCKED";
+          return { ...r, isAddCont: initiallySelected };
+        });
+
+        // build original map DỰA VÀO selectFlag gốc
+        const map: Record<string, boolean> = {};
+        normalized.forEach((r: any) => {
+          const key = getRowKey(r);
+          const selectFlag = r?.select;
+          const wasSelected = selectFlag === "SELECTED_EDITABLE" || selectFlag === "SELECTED_LOCKED";
+          map[key] = wasSelected;
+        });
+        originalMapRef.current = map;
+
+
+        setRowData(normalized);
       } catch (error: any) {
         showError(error?.response?.data || error?.message || String(error));
       } finally {
@@ -70,50 +98,119 @@ const ModalContPicker: React.FC<ModalContProps> = ({
   useEffect(() => {
     if (!open) return;
     fetchDataCus(selectedOpr, selectedSizeFindCont, selectedBookingNoRow);
-  }, [fetchDataCus, open, selectedOpr, selectedSizeFindCont, selectedBookingNoRow]);
+  }, [open, selectedOpr, selectedSizeFindCont, selectedBookingNoRow, fetchDataCus]);
 
-  // Preselect & force-select rows where data.select === false, also consider initialAssignedCsv
+  // Lưu trạng thái ban đầu đúng 1 lần khi rowData thay đổi và modal mở
   useEffect(() => {
     if (!open) return;
-    // prefer prop initialAssignedCsv, fallback to localStorage.assignedCont
+    const map: Record<string, boolean> = {};
+    rowData.forEach((r: any) => {
+      const key = getRowKey(r);
+      // trạng thái ban đầu là selected nếu select === "SELECTED_EDITABLE" hoặc "SELECTED_LOCKED"
+      const wasSelected = r?.select === "SELECTED_EDITABLE" || r?.select === "SELECTED_LOCKED";
+      map[key] = wasSelected;
+    });
+    originalMapRef.current = map;
+  }, [open, rowData]);
+
+  const setNodeIsAddCont = (node: any, val: boolean) => {
+    try {
+      if (!node) return;
+
+      // 1) update ag-grid node data
+      if (typeof node.setDataValue === "function") {
+        node.setDataValue("isAddCont", val);
+      } else if (node.data) {
+        node.data.isAddCont = val;
+        if (typeof node.setData === "function") node.setData(node.data);
+      }
+
+      // 2) sync React state rowData so parents / save logic read correct value
+      try {
+        const cntrNo = node?.data?.cntrNo ?? node?.data?.assignedCont ?? node?.data?.containerNo;
+        const cntrDetailId = node?.data?.cntrDetailId ?? node?.data?.id ?? null;
+
+        if (cntrNo || cntrDetailId) {
+          setRowData((prev: any[]) =>
+            prev.map((r) => {
+              // match by cntrDetailId first (if available), else by cntrNo
+              if (cntrDetailId && (r.cntrDetailId === cntrDetailId || String(r.cntrDetailId) === String(cntrDetailId))) {
+                return { ...r, isAddCont: val };
+              }
+              if (!cntrDetailId && cntrNo && (r.cntrNo === cntrNo || r.assignedCont === cntrNo)) {
+                return { ...r, isAddCont: val };
+              }
+              return r;
+            })
+          );
+        }
+      } catch {
+        // non-blocking: best-effort sync
+      }
+
+      // 3) optional: refresh that row's cell so grid UI also shows updated value immediately
+      try {
+        if (node && gridRef.current?.api) {
+          gridRef.current.api.refreshCells({ rowNodes: [node], force: true });
+        }
+      } catch { }
+    } catch {
+      // fallback: ensure node.data mutated
+      if (node && node.data) node.data.isAddCont = val;
+    }
+  };
+
+  // Preselect & force-select rows based on select field and initialAssignedCsv
+  useEffect(() => {
+    if (!open) return;
     const csv = (initialAssignedCsv ?? localStorage.getItem("assignedCont") ?? "").trim();
     const initial = csv.split(",").map((s) => s.trim()).filter(Boolean);
 
-    // Wait for grid api to exist
     setTimeout(() => {
       if (!gridRef.current?.api) return;
 
-      // First unselect everything
+      // First unselect everything and set isAddCont = false
       gridRef.current.api.forEachNode((node: any) => {
         node.setSelected(false);
+        setNodeIsAddCont(node, false);
       });
 
-      // 1) select all rows with select === false (protected rows)
+      // 1) select all rows with select === 'SELECTED_LOCKED' or 'SELECTED_EDITABLE'
       gridRef.current.api.forEachNode((node: any) => {
-        const selectFlag = node?.data?.select;
-        if (selectFlag === false) {
+        const s = node?.data?.select;
+        if (s === "SELECTED_LOCKED" || s === "SELECTED_EDITABLE") {
           node.setSelected(true);
+          setNodeIsAddCont(node, true);
         }
       });
 
-      // 2) then select from initial CSV up to selectedQty while not exceeding limit when counting protected rows
-      const protectedCount = gridRef.current.api.getSelectedNodes().filter((n: any) => n.data?.select === false).length;
+      // 2) select from initial CSV up to selectedQty (only non-locked rows)
+      const protectedCount = gridRef.current.api.getSelectedNodes().filter((n: any) => n.data?.select === "SELECTED_LOCKED").length;
       let remain = Math.max(0, selectedQty - protectedCount);
 
       if (initial.length > 0 && remain > 0) {
-        // try to select initial CSV entries (only those with select !== false)
         gridRef.current.api.forEachNode((node: any) => {
           if (remain <= 0) return;
           const cntr = String(node.data?.cntrNo ?? "");
-          const isProtected = node.data?.select === false;
-          if (initial.includes(cntr) && !isProtected && !node.isSelected()) {
+          const isLocked = node.data?.select === "SELECTED_LOCKED";
+          // only non-locked rows may be selected by CSV
+          if (initial.includes(cntr) && !isLocked && !node.isSelected()) {
             node.setSelected(true);
+            setNodeIsAddCont(node, true);
             remain -= 1;
           }
         });
       }
 
-      // update prevSelectedRef & selectedCount
+      // --- CẬP NHẬT originalMapRef.current ĐÚNG VỚI TRẠNG THÁI ĐÃ ĐƯỢC PRESELECT ---
+      const map: Record<string, boolean> = {};
+      gridRef.current.api.forEachNode((node: any) => {
+        const key = getRowKey(node.data);
+        map[key] = !!node.isSelected();
+      });
+      originalMapRef.current = map;
+      // ------------------------------------------------------------
+
       const nowSelected = gridRef.current.api.getSelectedNodes().map((n: any) => n.data?.cntrNo).filter(Boolean);
       prevSelectedRef.current = nowSelected;
       setSelectedCount(nowSelected.length);
@@ -126,60 +223,61 @@ const ModalContPicker: React.FC<ModalContProps> = ({
         headerName: t("cntrNo"),
         field: "cntrNo",
         sortable: true,
-        checkboxSelection: true,
+        // hide checkbox for locked rows (visual "disabled"); selection protection is also enforced in onSelectionChanged
+        checkboxSelection: (params: any) => params?.data?.select !== "SELECTED_LOCKED",
         headerCheckboxSelection: false,
         width: 200,
+        editable: false,
       },
-      { headerName: t("viTriBai"), field: "viTriBai", sortable: true },
-      { headerName: t("sealNo"), field: "sealNo", sortable: true },
-      { headerName: t("cmStatus"), field: "cmStatus", sortable: true },
-      { headerName: "TLHQ", field: "cTlhq", sortable: true },
-      { headerName: t("note"), field: "note", sortable: true },
+      { headerName: t("viTriBai"), field: "viTriBai", sortable: true, editable: false },
+      { headerName: t("sealNo"), field: "sealNo", sortable: true, editable: false },
+      { headerName: t("cmStatus"), field: "cmStatus", sortable: true, editable: false },
+      { headerName: "TLHQ", field: "cTlhq", sortable: true, editable: false },
+      { headerName: t("note"), field: "note", sortable: true, editable: false },
     ],
     [t]
   );
-
-  const getSelectedData = useCallback(() => {
-    if (!gridRef.current?.api) return [];
-    return (gridRef.current.api.getSelectedRows?.() as any[]) || [];
-  }, []);
 
   const mapToSimple = (row: any): SelectedContainer => {
     const cntrDetailId = String(
       row?.cntrDetailId ?? row?.id ?? row?.containerId ?? row?.cntrId ?? row?.bookingContainerId ?? row?.uuid ?? row?.cntrNo ?? ""
     );
     const assignedCont = String(row?.assignedCont ?? row?.assignedContainer ?? row?.cntrNo ?? row?.containerNo ?? "");
+    // --- UPDATED: ensure boolean is returned; also if select says selected, ensure true
+    const isAddCont = !!row?.isAddCont || row?.select === "SELECTED_EDITABLE" || row?.select === "SELECTED_LOCKED";
     if (!cntrDetailId || !assignedCont) console.warn("ModalContPicker.mapToSimple missing fields:", row);
-    return { cntrDetailId, assignedCont };
+    return { cntrDetailId, assignedCont, isAddCont };
   };
 
-  // Styling rows: highlight protected rows (select === false)
   const getRowStyle = (params: any) => {
-    if (params?.data?.select === false) {
-      // light red background
-      return { background: "#ffe8e8" };
+    // locked rows: red background
+    if (params?.data?.select === "SELECTED_LOCKED") {
+      return { background: "#ffd6d6" };
     }
     return {};
   };
 
-  // selection changed: enforce protected rows always selected and enforce limit selectedQty for toggleable rows
+  // selection changed: enforce locked rows always selected and limit selectedQty
   const onSelectionChanged = useCallback(() => {
     const api = gridRef.current?.api;
     if (!api) return;
     const selectedNodes = api.getSelectedNodes() || [];
     const selectedKeys = selectedNodes.map((n: any) => n.data?.cntrNo).filter(Boolean) as string[];
     setSelectedCount(selectedKeys.length);
-  
-    // Ensure protected rows (select === false) remain selected
-    const protectedUnselected: string[] = [];
+
+    // Ensure locked rows (select === 'SELECTED_LOCKED') remain selected
+    const lockedUnselected: string[] = [];
     api.forEachNode((node: any) => {
-      if (node?.data?.select === false && !node.isSelected()) {
-        protectedUnselected.push(node.data?.cntrNo);
+      if (node?.data?.select === "SELECTED_LOCKED" && !node.isSelected()) {
+        lockedUnselected.push(node.data?.cntrNo);
       }
     });
-    if (protectedUnselected.length > 0) {
+    if (lockedUnselected.length > 0) {
       api.forEachNode((node: any) => {
-        if (protectedUnselected.includes(node.data?.cntrNo)) node.setSelected(true);
+        if (lockedUnselected.includes(node.data?.cntrNo)) {
+          node.setSelected(true);
+          setNodeIsAddCont(node, true);
+        }
       });
       showInfo(t("cannotUnselectProtected") || "Không thể bỏ chọn các hàng đã bị khoá.");
       const nowSel = api.getSelectedNodes().map((n: any) => n.data?.cntrNo).filter(Boolean);
@@ -187,8 +285,8 @@ const ModalContPicker: React.FC<ModalContProps> = ({
       setSelectedCount(nowSel.length);
       return;
     }
-  
-    // Enforce maximum selectedQty: remove newly-selected non-protected rows if over limit
+
+    // Enforce maximum selectedQty: remove newly-selected non-locked rows if over limit
     if (selectedKeys.length > selectedQty) {
       const prev = prevSelectedRef.current || [];
       const newly = selectedKeys.filter((k) => !prev.includes(k));
@@ -199,8 +297,9 @@ const ModalContPicker: React.FC<ModalContProps> = ({
       }
       selectedNodes.forEach((node: any) => {
         const k = node.data?.cntrNo;
-        if (toRemove.includes(k) && node.data?.select !== false) {
+        if (toRemove.includes(k) && node.data?.select !== "SELECTED_LOCKED") {
           node.setSelected(false);
+          setNodeIsAddCont(node, false);
         }
       });
       showError(t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`);
@@ -209,26 +308,32 @@ const ModalContPicker: React.FC<ModalContProps> = ({
       setSelectedCount(allowedSelectedNodes.length);
       return;
     }
-  
-    // update prevSelectedRef for next change detection
+
+    // Sync isAddCont boolean to current selected state (locked rows always true)
+    api.forEachNode((node: any) => {
+      const isSelected = !!node.isSelected();
+      if (node.data?.select === "SELECTED_LOCKED") {
+        setNodeIsAddCont(node, true);
+      } else {
+        setNodeIsAddCont(node, isSelected);
+      }
+    });
+
     prevSelectedRef.current = selectedKeys;
   }, [selectedQty, t]);
-  
 
-  // double click: prevent toggling protected rows
   const handleDoubleClick = (event: RowDoubleClickedEvent) => {
     const data = event.data as any;
     if (!event.node) return;
 
-    // if row is protected, ignore double click
-    if (data?.select === false) {
+    if (data?.select === "SELECTED_LOCKED") {
       showInfo(t("cannotUnselectProtected") || "Không thể thay đổi hàng đã khoá.");
       return;
     }
 
-    // existing behavior
     if (selectedQty === 1) {
-      const out = [mapToSimple(data)];
+      // return boolean true for single-select action
+      const out = [mapToSimple({ ...data, isAddCont: true })];
       localStorage.setItem("assignedCont", out.map((o) => o.assignedCont).join(","));
       if (onSelectCont) onSelectCont(out);
       onClose();
@@ -247,28 +352,79 @@ const ModalContPicker: React.FC<ModalContProps> = ({
         return;
       }
       node.setSelected(true);
+      setNodeIsAddCont(node, true);
     } else {
+      // if it's locked we prevented above, so here it's safe to toggle
       node.setSelected(false);
+      setNodeIsAddCont(node, false);
     }
   };
 
   const handleOk = () => {
-    const selectedRows = getSelectedData();
-    if (!selectedRows || selectedRows.length === 0) {
-      showInfo(t("noRowSelected") || "Chưa chọn container nào");
+    if (!gridRef.current?.api) {
       onClose();
       return;
     }
 
-    const chosen = selectedRows.slice(0, selectedQty);
-    const mapped: SelectedContainer[] = chosen.map(mapToSimple);
+    const changedContainers: SelectedContainer[] = [];
 
-    const cntrNosCsv = mapped.map((c) => c.assignedCont).join(",");
-    localStorage.setItem("assignedCont", cntrNosCsv);
+    gridRef.current.api.forEachNode((node: any) => {
+      const row = node.data || {};
+      const assignedCont = String(
+        row?.assignedCont ??
+        row?.assignedContainer ??
+        row?.cntrNo ??
+        row?.containerNo ??
+        ""
+      );
+      if (!assignedCont) return;
 
-    if (onSelectCont) onSelectCont(mapped);
+      const cntrDetailId = String(
+        row?.cntrDetailId ??
+        row?.id ??
+        row?.containerId ??
+        row?.cntrId ??
+        row?.bookingContainerId ??
+        row?.uuid ??
+        row?.cntrNo ??
+        ""
+      );
+
+      // Lấy trạng thái ban đầu từ originalMapRef
+      const key = getRowKey(row);
+      const wasSelected = originalMapRef.current[key] ?? false;
+
+      // Lấy trạng thái hiện tại trực tiếp từ grid
+      const isNowSelected = node.isSelected();
+
+      // CHỈ PUSH NẾU ĐÃ CÓ SỰ THAY ĐỔI
+      if (wasSelected !== isNowSelected) {
+        changedContainers.push({
+          cntrDetailId,
+          assignedCont,
+          isAddCont: isNowSelected, // true = tick thêm, false = bỏ tick
+        });
+      }
+    });
+
+    // Lưu preselect vào localStorage (chỉ những cont đang được chọn sau cùng)
+    const currentSelected: string[] = [];
+    gridRef.current.api.getSelectedNodes().forEach((n: any) => {
+      const cont = String(n.data?.assignedCont ?? n.data?.cntrNo ?? "");
+      if (cont) currentSelected.push(cont);
+    });
+    if (currentSelected.length > 0) {
+      localStorage.setItem("assignedCont", currentSelected.join(","));
+    } else {
+      localStorage.removeItem("assignedCont");
+    }
+
+    if (onSelectCont) onSelectCont(changedContainers);
+    console.log("changedContainers", changedContainers);
+
     onClose();
   };
+
 
   const handleCancel = () => {
     onClose();
@@ -279,7 +435,6 @@ const ModalContPicker: React.FC<ModalContProps> = ({
       title={
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>{t("contList")}</div>
-          <div style={{ fontSize: 12, color: "#666" }}>{`Đã chọn ${selectedCount} / ${selectedQty}`}</div>
         </div>
       }
       open={open}
@@ -289,20 +444,24 @@ const ModalContPicker: React.FC<ModalContProps> = ({
       className="modal-container"
       footer={[
         <Cbutton key="submit" onClick={handleOk}>{t("choose")}</Cbutton>,
-        <Cbutton key="back" onClick={handleCancel} origin={{ color: "white", bgcolor: "#D83232" }} style={{marginLeft: "12px"}}>{t("cancel")}</Cbutton>
+        <Cbutton key="back" onClick={handleCancel} origin={{ color: "white", bgcolor: "#D83232" }} >{t("cancel")}</Cbutton>
       ]}
     >
-      <AgGridComponent
-        rowData={rowData}
-        columnDefs={columnDefs}
-        gridRef={gridRef}
-        maxRowsVisible={8}
-        rowSelection={selectedQty === 1 ? "single" : "multiple"}
-        onRowDoubleClicked={handleDoubleClick}
-        onSelectionChanged={onSelectionChanged}
-        loading={loading}
-        getRowStyle={getRowStyle}
-      />
+      <div>
+        <div style={{ fontSize: 12, color: "#666", width: "100%", display: "flex", justifyContent: "end" }}>{`Đã chọn ${selectedCount} / ${selectedQty}`}</div>
+
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          gridRef={gridRef}
+          maxRowsVisible={8}
+          rowSelection={selectedQty === 1 ? "single" : "multiple"}
+          onRowDoubleClicked={handleDoubleClick}
+          onSelectionChanged={onSelectionChanged}
+          loading={loading}
+          getRowStyle={getRowStyle}
+        />
+      </div>
     </Modal>
   );
 };
