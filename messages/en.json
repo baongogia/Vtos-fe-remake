@@ -7380,7 +7380,8 @@
     "luu": "Save",
     "saveSuccess": "Data saved successfully",
     "saveError": "Failed to save data",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "allColumnsMustBeFilled": "All columns must be filled before saving!"
   },
   "CHE": {
     "equipment_not_selected": "No equipment selected",
