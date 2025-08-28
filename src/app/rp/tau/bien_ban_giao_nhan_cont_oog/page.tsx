@@ -95,7 +95,7 @@ function OOGContainerHandoverRecord() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("containerNumber") },
+      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 } },
       { field: "oprCD", headerName: t("operatorCode") },
       { field: "localSize", headerName: t("localSize") },
       { field: "isoSize", headerName: t("isoSize") },

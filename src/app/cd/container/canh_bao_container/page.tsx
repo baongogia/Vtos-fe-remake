@@ -139,7 +139,7 @@ const ContainerAlert: React.FC = () => {
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:mm") : "";
         },
       },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       {
         field: "oprCD",
         headerName: t("operator"),

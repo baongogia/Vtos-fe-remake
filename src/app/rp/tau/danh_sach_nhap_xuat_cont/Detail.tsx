@@ -118,7 +118,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
+      { field: "cntrNo", headerName: t("cntrNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
       { field: "size", headerName: t("size"), editable: true },
       { field: "sizeIso", headerName: t("sizeIso"), editable: true },

@@ -75,6 +75,7 @@ function UpdateListContainerExport() {
     () => [
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerName: t("containerNo"),
         editable: true,
       },

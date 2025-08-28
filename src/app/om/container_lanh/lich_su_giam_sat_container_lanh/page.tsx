@@ -248,7 +248,7 @@ function ReeferMonitorHistory() {
         headerName: t("owner"),
         editable: true,
       },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       {
         field: "cntrDetailMaster.isoSztp",
         headerName: t("isoSize"),
@@ -324,7 +324,7 @@ function ReeferMonitorHistory() {
         headerName: t("outVoy"),
         editable: true,
       },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       {
         field: "classMode.className",
         headerName: t("direction"),

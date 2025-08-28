@@ -82,6 +82,7 @@ function Detail({
       },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerName: t("containerNo"), //Container
         editable: true,
       },

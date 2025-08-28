@@ -54,7 +54,7 @@ function GateJob() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "eirNo", headerName: t("commandNo"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       {
         field: "cGateJob",
         headerName: t("typeOfGateJob"),

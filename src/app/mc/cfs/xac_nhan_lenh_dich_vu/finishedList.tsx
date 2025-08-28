@@ -95,7 +95,7 @@ function FinishedCommandList() {
   const columnDefsDetail: ColDef[] = useMemo(
     () => [
       { field: "print", headerName: t("checkPrint"), editable: true, value: false,  },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "shipKey", headerName: t("shipKey"), editable: true },
       { field: "operator", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("internalSize"), editable: true },
