@@ -54,12 +54,12 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey, operator }) => {
         atwl: data.atwl ? dayjs(data.atwl) : undefined,
         fromGpcm: data.fromGpcm ? dayjs(data.fromGpcm) : undefined,
         toGpcm: data.toGpcm ? dayjs(data.toGpcm) : undefined,
-        topTier: data.topTier ?? undefined,
-        disQty: data.disQty ?? undefined,
-        loadQty: data.loadQty ?? undefined,
-        shiftQty: data.shiftQty ?? undefined,
-        bbQty: data.bbQty ?? undefined,
-        tsQty: data.tsQty ?? undefined,
+        topTier: data.topTier === null || data.topTier === "null" ? "0" : data.topTier,
+        disQty: data.disQty === null || data.disQty === "null" ? "0" : data.disQty,
+        loadQty: data.loadQty === null || data.loadQty === "null" ? "0" : data.loadQty,
+        shiftQty: data.shiftQty === null || data.shiftQty === "null" ? "0" : data.shiftQty,
+        bbQty: data.bbQty === null || data.bbQty === "null" ? "0" : data.bbQty,
+        tsQty: data.tsQty === null || data.tsQty === "null" ? "0" : data.tsQty,
       };
 
       form.setFieldsValue(formattedData);
