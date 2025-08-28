@@ -120,6 +120,10 @@ export default function SiderBilling() {
       icon: <MdAccessTime />,
       title: t("cau_hinh_thoi_gian_luu_bai"),
     },
+    quan_ly_edo: {
+      icon: <MdAccessTime />,
+      title: t("quan_ly_edo"),
+    },
   };
   const groupMapping: GroupMapping = {
     danh_muc: {
