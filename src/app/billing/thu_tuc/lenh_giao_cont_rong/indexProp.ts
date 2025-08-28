@@ -14,10 +14,9 @@ export interface FilterProps {
   setContainerListData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
   onPaymentTypeChange?: (type: string) => void;
   excludedIds?: string[];
+  disabled?: boolean;
 }
 
 export interface FeeCalculationProps {
   rowData?: any[];
 }
-
-
