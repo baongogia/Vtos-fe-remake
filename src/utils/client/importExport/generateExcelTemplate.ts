@@ -140,7 +140,7 @@ export const generateExcelTemplate = async (
 
       if (!mapping.options || mapping.options.length === 0) {
         // Nếu options rỗng thì dropdown rỗng
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
           cell.dataValidation = {
@@ -153,7 +153,7 @@ export const generateExcelTemplate = async (
       }
 
       // Dropdown: lấy vùng label (ReferenceData!$B$start:$B$end)
-      for (let i = 2; i <= 1000; i++) {
+      for (let i = 2; i <= 6000; i++) {
         const row = worksheet.getRow(i);
         const cell = row.getCell(colIdx + 1);
         cell.dataValidation = {
@@ -172,7 +172,7 @@ export const generateExcelTemplate = async (
       const valueHeaderRow = worksheet.getRow(1);
       valueHeaderRow.getCell(valueColIdx).value = `${mapping.field}_Value`;
 
-      for (let i = 2; i <= 1000; i++) {
+      for (let i = 2; i <= 6000; i++) {
         const row = worksheet.getRow(i);
         row.getCell(valueColIdx).value = {
           formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$B$${start}:$C$${end},2,FALSE),"")`,
@@ -225,7 +225,7 @@ export const generateExcelTemplate = async (
       isoHeaderRow.getCell(isoColIdx).value = `${dateCol.field}_ISO`;
 
       // Apply date formatting to the visible date column
-      for (let i = 2; i <= 1000; i++) {
+      for (let i = 2; i <= 6000; i++) {
         const dateRow = worksheet.getRow(i);
         const dateCell = dateRow.getCell(colIdx + 1);
         // Set number format for date display
@@ -307,7 +307,7 @@ export const generateExcelTemplate = async (
         };
 
         // Add data validation for required fields
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
           cell.dataValidation = {
@@ -325,7 +325,7 @@ export const generateExcelTemplate = async (
       // Add data validation based on column type
       if (col.type && !dateColumns.some((dc) => dc.field === col.dataIndex)) {
         // Skip date columns as they're handled separately
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
 

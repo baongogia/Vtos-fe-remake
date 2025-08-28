@@ -263,7 +263,7 @@ export const exportErrorsToExcel = async <T extends object>(
         const { start, end } = refFieldRange[mapping.field];
         if (!mapping.options || mapping.options.length === 0) {
           // Dropdown rỗng nếu options rỗng
-          for (let i = 2; i <= 1000; i++) {
+          for (let i = 2; i <= 6000; i++) {
             const row = worksheet.getRow(i);
             const cell = row.getCell(colIdx + 1);
             cell.dataValidation = {
@@ -275,7 +275,7 @@ export const exportErrorsToExcel = async <T extends object>(
           return;
         }
         // Dropdown: lấy vùng label (ReferenceData!$B$start:$B$end)
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
           cell.dataValidation = {
@@ -294,7 +294,7 @@ export const exportErrorsToExcel = async <T extends object>(
         const valueHeaderRow = worksheet.getRow(1);
         valueHeaderRow.getCell(valueColIdx).value = `${mapping.field}_Value`;
 
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           row.getCell(valueColIdx).value = {
             formula: `IFERROR(VLOOKUP(${columnLetter}${i},ReferenceData!$B$${start}:$C$${end},2,FALSE),"")`,
@@ -328,7 +328,7 @@ export const exportErrorsToExcel = async <T extends object>(
         worksheet.getColumn(valueColIdx).hidden = true;
       } else {
         // Không có mapping, tạo dropdown với mảng rỗng (select rỗng)
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
           cell.dataValidation = {
@@ -357,7 +357,7 @@ export const exportErrorsToExcel = async <T extends object>(
       isoHeaderRow.getCell(isoColIdx).value = `${dateCol.field}_ISO`;
 
       // Apply date formatting to the visible date column
-      for (let i = 2; i <= 1000; i++) {
+      for (let i = 2; i <= 6000; i++) {
         const dateRow = worksheet.getRow(i);
         const dateCell = dateRow.getCell(colIdx + 1);
         dateCell.numFmt = displayFormat;
@@ -437,7 +437,7 @@ export const exportErrorsToExcel = async <T extends object>(
         };
 
         // Add data validation for required fields
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
           cell.dataValidation = {
@@ -454,7 +454,7 @@ export const exportErrorsToExcel = async <T extends object>(
 
       // Add data validation based on column type
       if (col.type && !dateColumns.some((dc) => dc.field === col.dataIndex)) {
-        for (let i = 2; i <= 1000; i++) {
+        for (let i = 2; i <= 6000; i++) {
           const row = worksheet.getRow(i);
           const cell = row.getCell(colIdx + 1);
 
