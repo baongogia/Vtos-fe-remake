@@ -313,6 +313,7 @@ const CancelVesselTransfer: React.FC = () => {
       { field: "shipVoy", headerName: t("trip"), editable: false },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerName: t("containerNumber"),
         editable: false,
       },

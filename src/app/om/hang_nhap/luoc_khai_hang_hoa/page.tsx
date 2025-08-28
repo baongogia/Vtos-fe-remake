@@ -858,9 +858,11 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         headerName: t("containerNumber"),
         editable: true,
+
         valueSetter: (params) => {
           if (params.newValue) {
             params.data.cntrNo = params.newValue.toUpperCase();

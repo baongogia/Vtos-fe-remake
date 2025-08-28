@@ -31,9 +31,8 @@ export const getProcessedBayData = (data: SavedData[]) => {
       }
       if (cTier) {
         if (!tempCBayTier[cBay]) tempCBayTier[cBay] = {};
-        if (!Object.values(tempCBayTier[cBay]).includes(cTier)) {
-          tempCBayTier[cBay][posKey] = cTier;
-        }
+        // Remove duplicate check - we want to count all tier positions, not just unique values
+        tempCBayTier[cBay][posKey] = cTier;
       }
     } else if (type === HOLD) {
       if (cRow) {
@@ -42,9 +41,8 @@ export const getProcessedBayData = (data: SavedData[]) => {
       }
       if (cTier) {
         if (!tempCBayHamTier[cBay]) tempCBayHamTier[cBay] = {};
-        if (!Object.values(tempCBayHamTier[cBay]).includes(cTier)) {
-          tempCBayHamTier[cBay][posKey] = cTier;
-        }
+        // Remove duplicate check - we want to count all tier positions, not just unique values
+        tempCBayHamTier[cBay][posKey] = cTier;
       }
     }
   });
@@ -63,7 +61,9 @@ export const getProcessedBayData = (data: SavedData[]) => {
   };
   // Sắp xếp dữ liệu
   sortEntries(tempCBayRow);
+  sortEntries(tempCBayTier);
   sortEntries(tempCBayHamRow);
+  sortEntries(tempCBayHamTier);
   return {
     tempCBayRow,
     tempCBayTier,

@@ -186,6 +186,7 @@ const BerthRegister: React.FC = () => {
         { field: "etb", label: "ETB" },
         { field: "etw", label: "ETW" },
         { field: "etd", label: "ETD" },
+        { field: "oprCD", label: t("operator")}
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -352,6 +353,7 @@ const BerthRegister: React.FC = () => {
       {
         field: "oprCD",
         headerName: t("operator"),
+        headerClass : "header-with-asterisk",
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {

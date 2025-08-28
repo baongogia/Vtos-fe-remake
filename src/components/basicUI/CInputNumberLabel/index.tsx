@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from "react";
 import { InputNumber, InputNumberProps } from "antd";
 import "./index.scss";
 
 interface InputWithLabelProps extends InputNumberProps {
-  label: string;
+  label: any;
   defaultValue?: string | number;
   value?: string | number;
   disabled?: boolean;

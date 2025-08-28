@@ -122,6 +122,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         setIsContainerModalVisible(true);
       }
     };
+    const handleBookingEnter = () => {
+      const bookingNumber = form.getFieldValue("bookingNumber");
+      if (bookingNumber?.trim()) {
+        setIsContainerModalVisible(true);
+      }
+    };
 
     const handleContainerModalClose = () => {
       setIsContainerModalVisible(false);
@@ -160,6 +166,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
       resetForm: () => {
         form.resetFields();
+        form.setFieldsValue({ billOfLading: "" });
+        form.setFieldsValue({ bookingNumber: "" });
         setShowBargeInput(false);
         setIsExportContainer(false);
         setShowEmptyReturnFields(false);
@@ -339,6 +347,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                           <CInputLabel
                             label={t("bookingNumber")}
                             placeholder="Nhập sau đó nhấn Enter"
+                            onPressEnter={handleBookingEnter}
                             suffix={
                               <Tooltip title="Chuyển đổi sang số vận đơn">
                                 <MdSwapHorizontalCircle
@@ -598,69 +607,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               </Col>
             </Row>
           </Card>
-          {/* <Card
-            style={{
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-              borderRadius: 8,
-              marginTop: 12,
-            }}
-          >
-            <Col span={24}>
-              <Row gutter={16} className="order-form-row">
-                <Col xs={24} sm={12} md={12} lg={12}>
-                  <Form.Item
-                    name="paymentObject"
-                    rules={[
-                      { required: true, message: t("paymentObjectRequired") },
-                    ]}
-                  >
-                    <InputPayer
-                      onSelectPayer={handleSelectPayer}
-                      value={payerName}
-                    />
-                  </Form.Item>
-                  <Form.Item name="paymentMethod" required>
-                    <Cselect
-                      showSearch
-                      label={t("paymentMethod")}
-                      options={paymentMethodOptions}
-                      defaultValue="THU_NGAY"
-                      onChange={handlePaymentMethodChange}
-                    />
-                  </Form.Item>
-                </Col>
-
-                <Col xs={24} sm={12} md={12} lg={12}>
-                  <Form.Item>
-                    <div
-                      className="info-text-container"
-                      style={{
-                        minHeight: 36,
-                        display: "flex",
-                        alignItems: "center",
-                      }}
-                    >
-                      <FileTextOutlined style={{ color: "#1890ff" }} />
-                      <span>{displayPayerName}</span>
-                    </div>
-                  </Form.Item>
-                  <Form.Item>
-                    <div
-                      className="info-text-container"
-                      style={{
-                        minHeight: 36,
-                        display: "flex",
-                        alignItems: "center",
-                      }}
-                    >
-                      <HomeOutlined style={{ color: "#1890ff" }} />
-                      <span>{displayPayerAddress}</span>
-                    </div>
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Col>
-          </Card> */}
         </Form>
 
         <Modal
@@ -689,7 +635,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         >
           <ContainerGrid
             excludedIds={excludedIds}
-            soVanDon={form.getFieldValue("billOfLading")}
+            blBk={
+              isExportContainer
+                ? form.getFieldValue("bookingNumber")
+                : form.getFieldValue("billOfLading")
+            }
+            giaoContHangXuat={isExportContainer}
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
             onLoadingChange={handleContainerLoadingChange}

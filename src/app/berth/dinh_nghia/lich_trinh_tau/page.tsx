@@ -21,9 +21,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { GrNext } from "react-icons/gr";
+import { GrNext, GrRefresh } from "react-icons/gr";
 // import { IoMdSave } from "react-icons/io";
 import "./vessel.scss";
 import VesselBlock from "./VesselBlock";
@@ -688,12 +687,12 @@ function TrainSchedule() {
                     width: "max-content",
                     height: 40,
                     color: "white",
-                    backgroundColor: "#D83232",
+                    backgroundColor: "#3B82F6",
                   }}
                   className="clear-btn"
                   onClick={handleClear}
                 >
-                  <BiTrash size={20} />
+                  <GrRefresh size={20} />
                   {t("clear")}
                 </Button>
                 <ActionButtons

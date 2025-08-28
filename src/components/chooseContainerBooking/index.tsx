@@ -46,8 +46,6 @@ const InputCont: React.FC<InputContProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-
-  // store previous selection keys (cntrNo) to detect newly selected nodes
   const prevSelectedRef = useRef<string[]>([]);
   const [selectedCount, setSelectedCount] = useState(0); // số container đang chọn trong modal
 
@@ -145,7 +143,6 @@ const InputCont: React.FC<InputContProps> = ({
           field: "cntrNo",
           editable: false,
           sortable: true,
-          // luôn hiển thị checkbox ở đầu dòng
           checkboxSelection: true,
           headerCheckboxSelection: false, // tránh select-all
           width: 200,
@@ -164,7 +161,7 @@ const InputCont: React.FC<InputContProps> = ({
         },
         {
           headerName: t("cmStatus"),
-          field: "cmStatus",
+          field: "contCondition",
           editable: false,
           sortable: true,
         },
@@ -173,6 +170,10 @@ const InputCont: React.FC<InputContProps> = ({
           field: "cTlhq",
           sortable: true,
           editable: false,
+          valueFormatter: (params) => {
+            const value = params.data.cTlhq;
+            return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
+          },
         },
         {
           headerName: t("note"),
@@ -195,13 +196,12 @@ const InputCont: React.FC<InputContProps> = ({
 
   // map raw row object to {id, cntrNo}
   const mapToSimple = (row: any): SelectedContainer => {
-    const cntrDetailId =
+    const cntrDetailId = String(
       row?.id ??
       row?.containerId ??
       row?.cntrId ??
       row?.bookingContainerId ??
-      row?.uuid ??
-      String(row?.cntrNo ?? "");
+      row?.uuid);
     const assignedCont = String(row?.cntrNo ?? "");
     return { cntrDetailId, assignedCont };
   };
@@ -342,10 +342,6 @@ const InputCont: React.FC<InputContProps> = ({
         title={
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>{t("contList")}</div>
-            <div style={{ fontSize: 12, color: "#666" }}>
-              {/* Hiển thị số đã chọn live */}
-              {`Đã chọn ${selectedCount} / ${selectedQty}`}
-            </div>
           </div>
         }
         open={isModalOpen}
@@ -366,7 +362,11 @@ const InputCont: React.FC<InputContProps> = ({
           </Cbutton>,
         ]}
       >
-        <>
+        <div>
+          <div style={{ fontSize: 12, color: "#666", width: "100%", display: "flex", justifyContent: "end" }}>
+            {`Đã chọn ${selectedCount} / ${selectedQty}`}
+          </div>
+
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
@@ -377,12 +377,7 @@ const InputCont: React.FC<InputContProps> = ({
             onSelectionChanged={onSelectionChanged}
             loading={loading}
           />
-          <div className="modal-container__search" style={{ marginTop: 12 }}>
-            <div style={{ marginTop: 8, fontSize: 13, color: "#444" }}>
-              {t("selectedCount", { count: selectedCount })}
-            </div>
-          </div>
-        </>
+        </div>
       </Modal>
     </div>
   );

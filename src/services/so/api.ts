@@ -154,7 +154,7 @@ export const getALlGateList = () => {
 export const getReprintData = (
   searchFilter: SearchFilter[] = [],
   fromDate?: string,
-  toDate?: string,
+  toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/so/gate/re-print${queryString}`;
@@ -167,8 +167,12 @@ export const getReprintData = (
   return api.get(url);
 };
 
-export const getListContainerByGate = (cntrNo?: string) => {
-  let url = "/v1/so/gate/list-container";
+export const getListContainerByGate = (
+  searchFilter: SearchFilter[] = [],
+  cntrNo?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/so/gate/list-container${queryString}`;
   if (cntrNo) {
     url += `?cntrNo=${cntrNo}`;
   }
@@ -388,5 +392,17 @@ export const unLockEquipment = (equipment: string) => {
 
 export const getChassisWeight = (localSztp?: string) => {
   const url = `/v1/dropdown/chs-wgt?localSztp=${localSztp}`;
+  return api.get(url);
+};
+
+// Empty-request
+export const getEmptyRequestList = (truckNo?: string, eirNo?: string) => {
+  let url = `/v1/so/empty-request/gate-input?`;
+  if (truckNo) {
+    url += `truckNo=${truckNo}`;
+  }
+  if (eirNo) {
+    url += `&eirNo=${eirNo}`;
+  }
   return api.get(url);
 };

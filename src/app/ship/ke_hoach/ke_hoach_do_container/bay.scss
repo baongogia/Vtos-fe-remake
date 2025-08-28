@@ -23,6 +23,9 @@
   -ms-user-select: none; /* Internet Explorer/Edge */
   user-select: none; /* Hỗ trợ cho các trình duyệt hiện đại */
 }
+.tier {
+  display: flex;
+}
 .span_cnrt {
   padding: 10px;
   font-size: 16px;
@@ -213,5 +216,24 @@
     background-color: #fff; /* Light color for unselected cells */
     border: none;
     margin-top: 2px;
+  }
+
+  .nap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-right: 85px;
+  }
+
+  .nap_ham {
+    width: 12px;
+    height: 9px;
+    border: 1px solid white;
+    margin-right: 2px;
+  }
+
+  .nap_ham.selected {
+    border: 1px solid gray;
   }
 }

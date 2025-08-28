@@ -7692,7 +7692,7 @@
     "cjModeCode": "Mã Phương Án",
     "blNo": "Số vận đơn",
     "bookingNoOrBL": "Số BK/BL",
-    "titleContEmpty": "Thông tin lệnh - LỆNH CẤP CONT RỖNG"
+    "titleContEmpty": "Thông tin lệnh - LỆNH GIAO CONT RỖNG"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7952,7 +7952,15 @@
     "notAssign": "Không chỉ định",
     "query": "Truy vấn",
     "fromDate": "Từ ngày",
-    "toDate": "Đến ngày"
+    "toDate": "Đến ngày",
+    "saveSuccess": "Lưu booking thành công!",
+    "saveFailed": "Lưu booking thất bại!",
+    "pleaseCheckForm": "Vui lòng kiểm tra lại thông tin trên form!",
+    "bookingNoRequired": "Số booking là bắt buộc!",
+    "oprCodeRequired": "Hãng khai thác là bắt buộc!",
+    "localSztpRequired": "Kích cỡ nội bộ là bắt buộc!",
+    "bookAmountRequired": "Số lượng đăng ký là bắt buộc!",
+    "bookAmountMin": "Số lượng đăng ký phải lớn hơn hoặc bằng 1!"
   },
   "MeasureUnit": {
     "unitCode": "Mã",

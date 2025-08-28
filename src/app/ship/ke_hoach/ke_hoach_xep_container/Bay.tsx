@@ -109,8 +109,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
   weight,
   setOnSaveProfile,
 }) => {
-  console.log("weight", weight);
-
   const dispatch = useDispatch();
   const t = useTranslations("BayContainer");
   const { DECK, COVER, HOLD } = BayDesign;
@@ -193,20 +191,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
     type: typeof DECK | typeof HOLD
   ) => {
     if (isDragging && dragStart) {
-      // const startTier = Math.max(dragStart.tier, tier);
-      // const endTier = Math.min(dragStart.tier, tier);
-      // const startRow = Math.max(dragStart.row, row);
-      // const endRow = Math.min(dragStart.row, row);
-
-      // // Cập nhật vùng tạm
-      // const newSelection = [];
-      // for (let t = startTier; t >= endTier; t--) {
-      //   // Duyệt từ startTier xuống endTier
-      //   for (let r = startRow; r >= endRow; r--) {
-      //     // Duyệt từ startRow xuống endRow
-      //     newSelection.push({ bay, tier: t, row: r, type });
-      //   }
-      // }
       // Tính toán bay, tier, row bắt đầu và kết thúc
       const startBay = bay < dragStart.bay ? bay : dragStart.bay;
       const endBay = bay > dragStart.bay ? bay : dragStart.bay;
@@ -278,9 +262,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
       }
     });
 
-    // Find the maximum length in cBayHamTier
-    Object.keys(cBayHamTier).forEach((bay) => {
-      const hamTierLength = Object.keys(cBayHamTier[bay]).length;
+    dataBay.forEach((bay) => {
+      const hamTierLength = bay.maxHoldTier || 0;
       if (hamTierLength > maxCBayHamTierLength) {
         maxCBayHamTierLength = hamTierLength;
       }
@@ -291,6 +274,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const getRowHeightDifference = (currentBay: string) => {
     // Find the maximum row height
     const maxHeight = findMaxLengths().maxCBayTierLength;
+    console.log({ maxHeight });
 
     // Get the height of the current bay (row count)
     const currentBayHeight = cBayTier[currentBay]
@@ -299,6 +283,19 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
     // Calculate the difference
     return maxHeight - currentBayHeight;
+  };
+
+  const getHamHeightDifference = (currentBay: string) => {
+    // Find the maximum ham height from actual render data
+    const maxHamHeight = findMaxLengths().maxCBayHamTierLength;
+    console.log({ maxHamHeight });
+
+    // Get the actual maxHoldTier for current bay from dataBay (same data used for rendering)
+    const currentBayData = dataBay.find((b) => b.bayAmount === currentBay);
+    const currentBayHamHeight = currentBayData?.maxHoldTier || 0;
+
+    // Calculate the difference
+    return maxHamHeight - currentBayHamHeight;
   };
 
   //trạng thái contaier 20 or 40
@@ -827,9 +824,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           };
         }
         if (counterCnter === 0) {
-          showWarning(
-            t("errorNoContainerOrAssigned")
-          );
+          showWarning(t("errorNoContainerOrAssigned"));
         }
         if (foundItem?.poDischarge !== rowSelected[counterCnter]?.pod) {
           showWarning(
@@ -2752,50 +2747,68 @@ const BayContainer: React.FC<BayContainerProps> = ({
                       </div>
                     </div>
 
-                    {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
-                    <div className="modal-grid-horizontal nap__ham">
-                      {Array.from({ length: dataNap.rowNap }).map(
-                        (_, rowIndex) => {
-                          const rowHasSelectedOrBlockedCells = Array.from({
-                            length: dataNap.tierNap,
-                          }).some((_, tierIndex) => {
-                            const key = `${COVER}-${tierIndex}-${rowIndex}`;
-                            return (
-                              selectedDivsMap[selectedBay]?.has(key) ||
-                              blockedDivsMap[selectedBay]?.has(key)
-                            );
-                          });
+                    <div className="modal-grid-horizontal nap">
+                      {Array.from({ length: dataNap.tierNap }).map(
+                        (_, tierIndex) => {
+                          const selectedInTier = Array.from({
+                            length: dataNap.rowNap,
+                          })
+                            .map((_, rowIndex) => {
+                              const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                              return selectedDivsMap[selectedBay]?.has(key)
+                                ? rowIndex
+                                : -1;
+                            })
+                            .filter((index) => index !== -1);
 
-                          return rowHasSelectedOrBlockedCells ? (
-                            <div
-                              className="modal-column"
-                              key={`${COVER}-row-${rowIndex}`}
-                            >
-                              {Array.from({ length: dataNap.tierNap }).map(
-                                (_, tierIndex) => {
+                          const minSelected =
+                            selectedInTier.length > 0
+                              ? Math.min(...selectedInTier)
+                              : -1;
+                          const maxSelected =
+                            selectedInTier.length > 0
+                              ? Math.max(...selectedInTier)
+                              : -1;
+
+                          return (
+                            <div key={tierIndex} className="tier">
+                              {Array.from({ length: dataNap.rowNap }).map(
+                                (_, rowIndex) => {
                                   const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                                  const isSelected =
+                                    selectedDivsMap[selectedBay]?.has(key);
+                                  if (
+                                    !isSelected &&
+                                    (minSelected === -1 ||
+                                      rowIndex < minSelected ||
+                                      rowIndex > maxSelected)
+                                  ) {
+                                    return (
+                                      <div
+                                        key={rowIndex}
+                                        className="nap_ham"
+                                        style={{ display: "none" }}
+                                      ></div>
+                                    );
+                                  }
+
                                   return (
                                     <div
-                                      key={key}
-                                      className={`modal-cell_nap ${
-                                        selectedDivsMap[selectedBay]?.has(key)
-                                          ? "selected"
-                                          : "unselected"
+                                      key={rowIndex}
+                                      className={`nap_ham ${
+                                        isSelected ? "selected" : "unselected"
                                       }`}
                                     ></div>
                                   );
                                 }
                               )}
                             </div>
-                          ) : null;
+                          );
                         }
                       )}
                     </div>
 
-                    {/* Filtered Rows in Grid Hầm, matching Boong */}
-
                     {/* Filtered Rows in Grid Boong */}
-
                     <div className="tier-ham-main">
                       <div className="ham_title">H</div>
                       <div className="row-ham-main">
@@ -3373,7 +3386,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
                             }
                           )}
                         </div>
-                        <div className="row-ham">
+                        <div
+                          className="row-ham"
+                          style={{
+                            marginBottom: `${
+                              28 * 1.64 * getHamHeightDifference(selectedBay)
+                            }px`,
+                          }}
+                        >
                           {cBayHamRow[selectedBay] &&
                             Object.entries(cBayHamRow[selectedBay]).map(
                               ([rowIndex, value]) => (
@@ -3493,7 +3513,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
           onSelectShip={handleSelectShip}
         />
       )}
-      {isShipModalOpen && <div style={{ color: "red" }}>{t("modalDisplay")}</div>}
+      {isShipModalOpen && (
+        <div style={{ color: "red" }}>{t("modalDisplay")}</div>
+      )}
       <Modal
         title={t("warning")}
         open={open}

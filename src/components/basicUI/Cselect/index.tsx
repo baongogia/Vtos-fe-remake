@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
@@ -19,7 +20,7 @@ type MySelectProps = Pick<
   | "maxTagCount"
   | "maxTagPlaceholder"
 > & {
-  label?: string;
+  label?: any;
   activeLabelBgColor?: string;
 };
 
@@ -52,17 +53,22 @@ const Cselect: React.FC<MySelectProps> = ({
     <div
       className={`custom-select-container ${
         // isLabelFloating || defaultValue || isFocused ? "focused" : ""
-        isLabelFloating || (defaultValue !== undefined && defaultValue !== "" && defaultValue !== null) || isFocused ? "focused" : ""
+        isLabelFloating ||
+        (defaultValue !== undefined &&
+          defaultValue !== "" &&
+          defaultValue !== null) ||
+        isFocused
+          ? "focused"
+          : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && (
         <label
           className="floating-label"
           style={{
-            ...(isFocused || isLabelFloating || disabled
+            ...(isFocused || isLabelFloating
               ? { background: activeLabelBgColor }
               : { background: "transparent" }),
-              // : { background: "transparent" }),
           }}
         >
           {label}
