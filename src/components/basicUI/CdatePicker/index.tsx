@@ -50,7 +50,16 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
         disabled ? "disabled" : ""
       }`}
     >
-      {label && <label className="floating-label">{label}</label>}
+      {label && (
+        <label
+          style={{
+            backgroundColor: disabled ? "transparent" : "",
+          }}
+          className="floating-label"
+        >
+          {label}
+        </label>
+      )}
       <DatePicker
         defaultValue={defaultValue ? dayjs(defaultValue) : null}
         picker={picker}

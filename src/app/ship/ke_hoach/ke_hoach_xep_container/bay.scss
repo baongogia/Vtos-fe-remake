@@ -93,6 +93,7 @@
   .nap__ham {
     margin-right: 90px;
   }
+
   .row-boong-main {
     display: flex;
     flex-direction: column;
@@ -139,6 +140,9 @@
     font-size: 20px;
     font-weight: bold;
   }
+  .tier {
+    display: flex;
+  }
   .tier-item {
     margin-left: 40px;
     padding: 4px;
@@ -150,7 +154,6 @@
   }
   .modal-grid-horizontal {
     display: flex;
-
     gap: 2px;
   }
 
@@ -174,6 +177,7 @@
     height: 6px * 1.5;
     border: 1px solid #d9d9d9;
   }
+
   .modal-cell.danger,
   .modal-cell_nap.danger {
     border: 2px solid #c00202;
@@ -214,5 +218,24 @@
     background-color: #fff; /* Light color for unselected cells */
     border: none;
     margin-top: 2px;
+  }
+
+  .nap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-right: 85px;
+  }
+
+  .nap_ham {
+    width: 12px;
+    height: 9px;
+    border: 1px solid white;
+    margin-right: 2px;
+  }
+
+  .nap_ham.selected {
+    border: 1px solid gray;
   }
 }

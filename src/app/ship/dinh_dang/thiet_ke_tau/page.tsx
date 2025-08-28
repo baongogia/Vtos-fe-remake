@@ -273,8 +273,54 @@ function ShipDesign() {
       updateBayState(selectedBay, updatedData);
     }
 
+    // Update state for all pasted bays to ensure UI consistency
+    selectedBays.forEach((bay) => {
+      const bayData = updatedData.filter(
+        (data: SavedData) => data.cBay === bay
+      );
+      if (bayData.length > 0) {
+        // Update bay state for each pasted bay
+        const baySelectedDivs = new Set(
+          bayData
+            .filter(
+              (data) =>
+                data.cLoai === DECK ||
+                data.cLoai === HOLD ||
+                data.cLoai === COVER
+            )
+            .map((data) => data.position)
+        );
+        const bayBlockedDivs = new Set(
+          bayData
+            .filter((data) => data.cLoai === "block")
+            .map((data) => data.position)
+        );
+        const bayDangeredDivs = new Set(
+          bayData.filter((data) => data.cCntDg).map((data) => data.position)
+        );
+        const bayHighedDivs = new Set(
+          bayData.filter((data) => data.cCntHc).map((data) => data.position)
+        );
+        const baySnowedDivs = new Set(
+          bayData.filter((data) => data.cntRf).map((data) => data.position)
+        );
+
+        // Update global state if this is the currently selected bay
+        if (bay === selectedBay) {
+          setSelectedDivs(baySelectedDivs);
+          setBlockedDivs(bayBlockedDivs);
+          setDangeredDivs(bayDangeredDivs);
+          setHighedDivs(bayHighedDivs);
+          setSnowedDivs(baySnowedDivs);
+        }
+      }
+    });
+
     // Update configurations with the new data
     updateBayConfigurations(updatedData);
+    setShipDesignData(updatedData);
+    localStorage.setItem("ship-design", JSON.stringify(updatedData));
+    localStorage.setItem("ship-design-main", JSON.stringify(updatedData));
 
     // Ensure data persistence by updating loadedBays for pasted bays
     selectedBays.forEach((bay) => {
@@ -877,65 +923,56 @@ function ShipDesign() {
     );
   };
 
-  // useEffect(() => {
-  //   const allBayDataMain: SavedData[] = JSON.parse(
-  //     localStorage.getItem("ship-design-main") || "[]"
-  //   );
-  //   localStorage.setItem("ship-design", JSON.stringify(allBayDataMain));
+  // Load data from localStorage on component mount to restore pasted data
+  useEffect(() => {
+    try {
+      const savedData = localStorage.getItem("ship-design");
+      if (savedData) {
+        const parsedData = JSON.parse(savedData);
+        if (Array.isArray(parsedData) && parsedData.length > 0) {
+          // Update shipDesignData with saved data
+          setShipDesignData(parsedData);
 
-  //   const allBayData: SavedData[] = JSON.parse(
-  //     localStorage.getItem("ship-design") || "[]"
-  //   );
+          // Update configurations
+          updateBayConfigurations(parsedData);
 
-  //   if (allBayData.length > 0) {
-  //     const firstBay = allBayData[0].cBay;
-  //     setSelectedBay(firstBay); // Set the first bay as the selected bay on load
-  //     const selectedBayData = allBayData.filter(
-  //       (data) => data.cBay === firstBay
-  //     );
+          // Update loadedBays
+          const savedBays = Array.from(
+            new Set(parsedData.map((item: SavedData) => item.cBay))
+          );
+          setLoadedBays(savedBays);
 
-  //     setSelectedDivs(
-  //       new Set(
-  //         selectedBayData
-  //           .filter(
-  //             (data) =>
-  //               data.cLoai === DECK ||
-  //               data.cLoai === HOLD ||
-  //               data.cLoai === COVER
-  //           )
-  //           .map((data) => data.position)
-  //       )
-  //     );
-  //     setBlockedDivs(
-  //       new Set(
-  //         selectedBayData
-  //           .filter((data) => data.cLoai === "block")
-  //           .map((data) => data.position)
-  //       )
-  //     );
-  //     setDangeredDivs(
-  //       new Set(
-  //         selectedBayData
-  //           .filter((data) => data.cCntDg)
-  //           .map((data) => data.position)
-  //       )
-  //     );
-  //     setHighedDivs(
-  //       new Set(
-  //         selectedBayData
-  //           .filter((data) => data.cCntHc)
-  //           .map((data) => data.position)
-  //       )
-  //     );
-  //     setSnowedDivs(
-  //       new Set(
-  //         selectedBayData
-  //           .filter((data) => data.cntRf)
-  //           .map((data) => data.position)
-  //       )
-  //     );
-  //   }
-  // }, []);
+          // Update initialBayData
+          const bayDataMap = new Map();
+          parsedData.forEach((item: SavedData) => {
+            if (!bayDataMap.has(item.cBay)) {
+              bayDataMap.set(item.cBay, []);
+            }
+            bayDataMap.get(item.cBay).push(item);
+          });
+
+          const newInitialBayData = Array.from(bayDataMap.entries()).map(
+            ([bayAmount, fetchedBayData]) => ({
+              bayAmount,
+              fetchedBayData,
+            })
+          );
+          setInitialBayData(newInitialBayData);
+
+          // Update current bay state if selectedBay exists in saved data
+          if (selectedBay && savedBays.includes(selectedBay)) {
+            const currentBayData = parsedData.filter(
+              (item: SavedData) => item.cBay === selectedBay
+            );
+            updateBayState(selectedBay, currentBayData);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error loading data from localStorage:", error);
+    }
+  }, [selectedBay]);
+
   const createSavedDataEntry = (
     key: string,
     cLoai: string,
@@ -1853,9 +1890,6 @@ function ShipDesign() {
                             return (
                               <div
                                 key={rowIndex}
-                                // onClick={() =>
-                                //   handleDivClick(tierIndex, rowIndex, "nap_ham")
-                                // }
                                 onMouseDown={() => handleMouseDown(key)}
                                 onMouseMove={() => handleMouseMove(key)}
                                 onMouseUp={handleMouseUp}

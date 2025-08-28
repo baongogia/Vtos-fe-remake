@@ -1386,7 +1386,7 @@ export default function ContainerLoadingPlan() {
           overflow: "auto",
           borderRadius: 8,
           marginTop: 12,
-          height: "calc(100vh - 300px)",
+          height: "calc(100vh - 220px)",
           position: "relative",
           border: "1px solid #e8e8e8",
         }}
