@@ -283,6 +283,7 @@ const ChargeEmptyContainer: React.FC = () => {
       { field: "shipVoy", headerName: t("trip"), editable: true },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerName: t("containerNumber"),
         editable: true,
       },

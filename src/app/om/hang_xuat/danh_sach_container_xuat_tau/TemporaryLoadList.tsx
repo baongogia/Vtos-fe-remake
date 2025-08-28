@@ -723,6 +723,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     () => [
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         headerName: t("containerNumber"),
         editable: true,

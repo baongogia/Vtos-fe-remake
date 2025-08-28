@@ -93,6 +93,7 @@ const EmptyContTransVesselExport: React.FC = () => {
     () => [
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerName: t("containerNumber"),
         editable: true,
       },

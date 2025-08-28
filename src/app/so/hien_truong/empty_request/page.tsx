@@ -3,7 +3,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Card, Col, Input, Row, Select } from "antd";
+import { Button, Col, Input, Row, Select } from "antd";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
@@ -21,8 +21,6 @@ export default function page() {
   const [selectedValue, setSelectedValue] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [selectedContainer, setSelectedContainer] = useState<any>(null);
-  // const [blockValue, setBlockValue] = useState<string | null>(null);
-  // const [regionValue, setRegionValue] = useState<string | null>(null);
 
   dayjs.extend(utc);
   dayjs.extend(timezone);
@@ -59,17 +57,16 @@ export default function page() {
   };
 
   useEffect(() => {
-    console.log(selectedContainer);
   }, [selectedContainer]);
 
   const rowDataContainerDetail: any[] = [];
 
   const columnDefsContainerDetail: ColDef[] = [
-    { headerName: t("containerNumber"), field: "containerQuantity", width: 160 },
-    { headerName: t("status"), field: "TT", width: 130 },
-    { headerName: t("location"), field: "location", width: 140 },
-    { headerName: t("yardStock"), field: "unknow", width: 100 },
-    { headerName: t("destinationPort"), field: "fpod", width: 140 },
+    { headerName: t("containerNumber"), field: "containerQuantity"},
+    { headerName: t("status"), field: "TT" },
+    { headerName: t("location"), field: "location"},
+    { headerName: t("yardStock"), field: "unknow"},
+    { headerName: t("destinationPort"), field: "fpod"},
   ];
 
   const rowDataContainer = [
@@ -188,16 +185,11 @@ export default function page() {
   ];
 
   const columnDefsContainer: ColDef[] = [
-    { headerName: t("orderNumber"), field: "EIRNo", width: 160 },
-    { headerName: t("truckNumber"), field: "TruckNo", width: 150 },
+    { headerName: t("orderNumber"), field: "EIRNo"},
+    { headerName: t("truckNumber"), field: "TruckNo" },
     {
       headerName: t("time"),
       field: "TimeIn",
-      width: 100,
-      valueFormatter: (params) =>
-        params.value
-          ? dayjs.utc(params.value).tz("Asia/Ho_Chi_Minh").format("HH:mm")
-          : "",
     },
   ];
 
@@ -238,7 +230,9 @@ export default function page() {
                   columnDefs={columnDefsContainer}
                   gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                   rowSelection="single"
+                  showExportExcel={false}
                   columnFlex={1}
+                  maxRowsVisible={12}
                   onRowDoubleClicked={(event) =>
                     setSelectedContainer(event.data)
                   }
@@ -250,21 +244,17 @@ export default function page() {
       }
       content2={
         <div className="content_empty right-panel">
-          <Card
-            className="top card-top"
-            title={
-              <div className="top__title">
-                <h1>{t("orderNumberTitle")}: {selectedContainer?.EIRNo}</h1>
-              </div>
-            }
-          >
+          <div className="top">
+            <div className="top__title">
+              <h1>{t("orderNumberTitle")}: {selectedContainer?.EIRNo}</h1>
+            </div>
             <div className="top__content">
               <Row gutter={[16, 8]}>
-                <Col xs={12} sm={6} md={4} lg={4} xl={4} className="top__content--item">
+                <Col xs={12} sm={6} md={4} lg={4} xl={6} className="top__content--item">
                   <span>{t("operator")}: </span>
                   <span>{selectedContainer?.OprID}</span>
                 </Col>
-                <Col xs={12} sm={6} md={4} lg={4} xl={4} className="top__content--item">
+                <Col xs={12} sm={6} md={4} lg={4} xl={6} className="top__content--item">
                   <span>{t("size")}: </span>
                   <span>{selectedContainer?.ISO_SZTP}</span>
                 </Col>
@@ -282,8 +272,8 @@ export default function page() {
                 </Col>
               </Row>
             </div>
-          </Card>
-          <Card className="mid card-mid">
+          </div>
+          <div className="mid">
             <Row gutter={[16, 12]}>
               <Col xs={24} sm={12} md={6} lg={6} xl={6}>
                 <Input
@@ -331,7 +321,7 @@ export default function page() {
               </Col>
             </Row>
             <Row>
-              <Col span={24} style={{ marginTop: "10px" }}>
+              <Col span={24}>
                 <div className="aggrid-modern">
                   <AgGridComponent
                     rowData={rowDataContainerDetail || []}
@@ -339,6 +329,8 @@ export default function page() {
                     gridRef={gridRef as React.RefObject<AgGridReact<any>>}
                     rowSelection="single"
                     columnFlex={1}
+                    showExportExcel= {false}
+                    maxRowsVisible={5}
                     onRowDoubleClicked={(event) =>
                       setSelectedContainer(event.data)
                     }
@@ -346,42 +338,40 @@ export default function page() {
                 </div>
               </Col>
             </Row>
-          </Card>
-          <Card className="bot card-bot">
-            <Row style={{ height: "100%" }} gutter={[0, 12]}>
-              <Col xs={20} sm={20} md={20} lg={20} xl={20}>
-                <Row className="row">
-                  <Col span={24} className="textTitle">
-                    <span>{t("containerNumber")}: </span>
-                    <span>{selectedContainer?.containerNo}</span>
-                  </Col>
-                  <Col span={24} className="">
-                    <span>{t("containerPosition")}: </span>
-                    <span>{selectedContainer?.location}</span>
-                  </Col>
-                  <Col span={24} className="">
-                    <span>{t("equipment")}: </span>
-                    <span>{selectedContainer?.device}</span>
-                  </Col>
-                </Row>
-                <Row className="row">
-                  <Col span={24} className="text">
-                    <span>{t("notes")}: </span>
-                  </Col>
-                </Row>
+          </div>
+          <div className="bot">
+            <Row style={{ height: "100%" }} gutter={[16, 12]}>
+              <Col xs={8} sm={8} md={8} lg={8} xl={8}>
+                <div className="container-number-highlight">
+                  <span>{t("containerNumber")}: </span>
+                  <span>{selectedContainer?.containerNo}</span>
+                </div>
+                <div className="textTitle">
+                  <span>{t("notes")}: </span>
+                </div>
+              </Col>
+              <Col xs={12} sm={12} md={12} lg={12} xl={12}>
+                <div className="textTitle">
+                  <span>{t("containerPosition")}: </span>
+                  <span>{selectedContainer?.location}</span>
+                </div>
+                <div className="textTitle">
+                  <span>{t("equipment")}: </span>
+                  <span>{selectedContainer?.device}</span>
+                </div>
               </Col>
               <Col xs={4} sm={4} md={4} lg={4} xl={4}>
                 <Button
                   className="btn-confirm"
                   onClick={() => showError(t("pleaseDefineContainer"))}
-                  style={{ width: "100%", height: "100%" }}
+                  style={{ width: "100%", height: "80%" }}
                   type="primary"
                 >
                   <FaCheck fontSize="32" color="white" />
                 </Button>
               </Col>
             </Row>
-          </Card>
+          </div>
         </div>
       }
     />
