@@ -1,27 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import "./index.scss";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { showError } from "@/hooks/useNotification";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
-import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import CInputLabel from "@/components/basicUI/CInputLabel";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { getEDOManagement } from "@/services/billing/apti";
-import { showError} from "@/hooks/useNotification";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
 import { useSelector } from "react-redux";
-import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
-import { ChangedValue } from "@/model/dtoUpdate";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { AgGridReact } from "@ag-grid-community/react";
+import "./index.scss";
+import { getEDOManagement } from "@/services/billing/apti";
 
 interface FormValues {
   startDate: dayjs.Dayjs | null;
@@ -54,7 +58,6 @@ export default function EDOManagement() {
   console.log(changedValues);
   console.log(editedRows);
 
-
   const fetchDataCus = useCallback(
     async (
       currentPage: number,
@@ -63,7 +66,7 @@ export default function EDOManagement() {
       endDate?: dayjs.Dayjs | null,
       params?: string,
       oprCD?: string,
-      cntrNo?: string,
+      cntrNo?: string
     ) => {
       setLoading(true);
       let offset = currentPage - 1;
@@ -88,7 +91,9 @@ export default function EDOManagement() {
           });
 
         const toUtcStartOfDay = (d: dayjs.Dayjs) =>
-          new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
+          new Date(
+            Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)
+          ).toISOString();
         const fromDate = startDate ? toUtcStartOfDay(startDate) : "";
         const toDate = endDate ? toUtcStartOfDay(endDate) : "";
         const res = await getEDOManagement(
@@ -119,7 +124,7 @@ export default function EDOManagement() {
       params,
       values.oprCode,
       values.cntrNo
-        );
+    );
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -136,7 +141,9 @@ export default function EDOManagement() {
         },
       },
       {
-        field: "oprCD", headerName: t("oprCD"), editable: true,
+        field: "oprCD",
+        headerName: t("oprCD"),
+        editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "oprCD", params);
@@ -145,7 +152,11 @@ export default function EDOManagement() {
       { field: "localSztp", headerName: t("localSztp"), editable: true },
       { field: "isoSztp", headerName: t("isoSztp"), editable: true },
       { field: "bookAmount", headerName: t("quantityRegis"), editable: true },
-      { field: "stackingAmount", headerName: t("quantityIssued"), editable: false },
+      {
+        field: "stackingAmount",
+        headerName: t("quantityIssued"),
+        editable: false,
+      },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "cusName", headerName: t("owner"), editable: false },
       { field: "note", headerName: t("note"), editable: true },
@@ -169,7 +180,15 @@ export default function EDOManagement() {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues: any) => {
         if (!id) return prevChangedValues;
@@ -211,107 +230,104 @@ export default function EDOManagement() {
     [rowData]
   );
 
-   const onSelectionChanged = useCallback(() => {
-      // Cập nhật số lượng dòng được chọn
-      const selectedNodes = gridRef.current?.api.getSelectedNodes();
-      setRowSelected(selectedNodes ? selectedNodes.length : 0);
-    }, []);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
-    const onSave = useCallback(async () => {
-          // if (editedRows.length > 0) {
-          //   try {
-          //     if (changedValues.length > 0) {
-          //       await Promise.all(
-          //         changedValues.map(async (row: any) => {
-          //           // Lấy dữ liệu gốc hiện tại từ rowData (nếu có) và merge với phần changed
-          //           const original = rowData.find((r) => r.id === row.id) || {};
-          //           const merged = { ...original, ...(row.data || {}) };
-        
-          //           // Chuẩn hóa bookingContainers từ merged
-          //           const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
-          //             // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
-          //             cntrDetailId: String(b.cntrDetailId) ?? "",
-          //             assignedCont: b.assignedCont ?? b.cntrNo ?? "",
-          //             isAddCont: b.isAddCont,
-          //           }));
-        
-          //           // chuẩn hóa expDate -> ISO nếu có
-          //           let expDateIso: string | null = null;
-          //           if (merged.expDate) {
-          //             const d = new Date(merged.expDate);
-          //             if (!Number.isNaN(d.getTime())) expDateIso = d.toISOString();
-          //           }
-        
-          //           // Build payload theo yêu cầu
-          //           const payload: any = {
-          //             bookingNo: merged.bookingNo ?? "",
-          //             bookingContainers,
-          //             expDate: expDateIso,
-          //             oprCD: merged.oprCD ?? "",
-          //             localSztp: merged.localSztp ?? "",
-          //             isoSztp: merged.isoSztp ?? "",
-          //             bookAmount: Number(merged.bookAmount) || 0,
-          //             cargoType: merged.cargoType ?? "",
-          //             shipName: merged.shipName ?? merged.vesselName ?? "",
-          //             note: merged.note ?? "",
-          //             vesselName: merged.vesselName ?? "",
-          //             shipVoy: merged.shipVoy ?? "",
-          //             pol: merged.pol ?? "",
-          //             pod: merged.pod ?? "",
-          //             fpod: merged.fpod ?? "",
-          //             cmdCD: merged.cmdCode ?? merged.cmdCD ?? "",
-          //             temperature: merged.temperature ?? "",
-          //             dgCD: merged.dgCd ?? merged.dgCD ?? "",
-          //           };
-        
-          //           // Gọi API update với payload đã format
-          //           await updateEDOManagement(row.id, payload);
-          //         })
-          //       );
-        
-          //       showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
-          //     }
-        
-          //     // Sau khi save: cập nhật trạng thái UI giống trước
-          //     setRowData((prevRowData) =>
-          //       prevRowData.map((row) =>
-          //         editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
-          //           ? { ...row, isError: false, isSaved: true }
-          //           : row
-          //       )
-          //     );
-          //     setEditedRows([]);
-          //     setChangedValues([]);
-          //     await fetchDataCus(
-          //       currentPage,
-          // pageSize,
-          // startDate,
-          // endDate,
-          //       params,
-          //       form.getFieldValue("oprCode"),
-          //       form.getFieldValue("cntrNo"),
-          //     );
-          //     store.dispatch(clearAllItemErrors());
-          //   } catch (error: any) {
-          //     const errorMessage = error.response?.data?.message || error.message || "Unknown error";
-          //     showError(mes("save.error", { error: errorMessage }));
-          //   }
-          // } else {
-          //   showInfo(mes("info.noChanges"));
-          // }
-        }, [
-          // editedRows,
-          // mes,
-          // changedValues,
-          // fetchDataCus,
-          // params,
-          // rowData,
-          // currentPage,
-          // endDate,
-          // startDate,
-          // form,
-          // pageSize,
-        ]);
+  const onSave = useCallback(
+    async () => {
+      // if (editedRows.length > 0) {
+      //   try {
+      //     if (changedValues.length > 0) {
+      //       await Promise.all(
+      //         changedValues.map(async (row: any) => {
+      //           // Lấy dữ liệu gốc hiện tại từ rowData (nếu có) và merge với phần changed
+      //           const original = rowData.find((r) => r.id === row.id) || {};
+      //           const merged = { ...original, ...(row.data || {}) };
+      //           // Chuẩn hóa bookingContainers từ merged
+      //           const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
+      //             // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
+      //             cntrDetailId: String(b.cntrDetailId) ?? "",
+      //             assignedCont: b.assignedCont ?? b.cntrNo ?? "",
+      //             isAddCont: b.isAddCont,
+      //           }));
+      //           // chuẩn hóa expDate -> ISO nếu có
+      //           let expDateIso: string | null = null;
+      //           if (merged.expDate) {
+      //             const d = new Date(merged.expDate);
+      //             if (!Number.isNaN(d.getTime())) expDateIso = d.toISOString();
+      //           }
+      //           // Build payload theo yêu cầu
+      //           const payload: any = {
+      //             bookingNo: merged.bookingNo ?? "",
+      //             bookingContainers,
+      //             expDate: expDateIso,
+      //             oprCD: merged.oprCD ?? "",
+      //             localSztp: merged.localSztp ?? "",
+      //             isoSztp: merged.isoSztp ?? "",
+      //             bookAmount: Number(merged.bookAmount) || 0,
+      //             cargoType: merged.cargoType ?? "",
+      //             shipName: merged.shipName ?? merged.vesselName ?? "",
+      //             note: merged.note ?? "",
+      //             vesselName: merged.vesselName ?? "",
+      //             shipVoy: merged.shipVoy ?? "",
+      //             pol: merged.pol ?? "",
+      //             pod: merged.pod ?? "",
+      //             fpod: merged.fpod ?? "",
+      //             cmdCD: merged.cmdCode ?? merged.cmdCD ?? "",
+      //             temperature: merged.temperature ?? "",
+      //             dgCD: merged.dgCd ?? merged.dgCD ?? "",
+      //           };
+      //           // Gọi API update với payload đã format
+      //           await updateEDOManagement(row.id, payload);
+      //         })
+      //       );
+      //       showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+      //     }
+      //     // Sau khi save: cập nhật trạng thái UI giống trước
+      //     setRowData((prevRowData) =>
+      //       prevRowData.map((row) =>
+      //         editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
+      //           ? { ...row, isError: false, isSaved: true }
+      //           : row
+      //       )
+      //     );
+      //     setEditedRows([]);
+      //     setChangedValues([]);
+      //     await fetchDataCus(
+      //       currentPage,
+      // pageSize,
+      // startDate,
+      // endDate,
+      //       params,
+      //       form.getFieldValue("oprCode"),
+      //       form.getFieldValue("cntrNo"),
+      //     );
+      //     store.dispatch(clearAllItemErrors());
+      //   } catch (error: any) {
+      //     const errorMessage = error.response?.data?.message || error.message || "Unknown error";
+      //     showError(mes("save.error", { error: errorMessage }));
+      //   }
+      // } else {
+      //   showInfo(mes("info.noChanges"));
+      // }
+    },
+    [
+      // editedRows,
+      // mes,
+      // changedValues,
+      // fetchDataCus,
+      // params,
+      // rowData,
+      // currentPage,
+      // endDate,
+      // startDate,
+      // form,
+      // pageSize,
+    ]
+  );
 
   const handleQuicksearch = useCallback(
     (
@@ -327,7 +343,7 @@ export default function EDOManagement() {
           paginationSize,
           startDate,
           endDate,
-          undefined,
+          undefined
         );
         return;
       }
@@ -338,140 +354,133 @@ export default function EDOManagement() {
         columnDefs
       );
       setParams(params);
-      fetchDataCus(
-        currentPage,
-        paginationSize,
-        startDate,
-        endDate,
-        params,
-      );
+      fetchDataCus(currentPage, paginationSize, startDate, endDate, params);
     },
     []
   );
 
   return (
     <div className="edo-management-area">
-    <LayoutContent
-      layoutType={3}
-      content1={
-        <>
-          <Form form={form} onFinish={onFinish} className="form-container">
-            <Row gutter={[12, 16]}>
-
-              <Col span={6}>
-                <Form.Item
-                  name="dateRange"
-                //   rules={!selectedTemplate ? [{ required: true, message: `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}` }] : []}
-                >
-                  <CRangePicker
-                    placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
-                    style={{ width: "100%", height: "36px" }}
-                    format={"DD/MM/YYYY HH:mm:ss"}
-                    value={startDate && endDate ? [startDate, endDate] : null}
-                    onChange={(dates) => {
-                      if (dates && dates[0] && dates[1]) {
-                        setStartDate(dates[0]);
-                        setEndDate(dates[1]);
-                      } else {
-                        setStartDate(null);
-                        setEndDate(null);
-                      }
-                    }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item name="oprCode">
-                  <Cselect
-                    allowClear
-                    label={t("mauBieuCuocLabel")}
-                    // value={selectedTemplate}
-                    // onChange={handleTemplateChange}
-                    style={{ width: "100%", height: "36px" }}
-                  // options={templateOptions}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item name="cntrNo">
-                  <CInputLabel
-                    label={t("cntrNoSearch")}
-                    style={{ width: "100%", height: 36 }}
-                  // value={reference}
-                  // onChange={(e) => setReference(e.target.value)}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item>
-                  <Button
-                    className="query-btn"
-                    type="primary"
-                    style={{
-                      padding: "12px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      height: "36px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                    }}
-                    htmlType="submit"
+      <LayoutContent
+        layoutType={3}
+        content1={
+          <>
+            <Form form={form} onFinish={onFinish} className="form-container">
+              <Row gutter={[12, 16]}>
+                <Col span={6}>
+                  <Form.Item
+                    name="dateRange"
+                    //   rules={!selectedTemplate ? [{ required: true, message: `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}` }] : []}
                   >
-                    <AiOutlineLoading3Quarters
-                      size={20}
-                      className="loading-icon"
+                    <CRangePicker
+                      placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
+                      style={{ width: "100%", height: "36px" }}
+                      format={"DD/MM/YYYY HH:mm:ss"}
+                      value={startDate && endDate ? [startDate, endDate] : null}
+                      onChange={(dates) => {
+                        if (dates && dates[0] && dates[1]) {
+                          setStartDate(dates[0]);
+                          setEndDate(dates[1]);
+                        } else {
+                          setStartDate(null);
+                          setEndDate(null);
+                        }
+                      }}
                     />
-                    {t("truyVan")}
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-        </>
-      }
-      content2={
-        <>
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            onCellValueChanged={onCellValueChanged}
-            onSelectionChanged={onSelectionChanged}
-            onQuicksearch={handleQuicksearch}
-            // onFillChanges={fillChangesHandler}
-            gridRef={gridRef}
-            maxRowsVisible={11.5}
-            loading={loading}
-            pagination={true}
-            total={total}
-            paginationPageSize={pageSize}
-            onChangePage={(currentPage, pageSize) => {
-              setCurrentPage(currentPage);
-              setPageSize(pageSize);
-              fetchDataCus(
-                currentPage,
-                pageSize,
-                startDate,
-                endDate,
-                params,
-                form.getFieldValue("oprCode"),
-                form.getFieldValue("cntrNo"),
-              );
-            }}
-            showSearch={true}
-            showActionButtons={true}
-            actionButtonsProps={{
-              onSave: onSave,
-              // onDelete: deleteRow,
-              // onModalOk: handleModalOk,
-              rowSelected,
-              showAddRowsModal: true,
-              modalInitialCount: 1,
-            }}
-          />
-        </>
-      }
-    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="oprCode">
+                    <Cselect
+                      allowClear
+                      label={t("mauBieuCuocLabel")}
+                      // value={selectedTemplate}
+                      // onChange={handleTemplateChange}
+                      style={{ width: "100%", height: "36px" }}
+                      // options={templateOptions}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item name="cntrNo">
+                    <CInputLabel
+                      label={t("cntrNoSearch")}
+                      style={{ width: "100%", height: 36 }}
+                      // value={reference}
+                      // onChange={(e) => setReference(e.target.value)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item>
+                    <Button
+                      className="query-btn"
+                      type="primary"
+                      style={{
+                        padding: "12px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        height: "36px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                      }}
+                      htmlType="submit"
+                    >
+                      <AiOutlineLoading3Quarters
+                        size={20}
+                        className="loading-icon"
+                      />
+                      {t("truyVan")}
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </>
+        }
+        content2={
+          <>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
+              onQuicksearch={handleQuicksearch}
+              // onFillChanges={fillChangesHandler}
+              gridRef={gridRef}
+              maxRowsVisible={11.5}
+              loading={loading}
+              pagination={true}
+              total={total}
+              paginationPageSize={pageSize}
+              onChangePage={(currentPage, pageSize) => {
+                setCurrentPage(currentPage);
+                setPageSize(pageSize);
+                fetchDataCus(
+                  currentPage,
+                  pageSize,
+                  startDate,
+                  endDate,
+                  params,
+                  form.getFieldValue("oprCode"),
+                  form.getFieldValue("cntrNo")
+                );
+              }}
+              showSearch={true}
+              showActionButtons={true}
+              actionButtonsProps={{
+                onSave: onSave,
+                // onDelete: deleteRow,
+                // onModalOk: handleModalOk,
+                rowSelected,
+                showAddRowsModal: true,
+                modalInitialCount: 1,
+              }}
+            />
+          </>
+        }
+      />
     </div>
   );
 }
