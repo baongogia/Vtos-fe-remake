@@ -13,25 +13,26 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
 import Cselect from "@/components/basicUI/Cselect";
 import {
   getEmptyReturnLocation,
   getTransshipment,
 } from "@/services/selectTableApi";
+import ContainerGrid from "./ContainerInFo";
 
 // Add ref type
 export interface FilterRef {
   submitForm: () => void;
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
+  resetForm: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ setContainerListData, excludedIds }, ref) => {
+  ({ disabled = false, setContainerListData, excludedIds }, ref) => {
     const t = useTranslations("UnloadCont");
-  const [form] = Form.useForm();
+    const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
@@ -92,7 +93,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       setIsContainerModalVisible(true);
     };
 
-
     const handleContainerModalClose = () => {
       setIsContainerModalVisible(false);
       setSelectedContainers([]); // Reset selected containers when closing
@@ -137,6 +137,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return false;
         }
       },
+      resetForm: () => {
+        form.resetFields();
+        setShowBargeInput(false);
+        setSelectedContainers([]);
+        setContainerItems(undefined);
+      },
     }));
 
     // Add form submit handler
@@ -164,6 +170,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         console.error("Error fetching container data:", error);
       }
     };
+    const handleBookingEnter = () => {
+      const bookingNumber = form.getFieldValue("bookingNumber");
+      if (bookingNumber?.trim()) {
+        setIsContainerModalVisible(true);
+      }
+    };
 
     // Khi containerItems thay đổi, tự động thêm vào selectedContainers, ContainerList và check dòng
     useEffect(() => {
@@ -181,13 +193,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }
     }, [containerItems, setContainerListData]);
 
-  return (
+    return (
       <>
         <Form
           form={form}
           layout="vertical"
           className="order-form"
           onFinish={handleFormSubmit}
+          disabled={disabled}
           initialValues={{
             orderDate: dayjs(),
             returnDeadline: dayjs(),
@@ -195,9 +208,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
           }}
         >
-      <Card
+          <Card
             className="order-info-card"
-            title= {t("titleContEmpty")}
+            title={t("titleContEmpty")}
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
@@ -223,28 +236,30 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("deliveryOrder")} />
                     </Form.Item>
                   </Col>
-                    <>
-                      <Col span={12}>
-                        <Form.Item name="bookingNumber">
-                          <CInputLabel
-                            label={
-                              <>
-                                {t("bookingNumber")}<span style={{ color: "red", marginLeft: "4px" }}>*</span>
-                              </>
-                            }
-                          />
-                        </Form.Item>
-                      </Col>
-                    </>
+                  <>
+                    <Col span={12}>
+                      <Form.Item name="bookingNumber">
+                        <CInputLabel
+                          onPressEnter={handleBookingEnter}
+                          label={
+                            <>
+                              {t("bookingNumber")}
+                              <span style={{ color: "red", marginLeft: "4px" }}>
+                                *
+                              </span>
+                            </>
+                          }
+                        />
+                      </Form.Item>
+                    </Col>
+                  </>
                   <Col span={12}>
                     <Form.Item name="containerNumber">
                       <CInputLabel
                         label={t("containerNumber")}
-                        
                         placeholder={t("containerNumberPlaceholder")}
                         allowClear
                         onPressEnter={handleAddContainer}
-                        
                         suffix={
                           <IoSearchOutline
                             size={20}
@@ -259,26 +274,20 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               </Col>
               <Col span={24}>
                 <Row gutter={6}>
-                <Col span={12}>
-                    <Form.Item
-                      name="orderDate"
-                    >
-                <CdatePicker
+                  <Col span={12}>
+                    <Form.Item name="orderDate">
+                      <CdatePicker
                         allowClear
-                        label={
-                          <>
-                            {t("orderDate")}
-                          </>
-                        }
-                  style={{ width: "100%", height: 36 }}
-                  showTime
-                  format="DD/MM/YYYY HH:mm:ss"
+                        label={<>{t("orderDate")}</>}
+                        style={{ width: "100%", height: 36 }}
+                        showTime
+                        format="DD/MM/YYYY HH:mm:ss"
                         disabledDate={(current) =>
                           current && current < dayjs().startOf("day")
                         }
-                />
-              </Form.Item>
-            </Col>
+                      />
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item
                       name="cutoffTime"
@@ -286,7 +295,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         { required: true, message: t("cutoffTimeRequired") },
                       ]}
                     >
-                <CdatePicker
+                      <CdatePicker
                         allowClear
                         label={
                           <>
@@ -296,15 +305,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                             </span>
                           </>
                         }
-                  style={{ width: "100%", height: 36 }}
-                  showTime
-                  format="DD/MM/YYYY HH:mm:ss"
+                        style={{ width: "100%", height: 36 }}
+                        showTime
+                        format="DD/MM/YYYY HH:mm:ss"
                         disabledDate={(current) =>
                           current && current < dayjs().startOf("day")
                         }
-                />
-              </Form.Item>
-            </Col>
+                      />
+                    </Form.Item>
+                  </Col>
                 </Row>
               </Col>
               <Col span={24}>
@@ -337,51 +346,51 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                             </span>
                           </>
                         }
-                />
-              </Form.Item>
-            </Col>
+                      />
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item name="idNumber">
                       <CInputLabel label={t("idNumber")} />
-              </Form.Item>
-            </Col>
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item name="representativeName">
                       <CInputLabel label={t("representativeName")} />
-              </Form.Item>
-            </Col>
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item name="email">
-                <CInputLabel label={t("email")} />
-              </Form.Item>
-            </Col>
+                      <CInputLabel label={t("email")} />
+                    </Form.Item>
+                  </Col>
                   <Col span={24}>
                     <Form.Item name="note">
                       <CInputLabel label={t("note")} />
-              </Form.Item>
-            </Col>
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item name="transshipment">
                       <Cselect
                         showSearch
                         label={t("transshipment")}
                         options={selectTransitOptions}
-                />
-              </Form.Item>
-            </Col>
+                      />
+                    </Form.Item>
+                  </Col>
                   <Col span={12}>
                     <Form.Item name="port">
-                <Cselect
+                      <Cselect
                         showSearch
                         label={t("port")}
                         options={selectRelocationOptions}
-                />
-              </Form.Item>
-            </Col>
+                      />
+                    </Form.Item>
+                  </Col>
 
                   <Col span={24}>
                     <Divider
-        style={{
+                      style={{
                         color: "orange",
                         fontWeight: "bold",
                         borderColor: "orange",
@@ -396,7 +405,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         {t("barge")}
                       </CcheckBox>
                     </Form.Item>
-            </Col>
+                  </Col>
                   <Col span={18}>
                     <Form.Item name="bargeInfo">
                       <InputBarge
@@ -404,11 +413,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         disabled={!showBargeInput}
                       />
                     </Form.Item>
-            </Col>
-          </Row>
-        </Col>
+                  </Col>
+                </Row>
+              </Col>
             </Row>
-      </Card>
+          </Card>
         </Form>
 
         <Modal
@@ -437,7 +446,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         >
           <ContainerGrid
             excludedIds={excludedIds}
-            soVanDon={form.getFieldValue("billOfLading")}
+            bookingNumber={form.getFieldValue("bookingNumber")}
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
             onLoadingChange={handleContainerLoadingChange}

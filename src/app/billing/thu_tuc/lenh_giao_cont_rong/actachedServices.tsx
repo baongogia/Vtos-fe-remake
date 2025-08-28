@@ -93,6 +93,8 @@ export default function ActachedServices({
   }, [containerListData]);
 
   const t = useTranslations("UnloadCont");
+
+  // Hàm tạo payload với thông tin feeContainerMapping được thêm vào containerListData
   const createPayload = useCallback(() => {
     const filterFormValues =
       filterRef && typeof filterRef !== "function"
@@ -141,13 +143,16 @@ export default function ActachedServices({
       : selectedPayer?.isOther
       ? "DIF"
       : "";
+
     const payload = {
       issueDate: dayjs().toISOString(),
-      expDate: filterFormValues.cutoffTime || "",
-      oprExpDate: filterFormValues.freeTimeForContainer || "",
+      expDate: filterFormValues.cutoffTime.toISOString() || "",
+      oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
       isReturnEmpty: filterFormValues.isEmptyReturn || false,
       retLocation: filterFormValues.emptyReturnLocation || "",
-      retExpDate: filterFormValues.returnDeadline || "",
+      retExpDate: !filterFormValues.isEmptyReturn
+        ? ""
+        : filterFormValues.returnDeadline.toISOString(),
       do: filterFormValues.deliveryOrder || "",
       noteTrare: filterFormValues.emptyReturnNote || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
@@ -167,13 +172,6 @@ export default function ActachedServices({
       taxCode: selectedPayer?.vatCode || "",
       payerType: payerType,
       paymentType: paymentType,
-      cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
-      dMethodCD: hasBargeInfo
-        ? filterFormValues.phuongan?.split("/")[3]
-        : filterFormValues.phuongan?.split("/")[2],
-
-      bargeCd: filterFormValues.bargeCode || "",
-      cntrClass: filterFormValues.phuongan?.split("/")[0] || "",
       listCont: updatedContainerListData, // Sử dụng containerListData đã được cập nhật
     };
     console.log("Payload created:", payload);
@@ -187,9 +185,9 @@ export default function ActachedServices({
   }, [selectedPayer, paymentType, filterRef, feeContainerMapping]);
 
   // Hàm gọi API tính cước
-  const fetchFeeCalculation = useCallback(async (payload: any) => {
+  const fetchFeeCalculation = useCallback(async () => {
     try {
-      const response = await getFindAttachServices(payload.cjModeCD);
+      const response = await getFindAttachServices("LAYN");
       setFeeData((prev) => {
         const newData = response.data?.data || [];
         // Giữ lại trạng thái checkbox/quantity nếu có
@@ -210,8 +208,8 @@ export default function ActachedServices({
   // Effect để tự động gọi API khi selectedPayer thay đổi
   useEffect(() => {
     if (selectedPayer && containerListData.length > 0) {
-      const payload = createPayload();
-      fetchFeeCalculation(payload);
+      createPayload();
+      fetchFeeCalculation();
     }
   }, [
     selectedPayer,
@@ -632,7 +630,7 @@ export default function ActachedServices({
                 gridRef={gridRef}
                 rowData={feeData}
                 columnDefs={columnDefs}
-                maxRowsVisible={1}
+                maxRowsVisible={3}
                 columnFlex={1}
                 rowSelection="multiple"
                 showActionButtons={false}

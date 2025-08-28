@@ -13,7 +13,7 @@ interface ContainerGridProps {
   isVisible: boolean;
   onSelectRows?: (selectedRows: ContainerData[]) => void;
   excludedIds?: string[];
-  soVanDon?: string | null | undefined;
+  bookingNumber?: string | null | undefined;
   onLoadingChange?: (loading: boolean) => void;
   containerItems?: ContainerData;
 }
@@ -22,7 +22,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   isVisible,
   onSelectRows,
   excludedIds = [],
-  soVanDon,
+  bookingNumber,
   onLoadingChange,
   containerItems,
 }) => {
@@ -33,7 +33,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   const [loading, setLoading] = useState(false);
 
   const fetchContainerData = async () => {
-    if (!soVanDon?.trim()) {
+    if (!bookingNumber?.trim()) {
       setServices([]);
       return;
     }
@@ -43,9 +43,9 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       onLoadingChange?.(true);
       const searchFilter: any = [];
       searchFilter.push({
-        key: "blNo",
+        key: "bookingNo",
         type: FilterOperationType.Eq,
-        value: soVanDon.trim(),
+        value: bookingNumber.trim(),
       });
       const res = await getContainerData(searchFilter);
       setServices(res.data.data || []);
@@ -59,10 +59,8 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   };
 
   useEffect(() => {
-    if (soVanDon?.trim()) {
-      fetchContainerData();
-    }
-  }, [soVanDon]);
+    fetchContainerData();
+  }, [bookingNumber]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(

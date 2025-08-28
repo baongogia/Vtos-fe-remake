@@ -154,7 +154,7 @@ export const getALlGateList = () => {
 export const getReprintData = (
   searchFilter: SearchFilter[] = [],
   fromDate?: string,
-  toDate?: string,
+  toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/so/gate/re-print${queryString}`;
@@ -167,8 +167,12 @@ export const getReprintData = (
   return api.get(url);
 };
 
-export const getListContainerByGate = (cntrNo?: string) => {
-  let url = "/v1/so/gate/list-container";
+export const getListContainerByGate = (
+  searchFilter: SearchFilter[] = [],
+  cntrNo?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/so/gate/list-container${queryString}`;
   if (cntrNo) {
     url += `?cntrNo=${cntrNo}`;
   }

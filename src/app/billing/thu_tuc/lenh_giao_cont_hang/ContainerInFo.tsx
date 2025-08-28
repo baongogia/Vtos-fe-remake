@@ -15,18 +15,20 @@ interface ContainerGridProps {
   isVisible: boolean;
   onSelectRows?: (selectedRows: ContainerData[]) => void;
   excludedIds?: string[];
-  soVanDon?: string | null | undefined;
+  blBk?: string | null | undefined;
   onLoadingChange?: (loading: boolean) => void;
   containerItems?: ContainerData;
+  giaoContHangXuat?: boolean; // Thêm prop để xác định nhập hay xuất
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
   isVisible,
   onSelectRows,
   excludedIds = [],
-  soVanDon,
+  blBk,
   onLoadingChange,
   containerItems,
+  giaoContHangXuat = false,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -35,7 +37,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   const [loading, setLoading] = useState(false);
 
   const fetchContainerData = async () => {
-    if (!soVanDon?.trim()) {
+    if (!blBk?.trim()) {
       setServices([]);
       return;
     }
@@ -44,16 +46,20 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       setLoading(true);
       onLoadingChange?.(true);
       const searchFilter: any = [];
+
       searchFilter.push({
-        key: "blNo",
-        type: FilterOperationType.Eq,
-        value: soVanDon.trim(),
+        key: giaoContHangXuat ? "bookingNo" : "blNo",
+        type: FilterOperationType.EqString,
+        value: blBk.trim(),
       });
-      const res = await getContainerData(searchFilter);
+
+      const res = await getContainerData(searchFilter, giaoContHangXuat);
       if (res.data.data.length === 0) {
         setServices([]);
         showWarning(
-          `Số vận đơn [${soVanDon.trim()}] không đủ điều kiện làm lệnh!`
+          giaoContHangXuat
+            ? `Số booking [${blBk?.trim() ?? ""}] không đủ điều kiện làm lệnh!`
+            : `Số vận đơn [${blBk?.trim() ?? ""}] không đủ điều kiện làm lệnh!`
         );
         return;
       }
@@ -65,7 +71,13 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         if (allChecked) {
           setServices([]);
           showWarning(
-            `Toàn bộ container thuộc số vận đơn [${soVanDon.trim()}] đang bị giữ tại Cảng!`
+            giaoContHangXuat
+              ? `Toàn bộ container thuộc booking [${
+                  blBk?.trim() ?? ""
+                }] đang bị giữ tại Cảng!`
+              : `Toàn bộ container thuộc số vận đơn [${
+                  blBk?.trim() ?? ""
+                }] đang bị giữ tại Cảng!`
           );
           return;
         }
@@ -81,10 +93,8 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   };
 
   useEffect(() => {
-    if (soVanDon?.trim()) {
-      fetchContainerData();
-    }
-  }, [soVanDon]);
+    fetchContainerData();
+  }, [blBk, giaoContHangXuat]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(

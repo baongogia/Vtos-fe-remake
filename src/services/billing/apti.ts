@@ -18,10 +18,11 @@ import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
+  nhapXuat: boolean = false,
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/thu-tuc/lenh-giao-cont-hang/thong-tin-van-don${queryString}&giaoContHangXuat=false`;
+  let url = `/v1/billing/thu-tuc/lenh-giao-cont-hang/thong-tin-van-don${queryString}&giaoContHangXuat=${nhapXuat}`;
   if (params !== undefined) {
     url += `&${params}`;
   }
@@ -81,7 +82,9 @@ export const deleteBooking = (id: string) => {
 
 export const getBookingContainerTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/billing/thu-tuc/booking/assignable-container${queryString}`);
+  return api.get(
+    `/v1/billing/thu-tuc/booking/assignable-container${queryString}`
+  );
 };
 
 // Lenh ha cont rong
