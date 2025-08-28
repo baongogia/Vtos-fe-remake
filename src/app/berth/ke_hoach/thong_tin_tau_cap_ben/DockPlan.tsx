@@ -38,6 +38,12 @@ const DockPlan: React.FC<DockPlanProps> = ({ shipKey, operator }) => {
         berthDate: data.berthDate ? dayjs(data.berthDate) : undefined,
         atw: data.atw ? dayjs(data.atw) : undefined,
         atcd: data.atcd ? dayjs(data.atcd) : undefined,
+        topTier: data.topTier === null || data.topTier === "null" ? "0" : data.topTier,
+        disQty: data.disQty === null || data.disQty === "null" ? "0" : data.disQty,
+        loadQty: data.loadQty === null || data.loadQty === "null" ? "0" : data.loadQty,
+        shiftQty: data.shiftQty === null || data.shiftQty === "null" ? "0" : data.shiftQty,
+        bbQty: data.bbQty === null || data.bbQty === "null" ? "0" : data.bbQty,
+        tsQty: data.tsQty === null || data.tsQty === "null" ? "0" : data.tsQty,
       };
       form.setFieldsValue(formattedData);
       if (data <= 0) {
