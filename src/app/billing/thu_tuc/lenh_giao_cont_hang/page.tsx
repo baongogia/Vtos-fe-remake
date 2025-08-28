@@ -238,27 +238,9 @@ export default function DeliveryOrderContainer() {
     };
   }, []);
 
-  const mapPrintItemsToLiftData = useCallback((items: PrintOrderItem[]) => {
-    if (!items || items.length === 0) return null;
-    const f = items[0];
-
-    const is20 = (sz?: string | null) => (sz ?? "").startsWith("2");
-    const is40 = (sz?: string | null) => (sz ?? "").startsWith("4");
-    const isEmpty = (fe?: string | null) => (fe ?? "").toUpperCase() === "E";
-
-    const counts = items.reduce(
-      (acc, it) => {
-        if (is20(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong20 += 1;
-          else acc.hang20 += 1;
-        } else if (is40(it.isoSztp)) {
-          if (isEmpty(it.status)) acc.rong40 += 1;
-          else acc.hang40 += 1;
-        }
-        return acc;
-      },
-      { rong20: 0, rong40: 0, hang20: 0, hang40: 0 }
-    );
+  const mapPrintItemsToLiftData = useCallback((items: PrintOrderResponse) => {
+    if (!items || items.orders.length === 0) return null;
+    const f = items.orders[0];
 
     const paymentLabel =
       (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
@@ -289,8 +271,8 @@ export default function DeliveryOrderContainer() {
         chuyenBayDau: f.imExVoy || "",
         ngayKetThuc: dayjs(f.berthDate).format("DD/MM/YYYY HH:mm") || "",
       },
-      thongTinContainer: counts,
-      containers: items.map((it) => ({
+      thongTinContainer: items.containerCount,
+      containers: items.orders.map((it) => ({
         container: it.cntrNo || "",
         szTp: it.isoSztp || "",
         fe: (it.status || "").toUpperCase(),
@@ -341,13 +323,11 @@ export default function DeliveryOrderContainer() {
     (async () => {
       try {
         const res = await getPrintOrder(orderCode);
-        const payload: PrintOrderResponse | PrintOrderItem[] = res.data;
-        const items: PrintOrderItem[] = Array.isArray(payload)
-          ? payload
-          : payload?.orders || [];
+        const payload: PrintOrderResponse = res.data;
+        const mapped = mapPrintItemsToOrderData(payload.orders);
+        console.log("Mapped Order Data:", mapped);
 
-        const mapped = mapPrintItemsToOrderData(items);
-        const mappedLift = mapPrintItemsToLiftData(items);
+        const mappedLift = mapPrintItemsToLiftData(payload);
         setOrderPrintData(mapped);
         setLiftData(mappedLift);
       } catch (error) {

@@ -3,6 +3,8 @@
 "use client";
 import React from "react";
 import "./TemplateOrderLift.scss";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/RootReducer";
 
 interface ContainerLiftInfo {
   container: string;
@@ -101,6 +103,7 @@ const TemplateOrderLift = React.forwardRef<
     containers = [],
     nguoiPhatHanh = "",
   } = data;
+  const { userProfile } = useSelector((state: RootState) => state.auth);
 
   return (
     <div ref={ref} className="template-order-container">
@@ -211,7 +214,9 @@ const TemplateOrderLift = React.forwardRef<
           <div className="ship-column">
             <div className="form-field">
               <span className="field-label">Phát hành bởi:</span>
-              <span className="field-value">{phatHanhBoi}</span>
+              <span className="field-value">
+                {userProfile?.fullName || phatHanhBoi}
+              </span>
             </div>
           </div>
           <div className="ship-column">

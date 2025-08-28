@@ -37,6 +37,8 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   const [loading, setLoading] = useState(false);
 
   const fetchContainerData = async () => {
+    console.log("Fetching container data for blBk:", blBk);
+
     if (!blBk?.trim()) {
       setServices([]);
       return;
@@ -93,8 +95,10 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   };
 
   useEffect(() => {
-    fetchContainerData();
-  }, [blBk, giaoContHangXuat]);
+    if (isVisible) {
+      fetchContainerData();
+    }
+  }, [blBk, giaoContHangXuat, isVisible]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(
