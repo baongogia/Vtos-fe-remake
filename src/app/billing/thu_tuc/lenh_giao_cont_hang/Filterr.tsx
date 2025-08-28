@@ -166,6 +166,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
       resetForm: () => {
         form.resetFields();
+        form.setFieldsValue({ billOfLading: "" });
+        form.setFieldsValue({ bookingNumber: "" });
         setShowBargeInput(false);
         setIsExportContainer(false);
         setShowEmptyReturnFields(false);
