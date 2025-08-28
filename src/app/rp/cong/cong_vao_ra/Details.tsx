@@ -47,6 +47,7 @@ function Detail({
       {
         headerName: t("containerNumber"),
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         pinned: "left" as const,
       },
       { headerName: t("orderNumber"), field: "eirNo", pinned: "left" as const },

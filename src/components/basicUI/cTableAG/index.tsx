@@ -1796,6 +1796,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
 
+  const pageSizeOptions = useMemo(() => {
+    const baseOptions = ["20", "50", "100", "500", "1000"];
+    const apiTotal = typeof total === "number" ? total : rowData.length;
+    if (apiTotal > 1000) {
+      const roundedToThousand = Math.ceil(apiTotal / 1000) * 1000;
+      return [...baseOptions, String(roundedToThousand)];
+    }
+    return baseOptions;
+  }, [total, rowData.length]);
+
   useEffect(() => {
     firstQuicksearchRef.current += 1;
     if (firstQuicksearchRef.current <= 2) {
@@ -2060,16 +2070,30 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
               page: "",
               prev_page: t("prev_page"),
               next_page: t("next_page"),
-              // prev_5: "5 trang trước",
-              // next_5: "5 trang sau",
-              // prev_3: "3 trang trước",
             }}
             showQuickJumper
-            pageSizeOptions={["20", "50", "100", "500", "1000"]}
+            pageSizeOptions={pageSizeOptions}
             showTotal={(total, range) =>
               `${range[0]}-${range[1]} / ${total} ${t("totalRow")}`
             }
           />
+        )}
+        {!pagination && (
+          <div>
+            {(() => {
+              const resolvedTotal =
+                typeof total === "number" && total > 0
+                  ? total
+                  : isFiltered
+                  ? filteredData.length
+                  : rowData.length;
+              return (
+                <div style={{ fontWeight: "bold" }}>
+                  {`${t("totalRow")}: ${resolvedTotal} `}
+                </div>
+              );
+            })()}
+          </div>
         )}
       </div>
 

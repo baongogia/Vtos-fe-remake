@@ -3,9 +3,12 @@
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
+import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerData } from "@/services/billing/apti";
+import { getContainerDataBooking } from "@/services/billing/apti";
+import { getTransshipment } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Card, Col, Divider, Form, Modal, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
@@ -13,13 +16,8 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import { FilterProps } from "./indexProp";
-import Cselect from "@/components/basicUI/Cselect";
-import {
-  getEmptyReturnLocation,
-  getTransshipment,
-} from "@/services/selectTableApi";
 import ContainerGrid from "./ContainerInFo";
+import { FilterProps } from "./indexProp";
 
 // Add ref type
 export interface FilterRef {
@@ -44,9 +42,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const [selectTransitOptions, setSelectTransitOptions] = useState<
       { label: string; value: string }[]
     >([]);
-    const [selectRelocationOptions, setSelectRelocationOptions] = useState<
-      { label: string; value: string }[]
-    >([]);
 
     const handleSelectBarge = (barge: any) => {
       form.setFieldsValue({
@@ -62,8 +57,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const fetchFiter = async () => {
       try {
         const searchFilter: any = [];
-        const resRelocation = await getEmptyReturnLocation(searchFilter);
-        setSelectRelocationOptions(resRelocation.data.data);
         const resTRransit = await getTransshipment(searchFilter);
         setSelectTransitOptions(resTRransit.data.data);
       } catch (error) {
@@ -145,12 +138,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
     }));
 
-    // Add form submit handler
-    const handleFormSubmit = (values: any) => {
-      console.log("Form submitted with values:", values);
-      // Handle form submission logic here
-    };
-
     const handleAddContainer = async () => {
       try {
         const cntrNo = form.getFieldValue("containerNumber");
@@ -163,9 +150,31 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           type: FilterOperationType.Eq,
           value: cntrNo.trim(),
         });
-        const res = await getContainerData(searchFilter);
-        setContainerItems(res.data.data?.[0]);
-        form.setFieldsValue({ billOfLading: res.data.data?.[0].blNo });
+        const res = await getContainerDataBooking(searchFilter);
+        const dataMain = res.data.data;
+        if (!dataMain) {
+          showWarning(
+            `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
+          );
+          return;
+        }
+        if (dataMain) {
+          //kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
+          const allChecked = dataMain.cntrDetail.every(
+            (item: any) => item.terHoldCHK === true
+          );
+          if (allChecked) {
+            showWarning(
+              `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
+            );
+            return;
+          }
+          if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
+            showWarning(`Booking này đã hết số lượng đặt chỗ!`);
+            return;
+          }
+        }
+        setContainerItems(dataMain?.cntrDetail[0]);
       } catch (error) {
         console.error("Error fetching container data:", error);
       }
@@ -199,7 +208,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           form={form}
           layout="vertical"
           className="order-form"
-          onFinish={handleFormSubmit}
           disabled={disabled}
           initialValues={{
             orderDate: dayjs(),
@@ -369,21 +377,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("note")} />
                     </Form.Item>
                   </Col>
-                  <Col span={12}>
+                  <Col span={24}>
                     <Form.Item name="transshipment">
                       <Cselect
                         showSearch
                         label={t("transshipment")}
                         options={selectTransitOptions}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item name="port">
-                      <Cselect
-                        showSearch
-                        label={t("port")}
-                        options={selectRelocationOptions}
                       />
                     </Form.Item>
                   </Col>

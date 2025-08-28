@@ -600,6 +600,7 @@ function PlugUnPlugReeferContainer() {
         field: "cntrNo",
         headerName: t("containerNo"),
         editable: true,
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";

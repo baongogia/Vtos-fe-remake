@@ -314,17 +314,28 @@
     margin-top: 2px;
   }
 }
-// @media print {
-//   body {
-//     zoom: 100%; // Điều chỉnh tỷ lệ thu phóng khi in
-//   }
-//   @page {
-//     // size: A0; /* Đặt khổ giấy A0 */
-//     // margin: 10mm; /* Điều chỉnh lề */
-//     size: 641mm 678mm; /* Khổ giấy rộng 841mm, cao gấp đôi A0 */
-//     margin: 10mm; /* Lề nhỏ để tối ưu diện tích in */
-//   }
-// }
+.tier {
+  display: flex;
+}
+
+.nap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin-right: 160px;
+}
+
+.nap_ham {
+  width: 24px;
+  height: 9px;
+  border: 1px solid white;
+  margin-right: 2px;
+}
+
+.nap_ham.selected {
+  border: 1px solid gray;
+}
 @keyframes blink {
   0% {
     opacity: 1;

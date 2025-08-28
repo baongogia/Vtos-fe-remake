@@ -21,7 +21,6 @@ import { FilterOperationType } from '@chax-at/prisma-filter-common';
 import { buildQuicksearchParams } from '@/utils/client/buildQuicksearchParams/buildQuicksearchParams';
 import { ChangedValue } from '@/model/dtoUpdate';
 import { validateField } from '@/utils/client/validateTable/validateField ';
-// import { dtoCntrSztpMap } from '@/model/ca/container/cntrSztpMap';
 import { store } from '@/lib/store';
 import ModalContPicker from './chooseContModal';
 import { ContainerItem } from '@/model/billing/booking';
@@ -444,7 +443,8 @@ export default function BookingRegistration() {
     
                 // Chuẩn hóa bookingContainers từ merged
                 const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
-                  cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
+                  // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
+                  cntrDetailId: String(b.cntrDetailId) ?? "",
                   assignedCont: b.assignedCont ?? b.cntrNo ?? "",
                   isAddCont: b.isAddCont,
                 }));

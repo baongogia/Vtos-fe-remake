@@ -35,6 +35,7 @@ import {
   Table,
   Grid,
   Badge,
+  Input,
 } from "antd";
 import {
   SettingOutlined,
@@ -51,6 +52,7 @@ import {
   useRef,
   useState,
   useLayoutEffect,
+  useMemo,
 } from "react";
 import { useDispatch } from "react-redux";
 import "./index.scss";
@@ -662,6 +664,25 @@ export default function Tally() {
     }, 100);
   };
 
+  const [searchShip, setSearchShip] = useState("");
+
+  const handleSearchShip = (value: string) => {
+    setSearchShip(value);
+  };
+
+  const filteredShips = useMemo(() => {
+    const query = (searchShip || "").toLowerCase();
+    if (!query) return ships;
+    return ships.filter((ship: any) => {
+      const name = ship.shipName?.toLowerCase() || "";
+      const code = ship.shipCD?.toLowerCase() || "";
+      const voy = ship.imExVoy?.toLowerCase() || "";
+      return (
+        name.includes(query) || code.includes(query) || voy.includes(query)
+      );
+    });
+  }, [ships, searchShip]);
+
   // Update filter status when form values change
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -962,8 +983,15 @@ export default function Tally() {
           <Col span={24}>
             <div className="tally-table-section">
               <h3 className="tally-section-title">{t("selectShip")}</h3>
+              <div className="tally-search-section">
+                <Input
+                  placeholder="Tìm kiếm"
+                  className="tally-search-input"
+                  onChange={(e) => handleSearchShip(e.target.value)}
+                />
+              </div>
               <Table
-                dataSource={ships}
+                dataSource={filteredShips}
                 columns={shipColumns}
                 rowKey="id"
                 pagination={false}
@@ -1094,7 +1122,6 @@ export default function Tally() {
           </Row>
         </div>
       </Modal>
-
       {/* Modal for additional information */}
       <Modal
         title={<div className="tally-modal-title">{t("additionalInfo")}</div>}

@@ -7713,7 +7713,8 @@
     "hinh_thuc_thanh_toan": "Hình thức thanh toán",
     "ty_gia_loai_tien": "Tỷ giá loại tiền",
     "cau_hinh_cam_rut_dien_lanh": "Cấu hình cắm rút điện lạnh",
-    "cau_hinh_thoi_gian_luu_bai": "Cấu hình thời gian lưu bãi"
+    "cau_hinh_thoi_gian_luu_bai": "Cấu hình thời gian lưu bãi",
+    "quan_ly_edo": "Quản lý EDO"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",
@@ -8017,6 +8018,7 @@
     "contAmount": "Số container",
     "choose": "Chọn",
     "cancel": "Hủy",
-    "selectedCount": "Đã chọn {count} container"
+    "selectedCount": "Đã chọn {count} container",
+    "maxSelectReached": "Chỉ được chọn tối đa {count} container."
   }
 }

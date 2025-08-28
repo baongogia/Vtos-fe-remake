@@ -25,7 +25,7 @@ function SealMissingDamageReport() {
   const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs = [
-    { headerName: t("containerNumber"), field: "cntrNo" },
+    { headerName: t("containerNumber"), field: "cntrNo", cellEditorParams: { maxLength: 11 } },
     { headerName: t("operator"), field: "hangKhaiThac" }, // thiếu trường
     { headerName: t("internalSize"), field: "localSztp" },
     { headerName: t("isoSize"), field: "isoSztp" },

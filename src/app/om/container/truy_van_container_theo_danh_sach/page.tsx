@@ -94,7 +94,7 @@ const QueryContainerByList: React.FC = () => {
         editable: false,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm") : "";
         },
       },
       {
@@ -103,7 +103,7 @@ const QueryContainerByList: React.FC = () => {
         editable: false,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm") : "";
         },
       },
       { field: "bookingNo", headerName: t("bookingNum"), editable: false },

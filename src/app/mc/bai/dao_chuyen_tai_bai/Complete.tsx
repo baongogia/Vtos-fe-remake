@@ -118,6 +118,7 @@ const Complete: React.FC = () => {
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
+        cellEditorParams: { maxLength: 11 },
         editable: true,
       },
       { field: "size", headerName: t("size"), editable: true },

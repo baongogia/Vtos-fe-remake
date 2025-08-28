@@ -31,7 +31,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
   const [isAnimating, setIsAnimating] = useState(false); // Animation state
   const t = useTranslations("searchCont");
 
-  const columnDefs = [{ headerName: t("cntrNo"), field: "cntrNo" }];
+  const columnDefs = [{ headerName: t("cntrNo"), field: "cntrNo", cellEditorParams: { maxLength: 11 } }];
   const handleSubmit = () => {
     const containerList = rowData.map((row) => row.cntrNo).filter(Boolean); // Ensure non-empty strings
     onSubmit(containerList); // Pass string[] to onSubmit

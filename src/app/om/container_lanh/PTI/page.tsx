@@ -174,7 +174,7 @@ const PTI: React.FC = () => {
   }, []);
   const columnDefs1: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("size"), editable: true },
       { field: "isoSztp", headerName: t("sizeISO"), editable: true },
@@ -248,7 +248,7 @@ const PTI: React.FC = () => {
 
   const columnDefs2: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "oprCode", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("size"), editable: true },
       { field: "isoSztp", headerName: t("sizeISO"), editable: true },

@@ -1,537 +1,167 @@
-.action-buttons-wrapper {
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.equipment-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 
-.equipment-btn {
-  font-size: 1.2rem;
-  height: 44px;
-  border-radius: 24px;
-  padding: 0 36px;
-  box-shadow: 0 2px 12px rgba(38, 91, 142, 0.15);
-  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
-  color: #fff;
-  border: none;
-  transition: box-shadow 0.2s, background 0.2s;
+.equipment-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(2, 6, 23, 0.06);
+  border-color: #cbd5e1;
+}
+
+.equipment-item.active {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.15);
+}
+
+.equipment-item .equ-name {
   font-weight: 600;
+}
+
+.equipment-item .equ-code {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.truck-toolbar {
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.truck-toolbar .bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: all 0.3s ease-in-out !important;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.equipment-btn:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%) !important;
-  color: #fff !important;
-}
-
-.selection-group {
-  display: flex;
-  gap: 16px;
-}
-
-.modern-btn {
-  border-radius: 20px;
-  padding: 0 28px;
+.truck-toolbar .equipment-btn {
   height: 40px;
-  font-size: 1.05rem;
-  background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
-  color: #fff;
-  border: none;
-  box-shadow: 0 2px 8px rgba(38, 91, 142, 0.1);
-  font-weight: 500;
+  font-weight: 700;
+}
+
+.truck-toolbar .job-filter {
+  font-weight: 700;
+}
+
+.truck-toolbar .actions {
+  margin-left: auto;
   display: flex;
-  align-items: center;
   gap: 8px;
-  transition: all 0.3s ease-in-out !important;
-
-  &:hover {
-    color: #fff !important;
-  }
-  &:hover {
-    background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%) !important;
-    box-shadow: 0 4px 16px rgba(38, 91, 142, 0.2) !important;
-    transform: translateY(-2px);
-  }
-}
-.modern-btn.selected {
-  background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
-  color: #ffd700;
-  box-shadow: 0 4px 20px rgba(38, 91, 142, 0.25);
-}
-.anticon {
-  font-size: 1.2em;
-  vertical-align: middle;
-  transition: color 0.3s, filter 0.3s;
-}
-ul li {
-  list-style: none;
 }
 
-.equipment-list {
+.truck-toolbar .actions .ant-btn {
+  height: 40px;
+  padding: 0 16px;
+  font-weight: 700;
+}
+
+.job-card {
+  border-radius: 8px !important;
+}
+
+.truck-full {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.truck-full .row-block {
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-height: 400px;
-  overflow-y: auto;
-
-  .equipment-box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 24px;
-    font-weight: 600;
-    font-size: 1.08rem;
-    background: linear-gradient(90deg, #e6f7ff 0%, #f0f5ff 100%);
-    border-radius: 16px;
-    cursor: pointer;
-    box-shadow: 0 2px 12px rgba(38, 91, 142, 0.08);
-    border: 1.5px solid #dbeafe;
-    transition: background 0.25s, color 0.25s, box-shadow 0.25s, border 0.25s;
-
-    &:hover {
-      background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
-      color: #fff;
-      box-shadow: 0 4px 24px rgba(38, 91, 142, 0.18);
-      border: 1.5px solid #4682b4;
-    }
-    .equipment-checkbox {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2.5px solid #265b8e;
-      appearance: none;
-      outline: none;
-      background-color: #fff;
-      box-shadow: 0 1px 4px rgba(38, 91, 142, 0.1);
-      transition: background 0.2s, border 0.2s;
-      &:checked {
-        background-color: #265b8e;
-        border-color: #ffd700;
-        box-shadow: 0 0 8px #ffd700;
-      }
-    }
-  }
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-html.dark .equipment-list {
-  .equipment-box {
-    color: var(--bg-card) !important;
-  }
-}
-
-.selection-button {
+  flex: 0 0 calc(50% - 3px);
+  max-width: calc(50% - 3px);
   position: relative;
-  .selection-checkbox {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    border-radius: 50%;
-    appearance: none;
-    outline: none;
-    width: 15px;
-    height: 15px;
-    background-color: #fff;
-    border: 2px solid #02b8fa;
-    transition: all 0.2s ease-in-out;
-    &:checked {
-      border-color: #ffff;
-    }
-  }
+  overflow: hidden;
+}
+.ant-card-body{
+  padding: 8px 12px !important;
 }
 
-.container-table {
-  margin-top: 12px;
-  max-height: 290px;
-  overflow-y: auto;
-  .ant-table {
-    .ant-table-thead > tr > th {
-      background-color: #265b8e;
-      color: #fff;
-      font-weight: 600;
-      font-size: 1.2rem;
-      text-align: center;
-      border: 1px solid #5a94c7;
-      padding: 5px;
-    }
-
-    .ant-table-tbody > tr > td {
-      font-weight: 600;
-      font-size: 1.2rem;
-      text-align: center;
-      border: 1px solid #5a94c7;
-      padding: 8px;
-    }
-
-    .ant-table-tbody > tr:hover > td {
-      background-color: #faf5f5;
-    }
-  }
+.truck-full .row-block .row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  margin-bottom: 10px;
+  flex-wrap: nowrap;
 }
 
-html.dark .container-table {
-  .ant-table {
-    .ant-table-tbody > tr:hover > td {
-      background-color: #1f1f1f;
-    }
-  }
+.truck-full .row-block .row-header .right-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.modal-tractor {
-  .ant-modal-content {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 8px 32px rgba(38, 91, 142, 0.18);
-  }
-  .ant-modal-title {
-    background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
-    color: #fff;
-    font-weight: 700;
-    font-size: 1.25rem;
-    padding: 16px 24px;
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-  }
-  .equipment-box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 24px;
-    font-weight: 600;
-    font-size: 1.08rem;
-    background: linear-gradient(90deg, #f0f5ff 0%, #e3ecfa 100%);
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(38, 91, 142, 0.07);
-    border: 1.5px solid #e3ecfa;
-    transition: background 0.25s, color 0.25s, box-shadow 0.25s, border 0.25s;
-
-    &:hover {
-      background: linear-gradient(90deg, #265b8e 0%, #4682b4 100%);
-      color: #fff;
-      box-shadow: 0 6px 24px rgba(38, 91, 142, 0.18);
-      border: 1.5px solid #4682b4;
-    }
-    .equipment-checkbox {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2.5px solid #4682b4;
-      appearance: none;
-      outline: none;
-      background-color: #fff;
-      box-shadow: 0 1px 4px rgba(38, 91, 142, 0.1);
-      transition: background 0.2s, border 0.2s;
-      &:checked {
-        background-color: #ffd700;
-        border-color: #ffd700;
-        box-shadow: 0 0 8px #ffd700;
-      }
-    }
-  }
-  .modal-tractor__closeIcon {
-    color: #fff;
-    font-size: 1.3rem;
-    background-color: #e53935;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    position: absolute;
-    top: 30px;
-    right: 30px;
-    z-index: 10;
-    box-shadow: 0 2px 8px rgba(229, 57, 53, 0.15);
-    cursor: pointer;
-    transition: background 0.2s, box-shadow 0.2s;
-    animation: glowBreath 2s infinite ease-in-out;
-  }
-  .modal-tractor__closeIcon:hover {
-    background-color: #b71c1c;
-    box-shadow: 0 4px 16px rgba(229, 57, 53, 0.25);
-  }
-  @keyframes shake {
-    0% {
-      transform: translateX(0);
-    }
-    25% {
-      transform: translateX(-10px);
-    }
-    50% {
-      transform: translateX(10px);
-    }
-    75% {
-      transform: translateX(-10px);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
+.truck-full .row-block .row-header .right-badges .ant-tag {
+  margin: 0;
 }
 
-// Responsive styles
-@media (max-width: 1200px) {
-  .action-buttons-wrapper {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
+.truck-full .row-block .row-title {
+  font-size: 20px;
+}
 
-  .equipment-btn {
-    font-size: 1.1rem;
-    height: 40px;
-    padding: 0 24px;
-  }
+.truck-full .row-block .row-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
-  .selection-group {
-    justify-content: center;
-    gap: 12px;
-  }
+.truck-full .row-block .cell .value {
+  font-weight: 800;
+}
 
-  .modern-btn {
-    font-size: 1rem;
-    padding: 0 20px;
-    height: 36px;
-  }
+.truck-full .row-block.unassigned {
+  background: #fff;
+  border-style: dashed;
+  opacity: .96;
+}
 
-  .container-table {
-    .ant-table {
-      .ant-table-thead > tr > th {
-        font-size: 1rem;
-        padding: 4px;
-      }
+.truck-full .row-block.cont20 {
+  background: linear-gradient(180deg, #b9ecff, #e8fbff);
+  border: 1px solid #7ad3ee;
+  box-shadow: 0 2px 10px rgba(10, 110, 140, .12);
+}
 
-      .ant-table-tbody > tr > td {
-        font-size: 1rem;
-        padding: 6px;
-      }
-    }
-  }
+.truck-full .row-block.cont40 {
+  background: linear-gradient(180deg, #e6eeff, #ffffff);
+  border: 1px solid #93b4fd;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, .12);
+  flex: 0 0 100%;
+  max-width: 100%;
 }
 
 @media (max-width: 768px) {
-  .action-buttons-wrapper {
-    gap: 12px;
-  }
-
-  .equipment-btn {
-    font-size: 1rem;
-    height: 36px;
-    padding: 0 20px;
-  }
-
-  .selection-group {
-    flex-wrap: wrap;
+  .truck-full {
     gap: 8px;
   }
 
-  .modern-btn {
-    font-size: 0.9rem;
-    padding: 0 16px;
-    height: 32px;
-    min-width: 80px;
+  .truck-full .row-block {
+    flex: 0 0 100%;
+    max-width: 100%;
   }
 
-  .equipment-list {
-    gap: 12px;
-    max-height: 300px;
-
-    .equipment-box {
-      padding: 14px 18px;
-      font-size: 1rem;
-    }
-  }
-
-  .container-table {
-    margin-top: 8px;
-    max-height: 250px;
-
-    .ant-table {
-      .ant-table-thead > tr > th {
-        font-size: 0.9rem;
-        padding: 3px;
-      }
-
-      .ant-table-tbody > tr > td {
-        font-size: 0.9rem;
-        padding: 4px;
-      }
-    }
-  }
-
-  .modal-tractor {
-    .ant-modal-title {
-      font-size: 1.1rem;
-      padding: 12px 18px;
-    }
-
-    .equipment-box {
-      padding: 14px 18px;
-      font-size: 1rem;
-    }
-
-    .modal-tractor__closeIcon {
-      width: 32px;
-      height: 32px;
-      top: 20px;
-      right: 20px;
-      font-size: 1.1rem;
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .action-buttons-wrapper {
-    gap: 8px;
-  }
-
-  .equipment-btn {
-    font-size: 0.9rem;
-    height: 32px;
-    padding: 0 16px;
-  }
-
-  .selection-group {
-    gap: 6px;
-  }
-
-  .modern-btn {
-    font-size: 0.8rem;
-    padding: 0 12px;
-    height: 28px;
-    min-width: 70px;
-  }
-
-  .equipment-list {
-    gap: 8px;
-    max-height: 250px;
-
-    .equipment-box {
-      padding: 10px 14px;
-      font-size: 0.9rem;
-
-      .equipment-checkbox {
-        width: 24px;
-        height: 24px;
-      }
-    }
-  }
-
-  .container-table {
-    margin-top: 6px;
-    max-height: 200px;
-
-    .ant-table {
-      .ant-table-thead > tr > th {
-        font-size: 0.8rem;
-        padding: 2px;
-      }
-
-      .ant-table-tbody > tr > td {
-        font-size: 0.8rem;
-        padding: 3px;
-      }
-    }
-  }
-
-  .modal-tractor {
-    .ant-modal-title {
-      font-size: 1rem;
-      padding: 10px 14px;
-    }
-
-    .equipment-box {
-      padding: 10px 14px;
-      font-size: 0.9rem;
-
-      .equipment-checkbox {
-        width: 24px;
-        height: 24px;
-      }
-    }
-
-    .modal-tractor__closeIcon {
-      width: 28px;
-      height: 28px;
-      top: 15px;
-      right: 15px;
-      font-size: 1rem;
-    }
-  }
-}
-
-@media (max-width: 360px) {
-  .equipment-btn {
-    font-size: 0.8rem;
-    height: 28px;
-    padding: 0 12px;
-  }
-
-  .modern-btn {
-    font-size: 0.7rem;
-    padding: 0 8px;
-    height: 26px;
-    min-width: 60px;
-  }
-
-  .equipment-list {
-    .equipment-box {
-      padding: 8px 12px;
-      font-size: 0.8rem;
-
-      .equipment-checkbox {
-        width: 20px;
-        height: 20px;
-      }
-    }
-  }
-
-  .container-table {
-    .ant-table {
-      .ant-table-thead > tr > th {
-        font-size: 0.7rem;
-        padding: 1px;
-      }
-
-      .ant-table-tbody > tr > td {
-        font-size: 0.7rem;
-        padding: 2px;
-      }
-    }
-  }
-
-  .modal-tractor {
-    .ant-modal-title {
-      font-size: 0.9rem;
-      padding: 8px 12px;
-    }
-
-    .equipment-box {
-      padding: 8px 12px;
-      font-size: 0.8rem;
-
-      .equipment-checkbox {
-        width: 20px;
-        height: 20px;
-      }
-    }
-
-    .modal-tractor__closeIcon {
-      width: 24px;
-      height: 24px;
-      top: 10px;
-      right: 10px;
-      font-size: 0.9rem;
-    }
+  .truck-full .row-block .row-content .cell {
+    flex: 1 1 100%;
+    min-width: auto;
   }
 }

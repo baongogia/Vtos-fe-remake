@@ -92,7 +92,7 @@ function UnfinishedCommandList() {
   const [rowData2, setRowData2] = useState<detailedContainer[]>([]);
   const columnDefsDetail: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("internalSize"), editable: true },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },

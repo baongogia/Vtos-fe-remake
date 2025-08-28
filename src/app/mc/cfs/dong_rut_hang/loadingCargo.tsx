@@ -106,7 +106,7 @@ function LoadingCargo() {
       { field: "close", headerName: t("close"), editable: true },
       { field: "cmdCD", headerName: t("commandNo"), editable: true },
       { field: "pinCode", headerName: t("pinCodeNo"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "localSztp", headerName: t("internalSize"), editable: true },
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "cusCD", headerName: t("owner"), editable: true },
@@ -185,7 +185,7 @@ function LoadingCargo() {
   const columnDefsClose: ColDef[] = useMemo(
     () => [
       { field: "print", headerName: t("print"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "ssOderNo", headerName: t("commandNo"), editable: true },
       { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true }, // chưa có
       { field: "fDate", headerName: t("finishDate"), editable: true }, // chưa có

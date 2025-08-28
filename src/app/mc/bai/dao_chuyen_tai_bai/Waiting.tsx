@@ -279,7 +279,7 @@ const Waiting: React.FC = () => {
           alignItems: "center",
         },
       },
-      { field: "cntrNo", headerName: t("containerNumber") },
+      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 }},
       { field: "oprCD", headerName: t("oprCD") },
       { field: "size", headerName: t("size") },
       { field: "isoSize", headerName: t("isoSize") },

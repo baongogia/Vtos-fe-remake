@@ -3,6 +3,7 @@
   height: 36px;
   border-radius: 8px;
   border: 1px solid #d9d9d9;
+
   &:hover {
     cursor: pointer;
   }
@@ -10,15 +11,22 @@
 
 .modal-barge {
   position: relative;
+
   &__search {
     position: absolute;
     top: 60px;
     right: 24px;
   }
 }
+
 .modal-barge .ant-modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
 
+.ant-modal .ant-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: end;
+}

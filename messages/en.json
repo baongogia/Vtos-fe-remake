@@ -7899,7 +7899,8 @@
     "hinh_thuc_thanh_toan": "Payment Method",
     "ty_gia_loai_tien": "Currency Exchange Rate",
     "cau_hinh_cam_rut_dien_lanh": "Reefer Plug/Unplug Configuration",
-    "cau_hinh_thoi_gian_luu_bai": "Storage Time Configuration"
+    "cau_hinh_thoi_gian_luu_bai": "Storage Time Configuration",
+    "manageEdo": "Manage EDO"
   },
   "InputBarge": {
     "barge": "Barge",

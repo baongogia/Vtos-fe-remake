@@ -298,6 +298,7 @@ function ReeferList() {
       {
         field: "cntrNo",
         headerName: t("containerNo"),
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {

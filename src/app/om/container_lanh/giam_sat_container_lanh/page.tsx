@@ -113,7 +113,7 @@ function ReeferContainerMonitor() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrClass", headerName: t("direction"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
         field: "oprCD",

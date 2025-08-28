@@ -28,6 +28,17 @@ export const getContainerData = (
   }
   return api.get(url);
 };
+export const getContainerDataBooking = (
+  searchFilter: SearchFilter[] = [],
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/thu-tuc/lenh-giao-cont-hang/thong-tin-van-don${queryString}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};
 
 export const getDTTT = (searchFilter: SearchFilter[] = [], params?: string) => {
   const queryString = filterQueryString(searchFilter);

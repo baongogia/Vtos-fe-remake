@@ -48,7 +48,7 @@ function DangerousGoodsContainerHandoverRecord() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "oprCD", headerName: t("operatorCode") },
-      { field: "cntrNo", headerName: t("containerNumber") },
+      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 } },
       { field: "localSize", headerName: t("localSize") },
       { field: "isoSize", headerName: t("isoSize") },
       { field: "status", headerName: t("status") },
