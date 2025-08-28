@@ -491,9 +491,7 @@ const Reconcile: React.FC = () => {
         editable: false,
         field: "mCntrNo",
         headerName: t("cntrNo"),
-        cellEditorParams: {
-          maxLength: 11,
-        },
+        cellEditorParams: { maxLength: 11 },
         cellStyle: (params) => {
           return applyTextColor(
             params,

@@ -816,6 +816,7 @@ const TransitContainer: React.FC = () => {
       },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         editable: true,
         valueSetter: (params) => {
