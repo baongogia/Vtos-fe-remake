@@ -394,3 +394,15 @@ export const getChassisWeight = (localSztp?: string) => {
   const url = `/v1/dropdown/chs-wgt?localSztp=${localSztp}`;
   return api.get(url);
 };
+
+// Empty-request
+export const getEmptyRequestList = (truckNo?: string, eirNo?: string) => {
+  let url = `/v1/so/empty-request/gate-input?`;
+  if (truckNo) {
+    url += `truckNo=${truckNo}`;
+  }
+  if (eirNo) {
+    url += `&eirNo=${eirNo}`;
+  }
+  return api.get(url);
+};

@@ -264,6 +264,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("containerNumber"),
         editable: false,
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         valueSetter: (params) => {
           if (params.newValue) {

@@ -1163,6 +1163,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "cntrNo",
+        cellEditorParams: { maxLength: 11 },
         headerClass: "header-with-asterisk",
         headerName: t("cntrNo"),
         editable: true,
