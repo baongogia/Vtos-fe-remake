@@ -424,7 +424,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           open={isContainerModalVisible}
           onCancel={handleContainerModalClose}
           onOk={handleContainerModalOk}
-          width={1200}
+          width={900}
           style={{ top: 20 }}
           footer={[
             <>

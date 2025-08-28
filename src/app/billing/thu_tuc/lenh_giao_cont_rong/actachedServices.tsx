@@ -147,14 +147,9 @@ export default function ActachedServices({
     const payload = {
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.cutoffTime.toISOString() || "",
-      oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
-      isReturnEmpty: filterFormValues.isEmptyReturn || false,
-      retLocation: filterFormValues.emptyReturnLocation || "",
-      retExpDate: !filterFormValues.isEmptyReturn
-        ? ""
-        : filterFormValues.returnDeadline.toISOString(),
+      retNote: "", //Hỏi be trường này ở mô
       do: filterFormValues.deliveryOrder || "",
-      noteTrare: filterFormValues.emptyReturnNote || "",
+      bookingNo: filterFormValues.bookingNumber || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
       ...(hasBargeInfo && {
         bargeCd: filterFormValues.bargeCd || "",
@@ -167,7 +162,6 @@ export default function ActachedServices({
       mail: filterFormValues.email || "",
       note: filterFormValues.note || "",
       transit: filterFormValues.transshipment || "",
-      terminalCD: filterFormValues.port || "",
       cusCode: selectedPayer?.cusCD || "",
       taxCode: selectedPayer?.vatCode || "",
       payerType: payerType,

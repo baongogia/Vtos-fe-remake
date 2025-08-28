@@ -145,7 +145,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       {
         headerName: t("containerGrid.operator"),
         field: "oprCd",
-        width: 150,
+        width: 200,
         editable: false,
       },
       {
