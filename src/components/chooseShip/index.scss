@@ -102,14 +102,22 @@
 
 .modal-barge {
   position: relative;
+
   &__search {
     position: absolute;
     top: 60px;
     right: 24px;
   }
 }
+
 .modal-barge .ant-modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.ant-modal .ant-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: end;
 }

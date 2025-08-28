@@ -334,12 +334,12 @@ export default function NotAssignBooking() {
             <Form.Item
               name="bookAmount"
               rules={[
-                { required: true, message: t("bookAmountRequired") || "Quantity bắt buộc" },
+                // { required: true, message: t("bookAmountRequired") || "Quantity bắt buộc" },
                 {
                   validator: (_, value) => {
-                    // if (value === undefined || value === null || value === "") {
-                    //   return Promise.reject(t("bookAmountRequired") || "Quantity bắt buộc");
-                    // }
+                    if (value === undefined || value === null || value === "") {
+                      return Promise.reject(t("bookAmountRequired") || "Quantity bắt buộc");
+                    }
                     const num = Number(value);
                     return num >= 1
                       ? Promise.resolve()
