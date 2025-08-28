@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
@@ -19,7 +20,7 @@ type MySelectProps = Pick<
   | "maxTagCount"
   | "maxTagPlaceholder"
 > & {
-  label?: string;
+  label?: any;
   activeLabelBgColor?: string;
 };
 
