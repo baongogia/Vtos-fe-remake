@@ -22,6 +22,7 @@ export interface CreateAssignBooking {
   pol?: string;
   pod?: string;
   fpod?: string;
+  cargoType?: string;
 }
 
 export interface BookingItem {
