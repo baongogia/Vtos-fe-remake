@@ -268,6 +268,10 @@ export const printLocationSlip = (
               ? "Hạ bãi"
               : containerDetail.cjModeCd === "XGTH"
               ? "Xuất gia thẳng"
+              : containerDetail.cjModeCd === "LAYN"
+              ? "Lấy nguyên"
+              : containerDetail.cjModeCd === "CAPR"
+              ? "Cấp rỗng"
               : containerDetail.cjModeCd && containerDetail.cjModeCd !== "N/A"
               ? containerDetail.cjModeCd
               : ""

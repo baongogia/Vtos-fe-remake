@@ -342,3 +342,17 @@ export const getPrintOrder = (pinCode: string) => {
   const url = `/v1/billing/print-order?pinCode=${pinCode}`;
   return api.get(url);
 };
+
+export const getEDOManagement = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/thu-tuc/quan-ly-edo${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};

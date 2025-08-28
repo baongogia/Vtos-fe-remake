@@ -187,7 +187,7 @@ export default function ActachedServices({
   // Hàm gọi API tính cước
   const fetchFeeCalculation = useCallback(async () => {
     try {
-      const response = await getFindAttachServices("LAYN");
+      const response = await getFindAttachServices("CAPR");
       setFeeData((prev) => {
         const newData = response.data?.data || [];
         // Giữ lại trạng thái checkbox/quantity nếu có
