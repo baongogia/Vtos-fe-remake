@@ -39,8 +39,11 @@ import {
   getShipDesign,
 } from "@/services/ship-planning/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { Drawer } from "antd";
+import { Button, Drawer } from "antd";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
+import { MesError } from "@/model/error";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 
 interface BayDiagramDrawerProps {
   open: boolean;
@@ -609,6 +612,158 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
     }
   }, [rowData, mes, onRefreshData]);
 
+  const isActionRef = useRef("");
+  const handleGenerateTemplate = () => {
+    generateExcelTemplate(columnDefs, "sơ-đồ-bay-template", []);
+  };
+
+  const normalizeDataTypes = (item: Partial<BayData>) => {
+    // Danh sách các fields là string hoặc undefined
+    const stringFields = ["bayAmount"];
+
+    const normalizedData: Partial<BayData> = { ...item };
+    stringFields.forEach((field) => {
+      const value = item[field as keyof BayData];
+      if (value === undefined || value === null || value === "") {
+        normalizedData[field as keyof BayData] = undefined;
+      } else {
+        normalizedData[field as keyof BayData] = String(value) as any;
+      }
+    });
+
+    return normalizedData;
+  };
+
+  const handleImportData = async (data: Partial<BayData>[]) => {
+    setLoading(true);
+    let dataMes: MesError[] = [];
+    const batchSize = 100;
+
+    try {
+      const dataWithShipKey = data.map((item) => ({
+        ...normalizeDataTypes(item),
+        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
+      }));
+
+      // Chia dữ liệu thành các batch
+      const batches = [];
+      for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+        batches.push(dataWithShipKey.slice(i, i + batchSize));
+      }
+
+      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+      // Xử lý tất cả batch song song
+      const batchPromises = batches.map(async (batch, batchIndex) => {
+        try {
+          const res = await addDesignSodobay(shipCD, batch);
+          let batchErrors: MesError[] = [];
+          if (res.data.length > 0) {
+            batchErrors = res.data.map((erro: any) => {
+              const mesError = {
+                unitKey: erro.unitKey,
+                field: "bayAmount",
+                mes: erro.message,
+              };
+              return mesError;
+            });
+          }
+
+          return {
+            batchIndex,
+            success: true,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        } catch (batchError: any) {
+          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+          // Tạo lỗi cho tất cả records trong batch này
+          const batchErrors = batch.map((item, index) => ({
+            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+            field: "bayAmount",
+            mes:
+              batchError.response?.data?.message ||
+              batchError.message ||
+              "Lỗi không xác định",
+          }));
+
+          return {
+            batchIndex,
+            success: false,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        }
+      });
+
+      // Chờ tất cả batch hoàn thành
+      const batchResults = await Promise.all(batchPromises);
+
+      // Tổng hợp kết quả
+      batchResults.forEach((result) => {
+        dataMes = [...dataMes, ...result.errors];
+      });
+
+      const successfulBatches = batchResults.filter((r) => r.success).length;
+      showInfo(
+        `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+      );
+
+      const successCount = data.length - dataMes.length;
+      if (successCount > 0) {
+        showSuccess(
+          `Đã import thành công ${successCount}/${data.length} records`
+        );
+        isActionRef.current = "action";
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
+        await fetchDataCus(currentPage, pageSize);
+        store.dispatch(clearAllItemErrors());
+        if (onRefreshData) {
+          onRefreshData();
+        }
+      }
+
+      if (dataMes.length > 0) {
+        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+      }
+    } catch (error: any) {
+      console.error("Lỗi tổng quát khi import:", error);
+      showError(
+        error.response?.data?.message ||
+          error.message ||
+          "Lỗi không xác định khi import dữ liệu"
+      );
+    } finally {
+      setLoading(false);
+    }
+    return dataMes;
+  };
+
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<BayData>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        existingData={rowData}
+        uniqueFields={["bayAmount"]}
+        foreignKeyMappings={[]}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
+
   const handleQuicksearch = useCallback(
     (
       searchText: string | "",
@@ -652,6 +807,9 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
           setCurrentPage(currentPage);
           setPageSize(pageSize);
         }}
+        showExportExcel={true}
+        exportFileName={`Sơ đồ bay-${shipCD}`}
+        importComponent={importExcelComponent}
         showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
