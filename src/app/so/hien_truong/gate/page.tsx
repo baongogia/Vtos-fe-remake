@@ -26,15 +26,7 @@ import {
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Card,
-  Col,
-  Modal,
-  Row,
-  Tabs,
-  Tooltip,
-} from "antd";
+import { Button, Card, Col, Modal, Row, Tabs, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dayjs from "dayjs";
@@ -260,8 +252,7 @@ export default function Page() {
       }
     };
     fetchFiter();
-},[selectedBlock]);
-
+  }, [selectedBlock]);
 
   useEffect(() => {
     const fetchFiter = async () => {
@@ -310,10 +301,10 @@ export default function Page() {
         setRowOptions(rowResponse.data);
         const tier = tierResponse.data;
         setTierOptions(
-        tier.length === 1 && !isNaN(+tier[0])
-          ? Array.from({ length: +tier[0] }, (_, i) => String(i + 1))
-          : tier
-      );
+          tier.length === 1 && !isNaN(+tier[0])
+            ? Array.from({ length: +tier[0] }, (_, i) => String(i + 1))
+            : tier
+        );
       } catch (error) {
         console.error("Error loading bay, row, tier data:", error);
         setBayOptions([]);
@@ -329,7 +320,13 @@ export default function Page() {
       const response = await getALlGateList();
       const data = response.data.map((item: { value: string }) => item.value);
       setGateList(data);
-      const responseListContByGate = await getListContainerByGate(search);
+      const searchFilters: any = search
+        ? [{ key: "cntrNo", type: "=", value: search }]
+        : [];
+      const responseListContByGate = await getListContainerByGate(
+        searchFilters,
+        search
+      );
       const listContData = responseListContByGate.data.data;
       setRowDataContainerInOutInfo(listContData);
     } catch (error) {
@@ -788,8 +785,8 @@ export default function Page() {
             currentDetail.cjModeCd === "HBAI"
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
-                ? "Trả rỗng"
-                : currentDetail.cjModeName || "",
+              ? "Trả rỗng"
+              : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
           cntrNo: currentDetail.cntrNo || "",
@@ -907,7 +904,7 @@ export default function Page() {
       if (!selectedBlock || !selectedBay || !selectedRow || !selectedTier)
         return;
       const checkCjModeCd = containerDetailSelected?.cjModeCd || "";
-      if(checkCjModeCd === "LAYN" || checkCjModeCd === "CAPR") return;
+      if (checkCjModeCd === "LAYN" || checkCjModeCd === "CAPR") return;
       if (selectedGate.includes("IN")) {
         try {
           const res = await checkGatePos(
@@ -1392,7 +1389,7 @@ export default function Page() {
                     value={containerNo}
                     onChange={(e) => {
                       setContainerNo(e.target.value);
-                     
+
                       if (e.target.value && (eirNo || pinCode)) {
                         setEirNo("");
                         setPinCode("");
@@ -1477,7 +1474,7 @@ export default function Page() {
                     value={selectedRow}
                     onChange={(value) => {
                       setSelectedRow(value);
-                     
+
                       setContainerDetailSelected((prev) => ({
                         ...prev,
                         cRow: value,
@@ -1560,7 +1557,9 @@ export default function Page() {
                         )
                       }
                     >
-                      {showContainerList ? t("hideContainerList") : t("showContainerList")}
+                      {showContainerList
+                        ? t("hideContainerList")
+                        : t("showContainerList")}
                     </Button>
                   </div>
                   {showContainerList && (
@@ -1578,7 +1577,6 @@ export default function Page() {
                       gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                       rowSelection="single"
                       columnFlex={1}
-                      
                       onRowSelected={(event) => handleRowClick(event)}
                     />
                   )}
@@ -1611,7 +1609,7 @@ export default function Page() {
                     />
                   </div>
                   <div className="right">
-                  <VehicleInfoCard
+                    <VehicleInfoCard
                       contStatusKey={contStatusKey}
                       containerDetailSelected={containerDetailSelected}
                       setContainerDetailSelected={setContainerDetailSelected}
@@ -1619,7 +1617,9 @@ export default function Page() {
                     />
                     <CheckInfoCard
                       containerDetailSelected={containerDetailSelected}
-                      setContainerDetailSelected={setContainerDetailSelected as any}
+                      setContainerDetailSelected={
+                        setContainerDetailSelected as any
+                      }
                       contStatusKey={contStatusKey}
                       getEPosition={getEPosition}
                     />
@@ -1701,12 +1701,7 @@ export default function Page() {
         )}
       </div>
       <div style={{ display: "none" }}>
-        {eirData && (
-          <PrintAllTemplates
-            ref={eirPrintRef}
-            eirData={eirData}
-          />
-        )}
+        {eirData && <PrintAllTemplates ref={eirPrintRef} eirData={eirData} />}
       </div>
     </div>
   );
