@@ -128,7 +128,7 @@ function ReeferElectricityUsageHours() {
   const [form] = Form.useForm();
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 }},
       { field: "haiMuoi", headerName: "20", editable: true },
       { field: "bonMuoi", headerName: "40", editable: true },
       { field: "shipNameVoy", headerName: t("shipTrip"), editable: true },

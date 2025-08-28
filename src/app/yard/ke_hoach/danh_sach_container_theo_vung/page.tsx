@@ -85,7 +85,7 @@ const ContainerListByRegion: React.FC = () => {
     { field: "shipVoy", headerName: t("shipVoy"), editable: true },
     { field: "imVoy", headerName: t("imVoy"), editable: true },
     { field: "exVoy", headerName: t("exVoy"), editable: true },
-    { field: "cntrNo", headerName: t("ctnNo"), editable: true },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: true, cellEditorParams: { maxLength: 11 } },
     { field: "isoSztp", headerName: t("sizeIso"), editable: true },
     { field: "status", headerName: t("fullEmpty"), editable: true },
     { field: "cntrClass", headerName: t("direction"), editable: true },

@@ -346,7 +346,7 @@ function HandlingReconciliation() {
       { field: "leaveDate", headerName: t("leaveDate"), editable: true },
       { field: "billNo", headerName: t("billNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
+      { field: "cntrNo", headerName: t("cntrNo"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "commandNo", headerName: t("commandNo"), editable: true },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
       { field: "status", headerName: t("status"), editable: true },

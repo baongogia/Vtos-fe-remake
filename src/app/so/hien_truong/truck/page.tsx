@@ -1,15 +1,10 @@
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import { Button, Modal, Table } from "antd";
+import { Button, Card, Col, Input, Modal, Row, Tag, Badge } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState } from "react";
 import "./index.scss";
 import { Equipment } from "@/model/so/truck/dtoTrucker";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import classNames from "classnames";
-import { FaDownload, FaUpload, FaSyncAlt } from "react-icons/fa";
+import { MdLocationOn, MdMoveToInbox, MdOutbox, MdAutorenew } from "react-icons/md";
 
 const equipmentList: Equipment[] = [
   { EQU_NO: "CP1", MKR_NAME: "DK CP1" },
@@ -31,331 +26,231 @@ const equipmentList: Equipment[] = [
   { EQU_NO: "TL2", MKR_NAME: "DK TL2" },
 ];
 
-const dataSourceTable1 = [
-  {
-    key: "1",
-    container: "HHCU9088761",
-    job: "DF",
-    dropPosition: "---",
-    crane: "---",
-    liftPosition: "---",
-  },
-  {
-    key: "2",
-    container: "MSCU0998778",
-    job: "DF",
-    dropPosition: "B-03-05-4",
-    crane: "KM02",
-    liftPosition: "---",
-  },
-  {
-    key: "1",
-    container: "HHCU9088761",
-    job: "DF",
-    dropPosition: "---",
-    crane: "---",
-    liftPosition: "---",
-  },
-  {
-    key: "2",
-    container: "MSCU0998778",
-    job: "DF",
-    dropPosition: "B-03-05-4",
-    crane: "KM02",
-    liftPosition: "---",
-  },
-  {
-    key: "1",
-    container: "HHCU9088761",
-    job: "DF",
-    dropPosition: "---",
-    crane: "---",
-    liftPosition: "---",
-  },
-  {
-    key: "2",
-    container: "MSCU0998778",
-    job: "DF",
-    dropPosition: "B-03-05-4",
-    crane: "KM02",
-    liftPosition: "---",
-  },
-  {
-    key: "1",
-    container: "HHCU9088761",
-    job: "DF",
-    dropPosition: "---",
-    crane: "---",
-    liftPosition: "---",
-  },
-  {
-    key: "2",
-    container: "MSCU0998778",
-    job: "DF",
-    dropPosition: "B-03-05-4",
-    crane: "KM02",
-    liftPosition: "---",
-  },
-  {
-    key: "1",
-    container: "HHCU9088761",
-    job: "DF",
-    dropPosition: "---",
-    crane: "---",
-    liftPosition: "---",
-  },
-  {
-    key: "2",
-    container: "MSCU0998778",
-    job: "DF",
-    dropPosition: "B-03-05-4",
-    crane: "KM02",
-    liftPosition: "---",
-  },
-];
-
-interface RowData {
-  CntrNo: string;
-  ctractor: string;
-  cYardJob: string;
-  laPo: string;
-  EQU: string;
-  EQU_Pre: string;
-  cArea: string;
-}
-
-const rowData: RowData[] = [];
-
 export default function Trucker() {
   const t = useTranslations("Trucker");
-  const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const [isTractorModalOpen, setIsTractorModalOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] = useState<string>(
     t("selectEquipment")
   );
-  const [selectedButton, setSelectedButton] = useState<string | null>(null);
-  const [isShaking, setIsShaking] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+
+  // dữ liệu mẫu trước đó đã thay bằng danh sách render động phía dưới
 
   const [selectedEquipmentId, setSelectedEquipmentId] = useState<string | null>(
     null
   );
-
-  // Kiểm tra kích thước màn hình
-  useEffect(() => {
-    const checkIsMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    checkIsMobile();
-    window.addEventListener("resize", checkIsMobile);
-
-    return () => {
-      window.removeEventListener("resize", checkIsMobile);
-    };
-  }, []);
-  const handleButtonClick = (buttonType: string) => {
-    setSelectedButton(buttonType);
-  };
-
-  const columnsTable1 = [
-    {
-      title: t("containerNo"),
-      dataIndex: "container",
-      key: "container",
-    },
-    {
-      title: t("job"),
-      dataIndex: "job",
-      key: "job",
-    },
-    {
-      title: t("laPo"),
-      dataIndex: "dropPosition",
-      key: "dropPosition",
-    },
-    {
-      title: t("yardCrane"),
-      dataIndex: "crane",
-      key: "crane",
-    },
-    {
-      title: t("liPo"),
-      dataIndex: "liftPosition",
-      key: "liftPosition",
-    },
-  ];
-
-  const columnDefs: ColDef[] = [
-    {
-      field: "CntrNo",
-      headerName: t("containerNo"),
-      editable: false,
-      width: 250,
-    },
-    {
-      field: "ctractor",
-      headerName: t("truckNo"),
-      editable: false,
-      width: 190,
-    },
-    {
-      field: "cYardJob",
-      headerName: t("job"),
-      editable: false,
-      width: 190,
-    },
-    {
-      field: "laPo",
-      headerName: t("laPo"),
-      editable: false,
-      width: 200,
-    },
-    {
-      field: "EQU",
-      headerName: t("quayCrane"),
-      editable: false,
-      width: 190,
-    },
-    {
-      field: "EQU_Pre",
-      headerName: t("yardCrane"),
-      editable: false,
-      width: 190,
-    },
-    {
-      field: "cArea",
-      headerName: t("liPo"),
-      editable: false,
-      width: 200,
-    },
-  ];
-
+  const [searchEqu, setSearchEqu] = useState("");
   const showModal = () => {
     setIsTractorModalOpen(true);
   };
 
   const handleCheck = (equipment: Equipment) => {
-    setSelectedEquipmentId(equipment.EQU_NO); // Lưu ID của thiết bị được chọn
+    setSelectedEquipmentId(equipment.EQU_NO);
     setSelectedEquipment(equipment.MKR_NAME);
     setIsTractorModalOpen(false);
   };
 
   const handleCancel = () => {
-    setIsShaking(true);
-    setTimeout(() => setIsShaking(false), 500);
+    setIsTractorModalOpen(false);
+  };
+
+  const Pill: React.FC<{ color: string; label: string; value: string }> = ({
+    color,
+    label,
+    value,
+  }) => (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 2,
+        background: color,
+        color: "#0f172a",
+        borderRadius: 12,
+        padding: "4px 10px",
+        fontWeight: 700,
+        boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)",
+      }}
+    >
+      <MdLocationOn style={{ opacity: 0.9 }} /> {label}: <span>{value}</span>
+    </div>
+  );
+  interface JobItem {
+    container: string;
+    job: string;
+    quayCrane: string;
+    yardCrane: string;
+    liftPosition: string;
+    dropPosition: string;
+    size?: 20 | 40;
+  }
+
+  const JobCard: React.FC<{ item: JobItem }> = ({ item }) => {
+    const is40 = item.size === 40;
+    const cardStyle = is40
+      ? { background: "linear-gradient(180deg, #fff4e5, #ffffff)", border: "1px solid #ffcc80" }
+      : { background: "linear-gradient(180deg, #e0f7fa, #ffffff)", border: "1px solid #80deea" };
+    return (
+      <Card size="small" className="job-card" style={{ margin: 0, ...cardStyle }} bodyStyle={{ padding: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2, lineHeight: 1.1 }}>
+          <div style={{ fontWeight: 800, fontSize: 19 }}>
+            {t("containerNo")}: {item.container}
+          </div>
+          <Tag color="geekblue" style={{ fontWeight: 700, margin: 0 }}>{item.job}</Tag>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, lineHeight: 1.1 }}>
+              {t("quayCrane")}: <span style={{ fontWeight: 800 }}>{item.quayCrane || "---"}</span>
+            </div>
+            <div style={{ marginTop: 4 }}>
+              <Pill color="#fde68a" label={t("liPo")} value={item.liftPosition || "---"} />
+            </div>
+          </div>
+          <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}>
+            <div style={{ fontWeight: 700, lineHeight: 1.1 }}>
+              {t("yardCrane")}: <span style={{ fontWeight: 800 }}>{item.yardCrane || "---"}</span>
+            </div>
+            <div style={{ marginTop: 4, display: "flex", justifyContent: "flex-end" }}>
+              <Pill color="#bbf7d0" label={t("laPo")} value={item.dropPosition || "---"} />
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
   };
 
   return (
-    <LayoutContent
-      layoutType={3}
-      content1={
-        <>
-          <div
-            className=""
-            style={{
-              fontWeight: "bold",
-              fontSize: "1.2rem",
-              marginBottom: "12px",
-            }}
-          >
-            Tác vụ
-          </div>
-
-          <div className="action-buttons-wrapper">
-            <Button className="modern-btn equipment-btn" onClick={showModal}>
+    <>
+      <div>
+        <Card className="truck-toolbar" bodyStyle={{ padding: 12 }}>
+          <div className="bar">
+            <Button className="equipment-btn" onClick={showModal}>
               {selectedEquipment}
             </Button>
-
-            <div className="selection-group">
-              <Button
-                className={
-                  "modern-btn selection-btn" +
-                  (selectedButton === "import" ? " selected" : "")
-                }
-                onClick={() => handleButtonClick("import")}
-                icon={<FaDownload className="anticon" />}
-              >
-                {t("import")}
-              </Button>
-              <Button
-                className={
-                  "modern-btn selection-btn" +
-                  (selectedButton === "export" ? " selected" : "")
-                }
-                onClick={() => handleButtonClick("export")}
-                icon={<FaUpload className="anticon" />}
-              >
-                {t("export")}
-              </Button>
-              <Button
-                className={
-                  "modern-btn selection-btn" +
-                  (selectedButton === "reHandling" ? " selected" : "")
-                }
-                onClick={() => handleButtonClick("reHandling")}
-                icon={<FaSyncAlt className="anticon" />}
-              >
-                {t("reHandling")}
-              </Button>
+            <div className="actions">
+              <Button icon={<MdMoveToInbox />}>{t("import")}</Button>
+              <Button icon={<MdOutbox />}>{t("export")}</Button>
+              <Button icon={<MdAutorenew />}>{t("reHandling")}</Button>
             </div>
           </div>
+        </Card>
 
-          <div className="container-table">
-            <Table
-              dataSource={dataSourceTable1}
-              columns={columnsTable1}
-              pagination={false}
-              bordered
-            />
+        <Modal
+          title={
+            <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+              <div style={{ fontWeight: 800 }}>{t("tractor")}</div>
+              {selectedEquipmentId && (
+                <Badge color="#1677ff" text={selectedEquipment} style={{ marginLeft: 8 }} />
+              )}
+              <div style={{ marginLeft: "auto", width: 260 }}>
+                <Input
+                  allowClear
+                  size="middle"
+                  placeholder={mes("search")}
+                  value={searchEqu}
+                  onChange={(e) => setSearchEqu(e.target.value)}
+                />
+              </div>
+            </div>
+          }
+          open={isTractorModalOpen}
+          onCancel={handleCancel}
+          footer={null}
+          centered
+          closable
+          maskClosable
+          width={800}
+        >
+          <div className="equipment-grid">
+            {equipmentList
+              .filter(
+                (e) =>
+                  !searchEqu ||
+                  e.EQU_NO.toLowerCase().includes(searchEqu.toLowerCase()) ||
+                  e.MKR_NAME.toLowerCase().includes(searchEqu.toLowerCase())
+              )
+              .map((equipment, idx) => {
+                const active = selectedEquipmentId === equipment.EQU_NO;
+                return (
+                  <button
+                    key={`${equipment.EQU_NO}-${idx}`}
+                    className={`equipment-item${active ? " active" : ""}`}
+                    onClick={() => handleCheck(equipment)}
+                  >
+                    <span className="equ-name">{equipment.MKR_NAME}</span>
+                    <span className="equ-code">{equipment.EQU_NO}</span>
+                  </button>
+                );
+              })}
           </div>
+        </Modal>
+      </div>
 
-          <Modal
-            className={classNames("modal-tractor", {
-              "modal-shake": isShaking,
-            })}
-            title={t("tractor")}
-            open={isTractorModalOpen}
-            closeIcon={null}
-            onCancel={handleCancel}
-            footer={null}
-            centered
-          >
-            <ul className="equipment-list">
-              {equipmentList.map((equipment, idx) => (
-                <li
-                  key={`${equipment.EQU_NO}-${idx}`}
-                  className="equipment-box"
-                  onClick={() => handleCheck(equipment)}
-                >
-                  <div>{equipment.MKR_NAME}</div>
-                  <input
-                    className="equipment-checkbox"
-                    type="checkbox"
-                    checked={selectedEquipmentId === equipment.EQU_NO}
-                    onChange={() => setSelectedEquipmentId(equipment.EQU_NO)}
-                  />
-                </li>
-              ))}
-            </ul>
-            <span
-              onClick={() => setIsTractorModalOpen(false)}
-              className="modal-tractor__closeIcon"
-            >
-              ✖
-            </span>
-          </Modal>
-        </>
-      }
-      content2={
-        <AgGridComponent
-          rowData={rowData}
-          columnDefs={columnDefs}
-          gridRef={gridRef}
-          columnFlex={isMobile ? 0 : 1}
-          maxRowsVisible={12}
-        />
-      }
-    />
-  );
+      <div className="truck-full">
+        {/* 2 cont 20 chưa gán thiết bị (để trống thông tin) */}
+        <Row gutter={8} style={{ width: "100%" }}>
+          <Col span={12}>
+            <JobCard
+              item={{
+                container: "---",
+                job: "---",
+                quayCrane: "---",
+                yardCrane: "---",
+                liftPosition: "---",
+                dropPosition: "---",
+                size: 20,
+              }}
+            />
+          </Col>
+          <Col span={12}>
+            <JobCard
+              item={{
+                container: "---",
+                job: "---",
+                quayCrane: "---",
+                yardCrane: "---",
+                liftPosition: "---",
+                dropPosition: "---",
+                size: 20,
+              }}
+            />
+          </Col>
+        </Row>
+
+        {/* Dữ liệu mẫu nhiều hơn để bớt trống */}
+        {[
+          {
+            left: { container: "GMDU5534211", job: "DS", quayCrane: "QC01", yardCrane: "RTG01", liftPosition: "01-02-02", dropPosition: "B2-02-01-4", size: 20 as const },
+            right: { container: "MSCU1234567", job: "LD", quayCrane: "QC02", yardCrane: "RTG03", liftPosition: "02-03-01", dropPosition: "C1-03-02-2", size: 20 as const },
+          },
+          {
+            left: { container: "TGHU7654321", job: "DS", quayCrane: "QC03", yardCrane: "RTG02", liftPosition: "03-01-03", dropPosition: "A4-01-02-1", size: 20 as const },
+            right: { container: "CMAU9988776", job: "LD", quayCrane: "QC04", yardCrane: "RTG05", liftPosition: "04-02-04", dropPosition: "D3-04-03-3", size: 20 as const },
+          },
+        ].map((pair, idx) => (
+          <Row key={`r20-${idx}`} gutter={8} style={{ width: "100%" }}>
+            <Col span={12}>
+              <JobCard item={pair.left} />
+            </Col>
+            <Col span={12}>
+              <JobCard item={pair.right} />
+            </Col>
+          </Row>
+        ))}
+
+        {/* Hàng 40’: mỗi row 1 card full width */}
+        {[
+          { container: "TEMU1122334", job: "DS", quayCrane: "QC05", yardCrane: "RTG06", liftPosition: "05-05-05", dropPosition: "E2-05-01-2", size: 40 as const },
+          { container: "TRHU5566778", job: "LD", quayCrane: "QC06", yardCrane: "RTG07", liftPosition: "06-06-06", dropPosition: "F1-06-02-3", size: 40 as const },
+        ].map((item, idx) => (
+          <Row key={`r40-${idx}`} gutter={8} style={{ width: "100%" }}>
+            <Col span={24}>
+              <JobCard item={item} />
+            </Col>
+          </Row>
+        ))}
+      </div>
+    </>
+  )
 }

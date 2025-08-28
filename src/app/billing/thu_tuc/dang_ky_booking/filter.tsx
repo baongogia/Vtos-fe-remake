@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button, Col, Form, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import { getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
+import { getCargoTypeTableNew, getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
 import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -71,6 +71,9 @@ export default function FilterBooking(props: FilterProps) {
   const [selectSizeOptions, setSelectSizeOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [selectCargoTypeOptions, setSelectCargoTypeOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
   const [selectedShipName, setSelectedShipName] = useState<string>("");
   const selectedOpr = Form.useWatch("oprCD", filterForm);
 
@@ -110,8 +113,20 @@ export default function FilterBooking(props: FilterProps) {
       }
     }, []);
 
+    const fetchCargoTypeFilter = async () => {
+          try {
+            const searchFilter: any = [];
+            const resOpr = await getCargoTypeTableNew(searchFilter);
+            setSelectCargoTypeOptions(resOpr.data || []);
+          } catch (error) {
+            console.error("Error fetching filter data:", error);
+          }
+        };
+
   useEffect(() => {
     fetchOperatorFilter();
+    fetchCargoTypeFilter();
+
     filterForm.setFieldsValue({
       filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
     });
@@ -236,7 +251,6 @@ export default function FilterBooking(props: FilterProps) {
           <Col span={24}>
             <Form.Item
               name="cusName"
-            // rules={[{ required: true, message: t("ownerRequired") || "Owner bắt buộc" }]}
             >
               <CInputLabel label={t("owner")} />
             </Form.Item>
@@ -244,7 +258,12 @@ export default function FilterBooking(props: FilterProps) {
 
           <Col span={24}>
             <Form.Item name="cargoType">
-              <Cselect showSearch label={t("cargoType")} options={selectSizeOptions} />
+              <Cselect 
+                showSearch 
+                label={t("cargoType")} 
+                options={selectCargoTypeOptions} 
+                allowClear
+                />
             </Form.Item>
           </Col>
 

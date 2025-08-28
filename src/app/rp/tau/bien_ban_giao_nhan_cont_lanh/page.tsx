@@ -40,7 +40,7 @@ function ColdContainerHandoverRecord() {
   const [rowData, setRowData] = useState<ColdContainer[]>([]);
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("containerNumber") },
+      { field: "cntrNo", headerName: t("containerNumber"),cellEditorParams: { maxLength: 11 } },
       { field: "oprCd", headerName: t("operatorCode") },
       { field: "isoSizeType", headerName: t("isoSize") },
       { field: "cntrClass", headerName: t("class") },

@@ -71,7 +71,7 @@ function ColdContainerLoadingUnloadingReport() {
 
   const columnDefs = [
     { headerName: t("Operator"), field: "oprCD" },
-    { headerName: t("Container Number"), field: "cntrNo" },
+    { headerName: t("Container Number"), field: "cntrNo", cellEditorParams: { maxLength: 11 } },
     { headerName: t("Internal Size"), field: "localSztp" },
     { headerName: t("ISO Size"), field: "isoSztp" },
     { headerName: t("F/E"), field: "status" },

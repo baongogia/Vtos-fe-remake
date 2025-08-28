@@ -107,7 +107,7 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
       { field: "bargeCD", headerName: t("salanCode"), editable: true },
       { field: "bargeYear", headerName: t("salanYear"), editable: true },
       { field: "imVoy", headerName: t("salanVoyage"), editable: true },
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "cntrClass", headerName: t("direction"), editable: true },
       { field: "oprCD", headerName: t("opr"), editable: true },
       { field: "localSztp", headerName: t("internalCode"), editable: true },

@@ -145,7 +145,7 @@ export default function BookingRegistration() {
         if (!allData || allData.length === 0) {
           showWarning(mes("nofind"));
         } else {
-          showSuccess(t("success"));
+          showSuccess(mes("success.successLoaded"));
         }
       } catch (error: any) {
         showError(error?.message || String(error));
@@ -168,43 +168,94 @@ export default function BookingRegistration() {
 
   // handleModalSelect: nhận từ ModalContPicker và cập nhật rowData / changedValues / editedRows
   const handleModalSelect = useCallback(
-    (selectedConts: ContainerItem[]) => {
+    (changedConts: ContainerItem[]) => {
       if (!modalRow) return;
       const rowId = modalRow.id;
   
-      // selectedConts là full list (bao gồm cả isAddCont=false)
-      const bookingContainers = (selectedConts || []).map((s) => ({
-        cntrDetailId: typeof s.cntrDetailId === "number" ? s.cntrDetailId : Number(s.cntrDetailId) || s.cntrDetailId,
-        assignedCont: s.assignedCont || "",
-        isAddCont: !!s.isAddCont,
-      }));
+      const origBooking: any[] = Array.isArray(modalRow.bookingContainers) ? [...modalRow.bookingContainers] : [];
   
-      // cập nhật rowData (ghi lại bookingContainers đầy đủ vào dòng tương ứng)
-      setRowData((prev) => prev.map((r) => (r.id === rowId ? { ...r, bookingContainers } : r)));
+      // build map by assignedCont (or prefer cntrDetailId if bạn muốn)
+      const map = new Map<string, any>();
+      origBooking.forEach((b) => {
+        const key = String(b.assignedCont ?? b.cntrNo ?? "");
+        if (key) map.set(key, { ...b });
+      });
   
-      // đánh dấu changedValues để onSave sẽ gửi payload
+      (changedConts || []).forEach((ch) => {
+        const key = String(ch.assignedCont ?? "");
+        if (!key) return;
+  
+        if (ch.isAddCont) {
+          if (map.has(key)) {
+            const existing = map.get(key);
+            map.set(key, { ...existing, isAddCont: true, cntrDetailId: ch.cntrDetailId ?? existing.cntrDetailId });
+          } else {
+            map.set(key, { cntrDetailId: ch.cntrDetailId ?? null, assignedCont: ch.assignedCont, isAddCont: true });
+          }
+        } else {
+          // remove from UI list
+          if (map.has(key)) map.delete(key);
+        }
+      });
+  
+      // Rebuild array: preserve original order, then append new ones
+      const mergedArr: any[] = [];
+      const seen = new Set<string>();
+      origBooking.forEach((b) => {
+        const k = String(b.assignedCont ?? b.cntrNo ?? "");
+        if (k && map.has(k)) {
+          mergedArr.push(map.get(k));
+          seen.add(k);
+          map.delete(k);
+        }
+      });
+  
+      // append remaining (newly added) -- use Array.from to avoid TS iterator error
+      Array.from(map.values()).forEach((v) => {
+        const k = String(v.assignedCont ?? "");
+        if (!seen.has(k)) {
+          mergedArr.push(v);
+          seen.add(k);
+        }
+      });
+  
+      // update UI state
+      setRowData((prev) =>
+        prev.map((r) => (r.id !== rowId ? r : { ...r, bookingContainers: mergedArr }))
+      );
+  
+      // mark changedValues for save
       setChangedValues((prev: any[]) => {
         const idx = prev.findIndex((p) => p.id === rowId);
-        const entry = { id: rowId, data: { bookingContainers } };
+        const entry = { id: rowId, data: { bookingContainers: mergedArr } };
         if (idx > -1) {
           const copy = [...prev];
-          copy[idx] = { ...copy[idx], data: { ...copy[idx].data, bookingContainers } };
+          copy[idx] = { ...copy[idx], data: { ...copy[idx].data, bookingContainers: mergedArr } };
           return copy;
         }
         return [...prev, entry];
       });
   
-      // cập nhật editedRows để UI biết dòng đã chỉnh
+      // update editedRows
       setEditedRows((prev) => {
         const filtered = prev.filter((r) => getItemId(r) !== getItemId(modalRow));
-        return [...filtered, { ...modalRow, bookingContainers }];
+        return [...filtered, { ...modalRow, bookingContainers: mergedArr }];
       });
   
-      // đóng modal
+      // update localStorage/modalInitialCsv if needed
+      const assignedCsv = mergedArr.map((b: any) => String(b.assignedCont ?? b.cntrNo ?? "")).filter(Boolean).join(",");
+      if (assignedCsv) {
+        localStorage.setItem("assignedCont", assignedCsv);
+      } else {
+        localStorage.removeItem("assignedCont");
+      }
+  
       closeModalPicker();
     },
     [modalRow]
   );
+  
+  
   
 
   const closeModalPicker = () => {
@@ -463,7 +514,7 @@ export default function BookingRegistration() {
           store.dispatch(clearAllItemErrors());
         } catch (error: any) {
           const errorMessage = error.response?.data?.message || error.message || "Unknown error";
-          showError(mes("error.processingRows", { error: errorMessage }));
+          showError(mes("save.error", { error: errorMessage }));
         }
       } else {
         showInfo(mes("info.noChanges"));
@@ -499,7 +550,6 @@ export default function BookingRegistration() {
           try {
             for (const data of selectedData) {
               if (data.id) {
-                // Xóa thông qua API nếu có id
                 await deleteBooking(data.id);
                 fetchData(
                   selectedFromDate,
@@ -531,7 +581,7 @@ export default function BookingRegistration() {
               )
             );
             setRowData(remainingRows);
-            showSuccess(mes("success.rowsDeleted"));
+            showSuccess(mes("success.dataDeleted"));
           } catch (error: any) {
             showError(
               mes("error.deletingRows", { error: error.response?.data?.message })

@@ -99,7 +99,7 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
       { field: "shipCD", headerName: t("ship"), editable: true },
       { field: "shipYear", headerName: t("year"), editable: true },
       { field: "shipVoy", headerName: t("voyage"), editable: true },
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
       { field: "cntrClass", headerName: t("direction"), editable: true },
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "isoSztp", headerName: t("sizeISO"), editable: true },

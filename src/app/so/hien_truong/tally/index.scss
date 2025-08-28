@@ -251,9 +251,34 @@ html.dark {
   }
 }
 
-// Table styling - ENHANCED
+.tally-search-input {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  outline: none;
+  box-shadow: none;
+  background-color: #0056b3 !important;
+  color: #ffffff !important;
+  margin-bottom: 12px;
+  padding: 0 12px;
+  font-size: 16px;
+  color: $text-color;
+  &:focus {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.2);
+  }
+  &:hover {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.2);
+  }
+  &::placeholder {
+    color: #ffffff !important;
+  }
+}
+
+// Table styling
 .tally-table {
-  border: 1px solid $border-color;
+  // border: 1px solid $border-color;
   border-radius: 0 0 8px 8px;
   background-color: $card-bg-color;
   overflow: hidden;
@@ -267,9 +292,9 @@ html.dark {
     );
     color: white;
     font-weight: bold;
-    font-size: 16px; // Increased font size
-    padding: 12px 8px; // More vertical padding
-    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3); // Added shadow for contrast
+    font-size: 16px;
+    padding: 12px 8px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
   }
 
   .ant-table-row:hover > td {
@@ -277,15 +302,15 @@ html.dark {
   }
 
   .ant-table-tbody > tr > td {
-    font-size: 15px; // Larger text in table cells
-    padding: 10px 8px; // More padding for better touch targets
+    font-size: 15px;
+    padding: 10px 8px;
   }
 
   .tally-row-selected > td {
     background-color: $highlight-color !important;
-    border-left: 4px solid $primary-color; // Thicker indicator
+    border-left: 4px solid $primary-color;
     font-weight: bold;
-    font-size: 15px; // Emphasized size
+    font-size: 15px;
     position: relative;
 
     &::after {
@@ -303,7 +328,7 @@ html.dark {
   }
 }
 
-// Worker section - NEW
+// Worker section
 .tally-worker-section {
   background-color: $worker-bg-color;
   border-radius: 8px;
@@ -324,7 +349,7 @@ html.dark {
   }
 }
 
-// Equipment section - NEW
+// Equipment section
 .tally-equipment-section {
   background-color: $equipment-bg-color;
   border-radius: 8px;
@@ -345,7 +370,7 @@ html.dark {
   }
 }
 
-// Form section in modal - NEW
+// Form section in modal
 .tally-form-section {
   border-radius: 8px;
   padding: 0 0 10px 0;
@@ -381,7 +406,7 @@ html.dark {
   }
 }
 
-// Card container - ENHANCED
+// Card container
 .tally-card-container {
   height: 135px;
   overflow-y: auto;
@@ -395,7 +420,7 @@ html.dark {
   }
 }
 
-// Card styling - ENHANCED
+// Card styling
 .tally-card {
   margin-bottom: 8px;
   border: 1px solid $border-color;
@@ -444,23 +469,23 @@ html.dark {
 .tally-card-title {
   font-weight: bold;
   color: $text-color;
-  font-size: 16px; // Increased from 14px
-  margin-bottom: 5px; // Added margin
-  line-height: 1.3; // Better line height
+  font-size: 16px;
+  margin-bottom: 5px;
+  line-height: 1.3;
 }
 
-// Card subtitle - ENHANCED
+// Card subtitle
 .tally-card-subtitle {
   color: $light-text-color;
-  font-size: 14px; // Increased from 12px
-  line-height: 1.3; // Better line height
+  font-size: 14px;
+  line-height: 1.3;
 }
 
-// Summary section - ENHANCED
+// Summary section
 .tally-summary {
   margin-top: 16px;
   padding: 20px;
-  // background: linear-gradient(to right, white, $background-color);
+
   border-radius: 8px;
   border-left: 4px solid $primary-color;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -482,29 +507,29 @@ html.dark {
   }
 }
 
-// Summary labels - ENHANCED
+// Summary labels
 .tally-summary-label {
   color: $primary-color;
   font-weight: bold;
-  font-size: 16px; // Larger font size
-  margin-right: 5px; // Space after label
+  font-size: 16px;
+  margin-right: 5px;
 }
 
-// Summary values - ENHANCED
+// Summary values
 .tally-summary-value {
   color: $text-color;
   font-weight: 500;
-  font-size: 16px; // Larger font size
+  font-size: 16px;
 }
 
-// Save button - ENHANCED
+// Save button
 .tally-save-btn {
   background-color: $primary-color;
   border-color: $primary-color;
   font-weight: bold;
-  font-size: 16px; // Larger font
-  height: auto; // Allow button to expand
-  padding: 6px 20px; // More padding
+  font-size: 16px;
+  height: auto;
+  padding: 6px 20px;
 
   &:hover,
   &:focus {
@@ -532,7 +557,7 @@ html.dark {
   background: $primary-color;
 }
 
-// Animation for cards - NEW
+// Animation for cards
 @keyframes pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(0, 86, 179, 0.4);
@@ -567,7 +592,7 @@ html.dark {
   animation: selectPulse 1s ease-out forwards;
 }
 
-// Info display styling - NEW
+// Info display styling
 .tally-info-display {
   background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
   border: 1px solid $border-color;
@@ -605,7 +630,7 @@ html.dark {
   }
 }
 
-// Selection button styling - NEW
+// Selection button styling
 .tally-select-btn {
   background: linear-gradient(
     135deg,
@@ -635,7 +660,7 @@ html.dark {
   }
 }
 
-// Form styling - ENHANCED
+// Form styling
 .tally-form {
   padding: 5px;
   min-height: 100% !important;
@@ -700,15 +725,14 @@ html.dark {
   }
 }
 
-// Bay selection styling - UPDATED
+// Bay selection styling
 .tally-bay-container {
   background-color: $background-color;
   border-radius: 8px;
   padding: 15px;
-  max-height: 65vh; // Giới hạn chiều cao tối đa
-  overflow-y: auto; // Cho phép cuộn dọc
+  max-height: 65vh;
+  overflow-y: auto;
 
-  // Tùy chỉnh scrollbar cho bay container
   &::-webkit-scrollbar {
     width: 8px;
   }

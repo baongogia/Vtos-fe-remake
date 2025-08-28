@@ -142,7 +142,7 @@ function ShipJob() {
   const columnDefs = [
     { headerName: t("job"), field: "jobStatus" },
     { headerName: t("vesselTrip"), field: "shipVoy" },
-    { headerName: t("containerNumber"), field: "cntrNo" },
+    { headerName: t("containerNumber"), field: "cntrNo", cellEditorParams: { maxLength: 11 } },
     { headerName: t("jobType"), field: "jobTypeRF" },
     { headerName: t("yBlock"), field: "cBlock" },
     { headerName: t("yBay"), field: "cBay" },
