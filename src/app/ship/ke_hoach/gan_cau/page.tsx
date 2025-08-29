@@ -535,7 +535,8 @@ function CraneAllocation() {
     if (!selectedColor || !selectedEquNo || isSettingSeq) return;
     const seq = classType === "IM" ? ImSeq : ExSeq;
     const item = seq.find((item) => item.hatchIndex === hatchIndex);
-    if (!item || !item[section] || item[section].lock === true) return;
+    // if (!item || !item[section] || item[section].lock === true) return;
+    if (!item || !item[section]) return;
 
     if (classType === "IM") {
       setImSeq((prev) =>
@@ -578,7 +579,7 @@ function CraneAllocation() {
     if (!isSettingSeq || missingSeqList.length === 0) return;
     const seq = classType === "IM" ? ImSeq : ExSeq;
     const item = seq.find((item) => item.hatchIndex === hatchIndex);
-    if (!item || !item[section] || item[section].lock === true) return;
+    if (!item || !item[section]) return;
 
     const seqToAssign = missingSeqList[0];
 
@@ -1104,7 +1105,7 @@ function CraneAllocation() {
                                         showWarning(t("pleaseLockFirst"));
                                         return;
                                       }
-                                      if (imSeq[section].lock === true) return;
+                                      // if (imSeq[section].lock === true) return;
                                       if (currentUserName === lockBy) {
                                         if (isSettingSeq) {
                                           if (
@@ -1139,33 +1140,25 @@ function CraneAllocation() {
                                         deletingCell?.classType === "IM"
                                       }
                                       title={
-                                        imSeq[section].lock === true ? (
-                                          <span style={{ color: "red" }}>
-                                            {t("cannotDelete")}
-                                          </span>
-                                        ) : (
-                                          <button
-                                            style={{ pointerEvents: "auto" }}
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              if (currentAction === "VIEW") {
-                                                showWarning(
-                                                  t("pleaseLockFirst")
-                                                );
-                                                return;
-                                              }
-                                              if (currentUserName === lockBy) {
-                                                handleDeleteCell(
-                                                  imSeq.hatchIndex,
-                                                  section as "deck" | "hold",
-                                                  "IM"
-                                                );
-                                              }
-                                            }}
-                                          >
-                                            {t("delete")}
-                                          </button>
-                                        )
+                                        <button
+                                          style={{ pointerEvents: "auto" }}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (currentAction === "VIEW") {
+                                              showWarning(t("pleaseLockFirst"));
+                                              return;
+                                            }
+                                            if (currentUserName === lockBy) {
+                                              handleDeleteCell(
+                                                imSeq.hatchIndex,
+                                                section as "deck" | "hold",
+                                                "IM"
+                                              );
+                                            }
+                                          }}
+                                        >
+                                          {t("delete")}
+                                        </button>
                                       }
                                       placement="top"
                                       arrow
@@ -1180,17 +1173,14 @@ function CraneAllocation() {
                                               ? imSeq[section].equColor ||
                                                 "white"
                                               : "transparent",
-                                          cursor:
-                                            imSeq[section].lock === true
-                                              ? "not-allowed"
-                                              : isSettingSeq
-                                              ? imSeq[section].equColor &&
-                                                !imSeq[section].hatchSeq
-                                                ? "pointer"
-                                                : "not-allowed"
-                                              : selectedColor
+                                          cursor: isSettingSeq
+                                            ? imSeq[section].equColor &&
+                                              !imSeq[section].hatchSeq
                                               ? "pointer"
-                                              : "not-allowed",
+                                              : "not-allowed"
+                                            : selectedColor
+                                            ? "pointer"
+                                            : "not-allowed",
                                           display: "flex",
                                           alignItems: "center",
                                           justifyContent: "center",
