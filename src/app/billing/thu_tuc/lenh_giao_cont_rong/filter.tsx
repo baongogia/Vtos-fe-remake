@@ -185,7 +185,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         } else {
           showWarning(`Không tìm thấy thông tin container phù hợp!`);
         }
-      } catch (error) {
+      } catch (error: any) {
+        showWarning(`${error.response?.data?.message || error.message}`);
         console.error("Error fetching container data:", error);
       }
     };

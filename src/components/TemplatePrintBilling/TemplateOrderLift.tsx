@@ -10,14 +10,12 @@ interface ContainerLiftInfo {
   container: string;
   szTp: string;
   fe: string;
-  ngayBay: string;
   hangHoa: string;
   trongLuong: string;
-  nhip: string;
-  tmdc: string;
-  pol: string;
-  pod: string;
-  fnd: string;
+  temperature: string;
+  class: string;
+  unno: string;
+  note: string;
   seal: string;
   position: string;
 }
@@ -406,14 +404,11 @@ const TemplateOrderLift = React.forwardRef<
             <th>CONTAINER</th>
             <th>SzTp</th>
             <th>F/E</th>
-            <th>Ngày Bay</th>
             <th>Hàng Hóa</th>
             <th>Trọng Lượng (Kg)</th>
-            <th>Nhíp dỡ</th>
-            <th>TMĐC</th>
-            <th>POL</th>
-            <th>POD</th>
-            <th>FND</th>
+            <th>Nhiệt độ (Temp)</th>
+            <th>Class-Unno</th>
+            <th>Note</th>
             <th>SEAL</th>
             <th>POSITION</th>
           </tr>
@@ -423,15 +418,14 @@ const TemplateOrderLift = React.forwardRef<
             <tr key={index}>
               <td>{container.container}</td>
               <td>{container.szTp}</td>
-              <td>{container.fe}</td>
-              <td>{container.ngayBay}</td>
+              <td>{container.fe === "E" ? "Empty" : "Full"}</td>
               <td>{container.hangHoa}</td>
               <td>{container.trongLuong}</td>
-              <td>{container.nhip}</td>
-              <td>{container.tmdc}</td>
-              <td>{container.pol}</td>
-              <td>{container.pod}</td>
-              <td>{container.fnd}</td>
+              <td>{container.temperature}</td>
+              <td>
+                {container.class}/{container.unno}
+              </td>
+              <td>{container.note}</td>
               <td>{container.seal}</td>
               <td>{container.position}</td>
             </tr>
