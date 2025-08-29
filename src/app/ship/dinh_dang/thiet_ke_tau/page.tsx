@@ -134,10 +134,13 @@ function ShipDesign() {
           // Lưu dữ liệu ban đầu vào state để so sánh
           setInitialBayData((prev) => [...prev, { bayAmount, fetchedBayData }]);
           // Lưu tất cả dữ liệu vào localStorage với key "ship-design"
-          setShipDesignData((prev) => [...prev, ...res.data.data]);
+          setShipDesignData((prev) => {
+            const newData = [...prev, ...res.data.data];
+            updateBayState(bayAmount, fetchedBayData);
+            updateBayConfigurations(newData);
+            return newData;
+          });
           setLoadedBays((prev) => [...prev, bayAmount]);
-          updateBayState(selectedBay, fetchedBayData);
-          updateBayConfigurations(shipDesignData);
         } else {
           console.error("Invalid response from getBayDetail");
         }
@@ -146,12 +149,17 @@ function ShipDesign() {
       }
     } else {
       // console.log(`Bay ${bayAmount} is already loaded.`);
+      // Update bay state for the requested bay even if it's already loaded
+      const selectedBayData = shipDesignData.filter(
+        (data) => data.cBay === bayAmount
+      );
+      updateBayState(bayAmount, selectedBayData);
       updateBayConfigurations(shipDesignData);
     }
   };
   useEffect(() => {
     fetchBayDetail(selectedBay);
-  }, [selectedBay, shipDesignData, shipCD, shipData.shipData?.shipCD]);
+  }, [selectedBay, shipCD, shipData.shipData?.shipCD]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options
@@ -837,10 +845,40 @@ function ShipDesign() {
         await updateBayDesign(shipCD, dataUpdateBayDesgin);
         showSuccess(`${t("toastUpdateBayDesignSuccess")}`);
       }
+
+      // Lưu danh sách các bay đã được load trước khi reset
+      const previouslyLoadedBays = [...loadedBays];
+
       setShipDesignData([]);
       setInitialBayData([]);
       setLoadedBays([]);
-      fetchBayDetail(dataBay[0]?.bayAmount || "");
+
+      // Fetch lại dữ liệu cho tất cả các bay đã được load trước đó
+      for (const bayAmount of previouslyLoadedBays) {
+        await fetchBayDetail(bayAmount);
+      }
+
+      // Đảm bảo bay hiện tại được hiển thị đúng
+      if (selectedBay && !previouslyLoadedBays.includes(selectedBay)) {
+        await fetchBayDetail(selectedBay);
+      }
+
+      // Refresh bay hiện tại để đảm bảo dữ liệu được hiển thị đúng
+      await refreshCurrentBay();
+
+      // Refresh ship design data to ensure all bay information is up to date
+      const currentSelectedBay = selectedBay;
+      await fetchShipDesign();
+
+      // Ensure the current bay is still selected after refresh
+      if (currentSelectedBay && currentSelectedBay !== selectedBay) {
+        setSelectedBay(currentSelectedBay);
+      }
+
+      // Force refresh the current bay to ensure data is displayed correctly
+      setTimeout(() => {
+        refreshCurrentBay();
+      }, 100);
     } catch (error) {
       console.log(error);
       showError(`${t("toastErrorSaveBay")}`);
@@ -877,51 +915,71 @@ function ShipDesign() {
     // console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
   };
 
-  //updateBay
-  const updateBayState = (bayAmount: string, bayDetails: SavedData[]) => {
-    const selectedBayData = bayDetails.filter(
-      (data) => data.cBay === bayAmount
-    );
+  // Function to refresh current bay data
+  const refreshCurrentBay = useCallback(async () => {
+    if (selectedBay && shipData.shipData?.shipCD) {
+      try {
+        const res = await getBayDetail(shipData.shipData?.shipCD, selectedBay);
+        if (res.data.data && Array.isArray(res.data.data)) {
+          const fetchedBayData: SavedData[] = res.data.data;
+          updateBayState(selectedBay, fetchedBayData);
+        }
+      } catch (error) {
+        console.error("Error refreshing current bay:", error);
+      }
+    }
+  }, [selectedBay, shipData.shipData?.shipCD]);
 
-    setSelectedDivs(
-      new Set(
-        selectedBayData
-          .filter(
-            (data) =>
-              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
-          )
-          .map((data) => data.position)
-      )
-    );
-    setBlockedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cLoai === "block")
-          .map((data) => data.position)
-      )
-    );
-    setDangeredDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntDg)
-          .map((data) => data.position)
-      )
-    );
-    setHighedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntHc)
-          .map((data) => data.position)
-      )
-    );
-    setSnowedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cntRf)
-          .map((data) => data.position)
-      )
-    );
-  };
+  //updateBay
+  const updateBayState = useCallback(
+    (bayAmount: string, bayDetails: SavedData[]) => {
+      const selectedBayData = bayDetails.filter(
+        (data) => data.cBay === bayAmount
+      );
+
+      setSelectedDivs(
+        new Set(
+          selectedBayData
+            .filter(
+              (data) =>
+                data.cLoai === DECK ||
+                data.cLoai === HOLD ||
+                data.cLoai === COVER
+            )
+            .map((data) => data.position)
+        )
+      );
+      setBlockedDivs(
+        new Set(
+          selectedBayData
+            .filter((data) => data.cLoai === "block")
+            .map((data) => data.position)
+        )
+      );
+      setDangeredDivs(
+        new Set(
+          selectedBayData
+            .filter((data) => data.cCntDg)
+            .map((data) => data.position)
+        )
+      );
+      setHighedDivs(
+        new Set(
+          selectedBayData
+            .filter((data) => data.cCntHc)
+            .map((data) => data.position)
+        )
+      );
+      setSnowedDivs(
+        new Set(
+          selectedBayData
+            .filter((data) => data.cntRf)
+            .map((data) => data.position)
+        )
+      );
+    },
+    [DECK, HOLD, COVER]
+  );
 
   // Load data from localStorage on component mount to restore pasted data
   useEffect(() => {
@@ -1087,50 +1145,8 @@ function ShipDesign() {
       tierHam: bayItem.maxHoldTier,
     }));
 
-    const selectedBayData = shipDesignData.filter(
-      (data) => data.cBay === bayItem.bayAmount
-    );
-
-    setSelectedDivs(
-      new Set(
-        selectedBayData
-          .filter(
-            (data) =>
-              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
-          )
-          .map((data) => data.position)
-      )
-    );
-    setBlockedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cLoai === "block")
-          .map((data) => data.position)
-      )
-    );
-    setDangeredDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntDg)
-          .map((data) => data.position)
-      )
-    );
-    setHighedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntHc)
-          .map((data) => data.position)
-      )
-    );
-    setSnowedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cntRf)
-          .map((data) => data.position)
-      )
-    );
-
-    saveBayData(shipDesignData);
+    // The bay state will be updated by the fetchBayDetail useEffect
+    // which is triggered when selectedBay changes
   };
 
   const [tempSelectedDivs, setTempSelectedDivs] = useState<Set<string>>(

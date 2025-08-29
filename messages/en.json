@@ -5356,6 +5356,7 @@
   },
   "SiderReport": {
     "yard_inventory_statistics": "Yard inventory statistics",
+    "container_import_export_list_vessel": "Container Import / Export List Vessel",
     "container_services": "Container services",
     "yard_transfer_operations": "Yard transfer operations",
     "internal_yard_relocation": "Internal yard relocation",

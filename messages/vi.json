@@ -5174,6 +5174,7 @@
   },
   "SiderReport": {
     "yard_inventory_statistics": "Thống kê tồn bãi",
+    "container_import_export_list_vessel": "Danh sách container nhập / xuất tàu",
     "report_template_design": "Thiết kế mẫu báo cáo",
     "container_services": "Dịch vụ container",
     "yard_transfer_operations": "Đảo chuyển bãi",
@@ -5705,8 +5706,8 @@
     "datasave": "Dữ liệu đã được lưu",
     "selectrowdel": "Đã xóa dòng được chọn",
     "norowdel": "Không có dòng nào để xóa",
-    "totalcont": "Tổng số container",
-    "totalteu": "Tổng số TEU",
+    "totalcont": "Tổng CONT",
+    "totalteu": "Tổng TEU",
     "totalweight": "Tổng trọng lượng",
     "statusInYard": "Trạng thái",
     "return": "Trả lại",

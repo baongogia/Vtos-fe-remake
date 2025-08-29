@@ -16,6 +16,9 @@ html.dark {
 }
 
 // Responsive Design for LayoutContent
+.hideContent {
+  display: none !important;
+}
 
 // Mobile breakpoint (up to 768px)
 @media (max-width: 768px) {

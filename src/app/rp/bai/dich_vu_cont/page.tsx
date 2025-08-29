@@ -14,6 +14,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getContainerService } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
 function ContainerServices() {
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
@@ -467,6 +468,9 @@ function ContainerServices() {
   return (
     <LayoutContent
       layoutType={9}
+      option={{
+        hideContent: 3,
+      }}
       content1={
         <Form form={form} onFinish={onFinish}>
           <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
@@ -678,7 +682,7 @@ function ContainerServices() {
         </Form>
       }
       content2={
-        <>
+        <div style={{ position: "relative", height: "100%" }}>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
@@ -688,11 +692,19 @@ function ContainerServices() {
             showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: "Tìm kiếm...",
               onInput: onFilterTextBoxChanged,
             }}
           />
-        </>
+          <ContReport
+            fullData={{
+              totalContainers: 100,
+              totalTeu: 100,
+              totalWeight: 100,
+            }}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
+        </div>
       }
       content3={
         <Row gutter={[12, 12]}>
