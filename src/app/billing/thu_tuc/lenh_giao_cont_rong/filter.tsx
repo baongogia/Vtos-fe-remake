@@ -151,18 +151,20 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           value: cntrNo.trim(),
         });
         const res = await getContainerDataBooking(searchFilter);
-        const dataMain = res.data.data;
+        const dataMain = res.data.data[0];
+        console.log("dataMain.cntrDetail", dataMain);
+
         if (!dataMain) {
           showWarning(
             `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
           );
           return;
         }
-        if (dataMain) {
-          //kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-          const allChecked = dataMain.cntrDetail.every(
-            (item: any) => item.terHoldCHK === true
-          );
+        if (dataMain && Array.isArray(dataMain.cntrDetail)) {
+          // kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
+          const allChecked =
+            dataMain.cntrDetail.length > 0 &&
+            dataMain.cntrDetail.every((item: any) => item.terHoldCHK === true);
           if (allChecked) {
             showWarning(
               `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
@@ -174,7 +176,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             return;
           }
         }
-        setContainerItems(dataMain?.cntrDetail[0]);
+        if (
+          dataMain &&
+          Array.isArray(dataMain.cntrDetail) &&
+          dataMain.cntrDetail.length > 0
+        ) {
+          setContainerItems(dataMain.cntrDetail[0]);
+        } else {
+          showWarning(`Không tìm thấy thông tin container phù hợp!`);
+        }
       } catch (error) {
         console.error("Error fetching container data:", error);
       }
@@ -424,7 +434,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           open={isContainerModalVisible}
           onCancel={handleContainerModalClose}
           onOk={handleContainerModalOk}
-          width={1200}
+          width={900}
           style={{ top: 20 }}
           footer={[
             <>

@@ -32,8 +32,8 @@ export default function ContainerList({
     { label: "Empty", value: "E" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: t("domestic") },
-    { value: "F", label: t("foreign") },
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
   ]);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]

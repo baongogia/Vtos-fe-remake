@@ -33,7 +33,7 @@ export const getContainerDataBooking = (
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/thu-tuc/lenh-giao-cont-hang/thong-tin-van-don${queryString}`;
+  let url = `/v1/billing/thu-tuc/lenh-giao-cont-rong/booking-list${queryString}`;
   if (params !== undefined) {
     url += `&${params}`;
   }
@@ -156,11 +156,11 @@ export const updateTariffCode = (id: string, data: dtoTariffCode) => {
 export const deleteTariffCode = (id: string) => {
   return api.delete(`/v1/billing/bieu-cuoc/tariff-code/${id}`);
 };
-//createLenh
+//lệnh giao cont hàng
 export const createLenhHaContHang = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-hang", data);
 };
-//createLenh
+//lệnh ha cont hàng
 export const createLenhHaContRong = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-ha-cont-rong", data);
 };
@@ -168,6 +168,11 @@ export const createLenhHaContRong = (data: any) => {
 //lệnh giao cont hàng
 export const createLenhGiaoContHang = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-giao-cont-hang", data);
+};
+
+//lệnh giao cont rỗng
+export const createLenhGiaoContRong = (data: any) => {
+  return api.post("/v1/billing/thu-tuc/lenh-giao-cont-rong", data);
 };
 
 // Unit Code

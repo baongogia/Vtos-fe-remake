@@ -154,7 +154,7 @@ export default function ActachedServices({
         ? ""
         : filterFormValues.returnDeadline.toISOString(),
       do: filterFormValues.deliveryOrder || "",
-      noteTrare: filterFormValues.emptyReturnNote || "",
+      retNote: filterFormValues.emptyReturnNote || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",
       ...(hasBargeInfo && {
         bargeCd: filterFormValues.bargeCd || "",

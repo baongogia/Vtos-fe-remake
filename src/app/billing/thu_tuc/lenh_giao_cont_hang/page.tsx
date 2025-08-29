@@ -325,7 +325,6 @@ export default function DeliveryOrderContainer() {
         const res = await getPrintOrder(orderCode);
         const payload: PrintOrderResponse = res.data;
         const mapped = mapPrintItemsToOrderData(payload.orders);
-        console.log("Mapped Order Data:", mapped);
 
         const mappedLift = mapPrintItemsToLiftData(payload);
         setOrderPrintData(mapped);

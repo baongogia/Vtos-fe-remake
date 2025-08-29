@@ -45,41 +45,61 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       const searchFilter: any = [];
       searchFilter.push({
         key: "bookingNo",
-        type: FilterOperationType.Eq,
+        type: FilterOperationType.EqString,
         value: bookingNumber.trim(),
       });
       const res = await getContainerDataBooking(searchFilter);
-      const dataMain = res.data.data;
-      if (!res.data.data) {
-        setServices([]);
-        showWarning("Không tìm thấy thông tin booking, vui lòng kiểm tra lại!");
-        return;
-      }
+      const dataMain = res.data.data[0];
+      const cntrDetail = res.data.data[0]?.cntrDetail;
 
       if (dataMain) {
-        //kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-        const allChecked = dataMain.cntrDetail.every(
-          (item: any) => item.terHoldCHK === true
-        );
-        if (allChecked) {
+        if (!dataMain || !cntrDetail) {
+          setServices([]);
+          showWarning("Không tìm thấy thông tin container trong booking!");
+          return;
+        }
+      } else {
+        if (!dataMain || !cntrDetail) {
           setServices([]);
           showWarning(
-            `Toàn bộ container thuộc booking [${
-              bookingNumber?.trim() ?? ""
-            }] đang bị giữ tại Cảng!`
+            "Không tìm thấy thông tin booking, vui lòng kiểm tra lại!"
           );
           return;
         }
       }
+
+      // Kiểm tra cntrDetail
+      if (!cntrDetail || cntrDetail.length === 0) {
+        console.warn("No cntrDetail found");
+        setServices([]);
+        showWarning("Không tìm thấy thông tin container trong booking!");
+        return;
+      }
+
+      // Kiểm tra terHoldCHK
+      const allChecked = cntrDetail.every(
+        (item: any) => item.terHoldCHK === true
+      );
+      if (allChecked) {
+        setServices([]);
+        showWarning(
+          `Toàn bộ container thuộc booking [${
+            bookingNumber?.trim() ?? ""
+          }] đang bị giữ tại Cảng!`
+        );
+        return;
+      }
+
       if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
         setServices([]);
         showWarning(`Booking này đã hết số lượng đặt chỗ!`);
         return;
       }
-      // So sánh expDate với ngày hiện tại
-      const expDate = new Date(dataMain.expDate);
-      const now = new Date();
-      const checkData = expDate > now ? false : true;
+      const now = new Date().toISOString();
+      console.log("containerData.expDate:", dataMain.expDate);
+      console.log("now:", now);
+
+      const checkData = dataMain.expDate < now ? false : true;
       if (!checkData) {
         showWarning("Số booking đã hết hạn, vui lòng kiểm tra lại!");
         setServices([]);
@@ -91,7 +111,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         setServices([]);
         return;
       }
-      setServices(dataMain.cntrDetail || []);
+      setServices(cntrDetail);
     } catch (error) {
       console.error("Error fetching container data:", error);
       setServices([]);
@@ -145,7 +165,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       {
         headerName: t("containerGrid.operator"),
         field: "oprCd",
-        width: 150,
+        width: 200,
         editable: false,
       },
       {
