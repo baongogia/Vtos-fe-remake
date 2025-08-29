@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ErrorCellRenderer from "@/components/basicUI/cTableAG/ErrorCellRenderer";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import {
   CellClassParams,
@@ -1144,7 +1145,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
               const oldValue = newRowData[r][field];
               if (oldValue !== newValue) {
                 newRowData[r][field] = newValue;
-                const rowId = newRowData[r].id;
+                const rowId = getItemId(newRowData[r]);
                 if (rowId) {
                   const existing = changes.find((ch) => ch.id === rowId);
                   if (existing) {
@@ -1191,7 +1192,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             const newValue = fillSourceCell.value;
             if (oldValue !== newValue) {
               newRowData[rowIndex][colField] = newValue;
-              const rowId = newRowData[rowIndex].id;
+              const rowId = getItemId(newRowData[rowIndex]);
               if (rowId) {
                 const existing = changes.find((ch) => ch.id === rowId);
                 if (existing) {
@@ -1234,7 +1235,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           // Dán isoSztp của ô gốc
           if (row.isoSztp !== isoSztpSource) {
             row.isoSztp = isoSztpSource;
-            const rowId = row.id;
+            const rowId = getItemId(row);
             if (rowId) {
               const existing = changes.find((ch) => ch.id === rowId);
               if (existing) {

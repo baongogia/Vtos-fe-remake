@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect } from "react";
+import { getItemId } from "@/utils/client/validationHelpers";
 
 /**
  * Custom hook xử lý paste dữ liệu từ clipboard và fill operation
@@ -167,7 +168,7 @@ const usePasteHandler = (
         const targetRowIndex = startRowIndex + pastedRowIndex;
 
         if (targetRowIndex < updatedRowData.length) {
-          const rowId = updatedRowData[targetRowIndex].id;
+          const rowId = getItemId(updatedRowData[targetRowIndex]);
 
           const changedData: Record<string, any> = {};
 
@@ -230,7 +231,9 @@ const usePasteHandler = (
       const updatedRowData = [...getRowData()];
 
       changes.forEach(({ id, data }) => {
-        const rowIndex = updatedRowData.findIndex((row) => row.id === id);
+        const rowIndex = updatedRowData.findIndex(
+          (row) => getItemId(row) === id
+        );
         if (rowIndex !== -1) {
           Object.keys(data).forEach((field) => {
             updatedRowData[rowIndex][field] = data[field];

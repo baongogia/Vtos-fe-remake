@@ -87,6 +87,8 @@ interface ShipDesignSidebarProps {
   handleSave: () => void;
   shipCD: string;
   onRefreshBayData?: () => void;
+  printVersion?: number;
+  bayDesignOverride?: any[];
 }
 
 function ShipDesignSidebar({
@@ -94,6 +96,7 @@ function ShipDesignSidebar({
   handleChange,
   dataBay,
   selectedBay,
+  printVersion,
   handleCopyClick,
   handlePasteClick,
   isCopyActive,
@@ -115,6 +118,7 @@ function ShipDesignSidebar({
   handleSave,
   shipCD,
   onRefreshBayData,
+  bayDesignOverride,
 }: ShipDesignSidebarProps) {
   const { DECK, COVER, HOLD } = BayDesign;
   const t = useTranslations("ShipDesign");
@@ -138,6 +142,9 @@ function ShipDesignSidebar({
   const componentRef = useRef(null);
   const handleAfterPrint = useCallback(() => {
     document.body.style.overflow = "";
+    // Clear selected print mode to avoid unintended re-trigger on future state updates
+    setSelectedData("");
+    setShouldPrint(false);
   }, []);
   const [selectedData, setSelectedData] = useState("");
   const [shouldPrint, setShouldPrint] = useState(false);
@@ -530,11 +537,25 @@ function ShipDesignSidebar({
     return () => clearTimeout(id);
   }, [shouldPrint, selectedData, printFn]);
 
+  // Re-trigger print after save by listening to printVersion changes
+  useEffect(() => {
+    if (!selectedData) return;
+    // small delay to allow BayContainerPrint to refetch
+    const id = setTimeout(() => setShouldPrint(true), 50);
+    return () => clearTimeout(id);
+  }, [printVersion]);
+
   return (
-    <>
+    <div className="ship-design-sidebar">
       {/* Hidden print content target */}
       <div style={{ display: "none" }}>
-        <BayContainerPrint ref={componentRef} />
+        <BayContainerPrint
+          ref={componentRef}
+          printVersion={printVersion}
+          // forward current unsaved states for accurate printing
+          dataBayOverride={dataBay}
+          bayDesignOverride={bayDesignOverride}
+        />
       </div>
 
       <div className="ship-tools-section">
@@ -788,7 +809,7 @@ function ShipDesignSidebar({
           </Col>
         </Row>
       </div>
-    </>
+    </div>
   );
 }
 
