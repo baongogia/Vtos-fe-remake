@@ -50,34 +50,59 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       });
       const res = await getContainerDataBooking(searchFilter);
       const dataMain = res.data.data;
-      if (!res.data.data) {
-        setServices([]);
-        showWarning("Không tìm thấy thông tin booking, vui lòng kiểm tra lại!");
-        return;
-      }
+      // Xác định cấu trúc dữ liệu và lấy thông tin container
+      let containerData: any;
+      let cntrDetail: any[];
 
-      if (dataMain) {
-        //kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-        const allChecked = dataMain.cntrDetail.every(
-          (item: any) => item.terHoldCHK === true
-        );
-        if (allChecked) {
+      if (Array.isArray(dataMain)) {
+        containerData = dataMain[0];
+        if (!containerData || !containerData.cntrDetail) {
+          setServices([]);
+          showWarning("Không tìm thấy thông tin container trong booking!");
+          return;
+        }
+        cntrDetail = containerData.cntrDetail;
+      } else {
+        if (!dataMain || !dataMain.cntrDetail) {
           setServices([]);
           showWarning(
-            `Toàn bộ container thuộc booking [${
-              bookingNumber?.trim() ?? ""
-            }] đang bị giữ tại Cảng!`
+            "Không tìm thấy thông tin booking, vui lòng kiểm tra lại!"
           );
           return;
         }
+        containerData = dataMain;
+        cntrDetail = dataMain.cntrDetail;
       }
-      if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
+
+      // Kiểm tra cntrDetail
+      if (!cntrDetail || cntrDetail.length === 0) {
+        console.warn("No cntrDetail found");
+        setServices([]);
+        showWarning("Không tìm thấy thông tin container trong booking!");
+        return;
+      }
+
+      // Kiểm tra terHoldCHK
+      const allChecked = cntrDetail.every(
+        (item: any) => item.terHoldCHK === true
+      );
+      if (allChecked) {
+        setServices([]);
+        showWarning(
+          `Toàn bộ container thuộc booking [${
+            bookingNumber?.trim() ?? ""
+          }] đang bị giữ tại Cảng!`
+        );
+        return;
+      }
+
+      if (containerData.bookAmount - containerData.stackingAmount == 0) {
         setServices([]);
         showWarning(`Booking này đã hết số lượng đặt chỗ!`);
         return;
       }
       // So sánh expDate với ngày hiện tại
-      const expDate = new Date(dataMain.expDate);
+      const expDate = new Date(containerData.expDate);
       const now = new Date();
       const checkData = expDate > now ? false : true;
       if (!checkData) {
@@ -86,12 +111,12 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         return;
       }
 
-      if (dataMain.bookStatus === "C") {
+      if (containerData.bookStatus === "C") {
         showWarning("Booking đã bị hủy, vui lòng kiểm tra lại!");
         setServices([]);
         return;
       }
-      setServices(dataMain.cntrDetail || []);
+      setServices(cntrDetail);
     } catch (error) {
       console.error("Error fetching container data:", error);
       setServices([]);
