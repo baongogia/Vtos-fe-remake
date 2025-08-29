@@ -178,6 +178,24 @@ function CHE() {
       }
     };
 
+    const handleDataYardJobFromTally = (data: any) => {
+      if (data) {
+        const { cBlock } = data.extraInfo;
+        if (cBlock === block?.location) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+          console.log("Received broadcast message:", data.containerData);
+        } else if (cBlock === block?.location && isAutoGetJob) {
+          setFilteredJobs((prev) => ({
+            ...prev,
+            jobList: [...prev.jobList, data.containerData],
+          }));
+        }
+      }
+    };
+
     const handleLockEvent = (data: any) => {
       const [receiveKey, lockBy] = data.split("-");
       setLockedDevices((prev) => {
@@ -198,11 +216,13 @@ function CHE() {
     };
 
     socket.on("CREATE_YARDJOB", handleDataYardJob);
+    socket.on("INSERT_YARDJOB", handleDataYardJobFromTally);
     socket.on("LOCK_DOING_TASK_CHE", handleLockEvent);
     socket.on("UNLOCK_DOING_TASK_CHE", handleUnlockEvent);
 
     return () => {
       socket.off("CREATE_YARDJOB", handleDataYardJob);
+      socket.off("INSERT_YARDJOB", handleDataYardJobFromTally);
       socket.off("LOCK_DOING_TASK_CHE", handleLockEvent);
       socket.off("UNLOCK_DOING_TASK_CHE", handleUnlockEvent);
     };
@@ -472,11 +492,7 @@ function CHE() {
         }));
 
       // setContainerOnByBay([...containerData, ...jobsWithFromCard]);
-        setContainerOnByBay([
-            ...jobsWithFromCard,
-            ...containerData
-        ]);
-
+      setContainerOnByBay([...jobsWithFromCard, ...containerData]);
     } catch (error) {
       console.log("Error in CHE component:", error);
     }
