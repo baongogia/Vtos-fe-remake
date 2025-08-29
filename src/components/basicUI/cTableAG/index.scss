@@ -662,6 +662,21 @@ input[type="checkbox"]:checked {
   .ag-root-wrapper {
     position: relative;
   }
+
+  // Prevent scroll jumping when selecting checkboxes
+  .ag-body-viewport {
+    scroll-behavior: auto !important;
+  }
+
+  // Ensure smooth scrolling and prevent auto-scroll to top
+  .ag-body-vertical-scroll-viewport {
+    scroll-behavior: auto !important;
+  }
+
+  // Prevent automatic scroll restoration
+  .ag-body-vertical-scroll-container {
+    scroll-behavior: auto !important;
+  }
 }
 
 // Fill target cells styling

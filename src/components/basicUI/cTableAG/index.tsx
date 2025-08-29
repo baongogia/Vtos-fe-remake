@@ -224,11 +224,32 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
+    // Preserve scroll position before data update
+    let scrollPosition = null;
+    if (gridRef.current?.api) {
+      const viewport = gridRef.current.api.getVerticalPixelRange();
+      if (viewport) {
+        scrollPosition = viewport.top;
+      }
+    }
+
     // Only update original data if we're not in filtered state or if this is first load
     if (!isFiltered || originalRowData.length === 0) {
       setOriginalRowData([...rowData]);
     }
-  }, [rowData]);
+
+    // Restore scroll position after data update
+    if (scrollPosition !== null && gridRef.current?.api) {
+      setTimeout(() => {
+        if (gridRef.current?.api) {
+          gridRef.current.api.ensureIndexVisible(
+            Math.floor(scrollPosition / 40),
+            "top"
+          );
+        }
+      }, 50);
+    }
+  }, [rowData, isFiltered, originalRowData.length]);
 
   // Update fill handle position when scrolling
   useEffect(() => {
@@ -508,14 +529,24 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
     // If grid reference exists, update the grid data
     if (gridRef.current?.api) {
+      // Preserve scroll position before applying transaction
+      const viewport = gridRef.current.api.getVerticalPixelRange();
+      const scrollTop = viewport ? viewport.top : 0;
+
       gridRef.current.api.applyTransaction({ update: newFilteredData });
-    }
-    if (gridRef.current?.api) {
+
+      // Restore scroll position after transaction
       setTimeout(() => {
-        gridRef.current?.api?.refreshCells({
-          columns: [""],
-          force: true,
-        });
+        if (gridRef.current?.api) {
+          gridRef.current.api.ensureIndexVisible(
+            Math.floor(scrollTop / 40),
+            "top"
+          );
+          gridRef.current?.api?.refreshCells({
+            columns: [""],
+            force: true,
+          });
+        }
       }, 100);
     }
   };
@@ -556,11 +587,21 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     setIsFiltered(false);
 
     if (gridRef.current?.api) {
+      // Preserve scroll position before resetting
+      const viewport = gridRef.current.api.getVerticalPixelRange();
+      const scrollTop = viewport ? viewport.top : 0;
+
       setTimeout(() => {
-        gridRef.current?.api?.refreshCells({
-          columns: [""],
-          force: true,
-        });
+        if (gridRef.current?.api) {
+          gridRef.current.api.ensureIndexVisible(
+            Math.floor(scrollTop / 40),
+            "top"
+          );
+          gridRef.current?.api?.refreshCells({
+            columns: [""],
+            force: true,
+          });
+        }
       }, 100);
     }
 
@@ -1668,6 +1709,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   gridOptions.tooltipShowDelay = 0;
   gridOptions.tooltipMouseTrack = true;
 
+  // Add scroll position preservation to prevent jumping to top when selecting checkboxes
+  gridOptions.suppressScrollOnNewData = true;
+  gridOptions.suppressAnimationFrame = true;
+  gridOptions.suppressRowTransform = true;
+
   // Add useEffect to handle loading state changes
   useEffect(() => {
     if (gridRef.current?.api) {
@@ -1678,6 +1724,67 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       }
     }
   }, [loading, gridRef]);
+
+  // Custom selection changed handler that preserves scroll position
+  const handleSelectionChanged = useCallback(() => {
+    if (gridRef.current?.api) {
+      // Get current scroll position
+      const viewport = gridRef.current.api.getVerticalPixelRange();
+
+      // Call the original onSelectionChanged if provided
+      if (onSelectionChanged) {
+        onSelectionChanged();
+      }
+
+      // Restore scroll position after a short delay to ensure grid has updated
+      if (viewport) {
+        setTimeout(() => {
+          if (gridRef.current?.api) {
+            gridRef.current.api.ensureIndexVisible(
+              Math.floor(viewport.top / 40),
+              "top"
+            );
+          }
+        }, 10);
+      }
+    }
+  }, [onSelectionChanged]);
+
+  // Add scroll position preservation for grid updates
+  useEffect(() => {
+    if (gridRef.current?.api) {
+      const api = gridRef.current.api;
+
+      // Store scroll position in a ref to avoid accessing internal properties
+      const scrollPositionRef = { current: 0 };
+
+      // Restore scroll position after grid operation
+      const restoreScrollPosition = () => {
+        if (scrollPositionRef.current > 0) {
+          setTimeout(() => {
+            api.ensureIndexVisible(
+              Math.floor(scrollPositionRef.current / 40),
+              "top"
+            );
+          }, 50);
+        }
+      };
+
+      // Add event listeners to preserve scroll position
+      const handleAfterRefresh = () => {
+        restoreScrollPosition();
+      };
+
+      // Listen for grid events that might cause scroll jumping
+      api.addEventListener("modelUpdated", handleAfterRefresh);
+      api.addEventListener("rowDataUpdated", handleAfterRefresh);
+
+      return () => {
+        api.removeEventListener("modelUpdated", handleAfterRefresh);
+        api.removeEventListener("rowDataUpdated", handleAfterRefresh);
+      };
+    }
+  }, [gridRef.current?.api]);
 
   const overlayLoadingTemplate = `
     <div style="
@@ -1910,6 +2017,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "hidden", // Để AG Grid tự quản lý scroll ngang
+          scrollBehavior: "auto", // Prevent smooth scrolling that can cause jumping
         }}
         className={
           theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"
@@ -1926,7 +2034,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
           onCellEditingStarted={onCellEditingStarted}
-          onSelectionChanged={onSelectionChanged}
+          onSelectionChanged={handleSelectionChanged}
           onCellMouseDown={handleMouseDown}
           onCellMouseOver={handleMouseOver}
           getRowStyle={getRowStyle}
@@ -1962,6 +2070,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             // Store original row data for filtering (only if not already in filtered state)
             if (!isFiltered && originalRowData.length === 0) {
               setOriginalRowData([...rowData]);
+            }
+
+            // Preserve scroll position when grid is ready
+            const viewport = params.api.getVerticalPixelRange();
+            if (viewport) {
+              params.api.ensureIndexVisible(
+                Math.floor(viewport.top / 40),
+                "top"
+              );
             }
 
             if (onGridReady) {

@@ -116,6 +116,7 @@ const StowageBayPlan: React.FC = () => {
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
   const [loading, setLoading] = useState(false);
   const [selectedShipData, setSelectedShipData] = useState<any>(null);
+  const [isJustSaved, setIsJustSaved] = useState(false); // Flag để track trạng thái vừa lưu
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -1018,6 +1019,20 @@ const StowageBayPlan: React.FC = () => {
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
+        console.log("Changed values before update:", id);
+
+        // Kiểm tra xem có vừa lưu thành công không
+        if (isJustSaved) {
+          return prevChangedValues;
+        }
+
+        // Kiểm tra xem dòng này có phải là dòng mới được thêm (có unitKey nhưng không có id) không
+        const isNewRow = event.data.unitKey && !event.data.id;
+
+        // Nếu là dòng mới, không thêm vào changedValues vì nó sẽ được xử lý bởi editedRows
+        if (isNewRow) {
+          return prevChangedValues;
+        }
 
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
@@ -1088,6 +1103,7 @@ const StowageBayPlan: React.FC = () => {
       validateVPosLength,
       mes,
       t,
+      isJustSaved,
     ]
   );
   useEffect(() => {
@@ -1560,7 +1576,14 @@ const StowageBayPlan: React.FC = () => {
   }, []);
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
+    // Kiểm tra cả editedRows và changedValues để đảm bảo có thay đổi thực sự
+    if (editedRows.length > 0 || changedValues.length > 0) {
+      // Lưu changedValues hiện tại trước khi clear
+      const currentChangedValues = [...changedValues];
+      // Clear changedValues ngay lập tức để tránh gọi API update không mong muốn
+      setChangedValues([]);
+      setIsJustSaved(true);
+
       if (duplicateCusIDs.length > 0) {
         showError(mes("error.duplicateIDs"));
         return;
@@ -1707,8 +1730,8 @@ const StowageBayPlan: React.FC = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (changedValues.length > 0) {
-          const updatedEntries = changedValues.map((row: any) => {
+        if (currentChangedValues.length > 0) {
+          const updatedEntries = currentChangedValues.map((row: any) => {
             // Create update object with ID included
             return {
               cntrDetailId: row.id,
@@ -1757,7 +1780,9 @@ const StowageBayPlan: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.customersUpdated", { count: changedValues.length })
+              mes("success.customersUpdated", {
+                count: currentChangedValues.length,
+              })
             );
           }
         }
@@ -1795,7 +1820,8 @@ const StowageBayPlan: React.FC = () => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setDuplicateVPos([]);
-        setChangedValues([]);
+        // changedValues đã được clear ở đầu function
+        setIsJustSaved(false); // Reset flag sau khi lưu thành công
         fetchDataCus();
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
@@ -1803,6 +1829,7 @@ const StowageBayPlan: React.FC = () => {
           error.response?.data?.message || error.message || "Unknown error";
         showError(errorMessage);
         setLoading(false); // Make sure to reset loading on error
+        setIsJustSaved(false); // Reset flag khi có lỗi
       }
       // No finally block needed here since fetchDataCus will reset loading
     } else {
@@ -1815,11 +1842,11 @@ const StowageBayPlan: React.FC = () => {
     duplicateVPos,
     itemErrorsFromRedux,
     mes,
-    changedValues,
     fetchDataCus,
     duplicateCusIDs,
     selectedShipKey?.shipKey,
     t,
+    isJustSaved,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -1940,6 +1967,11 @@ const StowageBayPlan: React.FC = () => {
     (newData) => {
       console.log("New Data from Paste:", newData);
 
+      // Kiểm tra xem có vừa lưu thành công không
+      if (isJustSaved) {
+        return;
+      }
+
       // Convert string boolean values to actual booleans
       const processedData = newData.map((item) => {
         const processedItem = { ...item };
@@ -2023,6 +2055,11 @@ const StowageBayPlan: React.FC = () => {
     },
     gridRef,
     (changes) => {
+      // Kiểm tra xem có vừa lưu thành công không
+      if (isJustSaved) {
+        return;
+      }
+
       // Apply the same boolean conversion to changes
       const processedChanges = changes.map((change) => {
         if (!change.id || !change.data) return change;
@@ -2064,6 +2101,22 @@ const StowageBayPlan: React.FC = () => {
       });
     }
   );
+
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows();
+    }
+  }, [
+    duplicateCusIDs,
+    rowData,
+    editedRows,
+    changedValues,
+    isJustSaved,
+    validateRowData,
+    mes,
+    fetchDataCus,
+  ]);
+
   useEffect(() => {
     // Apply custom CSS for tooltips
     const styleElement = document.createElement("style");
@@ -2502,9 +2555,11 @@ const StowageBayPlan: React.FC = () => {
               maxRowsVisible={14}
               showSearch={true}
               showExportExcel={true}
-              exportFileName={selectedShipData ? 
-                `SDHH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}` 
-                : "Mẫu-sổ-đồ-hàng-hóa"}
+              exportFileName={
+                selectedShipData
+                  ? `SDHH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
+                  : "Mẫu-sổ-đồ-hàng-hóa"
+              }
               importComponent={importExcelComponent}
               // pagination={true}
               inputSearchProps={{
@@ -2520,6 +2575,135 @@ const StowageBayPlan: React.FC = () => {
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,
+              }}
+              onFillChanges={(changes) => {
+                // Xử lý các thay đổi từ drag and drop operations
+                console.log("Fill changes:", changes);
+
+                // Kiểm tra xem có vừa lưu thành công không
+                if (isJustSaved) {
+                  return;
+                }
+
+                // Cập nhật changedValues
+                setChangedValues((prevChangedValues) => {
+                  const updatedChanges = [...prevChangedValues];
+
+                  changes.forEach((change) => {
+                    if (!change.id || !change.data) return;
+
+                    const existingIndex = updatedChanges.findIndex(
+                      (item) => item.id === change.id
+                    );
+
+                    if (existingIndex !== -1) {
+                      updatedChanges[existingIndex] = {
+                        ...updatedChanges[existingIndex],
+                        data: {
+                          ...updatedChanges[existingIndex].data,
+                          ...change.data,
+                        },
+                      };
+                    } else {
+                      updatedChanges.push(change);
+                    }
+                  });
+
+                  return updatedChanges;
+                });
+
+                // Cập nhật editedRows
+                setEditedRows((prevEditedRows) => {
+                  const updatedRows = [...prevEditedRows];
+
+                  changes.forEach((change) => {
+                    if (!change.id || !change.data) return;
+
+                    const existingIndex = updatedRows.findIndex(
+                      (row) => getItemId(row) === change.id
+                    );
+
+                    if (existingIndex !== -1) {
+                      updatedRows[existingIndex] = {
+                        ...updatedRows[existingIndex],
+                        ...change.data,
+                      };
+                    } else {
+                      // Tìm row data từ rowData
+                      const foundRow = rowData.find(
+                        (row: any) => getItemId(row) === change.id
+                      );
+                      if (foundRow) {
+                        updatedRows.push({
+                          ...foundRow,
+                          ...change.data,
+                        });
+                      }
+                    }
+                  });
+
+                  return updatedRows;
+                });
+
+                // Thực hiện validation cho các thay đổi
+                changes.forEach((change) => {
+                  if (!change.id || !change.data) return;
+
+                  const foundRow = rowData.find(
+                    (row: any) => getItemId(row) === change.id
+                  );
+                  if (foundRow) {
+                    const updatedRow = { ...foundRow, ...change.data };
+
+                    // Validate vPos và localSztp nếu có thay đổi
+                    if (change.data.vPos || change.data.localSztp) {
+                      const validationData = [
+                        {
+                          vPos: String(
+                            change.data.vPos || updatedRow.vPos || ""
+                          ),
+                          localSztp:
+                            change.data.localSztp || updatedRow.localSztp,
+                          unitKey: updatedRow.unitKey,
+                          id: updatedRow.id,
+                        },
+                      ];
+
+                      const errors =
+                        validateVPosAndLocalSztpBatch(validationData);
+                      errors.forEach(({ key, error }) => {
+                        const itemId = getItemId(updatedRow);
+                        store.dispatch(
+                          addItemError({
+                            itemId,
+                            error: { field: "vPos", message: error },
+                          })
+                        );
+                      });
+
+                      if (errors.length > 0) {
+                        errors.forEach(({ key, error }) => {
+                          showWarning(`Dòng có key: ${key}: ${error}`);
+                        });
+                      }
+                    }
+
+                    // Validate các trường khác nếu cần
+                    Object.keys(change.data).forEach((field) => {
+                      if (field !== "vPos" && field !== "localSztp") {
+                        validateField(
+                          t(field),
+                          change.data[field],
+                          true,
+                          field,
+                          "string",
+                          getItemId(updatedRow),
+                          mes
+                        );
+                      }
+                    });
+                  }
+                });
               }}
             />
           </>
