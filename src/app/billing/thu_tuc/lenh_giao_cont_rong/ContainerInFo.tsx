@@ -45,33 +45,27 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       const searchFilter: any = [];
       searchFilter.push({
         key: "bookingNo",
-        type: FilterOperationType.Eq,
+        type: FilterOperationType.EqString,
         value: bookingNumber.trim(),
       });
       const res = await getContainerDataBooking(searchFilter);
-      const dataMain = res.data.data;
-      // Xác định cấu trúc dữ liệu và lấy thông tin container
-      let containerData: any;
-      let cntrDetail: any[];
+      const dataMain = res.data.data[0];
+      const cntrDetail = res.data.data[0]?.cntrDetail;
 
-      if (Array.isArray(dataMain)) {
-        containerData = dataMain[0];
-        if (!containerData || !containerData.cntrDetail) {
+      if (dataMain) {
+        if (!dataMain || !cntrDetail) {
           setServices([]);
           showWarning("Không tìm thấy thông tin container trong booking!");
           return;
         }
-        cntrDetail = containerData.cntrDetail;
       } else {
-        if (!dataMain || !dataMain.cntrDetail) {
+        if (!dataMain || !cntrDetail) {
           setServices([]);
           showWarning(
             "Không tìm thấy thông tin booking, vui lòng kiểm tra lại!"
           );
           return;
         }
-        containerData = dataMain;
-        cntrDetail = dataMain.cntrDetail;
       }
 
       // Kiểm tra cntrDetail
@@ -96,22 +90,23 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         return;
       }
 
-      if (containerData.bookAmount - containerData.stackingAmount == 0) {
+      if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
         setServices([]);
         showWarning(`Booking này đã hết số lượng đặt chỗ!`);
         return;
       }
-      // So sánh expDate với ngày hiện tại
-      const expDate = new Date(containerData.expDate);
-      const now = new Date();
-      const checkData = expDate > now ? false : true;
+      const now = new Date().toISOString();
+      console.log("containerData.expDate:", dataMain.expDate);
+      console.log("now:", now);
+
+      const checkData = dataMain.expDate < now ? false : true;
       if (!checkData) {
         showWarning("Số booking đã hết hạn, vui lòng kiểm tra lại!");
         setServices([]);
         return;
       }
 
-      if (containerData.bookStatus === "C") {
+      if (dataMain.bookStatus === "C") {
         showWarning("Booking đã bị hủy, vui lòng kiểm tra lại!");
         setServices([]);
         return;

@@ -62,6 +62,7 @@ export interface ContainerData {
   oogFront?: string;
   vent?: string;
   ventUnit?: string;
+  stackingAmount?: number;
 }
 export interface CalculatePaymentRequest {
   cjModeCD: string;

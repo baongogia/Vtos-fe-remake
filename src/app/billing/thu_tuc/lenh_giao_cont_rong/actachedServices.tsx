@@ -127,6 +127,7 @@ export default function ActachedServices({
       return {
         ...container,
         vgm: container.vgm ? 1 : 0,
+        oldStackingAmount: container.stackingAmount || 0,
         attachedServices: attachedServices, // [{ srvMoreId: "3" }]
       };
     });

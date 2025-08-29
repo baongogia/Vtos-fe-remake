@@ -217,7 +217,9 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Ngày đến/ đi:</span>{" "}
-                <span className="value">{formatDateTime(etaEtd)}</span>
+                <span className="value">
+                  {etaEtd ? formatDateTime(etaEtd) : "---"}
+                </span>
               </div>
               <div className="field-sublabel">
                 <em>ETA / ETD:</em>

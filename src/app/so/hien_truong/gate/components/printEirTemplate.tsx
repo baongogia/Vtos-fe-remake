@@ -402,7 +402,7 @@ const PrintAllTemplates = React.forwardRef<
               <td colSpan={7}>
                 <div>
                   <p>
-                    Thời gian xe ra cổng (Truck Gate-out Time):{" "}
+                    Thời gian xe ra cổng ( Truck Gate-out Time ):{" "}
                     <strong>
                       {" "}
                       {timeOut
