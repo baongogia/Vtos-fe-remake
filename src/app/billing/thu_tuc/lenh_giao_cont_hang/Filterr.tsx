@@ -158,11 +158,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     };
 
     // Expose form methods through ref
-    // Thêm refreshKey để ép ContainerGrid fetch lại khi tạo lệnh mới
     const [refreshKey, setRefreshKey] = useState(0);
     const handleCreateNewOrder = () => {
       setRefreshKey((prev) => prev + 1);
-      // ...các logic reset khác nếu có...
     };
     useImperativeHandle(ref, () => ({
       submitForm: () => {

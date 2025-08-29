@@ -114,7 +114,12 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         return;
       }
       setServices(cntrDetail);
-    } catch (error) {
+    } catch (error: any) {
+      showWarning(`${error.response?.data?.message || error.message}`);
+      console.error(
+        "Error fetching container data:",
+        error.response?.data?.message
+      );
       console.error("Error fetching container data:", error);
       setServices([]);
     } finally {
