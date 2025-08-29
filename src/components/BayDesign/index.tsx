@@ -74,6 +74,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
     const [selectedBay, setSelectedBay] = useState<string[]>([]);
     const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
+    console.log(selectedBayEVEN);
     const shipData = useSelector(selectShipData);
     // Tòa độ của tất cat bay
     const [cBayRow, setCBayRow] = useState<{
@@ -305,6 +306,8 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     const baysEven = new Set(
       bayPairs.map((pair) => pair[1]).filter(Boolean) // Take the second item of each pair
     );
+    console.log(baysEven);
+
     // const [maxCntrSeq, setMaxCntrSeq] = useState<number>(0);
     // useEffect(() => {
     //   setMaxCntrSeq(findMaxCntrSeqDo(GC_WORK) || 0);
