@@ -9,7 +9,13 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Radio, Row, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
@@ -30,6 +36,7 @@ import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMult
 import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { showError, showWarning } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
 
 interface FormValues {
   // blockArea: string,
@@ -40,23 +47,23 @@ interface FormValues {
   // contCond: string,
   // pod: string,
   // portCd: string,
-  dateTime: Date,
-  storageDay?: number,
-  shipKey?: string,
-  block?: string[],
-  area?: string[],
-  transist?: string,
-  terminalCode?: string,
-  isoSizeType?: string[],
-  cargoType?: string[],
-  containerClass?: string,
-  operationCode?: string,
-  fe?: string,
-  cjModeCode?: string,
-  isLocal?: string,
-  contCondition?: string[],
-  portCode?: string,
-  fpod?: string,
+  dateTime: Date;
+  storageDay?: number;
+  shipKey?: string;
+  block?: string[];
+  area?: string[];
+  transist?: string;
+  terminalCode?: string;
+  isoSizeType?: string[];
+  cargoType?: string[];
+  containerClass?: string;
+  operationCode?: string;
+  fe?: string;
+  cjModeCode?: string;
+  isLocal?: string;
+  contCondition?: string[];
+  portCode?: string;
+  fpod?: string;
 }
 
 interface DetailProps {
@@ -95,8 +102,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     isLocal?: string,
     contCondition?: string[],
     portCode?: string,
-    fpod?: string,
-
+    fpod?: string
   ) => {
     if (!shipKey) {
       showWarning(mes("warning.selectShipFirst"));
@@ -218,7 +224,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         isLocal,
         contCondition,
         portCode,
-        fpod,
+        fpod
         // storageDay || undefined,
         // shipKey || undefined,
         // block || undefined,
@@ -236,7 +242,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         // portCode || undefined,
         // fpod || undefined,
       );
-      // const allData = res.data.data; 
+      // const allData = res.data.data;
       // setRowData(allData);
       if (res.data && res.data.data) {
         setRowData(res.data.data);
@@ -246,16 +252,18 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
 
       setFullData(res.data.sumCont);
       console.log("fullData", fullData);
-
     } catch (error: any) {
       showError(error.response.data);
     }
   };
 
-  const handleSelectShip = useCallback((selectedShip: dtoVesselSchedule) => {
-    console.log("🔍 handleSelectShip called with:", selectedShip);
-    form.setFieldsValue({ shipKey: selectedShip.shipKey });
-  }, [form]);
+  const handleSelectShip = useCallback(
+    (selectedShip: dtoVesselSchedule) => {
+      console.log("🔍 handleSelectShip called with:", selectedShip);
+      form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    },
+    [form]
+  );
 
   const onFinish = (values: FormValues) => {
     const dateTime = form.getFieldValue("dateTime");
@@ -284,7 +292,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     } else {
       console.log("🚫 No filter change, skipping update");
     }
-
 
     totalForm.setFieldsValue({
       sum20f: fullData?.sumCont?.sum20f ?? 0,
@@ -315,13 +322,16 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
       isLocal,
       contCondition,
       portCode,
-      fpod,
+      fpod
     );
   };
   let prevFilter = {};
 
   useEffect(() => {
-    if (activeTabKey === "1" && JSON.stringify(filter) !== JSON.stringify(prevFilter)) {
+    if (
+      activeTabKey === "1" &&
+      JSON.stringify(filter) !== JSON.stringify(prevFilter)
+    ) {
       fetchDataCus(
         filter.dateTime,
         filter.storageDay,
@@ -345,10 +355,14 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     }
   }, [filter, activeTabKey]);
 
-
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true, cellEditorParams: { maxLength: 11 } },
+      {
+        field: "cntrNo",
+        headerName: t("cntrNo"),
+        editable: true,
+        cellEditorParams: { maxLength: 11 },
+      },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
       { field: "size", headerName: t("size"), editable: true },
       { field: "sizeIso", headerName: t("sizeIso"), editable: true },
@@ -466,6 +480,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     <div className="yardInventoryStatistics_Detail-area">
       <LayoutContent
         layoutType={4}
+        option={{
+          hideContent: 2,
+        }}
         content1={
           <>
             <div
@@ -478,10 +495,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
               className=""
             >
               {/* Select */}
-              <Form
-                form={form}
-                onFinish={onFinish}
-              >
+              <Form form={form} onFinish={onFinish}>
                 <div style={{ marginBottom: "-1px" }} className="">
                   {/* Select */}
                   <Row
@@ -550,9 +564,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                                   </Radio>
                                 </Form.Item>
                               </Radio.Group>
-                              <Form.Item
-                                name="dateTime"
-                              >
+                              <Form.Item name="dateTime">
                                 <CdatePicker
                                   // defaultValue={dayjs()}
                                   style={{ width: "100%" }}
@@ -677,7 +689,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                         </div>
                         <div style={{ width: "auto", display: "flex" }}>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="terminalCode"> {/* chưa có filter */}
+                            <Form.Item name="terminalCode">
+                              {" "}
+                              {/* chưa có filter */}
                               <CYardSelect
                                 label={t("yard")}
                                 mode="multiple"
@@ -860,20 +874,26 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 </div>
               </Form>
               {/* Table */}
-              <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                // onCellValueChanged={onCellValueChanged}
-                gridRef={gridRef}
-                maxRowsVisible={12}
-                // columnFlex={1}
-                showSearch={true}
-                inputSearchProps={{
-                  id: "filter-text-box",
-                  placeholder: mes("search"),
-                  onInput: onFilterTextBoxChanged,
-                }}
-              />
+              <div style={{ position: "relative", height: "100%" }}>
+                <AgGridComponent
+                  rowData={rowData}
+                  columnDefs={columnDefs}
+                  // onCellValueChanged={onCellValueChanged}
+                  gridRef={gridRef}
+                  maxRowsVisible={12}
+                  // columnFlex={1}
+                  showSearch={true}
+                  inputSearchProps={{
+                    id: "filter-text-box",
+                    placeholder: mes("search"),
+                    onInput: onFilterTextBoxChanged,
+                  }}
+                />
+                <ContReport
+                  fullData={fullData}
+                  hiddenItems={["20r", "40r", "45r"]}
+                />
+              </div>
             </div>
           </>
         }
@@ -899,7 +919,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 }}
               >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>20F:</b></span>
+                  <span>
+                    <b>20F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum20f" initialValue={0} noStyle>
@@ -909,7 +931,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>20E:</b></span>
+                  <span>
+                    <b>20E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum20e" initialValue={0} noStyle>
@@ -918,7 +942,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                     </b>
                   </span>
                 </div>
-
               </div>
               <div
                 style={{
@@ -929,7 +952,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 }}
               >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>40F:</b></span>
+                  <span>
+                    <b>40F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum40f" initialValue={0} noStyle>
@@ -939,7 +964,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>40E:</b></span>
+                  <span>
+                    <b>40E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum40e" initialValue={0} noStyle>
@@ -958,7 +985,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 }}
               >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>45F:</b></span>
+                  <span>
+                    <b>45F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum45f" initialValue={0} noStyle>
@@ -968,7 +997,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>45E:</b></span>
+                  <span>
+                    <b>45E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum45e" initialValue={0} noStyle>
@@ -989,17 +1020,25 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 }}
               >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{t("totalcont")}</b></span>
+                  <span>
+                    <b>{t("totalcont")}</b>
+                  </span>
                   <span>
                     <b>
-                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <Form.Item
+                        name="totalContainers"
+                        initialValue={0}
+                        noStyle
+                      >
                         {totalForm.getFieldValue("totalContainers") || 0}
                       </Form.Item>
                     </b>
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{t("totalteu")}</b></span>
+                  <span>
+                    <b>{t("totalteu")}</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="totalTeu" initialValue={0} noStyle>
@@ -1019,7 +1058,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
               className=""
             >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalweight")}</b></span>
+                <span>
+                  <b>{t("totalweight")}</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalWeight" initialValue={0} noStyle>

@@ -12,6 +12,7 @@ import {
   FaSatelliteDish,
   FaClipboard,
   FaSignOutAlt,
+  FaProjectDiagram,
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
@@ -213,7 +214,7 @@ const ChooseCategory = () => {
       case "CA":
         return <BiSolidCategory size={48} />;
       case "OM":
-        return <FaChartLine size={48} />;
+        return <FaProjectDiagram size={48} />;
       case "MC":
         return <FaTools size={48} />;
       case "YARD":
@@ -246,7 +247,7 @@ const ChooseCategory = () => {
       case "CA":
         return <BiSolidCategory size={40} />;
       case "OM":
-        return <FaChartLine size={40} />;
+        return <FaProjectDiagram size={40} />;
       case "MC":
         return <FaTools size={40} />;
       case "YARD":

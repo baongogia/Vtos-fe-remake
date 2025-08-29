@@ -156,7 +156,9 @@ function LayoutContent({
           }}
         >
           <div
-            className="content1"
+            className={`content1 ${
+              option?.hideContent === 1 ? "hideContent" : ""
+            }`}
             style={{
               flex: 7,
               backgroundColor: "#fff",
@@ -168,7 +170,9 @@ function LayoutContent({
             {content1}
           </div>
           <div
-            className="content2"
+            className={`content2 ${
+              option?.hideContent === 2 ? "hideContent" : ""
+            }`}
             style={{
               flex: 3,
               backgroundColor: "#fff",
@@ -487,16 +491,30 @@ function LayoutContent({
         floatButton={option?.floatButton}
         hideContent={option?.hideContent}
       >
-        <section>
+        <section
+          style={{
+            width: "100vw",
+            height: "calc(100vh - 180px)",
+            display: "flex",
+            paddingRight: "2vh",
+            paddingTop: "1vh",
+            flexDirection: "column",
+            boxSizing: "border-box",
+            overflow: "hidden",
+          }}
+        >
           <section
-            className="content1"
+            className={`content1 ${
+              option?.hideContent === 1 ? "hideContent" : ""
+            }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
               padding: "12px",
               marginBottom: "12px",
               borderRadius: "10px",
-              border: "1px solid #e0e0e0",
+              border: "1px solid rgba(25, 118, 210, 0.2)",
+              boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
             }}
           >
             {content1}
@@ -517,19 +535,24 @@ function LayoutContent({
               }}
             >
               <section
-                className="content2"
+                className={`content2 ${
+                  option?.hideContent === 2 ? "hideContent" : ""
+                }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
                   padding: "12px",
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid rgba(25, 118, 210, 0.2)",
+                  boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
                   borderRadius: "10px",
                 }}
               >
                 {content2}
               </section>
               <section
-                className="content3"
+                className={`content3 ${
+                  option?.hideContent === 3 ? "hideContent" : ""
+                }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",

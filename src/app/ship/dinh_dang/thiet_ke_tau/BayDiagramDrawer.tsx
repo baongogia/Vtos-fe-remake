@@ -276,15 +276,31 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
+  // Hàm chuyển đổi giá trị thành số cho các trường số
+  const convertToNumber = useCallback((value: any, fieldName: string): any => {
+    if (fieldName === "maxHoldTier" || fieldName === "hatchAmount") {
+      if (value === null || value === undefined || value === "") {
+        return 0;
+      }
+      const numValue = Number(value);
+      return isNaN(numValue) ? 0 : numValue;
+    }
+    return value;
+  }, []);
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       const { newValue } = event;
       const id = event.data.id;
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field;
+
+      // Chuyển đổi giá trị thành số nếu cần
+      const convertedValue = convertToNumber(newValue, fieldName);
+
       validateField(
         fieldName,
-        newValue,
+        convertedValue,
         true,
         fieldName,
         "string",
@@ -302,20 +318,20 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
             ...updatedChangedValues[existingItemIndex],
             data: {
               ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
+              [fieldName]: convertedValue,
             },
           };
           return updatedChangedValues;
         } else {
           return [
             ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
+            { id, data: { [fieldName]: convertedValue } },
           ];
         }
       });
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        updatedRows.push({ ...event.data, [fieldName]: convertedValue });
         // Detect duplicates by code across all rows
         const allCodes = rowData
           .map((row) => row.bayAmount)
@@ -333,18 +349,36 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
         return updatedRows;
       });
     },
-    [rowData]
+    [rowData, convertToNumber]
   );
   // !! Step 7
   // Sử dụng hook để hỗ trợ dán dữ liệu
   usePasteHandler(
     () => rowData,
     (newData) => {
-      setRowData(newData);
+      // Chuyển đổi dữ liệu paste thành số cho các trường số
+      const processedData = newData.map((item) => {
+        const processedItem = { ...item };
+        if (processedItem.maxHoldTier !== undefined) {
+          processedItem.maxHoldTier = convertToNumber(
+            processedItem.maxHoldTier,
+            "maxHoldTier"
+          );
+        }
+        if (processedItem.hatchAmount !== undefined) {
+          processedItem.hatchAmount = convertToNumber(
+            processedItem.hatchAmount,
+            "hatchAmount"
+          );
+        }
+        return processedItem;
+      });
+
+      setRowData(processedData);
       setEditedRows((prevEditedRows) => {
         const updatedEditedRows = [...prevEditedRows];
 
-        newData.forEach((newItem) => {
+        processedData.forEach((newItem) => {
           const existingIndex = updatedEditedRows.findIndex(
             (editedItem) => getItemId(editedItem) === getItemId(newItem)
           );
@@ -373,16 +407,31 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
             (change) => change.id === newChange.id
           );
 
+          // Chuyển đổi dữ liệu trong changes thành số
+          const processedData = { ...newChange.data };
+          if (processedData.maxHoldTier !== undefined) {
+            processedData.maxHoldTier = convertToNumber(
+              processedData.maxHoldTier,
+              "maxHoldTier"
+            );
+          }
+          if (processedData.hatchAmount !== undefined) {
+            processedData.hatchAmount = convertToNumber(
+              processedData.hatchAmount,
+              "hatchAmount"
+            );
+          }
+
           if (existingIndex !== -1) {
             updatedChanges[existingIndex] = {
               ...updatedChanges[existingIndex],
               data: {
                 ...updatedChanges[existingIndex].data,
-                ...newChange.data,
+                ...processedData,
               },
             };
           } else {
-            updatedChanges.push(newChange);
+            updatedChanges.push({ ...newChange, data: processedData });
           }
         });
 
@@ -462,8 +511,8 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
             const addDataArray = newRows.map((row) => ({
               unitKey: row.unitKey || "",
               bayAmount: row.bayAmount || "",
-              maxHoldTier: row.maxHoldTier || 0,
-              hatchAmount: row.hatchAmount || 0,
+              maxHoldTier: convertToNumber(row.maxHoldTier, "maxHoldTier"),
+              hatchAmount: convertToNumber(row.hatchAmount, "hatchAmount"),
             }));
 
             // Gọi API một lần với mảng dữ liệu
@@ -483,10 +532,14 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
             return {
               bayHatchId: originalRow?.id || row.id,
               bayAmount: row.data.bayAmount || originalRow?.bayAmount || "",
-              maxHoldTier:
-                row.data.maxHoldTier || originalRow?.maxHoldTier || 0,
-              hatchAmount:
-                row.data.hatchAmount || originalRow?.hatchAmount || 0,
+              maxHoldTier: convertToNumber(
+                row.data.maxHoldTier || originalRow?.maxHoldTier,
+                "maxHoldTier"
+              ),
+              hatchAmount: convertToNumber(
+                row.data.hatchAmount || originalRow?.hatchAmount,
+                "hatchAmount"
+              ),
             };
           });
 
@@ -533,6 +586,7 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
     rowData,
     currentPage,
     pageSize,
+    convertToNumber,
   ]);
   // Handler for adding rows
   const handleModalOk = useCallback(
@@ -617,129 +671,156 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
     generateExcelTemplate(columnDefs, "sơ-đồ-bay-template", []);
   };
 
-  const normalizeDataTypes = (item: Partial<BayData>) => {
-    // Danh sách các fields là string hoặc undefined
-    const stringFields = ["bayAmount"];
+  const normalizeDataTypes = useCallback(
+    (item: Partial<BayData>) => {
+      // Danh sách các fields là string hoặc undefined
+      const stringFields = ["bayAmount"];
 
-    const normalizedData: Partial<BayData> = { ...item };
-    stringFields.forEach((field) => {
-      const value = item[field as keyof BayData];
-      if (value === undefined || value === null || value === "") {
-        normalizedData[field as keyof BayData] = undefined;
-      } else {
-        normalizedData[field as keyof BayData] = String(value) as any;
-      }
-    });
-
-    return normalizedData;
-  };
-
-  const handleImportData = async (data: Partial<BayData>[]) => {
-    setLoading(true);
-    let dataMes: MesError[] = [];
-    const batchSize = 100;
-
-    try {
-      const dataWithShipKey = data.map((item) => ({
-        ...normalizeDataTypes(item),
-        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
-      }));
-
-      // Chia dữ liệu thành các batch
-      const batches = [];
-      for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
-        batches.push(dataWithShipKey.slice(i, i + batchSize));
-      }
-
-      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
-
-      // Xử lý tất cả batch song song
-      const batchPromises = batches.map(async (batch, batchIndex) => {
-        try {
-          const res = await addDesignSodobay(shipCD, batch);
-          let batchErrors: MesError[] = [];
-          if (res.data.length > 0) {
-            batchErrors = res.data.map((erro: any) => {
-              const mesError = {
-                unitKey: erro.unitKey,
-                field: "bayAmount",
-                mes: erro.message,
-              };
-              return mesError;
-            });
-          }
-
-          return {
-            batchIndex,
-            success: true,
-            errors: batchErrors,
-            processedCount: batch.length,
-          };
-        } catch (batchError: any) {
-          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
-          // Tạo lỗi cho tất cả records trong batch này
-          const batchErrors = batch.map((item, index) => ({
-            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
-            field: "bayAmount",
-            mes:
-              batchError.response?.data?.message ||
-              batchError.message ||
-              "Lỗi không xác định",
-          }));
-
-          return {
-            batchIndex,
-            success: false,
-            errors: batchErrors,
-            processedCount: batch.length,
-          };
+      const normalizedData: Partial<BayData> = { ...item };
+      stringFields.forEach((field) => {
+        const value = item[field as keyof BayData];
+        if (value === undefined || value === null || value === "") {
+          normalizedData[field as keyof BayData] = undefined;
+        } else {
+          normalizedData[field as keyof BayData] = String(value) as any;
         }
       });
 
-      // Chờ tất cả batch hoàn thành
-      const batchResults = await Promise.all(batchPromises);
-
-      // Tổng hợp kết quả
-      batchResults.forEach((result) => {
-        dataMes = [...dataMes, ...result.errors];
-      });
-
-      const successfulBatches = batchResults.filter((r) => r.success).length;
-      showInfo(
-        `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
-      );
-
-      const successCount = data.length - dataMes.length;
-      if (successCount > 0) {
-        showSuccess(
-          `Đã import thành công ${successCount}/${data.length} records`
+      // Chuyển đổi các trường số
+      if (item.maxHoldTier !== undefined) {
+        normalizedData.maxHoldTier = convertToNumber(
+          item.maxHoldTier,
+          "maxHoldTier"
         );
-        isActionRef.current = "action";
-        setEditedRows([]);
-        setDuplicateCusIDs([]);
-        setChangedValues([]);
-        await fetchDataCus(currentPage, pageSize);
-        store.dispatch(clearAllItemErrors());
-        if (onRefreshData) {
-          onRefreshData();
-        }
+      }
+      if (item.hatchAmount !== undefined) {
+        normalizedData.hatchAmount = convertToNumber(
+          item.hatchAmount,
+          "hatchAmount"
+        );
       }
 
-      if (dataMes.length > 0) {
-        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+      return normalizedData;
+    },
+    [convertToNumber]
+  );
+
+  const handleImportData = useCallback(
+    async (data: Partial<BayData>[]) => {
+      setLoading(true);
+      let dataMes: MesError[] = [];
+      const batchSize = 100;
+
+      try {
+        const dataWithShipKey = data.map((item) => ({
+          ...normalizeDataTypes(item),
+          unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
+        }));
+
+        // Chia dữ liệu thành các batch
+        const batches = [];
+        for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
+          batches.push(dataWithShipKey.slice(i, i + batchSize));
+        }
+
+        showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+
+        // Xử lý tất cả batch song song
+        const batchPromises = batches.map(async (batch, batchIndex) => {
+          try {
+            const res = await addDesignSodobay(shipCD, batch);
+            let batchErrors: MesError[] = [];
+            if (res.data.length > 0) {
+              batchErrors = res.data.map((erro: any) => {
+                const mesError = {
+                  unitKey: erro.unitKey,
+                  field: "bayAmount",
+                  mes: erro.message,
+                };
+                return mesError;
+              });
+            }
+
+            return {
+              batchIndex,
+              success: true,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          } catch (batchError: any) {
+            console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+            // Tạo lỗi cho tất cả records trong batch này
+            const batchErrors = batch.map((item, index) => ({
+              unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+              field: "bayAmount",
+              mes:
+                batchError.response?.data?.message ||
+                batchError.message ||
+                "Lỗi không xác định",
+            }));
+
+            return {
+              batchIndex,
+              success: false,
+              errors: batchErrors,
+              processedCount: batch.length,
+            };
+          }
+        });
+
+        // Chờ tất cả batch hoàn thành
+        const batchResults = await Promise.all(batchPromises);
+
+        // Tổng hợp kết quả
+        batchResults.forEach((result) => {
+          dataMes = [...dataMes, ...result.errors];
+        });
+
+        const successfulBatches = batchResults.filter((r) => r.success).length;
+        showInfo(
+          `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
+        );
+
+        const successCount = data.length - dataMes.length;
+        if (successCount > 0) {
+          showSuccess(
+            `Đã import thành công ${successCount}/${data.length} records`
+          );
+          isActionRef.current = "action";
+          setEditedRows([]);
+          setDuplicateCusIDs([]);
+          setChangedValues([]);
+          await fetchDataCus(currentPage, pageSize);
+          store.dispatch(clearAllItemErrors());
+          if (onRefreshData) {
+            onRefreshData();
+          }
+        }
+
+        if (dataMes.length > 0) {
+          showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+        }
+      } catch (error: any) {
+        console.error("Lỗi tổng quát khi import:", error);
+        showError(
+          error.response?.data?.message ||
+            error.message ||
+            "Lỗi không xác định khi import dữ liệu"
+        );
+      } finally {
+        setLoading(false);
       }
-    } catch (error: any) {
-      console.error("Lỗi tổng quát khi import:", error);
-      showError(
-        error.response?.data?.message ||
-          error.message ||
-          "Lỗi không xác định khi import dữ liệu"
-      );
-    } finally {
-      setLoading(false);
-    }
-    return dataMes;
-  };
+      return dataMes;
+    },
+    [
+      shipCD,
+      currentPage,
+      pageSize,
+      onRefreshData,
+      normalizeDataTypes,
+      fetchDataCus,
+    ]
+  );
 
   const importExcelComponent = (
     <div
@@ -776,7 +857,7 @@ const BayDiagramDrawer: React.FC<BayDiagramDrawerProps> = ({
       }
       fetchDataCus(currentPage, pageSize);
     },
-    [currentPage, pageSize]
+    [currentPage, pageSize, fetchDataCus]
   );
   if (!isClient) {
     return null; // Tránh render trên server

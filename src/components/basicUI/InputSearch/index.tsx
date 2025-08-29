@@ -112,7 +112,6 @@ const InputSearch: React.FC<InputSearchProps> = ({
         id={id}
         onInput={onInput}
         type="text"
-        // allowClear
         className="search"
         placeholder={placeholder}
         value={inputValue}

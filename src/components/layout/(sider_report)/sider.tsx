@@ -194,6 +194,10 @@ export default function NewSiderRP() {
       icon: <MdOutlineDesignServices />,
       title: t("report_template_design"),
     },
+    danh_sach_cont_nhap_xuat_tau: {
+      icon: <FaShip />,
+      title: t("container_import_export_list_vessel"),
+    },
   };
   const groupMapping: GroupMapping = {
     bai: {

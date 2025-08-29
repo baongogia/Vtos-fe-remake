@@ -5,7 +5,13 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import {
   containerOrder,
   containerOrderDetails,
@@ -214,22 +220,34 @@ function OrderIssuance() {
       key: "1",
       label: t("details"),
       children: (
-        <>
-          {" "}
+        <div
+          style={{
+            position: "relative",
+            height: "100%",
+          }}
+        >
           <AgGridComponent
             rowData={rowDataDetails}
             columnDefs={columnDefsDetails}
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
-            showSearch={false}
+            showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: "Tìm kiếm...",
               onInput: onFilterTextBoxChanged,
             }}
           />
-        </>
+          <ContReport
+            fullData={{
+              totalContainers: 100,
+              totalTeu: 100,
+              totalWeight: 100,
+            }}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
+        </div>
       ),
     },
     {
@@ -247,7 +265,7 @@ function OrderIssuance() {
             showSearch={false}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: "Tìm kiếm...",
               onInput: onFilterTextBoxChanged,
             }}
           />
@@ -391,8 +409,8 @@ function OrderIssuance() {
       hoanTat: statusCheckboxes.all
         ? ""
         : statusCheckboxes.completed
-          ? "Hoàn tất"
-          : "Chưa hoàn tất",
+        ? "Hoàn tất"
+        : "Chưa hoàn tất",
       fromDate: fromDate,
       toDate: toDate,
       shipKey: combinedValues.shipKey,
@@ -433,6 +451,9 @@ function OrderIssuance() {
   return (
     <LayoutContent
       layoutType={10}
+      option={{
+        hideContent: 4,
+      }}
       content1={
         <Form form={form1} onFinish={onFinish}>
           <Row gutter={[12, 12]}>

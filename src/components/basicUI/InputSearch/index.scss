@@ -160,9 +160,21 @@
   }
 }
 
+html.dark {
+  .filter-text-box {
+    &::placeholder {
+      color: white !important;
+    }
+  }
+}
+
 html.dark .search {
   background-color: var(--bg-card) !important;
   border: 1px solid var(--bg-hover) !important;
+  input::placeholder {
+    color: white !important;
+    opacity: 0.8;
+  }
 
   &:hover,
   &:focus-within {
@@ -247,6 +259,12 @@ html.dark .search {
   color: #003366;
   opacity: 0.6;
   letter-spacing: 0.5px;
+}
+
+// Ensure white placeholder when dark mode and using specific id
+html.dark #filter-text-box::placeholder {
+  color: #ffffff !important;
+  opacity: 0.8;
 }
 
 .filter-icon-container {
