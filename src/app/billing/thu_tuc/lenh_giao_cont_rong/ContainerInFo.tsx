@@ -17,6 +17,7 @@ interface ContainerGridProps {
   bookingNumber?: string | null | undefined;
   onLoadingChange?: (loading: boolean) => void;
   containerItems?: ContainerData;
+  refreshKey?: number;
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -26,6 +27,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   bookingNumber,
   onLoadingChange,
   containerItems,
+  refreshKey,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -96,8 +98,6 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         return;
       }
       const now = new Date().toISOString();
-      console.log("containerData.expDate:", dataMain.expDate);
-      console.log("now:", now);
 
       const checkData = dataMain.expDate < now ? false : true;
       if (!checkData) {
@@ -112,7 +112,12 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
         return;
       }
       setServices(cntrDetail);
-    } catch (error) {
+    } catch (error: any) {
+      showWarning(`${error.response?.data?.message || error.message}`);
+      console.error(
+        "Error fetching container data:",
+        error.response?.data?.message
+      );
       console.error("Error fetching container data:", error);
       setServices([]);
     } finally {
@@ -123,7 +128,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
 
   useEffect(() => {
     fetchContainerData();
-  }, [bookingNumber]);
+  }, [bookingNumber, refreshKey]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(
@@ -135,6 +140,33 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   const onSelectionChanged = () => {
     if (gridRef.current?.api && onSelectRows) {
       const selectedRows = gridRef.current.api.getSelectedRows();
+      console.log("selectedRows", selectedRows);
+
+      // Kiểm tra nếu có bất kỳ container nào bị giữ tại cảng
+      const holdContainers = selectedRows.filter(
+        (item: any) => item.terHoldCHK === true
+      );
+      if (holdContainers.length > 0) {
+        setServices([]);
+        if (holdContainers.length === 1) {
+          showWarning(
+            `Container [${holdContainers[0].cntrNo}] thuộc booking [${
+              bookingNumber?.trim() ?? ""
+            }] đang bị giữ tại Cảng!`
+          );
+        } else {
+          const cntrNos = holdContainers
+            .map((item: any) => item.cntrNo)
+            .join(", ");
+          showWarning(
+            `Các container [${cntrNos}] thuộc booking [${
+              bookingNumber?.trim() ?? ""
+            }] đang bị giữ tại Cảng!`
+          );
+        }
+        return;
+      }
+
       onSelectRows(selectedRows);
     }
   };

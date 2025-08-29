@@ -197,6 +197,10 @@ export default function DeliveryOrderContainer() {
       if (form) {
         filterRef.current.resetForm();
       }
+      // Gọi luôn handleCreateNewOrder trong filter để tăng refreshKey
+      if (filterRef.current.handleCreateNewOrder) {
+        filterRef.current.handleCreateNewOrder();
+      }
     }
   };
 

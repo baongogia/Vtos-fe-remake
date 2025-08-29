@@ -25,10 +25,12 @@ export interface FilterRef {
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
   resetForm: () => void;
+  handleCreateNewOrder: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
   ({ disabled = false, setContainerListData, excludedIds }, ref) => {
+    const [refreshKey, setRefreshKey] = useState(0);
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -99,6 +101,11 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       setContainerLoading(false); // Reset loading state when closing modal
     };
 
+    // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
+    const handleCreateNewOrder = () => {
+      setRefreshKey((prev) => prev + 1);
+    };
+
     const handleContainerSelection = (containers: ContainerData[]) => {
       setSelectedContainers(containers);
       if (containers && containers.length > 0) {
@@ -136,6 +143,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         setSelectedContainers([]);
         setContainerItems(undefined);
       },
+      handleCreateNewOrder,
     }));
 
     const handleAddContainer = async () => {
@@ -229,7 +237,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         >
           <Card
             className="order-info-card"
-            title={t("titleContEmpty")}
+            title={t("titleGIAOContEmpty")}
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
@@ -461,6 +469,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             onSelectRows={handleContainerSelection}
             onLoadingChange={handleContainerLoadingChange}
             containerItems={containerItems} // truyền containerItems vào
+            refreshKey={refreshKey}
           />
         </Modal>
       </>
