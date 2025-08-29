@@ -141,7 +141,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const offsetRef = useRef<number>(0);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -154,7 +155,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         };
       })
     );
-  }, [itemErrorsFromRedux, collectErrorMessagesForItem])
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -439,14 +440,16 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         { field: "localSztp", label: t("size") },
         { field: "status", label: t("feType") },
         { field: "isLocal", label: t("domesticForeign") },
-        { field: "cCangXD", label: t("portCD") },
+        // { field: "cCangXD", label: t("portCD") },
         { field: "pod", label: t("dischargePort") },
         { field: "cargoTypeCD", label: t("cargoType") },
       ];
 
       // Validate required fields
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -462,7 +465,17 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         ];
 
         reeferFields.forEach(({ field, label }) => {
-          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
             isValid = false;
           }
         });
@@ -476,7 +489,17 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           ];
 
         odFields.forEach(({ field, label }) => {
-          if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+          if (
+            !validateField(
+              label,
+              data[field],
+              true,
+              field,
+              "string",
+              itemId,
+              mes
+            )
+          ) {
             isValid = false;
           }
         });
@@ -511,7 +534,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -580,7 +603,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           const options = await fetchFilteredLocalSZPTOptions(newValue);

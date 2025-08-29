@@ -430,7 +430,10 @@ export const updateCntrDetailsExport = (data: any) => {
 };
 
 export const updateListContTab3 = (data: any) => {
-  return api.put("/v1/om/final-loading-list", data);
+  const dataMain = {
+    data: data,
+  };
+  return api.put("/v1/om/final-loading-list", dataMain);
 };
 
 export const addListCntrDetailsExport = (data: {
