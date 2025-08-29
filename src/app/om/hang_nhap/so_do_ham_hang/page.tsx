@@ -1033,6 +1033,7 @@ const StowageBayPlan: React.FC = () => {
         if (isNewRow) {
           return prevChangedValues;
         }
+        console.log("Changed values after checking new row:", isNewRow);
 
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
@@ -1962,7 +1963,7 @@ const StowageBayPlan: React.FC = () => {
     );
   }, []);
   // Sử dụng hook để hỗ trợ dán dữ liệu
-  usePasteHandler(
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
       console.log("New Data from Paste:", newData);
@@ -2576,135 +2577,7 @@ const StowageBayPlan: React.FC = () => {
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,
               }}
-              onFillChanges={(changes) => {
-                // Xử lý các thay đổi từ drag and drop operations
-                console.log("Fill changes:", changes);
-
-                // Kiểm tra xem có vừa lưu thành công không
-                if (isJustSaved) {
-                  return;
-                }
-
-                // Cập nhật changedValues
-                setChangedValues((prevChangedValues) => {
-                  const updatedChanges = [...prevChangedValues];
-
-                  changes.forEach((change) => {
-                    if (!change.id || !change.data) return;
-
-                    const existingIndex = updatedChanges.findIndex(
-                      (item) => item.id === change.id
-                    );
-
-                    if (existingIndex !== -1) {
-                      updatedChanges[existingIndex] = {
-                        ...updatedChanges[existingIndex],
-                        data: {
-                          ...updatedChanges[existingIndex].data,
-                          ...change.data,
-                        },
-                      };
-                    } else {
-                      updatedChanges.push(change);
-                    }
-                  });
-
-                  return updatedChanges;
-                });
-
-                // Cập nhật editedRows
-                setEditedRows((prevEditedRows) => {
-                  const updatedRows = [...prevEditedRows];
-
-                  changes.forEach((change) => {
-                    if (!change.id || !change.data) return;
-
-                    const existingIndex = updatedRows.findIndex(
-                      (row) => getItemId(row) === change.id
-                    );
-
-                    if (existingIndex !== -1) {
-                      updatedRows[existingIndex] = {
-                        ...updatedRows[existingIndex],
-                        ...change.data,
-                      };
-                    } else {
-                      // Tìm row data từ rowData
-                      const foundRow = rowData.find(
-                        (row: any) => getItemId(row) === change.id
-                      );
-                      if (foundRow) {
-                        updatedRows.push({
-                          ...foundRow,
-                          ...change.data,
-                        });
-                      }
-                    }
-                  });
-
-                  return updatedRows;
-                });
-
-                // Thực hiện validation cho các thay đổi
-                changes.forEach((change) => {
-                  if (!change.id || !change.data) return;
-
-                  const foundRow = rowData.find(
-                    (row: any) => getItemId(row) === change.id
-                  );
-                  if (foundRow) {
-                    const updatedRow = { ...foundRow, ...change.data };
-
-                    // Validate vPos và localSztp nếu có thay đổi
-                    if (change.data.vPos || change.data.localSztp) {
-                      const validationData = [
-                        {
-                          vPos: String(
-                            change.data.vPos || updatedRow.vPos || ""
-                          ),
-                          localSztp:
-                            change.data.localSztp || updatedRow.localSztp,
-                          unitKey: updatedRow.unitKey,
-                          id: updatedRow.id,
-                        },
-                      ];
-
-                      const errors =
-                        validateVPosAndLocalSztpBatch(validationData);
-                      errors.forEach(({ key, error }) => {
-                        const itemId = getItemId(updatedRow);
-                        store.dispatch(
-                          addItemError({
-                            itemId,
-                            error: { field: "vPos", message: error },
-                          })
-                        );
-                      });
-
-                      if (errors.length > 0) {
-                        errors.forEach(({ key, error }) => {
-                          showWarning(`Dòng có key: ${key}: ${error}`);
-                        });
-                      }
-                    }
-
-                    // Validate các trường khác nếu cần
-                    Object.keys(change.data).forEach((field) => {
-                      if (field !== "vPos" && field !== "localSztp") {
-                        validateField(
-                          t(field),
-                          change.data[field],
-                          true,
-                          field,
-                          "string",
-                          getItemId(updatedRow),
-                          mes
-                        );
-                      }
-                    });
-                  }
-                });
-              }}
+              onFillChanges={fillChangesHandler}
             />
           </>
         }
