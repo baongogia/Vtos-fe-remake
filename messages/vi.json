@@ -7692,7 +7692,8 @@
     "cjModeCode": "Mã Phương Án",
     "blNo": "Số vận đơn",
     "bookingNoOrBL": "Số BK/BL",
-    "titleContEmpty": "Thông tin lệnh - LỆNH GIAO CONT RỖNG"
+    "titleContEmpty": "Thông tin lệnh - LỆNH HẠ CONT RỖNG",
+    "titleGIAOContEmpty": "Thông tin lệnh - LỆNH GIAO CONT RỖNG"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

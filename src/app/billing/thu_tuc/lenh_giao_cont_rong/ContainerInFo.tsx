@@ -17,6 +17,7 @@ interface ContainerGridProps {
   bookingNumber?: string | null | undefined;
   onLoadingChange?: (loading: boolean) => void;
   containerItems?: ContainerData;
+  refreshKey?: number;
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -26,6 +27,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   bookingNumber,
   onLoadingChange,
   containerItems,
+  refreshKey,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -123,7 +125,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
 
   useEffect(() => {
     fetchContainerData();
-  }, [bookingNumber]);
+  }, [bookingNumber, refreshKey]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(

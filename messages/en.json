@@ -7878,7 +7878,8 @@
     "cjModeCode": "CJ ModeCode",
     "blNo": "BL No",
     "bookingNoOrBL": "BK/BL",
-    "titleContEmpty": "Command Information - Empty Container Issuance Order"
+    "titleContEmpty": "Command Information - Empty Container Issuance Order",
+    "titleGIAOContEmpty": "Command Information - Empty Container Order"
   },
   "SiderBilling": {
     "billing": "Billing",

@@ -19,6 +19,7 @@ interface ContainerGridProps {
   onLoadingChange?: (loading: boolean) => void;
   containerItems?: ContainerData;
   giaoContHangXuat?: boolean; // Thêm prop để xác định nhập hay xuất
+  refreshKey?: number;
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -29,6 +30,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   onLoadingChange,
   containerItems,
   giaoContHangXuat = false,
+  refreshKey,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -97,7 +99,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
     if (isVisible) {
       fetchContainerData();
     }
-  }, [blBk, giaoContHangXuat, isVisible]);
+  }, [blBk, giaoContHangXuat, isVisible, refreshKey]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(

@@ -29,6 +29,7 @@ export interface FilterRef {
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
   resetForm: () => void;
+  handleCreateNewOrder: () => void;
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
@@ -157,6 +158,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     };
 
     // Expose form methods through ref
+    // Thêm refreshKey để ép ContainerGrid fetch lại khi tạo lệnh mới
+    const [refreshKey, setRefreshKey] = useState(0);
+    const handleCreateNewOrder = () => {
+      setRefreshKey((prev) => prev + 1);
+      // ...các logic reset khác nếu có...
+    };
     useImperativeHandle(ref, () => ({
       submitForm: () => {
         form.submit();
@@ -183,6 +190,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return false;
         }
       },
+      handleCreateNewOrder,
     }));
 
     // Add form submit handler
@@ -645,6 +653,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             onSelectRows={handleContainerSelection}
             onLoadingChange={handleContainerLoadingChange}
             containerItems={containerItems} // truyền containerItems vào
+            refreshKey={refreshKey}
           />
         </Modal>
       </>
