@@ -18,6 +18,12 @@
     0 0 15px var(--bgColor), 0 0 15px var(--bgColor);
 }
 
+.zoom-select {
+  .ant-select-selector {
+    border: none !important;
+  }
+}
+
 .select_block span {
   position: absolute;
   display: block;

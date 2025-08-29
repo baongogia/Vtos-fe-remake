@@ -24,7 +24,7 @@ import {
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Input, Popover, Row, Space, Tooltip } from "antd";
+import { Button, Col, Form, Popover, Row, Select, Space, Tooltip } from "antd";
 import { useForm } from "antd/lib/form/Form";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -107,7 +107,7 @@ export default function ContainerLoadingPlan() {
   const minZoomLevel = 0.3;
   const maxZoomLevel = 2;
   const [zoomInputValue, setZoomInputValue] = useState("100");
-  const [isEditingZoom, setIsEditingZoom] = useState(false);
+
   const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipKey || !shipData?.laneCD) return;
@@ -1066,10 +1066,8 @@ export default function ContainerLoadingPlan() {
   }, []);
   // Update zoom input value when zoom level changes
   useEffect(() => {
-    if (!isEditingZoom) {
-      setZoomInputValue(Math.round(zoomLevel * 100).toString());
-    }
-  }, [zoomLevel, isEditingZoom]);
+    setZoomInputValue(Math.round(zoomLevel * 100).toString());
+  }, [zoomLevel]);
 
   // Zoom functions
   const handleZoomIn = useCallback(() => {
@@ -1086,43 +1084,6 @@ export default function ContainerLoadingPlan() {
     if (contentRef.current) {
       contentRef.current.scrollTo(0, 0);
     }
-  }, []);
-
-  // Handle direct zoom input
-  const handleZoomInputChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      setZoomInputValue(value);
-    },
-    []
-  );
-
-  const handleZoomInputBlur = useCallback(() => {
-    setIsEditingZoom(false);
-    const numericValue = parseFloat(zoomInputValue);
-    if (
-      !isNaN(numericValue) &&
-      numericValue >= minZoomLevel * 100 &&
-      numericValue <= maxZoomLevel * 100
-    ) {
-      setZoomLevel(numericValue / 100);
-    } else {
-      // Reset to current zoom level if invalid
-      setZoomInputValue(Math.round(zoomLevel * 100).toString());
-    }
-  }, [zoomInputValue, zoomLevel, minZoomLevel, maxZoomLevel]);
-
-  const handleZoomInputKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter") {
-        e.currentTarget.blur();
-      }
-    },
-    []
-  );
-
-  const handleZoomInputClick = useCallback(() => {
-    setIsEditingZoom(true);
   }, []);
 
   // Handle wheel zoom on content
@@ -1280,22 +1241,36 @@ export default function ContainerLoadingPlan() {
               }}
             >
               <span>Zoom: </span>
-              <Input
-                className="zoom-input"
-                value={zoomInputValue}
-                onChange={handleZoomInputChange}
-                onBlur={handleZoomInputBlur}
-                onKeyDown={handleZoomInputKeyDown}
-                onClick={handleZoomInputClick}
-                suffix="%"
-                placeholder="100"
-                onWheel={(e) => {
-                  e.preventDefault();
-                  const delta = e.deltaY > 0 ? -0.1 : 0.1;
-                  setZoomLevel((prev) =>
-                    Math.min(Math.max(prev + delta, minZoomLevel), maxZoomLevel)
-                  );
+              <Select
+                className="zoom-select"
+                style={{
+                  border: "none",
+                  width: 80,
                 }}
+                value={zoomInputValue}
+                onChange={(value) => {
+                  const numericValue = parseFloat(value);
+                  if (
+                    !isNaN(numericValue) &&
+                    numericValue >= minZoomLevel * 100 &&
+                    numericValue <= maxZoomLevel * 100
+                  ) {
+                    setZoomLevel(numericValue / 100);
+                    setZoomInputValue(value);
+                  }
+                }}
+                suffixIcon={<span>%</span>}
+                placeholder="100"
+                options={[
+                  { label: "30", value: "30" },
+                  { label: "50", value: "50" },
+                  { label: "75", value: "75" },
+                  { label: "100", value: "100" },
+                  { label: "125", value: "125" },
+                  { label: "150", value: "150" },
+                  { label: "175", value: "175" },
+                  { label: "200", value: "200" },
+                ]}
               />
             </div>
           </div>

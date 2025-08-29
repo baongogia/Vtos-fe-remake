@@ -587,7 +587,10 @@ const RowView: React.FC<RowViewProps> = ({
   };
 
   return (
-    <div className="containerRow" onMouseUp={handleMouseUp}>
+    <div
+      className={`containerRow ${isDragging ? "no-select" : ""}`}
+      onMouseUp={handleMouseUp}
+    >
       {[...Array(drawRow.mxRow)].map((row, index) => {
         return (
           <div style={{ marginBottom: 48 }} key={row}>

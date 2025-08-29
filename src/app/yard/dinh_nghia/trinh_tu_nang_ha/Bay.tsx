@@ -704,7 +704,7 @@ const BayView: React.FC<BayViewProps> = ({
         style={{
           gridTemplateColumns: `repeat(${drawRow.mxRow}, 1fr)`,
         }}
-        className="bayview"
+        className={`bayview ${isDragging ? "no-select" : ""}`}
       >
         {Array.from({ length: drawRow.mxBay }, (_, index) => (
           <div key={index}>

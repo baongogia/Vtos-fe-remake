@@ -13,6 +13,12 @@
   overflow: hidden;
 }
 
+.zoom-select {
+  .ant-select-selector {
+    border: none !important;
+  }
+}
+
 .select_block:hover {
   box-shadow: 0 0 5px var(--bgColor), 0 0 15px var(--bgColor),
     0 0 15px var(--bgColor), 0 0 15px var(--bgColor);
