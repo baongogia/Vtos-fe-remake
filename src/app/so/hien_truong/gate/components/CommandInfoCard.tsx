@@ -58,7 +58,7 @@ const CommandInfoCard: React.FC<Props> = ({ containerDetailSelected, formatDateT
           {formatDateTime(containerDetailSelected?.expDate)}
         </Descriptions.Item>
         <Descriptions.Item label={t("commandInfo.billOfLadingBookingNo")} span={2}>
-          {containerDetailSelected?.bookingNo}
+          {containerDetailSelected?.bookingNo ?? containerDetailSelected?.blNo}
         </Descriptions.Item>
         <Descriptions.Item label={t("commandInfo.electronicDeadlineDate")} span={2}>
           {formatDateTime(containerDetailSelected?.expPluginDate)}
@@ -85,7 +85,7 @@ const CommandInfoCard: React.FC<Props> = ({ containerDetailSelected, formatDateT
           {containerDetailSelected?.transist}
         </Descriptions.Item>
         <Descriptions.Item label={t("commandInfo.containerReturnLocation")} span={2}>
-          {containerDetailSelected?.gatePlate}
+          {containerDetailSelected?.gatePlate ?? containerDetailSelected?.retLocation}
         </Descriptions.Item>
       </Descriptions>
     </Card>
