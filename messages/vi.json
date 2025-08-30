@@ -7716,7 +7716,7 @@
     "ty_gia_loai_tien": "Tỷ giá loại tiền",
     "cau_hinh_cam_rut_dien_lanh": "Cấu hình cắm rút điện lạnh",
     "cau_hinh_thoi_gian_luu_bai": "Cấu hình thời gian lưu bãi",
-    "quan_ly_edo": "Quản lý EDO"
+    "quan_ly_edo": "Quản lý EDI Delivery Order (EDO)"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",
@@ -8022,5 +8022,20 @@
     "cancel": "Hủy",
     "selectedCount": "Đã chọn {count} container",
     "maxSelectReached": "Chỉ được chọn tối đa {count} container."
+  },
+  "EDOManagement": {
+    "ngayBatDau": "Ngày bắt đầu nhận EDO",
+    "ngayKetThuc": "Ngày kết thúc nhận EDO",
+    "oprCode":"Hãng khai thác",
+    "search": "Tìm kiếm",
+    "cntrNoSearch": "Số DO / Số BL / Số Container",
+    "query": "Truy vấn",
+    "status": "Trạng thái",
+    "deliveryOrder": "Số vận đơn",
+    "containerNo":"Số container",
+    "oprCD":"Hãng khai thác",
+    "localSztp":"Kích cỡ nội bộ",
+    "isoSztp": "Kích cỡ ISO",
+    "fe": "F/E"
   }
 }

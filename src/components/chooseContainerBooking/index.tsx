@@ -29,7 +29,7 @@ interface InputContProps extends InputProps {
   onSelectCont?: (selectedCont: SelectedContainer[]) => void;
   disabled?: boolean;
   selectedOpr: string;
-  selectedSizeFindCont: string;
+  selectedSize: string;
   selectedQty: number;
 }
 
@@ -37,7 +37,7 @@ const InputCont: React.FC<InputContProps> = ({
   onSelectCont,
   disabled,
   selectedOpr,
-  selectedSizeFindCont,
+  selectedSize,
   selectedQty,
 }) => {
   const t = useTranslations("InputCont");
@@ -59,7 +59,7 @@ const InputCont: React.FC<InputContProps> = ({
   };
 
   const fetchDataCus = useCallback(
-    async (oprCd?: string, localSztp?: string) => {
+    async (oprCd?: string, localSztp?: any) => {
       try {
         setLoading(true);
         const searchFilter: any = [];
@@ -90,9 +90,9 @@ const InputCont: React.FC<InputContProps> = ({
   );
 
   useEffect(() => {
-    // fetch with current selectedOpr & selectedSizeFindCont
-    fetchDataCus(selectedOpr, selectedSizeFindCont);
-  }, [fetchDataCus, selectedOpr, selectedSizeFindCont]);
+console.log("setSelectedSize", selectedSize);
+    fetchDataCus(selectedOpr, selectedSize);
+  }, [fetchDataCus, selectedOpr, selectedSize]);
 
   useEffect(() => {
     return () => {

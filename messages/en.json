@@ -7902,7 +7902,8 @@
     "ty_gia_loai_tien": "Currency Exchange Rate",
     "cau_hinh_cam_rut_dien_lanh": "Reefer Plug/Unplug Configuration",
     "cau_hinh_thoi_gian_luu_bai": "Storage Time Configuration",
-    "manageEdo": "Manage EDO"
+    "manageEdo": "Manage EDO",
+    "quan_ly_edo": "EDO Management"
   },
   "InputBarge": {
     "barge": "Barge",
@@ -8061,7 +8062,17 @@
     "saveBooking": "Save Booking",
     "assign": "Assign",
     "notAssign": "Not Assign",
-    "query": "Query"
+    "query": "Query",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "saveSuccess": "Booking saved successfully!",
+    "saveFailed": "Failed to save booking!",
+    "pleaseCheckForm": "Please check the form!",
+    "bookingNoRequired": "Booking number is required!",
+    "oprCodeRequired": "Operator is required!",
+    "localSztpRequired": "Local size is required!",
+    "bookAmountRequired": "Booking quantity is required!",
+    "bookAmountMin": "Booking quantity must be at least 1!"
   },
   "MeasureUnit": {
     "unitCode": "Code",

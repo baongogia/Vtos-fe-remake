@@ -6,14 +6,14 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { showError } from "@/hooks/useNotification";
-import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+// import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
+  // useHasItemFieldError,
+  // useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -21,11 +21,12 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { useSelector } from "react-redux";
+// import { useSelector } from "react-redux";
 import "./index.scss";
 import { getEDOManagement } from "@/services/billing/apti";
+import { getOperatorDropdown } from "@/services/selectTableApi";
 
 interface FormValues {
   startDate: dayjs.Dayjs | null;
@@ -43,9 +44,9 @@ export default function EDOManagement() {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState(0);
   const mes = useTranslations("HandleNotion");
-  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
-  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
+  // const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  // const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  // const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [currentPage, setCurrentPage] = useState(1);
   const [params, setParams] = useState<string | undefined>(undefined);
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
@@ -54,9 +55,26 @@ export default function EDOManagement() {
   const [editedRows, setEditedRows] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
+const [selectOperatorOptions, setSelectOperatorOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
 
   console.log(changedValues);
   console.log(editedRows);
+
+  const fetchOperatorFilter = async () => {
+      try {
+        const searchFilterOperator: any = [];
+        const resOpr = await getOperatorDropdown(searchFilterOperator);
+        setSelectOperatorOptions(resOpr.data.data || []);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    };
+
+    useEffect(() => {
+        fetchOperatorFilter();
+      }, []);
 
   const fetchDataCus = useCallback(
     async (
@@ -129,49 +147,33 @@ export default function EDOManagement() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "bookStatus", headerName: t("status"), editable: false },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      {
-        field: "expDate",
-        headerName: t("expDate"),
-        editable: true,
+      { field: "edoStatus", headerName: t("status"), editable: false },
+      { field: "containerNo", headerName: t("containerNo"), editable: true },
+      { field: "deliveryOrder", headerName: t("deliveryOrder"), editable: true },
+      { field: "oprCD", headerName: t("oprCD"), editable: true },
+      { field: "localSztp", headerName: t("localSztp"), editable: true },
+      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
+      { field: "status", headerName: t("fe"), editable: true },  // chưa rõ
+      { field: "cntrClass", headerName: t("class"), editable: true },
+      { field: "edoNo", headerName: t("edoNo"), editable: true }, // chưa rõ
+      { field: "edoDate", headerName: t("edoDate"), editable: true },
+      { field: "expDate", headerName: t("expDate"), editable: true,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
-      },
-      {
-        field: "oprCD",
-        headerName: t("oprCD"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oprCD", params);
-        },
-      },
-      { field: "localSztp", headerName: t("localSztp"), editable: true },
-      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
-      { field: "bookAmount", headerName: t("quantityRegis"), editable: true },
-      {
-        field: "stackingAmount",
-        headerName: t("quantityIssued"),
-        editable: false,
-      },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cusName", headerName: t("owner"), editable: false },
-      { field: "note", headerName: t("note"), editable: true },
+       },
+      { field: "cusName", headerName: t("cusName"), editable: true },
       { field: "shipName", headerName: t("shipName"), editable: true },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: true },
-      { field: "pol", headerName: t("pol"), editable: true },
+      { field: "imVoy", headerName: t("imVoy"), editable: true },
+      { field: "exVoy", headerName: t("exVoy"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "fpod", headerName: t("fpod"), editable: true },
-      { field: "cmdCode", headerName: t("cargo"), editable: false },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "dgCd", headerName: t("dgCD"), editable: true },
-      { field: "createdBy", headerName: t("createdBy"), editable: false },
-      // { field: "isAssignCntr", headerName: "isAssignCntr", hide: true },
+      { field: "returnLocation", headerName: t("returnLocation"), editable: true },
+      { field: "number", headerName: t("freeDayAmount"), editable: true },
+      { field: "note", headerName: t("note"), editable: true },
     ],
-    [t, itemErrorCellStyle]
+    [t]
   );
 
   const onCellValueChanged = useCallback(
@@ -393,19 +395,19 @@ export default function EDOManagement() {
                   <Form.Item name="oprCode">
                     <Cselect
                       allowClear
-                      label={t("mauBieuCuocLabel")}
-                      // value={selectedTemplate}
-                      // onChange={handleTemplateChange}
+                      label={t("oprCode")}
+                      options={selectOperatorOptions}
                       style={{ width: "100%", height: "36px" }}
-                      // options={templateOptions}
+                      showSearch
                     />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
                   <Form.Item name="cntrNo">
                     <CInputLabel
-                      label={t("cntrNoSearch")}
+                      label={t("search")}
                       style={{ width: "100%", height: 36 }}
+                      placeholder={t("cntrNoSearch")}
                       // value={reference}
                       // onChange={(e) => setReference(e.target.value)}
                     />
@@ -431,7 +433,7 @@ export default function EDOManagement() {
                         size={20}
                         className="loading-icon"
                       />
-                      {t("truyVan")}
+                      {t("query")}
                     </Button>
                   </Form.Item>
                 </Col>
@@ -471,6 +473,8 @@ export default function EDOManagement() {
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
+                hideAdd: true,
+                hideDelete: true,
                 // onDelete: deleteRow,
                 // onModalOk: handleModalOk,
                 rowSelected,
