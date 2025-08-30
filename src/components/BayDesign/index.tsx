@@ -56,13 +56,25 @@ const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
 
 const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
-  (props, ref) => {
+  (
+    {
+      printVersion,
+      dataBayOverride,
+      bayDesignOverride,
+    }: {
+      printVersion?: number;
+      dataBayOverride?: BayData[];
+      bayDesignOverride?: SavedData[];
+    },
+    ref
+  ) => {
     const dispatch = useDispatch();
     const { DECK, COVER, HOLD } = BayDesign;
     const [dataBay, setDataBay] = useState<BayData[]>([]);
     const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
     const [selectedBay, setSelectedBay] = useState<string[]>([]);
     const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
+    console.log(selectedBayEVEN);
     const shipData = useSelector(selectShipData);
     // Tòa độ của tất cat bay
     const [cBayRow, setCBayRow] = useState<{
@@ -163,11 +175,33 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
       shipData.shipData?.shipCD,
       shipData.shipData?.shipVoy,
       shipData.shipData?.shipYear,
+      printVersion,
     ]);
+
+    // Prefer in-memory overrides when provided (unsaved UI changes)
+    const effectiveBayDesign = useMemo(() => {
+      return bayDesignOverride && bayDesignOverride.length > 0
+        ? bayDesignOverride
+        : bayDesign;
+    }, [bayDesignOverride, bayDesign]);
+
+    const effectiveDataBay = useMemo(() => {
+      return dataBayOverride && dataBayOverride.length > 0
+        ? dataBayOverride
+        : dataBay;
+    }, [dataBayOverride, dataBay]);
+
+    // Force re-render when printVersion changes to pick up latest data
+    useEffect(() => {
+      if (printVersion) {
+        // This effect ensures print component refreshes with latest data
+        console.log("Print component refreshed with version:", printVersion);
+      }
+    }, [printVersion]);
     useEffect(() => {
       // console.log({ bayDesign });
       // Load saved data from localStorage, assuming cBay is an array of SavedData objects
-      const cBay: SavedData[] = bayDesign;
+      const cBay: SavedData[] = effectiveBayDesign;
       //Hàm lấy ra các tòa độ của Bay
       const processedData = getProcessedBayData(cBay);
       // Set the state with sorted data
@@ -175,7 +209,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
       setCBayTier(processedData.tempCBayTier); // Store with position-based keys
       setCBayHamRow(processedData.tempCBayHamRow);
       setCBayHamTier(processedData.tempCBayHamTier); // Store with position-based keys
-    }, [bayDesign]);
+    }, [effectiveBayDesign, printVersion]);
 
     const [selectedDivsMap, setSelectedDivsMap] = useState<{
       [bay: string]: Set<string>;
@@ -194,29 +228,32 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     }>({});
 
     useEffect(() => {
-      const allBayData: SavedData[] = bayDesign;
+      const allBayData: SavedData[] = effectiveBayDesign;
+      // Only keep bays that exist in current dataBay list to avoid cross-ship contamination
+      const availableBays = new Set(effectiveDataBay.map((b) => b.bayAmount));
       const uniqueBays = Array.from(
-        new Set(allBayData.map((item) => item.cBay))
+        new Set(
+          allBayData
+            .map((item) => item.cBay)
+            .filter((b) => availableBays.has(b))
+        )
       );
       // Create an order map based on dataBay
-      const bayOrderMap = dataBay.reduce((acc, { bayAmount }, index) => {
-        acc[bayAmount] = index;
-        return acc;
-      }, {} as { [key: string]: number });
+      const bayOrderMap = effectiveDataBay.reduce(
+        (acc, { bayAmount }, index) => {
+          acc[bayAmount] = index;
+          return acc;
+        },
+        {} as { [key: string]: number }
+      );
 
-      // Sort and filter to keep only odd-numbered bays
-      const sortedOddBays = uniqueBays
-        .filter((bay) => parseInt(bay) % 2 !== 0) // Filter odd-numbered bays
-        .sort(
-          (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
-        );
-      const sortedEvenBays = uniqueBays
-        .filter((bay) => parseInt(bay) % 2 === 0) // Filter even-numbered bays
-        .sort(
-          (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
-        );
-      setSelectedBayEVEN(sortedEvenBays);
-      setSelectedBay(sortedOddBays);
+      // Order bays strictly by the order in dataBay
+      const orderedBays = uniqueBays.sort(
+        (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
+      );
+
+      setSelectedBayEVEN(orderedBays);
+      setSelectedBay(orderedBays);
 
       const tempSelectedDivsMap: { [bay: string]: Set<string> } = {};
       const tempBlockedDivsMap: { [bay: string]: Set<string> } = {};
@@ -256,7 +293,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
       setDangeredDivsMap(tempDangeredDivsMap);
       setHighedDivsMap(tempHighedDivsMap);
       setSnowedDivsMap(tempSnowedDivsMap);
-    }, [dataBay, COVER, DECK, HOLD, bayDesign]);
+    }, [effectiveDataBay, COVER, DECK, HOLD, effectiveBayDesign, printVersion]);
     // Group bays into pairs
     const bayPairs = useMemo(() => {
       const pairs = [];
@@ -267,8 +304,10 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     }, [selectedBay]);
 
     const baysEven = new Set(
-      bayPairs.map((pair) => pair[1]) // Take the second item of each pair
+      bayPairs.map((pair) => pair[1]).filter(Boolean) // Take the second item of each pair
     );
+    console.log(baysEven);
+
     // const [maxCntrSeq, setMaxCntrSeq] = useState<number>(0);
     // useEffect(() => {
     //   setMaxCntrSeq(findMaxCntrSeqDo(GC_WORK) || 0);
@@ -461,7 +500,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     }, [updateReduxState]);
 
     // Kiểm tra dữ liệu trước khi render
-    if (!bayPairs.length || !dataBay.length) {
+    if (!bayPairs.length || !effectiveDataBay.length) {
       return (
         <div ref={ref} className="print-container empty-state">
           <p>No data available</p>
@@ -485,7 +524,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
         </div>
 
         <div className="print-container__couple-bay">
-          {bayPairs.map((selectedBay, colIndex) => (
+          {bayPairs.map((pair, colIndex) => (
             <div
               key={colIndex}
               className="couple-bay"
@@ -499,22 +538,13 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                 verticalAlign: "top",
               }}
             >
-              {selectedBay.map((selectedBay) => (
+              {pair.map((bayInPair) => (
                 <>
                   <div className="section__bay">
                     <div className="title-bay__main">
-                      Bay {selectedBay}{" "}
-                      {baysEven.has(selectedBay) && (
-                        <span>
-                          (
-                          {[...selectedBayEVEN]
-                            .reverse()
-                            .find(
-                              (evenBay) =>
-                                parseInt(evenBay) <= parseInt(selectedBay)
-                            )}
-                          )
-                        </span>
+                      Bay {bayInPair}{" "}
+                      {pair.length === 2 && bayInPair === pair[1] && (
+                        <span>({pair[0]})</span>
                       )}
                     </div>
                     <div className="modal-content-container  no-copy">
@@ -526,12 +556,12 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                             className="row-boong"
                             style={{
                               marginBottom: `${
-                                28 * 1.5 * getRowHeightDifference(selectedBay)
+                                28 * 1.5 * getRowHeightDifference(bayInPair)
                               }px`,
                             }}
                           >
-                            {cBayRow[selectedBay] &&
-                              Object.entries(cBayRow[selectedBay]).map(
+                            {cBayRow[bayInPair] &&
+                              Object.entries(cBayRow[bayInPair]).map(
                                 ([rowIndex, value]) => (
                                   <div key={rowIndex} className="row-item">
                                     {value}
@@ -550,15 +580,11 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                     }).some((_, tierIndex) => {
                                       const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                       return (
-                                        selectedDivsMap[selectedBay]?.has(
-                                          key
-                                        ) ||
-                                        blockedDivsMap[selectedBay]?.has(key) ||
-                                        dangeredDivsMap[selectedBay]?.has(
-                                          key
-                                        ) ||
-                                        highedDivsMap[selectedBay]?.has(key) ||
-                                        snowedDivsMap[selectedBay]?.has(key)
+                                        selectedDivsMap[bayInPair]?.has(key) ||
+                                        blockedDivsMap[bayInPair]?.has(key) ||
+                                        dangeredDivsMap[bayInPair]?.has(key) ||
+                                        highedDivsMap[bayInPair]?.has(key) ||
+                                        snowedDivsMap[bayInPair]?.has(key)
                                       );
                                     });
 
@@ -574,25 +600,19 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                         (_, tierIndex) => {
                                           const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                           const isSelected =
-                                            selectedDivsMap[selectedBay]?.has(
+                                            selectedDivsMap[bayInPair]?.has(
                                               key
                                             );
                                           const isBlocked =
-                                            blockedDivsMap[selectedBay]?.has(
-                                              key
-                                            );
+                                            blockedDivsMap[bayInPair]?.has(key);
                                           const isDanger =
-                                            dangeredDivsMap[selectedBay]?.has(
+                                            dangeredDivsMap[bayInPair]?.has(
                                               key
                                             );
                                           const isHigh =
-                                            highedDivsMap[selectedBay]?.has(
-                                              key
-                                            );
+                                            highedDivsMap[bayInPair]?.has(key);
                                           const isSnow =
-                                            snowedDivsMap[selectedBay]?.has(
-                                              key
-                                            );
+                                            snowedDivsMap[bayInPair]?.has(key);
 
                                           // Determine the display text based on the state
                                           let displayText = null;
@@ -609,19 +629,19 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                             }).some((_, rowIndex) => {
                                               const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                               return (
-                                                selectedDivsMap[
-                                                  selectedBay
-                                                ]?.has(key) ||
-                                                blockedDivsMap[
-                                                  selectedBay
-                                                ]?.has(key) ||
-                                                dangeredDivsMap[
-                                                  selectedBay
-                                                ]?.has(key) ||
-                                                highedDivsMap[selectedBay]?.has(
+                                                selectedDivsMap[bayInPair]?.has(
                                                   key
                                                 ) ||
-                                                snowedDivsMap[selectedBay]?.has(
+                                                blockedDivsMap[bayInPair]?.has(
+                                                  key
+                                                ) ||
+                                                dangeredDivsMap[bayInPair]?.has(
+                                                  key
+                                                ) ||
+                                                highedDivsMap[bayInPair]?.has(
+                                                  key
+                                                ) ||
+                                                snowedDivsMap[bayInPair]?.has(
                                                   key
                                                 )
                                               );
@@ -660,8 +680,8 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                               )}
                             </div>
                             <div className="tier-boong">
-                              {cBayTier[selectedBay] &&
-                                Object.entries(cBayTier[selectedBay]).map(
+                              {cBayTier[bayInPair] &&
+                                Object.entries(cBayTier[bayInPair]).map(
                                   ([rowIndex, value]) => (
                                     <div key={rowIndex} className="tier-item">
                                       {value}
@@ -682,8 +702,8 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                             }).some((_, tierIndex) => {
                               const key = `${COVER}-${tierIndex}-${rowIndex}`;
                               return (
-                                selectedDivsMap[selectedBay]?.has(key) ||
-                                blockedDivsMap[selectedBay]?.has(key)
+                                selectedDivsMap[bayInPair]?.has(key) ||
+                                blockedDivsMap[bayInPair]?.has(key)
                               );
                             });
 
@@ -699,7 +719,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                       <div
                                         key={key}
                                         className={`modal-cell_nap ${
-                                          selectedDivsMap[selectedBay]?.has(key)
+                                          selectedDivsMap[bayInPair]?.has(key)
                                             ? "selected"
                                             : "unselected"
                                         }`}
@@ -730,11 +750,11 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                 ).some((_, tierIndex) => {
                                   const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                   return (
-                                    selectedDivsMap[selectedBay]?.has(key) ||
-                                    blockedDivsMap[selectedBay]?.has(key) ||
-                                    dangeredDivsMap[selectedBay]?.has(key) ||
-                                    highedDivsMap[selectedBay]?.has(key) ||
-                                    snowedDivsMap[selectedBay]?.has(key)
+                                    selectedDivsMap[bayInPair]?.has(key) ||
+                                    blockedDivsMap[bayInPair]?.has(key) ||
+                                    dangeredDivsMap[bayInPair]?.has(key) ||
+                                    highedDivsMap[bayInPair]?.has(key) ||
+                                    snowedDivsMap[bayInPair]?.has(key)
                                   );
                                 });
 
@@ -745,21 +765,21 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                                   >
                                     {Array.from({
                                       length:
-                                        dataBay.find(
-                                          (b) => b.bayAmount === selectedBay
+                                        effectiveDataBay.find(
+                                          (b) => b.bayAmount === bayInPair
                                         )?.maxHoldTier || 0,
                                     }).map((_, tierIndex) => {
                                       const key = `${HOLD}-${tierIndex}-${rowIndex}`;
                                       const isSelected =
-                                        selectedDivsMap[selectedBay]?.has(key);
+                                        selectedDivsMap[bayInPair]?.has(key);
                                       const isBlocked =
-                                        blockedDivsMap[selectedBay]?.has(key);
+                                        blockedDivsMap[bayInPair]?.has(key);
                                       const isDanger =
-                                        dangeredDivsMap[selectedBay]?.has(key);
+                                        dangeredDivsMap[bayInPair]?.has(key);
                                       const isHigh =
-                                        highedDivsMap[selectedBay]?.has(key);
+                                        highedDivsMap[bayInPair]?.has(key);
                                       const isSnow =
-                                        snowedDivsMap[selectedBay]?.has(key);
+                                        snowedDivsMap[bayInPair]?.has(key);
 
                                       // Determine the display text based on the state
                                       let displayText = "";
@@ -796,8 +816,8 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                             )}
                           </div>
                           <div className="row-ham">
-                            {cBayHamRow[selectedBay] &&
-                              Object.entries(cBayHamRow[selectedBay]).map(
+                            {cBayHamRow[bayInPair] &&
+                              Object.entries(cBayHamRow[bayInPair]).map(
                                 ([rowIndex, value]) => (
                                   <div key={rowIndex} className="row-item">
                                     {value}
@@ -808,8 +828,8 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                         </div>
 
                         <div className="tier-ham">
-                          {cBayHamTier[selectedBay] &&
-                            Object.entries(cBayHamTier[selectedBay]).map(
+                          {cBayHamTier[bayInPair] &&
+                            Object.entries(cBayHamTier[bayInPair]).map(
                               ([rowIndex, value]) => (
                                 <div key={rowIndex} className="tier-item">
                                   {value}

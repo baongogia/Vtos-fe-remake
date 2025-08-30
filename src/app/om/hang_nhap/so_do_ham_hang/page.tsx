@@ -116,6 +116,7 @@ const StowageBayPlan: React.FC = () => {
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
   const [loading, setLoading] = useState(false);
   const [selectedShipData, setSelectedShipData] = useState<any>(null);
+  const [isJustSaved, setIsJustSaved] = useState(false); // Flag để track trạng thái vừa lưu
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -1018,6 +1019,21 @@ const StowageBayPlan: React.FC = () => {
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
+        console.log("Changed values before update:", id);
+
+        // Kiểm tra xem có vừa lưu thành công không
+        if (isJustSaved) {
+          return prevChangedValues;
+        }
+
+        // Kiểm tra xem dòng này có phải là dòng mới được thêm (có unitKey nhưng không có id) không
+        const isNewRow = event.data.unitKey && !event.data.id;
+
+        // Nếu là dòng mới, không thêm vào changedValues vì nó sẽ được xử lý bởi editedRows
+        if (isNewRow) {
+          return prevChangedValues;
+        }
+        console.log("Changed values after checking new row:", isNewRow);
 
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
@@ -1088,6 +1104,7 @@ const StowageBayPlan: React.FC = () => {
       validateVPosLength,
       mes,
       t,
+      isJustSaved,
     ]
   );
   useEffect(() => {
@@ -1560,7 +1577,14 @@ const StowageBayPlan: React.FC = () => {
   }, []);
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
+    // Kiểm tra cả editedRows và changedValues để đảm bảo có thay đổi thực sự
+    if (editedRows.length > 0 || changedValues.length > 0) {
+      // Lưu changedValues hiện tại trước khi clear
+      const currentChangedValues = [...changedValues];
+      // Clear changedValues ngay lập tức để tránh gọi API update không mong muốn
+      setChangedValues([]);
+      setIsJustSaved(true);
+
       if (duplicateCusIDs.length > 0) {
         showError(mes("error.duplicateIDs"));
         return;
@@ -1707,8 +1731,8 @@ const StowageBayPlan: React.FC = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (changedValues.length > 0) {
-          const updatedEntries = changedValues.map((row: any) => {
+        if (currentChangedValues.length > 0) {
+          const updatedEntries = currentChangedValues.map((row: any) => {
             // Create update object with ID included
             return {
               cntrDetailId: row.id,
@@ -1757,7 +1781,9 @@ const StowageBayPlan: React.FC = () => {
             );
           } else {
             showSuccess(
-              mes("success.customersUpdated", { count: changedValues.length })
+              mes("success.customersUpdated", {
+                count: currentChangedValues.length,
+              })
             );
           }
         }
@@ -1795,7 +1821,8 @@ const StowageBayPlan: React.FC = () => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setDuplicateVPos([]);
-        setChangedValues([]);
+        // changedValues đã được clear ở đầu function
+        setIsJustSaved(false); // Reset flag sau khi lưu thành công
         fetchDataCus();
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
@@ -1803,6 +1830,7 @@ const StowageBayPlan: React.FC = () => {
           error.response?.data?.message || error.message || "Unknown error";
         showError(errorMessage);
         setLoading(false); // Make sure to reset loading on error
+        setIsJustSaved(false); // Reset flag khi có lỗi
       }
       // No finally block needed here since fetchDataCus will reset loading
     } else {
@@ -1815,11 +1843,11 @@ const StowageBayPlan: React.FC = () => {
     duplicateVPos,
     itemErrorsFromRedux,
     mes,
-    changedValues,
     fetchDataCus,
     duplicateCusIDs,
     selectedShipKey?.shipKey,
     t,
+    isJustSaved,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -1935,10 +1963,15 @@ const StowageBayPlan: React.FC = () => {
     );
   }, []);
   // Sử dụng hook để hỗ trợ dán dữ liệu
-  usePasteHandler(
+  const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
       console.log("New Data from Paste:", newData);
+
+      // Kiểm tra xem có vừa lưu thành công không
+      if (isJustSaved) {
+        return;
+      }
 
       // Convert string boolean values to actual booleans
       const processedData = newData.map((item) => {
@@ -2023,6 +2056,11 @@ const StowageBayPlan: React.FC = () => {
     },
     gridRef,
     (changes) => {
+      // Kiểm tra xem có vừa lưu thành công không
+      if (isJustSaved) {
+        return;
+      }
+
       // Apply the same boolean conversion to changes
       const processedChanges = changes.map((change) => {
         if (!change.id || !change.data) return change;
@@ -2064,6 +2102,22 @@ const StowageBayPlan: React.FC = () => {
       });
     }
   );
+
+  useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows();
+    }
+  }, [
+    duplicateCusIDs,
+    rowData,
+    editedRows,
+    changedValues,
+    isJustSaved,
+    validateRowData,
+    mes,
+    fetchDataCus,
+  ]);
+
   useEffect(() => {
     // Apply custom CSS for tooltips
     const styleElement = document.createElement("style");
@@ -2502,9 +2556,11 @@ const StowageBayPlan: React.FC = () => {
               maxRowsVisible={14}
               showSearch={true}
               showExportExcel={true}
-              exportFileName={selectedShipData ? 
-                `SDHH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}` 
-                : "Mẫu-sổ-đồ-hàng-hóa"}
+              exportFileName={
+                selectedShipData
+                  ? `SDHH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
+                  : "Mẫu-sổ-đồ-hàng-hóa"
+              }
               importComponent={importExcelComponent}
               // pagination={true}
               inputSearchProps={{
@@ -2521,6 +2577,7 @@ const StowageBayPlan: React.FC = () => {
                 modalInitialCount: 1,
                 onModalOk: handleModalOk,
               }}
+              onFillChanges={fillChangesHandler}
             />
           </>
         }

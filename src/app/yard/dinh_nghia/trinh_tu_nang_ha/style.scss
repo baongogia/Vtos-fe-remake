@@ -19,6 +19,14 @@ html.dark {
   -ms-user-select: none;
 }
 
+.containerRow {
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
 .bayview {
   display: grid;
   // row-gap: 120px;
@@ -69,6 +77,11 @@ html.dark {
   align-items: center;
   justify-content: center;
   border: 1px solid white;
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 
   html.dark & {
     color: #f0f0f0;
@@ -87,6 +100,11 @@ html.dark {
   font-weight: bold;
   transition: all 0.15s ease;
   cursor: pointer;
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 
   &:hover {
     background-color: rgba(255, 102, 204, 0.2);
@@ -149,8 +167,21 @@ html.dark {
   }
 }
 
+/* Global no-select class for drag operations */
+.no-select {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
 .rowHeader {
   margin-bottom: 12px;
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 
   html.dark & {
     color: #f0f0f0;
@@ -172,6 +203,11 @@ html.dark {
   text-align: center;
   padding: 5px;
   white-space: nowrap;
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 
   html.dark & {
     color: #f0f0f0;
@@ -189,6 +225,11 @@ html.dark {
   border: 1px solid white;
   transition: all 0.15s ease;
   cursor: pointer;
+  /* Disable text selection during drag operations */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 
   &:hover {
     background-color: rgba(255, 102, 204, 0.2);

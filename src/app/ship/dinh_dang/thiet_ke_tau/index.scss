@@ -1,3 +1,124 @@
+/* Ship Design Sidebar Styles */
+.ship-design-sidebar {
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+  width: 340px;
+  flex: 0 0 340px;
+
+  /* Tùy chỉnh thanh cuộn */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+
+  /* Firefox scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    height: calc(100vh - 60px);
+    padding: 12px;
+    width: 100%;
+    flex: 0 0 100%;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+  }
+  @media (max-width: 1200px) and (min-width: 769px) {
+    width: 300px;
+    flex: 0 0 300px;
+  }
+  @media (max-width: 992px) and (min-width: 769px) {
+    width: 260px;
+    flex: 0 0 260px;
+  }
+
+  /* Touch devices */
+  @media (hover: none) and (pointer: coarse) {
+    &::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #999;
+      border-radius: 6px;
+    }
+  }
+
+  /* Đảm bảo các section có khoảng cách phù hợp */
+  .ship-tools-section,
+  .bay-selection-section,
+  .copy-options-section,
+  .print-section,
+  .action-buttons-section {
+    margin-bottom: 16px;
+  }
+
+  /* Tối ưu hiệu suất cuộn */
+  will-change: scroll-position;
+
+  /* Tools grid responsive */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 768px) {
+    .tools-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+  }
+  @media (max-width: 480px) {
+    .tools-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+  }
+
+  /* Copy options responsive layout */
+  .copy-options-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .copy-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 480px) {
+    .copy-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+  .action-btn {
+    width: 100%;
+  }
+}
+
 .scroll-container {
   display: flex;
   flex-direction: column;
