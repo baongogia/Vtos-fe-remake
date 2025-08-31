@@ -1,4 +1,25 @@
 /* Ship Design Sidebar Styles */
+.ship-design-container {
+  .content1 {
+    overflow: auto !important;
+    flex: 0 0 340px !important;
+    overflow-x: hidden !important;
+    &::-webkit-scrollbar {
+      width: 0px;
+    }
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+  }
+  .content2 {
+    overflow: hidden !important;
+  }
+}
 .ship-design-sidebar {
   height: 100vh;
   overflow-y: auto;
@@ -6,7 +27,6 @@
   padding: 16px;
   background: #fff;
   border-right: 1px solid #e5e7eb;
-  width: 340px;
   flex: 0 0 340px;
 
   /* Tùy chỉnh thanh cuộn */
@@ -122,10 +142,9 @@
 .scroll-container {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap; // Cho phép các phần tử xuống dòng khi hết chiều ngang
-  overflow: visible; // Changed from auto to visible for scaling
-  // max-height: 1000px; // Chiều cao tối đa, có thể thay đổi theo nhu cầu
-  max-width: 1700px; // Chiều rộng tối đa, có thể thay đổi theo nhu cầu
+  flex-wrap: wrap;
+  overflow: visible;
+  max-width: 1700px;
   width: fit-content;
   height: fit-content;
 
@@ -556,20 +575,32 @@
   border: 1px solid red;
 }
 
+/* Animation cho indicator */
+@keyframes pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Scale-to-fit wrapper for ship design content */
 .scale-container {
   position: relative !important;
   width: 100% !important;
   height: 100% !important;
-  /* Allow scrolling within the container */
-  overflow: auto !important;
-  /* Add padding to ensure content doesn't touch edges */
   padding: 10px !important;
   box-sizing: border-box !important;
-  /* Ensure container has proper dimensions */
+  overflow: hidden !important;
   min-height: 200px !important;
   min-width: 200px !important;
-  /* Override parent container styles that might interfere */
   display: flex !important;
   align-items: flex-start !important;
   justify-content: flex-start !important;

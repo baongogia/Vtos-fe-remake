@@ -72,6 +72,7 @@ function ShipDesign() {
   );
   const [isDragging, setIsDragging] = useState(false); // Trạng thái đang kéo chuột
   const [dragStart, setDragStart] = useState<string | null>(null); // Vị trí bắt đầu kéo
+  const [isRightMouseDown, setIsRightMouseDown] = useState(false); // Trạng thái chuột phải đang được nhấn
 
   const [selectedDivs, setSelectedDivs] = useState<Set<string>>(new Set()); // Để lưu các vị trí đã chọn
   const [addedBays, setAddedBays] = useState<any[]>([]); // Danh sách các mục đã thêm
@@ -98,14 +99,9 @@ function ShipDesign() {
 
   const fetchShipDesign = async () => {
     try {
-      console.log(
-        "🚢 fetchShipDesign called, shipCD:",
-        shipData.shipData?.shipCD
-      );
       if (shipData.shipData?.shipCD) {
         setShipCD(shipData.shipData.shipCD);
         const response = await getShipDesign(shipData.shipData?.shipCD || "");
-        console.log("📡 API response:", response.data);
 
         // Lưu lại dữ liệu paste hiện tại
         const currentPastedData = pastedData;
@@ -136,8 +132,6 @@ function ShipDesign() {
             return combinedData;
           });
         }
-
-        console.log("✅ Bay data updated, count:", response.data.length);
       }
     } catch (error) {
       console.log("❌ fetchShipDesign error:", error);
@@ -319,21 +313,16 @@ function ShipDesign() {
     setIsCopyActive((prev) => !prev);
     setIsPasteActive(false);
     setCopiedData([]); // Clear previous copied data
-    console.log("selectedBay", selectedBay);
-    console.log("selectedValues", selectedValues);
-    console.log("shipDesignData", shipDesignData);
 
     // Filter to include only data from the selected bay and matching position prefixes
     const dataToCopy: SavedData[] = shipDesignData.filter((data: SavedData) => {
       const posxiosPrefix = data.cLoai; // Get prefix from position
-      console.log("data.posit", data.position.split("-")[0]);
 
       return (
         data.cBay === selectedBay &&
         selectedValues.map((v: any) => v.value).includes(posxiosPrefix)
       );
     });
-    console.log("dataToCopy", dataToCopy);
 
     // Set the copied data state and provide feedback
     setCopiedData(dataToCopy);
@@ -343,8 +332,6 @@ function ShipDesign() {
     } else {
       showWarning(t("noMatchingData"));
     }
-
-    console.log("Copied data:", dataToCopy);
   };
 
   const handlePasteClick = () => {
@@ -600,24 +587,6 @@ function ShipDesign() {
         // Min: 0.2 (scale down to 20% minimum)
         // Max: 2.0 (scale up to 200% maximum)
         const clampedScale = Math.max(0.2, Math.min(nextScale, 2.0));
-
-        // Debug log
-        console.log("Scale calculation:", {
-          availableWidth,
-          availableHeight,
-          contentWidth,
-          contentHeight,
-          scaleX: scaleX.toFixed(3),
-          scaleY: scaleY.toFixed(3),
-          nextScale: nextScale.toFixed(3),
-          finalScale: clampedScale.toFixed(3),
-          action:
-            clampedScale > 1
-              ? "SCALE UP"
-              : clampedScale < 1
-              ? "SCALE DOWN"
-              : "NO SCALE",
-        });
 
         setScale(clampedScale);
       } catch (error) {
@@ -1261,7 +1230,6 @@ function ShipDesign() {
     );
     // Thêm dữ liệu đã cập nhật của bay hiện tại vào allBayData
     updatedAllBayData.push(...savedData);
-    console.log("Updated bay data:", updatedAllBayData);
 
     // Lưu tất cả dữ liệu vào localStorage với key "ship-design"
     setShipDesignData(updatedAllBayData);
@@ -1310,7 +1278,16 @@ function ShipDesign() {
       }
     }
   };
-  const handleMouseDown = (key: string) => {
+  const handleMouseDown = (key: string, event?: React.MouseEvent) => {
+    // Kiểm tra nếu là chuột phải (button === 2)
+    const isRightClick = event?.button === 2;
+    setIsRightMouseDown(isRightClick);
+
+    // Ngăn chặn context menu mặc định
+    if (isRightClick) {
+      event?.preventDefault();
+    }
+
     setIsDragging(true); // Bật trạng thái kéo chuột
     setDragStart(key); // Lưu vị trí bắt đầu kéo
     setTempSelectedDivs(new Set([key])); // Khởi tạo vùng tạm thời
@@ -1318,7 +1295,10 @@ function ShipDesign() {
 
   const handleMouseUp = () => {
     if (dragStart) {
-      if (isDelete) {
+      // Kiểm tra nếu đang ở chế độ chuột phải (xóa) hoặc chế độ xóa thông thường
+      const shouldDelete = isRightMouseDown || isDelete;
+
+      if (shouldDelete) {
         // Xóa ô khỏi các trạng thái
         setSelectedDivs((prev) => {
           const updated = new Set(prev);
@@ -1420,6 +1400,7 @@ function ShipDesign() {
     setTempSelectedDivs(new Set());
     setIsDragging(false);
     setDragStart(null);
+    setIsRightMouseDown(false); // Reset trạng thái chuột phải
   };
 
   // // Khi quét qua các ô bằng cách kéo chuột
@@ -1429,16 +1410,33 @@ function ShipDesign() {
   //   }
   // };
   useEffect(() => {
-    document.addEventListener("mouseup", () => {
+    const handleGlobalMouseUp = () => {
       setIsDragging(false); // Đảm bảo trạng thái kéo chuột được reset
-    });
+      setIsRightMouseDown(false); // Reset trạng thái chuột phải
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      // Ngăn chặn context menu mặc định khi ở trong vùng thiết kế
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Thêm phím tắt để chuyển đổi chế độ (tùy chọn)
+      if (e.key === "Delete" && e.ctrlKey) {
+        setIsDelete(!isDelete);
+      }
+    };
+
+    document.addEventListener("mouseup", handleGlobalMouseUp);
+    document.addEventListener("contextmenu", handleContextMenu);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mouseup", () => {
-        setIsDragging(false);
-      });
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+      document.removeEventListener("contextmenu", handleContextMenu);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isDelete]);
 
   // Auto-scaling effect with ResizeObserver
   useLayoutEffect(() => {
@@ -1513,7 +1511,6 @@ function ShipDesign() {
   // Test scaling manually (can remove later)
   useEffect(() => {
     const testScaling = () => {
-      console.log("Testing scaling manually...");
       updateScale();
     };
 
@@ -1671,8 +1668,6 @@ function ShipDesign() {
       //   showWarning("Bay đã tồn tại. Vui lòng nhập bay khác.");
       //   return;
       // }
-
-      console.log("Before update:", dataBay);
 
       let updatedDataBay = [...dataBay];
       let updatedAddedBays = [...addedBays];
@@ -1861,7 +1856,7 @@ function ShipDesign() {
     });
 
   return (
-    <>
+    <div className="ship-design-container">
       <LayoutContent
         layoutType={5}
         content1={
@@ -1954,13 +1949,15 @@ function ShipDesign() {
                               return (
                                 <div
                                   key={rowIndex}
-                                  onMouseDown={() => handleMouseDown(key)}
+                                  onMouseDown={(e) => handleMouseDown(key, e)}
                                   onMouseMove={() => handleMouseMove(key)}
                                   onMouseUp={handleMouseUp}
                                   className={`item1 ${
                                     tempSelectedDivs.has(key)
                                       ? `temp-selected ${
-                                          isDelete ? "delete-active" : ""
+                                          isDelete || isRightMouseDown
+                                            ? "delete-active"
+                                            : ""
                                         }` // Vùng tạm thời
                                       : blockedDivs.has(key)
                                       ? "blocked"
@@ -2046,12 +2043,16 @@ function ShipDesign() {
                             return (
                               <div
                                 key={rowIndex}
-                                onMouseDown={() => handleMouseDown(key)}
+                                onMouseDown={(e) => handleMouseDown(key, e)}
                                 onMouseMove={() => handleMouseMove(key)}
                                 onMouseUp={handleMouseUp}
                                 className={`nap_ham ${
                                   tempSelectedDivs.has(key)
-                                    ? "temp-selected"
+                                    ? `temp-selected ${
+                                        isDelete || isRightMouseDown
+                                          ? "delete-active"
+                                          : ""
+                                      }`
                                     : blockedDivs.has(key)
                                     ? "blocked"
                                     : selectedDivs.has(key)
@@ -2085,13 +2086,15 @@ function ShipDesign() {
                                     // onClick={() =>
                                     //   handleDivClick(tierIndex, rowIndex, "ham")
                                     // }
-                                    onMouseDown={() => handleMouseDown(key)}
+                                    onMouseDown={(e) => handleMouseDown(key, e)}
                                     onMouseMove={() => handleMouseMove(key)}
                                     onMouseUp={handleMouseUp}
                                     className={`item1 ${
                                       tempSelectedDivs.has(key)
                                         ? `temp-selected ${
-                                            isDelete ? "delete-active" : ""
+                                            isDelete || isRightMouseDown
+                                              ? "delete-active"
+                                              : ""
                                           }` // Vùng tạm thời
                                         : blockedDivs.has(key)
                                         ? "blocked"
@@ -2198,7 +2201,7 @@ function ShipDesign() {
         onConfirm={handlePasteToBays}
         availableBays={dataBay.map((bay) => bay.bayAmount)}
       />
-    </>
+    </div>
   );
 }
 
