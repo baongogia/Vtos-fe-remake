@@ -5,7 +5,7 @@ import "./index.scss";
 import { useTranslations } from "next-intl";
 import { Col, Form, Row } from "antd";
 import dayjs from "dayjs";
-import { getCargoTypeTableNew, getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
+import { getCargoTypeTableNew, getLocalSZPT, getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
 import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -35,8 +35,10 @@ export default function NotAssignBooking() {
   >([]);
   const [selectedOpr, setSelectedOpr] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
-  const [selectedCargoType, setSelectedCargoType] = useState("");
   const fieldOprValue = Form.useWatch("oprCode", form);
+  const fieldLocalSizeValue = Form.useWatch("localSztp", form);
+  const [selectedISOSize, setSelectedISOSize] = useState("");
+
   const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>({
     shipCD: "",
     shipVoy: "",
@@ -48,7 +50,6 @@ export default function NotAssignBooking() {
     imVoy: "",
     exVoy: "",
   });
-
 
   const fetchOperatorFilter = async () => {
     try {
@@ -84,6 +85,35 @@ export default function NotAssignBooking() {
       }
     }, []);
 
+  const fetchISOSizeFilter = useCallback(
+    async (
+      oprCD: any,
+      localSztp: any,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.Eq,
+            value: oprCD,
+          });
+        if (localSztp)
+          searchFilter.push({
+            key: "localSztp",
+            type: FilterOperationType.Contains,
+            value: localSztp,
+          });
+        const resSize = await getLocalSZPT(searchFilter);
+
+        setSelectedISOSize(resSize.data.data[0].isoSztp || "");
+        console.log("isoSztp", resSize.data.data[0].isoSztp);
+
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    }, []);
+
   const fetchCargoTypeFilter = async () => {
     try {
       const searchFilter: any = [];
@@ -103,7 +133,10 @@ export default function NotAssignBooking() {
     if (fieldOprValue) {
       fetchSizeFilter(fieldOprValue);
     }
-  }, [fieldOprValue, fetchSizeFilter]);
+    if (fieldOprValue && fieldLocalSizeValue) {
+      fetchISOSizeFilter(fieldOprValue, fieldLocalSizeValue)
+    }
+  }, [fieldOprValue, fetchSizeFilter, fieldLocalSizeValue, fetchISOSizeFilter]);
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue(selectedShip);
@@ -146,15 +179,13 @@ export default function NotAssignBooking() {
       setSaving(true);
       const values = await form.validateFields();
 
-      // Convert dates to Date objects (API expects Date)
       const bookingDate = toDateIfPossible(values.bookingDate) ?? new Date();
       const expDate = toDateIfPossible(values.expDate) ?? new Date();
 
       // determine isoSztp (try to use explicit field, otherwise selectedSize)
-      const isoSztpValue: string | undefined = (values.isoSztp ?? selectedSize ?? values.localSztp) || undefined;
-      const localSztpValue: string | undefined = values.localSztp ?? undefined;
+      const isoSztpValue: string | undefined = selectedISOSize ?? undefined;
+      const localSztpValue: string | undefined = selectedSize ?? undefined;
 
-      // Build payload exactly matching project CreateBooking interface (dates are Date)
       const payload: CreateAssignBooking = {
         bookingContainers: [],
         isAssignCntr: false,
@@ -163,34 +194,38 @@ export default function NotAssignBooking() {
         bookingNo: String(values.bookingNo ?? ""),
         bookAmount: Number(values.bookAmount ?? 0),
         oprCode: String(selectedOpr ?? ""),
-        isoSztp: isoSztpValue ?? "",   // interface requires string — provide fallback empty if none (but runtime check below)
+        isoSztp: isoSztpValue ?? "",  
         localSztp: localSztpValue ?? "",
-        shipName: values.shipName ?? values.vesselName ?? "",
         note: values.note ?? "",
-        shipCode: selectedShip.shipCD ?? "",
-        shipYear: selectedShip.shipYear ?? 0,
-        shipVoy: selectedShip.shipVoy ?? "",
         pol: values.pol ?? "",
         pod: values.pod ?? "",
         fpod: values.fpod ?? "",
-        cargoType: String(selectedCargoType ?? ""),
       };
 
-      // Runtime validation (user-friendly messages)
+      if (selectedShip) {
+        if (selectedShip.vessel?.shipName) payload.shipName = selectedShip.vessel.shipName;
+        if (selectedShip.shipCD) payload.shipCode = selectedShip.shipCD;
+        if (selectedShip.shipYear) payload.shipYear = selectedShip.shipYear;
+        if (selectedShip.shipVoy) payload.shipVoy = selectedShip.shipVoy;
+      }
+
+      if (values.cargoType) {
+        payload.cargoType = String(values.cargoType);
+      }
+
       if (!payload.bookingNo) {
         throw new Error(t("bookingNoRequired") || "BookingNo is required");
       }
       if (!payload.oprCode) {
         throw new Error(t("oprCodeRequired") || "Operator is required");
       }
-      if (!payload.localSztp || !payload.isoSztp) {
+      if (!payload.localSztp) {
         // interface requires both; require at least localSztp or isoSztp filled properly
         throw new Error(t("localSztpRequired") || "Local/ISO size is required");
       }
       if (!payload.bookAmount || payload.bookAmount < 1) {
         throw new Error(t("bookAmountMin") || "bookAmount must be >= 1");
       }
-      // Strip undefined (not strictly necessary here since payload has all keys)
       const cleanPayload = stripUndefined(payload) as CreateAssignBooking;
 
       await createAssignBooking(cleanPayload);
@@ -334,7 +369,6 @@ export default function NotAssignBooking() {
             <Form.Item
               name="bookAmount"
               rules={[
-                // { required: true, message: t("bookAmountRequired") || "Quantity bắt buộc" },
                 {
                   validator: (_, value) => {
                     if (value === undefined || value === null || value === "") {
@@ -387,7 +421,6 @@ export default function NotAssignBooking() {
           <Col span={24}>
             <Form.Item
               name="owner"
-            // rules={[{ required: true, message: t("ownerRequired") || "Owner bắt buộc" }]}
             >
               <CInputLabel label={t("owner")} />
             </Form.Item>
@@ -402,7 +435,6 @@ export default function NotAssignBooking() {
                 showSearch
                 label={t("cargoType")}
                 options={selectCargoTypeOptions}
-                onChange={(selectType) => setSelectedCargoType(selectType)}
                 allowClear
               />
             </Form.Item>

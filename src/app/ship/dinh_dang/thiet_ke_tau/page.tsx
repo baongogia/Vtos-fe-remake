@@ -106,11 +106,37 @@ function ShipDesign() {
         setShipCD(shipData.shipData.shipCD);
         const response = await getShipDesign(shipData.shipData?.shipCD || "");
         console.log("📡 API response:", response.data);
+
+        // Lưu lại dữ liệu paste hiện tại
+        const currentPastedData = pastedData;
+        const currentPastedBays = pastedBays;
+
         setLoadedBays([]);
         setShipDesignData([]);
         setInitialBayData([]);
         setDataBay(response.data);
-        setSelectedBay(response.data[0]?.bayAmount || "");
+        const firstBay = response.data[0]?.bayAmount || "";
+        setSelectedBay(firstBay);
+
+        // Khôi phục dữ liệu paste sau khi cập nhật dữ liệu server
+        setPastedData(currentPastedData);
+        setPastedBays(currentPastedBays);
+
+        // Fetch dữ liệu cho bay đầu tiên ngay lập tức
+        if (firstBay) {
+          setTimeout(() => {
+            fetchBayDetail(firstBay);
+          }, 0);
+        }
+
+        // Kết hợp dữ liệu server với dữ liệu paste
+        if (currentPastedData.length > 0) {
+          setShipDesignData((prev) => {
+            const combinedData = [...prev, ...currentPastedData];
+            return combinedData;
+          });
+        }
+
         console.log("✅ Bay data updated, count:", response.data.length);
       }
     } catch (error) {
@@ -123,9 +149,14 @@ function ShipDesign() {
   const [shipDesignData, setShipDesignData] = useState<any[]>([]); // ship-design
   const [loadedBays, setLoadedBays] = useState<string[]>([]); // loaded-bays
   const [initialBayData, setInitialBayData] = useState<any[]>([]);
-  const fetchBayDetail = async (bayAmount: string) => {
-    if (!bayAmount || !shipData.shipData?.shipCD) return;
+  const [isLoadingBay, setIsLoadingBay] = useState(false); // Track bay loading state
+  const [pastedData, setPastedData] = useState<SavedData[]>([]); // State to store pasted data temporarily
+  const [pastedBays, setPastedBays] = useState<Set<string>>(new Set()); // Track which bays have pasted data
 
+  const fetchBayDetail = async (bayAmount: string) => {
+    if (!bayAmount || !shipData.shipData?.shipCD || isLoadingBay) return;
+
+    setIsLoadingBay(true);
     try {
       // Luôn fetch dữ liệu mới từ server để đảm bảo tính chính xác
       const res = await getBayDetail(shipData.shipData?.shipCD, bayAmount);
@@ -159,11 +190,24 @@ function ShipDesign() {
         }
       });
 
-      // Cập nhật shipDesignData
+      // Cập nhật shipDesignData - ưu tiên dữ liệu paste nếu bay có dữ liệu paste
       setShipDesignData((prev) => {
         // Loại bỏ dữ liệu cũ của bay này
         const filteredData = prev.filter((data) => data.cBay !== bayAmount);
-        // Thêm dữ liệu mới (có thể là mảng rỗng)
+
+        // Kiểm tra xem bay này có dữ liệu paste không
+        const hasPastedData = pastedBays.has(bayAmount);
+        const bayPastedData = pastedData.filter(
+          (data) => data.cBay === bayAmount
+        );
+
+        // Nếu có dữ liệu paste, ưu tiên dữ liệu paste
+        if (hasPastedData && bayPastedData.length > 0) {
+          const newData = [...filteredData, ...bayPastedData];
+          return newData;
+        }
+
+        // Nếu không có dữ liệu paste, sử dụng dữ liệu từ server
         const newData = [
           ...filteredData,
           ...(res.data.data && Array.isArray(res.data.data)
@@ -178,47 +222,50 @@ function ShipDesign() {
         setLoadedBays((prev) => [...prev, bayAmount]);
       }
 
-      // Cập nhật trạng thái bay hiện tại nếu đây là bay đang được chọn
-      if (bayAmount === selectedBay) {
-        const fetchedBayData =
-          res.data.data && Array.isArray(res.data.data) ? res.data.data : [];
-        updateBayState(bayAmount, fetchedBayData);
-
-        // Cập nhật configurations với dữ liệu mới
-        const updatedShipDesignData = [
-          ...shipDesignData.filter((data) => data.cBay !== bayAmount),
-          ...fetchedBayData,
-        ];
-        updateBayConfigurations(updatedShipDesignData);
-      }
+      // Không cần cập nhật trạng thái ở đây vì useEffect sẽ tự động cập nhật khi shipDesignData thay đổi
     } catch (error) {
       console.error("Error fetching bay details:", error);
-
-      // Nếu có lỗi, vẫn cập nhật trạng thái để xóa dữ liệu cũ
-      if (bayAmount === selectedBay) {
-        updateBayState(bayAmount, []);
-        const updatedShipDesignData = shipDesignData.filter(
-          (data) => data.cBay !== bayAmount
-        );
-        updateBayConfigurations(updatedShipDesignData);
-      }
+      // Không cần cập nhật trạng thái ở đây vì useEffect sẽ tự động cập nhật
+    } finally {
+      setIsLoadingBay(false);
     }
   };
   useEffect(() => {
-    fetchBayDetail(selectedBay);
-  }, [selectedBay, shipCD, shipData.shipData?.shipCD]);
-
-  // Cập nhật bay configurations khi shipDesignData thay đổi
-  useEffect(() => {
-    if (selectedBay) {
-      const currentBayData = shipDesignData.filter(
+    // Chỉ fetch khi cần thiết và không đang loading
+    if (selectedBay && !isLoadingBay && shipData.shipData?.shipCD) {
+      // Kiểm tra xem dữ liệu đã có sẵn chưa
+      const existingData = shipDesignData.filter(
         (data) => data.cBay === selectedBay
       );
-      // Luôn cập nhật trạng thái, kể cả khi không có dữ liệu (mảng rỗng)
+
+      // Chỉ fetch nếu chưa có dữ liệu và chưa được load
+      if (existingData.length === 0 && !loadedBays.includes(selectedBay)) {
+        fetchBayDetail(selectedBay);
+      }
+    }
+  }, [selectedBay, shipCD, shipData.shipData?.shipCD]);
+
+  // Cơ chế duy nhất để cập nhật bay state và configurations
+  useEffect(() => {
+    if (selectedBay) {
+      // Kết hợp dữ liệu server với dữ liệu paste cho bay hiện tại
+      const serverData = shipDesignData.filter(
+        (data) => data.cBay === selectedBay
+      );
+      const pastedDataForBay = pastedData.filter(
+        (data) => data.cBay === selectedBay
+      );
+
+      // Ưu tiên dữ liệu paste nếu có, nếu không thì dùng dữ liệu server
+      const currentBayData =
+        pastedDataForBay.length > 0 ? pastedDataForBay : serverData;
+
+      // Cập nhật trạng thái bay hiện tại
       updateBayState(selectedBay, currentBayData);
+      // Cập nhật configurations
       updateBayConfigurations(shipDesignData);
     }
-  }, [shipDesignData, selectedBay]);
+  }, [shipDesignData, selectedBay, pastedData]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options
@@ -319,81 +366,99 @@ function ShipDesign() {
     }
 
     // Create new data for each selected bay
-    let updatedData = [...shipDesignData];
+    const newPastedData: SavedData[] = [];
 
     selectedBays.forEach((bay) => {
       const newData = copiedData.map((data) => ({
         ...data,
         cBay: bay, // Update to the selected bay
+        // Đảm bảo giữ nguyên tất cả thông tin quan trọng
+        cRow: data.cRow || "",
+        cTier: data.cTier || "",
+        position: data.position,
+        cLoai: data.cLoai,
+        cCntDg: data.cCntDg || false,
+        cCntHc: data.cCntHc || false,
+        cntRf: data.cntRf || false,
       }));
 
-      // Remove existing data for this bay
-      updatedData = updatedData.filter((data: SavedData) => data.cBay !== bay);
-      // Add new data for this bay
-      updatedData.push(...newData);
+      newPastedData.push(...newData);
     });
 
-    setShipDesignData(updatedData);
+    // Update pasted data state
+    setPastedData((prev) => {
+      // Remove existing pasted data for selected bays
+      const filtered = prev.filter((data) => !selectedBays.includes(data.cBay));
+      return [...filtered, ...newPastedData];
+    });
 
-    // Update the current bay state if it's one of the selected bays
+    // Update pasted bays tracking
+    setPastedBays((prev) => {
+      const newSet = new Set(prev);
+      selectedBays.forEach((bay) => newSet.add(bay));
+      return newSet;
+    });
+
+    // Combine server data with pasted data for display
+    const combinedData = [...shipDesignData, ...newPastedData];
+    setShipDesignData(combinedData);
+
+    // Immediately update current bay state if it was pasted to
     if (selectedBays.includes(selectedBay)) {
-      updateBayState(selectedBay, updatedData);
+      const currentBayData = combinedData.filter(
+        (data: SavedData) => data.cBay === selectedBay
+      );
+      // Update immediately without waiting for useEffect
+      updateBayState(selectedBay, currentBayData);
+
+      // Force immediate UI update by updating all state sets
+      const baySelectedDivs = new Set(
+        currentBayData
+          .filter(
+            (data: SavedData) =>
+              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
+          )
+          .map((data: SavedData) => data.position)
+      );
+      const bayBlockedDivs = new Set(
+        currentBayData
+          .filter((data: SavedData) => data.cLoai === "block")
+          .map((data: SavedData) => data.position)
+      );
+      const bayDangeredDivs = new Set(
+        currentBayData
+          .filter((data: SavedData) => data.cCntDg)
+          .map((data: SavedData) => data.position)
+      );
+      const bayHighedDivs = new Set(
+        currentBayData
+          .filter((data: SavedData) => data.cCntHc)
+          .map((data: SavedData) => data.position)
+      );
+      const baySnowedDivs = new Set(
+        currentBayData
+          .filter((data: SavedData) => data.cntRf)
+          .map((data: SavedData) => data.position)
+      );
+
+      setSelectedDivs(baySelectedDivs);
+      setBlockedDivs(bayBlockedDivs);
+      setDangeredDivs(bayDangeredDivs);
+      setHighedDivs(bayHighedDivs);
+      setSnowedDivs(baySnowedDivs);
     }
 
-    // Update state for all pasted bays to ensure UI consistency
-    selectedBays.forEach((bay) => {
-      const bayData = updatedData.filter(
-        (data: SavedData) => data.cBay === bay
-      );
-      if (bayData.length > 0) {
-        // Update bay state for each pasted bay
-        const baySelectedDivs = new Set(
-          bayData
-            .filter(
-              (data) =>
-                data.cLoai === DECK ||
-                data.cLoai === HOLD ||
-                data.cLoai === COVER
-            )
-            .map((data) => data.position)
-        );
-        const bayBlockedDivs = new Set(
-          bayData
-            .filter((data) => data.cLoai === "block")
-            .map((data) => data.position)
-        );
-        const bayDangeredDivs = new Set(
-          bayData.filter((data) => data.cCntDg).map((data) => data.position)
-        );
-        const bayHighedDivs = new Set(
-          bayData.filter((data) => data.cCntHc).map((data) => data.position)
-        );
-        const baySnowedDivs = new Set(
-          bayData.filter((data) => data.cntRf).map((data) => data.position)
-        );
-
-        // Update global state if this is the currently selected bay
-        if (bay === selectedBay) {
-          setSelectedDivs(baySelectedDivs);
-          setBlockedDivs(bayBlockedDivs);
-          setDangeredDivs(bayDangeredDivs);
-          setHighedDivs(bayHighedDivs);
-          setSnowedDivs(baySnowedDivs);
-        }
-      }
-    });
-
     // Update configurations with the new data
-    updateBayConfigurations(updatedData);
-    setShipDesignData(updatedData);
-    localStorage.setItem("ship-design", JSON.stringify(updatedData));
-    localStorage.setItem("ship-design-main", JSON.stringify(updatedData));
+    updateBayConfigurations(combinedData);
+
+    // Save to localStorage for temporary storage
+    localStorage.setItem("ship-design", JSON.stringify(combinedData));
+    localStorage.setItem("ship-design-main", JSON.stringify(combinedData));
 
     // Force refresh print component to pick up new data immediately
     setPrintVersion((v) => v + 1);
 
-    // Mark pasted bays as loaded for UI, but do NOT mutate initialBayData here.
-    // initialBayData represents server state (baseline) used for detecting changes on save.
+    // Mark pasted bays as loaded for UI
     selectedBays.forEach((bay) => {
       if (!loadedBays.includes(bay)) {
         setLoadedBays((prev) => [...prev, bay]);
@@ -419,8 +484,10 @@ function ShipDesign() {
       return updated;
     });
 
-    showSuccess(t("dataPasteSuccess"));
+    // Close the modal after paste is complete
     setIsBaySelectionModalVisible(false);
+
+    showSuccess(t("dataPasteSuccess"));
   };
 
   const handleChoose = () => {
@@ -929,10 +996,34 @@ function ShipDesign() {
       // Lưu thông tin bay hiện tại
       const currentSelectedBay = selectedBay;
 
+      // Xác định các bay đã được save (có trong baysToUpdate hoặc baysToAdd)
+      const savedBays = new Set([
+        ...baysToUpdate.map((bay) => bay.cBay),
+        ...baysToAdd.map((bay) => bay.cBay),
+        ...deletedBays, // Các bay bị xóa cũng cần xóa dữ liệu paste
+      ]);
+
+      // Lưu lại dữ liệu paste cho các bay chưa được save
+      const remainingPastedData = pastedData.filter(
+        (data) => !savedBays.has(data.cBay)
+      );
+      const remainingPastedBays = new Set(pastedBays);
+      savedBays.forEach((bay) => remainingPastedBays.delete(bay));
+
       // Refresh ship design data to ensure all bay information is up to date
       await fetchShipDesign();
 
-      // Fetch lại dữ liệu cho bay hiện tại để đảm bảo dữ liệu mới nhất
+      // Khôi phục dữ liệu paste cho các bay chưa được save
+      setPastedData(remainingPastedData);
+      setPastedBays(remainingPastedBays);
+
+      // Kết hợp dữ liệu server với dữ liệu paste còn lại
+      setShipDesignData((prev) => {
+        const combinedData = [...prev, ...remainingPastedData];
+        return combinedData;
+      });
+
+      // Fetch lại dữ liệu cho bay hiện tại sau khi save
       if (currentSelectedBay) {
         await fetchBayDetail(currentSelectedBay);
       }
@@ -961,6 +1052,14 @@ function ShipDesign() {
 
     // Lưu lại dữ liệu đã lọc
     setShipDesignData(updatedBayData);
+
+    // Xóa dữ liệu paste cho bay bị clear
+    setPastedData((prev) => prev.filter((data) => data.cBay !== selectedBay));
+    setPastedBays((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(selectedBay);
+      return newSet;
+    });
 
     // Cập nhật giao diện bằng cách xóa các ô thuộc bay hiện tại
     setSelectedDivs(new Set());
@@ -1060,20 +1159,12 @@ function ShipDesign() {
             })
           );
           setInitialBayData(newInitialBayData);
-
-          // Update current bay state if selectedBay exists in saved data
-          if (selectedBay && savedBays.includes(selectedBay)) {
-            const currentBayData = parsedData.filter(
-              (item: SavedData) => item.cBay === selectedBay
-            );
-            updateBayState(selectedBay, currentBayData);
-          }
         }
       }
     } catch (error) {
       console.error("Error loading data from localStorage:", error);
     }
-  }, [selectedBay]);
+  }, []); // Chỉ chạy một lần khi component mount
 
   const createSavedDataEntry = (
     key: string,
@@ -1182,13 +1273,6 @@ function ShipDesign() {
   const handleBayClick = (bayItem: BayData) => {
     if (!validateInputs()) return; // Stop if validation fails
 
-    // Xóa dữ liệu cũ ngay lập tức để tránh hiển thị dữ liệu của bay trước
-    setSelectedDivs(new Set());
-    setBlockedDivs(new Set());
-    setDangeredDivs(new Set());
-    setHighedDivs(new Set());
-    setSnowedDivs(new Set());
-
     // Cập nhật thông tin bay
     setSelectedBay(bayItem.bayAmount);
     setHamTier(bayItem.maxHoldTier);
@@ -1198,7 +1282,7 @@ function ShipDesign() {
       tierHam: bayItem.maxHoldTier,
     }));
 
-    // Fetch dữ liệu mới cho bay được chọn
+    // Fetch dữ liệu mới cho bay được chọn (nếu cần)
     fetchBayDetail(bayItem.bayAmount);
   };
 
@@ -1828,7 +1912,7 @@ function ShipDesign() {
           />
         }
         content2={
-          <div className="scale-container" ref={containerRef}>
+          <div className="scale-container section__bay" ref={containerRef}>
             <div
               className="scale-content"
               ref={contentRef}

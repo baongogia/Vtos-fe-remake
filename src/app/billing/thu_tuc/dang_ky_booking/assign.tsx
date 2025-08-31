@@ -5,7 +5,7 @@ import "./index.scss";
 import { useTranslations } from "next-intl";
 import { Col, Form, Row } from "antd";
 import dayjs from "dayjs";
-import { getCargoTypeTableNew, getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
+import { getCargoTypeTableNew, getLocalSZPT, getOperatorDropdown, getSizeDropdown } from "@/services/selectTableApi";
 import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -37,10 +37,12 @@ export default function AssignBooking() {
   const [cont, setCont] = useState<ContainerItem[]>([]);
   const [selectedOpr, setSelectedOpr] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
-  const [selectedSizeFindCont, setSelectedSizeFindCont] = useState("");
+  const [selectedISOSize, setSelectedISOSize] = useState("");
   const [selectedQty, setSelectedQty] = useState(1);
-  const [selectedCargoType, setSelectedCargoType] = useState("");
+  // const [selectedCargoType, setSelectedCargoType] = useState("");
   const fieldOprValue = Form.useWatch("oprCode", form);
+  const fieldLocalSizeValue = Form.useWatch("localSztp", form);
+
   const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>({
     shipCD: "",
     shipVoy: "",
@@ -52,6 +54,7 @@ export default function AssignBooking() {
     imVoy: "",
     exVoy: "",
   });
+
 
   const fetchOperatorFilter = async () => {
     try {
@@ -87,6 +90,35 @@ export default function AssignBooking() {
       }
     }, []);
 
+  const fetchISOSizeFilter = useCallback(
+    async (
+      oprCD: any,
+      localSztp: any,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.Eq,
+            value: oprCD,
+          });
+        if (localSztp)
+          searchFilter.push({
+            key: "localSztp",
+            type: FilterOperationType.Contains,
+            value: localSztp,
+          });
+        const resSize = await getLocalSZPT(searchFilter);
+
+        setSelectedISOSize(resSize.data.data[0].isoSztp || "");
+        console.log("isoSztp", resSize.data.data[0].isoSztp);
+
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    }, []);
+
   const fetchCargoTypeFilter = async () => {
     try {
       const searchFilter: any = [];
@@ -106,7 +138,10 @@ export default function AssignBooking() {
     if (fieldOprValue) {
       fetchSizeFilter(fieldOprValue);
     }
-  }, [fieldOprValue, fetchSizeFilter]);
+    if (fieldOprValue && fieldLocalSizeValue) {
+      fetchISOSizeFilter(fieldOprValue, fieldLocalSizeValue)
+    }
+  }, [fieldOprValue, fetchSizeFilter, fieldLocalSizeValue, fetchISOSizeFilter]);
 
   const handleSelectCont = (selectedCont: ContainerItem[] | any) => {
     // Normalize to ContainerItem[]
@@ -185,8 +220,8 @@ export default function AssignBooking() {
       const expDate = toDateIfPossible(values.expDate) ?? new Date();
 
       // determine isoSztp (try to use explicit field, otherwise selectedSize)
-      const isoSztpValue: string | undefined = selectedSize ?? undefined;
-      const localSztpValue: string | undefined = selectedSizeFindCont ?? undefined;
+      const isoSztpValue: string | undefined = selectedISOSize ?? undefined;
+      const localSztpValue: string | undefined = selectedSize ?? undefined;
 
       // Build payload exactly matching project CreateBooking interface (dates are Date)
       const payload: CreateAssignBooking = {
@@ -197,13 +232,9 @@ export default function AssignBooking() {
         bookingNo: String(values.bookingNo ?? ""),
         bookAmount: Number(values.bookAmount ?? 0),
         oprCode: String(selectedOpr ?? ""),
-        isoSztp: isoSztpValue ?? "",   // interface requires string — provide fallback empty if none (but runtime check below)
+        isoSztp: isoSztpValue ?? "",   
         localSztp: localSztpValue ?? "",
-        // shipName: selectedShip.vessel?.shipName ?? "",
         note: values.note ?? "",
-        // shipCode: selectedShip.shipCD ?? null,
-        // shipYear: selectedShip.shipYear ?? null,
-        // shipVoy: selectedShip.shipVoy ?? null,
         pol: values.pol ?? "",
         pod: values.pod ?? "",
         fpod: values.fpod ?? "",
@@ -216,9 +247,9 @@ export default function AssignBooking() {
         if (selectedShip.shipYear) payload.shipYear = selectedShip.shipYear;
         if (selectedShip.shipVoy) payload.shipVoy = selectedShip.shipVoy;
       }
-  
-      if (selectedCargoType != null && selectedCargoType !== "") {
-        payload.cargoType = String(selectedCargoType);
+
+      if (values.cargoType) {
+        payload.cargoType = String(values.cargoType);
       }
 
       // Runtime validation (user-friendly messages)
@@ -228,7 +259,7 @@ export default function AssignBooking() {
       if (!payload.oprCode) {
         throw new Error(t("oprCodeRequired") || "Operator is required");
       }
-      if (!payload.localSztp || !payload.isoSztp) {
+      if (!payload.localSztp) {
         // interface requires both; require at least localSztp or isoSztp filled properly
         throw new Error(t("localSztpRequired") || "Local/ISO size is required");
       }
@@ -377,10 +408,10 @@ export default function AssignBooking() {
                 options={selectSizeOptions}
                 onChange={(selectSize) => {
                   setSelectedSize(selectSize);
-                  const label =
-                    selectSizeOptions.find((opt) => opt.value === selectSize)?.label ?? selectSize;
-                  setSelectedSizeFindCont(label);
-                  console.log("Selected Size:", label);
+                  // const label =
+                  //   selectSizeOptions.find((opt) => opt.value === selectSize)?.label ?? selectSize;
+                  // setSelectedSizeFindCont(label);
+                  // console.log("Selected Size:", label);
                 }}
               />
             </Form.Item>
@@ -426,7 +457,7 @@ export default function AssignBooking() {
             >
               <InputCont
                 selectedOpr={selectedOpr}
-                selectedSizeFindCont={selectedSizeFindCont}
+                selectedSize={selectedSize}
                 selectedQty={selectedQty}
                 onSelectCont={(selectedCont: ContainerItem[]) => handleSelectCont(selectedCont)}
               />
@@ -473,7 +504,7 @@ export default function AssignBooking() {
                 showSearch
                 label={t("cargoType")}
                 options={selectCargoTypeOptions}
-                onChange={(selectType) => setSelectedCargoType(selectType)}
+                // onChange={(selectType) => setSelectedCargoType(selectType)}
                 allowClear
               />
             </Form.Item>

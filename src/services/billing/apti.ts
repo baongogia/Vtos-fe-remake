@@ -348,6 +348,7 @@ export const getPrintOrder = (pinCode: string) => {
   return api.get(url);
 };
 
+// Quản lý EDO
 export const getEDOManagement = (
   searchFilter: SearchFilter[] = [],
   fromDate: string,
@@ -355,9 +356,13 @@ export const getEDOManagement = (
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/thu-tuc/quan-ly-edo${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  let url = `/v1/billing/thu-tuc/edi-edo${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
   if (params !== undefined) {
     url += `&${params}`;
   }
   return api.get(url);
+};
+
+export const updateEDOManagement = (data: any) => {
+  return api.post("/v1/billing/danh-muc/save-service-addon", data);
 };

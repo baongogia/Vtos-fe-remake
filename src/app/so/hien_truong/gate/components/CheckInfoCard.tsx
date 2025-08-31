@@ -18,8 +18,7 @@ type Props = {
 
 const CheckInfoCard: React.FC<Props> = ({ containerDetailSelected, setContainerDetailSelected, contStatusKey, getEPosition }) => {
     const t = useTranslations("Gate");
-    const [vgmChecked, setVgmChecked] = React.useState(false);
-    const [inspectionChecked, setInspectionChecked] = React.useState(false);
+
     
     const onChangeContCondition = useCallback(async (value: string) => {
         setContainerDetailSelected((prev) => {
@@ -109,12 +108,24 @@ const CheckInfoCard: React.FC<Props> = ({ containerDetailSelected, setContainerD
                     />
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <CcheckBox checked={vgmChecked} onChange={(e: CheckboxChangeEvent) => setVgmChecked(e.target.checked)}>
+                    <CcheckBox 
+                        checked={!!containerDetailSelected?.vgm} 
+                        onChange={(e: CheckboxChangeEvent) => setContainerDetailSelected((prev: any) => {
+                            if (!prev) return prev;
+                            return { ...prev, vgm: e.target.checked};
+                        })}
+                    >
                         {t("checkInfo.vgm")}
                     </CcheckBox>
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
-                    <CcheckBox checked={inspectionChecked} onChange={(e: CheckboxChangeEvent) => setInspectionChecked(e.target.checked)}>
+                    <CcheckBox 
+                        checked={containerDetailSelected?.surveyChk} 
+                        onChange={(e: CheckboxChangeEvent) => setContainerDetailSelected((prev: any) => {
+                            if (!prev) return prev;
+                            return { ...prev, surveyChk: e.target.checked };
+                        })}
+                    >
                         {t("checkInfo.inspection")}
                     </CcheckBox>
                 </Col>
