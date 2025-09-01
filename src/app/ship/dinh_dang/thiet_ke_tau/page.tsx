@@ -1815,6 +1815,17 @@ function ShipDesign() {
   const handleMouseDown = (key: string, event?: React.MouseEvent) => {
     // Kiểm tra nếu là chuột phải (button === 2)
     const isRightClick = event?.button === 2;
+
+    // Kiểm tra xem người dùng đã chọn một trong các chức năng công cụ chưa
+    const hasToolSelected =
+      isChoose || isBlock || isDelete || isDanger || isHigh || isSnow;
+
+    // Chỉ cho phép chuột phải hoạt động khi đã chọn công cụ
+    if (isRightClick && !hasToolSelected) {
+      event?.preventDefault();
+      return; // Thoát sớm nếu chưa chọn công cụ
+    }
+
     setIsRightMouseDown(isRightClick);
 
     // Ngăn chặn context menu mặc định
@@ -1829,104 +1840,113 @@ function ShipDesign() {
 
   const handleMouseUp = () => {
     if (dragStart) {
-      // Kiểm tra nếu đang ở chế độ chuột phải (xóa) hoặc chế độ xóa thông thường
-      const shouldDelete = isRightMouseDown || isDelete;
+      // Kiểm tra xem người dùng đã chọn một trong các chức năng công cụ chưa
+      const hasToolSelected =
+        isChoose || isBlock || isDelete || isDanger || isHigh || isSnow;
 
-      if (shouldDelete) {
-        // Xóa ô khỏi các trạng thái
-        setSelectedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setBlockedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setDangeredDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setHighedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setSnowedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-      } else {
-        // Các logic khác cho isChoose, isBlock, isDanger, isHigh, isSnow
-        const updateState = (
-          setState: React.Dispatch<React.SetStateAction<Set<string>>>,
-          removeFromStates: React.Dispatch<React.SetStateAction<Set<string>>>[],
-          skipIfBlocked: boolean = false
-        ) => {
-          setState((prev) => {
-            const newDivs = new Set([
-              ...Array.from(prev),
-              ...Array.from(tempSelectedDivs),
-            ]);
+      // Chỉ xử lý nếu đã chọn công cụ
+      if (hasToolSelected) {
+        // Kiểm tra nếu đang ở chế độ chuột phải (xóa) hoặc chế độ xóa thông thường
+        const shouldDelete = isRightMouseDown || isDelete;
 
-            if (skipIfBlocked) {
-              tempSelectedDivs.forEach((key) => {
-                if (blockedDivs.has(key)) {
-                  newDivs.delete(key);
-                }
-              });
-            }
+        if (shouldDelete) {
+          // Xóa ô khỏi các trạng thái
+          setSelectedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setBlockedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setDangeredDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setHighedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setSnowedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+        } else {
+          // Các logic khác cho isChoose, isBlock, isDanger, isHigh, isSnow
+          const updateState = (
+            setState: React.Dispatch<React.SetStateAction<Set<string>>>,
+            removeFromStates: React.Dispatch<
+              React.SetStateAction<Set<string>>
+            >[],
+            skipIfBlocked: boolean = false
+          ) => {
+            setState((prev) => {
+              const newDivs = new Set([
+                ...Array.from(prev),
+                ...Array.from(tempSelectedDivs),
+              ]);
 
-            removeFromStates.forEach((removeState) => {
-              removeState((otherState) => {
-                const updatedState = new Set(otherState);
+              if (skipIfBlocked) {
                 tempSelectedDivs.forEach((key) => {
-                  if (!blockedDivs.has(key)) {
-                    updatedState.delete(key);
+                  if (blockedDivs.has(key)) {
+                    newDivs.delete(key);
                   }
                 });
-                return updatedState;
+              }
+
+              removeFromStates.forEach((removeState) => {
+                removeState((otherState) => {
+                  const updatedState = new Set(otherState);
+                  tempSelectedDivs.forEach((key) => {
+                    if (!blockedDivs.has(key)) {
+                      updatedState.delete(key);
+                    }
+                  });
+                  return updatedState;
+                });
               });
+
+              return newDivs;
             });
+          };
 
-            return newDivs;
-          });
-        };
-
-        if (isChoose) {
-          updateState(
-            setSelectedDivs,
-            [setDangeredDivs, setHighedDivs, setSnowedDivs],
-            true
-          );
-        } else if (isBlock) {
-          updateState(setBlockedDivs, [
-            setSelectedDivs,
-            setDangeredDivs,
-            setHighedDivs,
-            setSnowedDivs,
-          ]);
-        } else if (isDanger) {
-          updateState(
-            setDangeredDivs,
-            [setSelectedDivs, setBlockedDivs, setHighedDivs, setSnowedDivs],
-            true
-          );
-        } else if (isHigh) {
-          updateState(
-            setHighedDivs,
-            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setSnowedDivs],
-            true
-          );
-        } else if (isSnow) {
-          updateState(
-            setSnowedDivs,
-            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setHighedDivs],
-            true
-          );
+          if (isChoose) {
+            updateState(
+              setSelectedDivs,
+              [setDangeredDivs, setHighedDivs, setSnowedDivs],
+              true
+            );
+          } else if (isBlock) {
+            updateState(setBlockedDivs, [
+              setSelectedDivs,
+              setDangeredDivs,
+              setHighedDivs,
+              setSnowedDivs,
+            ]);
+          } else if (isDanger) {
+            updateState(
+              setDangeredDivs,
+              [setSelectedDivs, setBlockedDivs, setHighedDivs, setSnowedDivs],
+              true
+            );
+          } else if (isHigh) {
+            updateState(
+              setHighedDivs,
+              [setSelectedDivs, setBlockedDivs, setDangeredDivs, setSnowedDivs],
+              true
+            );
+          } else if (isSnow) {
+            updateState(
+              setSnowedDivs,
+              [setSelectedDivs, setBlockedDivs, setDangeredDivs, setHighedDivs],
+              true
+            );
+          }
         }
       }
     }
