@@ -88,7 +88,6 @@ interface ShipDesignSidebarProps {
   shipCD: string;
   onRefreshBayData?: () => void;
   printVersion?: number;
-  bayDesignOverride?: any[];
 }
 
 function ShipDesignSidebar({
@@ -118,7 +117,6 @@ function ShipDesignSidebar({
   handleSave,
   shipCD,
   onRefreshBayData,
-  bayDesignOverride,
 }: ShipDesignSidebarProps) {
   const { DECK, COVER, HOLD } = BayDesign;
   const t = useTranslations("ShipDesign");
@@ -549,13 +547,7 @@ function ShipDesignSidebar({
     <div className="ship-design-sidebar">
       {/* Hidden print content target */}
       <div style={{ display: "none" }}>
-        <BayContainerPrint
-          ref={componentRef}
-          printVersion={printVersion}
-          // forward current unsaved states for accurate printing
-          dataBayOverride={dataBay}
-          bayDesignOverride={bayDesignOverride}
-        />
+        <BayContainerPrint ref={componentRef} printVersion={printVersion} />
       </div>
 
       <div className="ship-tools-section">
