@@ -48,7 +48,7 @@ const ContainerCard = ({
 
       {/* Sequence badge in top-right corner */}
       <Tooltip
-        title="Container and Hatch Sequence"
+        title="Trình tự cẩu/nâng hạ"
         placement="left"
         overlayClassName="container-tooltip"
       >
