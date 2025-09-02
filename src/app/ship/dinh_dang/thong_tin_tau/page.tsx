@@ -213,81 +213,94 @@ export default function InformationShip() {
         layoutType={12}
         content1={
           <>
-            <Row gutter={12}>
-              <Col span={10}>
-                <Form.Item
-                  required={false}
-                  id="shipCode"
-                  style={{ margin: 0 }}
-                  name="shipCode"
-                  rules={[
-                    { required: true, message: t("please_select_ship_code") },
-                  ]}
-                >
-                  <CSelectShipCode
-                    placeholder=""
-                    allowClear
-                    label={t("ship_code")}
-                    onChange={(value) => handleShipCodeChange(value)}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={10}>
-                <Form.Item
-                  required={false}
-                  id="shipName"
-                  name="shipName"
-                  style={{ margin: 0 }}
-                >
-                  <CInputLabel label={t("ship_name")} />
-                </Form.Item>
-              </Col>
-              <Col span={2}>
-                <Cbutton
-                  onClick={onSave}
-                  style={{ width: "100%", height: 36 }}
-                  origin={{ hoverBgColor: "none" }}
-                >
-                  <div
-                    className="savebutton"
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      fontSize: 18,
-                      fontWeight: 500,
-                    }}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <Row gutter={12} style={{ width: "70%" }}>
+                <Col span={12}>
+                  <Form.Item
+                    required={false}
+                    id="shipCode"
+                    style={{ margin: 0 }}
+                    name="shipCode"
+                    rules={[
+                      {
+                        required: true,
+                        message: t("please_select_ship_code"),
+                      },
+                    ]}
                   >
-                    <SaveOutlined />
-                    {t("save")}
-                  </div>
-                </Cbutton>
-              </Col>
-              <Col span={2}>
-                <Cbutton
-                  onClick={onDelete}
-                  style={{ width: "100%", height: 36 }}
-                  origin={{
-                    hoverBgColor: "none",
-                    bgcolor: "#ff4d4f",
-                    color: "#fff",
-                  }}
-                  disabled={!data?.id}
-                >
-                  <div
-                    className="deletebutton"
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      fontSize: 18,
-                      fontWeight: 500,
-                    }}
+                    <CSelectShipCode
+                      placeholder=""
+                      allowClear
+                      label={t("ship_code")}
+                      onChange={(value) => handleShipCodeChange(value)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    required={false}
+                    id="shipName"
+                    name="shipName"
+                    style={{ margin: 0, width: "100%" }}
                   >
-                    <DeleteOutlined />
-                    {t("delete")}
-                  </div>
-                </Cbutton>
-              </Col>
-            </Row>
+                    <CInputLabel label={t("ship_name")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={12}>
+                <Col span={12}>
+                  <Cbutton
+                    onClick={onSave}
+                    style={{ width: "100%", height: 36 }}
+                    origin={{ hoverBgColor: "none" }}
+                  >
+                    <div
+                      className="savebutton"
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        fontSize: 18,
+                        fontWeight: 500,
+                      }}
+                    >
+                      <SaveOutlined />
+                      {t("save")}
+                    </div>
+                  </Cbutton>
+                </Col>
+                <Col span={12}>
+                  <Cbutton
+                    onClick={onDelete}
+                    style={{ width: "100%", height: 36 }}
+                    origin={{
+                      hoverBgColor: "none",
+                      bgcolor: "#ff4d4f",
+                      color: "#fff",
+                    }}
+                    disabled={!data?.id}
+                  >
+                    <div
+                      className="deletebutton"
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        fontSize: 18,
+                        fontWeight: 500,
+                      }}
+                    >
+                      <DeleteOutlined />
+                      {t("delete")}
+                    </div>
+                  </Cbutton>
+                </Col>
+              </Row>
+            </div>
           </>
         }
         content2={

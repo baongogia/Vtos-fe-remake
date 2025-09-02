@@ -250,7 +250,10 @@ export default function CraneAssignment({
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-
+    if (!fromDate || !toDate) {
+      showWarning(t("pleaseEnterFromToDate"));
+      return;
+    }
     if (dayjs(fromDate).isAfter(dayjs(toDate))) {
       showError(t("fromDateIsGreaterThanToDate"));
       return;

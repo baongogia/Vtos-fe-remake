@@ -52,19 +52,14 @@ export interface SavedDataGC extends SavedData {
   nTlCnt?: number | null;
 }
 
-const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
 
 const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
   (
     {
       printVersion,
-      dataBayOverride,
-      bayDesignOverride,
     }: {
       printVersion?: number;
-      dataBayOverride?: BayData[];
-      bayDesignOverride?: SavedData[];
     },
     ref
   ) => {
@@ -73,8 +68,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     const [dataBay, setDataBay] = useState<BayData[]>([]);
     const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
     const [selectedBay, setSelectedBay] = useState<string[]>([]);
-    const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
-    console.log(selectedBayEVEN);
+    // const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
     const shipData = useSelector(selectShipData);
     // Tòa độ của tất cat bay
     const [cBayRow, setCBayRow] = useState<{
@@ -136,38 +130,72 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
     );
     const getBayDesign = async () => {
       if (!shipData.shipData?.shipCD) return;
-      const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
-      setBayDesign(res.data.data);
-      const response = await getShipDesign(shipData.shipData?.shipCD || "");
-      setDataBay(response.data);
-      const searchFilter: any = [];
-      if (shipData.shipData.shipCD)
-        searchFilter.push({
-          key: "shipCD",
-          type: FilterOperationType.Contains,
-          value: shipData.shipData.shipCD,
-        });
-      if (shipData.shipData.shipYear)
-        searchFilter.push({
-          key: "shipYear",
-          type: FilterOperationType.Contains,
-          value: shipData.shipData.shipYear,
-        });
-      if (shipData.shipData.shipVoy)
-        searchFilter.push({
-          key: "shipVoy",
-          type: FilterOperationType.Contains,
-          value: shipData.shipData.shipVoy,
-        });
-      const resGC = await getGCWORKDoprint(searchFilter);
 
-      setGC_WORK(resGC.data.data);
-      setAllBayDataGC(
-        res.data.data.map((item: SavedDataGC) => ({
-          ...item,
-          poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
-        }))
+      console.log(
+        "🔄 [PRINT DEBUG] Fetching bay design data for ship:",
+        shipData.shipData.shipCD
       );
+
+      try {
+        const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
+        console.log(
+          "📊 [PRINT DEBUG] Bay design data received:",
+          res.data.data.length,
+          "items"
+        );
+        setBayDesign(res.data.data);
+
+        const response = await getShipDesign(shipData.shipData?.shipCD || "");
+        console.log(
+          "🚢 [PRINT DEBUG] Ship design data received:",
+          response.data.length,
+          "items"
+        );
+        setDataBay(response.data);
+
+        const searchFilter: any = [];
+        if (shipData.shipData.shipCD)
+          searchFilter.push({
+            key: "shipCD",
+            type: FilterOperationType.Contains,
+            value: shipData.shipData.shipCD,
+          });
+        if (shipData.shipData.shipYear)
+          searchFilter.push({
+            key: "shipYear",
+            type: FilterOperationType.Contains,
+            value: shipData.shipData.shipYear,
+          });
+        if (shipData.shipData.shipVoy)
+          searchFilter.push({
+            key: "shipVoy",
+            type: FilterOperationType.Contains,
+            value: shipData.shipData.shipVoy,
+          });
+
+        console.log(
+          "🔍 [PRINT DEBUG] Fetching GC_WORK data with filters:",
+          searchFilter
+        );
+        const resGC = await getGCWORKDoprint(searchFilter);
+        console.log(
+          "📦 [PRINT DEBUG] GC_WORK data received:",
+          resGC.data.data.length,
+          "items"
+        );
+
+        setGC_WORK(resGC.data.data);
+        setAllBayDataGC(
+          res.data.data.map((item: SavedDataGC) => ({
+            ...item,
+            poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+          }))
+        );
+
+        console.log("✅ [PRINT DEBUG] All data loaded successfully");
+      } catch (error) {
+        console.error("❌ [PRINT DEBUG] Error loading bay design data:", error);
+      }
     };
     useEffect(() => {
       getBayDesign();
@@ -178,24 +206,31 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
       printVersion,
     ]);
 
-    // Prefer in-memory overrides when provided (unsaved UI changes)
+    // Luôn sử dụng dữ liệu từ database - đơn giản và chính xác
     const effectiveBayDesign = useMemo(() => {
-      return bayDesignOverride && bayDesignOverride.length > 0
-        ? bayDesignOverride
-        : bayDesign;
-    }, [bayDesignOverride, bayDesign]);
+      return bayDesign;
+    }, [bayDesign, printVersion]);
 
     const effectiveDataBay = useMemo(() => {
-      return dataBayOverride && dataBayOverride.length > 0
-        ? dataBayOverride
-        : dataBay;
-    }, [dataBayOverride, dataBay]);
+      console.log("🎯 [PRINT DEBUG] Using database data bay:", {
+        databaseLength: dataBay.length,
+        printVersion,
+      });
+      return dataBay;
+    }, [dataBay, printVersion]);
 
     // Force re-render when printVersion changes to pick up latest data
     useEffect(() => {
       if (printVersion) {
-        // This effect ensures print component refreshes with latest data
-        console.log("Print component refreshed with version:", printVersion);
+        console.log(
+          "🔄 [PRINT DEBUG] Print component refreshed with version:",
+          printVersion
+        );
+        // Force refetch data when print version changes to ensure latest data
+        setTimeout(() => {
+          console.log("🔄 [PRINT DEBUG] Forcing data refresh for print...");
+          getBayDesign();
+        }, 100); // Small delay to ensure component is ready
       }
     }, [printVersion]);
     useEffect(() => {
@@ -252,7 +287,7 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
         (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
       );
 
-      setSelectedBayEVEN(orderedBays);
+      // setSelectedBayEVEN(orderedBays);
       setSelectedBay(orderedBays);
 
       const tempSelectedDivsMap: { [bay: string]: Set<string> } = {};
@@ -303,10 +338,10 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
       return pairs;
     }, [selectedBay]);
 
-    const baysEven = new Set(
-      bayPairs.map((pair) => pair[1]).filter(Boolean) // Take the second item of each pair
-    );
-    console.log(baysEven);
+    // const baysEven = new Set(
+    //   bayPairs.map((pair) => pair[1]).filter(Boolean) // Take the second item of each pair
+    // );
+    // console.log(baysEven);
 
     // const [maxCntrSeq, setMaxCntrSeq] = useState<number>(0);
     // useEffect(() => {
@@ -538,310 +573,387 @@ const BayContainerPrint = React.forwardRef<HTMLDivElement, any>(
                 verticalAlign: "top",
               }}
             >
-              {pair.map((bayInPair) => (
-                <>
-                  <div className="section__bay">
-                    <div className="title-bay__main">
-                      Bay {bayInPair}{" "}
-                      {pair.length === 2 && bayInPair === pair[1] && (
-                        <span>({pair[0]})</span>
-                      )}
-                    </div>
-                    <div className="modal-content-container  no-copy">
-                      {/* Filtered Rows in Grid Boong */}
-                      <div className="boogn-mainn">
-                        <div className="boong-title">D</div>
-                        <div className="row-boong-main">
-                          <div
-                            className="row-boong"
-                            style={{
-                              marginBottom: `${
-                                28 * 1.5 * getRowHeightDifference(bayInPair)
-                              }px`,
-                            }}
-                          >
-                            {cBayRow[bayInPair] &&
-                              Object.entries(cBayRow[bayInPair]).map(
-                                ([rowIndex, value]) => (
-                                  <div key={rowIndex} className="row-item">
-                                    {value}
-                                  </div>
-                                )
-                              )}
-                          </div>
-                          <div className="tier-boong-main">
-                            <div className="modal-grid-horizontal">
-                              {Array.from({ length: data.row }).map(
-                                (_, rowIndex) => {
-                                  // Kiểm tra nếu hàng (`tier`) hiện tại có ô nào được chọn hoặc bị khóa
-                                  const tierHasSelectedOrBlockedCells =
-                                    Array.from({
-                                      length: data.tier,
-                                    }).some((_, tierIndex) => {
-                                      const key = `${DECK}-${tierIndex}-${rowIndex}`;
+              {pair.map((bayInPair) => {
+                return (
+                  <>
+                    <div className="section__bay">
+                      <div className="title-bay__main">
+                        Bay {bayInPair}{" "}
+                        {pair.length === 2 && bayInPair === pair[1] && (
+                          <span>({pair[0]})</span>
+                        )}
+                      </div>
+                      <div className="modal-content-container  no-copy">
+                        {/* Filtered Rows in Grid Boong */}
+                        <div className="boogn-mainn">
+                          <div className="boong-title">D</div>
+                          <div className="row-boong-main">
+                            <div
+                              className="row-boong"
+                              style={{
+                                marginBottom: `${
+                                  28 * 1.5 * getRowHeightDifference(bayInPair)
+                                }px`,
+                              }}
+                            >
+                              {cBayRow[bayInPair] &&
+                                Object.entries(cBayRow[bayInPair]).map(
+                                  ([rowIndex, value]) => (
+                                    <div key={rowIndex} className="row-item">
+                                      {value}
+                                    </div>
+                                  )
+                                )}
+                            </div>
+                            <div className="tier-boong-main">
+                              <div className="modal-grid-horizontal">
+                                {(() => {
+                                  // Thu thập tất cả DECK cells để tính grid size
+                                  const allDeckCells = new Set();
+                                  [
+                                    selectedDivsMap,
+                                    blockedDivsMap,
+                                    dangeredDivsMap,
+                                    highedDivsMap,
+                                    snowedDivsMap,
+                                  ].forEach((map) => {
+                                    if (map[bayInPair]) {
+                                      Array.from(map[bayInPair])
+                                        .filter((key) => key.startsWith(DECK))
+                                        .forEach((key) =>
+                                          allDeckCells.add(key)
+                                        );
+                                    }
+                                  });
+
+                                  console.log(
+                                    "📦 [PRINT DEBUG] DECK cells found:",
+                                    Array.from(allDeckCells)
+                                  );
+
+                                  // Tính dynamic grid size chỉ từ các ô thực tế có
+                                  let maxRow = 0,
+                                    maxTier = 0;
+                                  Array.from(allDeckCells).forEach(
+                                    (key: any) => {
+                                      const parts = key.split("-");
+                                      if (parts.length === 3) {
+                                        const tier = parseInt(parts[1]);
+                                        const row = parseInt(parts[2]);
+                                        maxTier = Math.max(maxTier, tier + 1);
+                                        maxRow = Math.max(maxRow, row + 1);
+                                      }
+                                    }
+                                  );
+
+                                  console.log(
+                                    "📦 [PRINT DEBUG] Dynamic grid size - rows:",
+                                    maxRow,
+                                    "tiers:",
+                                    maxTier
+                                  );
+
+                                  // Render grid với dynamic size
+                                  return Array.from({ length: maxRow }).map(
+                                    (_, rowIndex) => {
+                                      // Kiểm tra nếu row này có ô nào
+                                      const rowHasCells = Array.from({
+                                        length: maxTier,
+                                      }).some((_, tierIndex) => {
+                                        const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                                        return allDeckCells.has(key);
+                                      });
+
+                                      if (!rowHasCells) return null;
+
                                       return (
-                                        selectedDivsMap[bayInPair]?.has(key) ||
-                                        blockedDivsMap[bayInPair]?.has(key) ||
-                                        dangeredDivsMap[bayInPair]?.has(key) ||
-                                        highedDivsMap[bayInPair]?.has(key) ||
-                                        snowedDivsMap[bayInPair]?.has(key)
-                                      );
-                                    });
-
-                                  if (!tierHasSelectedOrBlockedCells)
-                                    return null;
-
-                                  return (
-                                    <div
-                                      className="modal-row"
-                                      key={`boong-tier-${rowIndex}`}
-                                    >
-                                      {Array.from({ length: data.tier }).map(
-                                        (_, tierIndex) => {
-                                          const key = `${DECK}-${tierIndex}-${rowIndex}`;
-                                          const isSelected =
-                                            selectedDivsMap[bayInPair]?.has(
-                                              key
-                                            );
-                                          const isBlocked =
-                                            blockedDivsMap[bayInPair]?.has(key);
-                                          const isDanger =
-                                            dangeredDivsMap[bayInPair]?.has(
-                                              key
-                                            );
-                                          const isHigh =
-                                            highedDivsMap[bayInPair]?.has(key);
-                                          const isSnow =
-                                            snowedDivsMap[bayInPair]?.has(key);
-
-                                          // Determine the display text based on the state
-                                          let displayText = null;
-                                          if (isBlocked) displayText = "";
-                                          else if (isDanger) displayText = "";
-                                          else if (isHigh) displayText = "";
-                                          else if (isSnow) displayText = "";
-                                          else if (isSelected) displayText = "";
-
-                                          // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn, bị khóa, hoặc ở trạng thái khác
-                                          const rowHasSelectedOrBlockedOrOtherCells =
-                                            Array.from({
-                                              length: data.row,
-                                            }).some((_, rowIndex) => {
+                                        <div
+                                          className="modal-row"
+                                          key={`boong-tier-${rowIndex}`}
+                                        >
+                                          {Array.from({ length: maxTier }).map(
+                                            (_, tierIndex) => {
                                               const key = `${DECK}-${tierIndex}-${rowIndex}`;
-                                              return (
+
+                                              // Chỉ render nếu cell này thực sự tồn tại
+                                              if (!allDeckCells.has(key)) {
+                                                return null;
+                                              }
+
+                                              const isSelected =
                                                 selectedDivsMap[bayInPair]?.has(
                                                   key
-                                                ) ||
+                                                );
+                                              const isBlocked =
                                                 blockedDivsMap[bayInPair]?.has(
                                                   key
-                                                ) ||
+                                                );
+                                              const isDanger =
                                                 dangeredDivsMap[bayInPair]?.has(
                                                   key
-                                                ) ||
+                                                );
+                                              const isHigh =
                                                 highedDivsMap[bayInPair]?.has(
                                                   key
-                                                ) ||
+                                                );
+                                              const isSnow =
                                                 snowedDivsMap[bayInPair]?.has(
                                                   key
-                                                )
+                                                );
+
+                                              let displayText = null;
+                                              if (isBlocked) displayText = "";
+                                              else if (isDanger)
+                                                displayText = "";
+                                              else if (isHigh) displayText = "";
+                                              else if (isSnow) displayText = "";
+                                              else if (isSelected)
+                                                displayText = "";
+
+                                              return (
+                                                <div
+                                                  key={key}
+                                                  className={`modal-cell ${
+                                                    isBlocked
+                                                      ? "blocked"
+                                                      : isDanger
+                                                      ? "danger"
+                                                      : isHigh
+                                                      ? "high"
+                                                      : isSnow
+                                                      ? "snow"
+                                                      : isSelected
+                                                      ? "selected"
+                                                      : "unselected"
+                                                  }`}
+                                                >
+                                                  {displayText}
+                                                </div>
                                               );
-                                            });
-
-                                          if (
-                                            !rowHasSelectedOrBlockedOrOtherCells
-                                          )
-                                            return null; // Bỏ qua cột nếu không có ô nào ở trạng thái cần thiết
-
-                                          return (
-                                            <div
-                                              key={key}
-                                              className={`modal-cell ${
-                                                isBlocked
-                                                  ? "blocked"
-                                                  : isDanger
-                                                  ? "danger"
-                                                  : isHigh
-                                                  ? "high"
-                                                  : isSnow
-                                                  ? "snow"
-                                                  : isSelected
-                                                  ? "selected"
-                                                  : "unselected"
-                                              }`}
-                                            >
-                                              {displayText}
-                                            </div>
-                                          );
-                                        }
-                                      )}
-                                    </div>
+                                            }
+                                          )}
+                                        </div>
+                                      );
+                                    }
                                   );
-                                }
-                              )}
+                                })()}
+                              </div>
+                              <div className="tier-boong">
+                                {cBayTier[bayInPair] &&
+                                  Object.entries(cBayTier[bayInPair]).map(
+                                    ([rowIndex, value]) => (
+                                      <div key={rowIndex} className="tier-item">
+                                        {value}
+                                      </div>
+                                    )
+                                  )}
+                              </div>
                             </div>
-                            <div className="tier-boong">
-                              {cBayTier[bayInPair] &&
-                                Object.entries(cBayTier[bayInPair]).map(
+                          </div>
+                        </div>
+
+                        {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
+                        <div className="modal-grid-horizontal nap__ham">
+                          {Array.from({ length: dataNap.rowNap }).map(
+                            (_, rowIndex) => {
+                              const rowHasSelectedOrBlockedCells = Array.from({
+                                length: dataNap.tierNap,
+                              }).some((_, tierIndex) => {
+                                const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                                return (
+                                  selectedDivsMap[bayInPair]?.has(key) ||
+                                  blockedDivsMap[bayInPair]?.has(key)
+                                );
+                              });
+
+                              return rowHasSelectedOrBlockedCells ? (
+                                <div
+                                  className="modal-column"
+                                  key={`${COVER}-row-${rowIndex}`}
+                                >
+                                  {Array.from({ length: dataNap.tierNap }).map(
+                                    (_, tierIndex) => {
+                                      const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                                      return (
+                                        <div
+                                          key={key}
+                                          className={`modal-cell_nap ${
+                                            selectedDivsMap[bayInPair]?.has(key)
+                                              ? "selected"
+                                              : "unselected"
+                                          }`}
+                                        ></div>
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              ) : null;
+                            }
+                          )}
+                        </div>
+
+                        {/* Filtered Rows in Grid Hầm, matching Boong */}
+
+                        {/* Filtered Rows in Grid Boong */}
+
+                        <div className="tier-ham-main">
+                          <div className="ham_title">H</div>
+                          <div className="row-ham-main">
+                            <div className="modal-grid-horizontal">
+                              {(() => {
+                                // Thu thập tất cả HOLD cells để tính grid size
+                                const allHoldCells = new Set();
+                                [
+                                  selectedDivsMap,
+                                  blockedDivsMap,
+                                  dangeredDivsMap,
+                                  highedDivsMap,
+                                  snowedDivsMap,
+                                ].forEach((map) => {
+                                  if (map[bayInPair]) {
+                                    Array.from(map[bayInPair])
+                                      .filter((key) => key.startsWith(HOLD))
+                                      .forEach((key) => allHoldCells.add(key));
+                                  }
+                                });
+
+                                console.log(
+                                  "📦 [PRINT DEBUG] HOLD cells found:",
+                                  Array.from(allHoldCells)
+                                );
+
+                                // Tính dynamic grid size chỉ từ các ô thực tế có
+                                let maxRow = 0,
+                                  maxTier = 0;
+                                Array.from(allHoldCells).forEach((key: any) => {
+                                  const parts = key.split("-");
+                                  if (parts.length === 3) {
+                                    const tier = parseInt(parts[1]);
+                                    const row = parseInt(parts[2]);
+                                    maxTier = Math.max(maxTier, tier + 1);
+                                    maxRow = Math.max(maxRow, row + 1);
+                                  }
+                                });
+
+                                console.log(
+                                  "📦 [PRINT DEBUG] Dynamic HOLD grid size - rows:",
+                                  maxRow,
+                                  "tiers:",
+                                  maxTier
+                                );
+
+                                // Render grid với dynamic size cho HOLD
+                                return Array.from({ length: maxRow }).map(
+                                  (_, rowIndex) => {
+                                    // Kiểm tra nếu row này có ô nào
+                                    const rowHasCells = Array.from({
+                                      length: maxTier,
+                                    }).some((_, tierIndex) => {
+                                      const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+                                      return allHoldCells.has(key);
+                                    });
+
+                                    if (!rowHasCells) return null;
+
+                                    return (
+                                      <div
+                                        className="modal-column"
+                                        key={`ham-row-${rowIndex}`}
+                                      >
+                                        {Array.from({ length: maxTier }).map(
+                                          (_, tierIndex) => {
+                                            const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+
+                                            // Chỉ render nếu cell này thực sự tồn tại
+                                            if (!allHoldCells.has(key)) {
+                                              return null;
+                                            }
+
+                                            const isSelected =
+                                              selectedDivsMap[bayInPair]?.has(
+                                                key
+                                              );
+                                            const isBlocked =
+                                              blockedDivsMap[bayInPair]?.has(
+                                                key
+                                              );
+                                            const isDanger =
+                                              dangeredDivsMap[bayInPair]?.has(
+                                                key
+                                              );
+                                            const isHigh =
+                                              highedDivsMap[bayInPair]?.has(
+                                                key
+                                              );
+                                            const isSnow =
+                                              snowedDivsMap[bayInPair]?.has(
+                                                key
+                                              );
+
+                                            let displayText = "";
+                                            if (isBlocked) displayText = "";
+                                            else if (isDanger) displayText = "";
+                                            else if (isHigh) displayText = "";
+                                            else if (isSnow) displayText = "";
+                                            else if (isSelected)
+                                              displayText = "";
+
+                                            return (
+                                              <div
+                                                key={key}
+                                                className={`modal-cell ${
+                                                  isBlocked
+                                                    ? "blocked"
+                                                    : isDanger
+                                                    ? "danger"
+                                                    : isHigh
+                                                    ? "high"
+                                                    : isSnow
+                                                    ? "snow"
+                                                    : isSelected
+                                                    ? "selected"
+                                                    : "unselected"
+                                                }`}
+                                              >
+                                                {displayText}
+                                              </div>
+                                            );
+                                          }
+                                        )}
+                                      </div>
+                                    );
+                                  }
+                                );
+                              })()}
+                            </div>
+                            <div className="row-ham">
+                              {cBayHamRow[bayInPair] &&
+                                Object.entries(cBayHamRow[bayInPair]).map(
                                   ([rowIndex, value]) => (
-                                    <div key={rowIndex} className="tier-item">
+                                    <div key={rowIndex} className="row-item">
                                       {value}
                                     </div>
                                   )
                                 )}
                             </div>
                           </div>
-                        </div>
-                      </div>
 
-                      {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
-                      <div className="modal-grid-horizontal nap__ham">
-                        {Array.from({ length: dataNap.rowNap }).map(
-                          (_, rowIndex) => {
-                            const rowHasSelectedOrBlockedCells = Array.from({
-                              length: dataNap.tierNap,
-                            }).some((_, tierIndex) => {
-                              const key = `${COVER}-${tierIndex}-${rowIndex}`;
-                              return (
-                                selectedDivsMap[bayInPair]?.has(key) ||
-                                blockedDivsMap[bayInPair]?.has(key)
-                              );
-                            });
-
-                            return rowHasSelectedOrBlockedCells ? (
-                              <div
-                                className="modal-column"
-                                key={`${COVER}-row-${rowIndex}`}
-                              >
-                                {Array.from({ length: dataNap.tierNap }).map(
-                                  (_, tierIndex) => {
-                                    const key = `${COVER}-${tierIndex}-${rowIndex}`;
-                                    return (
-                                      <div
-                                        key={key}
-                                        className={`modal-cell_nap ${
-                                          selectedDivsMap[bayInPair]?.has(key)
-                                            ? "selected"
-                                            : "unselected"
-                                        }`}
-                                      ></div>
-                                    );
-                                  }
-                                )}
-                              </div>
-                            ) : null;
-                          }
-                        )}
-                      </div>
-
-                      {/* Filtered Rows in Grid Hầm, matching Boong */}
-
-                      {/* Filtered Rows in Grid Boong */}
-
-                      <div className="tier-ham-main">
-                        <div className="ham_title">H</div>
-                        <div className="row-ham-main">
-                          <div className="modal-grid-horizontal">
-                            {Array.from({ length: data.row }).map(
-                              (_, rowIndex) => {
-                                const rowHasSelectedOrBlockedCells = Array.from(
-                                  {
-                                    length: data.tier,
-                                  }
-                                ).some((_, tierIndex) => {
-                                  const key = `${DECK}-${tierIndex}-${rowIndex}`;
-                                  return (
-                                    selectedDivsMap[bayInPair]?.has(key) ||
-                                    blockedDivsMap[bayInPair]?.has(key) ||
-                                    dangeredDivsMap[bayInPair]?.has(key) ||
-                                    highedDivsMap[bayInPair]?.has(key) ||
-                                    snowedDivsMap[bayInPair]?.has(key)
-                                  );
-                                });
-
-                                return rowHasSelectedOrBlockedCells ? (
-                                  <div
-                                    className="modal-column"
-                                    key={`ham-row-${rowIndex}`}
-                                  >
-                                    {Array.from({
-                                      length:
-                                        effectiveDataBay.find(
-                                          (b) => b.bayAmount === bayInPair
-                                        )?.maxHoldTier || 0,
-                                    }).map((_, tierIndex) => {
-                                      const key = `${HOLD}-${tierIndex}-${rowIndex}`;
-                                      const isSelected =
-                                        selectedDivsMap[bayInPair]?.has(key);
-                                      const isBlocked =
-                                        blockedDivsMap[bayInPair]?.has(key);
-                                      const isDanger =
-                                        dangeredDivsMap[bayInPair]?.has(key);
-                                      const isHigh =
-                                        highedDivsMap[bayInPair]?.has(key);
-                                      const isSnow =
-                                        snowedDivsMap[bayInPair]?.has(key);
-
-                                      // Determine the display text based on the state
-                                      let displayText = "";
-                                      if (isBlocked) displayText = "";
-                                      else if (isDanger) displayText = "";
-                                      else if (isHigh) displayText = "";
-                                      else if (isSnow) displayText = "";
-                                      else if (isSelected) displayText = "";
-
-                                      return (
-                                        <div
-                                          key={key}
-                                          className={`modal-cell ${
-                                            isBlocked
-                                              ? "blocked"
-                                              : isDanger
-                                              ? "danger"
-                                              : isHigh
-                                              ? "high"
-                                              : isSnow
-                                              ? "snow"
-                                              : isSelected
-                                              ? "selected"
-                                              : "unselected"
-                                          }`}
-                                        >
-                                          {displayText}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                ) : null;
-                              }
-                            )}
-                          </div>
-                          <div className="row-ham">
-                            {cBayHamRow[bayInPair] &&
-                              Object.entries(cBayHamRow[bayInPair]).map(
+                          <div className="tier-ham">
+                            {cBayHamTier[bayInPair] &&
+                              Object.entries(cBayHamTier[bayInPair]).map(
                                 ([rowIndex, value]) => (
-                                  <div key={rowIndex} className="row-item">
+                                  <div key={rowIndex} className="tier-item">
                                     {value}
                                   </div>
                                 )
                               )}
                           </div>
                         </div>
-
-                        <div className="tier-ham">
-                          {cBayHamTier[bayInPair] &&
-                            Object.entries(cBayHamTier[bayInPair]).map(
-                              ([rowIndex, value]) => (
-                                <div key={rowIndex} className="tier-item">
-                                  {value}
-                                </div>
-                              )
-                            )}
-                        </div>
                       </div>
                     </div>
-                  </div>
-                </>
-              ))}
+                  </>
+                );
+              })}
             </div>
           ))}
         </div>

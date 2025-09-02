@@ -72,6 +72,7 @@ function ShipDesign() {
   );
   const [isDragging, setIsDragging] = useState(false); // Trạng thái đang kéo chuột
   const [dragStart, setDragStart] = useState<string | null>(null); // Vị trí bắt đầu kéo
+  const [isRightMouseDown, setIsRightMouseDown] = useState(false); // Trạng thái chuột phải đang được nhấn
 
   const [selectedDivs, setSelectedDivs] = useState<Set<string>>(new Set()); // Để lưu các vị trí đã chọn
   const [addedBays, setAddedBays] = useState<any[]>([]); // Danh sách các mục đã thêm
@@ -98,14 +99,9 @@ function ShipDesign() {
 
   const fetchShipDesign = async () => {
     try {
-      console.log(
-        "🚢 fetchShipDesign called, shipCD:",
-        shipData.shipData?.shipCD
-      );
       if (shipData.shipData?.shipCD) {
         setShipCD(shipData.shipData.shipCD);
         const response = await getShipDesign(shipData.shipData?.shipCD || "");
-        console.log("📡 API response:", response.data);
 
         // Lưu lại dữ liệu paste hiện tại
         const currentPastedData = pastedData;
@@ -136,8 +132,6 @@ function ShipDesign() {
             return combinedData;
           });
         }
-
-        console.log("✅ Bay data updated, count:", response.data.length);
       }
     } catch (error) {
       console.log("❌ fetchShipDesign error:", error);
@@ -190,10 +184,13 @@ function ShipDesign() {
         }
       });
 
-      // Cập nhật shipDesignData - ưu tiên dữ liệu paste nếu bay có dữ liệu paste
+      // Cập nhật shipDesignData - ưu tiên dữ liệu tạm thời và paste
       setShipDesignData((prev) => {
         // Loại bỏ dữ liệu cũ của bay này
         const filteredData = prev.filter((data) => data.cBay !== bayAmount);
+
+        // Kiểm tra xem bay này có dữ liệu tạm thời không
+        const hasTempData = bayTempData[bayAmount];
 
         // Kiểm tra xem bay này có dữ liệu paste không
         const hasPastedData = pastedBays.has(bayAmount);
@@ -201,19 +198,193 @@ function ShipDesign() {
           (data) => data.cBay === bayAmount
         );
 
-        // Nếu có dữ liệu paste, ưu tiên dữ liệu paste
-        if (hasPastedData && bayPastedData.length > 0) {
-          const newData = [...filteredData, ...bayPastedData];
-          return newData;
+        // Kết hợp dữ liệu tạm thời và paste
+        let combinedData: SavedData[] = [];
+
+        // Nếu có dữ liệu tạm thời, thêm vào combinedData
+        if (hasTempData) {
+          // Chuyển đổi dữ liệu tạm thời thành format SavedData
+          const tempDataArray: SavedData[] = [];
+
+          // Thêm selected divs với dữ liệu input fields
+          hasTempData.selectedDivs.forEach((position) => {
+            const [, tier, row] = position.split("-");
+            const section = position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            // Xử lý dữ liệu dựa trên section (DECK hoặc HOLD)
+            let cRow = "";
+            let cTier = "";
+
+            if (section === DECK) {
+              cRow = hasTempData.cBayRow[rowIndex] || "";
+              cTier = hasTempData.cBayTier[tierIndex] || "";
+            } else if (section === HOLD) {
+              cRow = hasTempData.cBayHamRow[rowIndex] || "";
+              cTier = hasTempData.cBayHamTier[tierIndex] || "";
+            }
+
+            tempDataArray.push({
+              cBay: bayAmount,
+              cLoai: section,
+              cRow: cRow,
+              cTier: cTier,
+              position: position,
+            });
+          });
+
+          // Thêm blocked divs
+          hasTempData.blockedDivs.forEach((position) => {
+            const [, tier, row] = position.split("-");
+            const section = position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            // Xử lý dữ liệu dựa trên section (DECK hoặc HOLD)
+            let cRow = "";
+            let cTier = "";
+
+            if (section === DECK) {
+              cRow = hasTempData.cBayRow[rowIndex] || "";
+              cTier = hasTempData.cBayTier[tierIndex] || "";
+            } else if (section === HOLD) {
+              cRow = hasTempData.cBayHamRow[rowIndex] || "";
+              cTier = hasTempData.cBayHamTier[tierIndex] || "";
+            }
+
+            tempDataArray.push({
+              cBay: bayAmount,
+              cLoai: "block",
+              cRow: cRow,
+              cTier: cTier,
+              position: position,
+            });
+          });
+
+          // Thêm dangered divs
+          hasTempData.dangeredDivs.forEach((position) => {
+            const [, tier, row] = position.split("-");
+            const section = position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            // Xử lý dữ liệu dựa trên section (DECK hoặc HOLD)
+            let cRow = "";
+            let cTier = "";
+
+            if (section === DECK) {
+              cRow = hasTempData.cBayRow[rowIndex] || "";
+              cTier = hasTempData.cBayTier[tierIndex] || "";
+            } else if (section === HOLD) {
+              cRow = hasTempData.cBayHamRow[rowIndex] || "";
+              cTier = hasTempData.cBayHamTier[tierIndex] || "";
+            }
+
+            tempDataArray.push({
+              cBay: bayAmount,
+              cLoai: section,
+              cRow: cRow,
+              cTier: cTier,
+              position: position,
+              cCntDg: true,
+            });
+          });
+
+          // Thêm highed divs
+          hasTempData.highedDivs.forEach((position) => {
+            const [, tier, row] = position.split("-");
+            const section = position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            // Xử lý dữ liệu dựa trên section (DECK hoặc HOLD)
+            let cRow = "";
+            let cTier = "";
+
+            if (section === DECK) {
+              cRow = hasTempData.cBayRow[rowIndex] || "";
+              cTier = hasTempData.cBayTier[tierIndex] || "";
+            } else if (section === HOLD) {
+              cRow = hasTempData.cBayHamRow[rowIndex] || "";
+              cTier = hasTempData.cBayHamTier[tierIndex] || "";
+            }
+
+            tempDataArray.push({
+              cBay: bayAmount,
+              cLoai: section,
+              cRow: cRow,
+              cTier: cTier,
+              position: position,
+              cCntHc: true,
+            });
+          });
+
+          // Thêm snowed divs
+          hasTempData.snowedDivs.forEach((position) => {
+            const [, tier, row] = position.split("-");
+            const section = position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            // Xử lý dữ liệu dựa trên section (DECK hoặc HOLD)
+            let cRow = "";
+            let cTier = "";
+
+            if (section === DECK) {
+              cRow = hasTempData.cBayRow[rowIndex] || "";
+              cTier = hasTempData.cBayTier[tierIndex] || "";
+            } else if (section === HOLD) {
+              cRow = hasTempData.cBayHamRow[rowIndex] || "";
+              cTier = hasTempData.cBayHamTier[tierIndex] || "";
+            }
+
+            tempDataArray.push({
+              cBay: bayAmount,
+              cLoai: section,
+              cRow: cRow,
+              cTier: cTier,
+              position: position,
+              cntRf: true,
+            });
+          });
+
+          combinedData = [...combinedData, ...tempDataArray];
         }
 
-        // Nếu không có dữ liệu paste, sử dụng dữ liệu từ server
-        const newData = [
-          ...filteredData,
-          ...(res.data.data && Array.isArray(res.data.data)
-            ? res.data.data
-            : []),
-        ];
+        // Nếu có dữ liệu paste, thêm vào combinedData (ưu tiên paste nếu trùng position)
+        if (hasPastedData && bayPastedData.length > 0) {
+          // Tạo map để kiểm tra trùng lặp position
+          const tempDataPositions = new Set();
+          if (hasTempData) {
+            hasTempData.selectedDivs.forEach((pos) =>
+              tempDataPositions.add(pos)
+            );
+            hasTempData.blockedDivs.forEach((pos) =>
+              tempDataPositions.add(pos)
+            );
+            hasTempData.dangeredDivs.forEach((pos) =>
+              tempDataPositions.add(pos)
+            );
+            hasTempData.highedDivs.forEach((pos) => tempDataPositions.add(pos));
+            hasTempData.snowedDivs.forEach((pos) => tempDataPositions.add(pos));
+          }
+
+          // Lọc dữ liệu paste để loại bỏ những position đã có trong temp data
+          const filteredPasteData = bayPastedData.filter(
+            (data) => !tempDataPositions.has(data.position)
+          );
+          combinedData = [...combinedData, ...filteredPasteData];
+        }
+
+        // Nếu không có dữ liệu tạm thời và paste, sử dụng dữ liệu từ server
+        if (combinedData.length === 0) {
+          combinedData =
+            res.data.data && Array.isArray(res.data.data) ? res.data.data : [];
+        }
+
+        const newData = [...filteredData, ...combinedData];
+
         return newData;
       });
 
@@ -224,26 +395,12 @@ function ShipDesign() {
 
       // Không cần cập nhật trạng thái ở đây vì useEffect sẽ tự động cập nhật khi shipDesignData thay đổi
     } catch (error) {
-      console.error("Error fetching bay details:", error);
+      console.error("❌ [DEBUG] Lỗi khi fetch dữ liệu bay:", error);
       // Không cần cập nhật trạng thái ở đây vì useEffect sẽ tự động cập nhật
     } finally {
       setIsLoadingBay(false);
     }
   };
-  useEffect(() => {
-    // Chỉ fetch khi cần thiết và không đang loading
-    if (selectedBay && !isLoadingBay && shipData.shipData?.shipCD) {
-      // Kiểm tra xem dữ liệu đã có sẵn chưa
-      const existingData = shipDesignData.filter(
-        (data) => data.cBay === selectedBay
-      );
-
-      // Chỉ fetch nếu chưa có dữ liệu và chưa được load
-      if (existingData.length === 0 && !loadedBays.includes(selectedBay)) {
-        fetchBayDetail(selectedBay);
-      }
-    }
-  }, [selectedBay, shipCD, shipData.shipData?.shipCD]);
 
   // Cơ chế duy nhất để cập nhật bay state và configurations
   useEffect(() => {
@@ -256,9 +413,28 @@ function ShipDesign() {
         (data) => data.cBay === selectedBay
       );
 
-      // Ưu tiên dữ liệu paste nếu có, nếu không thì dùng dữ liệu server
-      const currentBayData =
-        pastedDataForBay.length > 0 ? pastedDataForBay : serverData;
+      // Kết hợp dữ liệu server với dữ liệu paste để đảm bảo không mất dữ liệu
+      let currentBayData: SavedData[] = [];
+
+      if (pastedDataForBay.length > 0) {
+        // Nếu có dữ liệu paste, kết hợp với server data
+        const serverPositions = new Set(
+          serverData.map((item) => item.position)
+        );
+
+        // Lấy tất cả dữ liệu server
+        currentBayData = [...serverData];
+
+        // Thêm dữ liệu paste cho những position chưa có trong server
+        pastedDataForBay.forEach((pasteItem) => {
+          if (!serverPositions.has(pasteItem.position)) {
+            currentBayData.push(pasteItem);
+          }
+        });
+      } else {
+        // Nếu không có dữ liệu paste, chỉ dùng server data
+        currentBayData = serverData;
+      }
 
       // Cập nhật trạng thái bay hiện tại
       updateBayState(selectedBay, currentBayData);
@@ -266,6 +442,7 @@ function ShipDesign() {
       updateBayConfigurations(shipDesignData);
     }
   }, [shipDesignData, selectedBay, pastedData]);
+
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options
@@ -274,7 +451,6 @@ function ShipDesign() {
   const [value, setValue] = useState();
   //hàm sử dụng cho radio Xem lại
   const onChangeRadio = (e: RadioChangeEvent) => {
-    // console.log("radio checked", e.target.value);
     setValue(e.target.value);
   };
 
@@ -319,21 +495,16 @@ function ShipDesign() {
     setIsCopyActive((prev) => !prev);
     setIsPasteActive(false);
     setCopiedData([]); // Clear previous copied data
-    console.log("selectedBay", selectedBay);
-    console.log("selectedValues", selectedValues);
-    console.log("shipDesignData", shipDesignData);
 
     // Filter to include only data from the selected bay and matching position prefixes
     const dataToCopy: SavedData[] = shipDesignData.filter((data: SavedData) => {
       const posxiosPrefix = data.cLoai; // Get prefix from position
-      console.log("data.posit", data.position.split("-")[0]);
 
       return (
         data.cBay === selectedBay &&
         selectedValues.map((v: any) => v.value).includes(posxiosPrefix)
       );
     });
-    console.log("dataToCopy", dataToCopy);
 
     // Set the copied data state and provide feedback
     setCopiedData(dataToCopy);
@@ -343,8 +514,6 @@ function ShipDesign() {
     } else {
       showWarning(t("noMatchingData"));
     }
-
-    console.log("Copied data:", dataToCopy);
   };
 
   const handlePasteClick = () => {
@@ -446,6 +615,54 @@ function ShipDesign() {
       setDangeredDivs(bayDangeredDivs);
       setHighedDivs(bayHighedDivs);
       setSnowedDivs(baySnowedDivs);
+
+      // Xử lý dữ liệu input fields từ dữ liệu paste cho bay hiện tại
+      const tempCBayRow: { [pos: number]: string } = {
+        ...(cBayRow[selectedBay] || {}),
+      };
+      const tempCBayTier: { [pos: number]: string } = {
+        ...(cBayTier[selectedBay] || {}),
+      };
+      const tempCBayHamRow: { [pos: number]: string } = {
+        ...(cBayHamRow[selectedBay] || {}),
+      };
+      const tempCBayHamTier: { [pos: number]: string } = {
+        ...(cBayHamTier[selectedBay] || {}),
+      };
+
+      // Cập nhật dữ liệu input fields từ dữ liệu paste
+      currentBayData.forEach((data: SavedData) => {
+        if (data.position) {
+          const [, tier, row] = data.position.split("-");
+          const section = data.position.split("-")[0];
+          const rowIndex = parseInt(row, 10);
+          const tierIndex = parseInt(tier, 10);
+
+          if (section === DECK) {
+            if (data.cRow) tempCBayRow[rowIndex] = data.cRow;
+            if (data.cTier) tempCBayTier[tierIndex] = data.cTier;
+          } else if (section === HOLD) {
+            if (data.cRow) tempCBayHamRow[rowIndex] = data.cRow;
+            if (data.cTier) tempCBayHamTier[tierIndex] = data.cTier;
+          }
+        }
+      });
+
+      // Cập nhật dữ liệu tạm thời cho bay hiện tại
+      setBayTempData((prev) => ({
+        ...prev,
+        [selectedBay]: {
+          selectedDivs: baySelectedDivs,
+          blockedDivs: bayBlockedDivs,
+          dangeredDivs: bayDangeredDivs,
+          highedDivs: bayHighedDivs,
+          snowedDivs: baySnowedDivs,
+          cBayRow: tempCBayRow,
+          cBayTier: tempCBayTier,
+          cBayHamRow: tempCBayHamRow,
+          cBayHamTier: tempCBayHamTier,
+        },
+      }));
     }
 
     // Update configurations with the new data
@@ -456,12 +673,101 @@ function ShipDesign() {
     localStorage.setItem("ship-design-main", JSON.stringify(combinedData));
 
     // Force refresh print component to pick up new data immediately
-    setPrintVersion((v) => v + 1);
+    setPrintVersion((v) => {
+      const newVersion = v + 1;
 
-    // Mark pasted bays as loaded for UI
+      return newVersion;
+    });
+
+    // Mark pasted bays as loaded for UI and update temp data
     selectedBays.forEach((bay) => {
       if (!loadedBays.includes(bay)) {
         setLoadedBays((prev) => [...prev, bay]);
+      }
+
+      // Cập nhật dữ liệu tạm thời cho tất cả các bay được paste
+      const bayData = combinedData.filter(
+        (data: SavedData) => data.cBay === bay
+      );
+      if (bayData.length > 0) {
+        const baySelectedDivs = new Set(
+          bayData
+            .filter(
+              (data: SavedData) =>
+                data.cLoai === DECK ||
+                data.cLoai === HOLD ||
+                data.cLoai === COVER
+            )
+            .map((data: SavedData) => data.position)
+        );
+        const bayBlockedDivs = new Set(
+          bayData
+            .filter((data: SavedData) => data.cLoai === "block")
+            .map((data: SavedData) => data.position)
+        );
+        const bayDangeredDivs = new Set(
+          bayData
+            .filter((data: SavedData) => data.cCntDg)
+            .map((data: SavedData) => data.position)
+        );
+        const bayHighedDivs = new Set(
+          bayData
+            .filter((data: SavedData) => data.cCntHc)
+            .map((data: SavedData) => data.position)
+        );
+        const baySnowedDivs = new Set(
+          bayData
+            .filter((data: SavedData) => data.cntRf)
+            .map((data: SavedData) => data.position)
+        );
+
+        // Xử lý dữ liệu input fields từ dữ liệu paste
+        const tempCBayRow: { [pos: number]: string } = {
+          ...(cBayRow[bay] || {}),
+        };
+        const tempCBayTier: { [pos: number]: string } = {
+          ...(cBayTier[bay] || {}),
+        };
+        const tempCBayHamRow: { [pos: number]: string } = {
+          ...(cBayHamRow[bay] || {}),
+        };
+        const tempCBayHamTier: { [pos: number]: string } = {
+          ...(cBayHamTier[bay] || {}),
+        };
+
+        // Cập nhật dữ liệu input fields từ dữ liệu paste
+        bayData.forEach((data: SavedData) => {
+          if (data.position) {
+            const [, tier, row] = data.position.split("-");
+            const section = data.position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            if (section === DECK) {
+              if (data.cRow) tempCBayRow[rowIndex] = data.cRow;
+              if (data.cTier) tempCBayTier[tierIndex] = data.cTier;
+            } else if (section === HOLD) {
+              if (data.cRow) tempCBayHamRow[rowIndex] = data.cRow;
+              if (data.cTier) tempCBayHamTier[tierIndex] = data.cTier;
+            }
+          }
+        });
+
+        // Cập nhật dữ liệu tạm thời cho bay này
+        setBayTempData((prev) => ({
+          ...prev,
+          [bay]: {
+            selectedDivs: baySelectedDivs,
+            blockedDivs: bayBlockedDivs,
+            dangeredDivs: bayDangeredDivs,
+            highedDivs: bayHighedDivs,
+            snowedDivs: baySnowedDivs,
+            cBayRow: tempCBayRow,
+            cBayTier: tempCBayTier,
+            cBayHamRow: tempCBayHamRow,
+            cBayHamTier: tempCBayHamTier,
+          },
+        }));
       }
     });
 
@@ -600,24 +906,6 @@ function ShipDesign() {
         // Min: 0.2 (scale down to 20% minimum)
         // Max: 2.0 (scale up to 200% maximum)
         const clampedScale = Math.max(0.2, Math.min(nextScale, 2.0));
-
-        // Debug log
-        console.log("Scale calculation:", {
-          availableWidth,
-          availableHeight,
-          contentWidth,
-          contentHeight,
-          scaleX: scaleX.toFixed(3),
-          scaleY: scaleY.toFixed(3),
-          nextScale: nextScale.toFixed(3),
-          finalScale: clampedScale.toFixed(3),
-          action:
-            clampedScale > 1
-              ? "SCALE UP"
-              : clampedScale < 1
-              ? "SCALE DOWN"
-              : "NO SCALE",
-        });
 
         setScale(clampedScale);
       } catch (error) {
@@ -771,8 +1059,6 @@ function ShipDesign() {
     const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
     const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {};
 
-    // console.log(shipDesignData);
-
     // Load saved data from localStorage, assuming cBay is an array of SavedData objects
     const cBay: SavedData[] = DesignData;
 
@@ -888,14 +1174,6 @@ function ShipDesign() {
       }
     });
 
-    // console.log("Bays to add:", baysToAdd);
-    // console.log("Bays to update:", baysToUpdate);
-    // // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
-    // console.log(changedBayIds);
-    // console.log("Added Bays:", addedBays);
-    // console.log("Edited Bays:", editedBays);
-    // console.log("Deleted Bays:", deletedBays);
-
     // Tìm các bay bị thiếu dựa trên dữ liệu ban đầu
     const findMissingBayAmounts = (): string[] => {
       // Lấy tất cả các cBay từ data
@@ -946,9 +1224,6 @@ function ShipDesign() {
       }
     });
 
-    // // Log the updated result for debugging
-    // console.log("Final Result:", groupedBayData);
-
     try {
       const dataBayAmount: any = {
         bays: addedBays,
@@ -965,7 +1240,6 @@ function ShipDesign() {
       const dataUpdateBayDesgin: any = {
         bays: groupedBayData,
       };
-      // console.log(dataUpdateBayDesgin);
 
       setLoading(true);
       if (dataBayAmount.bays.length > 0) {
@@ -1029,7 +1303,10 @@ function ShipDesign() {
       }
 
       // Bump print version so print component reloads fresh data
-      setPrintVersion((v) => v + 1);
+      setPrintVersion((v) => {
+        const newVersion = v + 1;
+        return newVersion;
+      });
     } catch (error) {
       console.log(error);
       showError(`${t("toastErrorSaveBay")}`);
@@ -1069,8 +1346,6 @@ function ShipDesign() {
     setSnowedDivs(new Set());
 
     showSuccess(`${t("toast")} ${selectedBay}.`);
-
-    // console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
   };
 
   //updateBay
@@ -1080,46 +1355,56 @@ function ShipDesign() {
         (data) => data.cBay === bayAmount
       );
 
-      setSelectedDivs(
-        new Set(
-          selectedBayData
-            .filter(
-              (data) =>
-                data.cLoai === DECK ||
-                data.cLoai === HOLD ||
-                data.cLoai === COVER
-            )
-            .map((data) => data.position)
-        )
+      const newSelectedDivs = new Set(
+        selectedBayData
+          .filter(
+            (data) =>
+              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
+          )
+          .map((data) => data.position)
       );
-      setBlockedDivs(
-        new Set(
-          selectedBayData
-            .filter((data) => data.cLoai === "block")
-            .map((data) => data.position)
-        )
+      const newBlockedDivs = new Set(
+        selectedBayData
+          .filter((data) => data.cLoai === "block")
+          .map((data) => data.position)
       );
-      setDangeredDivs(
-        new Set(
-          selectedBayData
-            .filter((data) => data.cCntDg)
-            .map((data) => data.position)
-        )
+      const newDangeredDivs = new Set(
+        selectedBayData
+          .filter((data) => data.cCntDg)
+          .map((data) => data.position)
       );
-      setHighedDivs(
-        new Set(
-          selectedBayData
-            .filter((data) => data.cCntHc)
-            .map((data) => data.position)
-        )
+      const newHighedDivs = new Set(
+        selectedBayData
+          .filter((data) => data.cCntHc)
+          .map((data) => data.position)
       );
-      setSnowedDivs(
-        new Set(
-          selectedBayData
-            .filter((data) => data.cntRf)
-            .map((data) => data.position)
-        )
+      const newSnowedDivs = new Set(
+        selectedBayData
+          .filter((data) => data.cntRf)
+          .map((data) => data.position)
       );
+
+      setSelectedDivs(newSelectedDivs);
+      setBlockedDivs(newBlockedDivs);
+      setDangeredDivs(newDangeredDivs);
+      setHighedDivs(newHighedDivs);
+      setSnowedDivs(newSnowedDivs);
+
+      // Lưu dữ liệu tạm thời cho bay này
+      setBayTempData((prev) => ({
+        ...prev,
+        [bayAmount]: {
+          selectedDivs: newSelectedDivs,
+          blockedDivs: newBlockedDivs,
+          dangeredDivs: newDangeredDivs,
+          highedDivs: newHighedDivs,
+          snowedDivs: newSnowedDivs,
+          cBayRow: { ...(cBayRow[bayAmount] || {}) },
+          cBayTier: { ...(cBayTier[bayAmount] || {}) },
+          cBayHamRow: { ...(cBayHamRow[bayAmount] || {}) },
+          cBayHamTier: { ...(cBayHamTier[bayAmount] || {}) },
+        },
+      }));
     },
     [DECK, HOLD, COVER]
   );
@@ -1261,7 +1546,6 @@ function ShipDesign() {
     );
     // Thêm dữ liệu đã cập nhật của bay hiện tại vào allBayData
     updatedAllBayData.push(...savedData);
-    console.log("Updated bay data:", updatedAllBayData);
 
     // Lưu tất cả dữ liệu vào localStorage với key "ship-design"
     setShipDesignData(updatedAllBayData);
@@ -1273,6 +1557,9 @@ function ShipDesign() {
   const handleBayClick = (bayItem: BayData) => {
     if (!validateInputs()) return; // Stop if validation fails
 
+    // Lưu dữ liệu tạm thời của bay hiện tại trước khi chuyển
+    saveCurrentBayTempData();
+
     // Cập nhật thông tin bay
     setSelectedBay(bayItem.bayAmount);
     setHamTier(bayItem.maxHoldTier);
@@ -1281,6 +1568,221 @@ function ShipDesign() {
       ...prevDataHam,
       tierHam: bayItem.maxHoldTier,
     }));
+
+    // Kiểm tra xem bay này có dữ liệu paste không
+    const hasPastedData = pastedBays.has(bayItem.bayAmount);
+    if (hasPastedData) {
+      // Nếu có dữ liệu paste, xử lý kết hợp dữ liệu paste với dữ liệu tạm thời
+      const bayPastedData = pastedData.filter(
+        (data) => data.cBay === bayItem.bayAmount
+      );
+      const currentTempData = bayTempData[bayItem.bayAmount];
+
+      if (bayPastedData.length > 0) {
+        // Đầu tiên khôi phục dữ liệu tạm thời hiện tại (nếu có)
+        if (currentTempData) {
+          setSelectedDivs(new Set(currentTempData.selectedDivs));
+          setBlockedDivs(new Set(currentTempData.blockedDivs));
+          setDangeredDivs(new Set(currentTempData.dangeredDivs));
+          setHighedDivs(new Set(currentTempData.highedDivs));
+          setSnowedDivs(new Set(currentTempData.snowedDivs));
+
+          setCBayRow((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: currentTempData.cBayRow,
+          }));
+          setCBayTier((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: currentTempData.cBayTier,
+          }));
+          setCBayHamRow((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: currentTempData.cBayHamRow,
+          }));
+          setCBayHamTier((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: currentTempData.cBayHamTier,
+          }));
+        } else {
+          // Reset về trạng thái ban đầu nếu không có dữ liệu tạm thời
+          setSelectedDivs(new Set());
+          setBlockedDivs(new Set());
+          setDangeredDivs(new Set());
+          setHighedDivs(new Set());
+          setSnowedDivs(new Set());
+
+          setCBayRow((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: {},
+          }));
+          setCBayTier((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: {},
+          }));
+          setCBayHamRow((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: {},
+          }));
+          setCBayHamTier((prev) => ({
+            ...prev,
+            [bayItem.bayAmount]: {},
+          }));
+        }
+
+        // Sau đó thêm dữ liệu paste vào
+        const baySelectedDivs = new Set(
+          bayPastedData
+            .filter(
+              (data) =>
+                data.cLoai === DECK ||
+                data.cLoai === HOLD ||
+                data.cLoai === COVER
+            )
+            .map((data) => data.position)
+        );
+        const bayBlockedDivs = new Set(
+          bayPastedData
+            .filter((data) => data.cLoai === "block")
+            .map((data) => data.position)
+        );
+        const bayDangeredDivs = new Set(
+          bayPastedData
+            .filter((data) => data.cCntDg)
+            .map((data) => data.position)
+        );
+        const bayHighedDivs = new Set(
+          bayPastedData
+            .filter((data) => data.cCntHc)
+            .map((data) => data.position)
+        );
+        const baySnowedDivs = new Set(
+          bayPastedData
+            .filter((data) => data.cntRf)
+            .map((data) => data.position)
+        );
+
+        // Kết hợp với dữ liệu hiện tại
+        setSelectedDivs((prev) => {
+          const combined = new Set(prev);
+          baySelectedDivs.forEach((pos) => combined.add(pos));
+          return combined;
+        });
+        setBlockedDivs((prev) => {
+          const combined = new Set(prev);
+          bayBlockedDivs.forEach((pos) => combined.add(pos));
+          return combined;
+        });
+        setDangeredDivs((prev) => {
+          const combined = new Set(prev);
+          bayDangeredDivs.forEach((pos) => combined.add(pos));
+          return combined;
+        });
+        setHighedDivs((prev) => {
+          const combined = new Set(prev);
+          bayHighedDivs.forEach((pos) => combined.add(pos));
+          return combined;
+        });
+        setSnowedDivs((prev) => {
+          const combined = new Set(prev);
+          baySnowedDivs.forEach((pos) => combined.add(pos));
+          return combined;
+        });
+
+        // Cập nhật dữ liệu input fields từ paste
+        bayPastedData.forEach((data) => {
+          if (data.position) {
+            const [, tier, row] = data.position.split("-");
+            const section = data.position.split("-")[0];
+            const rowIndex = parseInt(row, 10);
+            const tierIndex = parseInt(tier, 10);
+
+            if (section === DECK) {
+              if (data.cRow) {
+                setCBayRow((prev) => ({
+                  ...prev,
+                  [bayItem.bayAmount]: {
+                    ...prev[bayItem.bayAmount],
+                    [rowIndex]: data.cRow,
+                  },
+                }));
+              }
+              if (data.cTier) {
+                setCBayTier((prev) => ({
+                  ...prev,
+                  [bayItem.bayAmount]: {
+                    ...prev[bayItem.bayAmount],
+                    [tierIndex]: data.cTier,
+                  },
+                }));
+              }
+            } else if (section === HOLD) {
+              if (data.cRow) {
+                setCBayHamRow((prev) => ({
+                  ...prev,
+                  [bayItem.bayAmount]: {
+                    ...prev[bayItem.bayAmount],
+                    [rowIndex]: data.cRow,
+                  },
+                }));
+              }
+              if (data.cTier) {
+                setCBayHamTier((prev) => ({
+                  ...prev,
+                  [bayItem.bayAmount]: {
+                    ...prev[bayItem.bayAmount],
+                    [tierIndex]: data.cTier,
+                  },
+                }));
+              }
+            }
+          }
+        });
+
+        // Cập nhật dữ liệu tạm thời với dữ liệu đã kết hợp
+        setTimeout(() => {
+          setBayTempData((prev) => {
+            const combinedSelectedDivs = new Set(
+              currentTempData?.selectedDivs || []
+            );
+            const combinedBlockedDivs = new Set(
+              currentTempData?.blockedDivs || []
+            );
+            const combinedDangeredDivs = new Set(
+              currentTempData?.dangeredDivs || []
+            );
+            const combinedHighedDivs = new Set(
+              currentTempData?.highedDivs || []
+            );
+            const combinedSnowedDivs = new Set(
+              currentTempData?.snowedDivs || []
+            );
+
+            baySelectedDivs.forEach((pos) => combinedSelectedDivs.add(pos));
+            bayBlockedDivs.forEach((pos) => combinedBlockedDivs.add(pos));
+            bayDangeredDivs.forEach((pos) => combinedDangeredDivs.add(pos));
+            bayHighedDivs.forEach((pos) => combinedHighedDivs.add(pos));
+            baySnowedDivs.forEach((pos) => combinedSnowedDivs.add(pos));
+
+            return {
+              ...prev,
+              [bayItem.bayAmount]: {
+                selectedDivs: combinedSelectedDivs,
+                blockedDivs: combinedBlockedDivs,
+                dangeredDivs: combinedDangeredDivs,
+                highedDivs: combinedHighedDivs,
+                snowedDivs: combinedSnowedDivs,
+                cBayRow: { ...(currentTempData?.cBayRow || {}) },
+                cBayTier: { ...(currentTempData?.cBayTier || {}) },
+                cBayHamRow: { ...(currentTempData?.cBayHamRow || {}) },
+                cBayHamTier: { ...(currentTempData?.cBayHamTier || {}) },
+              },
+            };
+          });
+        }, 0);
+      }
+    } else {
+      restoreBayTempData(bayItem.bayAmount);
+    }
 
     // Fetch dữ liệu mới cho bay được chọn (nếu cần)
     fetchBayDetail(bayItem.bayAmount);
@@ -1310,7 +1812,27 @@ function ShipDesign() {
       }
     }
   };
-  const handleMouseDown = (key: string) => {
+  const handleMouseDown = (key: string, event?: React.MouseEvent) => {
+    // Kiểm tra nếu là chuột phải (button === 2)
+    const isRightClick = event?.button === 2;
+
+    // Kiểm tra xem người dùng đã chọn một trong các chức năng công cụ chưa
+    const hasToolSelected =
+      isChoose || isBlock || isDelete || isDanger || isHigh || isSnow;
+
+    // Chỉ cho phép chuột phải hoạt động khi đã chọn công cụ
+    if (isRightClick && !hasToolSelected) {
+      event?.preventDefault();
+      return; // Thoát sớm nếu chưa chọn công cụ
+    }
+
+    setIsRightMouseDown(isRightClick);
+
+    // Ngăn chặn context menu mặc định
+    if (isRightClick) {
+      event?.preventDefault();
+    }
+
     setIsDragging(true); // Bật trạng thái kéo chuột
     setDragStart(key); // Lưu vị trí bắt đầu kéo
     setTempSelectedDivs(new Set([key])); // Khởi tạo vùng tạm thời
@@ -1318,101 +1840,113 @@ function ShipDesign() {
 
   const handleMouseUp = () => {
     if (dragStart) {
-      if (isDelete) {
-        // Xóa ô khỏi các trạng thái
-        setSelectedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setBlockedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setDangeredDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setHighedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-        setSnowedDivs((prev) => {
-          const updated = new Set(prev);
-          tempSelectedDivs.forEach((key) => updated.delete(key));
-          return updated;
-        });
-      } else {
-        // Các logic khác cho isChoose, isBlock, isDanger, isHigh, isSnow
-        const updateState = (
-          setState: React.Dispatch<React.SetStateAction<Set<string>>>,
-          removeFromStates: React.Dispatch<React.SetStateAction<Set<string>>>[],
-          skipIfBlocked: boolean = false
-        ) => {
-          setState((prev) => {
-            const newDivs = new Set([
-              ...Array.from(prev),
-              ...Array.from(tempSelectedDivs),
-            ]);
+      // Kiểm tra xem người dùng đã chọn một trong các chức năng công cụ chưa
+      const hasToolSelected =
+        isChoose || isBlock || isDelete || isDanger || isHigh || isSnow;
 
-            if (skipIfBlocked) {
-              tempSelectedDivs.forEach((key) => {
-                if (blockedDivs.has(key)) {
-                  newDivs.delete(key);
-                }
-              });
-            }
+      // Chỉ xử lý nếu đã chọn công cụ
+      if (hasToolSelected) {
+        // Kiểm tra nếu đang ở chế độ chuột phải (xóa) hoặc chế độ xóa thông thường
+        const shouldDelete = isRightMouseDown || isDelete;
 
-            removeFromStates.forEach((removeState) => {
-              removeState((otherState) => {
-                const updatedState = new Set(otherState);
+        if (shouldDelete) {
+          // Xóa ô khỏi các trạng thái
+          setSelectedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setBlockedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setDangeredDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setHighedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+          setSnowedDivs((prev) => {
+            const updated = new Set(prev);
+            tempSelectedDivs.forEach((key) => updated.delete(key));
+            return updated;
+          });
+        } else {
+          // Các logic khác cho isChoose, isBlock, isDanger, isHigh, isSnow
+          const updateState = (
+            setState: React.Dispatch<React.SetStateAction<Set<string>>>,
+            removeFromStates: React.Dispatch<
+              React.SetStateAction<Set<string>>
+            >[],
+            skipIfBlocked: boolean = false
+          ) => {
+            setState((prev) => {
+              const newDivs = new Set([
+                ...Array.from(prev),
+                ...Array.from(tempSelectedDivs),
+              ]);
+
+              if (skipIfBlocked) {
                 tempSelectedDivs.forEach((key) => {
-                  if (!blockedDivs.has(key)) {
-                    updatedState.delete(key);
+                  if (blockedDivs.has(key)) {
+                    newDivs.delete(key);
                   }
                 });
-                return updatedState;
+              }
+
+              removeFromStates.forEach((removeState) => {
+                removeState((otherState) => {
+                  const updatedState = new Set(otherState);
+                  tempSelectedDivs.forEach((key) => {
+                    if (!blockedDivs.has(key)) {
+                      updatedState.delete(key);
+                    }
+                  });
+                  return updatedState;
+                });
               });
+
+              return newDivs;
             });
+          };
 
-            return newDivs;
-          });
-        };
-
-        if (isChoose) {
-          updateState(
-            setSelectedDivs,
-            [setDangeredDivs, setHighedDivs, setSnowedDivs],
-            true
-          );
-        } else if (isBlock) {
-          updateState(setBlockedDivs, [
-            setSelectedDivs,
-            setDangeredDivs,
-            setHighedDivs,
-            setSnowedDivs,
-          ]);
-        } else if (isDanger) {
-          updateState(
-            setDangeredDivs,
-            [setSelectedDivs, setBlockedDivs, setHighedDivs, setSnowedDivs],
-            true
-          );
-        } else if (isHigh) {
-          updateState(
-            setHighedDivs,
-            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setSnowedDivs],
-            true
-          );
-        } else if (isSnow) {
-          updateState(
-            setSnowedDivs,
-            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setHighedDivs],
-            true
-          );
+          if (isChoose) {
+            updateState(
+              setSelectedDivs,
+              [setDangeredDivs, setHighedDivs, setSnowedDivs],
+              true
+            );
+          } else if (isBlock) {
+            updateState(setBlockedDivs, [
+              setSelectedDivs,
+              setDangeredDivs,
+              setHighedDivs,
+              setSnowedDivs,
+            ]);
+          } else if (isDanger) {
+            updateState(
+              setDangeredDivs,
+              [setSelectedDivs, setBlockedDivs, setHighedDivs, setSnowedDivs],
+              true
+            );
+          } else if (isHigh) {
+            updateState(
+              setHighedDivs,
+              [setSelectedDivs, setBlockedDivs, setDangeredDivs, setSnowedDivs],
+              true
+            );
+          } else if (isSnow) {
+            updateState(
+              setSnowedDivs,
+              [setSelectedDivs, setBlockedDivs, setDangeredDivs, setHighedDivs],
+              true
+            );
+          }
         }
       }
     }
@@ -1420,6 +1954,7 @@ function ShipDesign() {
     setTempSelectedDivs(new Set());
     setIsDragging(false);
     setDragStart(null);
+    setIsRightMouseDown(false); // Reset trạng thái chuột phải
   };
 
   // // Khi quét qua các ô bằng cách kéo chuột
@@ -1429,16 +1964,33 @@ function ShipDesign() {
   //   }
   // };
   useEffect(() => {
-    document.addEventListener("mouseup", () => {
+    const handleGlobalMouseUp = () => {
       setIsDragging(false); // Đảm bảo trạng thái kéo chuột được reset
-    });
+      setIsRightMouseDown(false); // Reset trạng thái chuột phải
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      // Ngăn chặn context menu mặc định khi ở trong vùng thiết kế
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Thêm phím tắt để chuyển đổi chế độ (tùy chọn)
+      if (e.key === "Delete" && e.ctrlKey) {
+        setIsDelete(!isDelete);
+      }
+    };
+
+    document.addEventListener("mouseup", handleGlobalMouseUp);
+    document.addEventListener("contextmenu", handleContextMenu);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mouseup", () => {
-        setIsDragging(false);
-      });
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+      document.removeEventListener("contextmenu", handleContextMenu);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isDelete]);
 
   // Auto-scaling effect with ResizeObserver
   useLayoutEffect(() => {
@@ -1513,7 +2065,6 @@ function ShipDesign() {
   // Test scaling manually (can remove later)
   useEffect(() => {
     const testScaling = () => {
-      console.log("Testing scaling manually...");
       updateScale();
     };
 
@@ -1652,27 +2203,11 @@ function ShipDesign() {
   };
 
   const handleSaveEdit = () => {
-    // console.log("Editable Value:", editableValue);
-    // console.log("Editable Value Bay:", editableValueBay);
-    // console.log("Is Editing:", isEditing);
-
     if (isEditing) {
       if (!editableValue.trim()) {
         showWarning(t("validateBayNumber"));
         return;
       }
-
-      // // Kiểm tra trùng lặp số bay
-      // const isDuplicate = dataBay.some(
-      //   (bayItem) => bayItem.bayAmount === editableValue.trim()
-      // );
-
-      // if (isDuplicate) {
-      //   showWarning("Bay đã tồn tại. Vui lòng nhập bay khác.");
-      //   return;
-      // }
-
-      console.log("Before update:", dataBay);
 
       let updatedDataBay = [...dataBay];
       let updatedAddedBays = [...addedBays];
@@ -1728,8 +2263,6 @@ function ShipDesign() {
 
       setDataBay(updatedDataBay);
       setAddedBays(updatedAddedBays);
-      // console.log("Updated dataBay:", updatedDataBay);
-      // console.log("Updated addedBays:", updatedAddedBays);
 
       // Thêm vào `editedBays` nếu có `id`
       if (editableValueBay?.id) {
@@ -1860,8 +2393,172 @@ function ShipDesign() {
       );
     });
 
+  // Thêm state để lưu trữ dữ liệu tạm thời cho từng bay
+  const [bayTempData, setBayTempData] = useState<{
+    [bay: string]: {
+      selectedDivs: Set<string>;
+      blockedDivs: Set<string>;
+      dangeredDivs: Set<string>;
+      highedDivs: Set<string>;
+      snowedDivs: Set<string>;
+      cBayRow: { [pos: number]: string };
+      cBayTier: { [pos: number]: string };
+      cBayHamRow: { [pos: number]: string };
+      cBayHamTier: { [pos: number]: string };
+    };
+  }>({});
+
+  // Hàm lưu dữ liệu tạm thời cho bay hiện tại
+  const saveCurrentBayTempData = useCallback(() => {
+    if (selectedBay) {
+      setBayTempData((prev) => ({
+        ...prev,
+        [selectedBay]: {
+          selectedDivs: new Set(selectedDivs),
+          blockedDivs: new Set(blockedDivs),
+          dangeredDivs: new Set(dangeredDivs),
+          highedDivs: new Set(highedDivs),
+          snowedDivs: new Set(snowedDivs),
+          cBayRow: { ...(cBayRow[selectedBay] || {}) },
+          cBayTier: { ...(cBayTier[selectedBay] || {}) },
+          cBayHamRow: { ...(cBayHamRow[selectedBay] || {}) },
+          cBayHamTier: { ...(cBayHamTier[selectedBay] || {}) },
+        },
+      }));
+    }
+  }, [
+    selectedBay,
+    selectedDivs,
+    blockedDivs,
+    dangeredDivs,
+    highedDivs,
+    snowedDivs,
+    cBayRow,
+    cBayTier,
+    cBayHamRow,
+    cBayHamTier,
+  ]);
+
+  // Hàm khôi phục dữ liệu tạm thời cho bay được chọn
+  const restoreBayTempData = useCallback(
+    (bayAmount: string) => {
+      const tempData = bayTempData[bayAmount];
+      if (tempData) {
+        setSelectedDivs(new Set(tempData.selectedDivs));
+        setBlockedDivs(new Set(tempData.blockedDivs));
+        setDangeredDivs(new Set(tempData.dangeredDivs));
+        setHighedDivs(new Set(tempData.highedDivs));
+        setSnowedDivs(new Set(tempData.snowedDivs));
+
+        // Khôi phục dữ liệu input fields
+        setCBayRow((prev) => ({
+          ...prev,
+          [bayAmount]: tempData.cBayRow,
+        }));
+        setCBayTier((prev) => ({
+          ...prev,
+          [bayAmount]: tempData.cBayTier,
+        }));
+        setCBayHamRow((prev) => ({
+          ...prev,
+          [bayAmount]: tempData.cBayHamRow,
+        }));
+        setCBayHamTier((prev) => ({
+          ...prev,
+          [bayAmount]: tempData.cBayHamTier,
+        }));
+      } else {
+        setSelectedDivs(new Set());
+        setBlockedDivs(new Set());
+        setDangeredDivs(new Set());
+        setHighedDivs(new Set());
+        setSnowedDivs(new Set());
+
+        // Reset dữ liệu input fields
+        setCBayRow((prev) => ({
+          ...prev,
+          [bayAmount]: {},
+        }));
+        setCBayTier((prev) => ({
+          ...prev,
+          [bayAmount]: {},
+        }));
+        setCBayHamRow((prev) => ({
+          ...prev,
+          [bayAmount]: {},
+        }));
+        setCBayHamTier((prev) => ({
+          ...prev,
+          [bayAmount]: {},
+        }));
+      }
+    },
+    [bayTempData]
+  );
+
+  // Lưu dữ liệu tạm thời khi có thay đổi
+  useEffect(() => {
+    if (selectedBay) {
+      saveCurrentBayTempData();
+    }
+  }, [
+    selectedDivs,
+    blockedDivs,
+    dangeredDivs,
+    highedDivs,
+    snowedDivs,
+    selectedBay,
+    saveCurrentBayTempData,
+  ]);
+
+  // Lưu dữ liệu input fields khi có thay đổi
+  useEffect(() => {
+    if (selectedBay) {
+      saveCurrentBayTempData();
+    }
+  }, [
+    cBayRow,
+    cBayTier,
+    cBayHamRow,
+    cBayHamTier,
+    selectedBay,
+    saveCurrentBayTempData,
+  ]);
+
+  // Fetch bay detail khi cần thiết
+  useEffect(() => {
+    // Chỉ fetch khi cần thiết và không đang loading
+    if (selectedBay && !isLoadingBay && shipData.shipData?.shipCD) {
+      // Kiểm tra xem dữ liệu đã có sẵn chưa
+      const existingData = shipDesignData.filter(
+        (data) => data.cBay === selectedBay
+      );
+
+      // Kiểm tra xem bay có dữ liệu tạm thời không
+      const hasTempData = bayTempData[selectedBay];
+
+      // Chỉ fetch nếu chưa có dữ liệu, chưa được load và không có dữ liệu tạm thời
+      if (
+        existingData.length === 0 &&
+        !loadedBays.includes(selectedBay) &&
+        !hasTempData
+      ) {
+        fetchBayDetail(selectedBay);
+      }
+    }
+  }, [
+    selectedBay,
+    shipCD,
+    shipData.shipData?.shipCD,
+    bayTempData,
+    isLoadingBay,
+    shipDesignData,
+    loadedBays,
+    fetchBayDetail,
+  ]);
+
   return (
-    <>
+    <div className="ship-design-container">
       <LayoutContent
         layoutType={5}
         content1={
@@ -1908,7 +2605,6 @@ function ShipDesign() {
             onRefreshBayData={fetchShipDesign}
             printVersion={printVersion}
             // Pass current unsaved shipDesignData so print reflects latest edits
-            bayDesignOverride={shipDesignData as any}
           />
         }
         content2={
@@ -1951,26 +2647,35 @@ function ShipDesign() {
                           {Array.from({ length: data.row }).map(
                             (_, rowIndex) => {
                               const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                              const isTempSelected = tempSelectedDivs.has(key);
+                              const isBlocked = blockedDivs.has(key);
+                              const isSelected = selectedDivs.has(key);
+                              const isDangered = dangeredDivs.has(key);
+                              const isHighed = highedDivs.has(key);
+                              const isSnowed = snowedDivs.has(key);
+
                               return (
                                 <div
                                   key={rowIndex}
-                                  onMouseDown={() => handleMouseDown(key)}
+                                  onMouseDown={(e) => handleMouseDown(key, e)}
                                   onMouseMove={() => handleMouseMove(key)}
                                   onMouseUp={handleMouseUp}
                                   className={`item1 ${
-                                    tempSelectedDivs.has(key)
+                                    isTempSelected
                                       ? `temp-selected ${
-                                          isDelete ? "delete-active" : ""
+                                          isDelete || isRightMouseDown
+                                            ? "delete-active"
+                                            : ""
                                         }` // Vùng tạm thời
-                                      : blockedDivs.has(key)
+                                      : isBlocked
                                       ? "blocked"
-                                      : selectedDivs.has(key)
+                                      : isSelected
                                       ? "selected"
-                                      : dangeredDivs.has(key)
+                                      : isDangered
                                       ? "danger"
-                                      : highedDivs.has(key)
+                                      : isHighed
                                       ? "high"
-                                      : snowedDivs.has(key)
+                                      : isSnowed
                                       ? "snow"
                                       : ""
                                   }`}
@@ -2046,12 +2751,16 @@ function ShipDesign() {
                             return (
                               <div
                                 key={rowIndex}
-                                onMouseDown={() => handleMouseDown(key)}
+                                onMouseDown={(e) => handleMouseDown(key, e)}
                                 onMouseMove={() => handleMouseMove(key)}
                                 onMouseUp={handleMouseUp}
                                 className={`nap_ham ${
                                   tempSelectedDivs.has(key)
-                                    ? "temp-selected"
+                                    ? `temp-selected ${
+                                        isDelete || isRightMouseDown
+                                          ? "delete-active"
+                                          : ""
+                                      }`
                                     : blockedDivs.has(key)
                                     ? "blocked"
                                     : selectedDivs.has(key)
@@ -2079,29 +2788,41 @@ function ShipDesign() {
                             {Array.from({ length: dataHam.rowHam }).map(
                               (_, rowIndex) => {
                                 const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+                                const isTempSelected =
+                                  tempSelectedDivs.has(key);
+                                const isBlocked = blockedDivs.has(key);
+                                const isSelected = selectedDivs.has(key);
+                                const isDangered = dangeredDivs.has(key);
+                                const isHighed = highedDivs.has(key);
+                                const isSnowed = snowedDivs.has(key);
+
+                                // Log debug cho ô quan trọng (ví dụ: ô đầu tiên của mỗi tier)
+
                                 return (
                                   <div
                                     key={rowIndex}
                                     // onClick={() =>
                                     //   handleDivClick(tierIndex, rowIndex, "ham")
                                     // }
-                                    onMouseDown={() => handleMouseDown(key)}
+                                    onMouseDown={(e) => handleMouseDown(key, e)}
                                     onMouseMove={() => handleMouseMove(key)}
                                     onMouseUp={handleMouseUp}
                                     className={`item1 ${
-                                      tempSelectedDivs.has(key)
+                                      isTempSelected
                                         ? `temp-selected ${
-                                            isDelete ? "delete-active" : ""
+                                            isDelete || isRightMouseDown
+                                              ? "delete-active"
+                                              : ""
                                           }` // Vùng tạm thời
-                                        : blockedDivs.has(key)
+                                        : isBlocked
                                         ? "blocked"
-                                        : selectedDivs.has(key)
+                                        : isSelected
                                         ? "selected"
-                                        : dangeredDivs.has(key)
+                                        : isDangered
                                         ? "danger"
-                                        : highedDivs.has(key)
+                                        : isHighed
                                         ? "high"
-                                        : snowedDivs.has(key)
+                                        : isSnowed
                                         ? "snow"
                                         : ""
                                     }`}
@@ -2198,7 +2919,7 @@ function ShipDesign() {
         onConfirm={handlePasteToBays}
         availableBays={dataBay.map((bay) => bay.bayAmount)}
       />
-    </>
+    </div>
   );
 }
 

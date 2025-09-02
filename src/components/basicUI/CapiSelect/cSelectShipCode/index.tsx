@@ -74,8 +74,9 @@ const CSelectShipCode: React.FC<AutoCompleteShipProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onChange={(val) => {
-          onChange?.(val);
-          setIsLabelFloating(!!val);
+          const upperCaseVal = val.toUpperCase();
+          onChange?.(upperCaseVal);
+          setIsLabelFloating(!!upperCaseVal);
         }}
         onSelect={(val) => {
           const selectedShip = shipData.find((ship) => ship.shipCD === val);

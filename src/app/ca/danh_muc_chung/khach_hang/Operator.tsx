@@ -2,8 +2,12 @@
 "use client";
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -17,6 +21,7 @@ import {
   getCustomer,
   updateCustomer,
 } from "@/services/ca/api";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
@@ -36,7 +41,6 @@ import React, {
   useState,
 } from "react";
 import { useSelector } from "react-redux";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -59,7 +63,8 @@ const Operator: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -129,7 +134,9 @@ const Operator: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -162,7 +169,7 @@ const Operator: React.FC = () => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -343,7 +350,15 @@ const Operator: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) {
@@ -605,37 +620,30 @@ const Operator: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              onSelectionChanged={onSelectionChanged}
-              maxRowsVisible={20}
-              columnFlex={columnFlex}
-              loading={loading}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onDelete: deleteRow,
-                onSave: onSave,
-                rowSelected,
-                showAddRowsModal: true,
-                modalInitialCount: 1,
-                onModalOk: handleModalOk,
-              }}
-            />
-          </>
-        }
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        onCellValueChanged={onCellValueChanged}
+        gridRef={gridRef}
+        onSelectionChanged={onSelectionChanged}
+        maxRowsVisible={13}
+        columnFlex={columnFlex}
+        loading={loading}
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          onDelete: deleteRow,
+          onSave: onSave,
+          rowSelected,
+          showAddRowsModal: true,
+          modalInitialCount: 1,
+          onModalOk: handleModalOk,
+        }}
       />
     </div>
   );
