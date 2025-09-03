@@ -92,6 +92,7 @@ export default function LenhCapCongRong() {
         weight: it.cmdWeight || "",
         commodityType: it.cargoTypeName || it.cargoType || "",
         remark: it.remark || "",
+        cjModeName: it.cjModeName || "",
       })),
     };
   }, []);
@@ -143,6 +144,7 @@ export default function LenhCapCongRong() {
         note: it.remark || "",
         seal: it.sealNo || "",
         position: it.yardPosition || "",
+        cjModeName: it.cjModeName || "",
       })),
       nguoiPhatHanh: f.nameDd || "",
     };

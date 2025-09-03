@@ -18,6 +18,7 @@ interface ContainerLiftInfo {
   note: string;
   seal: string;
   position: string;
+  cjModeName: string;
 }
 
 interface OrderLiftData {
@@ -411,6 +412,7 @@ const TemplateOrderLift = React.forwardRef<
             <th>Note</th>
             <th>SEAL</th>
             <th>POSITION</th>
+            <th>Tác nghiệp</th>
           </tr>
         </thead>
         <tbody>
@@ -428,6 +430,7 @@ const TemplateOrderLift = React.forwardRef<
               <td>{container.note}</td>
               <td>{container.seal}</td>
               <td>{container.position}</td>
+              <td>{container.cjModeName}</td>
             </tr>
           ))}
         </tbody>
