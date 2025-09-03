@@ -40,6 +40,19 @@ export const getContainerDataBooking = (
   return api.get(url);
 };
 
+// Get container data for extension orders
+export const getContainerDataExtension = (
+  searchFilter: SearchFilter[] = [],
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/thu-tuc/gia-han-lenh/container-list${queryString}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};
+
 export const getDTTT = (searchFilter: SearchFilter[] = [], params?: string) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/category/find-payers${queryString}`;

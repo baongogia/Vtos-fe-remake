@@ -1284,6 +1284,42 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: billing("dang_ky_booking"),
       },
       {
+        menu: "/billing/thu_tuc/lenh_dich_vu",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_dich_vu"),
+      },
+      {
+        menu: "/billing/thu_tuc/lenh_dong_hang_container",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_dong_hang_container"),
+      },
+      {
+        menu: "/billing/thu_tuc/lenh_rut_hang_container",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("lenh_rut_hang_container"),
+      },
+      {
+        menu: "/billing/thu_tuc/truy_van_thong_tin_lenh",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("truy_van_thong_tin_lenh"),
+      },
+      {
+        menu: "/billing/thu_tuc/gia_han_lenh",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("gia_han_lenh"),
+      },
+      {
+        menu: "/billing/thu_tuc/cap_nhat_thong_tin_lenh",
+        moduleName: billing("billing"),
+        category: billing("title_group_1"),
+        subCategoryName: billing("cap_nhat_thong_tin_lenh"),
+      },
+      {
         menu: "/billing/hop_dong_bieu_cuoc/ma_bieu_cuoc",
         moduleName: billing("billing"),
         category: billing("title_group_3"),
@@ -1753,7 +1789,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         style={{ maxWidth: "1200px" }}
         centered
       >
-        <ChooseCategory />
+        <ChooseCategory openCategory={false} />
       </Modal>
       {isShipModalOpen && shipModalType === "DefinitionChooseShip" && (
         <DefinitionChooseShip
