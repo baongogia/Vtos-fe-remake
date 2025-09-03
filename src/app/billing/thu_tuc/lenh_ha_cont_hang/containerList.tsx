@@ -527,7 +527,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             }
 
             const isoSztp = res.data.data[0]?.isoSztp || "";
-            updateRowDataAndTrackChanges(itemId, id, { isoSztp });
+            const cmdWeight = newValue.toString().startsWith("2") ? 2.3 : 4;
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp, cmdWeight });
             setValidationErrors((prev) =>
               prev.filter((error) => error !== "localSztp")
             );
