@@ -103,6 +103,11 @@ interface AgGridComponentProps {
   onFillChanges?: (
     changes: { id: string; data: Record<string, any> }[]
   ) => void; // Prop để xử lý fill operation
+  // Infinite scroll props
+  enableInfiniteScroll?: boolean; // Bật tính năng infinite scroll
+  onLoadMore?: (currentPage: number, pageSize: number) => void; // Callback khi cần load thêm dữ liệu
+  hasMore?: boolean; // Có còn dữ liệu để load thêm hay không
+  infiniteScrollThreshold?: number; // Khoảng cách từ cuối để trigger load more (default: 100px)
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -149,6 +154,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onQuicksearch,
   total,
   onFillChanges,
+  // Infinite scroll props
+  enableInfiniteScroll = false,
+  onLoadMore,
+  hasMore = false,
+  infiniteScrollThreshold = 100,
 }) => {
   const t = useTranslations("AgGridComponent");
   const gridWrapperRef = useRef<HTMLDivElement>(null);
@@ -168,6 +178,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const [currentPage, setCurrentPage] = useState(paginationCurrentPage);
   const [pageSize, setPageSize] = useState(paginationPageSize);
 
+  // Infinite scroll states
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [maxReachedPage, setMaxReachedPage] = useState(paginationCurrentPage); // Track highest page reached
+
   // Sync internal state with props when they change
   useEffect(() => {
     setCurrentPage(paginationCurrentPage);
@@ -176,6 +190,18 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   useEffect(() => {
     setPageSize(paginationPageSize);
   }, [paginationPageSize]);
+
+  useEffect(() => {
+    setMaxReachedPage(Math.max(maxReachedPage, paginationCurrentPage));
+  }, [paginationCurrentPage, maxReachedPage]);
+
+  // Reset infinite scroll when data changes
+  useEffect(() => {
+    if (enableInfiniteScroll) {
+      setMaxReachedPage(1);
+      setIsLoadingMore(false);
+    }
+  }, [rowData, filteredData, isFiltered, enableInfiniteScroll]);
 
   // Fill handle states
   const [fillHandleVisible, setFillHandleVisible] = useState(false);
@@ -1467,6 +1493,55 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     }
   }, [fillHandleVisible]);
 
+  // Hàm xử lý infinite scroll
+  const handleInfiniteScroll = useCallback(() => {
+    if (
+      !enableInfiniteScroll ||
+      !gridRef.current?.api ||
+      !onLoadMore ||
+      !hasMore ||
+      isLoadingMore
+    ) {
+      return;
+    }
+
+    // Lấy viewport của grid
+    const gridViewport =
+      gridWrapperRef.current?.querySelector(".ag-body-viewport");
+    if (!gridViewport) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = gridViewport;
+    const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+
+    // Kiểm tra xem có gần cuối không (dựa trên threshold)
+    if (distanceFromBottom <= infiniteScrollThreshold) {
+      // Tính trang tiếp theo dựa trên total
+      const totalPages = total ? Math.ceil(total / pageSize) : 1;
+      const nextPage = maxReachedPage + 1;
+
+      if (nextPage <= totalPages) {
+        setIsLoadingMore(true);
+        setMaxReachedPage(nextPage);
+        onLoadMore(nextPage, pageSize);
+
+        // Reset loading state sau 1 giây (có thể tùy chỉnh)
+        setTimeout(() => {
+          setIsLoadingMore(false);
+        }, 1000);
+      }
+    }
+  }, [
+    enableInfiniteScroll,
+    onLoadMore,
+    hasMore,
+    isLoadingMore,
+    infiniteScrollThreshold,
+    total,
+    pageSize,
+    maxReachedPage,
+    gridRef,
+  ]);
+
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
@@ -1511,6 +1586,21 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       };
     }
   }, [isDraggingFill, isSelecting, handleGlobalMouseMove]);
+
+  // useEffect cho infinite scroll
+  useEffect(() => {
+    if (!enableInfiniteScroll) return;
+
+    const gridViewport =
+      gridWrapperRef.current?.querySelector(".ag-body-viewport");
+    if (!gridViewport) return;
+
+    gridViewport.addEventListener("scroll", handleInfiniteScroll);
+
+    return () => {
+      gridViewport.removeEventListener("scroll", handleInfiniteScroll);
+    };
+  }, [enableInfiniteScroll, handleInfiniteScroll]);
 
   const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
@@ -1884,6 +1974,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Tính toán dữ liệu hiển thị theo trang
   const pagedData = useMemo(() => {
     const data = isFiltered ? filteredData : rowData;
+
+    // Infinite scroll mode: chỉ khi có onLoadMore callback, hiển thị tất cả dữ liệu từ trang 1 đến maxReachedPage
+    // Nếu không có onLoadMore thì hoạt động như pagination bình thường
+    if (enableInfiniteScroll && onLoadMore && !onChangePage) {
+      const maxItems = maxReachedPage * pageSize;
+      return data.slice(0, maxItems);
+    }
+
     // Chỉ slice data khi không có onChangePage callback (client-side pagination)
     // Nếu có onChangePage callback thì server đã xử lý pagination rồi
     if (pagination && !onChangePage) {
@@ -1900,6 +1998,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     currentPage,
     pageSize,
     onChangePage,
+    enableInfiniteScroll,
+    onLoadMore,
+    maxReachedPage,
   ]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
@@ -2092,6 +2193,40 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           // BỎ các prop liên quan đến pagination của AgGrid
         />
 
+        {/* Infinite Scroll Loading Indicator */}
+        {enableInfiniteScroll && isLoadingMore && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: "10px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              backgroundColor: "rgba(255, 255, 255, 0.9)",
+              padding: "10px 20px",
+              borderRadius: "4px",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+              fontSize: "14px",
+              color: "#666",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              zIndex: 1000,
+            }}
+          >
+            <div
+              style={{
+                width: "16px",
+                height: "16px",
+                border: "2px solid #f3f3f3",
+                borderTop: "2px solid #1890ff",
+                borderRadius: "50%",
+                animation: "spin 1s linear infinite",
+              }}
+            />
+            Đang tải thêm dữ liệu...
+          </div>
+        )}
+
         {/* Fill Handle */}
         {fillHandleVisible && (
           <div
@@ -2162,7 +2297,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           )}
         </div>
 
-        {pagination && (
+        {pagination && !enableInfiniteScroll && (
           <Pagination
             current={currentPage}
             pageSize={pageSize}
@@ -2196,7 +2331,27 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             }
           />
         )}
-        {!pagination && (
+
+        {/* Infinite Scroll Info */}
+        {enableInfiniteScroll && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              fontSize: "14px",
+              color: "#666",
+            }}
+          >
+            <div>
+              {`Hiển thị: ${pagedData.length}`}
+              {total && ` / ${total} tổng`}
+              {hasMore && ` (cuộn để tải thêm)`}
+            </div>
+          </div>
+        )}
+
+        {!pagination && !enableInfiniteScroll && (
           <div>
             {(() => {
               const resolvedTotal =

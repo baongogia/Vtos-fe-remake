@@ -36,6 +36,17 @@
   .ag-icon {
     color: #fff !important;
   }
+
+  // Infinite scroll loading animation
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
   // .stt-column {
   //   background-color: #1872ce !important; // Default background color for STT column
   // }

@@ -91,8 +91,7 @@ const ProductManifest: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [currentPage, setCurrentPage] = useState(1);
-  const defaultPageSize = 20;
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const defaultPageSize = 1000;
   const [total, setTotal] = useState(0);
   const [params, setParams] = useState<string | undefined>(undefined);
   const [isJustSaved, setIsJustSaved] = useState(false); // Flag để track trạng thái vừa lưu
@@ -238,7 +237,8 @@ const ProductManifest: React.FC = () => {
       params?: string,
       selectedShipKey?: string,
       blNo?: string,
-      fpod?: string
+      fpod?: string,
+      isLoadMore: boolean = false // Thêm parameter để phân biệt load more
     ) => {
       if (!selectedShipKey) {
         showWarning(mes("warning.selectShipFirst"));
@@ -292,18 +292,55 @@ const ProductManifest: React.FC = () => {
 
         // Tính toán quantity dựa trên blNo
         const blNoCounts: Record<string, number> = {};
-        allData.forEach((item: dtoMnfLd) => {
-          if (item.blNo) {
-            blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-          }
-        });
+
+        // Nếu là load more, cần tính quantity dựa trên cả dữ liệu cũ và mới
+        if (isLoadMore) {
+          // Lấy tất cả blNo từ dữ liệu hiện tại
+          const existingBlNos = new Set<string>();
+          setRowData((prevData) => {
+            prevData.forEach((item: dtoMnfLd) => {
+              if (item.blNo) {
+                blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+                existingBlNos.add(item.blNo);
+              }
+            });
+            return prevData;
+          });
+
+          // Thêm count từ dữ liệu mới
+          allData.forEach((item: dtoMnfLd) => {
+            if (item.blNo) {
+              blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+            }
+          });
+        } else {
+          // Nếu không phải load more, tính như bình thường
+          allData.forEach((item: dtoMnfLd) => {
+            if (item.blNo) {
+              blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+            }
+          });
+        }
 
         // Map data to include quantity based on blNo counts
         const data = allData.map((item: dtoMnfLd) => ({
           ...item,
           quantity: item.blNo ? blNoCounts[item.blNo] : 0,
         }));
-        setRowData(data);
+
+        // Nếu là load more thì append dữ liệu, nếu không thì thay thế
+        if (isLoadMore) {
+          setRowData((prevData) => {
+            // Cập nhật lại quantity cho dữ liệu cũ với blNo counts mới
+            const updatedPrevData = prevData.map((item) => ({
+              ...item,
+              quantity: item.blNo ? blNoCounts[item.blNo] : 0,
+            }));
+            return [...updatedPrevData, ...data];
+          });
+        } else {
+          setRowData(data);
+        }
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
             showWarning(mes("nofind")); // Không tìm thấy
@@ -325,16 +362,38 @@ const ProductManifest: React.FC = () => {
     },
     [mes]
   );
+  const handleLoadMore = async (nextPage: number, pageSize: number) => {
+    setLoading(true);
+    try {
+      await fetchDataCus(
+        nextPage,
+        pageSize,
+        params,
+        selectedShipKey,
+        form.getFieldValue("blNo"),
+        form.getFieldValue("fpod"),
+        true // Đánh dấu đây là load more
+      );
+
+      setCurrentPage(nextPage);
+    } catch (error) {
+      console.error("Lỗi khi load thêm dữ liệu:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const onFinish = (values: FormValues) => {
     isActionRef.current = "";
+    setCurrentPage(1); // Reset về trang 1 khi search mới
     fetchDataCus(
-      currentPage,
-      pageSize,
+      1, // Bắt đầu từ trang 1
+      defaultPageSize,
       params,
       selectedShipKey,
       values.blNo,
-      values.fpod
+      values.fpod,
+      false // Không phải load more, là search mới
     );
   };
 
@@ -342,6 +401,8 @@ const ProductManifest: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip.shipKey);
     setSelectedShipData(selectedShip);
+    setCurrentPage(1); // Reset về trang 1 khi chọn ship mới
+    setRowData([]); // Clear dữ liệu cũ khi chọn ship mới
   };
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
@@ -1333,7 +1394,7 @@ const ProductManifest: React.FC = () => {
     editedRows,
     changedValues,
     currentPage,
-    pageSize,
+    defaultPageSize,
     params,
     selectedShipKey,
     validateRowData,
@@ -1572,7 +1633,7 @@ const ProductManifest: React.FC = () => {
 
         // Chỉ fetch khi có selectedShipKey
         if (selectedShipKey) {
-          fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+          fetchDataCus(currentPage, defaultPageSize, params, selectedShipKey);
         }
       } catch (error: any) {
         const errorMessage =
@@ -1590,7 +1651,7 @@ const ProductManifest: React.FC = () => {
     changedValues,
     duplicateCusIDs,
     currentPage,
-    pageSize,
+    defaultPageSize,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -2040,7 +2101,7 @@ const ProductManifest: React.FC = () => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchDataCus(currentPage, pageSize, params, selectedShipKey);
+        fetchDataCus(currentPage, defaultPageSize, params, selectedShipKey);
         form.resetFields();
         store.dispatch(clearAllItemErrors());
       }
@@ -2088,15 +2149,18 @@ const ProductManifest: React.FC = () => {
       filterValues: string | "",
       paginationSize: number
     ) => {
+      setCurrentPage(1); // Reset về trang 1 khi search
+
       if (!searchText && !filterValues) {
         setParams(undefined);
         fetchDataCus(
-          currentPage,
+          1, // Bắt đầu từ trang 1
           paginationSize,
           undefined,
           selectedShipKey,
           form.getFieldValue("blNo"),
-          form.getFieldValue("fpod")
+          form.getFieldValue("fpod"),
+          false // Không phải load more
         );
         return;
       }
@@ -2108,12 +2172,13 @@ const ProductManifest: React.FC = () => {
       );
       setParams(params);
       fetchDataCus(
-        currentPage,
+        1, // Bắt đầu từ trang 1
         paginationSize,
         params,
         selectedShipKey,
         form.getFieldValue("blNo"),
-        form.getFieldValue("fpod")
+        form.getFieldValue("fpod"),
+        false // Không phải load more
       );
     },
     [selectedShipKey]
@@ -2227,22 +2292,13 @@ const ProductManifest: React.FC = () => {
                   : "Mẫu-lược-khai-hàng-hóa"
               }
               importComponent={importExcelComponent}
-              pagination={true}
+              enableInfiniteScroll={true}
+              onLoadMore={handleLoadMore}
+              hasMore={rowData.length < total} // Kiểm tra còn dữ liệu để load
+              infiniteScrollThreshold={100} // Khoảng cách từ cuối để trigger (px)
               total={total}
-              paginationPageSize={pageSize}
+              paginationPageSize={defaultPageSize}
               paginationCurrentPage={currentPage}
-              onChangePage={(currentPage, pageSize) => {
-                setCurrentPage(currentPage);
-                setPageSize(pageSize);
-                fetchDataCus(
-                  currentPage,
-                  pageSize,
-                  params,
-                  selectedShipKey,
-                  form.getFieldValue("blNo"),
-                  form.getFieldValue("fpod")
-                );
-              }}
               onQuicksearch={handleQuicksearch}
               onFillChanges={fillChangesHandler}
               showSearch={true}

@@ -63,7 +63,6 @@ const validationErrorsSlice = createSlice({
       action: PayloadAction<{ itemId: string; error: ErrorItem }>
     ) => {
       const { itemId, error } = action.payload;
-      console.log(state);
 
       // Find if this item already has errors
       const itemIndex = state.itemErrors.findIndex(
