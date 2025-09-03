@@ -2042,72 +2042,75 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   return (
     <div>
-      {/* Add header with search and action buttons */}
-      <div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "10px",
-            alignItems: "top",
-          }}
-        >
+      {showSearch || showActionButtons ? (
+        <div>
           <div
             style={{
               display: "flex",
-              justifyContent: "left",
+              justifyContent: "space-between",
               gap: "10px",
-              marginBottom: `${showActionButtons ? "0px" : "10px"}`,
+              alignItems: "top",
             }}
           >
-            {showSearch && (
-              <InputSearch
-                // id="filter-text-box"
-                placeholder={t("search")}
-                {...inputSearchProps}
-                isFiltered={isFiltered}
-                onFilterClick={handleOpenFilterModal}
-                enableFilterButton={enableFilter}
-                onInputValueChange={(setValue: string) => {
-                  setSearchText(setValue);
-                }}
-                // onResetFilter={handleResetFilters}
-                filterCount={selectedFilterColumns.length}
-              />
-            )}
-            {isFiltered && filterValues && (
-              <div
-                className="filter-summary-container"
-                onClick={handleResetFilters}
-              >
-                <Tooltip title={filterValues} placement="bottom">
-                  <div className="filter-summary">
-                    <strong
-                      className="filter-text"
-                      style={{ cursor: "pointer" }}
-                    >
-                      {t("Filteredby")}:{" "}
-                    </strong>
-                    <strong
-                      className="remove-filter"
-                      style={{ cursor: "pointer" }}
-                    >
-                      {t("Removefilter")}
-                    </strong>
-                    <span>
-                      {filterValues.length > 100
-                        ? `${filterValues.substring(0, 50)}...`
-                        : filterValues}
-                    </span>
-                  </div>
-                </Tooltip>
-              </div>
-            )}
-          </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "left",
+                gap: "10px",
+                marginBottom: `${showActionButtons ? "0px" : "10px"}`,
+              }}
+            >
+              {showSearch && (
+                <InputSearch
+                  // id="filter-text-box"
+                  placeholder={t("search")}
+                  {...inputSearchProps}
+                  isFiltered={isFiltered}
+                  onFilterClick={handleOpenFilterModal}
+                  enableFilterButton={enableFilter}
+                  onInputValueChange={(setValue: string) => {
+                    setSearchText(setValue);
+                  }}
+                  // onResetFilter={handleResetFilters}
+                  filterCount={selectedFilterColumns.length}
+                />
+              )}
+              {isFiltered && filterValues && (
+                <div
+                  className="filter-summary-container"
+                  onClick={handleResetFilters}
+                >
+                  <Tooltip title={filterValues} placement="bottom">
+                    <div className="filter-summary">
+                      <strong
+                        className="filter-text"
+                        style={{ cursor: "pointer" }}
+                      >
+                        {t("Filteredby")}:{" "}
+                      </strong>
+                      <strong
+                        className="remove-filter"
+                        style={{ cursor: "pointer" }}
+                      >
+                        {t("Removefilter")}
+                      </strong>
+                      <span>
+                        {filterValues.length > 100
+                          ? `${filterValues.substring(0, 50)}...`
+                          : filterValues}
+                      </span>
+                    </div>
+                  </Tooltip>
+                </div>
+              )}
+            </div>
 
-          {showActionButtons && <ActionButtons {...actionButtonsProps} />}
+            {showActionButtons && <ActionButtons {...actionButtonsProps} />}
+          </div>
         </div>
-      </div>
+      ) : (
+        ""
+      )}
 
       <div
         ref={gridWrapperRef}
