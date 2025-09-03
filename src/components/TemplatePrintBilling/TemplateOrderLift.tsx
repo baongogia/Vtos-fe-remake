@@ -74,7 +74,6 @@ const TemplateOrderLift = React.forwardRef<
   const {
     soLenhGiaoNhan = "",
     soBillBooking = "",
-    phuongAn = "",
     kieuThanhToan = "",
     hangKhaiThac = "",
     ngay = "",
@@ -152,7 +151,7 @@ const TemplateOrderLift = React.forwardRef<
           </div>
           <div className="form-field">
             <span className="field-label">Phương án:</span>
-            <span className="field-value">{phuongAn}</span>
+            <span className="field-value">{containers[0].cjModeName}</span>
           </div>
           <div className="form-field">
             <span className="field-label">Kiểu thanh toán:</span>

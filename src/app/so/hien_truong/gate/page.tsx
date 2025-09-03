@@ -787,6 +787,12 @@ export default function Page() {
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
               ? "Trả rỗng"
+              : currentDetail.cjModeCd === "LAYN"
+              ? "Lấy nguyên"
+              : currentDetail.cjModeCd === "CAPR"
+              ? "Cấp rỗng"
+              : currentDetail.cjModeCd === "XGTH"
+              ? "Xuất giao thẳng"
               : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",
