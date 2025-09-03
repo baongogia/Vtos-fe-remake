@@ -1423,8 +1423,14 @@ const ProductManifest: React.FC = () => {
 
       const updatedRows = editedRows.filter((row) => {
         if (row.id) {
-          updatedRowIds.add(row.id);
-          return true;
+          // Chỉ lấy những row có id nằm trong changedValues
+          const isInChangedValues = changedValues.some(
+            (change) => change.id === row.id
+          );
+          if (isInChangedValues) {
+            updatedRowIds.add(row.id);
+            return true;
+          }
         }
         return false;
       });

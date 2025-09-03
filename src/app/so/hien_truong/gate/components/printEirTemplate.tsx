@@ -216,7 +216,19 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Phương án:</span>{" "}
-                <span className="value">{cjModeCd}</span>
+                <span className="value">
+                  {cjModeCd === "TRAR"
+                    ? "Trả rỗng"
+                    : cjModeCd === "HBAI"
+                    ? "Hạ bãi"
+                    : cjModeCd === "XGTH"
+                    ? "Xuất giao thẳng"
+                    : cjModeCd === "LAYN"
+                    ? "Lấy nguyên"
+                    : cjModeCd === "CAPR"
+                    ? "Cấp rỗng"
+                    : ""}
+                </span>
               </div>
               <div className="field-sublabel">
                 <em>DeliveryMode:</em>

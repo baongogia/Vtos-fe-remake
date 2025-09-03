@@ -9,6 +9,7 @@ export interface PrintOrderItem {
   personalId: string | null;
   nameDd: string | null;
   cjModeCd: string | null;
+  cjModeName: string | null;
   issueDate: string | null;
   expDate: string | null;
   note: string | null;
