@@ -18,6 +18,18 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false, // Bỏ qua kiểm tra serializable nếu có warning
+      immutableCheck: {
+        // Disable immutableCheck for specific actions that handle large state
+        warnAfter: 128, // Increase warning threshold from 32ms to 128ms
+        ignoredActions: [
+          'validationErrors/addItemError',
+          'validationErrors/removeItemError', 
+          'validationErrors/clearAllItemErrors',
+          'persist/PERSIST',
+          'persist/REHYDRATE',
+        ],
+        ignoredPaths: ['validationErrors.itemErrors'], // Skip checking this path
+      },
     }),
 });
 

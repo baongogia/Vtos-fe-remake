@@ -263,6 +263,7 @@ export default function UnloadCont() {
         weight: it.cmdWeight || "",
         commodityType: it.cargoTypeName || it.cargoType || "",
         remark: it.remark || "",
+        cjModeName: it.cjModeName || "",
       })),
     };
   }, []);
@@ -314,6 +315,7 @@ export default function UnloadCont() {
         note: it.remark || "",
         seal: it.sealNo || "",
         position: it.yardPosition || "",
+        cjModeName: it.cjModeName || "",
       })),
       nguoiPhatHanh: f.nameDd || "",
     };

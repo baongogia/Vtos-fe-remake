@@ -754,6 +754,7 @@ export default function Page() {
         ? dayjs(currentDetail.romoocDate).toISOString()
         : dayjs().toISOString(),
       driverPhoneNo: containerDetailSelected?.driverPhoneNo,
+      vgm: currentDetail.vgm === "1" ? true : false,
     };
 
     try {
