@@ -14,6 +14,7 @@ interface ContainerInfo {
   weight: string;
   commodityType: string;
   remark: string;
+  cjModeName: string;
 }
 
 interface OrderData {
@@ -329,6 +330,11 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <br />
                 <em>Notes</em>
               </th>
+              <th className="col-remark">
+                Tác nghiệp
+                <br />
+                <em>Delivery Mode</em>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -341,6 +347,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <td>{container.weight}</td>
                 <td>{container.commodityType}</td>
                 <td>{container.remark}</td>
+                <td>{container.cjModeName}</td>
               </tr>
             ))}
           </tbody>
