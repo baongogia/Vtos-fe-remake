@@ -6,9 +6,18 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Form } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./gancau.scss";
-import { dtoAllocation, dtoAllocationRequest } from "@/model/ship/ke-hoach/Allocation";
+import {
+  dtoAllocation,
+  dtoAllocationRequest,
+} from "@/model/ship/ke-hoach/Allocation";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { getAllocation, createAllocation } from "@/services/ship-planning/api";
@@ -17,16 +26,20 @@ import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface AllocationProps {
   setIsAllocation: (value: boolean) => void;
+  refreshKey?: number; // Add refresh key to force refetch
 }
 
-const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
+const Allocation2: React.FC<AllocationProps> = ({
+  setIsAllocation,
+  refreshKey,
+}) => {
   const t = useTranslations("Allocation2");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoAllocation[]>([]);
   const [form] = Form.useForm();
   const { shipData } = useSelector(selectShipData);
-  const [inBound, setInBound] = useState(false);
+  const [inBound, setInBound] = useState(true); // Default to "vào trong"
   const [outBound, setOutBound] = useState(false);
 
   const fetchData = useCallback(
@@ -46,7 +59,17 @@ const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
   // Fetch dữ liệu khi thay đổi giá trị checkbox
   useEffect(() => {
     fetchData(inBound, outBound);
-  }, [shipData?.shipKey, inBound, outBound]);
+  }, [shipData?.shipKey, inBound, outBound, fetchData]);
+
+  // Refetch data when component mounts or when setIsAllocation changes
+  useEffect(() => {
+    fetchData(inBound, outBound);
+  }, [fetchData, inBound, outBound]);
+
+  // Force refetch when component key changes (tab switch) or refreshKey changes
+  useEffect(() => {
+    fetchData(inBound, outBound);
+  }, [refreshKey, fetchData, inBound, outBound]);
 
   const handleCheckChange = (type: "inBound" | "outBound") => {
     if (type === "inBound") {
@@ -132,19 +155,33 @@ const Allocation2: React.FC<AllocationProps> = ({ setIsAllocation}) => {
           }}
         >
           <div style={{ display: "flex", gap: "30px" }}>
-            <CcheckBox value={inBound} checked={inBound} onChange={() => handleCheckChange("inBound")}>
+            <CcheckBox
+              value={inBound}
+              checked={inBound}
+              onChange={() => handleCheckChange("inBound")}
+            >
               {t("inbound")}
             </CcheckBox>
-            <CcheckBox value={outBound} checked={outBound} onChange={() => handleCheckChange("outBound")}>
+            <CcheckBox
+              value={outBound}
+              checked={outBound}
+              onChange={() => handleCheckChange("outBound")}
+            >
               {t("outbound")}
             </CcheckBox>
           </div>
           <Cbutton onClick={handleAllocation}>{t("allocated")}</Cbutton>
         </div>
       </Form>
-      <AgGridComponent rowData={rowData} columnDefs={columnDefs} gridRef={gridRef} maxRowsVisible={5} columnFlex={1} />
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        gridRef={gridRef}
+        maxRowsVisible={5}
+        columnFlex={1}
+      />
     </div>
   );
-}
+};
 
 export default Allocation2;

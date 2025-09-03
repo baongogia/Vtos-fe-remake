@@ -37,6 +37,10 @@ interface ModuleGroup {
   modules: Module[];
 }
 
+interface ChooseCategoryProps {
+  openCategory: boolean;
+}
+
 const deleteCookie = (cookieName: string) => {
   document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 };
@@ -50,7 +54,7 @@ const ModuleDivider = ({ title }: { title: string }) => (
   </div>
 );
 
-const ChooseCategory = () => {
+const ChooseCategory = ({ openCategory }: ChooseCategoryProps) => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
@@ -335,71 +339,77 @@ const ChooseCategory = () => {
   };
 
   return (
-    <div className="category">
-      {/* Nút đăng xuất */}
-      <div className="logout-button-container">
-        <Button
-          type="text"
-          icon={<FaSignOutAlt />}
-          onClick={handleLogOut}
-          className="logout-button"
-          title="Đăng xuất"
+    <div
+      className={`page-container__form-category ${
+        openCategory ? "open" : "closed"
+      }`}
+    >
+      <div className="category">
+        {/* Nút đăng xuất */}
+        <div className="logout-button-container">
+          <Button
+            type="text"
+            icon={<FaSignOutAlt />}
+            onClick={handleLogOut}
+            className="logout-button"
+            title="Đăng xuất"
+          >
+            Đăng xuất
+          </Button>
+        </div>
+        <div
+          style={{
+            height: "100%",
+            marginTop: 27,
+          }}
+          className="category__module"
         >
-          Đăng xuất
-        </Button>
-      </div>
-      <div
-        style={{
-          height: "100%",
-          marginTop: 27,
-        }}
-        className="category__module"
-      >
-        {groupedModules?.map((group, groupIndex) => (
-          <div key={groupIndex} className="module-group">
-            <ModuleDivider title={group.title} />
-            <Row justify={"start"} gutter={[12, 12]}>
-              {group.modules?.map((module: Module, index: number) => (
-                <Col
-                  key={index}
-                  {...colSpans}
-                  onClick={() => handleClick(module?.moduleCode)}
-                >
-                  <div
-                    className={`category__name ${getAnimationClass(index)} ${
-                      activeModule === module?.moduleCode
-                        ? "category__name--active"
-                        : ""
-                    }`}
+          {groupedModules?.map((group, groupIndex) => (
+            <div key={groupIndex} className="module-group">
+              <ModuleDivider title={group.title} />
+              <Row justify={"start"} gutter={[12, 12]}>
+                {group.modules?.map((module: Module, index: number) => (
+                  <Col
+                    key={index}
+                    {...colSpans}
+                    onClick={() => handleClick(module?.moduleCode)}
                   >
-                    {/* Quarter-circle in top-left corner with icon */}
-                    <div className="category__name-quarter-circle">
-                      <div className="category__name-icon">
-                        {icon(module?.moduleCode)}
-                      </div>
-                    </div>
-
-                    <div className="category__name-bg-icon">
-                      {getBackgroundIcon(module?.moduleCode)}
-                    </div>
-
-                    {loadingModule === module?.moduleCode ? (
-                      <div className="category__name-loading">
-                        <Spin size="large" />
-                      </div>
-                    ) : (
-                      <div className="category__name-content">
-                        <div className="category__name-text">
-                          {module?.moduleName}
+                    <div
+                      className={`category__name ${getAnimationClass(index)} ${
+                        activeModule === module?.moduleCode
+                          ? "category__name--active"
+                          : ""
+                      }`}
+                    >
+                      {/* Quarter-circle in top-left corner with icon */}
+                      <div className="category__name-quarter-circle">
+                        <div className="category__name-icon">
+                          {icon(module?.moduleCode)}
                         </div>
                       </div>
-                    )}
-                  </div>
-                </Col>
-              ))}
-            </Row>
-          </div>
-        ))}
+
+                      <div className="category__name-bg-icon">
+                        {getBackgroundIcon(module?.moduleCode)}
+                      </div>
+
+                      {loadingModule === module?.moduleCode ? (
+                        <div className="category__name-loading">
+                          <Spin size="large" />
+                        </div>
+                      ) : (
+                        <div className="category__name-content">
+                          <div className="category__name-text">
+                            {module?.moduleName}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </Col>
+                ))}
+              </Row>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
