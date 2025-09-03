@@ -185,6 +185,12 @@ function Detail({
         maxRowsVisible={12}
         columnFlex={0}
         gridRef={gridRef}
+        showSearch={true}
+        // inputSearchProps={{
+        //   id: "filter-text-box",
+        //   placeholder: t("search"),
+        //   onInput: onFilterTextBoxChanged,
+        // }}
       />
     </>
   );

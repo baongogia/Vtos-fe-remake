@@ -801,8 +801,8 @@ function LayoutContent({
       </CloseOpenModal>
     );
   } else if (layoutType === 13) {
-    let defaultLeft = 2;
-    let defaultRight = 8;
+    let defaultLeft = 3;
+    let defaultRight = 7;
     if (option?.sizeAdjust) {
       defaultLeft = option.sizeAdjust[0];
       defaultRight = option.sizeAdjust[1];
