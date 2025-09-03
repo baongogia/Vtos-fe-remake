@@ -15,6 +15,7 @@ import { dtoPayment } from "@/model/billing/paymentMethod";
 import { dtoCamRut } from "@/model/billing/camRutDienLanh";
 import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
+import { dtoEDOManagement } from "@/model/billing/EDOManagement";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -376,6 +377,6 @@ export const getEDOManagement = (
   return api.get(url);
 };
 
-export const updateEDOManagement = (data: any) => {
-  return api.post("/v1/billing/danh-muc/save-service-addon", data);
+export const updateEDOManagement = (id: string, data: dtoEDOManagement) => {
+  return api.put(`/v1/billing/thu-tuc/edi-edo/${id}`, data);
 };

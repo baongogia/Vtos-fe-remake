@@ -26,6 +26,8 @@ import ModalContPicker from './chooseContModal';
 import { ContainerItem } from '@/model/billing/booking';
 import { getCargoTypeTableNew, getLocalSZPT, getOperatorDropdown, getSizeDropdown } from '@/services/selectTableApi';
 import AntdSelectCellEditor from '@/utils/client/AntdSelectCellEditor';
+import ChooseShip from '@/components/modalChooseShip';
+import { selectShipData } from '@/lib/store/slices/shipDataSlice';
 
 
 export default function BookingRegistration() {
@@ -57,19 +59,30 @@ export default function BookingRegistration() {
   const [isModalPickerOpen, setIsModalPickerOpen] = useState(false);
   const [modalRow, setModalRow] = useState<any | null>(null);
   const [modalInitialCsv, setModalInitialCsv] = useState<string | null>(null);
-  // const [rowOprValue, setRowOprValue] = useState("");
   const sizeOptionsMapRef = useRef<Record<string, { label: string; value: string }[]>>({});
-
+  const [shipModalRow, setShipModalRow] = useState<any>(null); // lưu row node + data khi mở modal
+  const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  const { shipData } = useSelector(selectShipData);
+  const [selectedShip, setSelectedShip] = useState<any>({
+    shipCD: "",
+    shipVoy: "",
+    shipYear: 0,
+    createdBy: "",
+    shipKey: "",
+    oprCD: "",
+    shipArrStatus: 0,
+    imVoy: "",
+    exVoy: "",
+    vessel: { shipName: "" },
+  });
   const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  // const [selectSizeOptions, setSelectSizeOptions] = useState<
-  //   { label: string; value: string }[]
-  // >([]);
   const [selectCargoTypeOptions, setSelectCargoTypeOptions] = useState<
     { label: string; value: string }[]
   >([]);
 
+  
   const fetchOperatorFilter = async () => {
     try {
       const searchFilterOperator: any = [];
@@ -84,11 +97,11 @@ export default function BookingRegistration() {
     if (!oprCD) return [];
     // trả ngay nếu cache đã có
     if (sizeOptionsMapRef.current[oprCD]) return sizeOptionsMapRef.current[oprCD];
-  
+
     try {
       const searchFilter: any[] = [{ key: "oprCD", type: FilterOperationType.Eq, value: oprCD }];
       const resSize = await getSizeDropdown(searchFilter);
-      const sorted = (resSize?.data?.data || []).slice().sort((a:{label:string}, b:{label:string}) =>
+      const sorted = (resSize?.data?.data || []).slice().sort((a: { label: string }, b: { label: string }) =>
         a.label.localeCompare(b.label, "vi")
       );
       sizeOptionsMapRef.current = { ...sizeOptionsMapRef.current, [oprCD]: sorted };
@@ -99,72 +112,34 @@ export default function BookingRegistration() {
     }
   }, []);
 
-  const updateIsoForNode = useCallback(async (node: any, api: any) => {
-    if (!node || !node.data) return;
-    const opr = node.data.oprCD;
-    const local = node.data.localSztp;
-
-    if (!opr || !local) {
-      node.setDataValue("isoSztp", "");
-      api.refreshCells({ rowNodes: [node], columns: ["isoSztp"], force: true });
-      return;
-    }
-
-    const snapOpr = opr;
-    const snapLocal = local;
-
-    try {
-      // ensure cached sizes (optional)
-      await getSizeOptionsForOpr(snapOpr);
-
-      const iso = await getISOSize(snapOpr, snapLocal);
-
-      // after await, check row still same
-      if (node?.data && node.data.oprCD === snapOpr && node.data.localSztp === snapLocal) {
-        node.setDataValue("isoSztp", iso || "");
-        api.refreshCells({ rowNodes: [node], columns: ["isoSztp"], force: true });
-      }
-    } catch (e) {
-      console.error("updateIsoForNode error", e);
-    }
-  }, [ getSizeOptionsForOpr]);
-
   const getSizeValsForOpr = (opr?: string) => {
     if (!opr) return [];
     const cached = sizeOptionsMapRef.current[opr];
     return Array.isArray(cached) ? cached : [];
   };
 
-  const getISOSize = useCallback(async (oprCD: string, localSztp: string) => {
-    // nếu thiếu 1 trong 2 thì trả rỗng
-    if (!oprCD || !localSztp) return "";
-  
-    try {
-      const tryEq = [
-        { key: "oprCD", type: FilterOperationType.Eq, value: oprCD },
-        { key: "localSztp", type: FilterOperationType.Eq, value: localSztp }
-      ];
-      let res = await getLocalSZPT(tryEq);
-      let arr = res?.data?.data ?? [];
-  
-      if (!Array.isArray(arr) || arr.length === 0) {
-        // fallback dùng Contains
-        const tryContains = [
-          { key: "oprCD", type: FilterOperationType.Eq, value: oprCD },
-          { key: "localSztp", type: FilterOperationType.Contains, value: localSztp }
-        ];
-        res = await getLocalSZPT(tryContains);
-        arr = res?.data?.data ?? [];
+  const updateRowDataAndTrackChanges = useCallback(
+    (
+      id: string,
+      idChange: string,
+      updatedData: Partial<any>,
+      event?: CellValueChangedEvent
+    ) => {
+      setRowData((prev) =>
+        prev.map((row) =>
+          getItemId(row) === id ? { ...row, ...updatedData } : row
+        )
+      );
+
+      if (event && gridRef.current && gridRef.current.api) {
+        event.api.refreshCells({
+          rowNodes: [event.node],
+          columns: Object.keys(updatedData),
+        });
       }
-  
-      // tìm 1 item phù hợp, trả isoSztp nếu có
-      const item = Array.isArray(arr) && arr.length ? arr[0] : undefined;
-      return item?.isoSztp ?? "";
-    } catch (err) {
-      console.error("getISOSize error", oprCD, localSztp, err);
-      return "";
-    }
-  }, []);
+    },
+    [setRowData]
+  );
 
   const fetchCargoTypeFilter = async () => {
     try {
@@ -180,13 +155,6 @@ export default function BookingRegistration() {
     fetchOperatorFilter();
     fetchCargoTypeFilter();
   }, []);
-
-  // useEffect(() => {
-  //   if (rowOprValue) {
-  //     fetchSizeFilter(rowOprValue);
-  //   }
-  // }, [rowOprValue, fetchSizeFilter]);
-
 
   const fetchData = useCallback(
     async (
@@ -280,7 +248,58 @@ export default function BookingRegistration() {
         showError(error?.message || String(error));
       }
     },
-    [t]
+    [mes]
+  );
+
+  const handleOpenShipModal = useCallback((node: any, data: any) => {
+    setShipModalRow({ node, data });
+    setIsShipModalOpen(true);
+  }, []);
+
+  const handleSelectShip = useCallback(
+    (ship: any) => {
+      // cập nhật selectedShip state nếu bạn cần lưu global
+      setSelectedShip(ship);
+      setIsShipModalOpen(false);
+
+      if (!shipModalRow) return;
+
+      // rowNode có thể là shipModalRow.node hoặc shipModalRow (tùy cách bạn lưu)
+      const rowNode = shipModalRow.node ?? shipModalRow;
+      const rowData = shipModalRow.data ?? (rowNode && rowNode.data);
+
+      if (!rowNode || !rowData) return;
+
+      const itemId = getItemId(rowData); // hàm bạn dùng để lấy itemId
+      const id = rowData.id;
+
+      const newValues = {
+        shipName: ship.vessel?.shipName ?? "",
+        shipVoy: ship.shipVoy ?? "",
+        shipCD: ship.shipCD ?? "",
+        // nếu cần thêm trường khác hãy thêm vào đây
+      };
+
+      // Cập nhật cell trực tiếp trên row node (hiển thị ngay)
+      // setDataValue chỉ cập nhật 1 field; nếu nhiều field dùng setData hoặc setDataValue nhiều lần
+      rowNode.setDataValue("shipName", newValues.shipName);
+      // nếu muốn cập nhật shipVoy field hiển thị cùng lúc:
+      if (newValues.shipVoy !== undefined) rowNode.setDataValue("shipVoy", newValues.shipVoy);
+      if (newValues.shipName !== undefined) rowNode.setDataValue("shipName", newValues.shipName);
+
+      // Gọi hàm track thay đổi của bạn để lưu changedValues / editedRows
+      // updateRowDataAndTrackChanges(itemId, id, changes)
+      updateRowDataAndTrackChanges(itemId, id, newValues);
+
+      // nếu bạn cần refresh row:
+      if (gridRef.current && gridRef.current.api) {
+        gridRef.current.api.refreshCells({ rowNodes: [rowNode], force: true });
+      }
+
+      // clear modalRow
+      setShipModalRow(null);
+    },
+    [shipModalRow, updateRowDataAndTrackChanges]
   );
 
   // NEW: open modal for specific row
@@ -442,42 +461,6 @@ export default function BookingRegistration() {
           const found = selectOperatorOptions.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
-        onCellValueChanged: async (params: any) => {
-          const newOpr = params.value;
-          if (!newOpr) {
-            params.node.setDataValue("localSztp", "");
-            params.node.setDataValue("isoSztp", "");
-            params.api.refreshCells({ rowNodes: [params.node], force: true });
-            return;
-          }
-
-          try {
-            await getSizeOptionsForOpr(newOpr);
-
-            // if row has localSztp -> fetch iso and set
-            const currentLocal = params.node?.data?.localSztp;
-            if (currentLocal) {
-              await updateIsoForNode(params.node, params.api);
-            } else {
-              params.node.setDataValue("isoSztp", "");
-              params.api.refreshCells({ rowNodes: [params.node], columns: ["isoSztp"], force: true });
-            }
-
-            // clear local/iso if not part of sizes
-            const sizes = getSizeValsForOpr(newOpr);
-            if (params.node?.data?.localSztp) {
-              const found = sizes.find((s: any) => s.label === params.node.data.localSztp || s.value === params.node.data.localSztp);
-              if (!found) {
-                params.node.setDataValue("localSztp", "");
-                params.node.setDataValue("isoSztp", "");
-              }
-            }
-
-            params.api.refreshCells({ rowNodes: [params.node], force: true });
-          } catch (e) {
-            console.error("oprCD onCellValueChanged error", e);
-          }
-        },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "oprCD", params);
@@ -489,7 +472,6 @@ export default function BookingRegistration() {
         editable: true,
         headerClass: "header-with-asterisk",
         cellEditor: AntdSelectCellEditor,
-        // cellEditorParams dựa hoàn toàn vào cache per-opr
         cellEditorParams: (params: any) => {
           const opr = params.data?.oprCD;
           const values = getSizeValsForOpr(opr);
@@ -503,26 +485,6 @@ export default function BookingRegistration() {
 
           return { values };
         },
-        onCellValueChanged: async (params: any) => {
-          try {
-            const newLocal = params.value;
-            const opr = params.node?.data?.oprCD;
-
-            if (!opr || !newLocal) {
-              params.node.setDataValue("isoSztp", "");
-              params.api.refreshCells({ rowNodes: [params.node], columns: ["isoSztp"], force: true });
-              return;
-            }
-
-            const snapOpr = opr;
-            // const snapLocal = newLocal;
-
-            await getSizeOptionsForOpr(snapOpr);
-            await updateIsoForNode(params.node, params.api);
-          } catch (err) {
-            console.error("localSztp onCellValueChanged error", err);
-          }
-        },
         valueFormatter: (params: any) => {
           const opr = params.data?.oprCD;
           const vals = getSizeValsForOpr(opr);
@@ -534,7 +496,13 @@ export default function BookingRegistration() {
           return itemErrorCellStyle(itemId, "localSztp", params);
         },
       },
-      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
+      {
+        field: "isoSztp", headerName: t("isoSztp"), editable: false,
+        cellStyle: (params: any) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "isoSztp", params);
+        },
+      },
       { field: "bookAmount", headerName: t("quantityRegis"), editable: true, headerClass: "header-with-asterisk", },
       { field: "stackingAmount", headerName: t("quantityIssued"), editable: false },
       {
@@ -595,8 +563,37 @@ export default function BookingRegistration() {
       },
       { field: "cusName", headerName: t("owner"), editable: false },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "shipName", headerName: t("shipName"), editable: true },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: true },
+      {
+        field: "shipName", headerName: t("shipName"), editable: false,
+        cellRenderer: (params: any) => {
+          const value = params.value || "";
+          return (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                cursor: "pointer", // con trỏ pointer toàn ô
+                paddingLeft: 6,
+              }}
+            >
+              {value}
+            </div>
+          );
+        },
+        onCellClicked: (params: any) => {
+          // ngăn event lan thêm (tùy bạn có cần hay không)
+          params.event?.stopPropagation?.();
+          // mở modal, truyền node + data như bạn đã làm
+          handleOpenShipModal(params.node, params.data);
+        },
+        cellStyle: (params: any) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "shipName", params);
+        },
+      },
+      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
       { field: "pol", headerName: t("pol"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "fpod", headerName: t("fpod"), editable: true },
@@ -606,7 +603,15 @@ export default function BookingRegistration() {
       { field: "createdBy", headerName: t("createdBy"), editable: false },
       // { field: "isAssignCntr", headerName: "isAssignCntr", hide: true },
     ],
-    [t, itemErrorCellStyle, selectedBookingType, selectOperatorOptions, selectCargoTypeOptions, getSizeOptionsForOpr, getISOSize]
+    [
+      t,
+      itemErrorCellStyle,
+      selectedBookingType,
+      selectOperatorOptions,
+      selectCargoTypeOptions,
+      getSizeOptionsForOpr,
+      handleOpenShipModal
+    ]
   );
 
   useEffect(() => {
@@ -648,7 +653,7 @@ export default function BookingRegistration() {
   ]);
 
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
+    async (event: CellValueChangedEvent) => {
       const { newValue } = event;
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
@@ -691,8 +696,40 @@ export default function BookingRegistration() {
 
         return updatedRows;
       });
+      if (fieldName === "localSztp" && newValue) {
+        const searchFilter = [
+          {
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          },
+          {
+            key: "localSztp",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          },
+        ];
+
+        try {
+          const res = await getLocalSZPT(searchFilter);
+          if (res.data.data.length <= 0) {
+            updateRowDataAndTrackChanges(itemId, id, { isoSztp: null });
+            // setValidationErrors((prev) => [...prev, "localSztp"]);
+            return;
+          }
+
+          const isoSztp = res.data.data[0]?.isoSztp || "";
+          // const cargoTypeCD = "MT";
+          updateRowDataAndTrackChanges(itemId, id, { isoSztp });
+          // setValidationErrors((prev) =>
+          //   prev.filter((error) => error !== "localSztp")
+          // );
+        } catch (error) {
+          console.error("Error validating localSztp:", error);
+        }
+      }
     },
-    [rowData]
+    [mes, updateRowDataAndTrackChanges]
   );
 
   const onSave = useCallback(async () => {
@@ -730,10 +767,11 @@ export default function BookingRegistration() {
                 isoSztp: merged.isoSztp ?? "",
                 bookAmount: Number(merged.bookAmount) || 0,
                 cargoType: merged.cargoType ?? "",
-                shipName: merged.shipName ?? merged.vesselName ?? "",
+                shipName: selectedShip.vessel.shipName ?? "",
                 note: merged.note ?? "",
-                vesselName: merged.vesselName ?? "",
-                shipVoy: merged.shipVoy ?? "",
+                shipCode: selectedShip.shipCD ?? "",
+                shipYear: selectedShip.shipYear ?? "",
+                shipVoy: selectedShip.shipVoy ?? "",
                 pol: merged.pol ?? "",
                 pod: merged.pod ?? "",
                 fpod: merged.fpod ?? "",
@@ -802,6 +840,7 @@ export default function BookingRegistration() {
     selectedShipKey,
     selectedToDate,
     rowData,
+    selectedShip
   ]);
 
   const deleteRow = useCallback(async () => {
@@ -1039,6 +1078,17 @@ export default function BookingRegistration() {
                 selectedBookingNoRow={modalRow?.bookingNo ?? ""}
                 initialAssignedCsv={modalInitialCsv}
                 onSelectCont={handleModalSelect}
+              />
+            )}
+
+            {isShipModalOpen && (
+              <ChooseShip
+                hasSelected={!!shipData?.shipCD}
+                onClose={() => {
+                  setIsShipModalOpen(false);
+                  setShipModalRow(null);
+                }}
+                onSelectShip={(ship: any) => handleSelectShip(ship)}
               />
             )}
           </div>

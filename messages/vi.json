@@ -8061,6 +8061,20 @@
     "oprCD": "Hãng khai thác",
     "localSztp": "Kích cỡ nội bộ",
     "isoSztp": "Kích cỡ ISO",
-    "fe": "F/E"
+    "fe": "F/E",
+    "class":"Hướng",
+    "edoNo": "Số EDO",
+    "edoDate": "Ngày nhận EDO",
+    "expDate":"Ngày hết hạn",
+    "cusName": "Chủ hàng",
+    "shipName":"Tên tàu",
+    "imVoy": "Chuyến nhập",
+    "exVoy":"Chuyến xuất",
+    "pod":"Cảng dỡ",
+    "fpod": "Cảng đích",
+    "returnLocation": "Nơi trả rỗng",
+    "freeDayAmount": "Số ngày miễn lưu",
+    "note": "Ghi chú",
+    "orderTransfer": "Chuyển làm lệnh"
   }
 }

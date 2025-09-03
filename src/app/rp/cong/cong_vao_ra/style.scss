@@ -228,3 +228,11 @@
 .ant-form-item {
   margin-bottom: 0px !important;
 }
+
+.content2 {
+  overflow-y: auto;
+  
+  .cont-report {
+    position: relative !important;
+  }
+}

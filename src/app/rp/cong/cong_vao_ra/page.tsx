@@ -32,6 +32,7 @@ import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
 import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import ContReport from "@/components/report/ContReport";
 
 function GateInOut() {
   const t = useTranslations("GateInOut");
@@ -74,6 +75,10 @@ function GateInOut() {
       label: t("details"),
       children: (
         <>
+         <ContReport
+                              fullData={fullData}
+                              hiddenItems={["20r", "40r", "45r"]}
+                            />
           <Details
             filter={filter}
             onSubmit={submitCount}
@@ -126,16 +131,13 @@ function GateInOut() {
 
   return (
     <LayoutContent
-      layoutType={10}
+      layoutType={13}
       content1={
         <Form form={form} onFinish={onFinish}>
-          <Row gutter={[12, 12]}>
-            <Col span={4}>
+          <Row gutter={[12, 12]} style={{width: "100%", display: "flex"}}>
+            <Col>
               <Row gutter={[12, 4]}>
-                {/* <Col span={2}>
-                <p style={{ fontWeight: 600 }}>{t("size")}</p>
-              </Col> */}
-                <Col span={12}>
+                <Col style={{width: "max-content"}}>
                   <Form.Item name="chkIn">
                     <CcheckBox
                       className="custom-checkbox"
@@ -146,7 +148,7 @@ function GateInOut() {
                     </CcheckBox>
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                <Col>
                   <Form.Item name="chkOut">
                     <CcheckBox
                       className="custom-checkbox"
@@ -159,13 +161,13 @@ function GateInOut() {
                 </Col>
               </Row>
             </Col>
-            <Col span={8}>
+            <Col style={{width:"100%"}}>
               <Form.Item name="shipKey">
                 <InputShip onSelectShip={handleSelectShip} />
               </Form.Item>
             </Col>
 
-            <Col span={8}>
+            <Col style={{width:"100%"}}>
               <CRangePicker
                 placeholder={[t("timeIn"), t("timeOut")]}
                 className="input-field"
@@ -190,10 +192,10 @@ function GateInOut() {
                 display: "flex",
                 justifyContent: "space-around",
                 alignItems: "center",
-                // gap: 6,
+                gap: 6,
                 fontWeight: 600,
+                width: "max-content"
               }}
-              span={2}
             >
               <p>{t("orderOverdue")}</p>
               <Switch
@@ -228,28 +230,22 @@ function GateInOut() {
         </Form>
       }
       content2={
-        <Form form={form} onFinish={onFinish}>
-
+        <Form form={form} onFinish={onFinish} className="content2">
           <Row
             style={{ display: "flex", justifyContent: "center" }}
             gutter={[12, 12]}
           >
             <Col span={24}>
               <Form.Item name="operationCode">
-                <CoperatorSelect className="full" label={t("operator")} />
+                <CoperatorSelect className="full" label={t("operator")} isOpr/>
               </Form.Item>
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="">
                 <CntrClassSelect className="full" label={t("direction")} />
               </Form.Item>
             </Col>
-            <Col span={24}>
-              <Form.Item name="cjModeCD">
-                <CSolutionSelect className="full" label={t("plan")} />
-              </Form.Item>
-            </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="isTruckBarge">
                 <Cselect className="full" label={t("vehicle")}
                   options={[
@@ -268,6 +264,11 @@ function GateInOut() {
                   ]}
                 />
               </Form.Item>
+            </Col> 
+            <Col span={24}>
+              <Form.Item name="cjModeCD">
+                <CSolutionSelect className="full" label={t("plan")} />
+              </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item name="dMethodCD">
@@ -279,12 +280,12 @@ function GateInOut() {
                 <CcargoTypeSelect className="full" label={t("cargoType")} />
               </Form.Item>
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="isLocal">
                 <CLFSelect className="full" label={t("domesticOrForeign")} />
               </Form.Item>
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="isoSztp">
                 <Cselect className="full" label={t("size")}
                   options={[
@@ -303,12 +304,12 @@ function GateInOut() {
                   ]} />
               </Form.Item>
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="status">
                 <CFESelect className="full" label={t("F/E")} />
               </Form.Item>
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Form.Item name="cmStatus">
                 <CStateModeSelect className="full" label={t("status")} />
               </Form.Item>
@@ -398,208 +399,6 @@ function GateInOut() {
             }}
           ></Tabs>
         </>
-      }
-      content4={
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-          className=""
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "16px",
-            }}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20f" initialValue={0} noStyle>
-                      <span>{fullData?.sum20f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20e" initialValue={0} noStyle>
-                      <span>{fullData?.sum20e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40f" initialValue={0} noStyle>
-                      <span>{fullData?.sum40f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40e" initialValue={0} noStyle>
-                      <span>{fullData?.sum40e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45f" initialValue={0} noStyle>
-                      <span>{fullData?.sum45f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45e" initialValue={0} noStyle>
-                      <span>{fullData?.sum45e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20frf" initialValue={0} noStyle>
-                      <span>{fullData?.sum20frf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20erf" initialValue={0} noStyle>
-                      <span>{fullData?.sum20erf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40frf" initialValue={0} noStyle>
-                      <span>{fullData?.sum40frf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40erf" initialValue={0} noStyle>
-                      <span>{fullData?.sum40erf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalContainers")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalContainers" initialValue={0} noStyle>
-                      <span>{fullData?.totalContainers ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTEU")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalTeu" initialValue={0} noStyle>
-                      <span>{fullData?.totalTeu ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "2px",
-            }}
-            className=""
-          >
-            <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalWeight")}:</b></span>
-              <span>
-                <b>
-                  <Form.Item name="totalWeight" initialValue={0} noStyle>
-                    <span>{fullData?.totalWeight ?? 1}</span>
-                  </Form.Item>
-                </b>
-              </span>
-            </div>
-          </div>
-        </div>
       }
     />
   );
