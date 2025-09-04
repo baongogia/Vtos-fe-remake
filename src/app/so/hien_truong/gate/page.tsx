@@ -775,7 +775,7 @@ export default function Page() {
           bookingNo: currentDetail.bookingNo || "",
           fpod: currentDetail.fpod || "",
           transist: currentDetail.transist || "",
-          shipCD: currentDetail.shipCD || "",
+          shipCD: currentDetail.shipCd || "",
           imVoy: currentDetail.imVoy || "",
           exVoy: currentDetail.exVoy || "",
           cBlock: currentDetail.cBlock || "",
