@@ -7694,7 +7694,15 @@
     "blNo": "Số vận đơn",
     "bookingNoOrBL": "Số BK/BL",
     "titleContEmpty": "Thông tin lệnh - LỆNH HẠ CONT RỖNG",
-    "titleGIAOContEmpty": "Thông tin lệnh - LỆNH GIAO CONT RỖNG"
+    "titleGIAOContEmpty": "Thông tin lệnh - LỆNH GIAO CONT RỖNG",
+    "titleServiceOrder": "Thông tin lệnh - LỆNH DỊCH VỤ",
+    "titleOrderExtension": "Thông tin - GIA HẠN LỆNH",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "pinCode": "Số PIN",
+    "orderNumber": "Số lệnh",
+    "typeOder": "Loại Lệnh",
+    "query": "Try vấn"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -7703,6 +7711,12 @@
     "lenh_ha_cont_hang": "Lệnh hạ container hàng",
     "lenh_giao_cont_rong": "Lệnh giao container rỗng",
     "lenh_giao_cont_hang": "Lệnh giao container hàng",
+    "lenh_dich_vu": "Lệnh dịch vụ",
+    "lenh_dong_hang_container": "Lệnh đóng hàng container",
+    "lenh_rut_hang_container": "Lệnh rút hàng container",
+    "truy_van_thong_tin_lenh": "Truy vấn thông tin lệnh",
+    "gia_han_lenh": "Gia hạn lệnh",
+    "cap_nhat_thong_tin_lenh": "Cập nhật thông tin lệnh",
     "title_group_2": "Danh mục",
     "cau_hinh_dich_vu_dinh_kem": "Cấu hình dịch vụ đính kèm",
     "dang_ky_booking": "Đăng ký booking",
@@ -7743,6 +7757,7 @@
     "Currency": "Loại tiền"
   },
   "EmptyContReleaseOrder": {
+    "goods": "Hàng hóa",
     "orderInfo": "Thông tin lệnh",
     "ngayLenh": "Ngày lệnh",
     "hanLenh": "Hạn lệnh *",
@@ -7797,7 +7812,17 @@
     "dvt": "ĐVT",
     "loaiCongViec": "Loại công việc",
     "ptgn": "PTGN",
-    "booking": "Tạo booking"
+    "booking": "Tạo booking",
+    "blNo": "Số vận đơn",
+    "portOfDischarge": "Cảng dỡ",
+    "portOfDestination": "Cảng đích",
+    "cargoType": "Loại hàng",
+    "domesticOrForeign": "Hàng nội/ngoại",
+    "class": "CLASS",
+    "union": "UNION",
+    "temperature": "Nhiệt độ",
+    "dmgCode": "Mã nguy hiểm",
+    "portTransfer": "Chuyển Cảng"
   },
   "InputBarge": {
     "barge": "Sà lan",
@@ -8026,16 +8051,30 @@
   "EDOManagement": {
     "ngayBatDau": "Ngày bắt đầu nhận EDO",
     "ngayKetThuc": "Ngày kết thúc nhận EDO",
-    "oprCode":"Hãng khai thác",
+    "oprCode": "Hãng khai thác",
     "search": "Tìm kiếm",
     "cntrNoSearch": "Số DO / Số BL / Số Container",
     "query": "Truy vấn",
     "status": "Trạng thái",
     "deliveryOrder": "Số vận đơn",
-    "containerNo":"Số container",
-    "oprCD":"Hãng khai thác",
-    "localSztp":"Kích cỡ nội bộ",
+    "containerNo": "Số container",
+    "oprCD": "Hãng khai thác",
+    "localSztp": "Kích cỡ nội bộ",
     "isoSztp": "Kích cỡ ISO",
-    "fe": "F/E"
+    "fe": "F/E",
+    "class":"Hướng",
+    "edoNo": "Số EDO",
+    "edoDate": "Ngày nhận EDO",
+    "expDate":"Ngày hết hạn",
+    "cusName": "Chủ hàng",
+    "shipName":"Tên tàu",
+    "imVoy": "Chuyến nhập",
+    "exVoy":"Chuyến xuất",
+    "pod":"Cảng dỡ",
+    "fpod": "Cảng đích",
+    "returnLocation": "Nơi trả rỗng",
+    "freeDayAmount": "Số ngày miễn lưu",
+    "note": "Ghi chú",
+    "orderTransfer": "Chuyển làm lệnh"
   }
 }

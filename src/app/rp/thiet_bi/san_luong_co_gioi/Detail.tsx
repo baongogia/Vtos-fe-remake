@@ -131,7 +131,7 @@ function Detail({
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={11}
-        showSearch={false}
+        showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
           placeholder: ("Tìm kiếm..."),

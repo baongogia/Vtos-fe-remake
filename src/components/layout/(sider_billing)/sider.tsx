@@ -21,6 +21,12 @@ import {
   MdOutlinePower,
   MdOutlineStraighten,
   MdPayment,
+  MdOutlineAssignment,
+  MdOutlineInventory,
+  MdOutlineInventory2,
+  MdOutlineSearch,
+  MdOutlineUpdate,
+  MdOutlineEditNote,
 } from "react-icons/md";
 
 interface GroupMapping {
@@ -75,6 +81,30 @@ export default function SiderBilling() {
     lenh_giao_cont_rong: {
       icon: <AiOutlineSetting />,
       title: t("lenh_giao_cont_rong"),
+    },
+    lenh_dich_vu: {
+      icon: <MdOutlineAssignment />,
+      title: t("lenh_dich_vu"),
+    },
+    lenh_dong_hang_container: {
+      icon: <MdOutlineInventory />,
+      title: t("lenh_dong_hang_container"),
+    },
+    lenh_rut_hang_container: {
+      icon: <MdOutlineInventory2 />,
+      title: t("lenh_rut_hang_container"),
+    },
+    truy_van_thong_tin_lenh: {
+      icon: <MdOutlineSearch />,
+      title: t("truy_van_thong_tin_lenh"),
+    },
+    gia_han_lenh: {
+      icon: <MdOutlineUpdate />,
+      title: t("gia_han_lenh"),
+    },
+    cap_nhat_thong_tin_lenh: {
+      icon: <MdOutlineEditNote />,
+      title: t("cap_nhat_thong_tin_lenh"),
     },
     cau_hinh_dich_vu_dinh_kem: {
       icon: <MdMiscellaneousServices />,

@@ -261,7 +261,7 @@
 
     &__title {
       margin: 0 clamp(15px, 2vw, 25px);
-      padding: clamp(8px, 1.2vw, 16px) clamp(16px, 2vw, 24px);
+      padding: clamp(8px, 0.8vw, 16px) clamp(16px, 1.5vw, 24px);
       background: #ffffff;
       border: 1px solid rgba(30, 144, 255, 0.4);
       border-radius: clamp(12px, 2vw, 16px);
@@ -308,7 +308,7 @@
     min-height: unset;
     max-height: unset;
     width: 100%;
-    height: clamp(80px, 12vh, 140px);
+    height: clamp(60px, 11vh, 120px);
     min-width: 280px;
     max-width: 100%;
     font-weight: 600;

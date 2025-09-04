@@ -74,7 +74,6 @@ const TemplateOrderLift = React.forwardRef<
   const {
     soLenhGiaoNhan = "",
     soBillBooking = "",
-    phuongAn = "",
     kieuThanhToan = "",
     hangKhaiThac = "",
     ngay = "",
@@ -152,7 +151,7 @@ const TemplateOrderLift = React.forwardRef<
           </div>
           <div className="form-field">
             <span className="field-label">Phương án:</span>
-            <span className="field-value">{phuongAn}</span>
+            <span className="field-value">{containers[0].cjModeName}</span>
           </div>
           <div className="form-field">
             <span className="field-label">Kiểu thanh toán:</span>
@@ -207,7 +206,7 @@ const TemplateOrderLift = React.forwardRef<
           <div className="ship-column">
             <div className="form-field">
               <span className="field-label">Theo lệnh GN số:</span>
-              <span className="field-value">{phuocGiaoNhan}</span>
+              <span className="field-value">{}</span>
             </div>
           </div>
           <div className="ship-column">
@@ -412,7 +411,7 @@ const TemplateOrderLift = React.forwardRef<
             <th>Note</th>
             <th>SEAL</th>
             <th>POSITION</th>
-            <th>Tác nghiệp</th>
+            {/* <th>Tác nghiệp</th> */}
           </tr>
         </thead>
         <tbody>
@@ -427,10 +426,10 @@ const TemplateOrderLift = React.forwardRef<
               <td>
                 {container.class}/{container.unno}
               </td>
-              <td>{container.note}</td>
+              <td>{}</td>
               <td>{container.seal}</td>
               <td>{container.position}</td>
-              <td>{container.cjModeName}</td>
+              {/* <td>{container.cjModeName}</td> */}
             </tr>
           ))}
         </tbody>

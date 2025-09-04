@@ -4652,6 +4652,7 @@
     "errorCallingAPI": "Error calling API."
   },
   "EmptyContReleaseOrder": {
+    "goods": "Goods",
     "orderInfo": "Order Information",
     "ngayLenh": "Order date",
     "hanLenh": "Order deadline *",
@@ -4705,7 +4706,17 @@
     "dkdv": "Attach service",
     "loaiCongViec": "Type of work",
     "ptgn": "PTGN",
-    "booking": "Create booking"
+    "booking": "Create booking",
+    "blNo": "BL NO",
+    "portOfDischarge": "Port of Discharge",
+    "portOfDestination": "Port of Destination",
+    "cargoType": "Cargo type",
+    "cargo": "Cargo",
+    "class": "Class",
+    "unNo": "UNNO",
+    "temperature": "Temperature",
+    "dmgCode": "DMG CODE",
+    "portTransfer": "Port Transfer"
   },
   "GroupingCriteria": {
     "LocalExport": "Local Export",
@@ -7880,7 +7891,15 @@
     "blNo": "BL No",
     "bookingNoOrBL": "BK/BL",
     "titleContEmpty": "Command Information - Empty Container Issuance Order",
-    "titleGIAOContEmpty": "Command Information - Empty Container Order"
+    "titleGIAOContEmpty": "Command Information - Empty Container Order",
+    "titleServiceOrder": "Order Information - SERVICE ORDER",
+    "titleOrderExtension": "Information - ORDER EXTENSION",
+    "fromDate": "From Date",
+    "toDate": "To date",
+    "pinCode": "Pin Code",
+    "orderNumber": "Oder No",
+    "typeOder": "Type Oder",
+    "query": "Query"
   },
   "SiderBilling": {
     "billing": "Billing",
@@ -7889,6 +7908,12 @@
     "lenh_ha_cont_hang": "Full Container Unloading Order",
     "lenh_giao_cont_rong": "Empty Container Release Order",
     "lenh_giao_cont_hang": "Full Container Delivery Order",
+    "lenh_dich_vu": "Service Order",
+    "lenh_dong_hang_container": "Container Stuffing Order",
+    "lenh_rut_hang_container": "Container Unstuffing Order",
+    "truy_van_thong_tin_lenh": "Order Information Query",
+    "gia_han_lenh": "Order Extension",
+    "cap_nhat_thong_tin_lenh": "Update Order Information",
     "dang_ky_booking": "Booking Registration",
     "title_group_2": "Categories",
     "cau_hinh_dich_vu_dinh_kem": "Attached service configuration",
@@ -8118,5 +8143,34 @@
     "cargoType": "Cargo Type",
     "startDate": "Start Date",
     "endDate": "End Date"
+  },
+  "EDOManagement": {
+    "ngayBatDau": "EDO start date",
+    "ngayKetThuc": "EDO end date",
+    "oprCode": "Operator",
+    "search": "Search",
+    "cntrNoSearch": "DO / BL / Container number",
+    "query": "Query",
+    "status": "Status",
+    "deliveryOrder": "Delivery order number",
+    "containerNo": "Container number",
+    "oprCD": "Operator",
+    "localSztp": "Local size",
+    "isoSztp": "ISO size",
+    "fe": "F/E",
+    "class": "Direction",
+    "edoNo": "EDO number",
+    "edoDate": "EDO received date",
+    "expDate": "Expiry date",
+    "cusName": "Customer name",
+    "shipName": "Vessel name",
+    "imVoy": "Import voyage",
+    "exVoy": "Export voyage",
+    "pod": "Port of discharge (POD)",
+    "fpod": "Final port (FPOD)",
+    "returnLocation": "Empty return location",
+    "freeDayAmount": "Number of free days",
+    "note": "Notes",
+    "orderTransfer": "Convert to Order"
   }
 }

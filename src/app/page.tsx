@@ -207,14 +207,8 @@ const Login = () => {
             </div>
           </div>
         </div>
-        {/* Category */}
-        <div
-          className={`page-container__form-category ${
-            openCategory ? "open" : "closed"
-          }`}
-        >
-          <ChooseCategory />
-        </div>
+        {/* Choose Category */}
+        <ChooseCategory openCategory={openCategory} />
         {/* Wave animation */}
         <div className="wave-container">
           <div className="inner-header wave-flex"></div>

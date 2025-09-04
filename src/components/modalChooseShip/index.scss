@@ -8,6 +8,12 @@
   }
 }
 
+.ant-modal .ant-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: end;
+}
+
 .modal-container {
   position: relative;
   perspective: 1500px;

@@ -103,6 +103,7 @@ function CraneAllocation() {
   );
   const [isAllocation, setIsAllocation] = useState(false);
   const [isUnallocation, setIsUnallocation] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const socket = useSocket();
 
   const fetchEquipment = useCallback(async () => {
@@ -284,18 +285,30 @@ function CraneAllocation() {
 
   const onChange = (key: string) => {
     console.log(key);
+    // Force refetch when switching tabs
+    setRefreshKey((prev) => prev + 1);
   };
 
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("allocation"),
-      children: <Allocation2 setIsAllocation={setIsAllocation} />,
+      children: (
+        <Allocation2
+          setIsAllocation={setIsAllocation}
+          refreshKey={refreshKey}
+        />
+      ),
     },
     {
       key: "2",
       label: t("unallocation"),
-      children: <Unallocation setIsUnallocation={setIsUnallocation} />,
+      children: (
+        <Unallocation
+          setIsUnallocation={setIsUnallocation}
+          refreshKey={refreshKey}
+        />
+      ),
     },
   ];
 

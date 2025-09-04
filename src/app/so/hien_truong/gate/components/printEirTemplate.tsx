@@ -173,7 +173,7 @@ const PrintAllTemplates = React.forwardRef<
           <div className="content-row row-three">
             <div className="field-group">
               <div className="field-line">
-                <span className="label">Cont stored until:</span>{" "}
+                <span className="label">Lưu cont đến ngày:</span>{" "}
                 <span className="value">
                   {" "}
                   {expPluginDate
@@ -216,19 +216,7 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Phương án:</span>{" "}
-                <span className="value">
-                  {cjModeCd === "TRAR"
-                    ? "Trả rỗng"
-                    : cjModeCd === "HBAI"
-                    ? "Hạ bãi"
-                    : cjModeCd === "XGTH"
-                    ? "Xuất giao thẳng"
-                    : cjModeCd === "LAYN"
-                    ? "Lấy nguyên"
-                    : cjModeCd === "CAPR"
-                    ? "Cấp rỗng"
-                    : ""}
-                </span>
+                <span className="value">{cjModeCd}</span>
               </div>
               <div className="field-sublabel">
                 <em>DeliveryMode:</em>
@@ -414,8 +402,7 @@ const PrintAllTemplates = React.forwardRef<
               <td colSpan={7}>
                 <div>
                   <p>
-                    Thời gian xe ra cổng ( Truck Gate-out Time
-                    ):&nbsp;&nbsp;&nbsp;{" "}
+                    Thời gian xe ra cổng ( Truck Gate-out Time ): <br />
                     <strong>
                       {" "}
                       {timeOut

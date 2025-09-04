@@ -5,28 +5,27 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { showError } from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 // import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import {
-  getItemId,
-  // useHasItemFieldError,
-  // useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Col, Form } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-// import { useSelector } from "react-redux";
 import "./index.scss";
-import { getEDOManagement } from "@/services/billing/apti";
+import { getEDOManagement, updateEDOManagement } from "@/services/billing/apti";
 import { getOperatorDropdown } from "@/services/selectTableApi";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import Cbutton from "@/components/basicUI/Cbutton";
+import { IoCalculatorOutline } from "react-icons/io5";
 
 interface FormValues {
   startDate: dayjs.Dayjs | null;
@@ -44,14 +43,11 @@ export default function EDOManagement() {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState(0);
   const mes = useTranslations("HandleNotion");
-  // const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-  // const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
-  // const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [currentPage, setCurrentPage] = useState(1);
   const [params, setParams] = useState<string | undefined>(undefined);
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); 
   const [editedRows, setEditedRows] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -130,7 +126,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
         setLoading(false);
       }
     },
-    [t]
+    [mes]
   );
 
   const onFinish = (values: FormValues) => {
@@ -229,7 +225,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
         return updatedRows;
       });
     },
-    [rowData]
+    [rowData, mes]
   );
 
   const onSelectionChanged = useCallback(() => {
@@ -240,94 +236,58 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
 
   const onSave = useCallback(
     async () => {
-      // if (editedRows.length > 0) {
-      //   try {
-      //     if (changedValues.length > 0) {
-      //       await Promise.all(
-      //         changedValues.map(async (row: any) => {
-      //           // Lấy dữ liệu gốc hiện tại từ rowData (nếu có) và merge với phần changed
-      //           const original = rowData.find((r) => r.id === row.id) || {};
-      //           const merged = { ...original, ...(row.data || {}) };
-      //           // Chuẩn hóa bookingContainers từ merged
-      //           const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
-      //             // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
-      //             cntrDetailId: String(b.cntrDetailId) ?? "",
-      //             assignedCont: b.assignedCont ?? b.cntrNo ?? "",
-      //             isAddCont: b.isAddCont,
-      //           }));
-      //           // chuẩn hóa expDate -> ISO nếu có
-      //           let expDateIso: string | null = null;
-      //           if (merged.expDate) {
-      //             const d = new Date(merged.expDate);
-      //             if (!Number.isNaN(d.getTime())) expDateIso = d.toISOString();
-      //           }
-      //           // Build payload theo yêu cầu
-      //           const payload: any = {
-      //             bookingNo: merged.bookingNo ?? "",
-      //             bookingContainers,
-      //             expDate: expDateIso,
-      //             oprCD: merged.oprCD ?? "",
-      //             localSztp: merged.localSztp ?? "",
-      //             isoSztp: merged.isoSztp ?? "",
-      //             bookAmount: Number(merged.bookAmount) || 0,
-      //             cargoType: merged.cargoType ?? "",
-      //             shipName: merged.shipName ?? merged.vesselName ?? "",
-      //             note: merged.note ?? "",
-      //             vesselName: merged.vesselName ?? "",
-      //             shipVoy: merged.shipVoy ?? "",
-      //             pol: merged.pol ?? "",
-      //             pod: merged.pod ?? "",
-      //             fpod: merged.fpod ?? "",
-      //             cmdCD: merged.cmdCode ?? merged.cmdCD ?? "",
-      //             temperature: merged.temperature ?? "",
-      //             dgCD: merged.dgCd ?? merged.dgCD ?? "",
-      //           };
-      //           // Gọi API update với payload đã format
-      //           await updateEDOManagement(row.id, payload);
-      //         })
-      //       );
-      //       showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
-      //     }
-      //     // Sau khi save: cập nhật trạng thái UI giống trước
-      //     setRowData((prevRowData) =>
-      //       prevRowData.map((row) =>
-      //         editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
-      //           ? { ...row, isError: false, isSaved: true }
-      //           : row
-      //       )
-      //     );
-      //     setEditedRows([]);
-      //     setChangedValues([]);
-      //     await fetchDataCus(
-      //       currentPage,
-      // pageSize,
-      // startDate,
-      // endDate,
-      //       params,
-      //       form.getFieldValue("oprCode"),
-      //       form.getFieldValue("cntrNo"),
-      //     );
-      //     store.dispatch(clearAllItemErrors());
-      //   } catch (error: any) {
-      //     const errorMessage = error.response?.data?.message || error.message || "Unknown error";
-      //     showError(mes("save.error", { error: errorMessage }));
-      //   }
-      // } else {
-      //   showInfo(mes("info.noChanges"));
-      // }
+      if (editedRows.length > 0) {
+        try {
+          if (changedValues.length > 0) {
+            await Promise.all(
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, 
+                };
+                await updateEDOManagement(row.id, updateData);
+              })
+            );
+            showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+          }
+          // Sau khi save: cập nhật trạng thái UI giống trước
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
+                ? { ...row, isError: false, isSaved: true }
+                : row
+            )
+          );
+          setEditedRows([]);
+          setChangedValues([]);
+          await fetchDataCus(
+            currentPage,
+      pageSize,
+      startDate,
+      endDate,
+            params,
+            form.getFieldValue("oprCode"),
+            form.getFieldValue("cntrNo"),
+          );
+          store.dispatch(clearAllItemErrors());
+        } catch (error: any) {
+          const errorMessage = error.response?.data?.message || error.message || "Unknown error";
+          showError(mes("save.error", { error: errorMessage }));
+        }
+      } else {
+        showInfo(mes("info.noChanges"));
+      }
     },
     [
-      // editedRows,
-      // mes,
-      // changedValues,
-      // fetchDataCus,
-      // params,
-      // rowData,
-      // currentPage,
-      // endDate,
-      // startDate,
-      // form,
-      // pageSize,
+      editedRows,
+      mes,
+      changedValues,
+      fetchDataCus,
+      params,
+      currentPage,
+      endDate,
+      startDate,
+      form,
+      pageSize,
     ]
   );
 
@@ -358,8 +318,27 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
       setParams(params);
       fetchDataCus(currentPage, paginationSize, startDate, endDate, params);
     },
-    []
+    [columnDefs, currentPage, endDate, fetchDataCus, startDate]
   );
+
+   const buttonProps = {
+      return: (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-start",
+            gap: "6px",
+            alignItems: "center",
+            flexGrow: 1,
+          }}
+        >
+          <Cbutton> 
+            <IoCalculatorOutline  size={20} /> 
+            {t("orderTransfer")}
+          </Cbutton>
+        </div>
+      ),
+    };
 
   return (
     <div className="edo-management-area">
@@ -368,8 +347,8 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
         content1={
           <>
             <Form form={form} onFinish={onFinish} className="form-container">
-              <Row gutter={[12, 16]}>
-                <Col span={6}>
+              <div style={{display: "flex", width: "100%", gap: "12px"}}>
+                <Col style={{width: "100%"}}>
                   <Form.Item
                     name="dateRange"
                     //   rules={!selectedTemplate ? [{ required: true, message: `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}` }] : []}
@@ -391,7 +370,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                     />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col style={{width: "100%"}}>
                   <Form.Item name="oprCode">
                     <Cselect
                       allowClear
@@ -402,18 +381,15 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                     />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col style={{width: "100%"}}>
                   <Form.Item name="cntrNo">
                     <CInputLabel
-                      label={t("search")}
-                      style={{ width: "100%", height: 36 }}
-                      placeholder={t("cntrNoSearch")}
-                      // value={reference}
-                      // onChange={(e) => setReference(e.target.value)}
+                      label={t("cntrNoSearch")}
+                      // style={{ width: "100%", height: 36 }}
                     />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col>
                   <Form.Item>
                     <Button
                       className="query-btn"
@@ -426,6 +402,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
+                        // width: "100%"
                       }}
                       htmlType="submit"
                     >
@@ -437,7 +414,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                     </Button>
                   </Form.Item>
                 </Col>
-              </Row>
+              </div>
             </Form>
           </>
         }
@@ -475,11 +452,13 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                 onSave: onSave,
                 hideAdd: true,
                 hideDelete: true,
+                hideDivider: true,
                 // onDelete: deleteRow,
                 // onModalOk: handleModalOk,
                 rowSelected,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
+                buttonProps
               }}
             />
           </>

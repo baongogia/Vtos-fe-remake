@@ -76,7 +76,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       deliverTo = "",
       invoiceNo = "",
       voyage = "",
-      receivingMethod = "",
+      // receivingMethod = "",
       freeFreeTime = "",
       containers = [],
       signaturePersonName = "",
@@ -251,7 +251,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Phương án giao/ nhận:</span>{" "}
-                <span className="value">{receivingMethod}</span>
+                <span className="value">{containers[0].cjModeName}</span>
               </div>
               <div className="field-sublabel">
                 <em>Delivering / Receiving Method:</em>
@@ -330,11 +330,6 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <br />
                 <em>Notes</em>
               </th>
-              <th className="col-remark">
-                Tác nghiệp
-                <br />
-                <em>Delivery Mode</em>
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -347,7 +342,6 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
                 <td>{container.weight}</td>
                 <td>{container.commodityType}</td>
                 <td>{container.remark}</td>
-                <td>{container.cjModeName}</td>
               </tr>
             ))}
           </tbody>

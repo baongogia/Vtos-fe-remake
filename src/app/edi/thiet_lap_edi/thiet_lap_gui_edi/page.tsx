@@ -4,7 +4,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Row, Col, Input, Radio, Checkbox, Divider, Button, Tabs } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { FaPlay } from "react-icons/fa";
 import "./custom.scss";
@@ -14,6 +14,7 @@ import Cinput from "@/components/basicUI/Cinput";
 
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
+  const [transitOption, setTransitOption] = useState<string | null>(null);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -472,12 +473,22 @@ function EDISubmissionSetup() {
                 >
                   {t("containerTitle")}
                 </div>
-                <Radio className="custom-radio" value="typeFile">
-                  {t("eachTypeFile")}
-                </Radio>
-                <Radio className="custom-radio" value="allFiles">
-                  {t("allInOneFile")}
-                </Radio>
+                <Radio.Group
+                  value={transitOption}
+                  onChange={(e) =>
+                    setTransitOption((prev) =>
+                      prev === e.target.value ? null : e.target.value
+                    )
+                  }
+                >
+                  <Radio className="custom-radio" value="typeFile">
+                    {t("eachTypeFile")}
+                  </Radio>
+                  <Radio className="custom-radio" value="allFiles">
+                    {t("allInOneFile")}
+                  </Radio>
+                </Radio.Group>
+
                 <Divider style={{ margin: 0 }} />
                 <Checkbox className="custom-checkbox">
                   {t("sendForwardFile")}

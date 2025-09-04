@@ -775,7 +775,7 @@ export default function Page() {
           bookingNo: currentDetail.bookingNo || "",
           fpod: currentDetail.fpod || "",
           transist: currentDetail.transist || "",
-          shipCD: currentDetail.shipCD || "",
+          shipCD: currentDetail.shipCd || "",
           imVoy: currentDetail.imVoy || "",
           exVoy: currentDetail.exVoy || "",
           cBlock: currentDetail.cBlock || "",
@@ -787,6 +787,12 @@ export default function Page() {
               ? "Hạ bãi"
               : currentDetail.cjModeCd === "TRAR"
               ? "Trả rỗng"
+              : currentDetail.cjModeCd === "LAYN"
+              ? "Lấy nguyên"
+              : currentDetail.cjModeCd === "CAPR"
+              ? "Cấp rỗng"
+              : currentDetail.cjModeCd === "XGTH"
+              ? "Xuất giao thẳng"
               : currentDetail.cjModeName || "",
           shipperName: currentDetail.shipperName || "",
           expPluginDate: currentDetail.expPluginDate || "",

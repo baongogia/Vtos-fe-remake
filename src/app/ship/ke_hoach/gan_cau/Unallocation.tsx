@@ -6,21 +6,36 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Form } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./gancau.scss";
-import { dtoUnAllocation, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
+import {
+  dtoUnAllocation,
+  dtoUnallocationRequest,
+} from "@/model/ship/ke-hoach/Allocation";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { getAllocation, updateUnallocation } from "@/services/ship-planning/api";
+import {
+  getAllocation,
+  updateUnallocation,
+} from "@/services/ship-planning/api";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface UnallocationProps {
   setIsUnallocation: (value: boolean) => void;
+  refreshKey?: number; // Add refresh key to force refetch
 }
 
-  const Unallocation: React.FC<UnallocationProps> = ({ setIsUnallocation}) => {
-  
+const Unallocation: React.FC<UnallocationProps> = ({
+  setIsUnallocation,
+  refreshKey,
+}) => {
   const t = useTranslations("Unallocation");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -28,14 +43,19 @@ interface UnallocationProps {
   const [rowData, setRowData] = useState<dtoUnAllocation[]>([]);
   const [form] = Form.useForm();
   const { shipData } = useSelector(selectShipData);
-  const [inBound, setInBound] = useState(false);
+  const [inBound, setInBound] = useState(true); // Default to "vào trong"
   const [outBound, setOutBound] = useState(false);
 
   const fetchData = useCallback(
     async (inBound: boolean, outBound: boolean, lock: boolean) => {
       try {
         if (!shipData?.shipKey) return;
-        const res = await getAllocation(shipData.shipKey, inBound, outBound, lock);
+        const res = await getAllocation(
+          shipData.shipKey,
+          inBound,
+          outBound,
+          lock
+        );
         const data = res.data;
         setRowData(data);
       } catch (error) {
@@ -48,7 +68,17 @@ interface UnallocationProps {
   // Fetch dữ liệu khi thay đổi giá trị checkbox
   useEffect(() => {
     fetchData(inBound, outBound, true);
-  }, [shipData?.shipKey, inBound, outBound]);
+  }, [shipData?.shipKey, inBound, outBound, fetchData]);
+
+  // Refetch data when component mounts or when setIsUnallocation changes
+  useEffect(() => {
+    fetchData(inBound, outBound, true);
+  }, [fetchData, inBound, outBound]);
+
+  // Force refetch when component key changes (tab switch) or refreshKey changes
+  useEffect(() => {
+    fetchData(inBound, outBound, true);
+  }, [refreshKey, fetchData, inBound, outBound]);
 
   const handleCheckChange = (type: "inBound" | "outBound") => {
     if (type === "inBound") {
@@ -91,7 +121,6 @@ interface UnallocationProps {
       console.error(error);
     }
   };
-
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -139,10 +168,18 @@ interface UnallocationProps {
           }}
         >
           <div style={{ display: "flex", gap: "30px" }}>
-            <CcheckBox value={inBound} checked={inBound} onChange={() => handleCheckChange("inBound")}>
+            <CcheckBox
+              value={inBound}
+              checked={inBound}
+              onChange={() => handleCheckChange("inBound")}
+            >
               {t("inbound")}
             </CcheckBox>
-            <CcheckBox value={outBound} checked={outBound} onChange={() => handleCheckChange("outBound")}>
+            <CcheckBox
+              value={outBound}
+              checked={outBound}
+              onChange={() => handleCheckChange("outBound")}
+            >
               {t("outbound")}
             </CcheckBox>
           </div>
@@ -158,6 +195,6 @@ interface UnallocationProps {
       />
     </div>
   );
-}
+};
 
 export default Unallocation;
