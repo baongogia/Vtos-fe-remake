@@ -188,7 +188,7 @@ export const getYardInventoryStatisticsDetail = (
   fpod?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/report/thong-ke-ton-bai/detail?${queryString}`;
+  let url = `/v1/report/thong-ke-ton-bai/detail${queryString}`;
   if (dateTime !== undefined) {
     url += `&dateTime=${dateTime}`;
   }

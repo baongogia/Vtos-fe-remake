@@ -7,7 +7,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Checkbox, Col, Form, Radio, Row, Tooltip } from "antd";
+import { Button, Checkbox, Col, Form, Radio, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -37,6 +37,7 @@ import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { showError, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
+import dayjs from "dayjs";
 
 interface FormValues {
   // blockArea: string,
@@ -266,7 +267,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   );
 
   const onFinish = (values: FormValues) => {
-    const dateTime = form.getFieldValue("dateTime");
+    const dateTimeFormat = form.getFieldValue("dateTime");
+    const dateTime = dateTimeFormat.toISOString();;
+
     const storageDay = values.storageDay;
     const shipKey = values.shipKey;
     const block = values.block;
@@ -490,325 +493,277 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 display: "flex",
                 flexDirection: "column",
                 gap: "12px",
-                // marginTop: "-30px",
               }}
               className=""
             >
-              {/* Select */}
-              <Form form={form} onFinish={onFinish}>
-                <div style={{ marginBottom: "-1px" }} className="">
-                  {/* Select */}
-                  <Row
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      height: "auto",
-                      gap: "12px",
-                    }}
-                    gutter={12}
-                  >
-                    <div style={{ display: "flex", width: "100%", gap: "6px" }}>
-                      <div style={{ width: "17.7%" }}>
+              <Form
+                form={form}
+                onFinish={onFinish}
+                initialValues={{
+                  dateTime: dayjs(),
+                }}
+              >
+                <div style={{ display: "flex", width: "100%", gap: "12px" }}>
+                  <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <div
+                      style={{
+                        border: "1px solid #d9d9d9",
+                        padding: "5px 12px 12px 12px",
+                        height: "84px",
+                        borderRadius: "8px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "6px",
+                        width: "100%",
+                      }}
+                    >
+                      <Form.Item
+                        // name="storageDay"
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "12px",
+                          width: "100%",
+                        }}
+                      >
                         <div
                           style={{
-                            border: "1px solid #d9d9d9",
-                            padding: "5px 12px 12px 12px",
-                            height: "100%",
-                            borderRadius: "8px",
                             display: "flex",
                             flexDirection: "column",
-                            gap: "6px",
+                            // gap: "12px",
                             width: "100%",
                           }}
                         >
-                          {/* <h4>{t("time")}</h4> */}
-                          <Form.Item
-                            // name="storageDay"
+                          <Radio.Group
                             style={{
                               display: "flex",
-                              flexDirection: "column",
-                              gap: "12px",
+                              // gap: "12px",
                               width: "100%",
                             }}
                           >
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                // gap: "12px",
-                                width: "100%",
-                              }}
+                            <Radio
+                              value="nowDate"
+                              style={{ width: "100%" }}
                             >
-                              <Radio.Group
-                                style={{
-                                  display: "flex",
-                                  // gap: "12px",
-                                  width: "100%",
-                                }}
+                              {t("nowDate")}
+                            </Radio>
+                            <Form.Item
+                              name="dateTime"
+                              style={{ width: "max-content" }}
+                            >
+                              <Radio
+                                value="dateTime"
+                                style={{ width: "max-content" }}
                               >
-                                <Radio
-                                  value="nowDate"
-                                  style={{ width: "100%" }}
-                                >
-                                  {t("nowDate")}
-                                </Radio>
-                                <Form.Item
-                                  name="dateTime"
-                                  style={{ width: "max-content" }}
-                                >
-                                  <Radio
-                                    value="dateTime"
-                                    style={{ width: "max-content" }}
-                                  >
-                                    {t("reportDate")}
-                                  </Radio>
-                                </Form.Item>
-                              </Radio.Group>
-                              <Form.Item name="dateTime">
-                                <CdatePicker
-                                  // defaultValue={dayjs()}
-                                  style={{ width: "100%" }}
-                                  onChange={(dates) => {
-                                    if (dates) {
-                                      const dateTime = dates.toISOString();
-                                      form.setFieldsValue({
-                                        dateTime,
-                                      });
-                                    }
-                                  }}
-                                />
-                              </Form.Item>
-                            </div>
+                                {t("reportDate")}
+                              </Radio>
+                            </Form.Item>
+                          </Radio.Group>
+                          <Form.Item name="dateTime">
+                            <CdatePicker
+                              allowClear
+                              style={{ width: "100%" }}
+                              showTime
+                              format="DD/MM/YYYY HH:mm:ss"
+                            />
                           </Form.Item>
                         </div>
-                        {/* </Col> */}
-                      </div>
-                      <div
-                        style={{
-                          width: "82%",
-                          display: "flex",
-                          gap: "12px",
-                          flexDirection: "column",
-                          justifyContent: "end",
-                        }}
-                      >
-                        <div style={{ width: "auto", display: "flex" }}>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="shipKey">
-                              <InputShip onSelectShip={handleSelectShip} />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="isoSizeType">
-                              <CSizeMultiSelect
-                                mode="multiple"
-                                label={t("size")}
-                                style={{
-                                  width: "100%",
-                                  height: "36px",
-                                }}
-                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
-                                maxTagPlaceholder={(omittedValues) => (
-                                  <Tooltip
-                                    overlayStyle={{ pointerEvents: "none" }}
-                                    title={omittedValues
-                                      .map(({ label }) => label)
-                                      .join(", ")}
-                                  >
-                                    <span>+{omittedValues.length} more</span>
-                                  </Tooltip>
-                                )}
-                                allowClear
-                              />
-                            </Form.Item>
-                          </Col>
-
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="cargoType">
-                              <CcargoTypeMultiSelect
-                                label={t("cargoType")}
-                                mode="multiple"
-                                style={{ height: "36px", width: "100%" }}
-                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
-                                maxTagPlaceholder={(omittedValues) => (
-                                  <Tooltip
-                                    overlayStyle={{ pointerEvents: "none" }}
-                                    title={omittedValues
-                                      .map(({ label }) => label)
-                                      .join(", ")}
-                                  >
-                                    <span>+{omittedValues.length} more</span>
-                                  </Tooltip>
-                                )}
-                                allowClear
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="block">
-                              <CBlockMultiSelect
-                                label="Block"
-                                mode="multiple"
-                                style={{ height: "36px", width: "100%" }}
-                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
-                                maxTagPlaceholder={(omittedValues) => (
-                                  <Tooltip
-                                    overlayStyle={{ pointerEvents: "none" }}
-                                    title={omittedValues
-                                      .map(({ label }) => label)
-                                      .join(", ")}
-                                  >
-                                    <span>+{omittedValues.length} more</span>
-                                  </Tooltip>
-                                )}
-                                allowClear
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="area">
-                              <CareaMultiSelect
-                                label={t("area")}
-                                mode="multiple"
-                                style={{ height: "36px", width: "100%" }}
-                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
-                                maxTagPlaceholder={(omittedValues) => (
-                                  <Tooltip
-                                    overlayStyle={{ pointerEvents: "none" }}
-                                    title={omittedValues
-                                      .map(({ label }) => label)
-                                      .join(", ")}
-                                  >
-                                    <span>+{omittedValues.length} more</span>
-                                  </Tooltip>
-                                )}
-                                allowClear
-                              />
-                            </Form.Item>
-                          </Col>
-                        </div>
-                        <div style={{ width: "auto", display: "flex" }}>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="terminalCode">
-                              {" "}
-                              {/* chưa có filter */}
-                              <CYardSelect
-                                label={t("yard")}
-                                mode="multiple"
-                                style={{ height: "36px", width: "100%" }}
-                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
-                                maxTagPlaceholder={(omittedValues) => (
-                                  <Tooltip
-                                    overlayStyle={{ pointerEvents: "none" }}
-                                    title={omittedValues
-                                      .map(({ label }) => label)
-                                      .join(", ")}
-                                  >
-                                    <span>+{omittedValues.length} more</span>
-                                  </Tooltip>
-                                )}
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="containerClass">
-                              <CntrClassSelect
-                                style={{ width: "100%", height: "36px" }}
-                                label={t("class")}
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="fe">
-                              <CFESelect
-                                style={{ width: "100%", height: "36px" }}
-                                label={t("fullEmpty")}
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="isLocal">
-                              <CLFSelect
-                                style={{ width: "100%", height: "36px" }}
-                                label={`${t("domesticForeign")}`}
-                              />
-                            </Form.Item>
-                          </Col>
-                          <Col style={{ width: "20%" }}>
-                            <Form.Item name="operationCode">
-                              <CoperatorSelect
-                                style={{ width: "100%", height: "36px" }}
-                                label={`${t("operator")}`}
-                              />
-                            </Form.Item>
-                          </Col>
-                        </div>
-                      </div>
+                      </Form.Item>
                     </div>
-                    <div style={{ width: "100%", display: "flex" }}>
-                      <Col style={{ width: "18%" }}>
-                        <Form.Item name="storageDay">
-                          <CInputLabel
-                            label={t("daysOfYardStorage")}
-                            type="number"
-                          />
-                          {/* >=  */}
-                        </Form.Item>
-                      </Col>
-
-                      <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="cjModeCode">
-                          <CSolutionSelect
-                            style={{ width: "100%", height: "36px" }}
-                            label={t("solution")}
-                          />
-                        </Form.Item>
-                      </Col>
-
-                      <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="transist">
-                          <CTransferPortSelect
-                            style={{ width: "100%", height: "36px" }}
-                            label={`${t("transferPort")}`}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="terminalCode">
-                          <CDeliveryPortSelect
-                            style={{ width: "100%", height: "36px" }}
-                            label={`${t("transferPort")}`}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="portCode">
-                          <CPodSelect
-                            style={{ width: "100%", height: "36px" }}
-                            label={`${t("loadingPort")}`}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="fpod">
-                          <CportFpodSelect
-                            style={{ width: "100%", height: "36px" }}
-                            label={`${t("destinationPort")}`}
-                          />
-                        </Form.Item>
-                      </Col>
-                    </div>
-                    <Col style={{ width: "34.4%" }}>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="storageDay">
+                        <CInputLabel
+                          label={t("daysOfYardStorage")}
+                          type="number"
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="cjModeCode">
+                        <CSolutionSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={t("solution")}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="shipKey">
+                        <InputShip onSelectShip={handleSelectShip} />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="block">
+                        <CBlockMultiSelect
+                          label="Block"
+                          mode="multiple"
+                          style={{ height: "36px", width: "100%" }}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="yard">
+                        <CYardSelect
+                          label={t("yard")}
+                          mode="multiple"
+                          style={{ height: "36px", width: "100%" }}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="transist">
+                        <CTransferPortSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("transferPort")}`}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="isoSizeType">
+                        <CSizeMultiSelect
+                          mode="multiple"
+                          label={t("size")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="area">
+                        <CareaMultiSelect
+                          label={t("area")}
+                          mode="multiple"
+                          style={{ height: "36px", width: "100%" }}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="containerClass">
+                        <CntrClassSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={t("class")}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="terminalCode">
+                        <CDeliveryPortSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("deliveryPort")}`}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="cargoType">
+                        <CcargoTypeMultiSelect
+                          label={t("cargoType")}
+                          mode="multiple"
+                          style={{ height: "36px", width: "100%" }}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="fe">
+                        <CFESelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={t("fullEmpty")}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="isLocal">
+                        <CLFSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("domesticForeign")}`}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="portCode">
+                        <CPodSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("loadingPort")}`}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <Col style={{ width: "100%" }}>
                       <div
                         style={{
                           border: "1px solid #d9d9d9",
                           padding: "6px 12px",
                           height: "auto",
-                          borderRadius: "4px",
                           display: "flex",
                           flexDirection: "column",
-                          gap: "6px",
                           width: "100%",
+                          borderRadius: "8px",
                         }}
                       >
                         <h4>{t("shellStatus")}</h4>
@@ -820,57 +775,70 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                             style={{
                               display: "flex",
                               flexDirection: "column",
-                              gap: "12px",
                             }}
                           >
                             <Checkbox.Group
-                              style={{ display: "flex", gap: "12px" }}
+                              style={{ display: "flex", gap: "2px" }}
                               value={selectedValues}
                               onChange={handleCheckboxChange}
                             >
-                              <CcheckBox value="all">{t("all")}</CcheckBox>
-                              <CcheckBox value="good">{t("good")}</CcheckBox>
-                              <CcheckBox value="normal">
-                                {t("normal")}
-                              </CcheckBox>
-                              <CcheckBox value="minorDamage">
-                                {t("minorDamage")}
-                              </CcheckBox>
-                              <CcheckBox value="severeDamage">
-                                {t("severeDamage")}
-                              </CcheckBox>
+                              <div style={{ width: "100%", display: "flex", justifyContent: "space-between" }}>
+                                <CcheckBox value="all">{t("all")}</CcheckBox>
+                                <CcheckBox value="good">{t("good")}</CcheckBox>
+                                <CcheckBox value="normal">
+                                  {t("normal")}
+                                </CcheckBox>
+                              </div>
+                              <div style={{ width: "100%", display: "flex", gap: "12px" }}>
+                                <CcheckBox value="minorDamage">
+                                  {t("minorDamage")}
+                                </CcheckBox>
+                                <CcheckBox value="severeDamage">
+                                  {t("severeDamage")}
+                                </CcheckBox>
+                              </div>
                             </Checkbox.Group>
                           </div>
                         </Form.Item>
                       </div>
                     </Col>
-                    <Col
-                      span={2}
-                      style={{
-                        // marginTop: ".16.5px",
-                        display: "flex",
-                        justifyContent: "flex-end",
-                      }}
-                    >
-                      <Button
-                        className="btn-query"
-                        htmlType="submit"
-                        style={{
-                          padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                          // width: "100%"
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                      </Button>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="operationCode">
+                        <CoperatorSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("operator")}`}
+                        />
+                      </Form.Item>
                     </Col>
-                  </Row>
+                    <Col style={{ width: "100%" }}>
+                      <Form.Item name="fpod">
+                        <CportFpodSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("destinationPort")}`}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                </div>
+
+                <div style={{ width: "100%", display: "flex", justifyContent: "end", marginTop: "12px" }}>
+                  <Button
+                    className="btn-query"
+                    htmlType="submit"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      // width: "100%"
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
                 </div>
               </Form>
               {/* Table */}
@@ -1073,7 +1041,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
           </Form>
         }
       />
-    </div>
+    </div >
   );
 }
 export default Detail;

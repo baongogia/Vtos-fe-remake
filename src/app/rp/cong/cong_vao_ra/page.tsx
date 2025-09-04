@@ -75,10 +75,10 @@ function GateInOut() {
       label: t("details"),
       children: (
         <>
-         <ContReport
-                              fullData={fullData}
-                              hiddenItems={["20r", "40r", "45r"]}
-                            />
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
           <Details
             filter={filter}
             onSubmit={submitCount}
@@ -134,10 +134,10 @@ function GateInOut() {
       layoutType={13}
       content1={
         <Form form={form} onFinish={onFinish}>
-          <Row gutter={[12, 12]} style={{width: "100%", display: "flex"}}>
+          <Row gutter={[12, 12]} style={{ width: "100%", display: "flex" }}>
             <Col>
               <Row gutter={[12, 4]}>
-                <Col style={{width: "max-content"}}>
+                <Col style={{ width: "max-content" }}>
                   <Form.Item name="chkIn">
                     <CcheckBox
                       className="custom-checkbox"
@@ -161,13 +161,13 @@ function GateInOut() {
                 </Col>
               </Row>
             </Col>
-            <Col style={{width:"100%"}}>
+            <Col style={{ width: "100%" }}>
               <Form.Item name="shipKey">
                 <InputShip onSelectShip={handleSelectShip} />
               </Form.Item>
             </Col>
 
-            <Col style={{width:"100%"}}>
+            <Col style={{ width: "100%" }}>
               <CRangePicker
                 placeholder={[t("timeIn"), t("timeOut")]}
                 className="input-field"
@@ -199,8 +199,8 @@ function GateInOut() {
             >
               <p>{t("orderOverdue")}</p>
               <Switch
-              checked={orderOverdue}
-              onChange={(checked) => setOrderOverdue(checked)}
+                checked={orderOverdue}
+                onChange={(checked) => setOrderOverdue(checked)}
                 style={{
                   border: "1.5px solid #5dc9ef",
                 }}
@@ -237,7 +237,7 @@ function GateInOut() {
           >
             <Col span={24}>
               <Form.Item name="operationCode">
-                <CoperatorSelect className="full" label={t("operator")} isOpr/>
+                <CoperatorSelect className="full" label={t("operator")} isOpr />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -264,7 +264,7 @@ function GateInOut() {
                   ]}
                 />
               </Form.Item>
-            </Col> 
+            </Col>
             <Col span={24}>
               <Form.Item name="cjModeCD">
                 <CSolutionSelect className="full" label={t("plan")} />

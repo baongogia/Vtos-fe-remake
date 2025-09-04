@@ -442,27 +442,6 @@ function MechanicalEquipmentProductivity() {
                             />
                           </Form.Item>
                         </Col>
-                        {/* <Col span={9}>
-                          <Form.Item name="fromCaDate" style={{ margin: 0 }}>
-                            <CdatePicker
-                              placeholder="Từ ngày"
-                              label="Từ ngày"
-                              style={{ width: "100%", height: "36px" }}
-                              format="YYYY-MM-DD"
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col span={9}>
-                          <Form.Item name="toCaDate" style={{ margin: 0 }}>
-                            <CdatePicker
-                              placeholder="Đến ngày"
-                              label="Đến ngày"
-                              defaultValue={dayjs()}
-                              style={{ width: "100%", height: "36px" }}
-                              format="YYYY-MM-DD"
-                            />
-                          </Form.Item>
-                        </Col> */}
                         <Col span={18}>
                           <Form.Item name="dateRange" style={{ margin: 0 }}>
                             <CRangePicker
