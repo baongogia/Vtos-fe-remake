@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-key */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
@@ -8,19 +10,7 @@ import {
 } from "@/utils/client/validationHelpers";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Badge,
-  Button,
-  Card,
-  Col,
-  Empty,
-  Input,
-  Modal,
-  Radio,
-  Row,
-  Tag,
-  Typography,
-} from "antd";
+import { Badge, Button, Card, Col, Input, Modal, Radio, Row, Tag } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useMemo, useRef, useState } from "react";
 import {
@@ -257,7 +247,11 @@ export default function Trucker() {
       <Card
         size="small"
         className="job-card"
-        style={{ margin: 0, boxShadow: "rgba(135, 128, 128, 0.69) 3px 2px 4px", ...cardStyle }}
+        style={{
+          margin: 0,
+          boxShadow: "rgba(135, 128, 128, 0.69) 3px 2px 4px",
+          ...cardStyle,
+        }}
         bodyStyle={{ padding: 6 }}
       >
         <div
