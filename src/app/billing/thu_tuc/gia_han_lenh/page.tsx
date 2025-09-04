@@ -5,7 +5,7 @@ import PaymentComplete from "@/components/PaymentComplete";
 import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
 import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
-import { ContainerData } from "@/model/billing/containerData";
+import { ContainerDataGIAHAN } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
 import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
@@ -14,7 +14,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import ActachedServices from "./actachedServices";
 import ContainerList from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
@@ -23,12 +22,11 @@ import "./index.scss";
 export default function OrderExtension() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
-  const [containerListData, setContainerListData] = useState<ContainerData[]>(
-    []
-  );
+  const [containerListData, setContainerListData] = useState<
+    ContainerDataGIAHAN[]
+  >([]);
   const [isOrderSaved, setIsOrderSaved] = useState<boolean>(false);
   const [templateType, setTemplateType] = useState<"order" | "lift">("order");
-  const [excludedIds, setExcludedIds] = useState<string[]>([]);
   const [paymentType, setPaymentType] = useState<string>("");
   const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
   const [orderCode, setOrderCode] = useState<string>("");
@@ -92,13 +90,8 @@ export default function OrderExtension() {
       content: "containerList",
     },
     {
-      title: "Dịch vụ",
+      title: "Tính cước",
       content: "actachedServices",
-    },
-    {
-      title: t("feeCalculation"),
-      content: "feeCalculation",
-      status: currentPaymentType === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -110,31 +103,11 @@ export default function OrderExtension() {
     if (currentStep === 0) {
       try {
         const errors: string[] = [];
-        console.log(
-          "filterRef.current?.getFormValues()",
-          filterRef.current?.getFormValues()
-        );
-        // 1. Kiểm tra filter form validation
-        const isFilterValid = await filterRef.current?.validateForm();
-        if (!isFilterValid) {
-          errors.push("nhập đầy đủ thông tin!!!");
-        }
-
-        console.log(
-          "filterRef.current?.getFormValues()",
-          filterRef.current?.getFormValues()
-        );
-
-        // 2. Kiểm tra filter form values
-        const filterFormValues = filterRef.current?.getFormValues();
-        if (!filterFormValues?.cargoOwner) {
-          errors.push("nhập thông tin chủ hàng");
-        }
 
         // 3. Kiểm tra container list có dữ liệu
-        if (!containerListData || containerListData.length === 0) {
-          errors.push("thêm ít nhất một container");
-        }
+        // if (!containerListData || containerListData.length === 0) {
+        //   errors.push("thêm ít nhất một container");
+        // }
 
         // Hiển thị tất cả lỗi cùng một lúc
         if (errors.length > 0) {
@@ -186,7 +159,6 @@ export default function OrderExtension() {
     setIsPaymentCompleted(false);
     setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setExcludedIds([]);
     setPaymentType("");
     setShowCompletePage(false);
     setCurrentPaymentType("C");
@@ -365,9 +337,6 @@ export default function OrderExtension() {
         <ContainerList
           rowData={containerListData}
           setRowData={setContainerListData}
-          onUpdateExcludedIds={(ids) =>
-            setExcludedIds((prev) => [...prev, ...ids])
-          }
           onPaymentComplete={handlePaymentComplete}
         />
       );
@@ -379,15 +348,12 @@ export default function OrderExtension() {
           <ContainerList
             rowData={containerListData}
             setRowData={setContainerListData}
-            onUpdateExcludedIds={(ids) =>
-              setExcludedIds((prev) => [...prev, ...ids])
-            }
             onPaymentComplete={handlePaymentComplete}
           />
         );
       case 1:
         return (
-          <ActachedServices
+          <FeeCalculation
             filterRef={filterRef}
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
@@ -396,8 +362,6 @@ export default function OrderExtension() {
           />
         );
       case 2:
-        return <FeeCalculation />;
-      case 3:
         if (isOrderSaved || isPaymentCompleted) {
           return (
             <>
@@ -492,9 +456,7 @@ export default function OrderExtension() {
           <Filter
             ref={filterRef}
             disabled={currentStep >= 1}
-            excludedIds={excludedIds}
             setContainerListData={setContainerListData}
-            onPaymentTypeChange={setPaymentType}
           />
         </div>
       }
@@ -544,7 +506,7 @@ export default function OrderExtension() {
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handlePayment}
                       >
-                        Tính cước
+                        Thanh toán
                       </Button>
                     )}
                   </div>

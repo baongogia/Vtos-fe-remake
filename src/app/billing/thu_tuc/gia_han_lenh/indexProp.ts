@@ -1,4 +1,7 @@
-import { ContainerData } from "@/model/billing/containerData";
+import {
+  ContainerData,
+  ContainerDataGIAHAN,
+} from "@/model/billing/containerData";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ContainerListProps {
@@ -14,6 +17,13 @@ export interface FilterProps {
   setContainerListData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
   onPaymentTypeChange?: (type: string) => void;
   excludedIds?: string[];
+  disabled?: boolean;
+}
+
+export interface FilterPropsGiaHan {
+  setContainerListData: React.Dispatch<
+    React.SetStateAction<ContainerDataGIAHAN[]>
+  >;
   disabled?: boolean;
 }
 

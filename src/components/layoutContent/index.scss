@@ -404,7 +404,7 @@ html.dark {
   // Content1 - top panel
   .content1 {
     overflow: hidden !important;
-    max-height: 30vh !important;
+    // max-height: 30vh !important;
 
     // If content1 has too much content, make it scrollable
     &:has(> *:nth-child(n + 5)) {

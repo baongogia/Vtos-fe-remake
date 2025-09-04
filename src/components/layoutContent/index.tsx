@@ -1107,6 +1107,14 @@ function LayoutContent({
       </CloseOpenModal>
     );
   } else if (layoutType === 113) {
+    let content2Flex = 1; // Default 25% (1 out of 4 parts)
+    let content3Flex = 3; // Default 75% (3 out of 4 parts)
+
+    if (option?.sizeAdjust) {
+      content2Flex = option.sizeAdjust[0];
+      content3Flex = option.sizeAdjust[1];
+    }
+
     return (
       <CloseOpenModal
         layoutType={113}
@@ -1160,14 +1168,13 @@ function LayoutContent({
             }}
             className="layoutType113b"
           >
-            {/* Content2 - 25% of main area */}
+            {/* Content2 - Customizable with sizeAdjust */}
             <section
               className={`content2 ${
                 option?.hideContent === 2 ? "hideContent" : ""
               }`}
               style={{
-                flex: option?.hideContent === 2 ? 0 : 1,
-                minWidth: option?.hideContent === 2 ? 0 : "25%",
+                flex: option?.hideContent === 2 ? 0 : content2Flex,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",
@@ -1182,7 +1189,7 @@ function LayoutContent({
               {content2}
             </section>
 
-            {/* Content3 - 75% of main area */}
+            {/* Content3 - Customizable with sizeAdjust */}
             <section
               className={`content3 ${
                 option?.hideContent === 3 ? "hideContent" : ""
@@ -1192,8 +1199,8 @@ function LayoutContent({
                   option?.hideContent === 3
                     ? 0
                     : option?.hideContent === 2
-                    ? 1
-                    : 3,
+                    ? content2Flex + content3Flex
+                    : content3Flex,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",

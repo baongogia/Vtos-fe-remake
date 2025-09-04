@@ -2555,7 +2555,8 @@
     "quarter": "Quarter",
     "payerCode": "PayerCode",
     "domestic": "Domestic",
-    "foreign": "Foreign"
+    "foreign": "Foreign",
+    "userCreate": "User Create"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -4716,7 +4717,17 @@
     "unNo": "UNNO",
     "temperature": "Temperature",
     "dmgCode": "DMG CODE",
-    "portTransfer": "Port Transfer"
+    "portTransfer": "Port Transfer",
+    "orderNo": "Order No",
+    "pinNo": "PIN NO",
+    "cjModeCD": "CJModeCD",
+    "hanlenh": "Order Limit",
+    "hanDien": "Power Limit",
+    "giaHanDien": "Power Extension",
+    "giaHanDienLanh": "Refrigeration extension",
+    "sealNo": "SealNo",
+    "done": "Done",
+    "tacNghiep": "Operation"
   },
   "GroupingCriteria": {
     "LocalExport": "Local Export",
@@ -7702,7 +7713,12 @@
       "customsSettlement": "Customs Settlement",
       "localForeign": "Local/Foreign",
       "local": "Local",
-      "foreign": "Foreign"
+      "foreign": "Foreign",
+      "kichCoNoiBo": "LocalSztp",
+      "cmdWeight": "CmdWeight",
+      "cntrClass": "CntrClass",
+      "sealNumber": "Seal Number",
+      "note": "Note"
     },
     "Filter": {
       "validationError": "Please check the information before switching to fee calculation",
@@ -7899,7 +7915,36 @@
     "pinCode": "Pin Code",
     "orderNumber": "Oder No",
     "typeOder": "Type Oder",
-    "query": "Query"
+    "query": "Query",
+    "Money": "Money",
+    "Electronicdocuments": "Electronic documents",
+    "deliveryMode": "Delivery Mode",
+    "deliveryMethod": "Delivery Method",
+    "CONTAINERWITHDRAWALORDER": "Order information - CONTAINER WITHDRAWAL ORDER",
+    "titleDongContEmpty": "Order information - CONTAINER PACKAGING ORDER",
+    "searchInformation": "Search",
+    "searchInformationAll": "Order number, pin number, container number, bill of lading number, booking number.",
+    "userCreate": "User Create",
+    "system": "System",
+    "operationType": "Operation Type",
+    "nangHa": "LIFTING",
+    "dongRut": "CLOSE",
+    "dichVu": "SERVICE",
+    "giaoContainerHang": "Container Delivery",
+    "giaoContainerVo": "Container Empty Delivery",
+    "haContainerHang": "Container Full Drop",
+    "haContainerVo": "Container Empty Drop",
+    "HinhThuc": "Method",
+    "status": "Status",
+    "dongHang": "Close the goods",
+    "rutHang": "Withdrawal",
+    "dichVuThongThuong": "Regular Services",
+    "dichVuNgoaiCont": "Out of container service",
+    "operation": {
+      "tacNghiep": "Operation",
+      "total": "Total"
+    },
+    "shipInFo": "Ship/Voy"
   },
   "SiderBilling": {
     "billing": "Billing",

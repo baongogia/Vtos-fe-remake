@@ -10,7 +10,7 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { FilterProps } from "./indexProp";
+import { FilterPropsGiaHan } from "./indexProp";
 
 // Add ref type
 export interface FilterRef {
@@ -21,7 +21,7 @@ export interface FilterRef {
   handleCreateNewOrder: () => void;
 }
 
-const Filter = forwardRef<FilterRef, FilterProps>(
+const Filter = forwardRef<FilterRef, FilterPropsGiaHan>(
   ({ disabled = false, setContainerListData }, ref) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
@@ -108,88 +108,37 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         // Temporary mock data for testing
         const mockContainerData = [
           {
-            id: "1",
+            orderNo: "ORD001",
             unitKey: "UNIT001",
             cntrNo: "TCLU1234567",
-            blNo: "BL001234567",
-            oprCd: "MSK",
-            localSztp: "20GP",
-            isoSztp: "22G1",
-            status: "F",
-            pod: "VNSGN",
-            fpod: "USNYC",
-            cargoTypeCD: "GEN",
-            cmdCd: "RICE",
-            vgm: true,
-            cmdWeight: "18500.00",
-            temperature: "",
-            cTlhq: "0",
-            classUnno: "",
-            transist: "VNHCM",
-            sealNo: "MSK123456",
-            sealNo1: "HQ789012",
-            isLocal: "L",
-            shipKey: "SHIP001",
-            bookingNo: "BK001234567",
-            terminalCode: "TERM01",
-            shipperName: "ABC Company Ltd",
-            paymentType: "C",
+            pinNo: "PIN001",
+            cjModeCD: "HBAI",
+            hanlenh: "2025-09-04T08:00:00Z",
+            hanDien: "2025-09-05T08:00:00Z",
+            giaHanDien: "2025-09-06T08:00:00Z",
+            giaHanDienLanh: "2025-09-07T08:00:00Z",
           },
           {
-            id: "2",
+            orderNo: "ORD002",
             unitKey: "UNIT002",
             cntrNo: "MSKU9876543",
-            blNo: "BL009876543",
-            oprCd: "EMC",
-            localSztp: "40HC",
-            isoSztp: "45G1",
-            status: "E",
-            pod: "VNHPH",
-            fpod: "DEHAM",
-            cargoTypeCD: "DRY",
-            cmdCd: "COFFEE",
-            vgm: false,
-            cmdWeight: "24300.50",
-            temperature: "",
-            cTlhq: "1",
-            classUnno: "UN1234",
-            transist: "VNSGN",
-            sealNo: "EMC654321",
-            sealNo1: "HQ345678",
-            isLocal: "F",
-            shipKey: "SHIP002",
-            bookingNo: "BK009876543",
-            terminalCode: "TERM02",
-            shipperName: "XYZ Trading Co",
-            paymentType: "M",
+            pinNo: "PIN002",
+            cjModeCD: "TRAR",
+            hanlenh: "2025-09-04T09:00:00Z",
+            hanDien: "2025-09-05T09:00:00Z",
+            giaHanDien: "2025-09-06T09:00:00Z",
+            giaHanDienLanh: "2025-09-07T09:00:00Z",
           },
           {
-            id: "3",
+            orderNo: "ORD003",
             unitKey: "UNIT003",
             cntrNo: "CXDU5555555",
-            blNo: "BL005555555",
-            oprCd: "CMA",
-            localSztp: "20RF",
-            isoSztp: "22R1",
-            status: "F",
-            pod: "VNSGN",
-            fpod: "JPYOK",
-            cargoTypeCD: "REF",
-            cmdCd: "SEAFOOD",
-            vgm: true,
-            cmdWeight: "19800.75",
-            temperature: "-18°C",
-            cTlhq: "0",
-            classUnno: "",
-            transist: "",
-            sealNo: "CMA111222",
-            sealNo1: "HQ999888",
-            isLocal: "L",
-            shipKey: "SHIP003",
-            bookingNo: "BK005555555",
-            terminalCode: "TERM03",
-            shipperName: "Fresh Seafood Ltd",
-            paymentType: "C",
+            pinNo: "PIN003",
+            cjModeCD: "LAYN",
+            hanlenh: "2025-09-04T10:00:00Z",
+            hanDien: "2025-09-05T10:00:00Z",
+            giaHanDien: "2025-09-06T10:00:00Z",
+            giaHanDienLanh: "2025-09-07T10:00:00Z",
           },
         ];
 
@@ -242,12 +191,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           className="order-form"
           disabled={disabled}
           onFinish={handleFinish}
-          initialValues={{
-            orderDate: dayjs(),
-            returnDeadline: dayjs(),
-            cutoffTime: dayjs().startOf("day"),
-            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
-          }}
         >
           <Card
             className="order-info-card"
@@ -278,9 +221,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         <Cselect
                           label={t("typeOder")}
                           allowClear
+                          defaultValue="nh"
                           options={[
                             {
-                              value: "1",
+                              value: "nh",
                               label: "Nâng hạ",
                             },
                             {
