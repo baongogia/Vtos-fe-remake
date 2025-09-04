@@ -2203,18 +2203,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     </style>
   `;
 
-  const rowHeight = 36; // Maintained this height but content will be centered
-
-  const gridHeight = useMemo(() => {
-    if (rowData.length === 1) {
-      return rowHeight * 2;
-    }
-    const visibleRows = Math.min(rowData.length, maxRowsVisible);
-    const calculatedHeight = visibleRows * rowHeight;
-    // Chỉ áp dụng minHeight khi maxRowsVisible >= 5, nếu không thì để người dùng tự kiểm soát
-    const minHeight = maxRowsVisible >= 5 ? rowHeight * 3 : rowHeight * 1;
-    return Math.max(calculatedHeight, minHeight);
-  }, [rowData.length, maxRowsVisible, rowHeight]);
+  // Đồng bộ với prop rowHeight của AgGridReact (bên dưới đặt 40)
+  const rowHeight = 40;
 
   // Function to handle Excel export
   const handleExportExcel = () => {
@@ -2297,6 +2287,21 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     onLoadMore,
     maxReachedPage,
   ]);
+
+  // Tính chiều cao grid dựa trên dữ liệu đang hiển thị (pagedData)
+  const gridHeight = useMemo(() => {
+    const dataLen = pagedData.length;
+    if (dataLen === 1) {
+      return rowHeight * 2;
+    }
+    const visibleRows = Math.min(
+      dataLen,
+      Math.max(1, Math.floor(maxRowsVisible))
+    );
+    const calculatedHeight = visibleRows * rowHeight;
+    const minHeight = maxRowsVisible >= 5 ? rowHeight * 3 : rowHeight * 1;
+    return Math.max(calculatedHeight, minHeight);
+  }, [pagedData.length, maxRowsVisible, rowHeight]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
 
@@ -2412,9 +2417,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         onMouseUp={handleMouseUp}
         style={{
           position: "relative",
-          height: `${gridHeight + (maxRowsVisible < 5 ? 120 : 240)}px`,
+          height: `${gridHeight}px`,
           width: "100%",
-          overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
+          overflowY: pagedData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "hidden", // Để AG Grid tự quản lý scroll ngang
           scrollBehavior: "auto", // Prevent smooth scrolling that can cause jumping
         }}
@@ -2729,7 +2734,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           <div>selectedCells: {selectedCells.size}</div>
           <div>fillHandleVisible: {fillHandleVisible ? "✅" : "❌"}</div>
           <div>hasStartCell: {startCell ? "✅" : "❌"}</div>
-          <button 
+          <button
             onClick={() => {
               // Force reset all states
               setIsSelecting(false);

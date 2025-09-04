@@ -66,7 +66,7 @@ const Cselect: React.FC<MySelectProps> = ({
         <label
           className="floating-label"
           style={{
-            ...(isFocused || isLabelFloating
+            ...(isFocused || isLabelFloating || defaultValue
               ? { background: activeLabelBgColor }
               : { background: "transparent" }),
           }}
