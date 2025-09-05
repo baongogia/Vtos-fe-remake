@@ -8283,5 +8283,8 @@
     "locationNameCode": "Location name code",
     "readfilebaplie": "Read file baplie",
     "clearpreplan": "Clear preplan"
+  },
+  "MultiSelect": {
+    "all":"All"
   }
 }

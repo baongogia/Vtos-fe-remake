@@ -5968,7 +5968,12 @@
     "barge": "Sà lan",
     "truck": "Xe đầu kéo",
     "payNow": "Trả ngay",
-    "payAfter": "Trả sau"
+    "payAfter": "Trả sau",
+    "all": "Tất cả",
+    "haBai": "Hạ bãi",
+    "capRong": "Cấp rỗng",
+    "traRong": "Trả rỗng",
+    "layNguyen": "Lấy nguyên"
   },
   "Output": {
     "device": "Thiết bị",
@@ -8190,5 +8195,8 @@
     "meansOfTransportJourneyIdentifier": "Mã hành trình phương tiện",
     "locationName": "Tên địa điểm",
     "locationNameCode": "Mã địa điểm"
+  },
+  "MultiSelect": {
+    "all":"Tất cả"
   }
 }
