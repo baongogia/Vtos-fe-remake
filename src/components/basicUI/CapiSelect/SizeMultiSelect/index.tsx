@@ -2,6 +2,7 @@
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState, useMemo } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -41,11 +42,12 @@ const CSizeMultiSelect: React.FC<MySelectProps> = ({
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
   const [isFocused, setIsFocused] = useState(false);
+  const t = useTranslations("MultiSelect");
 
   // Memoized options to avoid recalculating on every render
   const options = useMemo(
     () => [
-      { value: "allSize", label: "All" },
+      { key: "0", value: null, label: t("all") },
       { value: "20", label: "20'" },
       { value: "20HC", label: "20' HC" },
       { value: "40", label: "40'" },
@@ -53,7 +55,7 @@ const CSizeMultiSelect: React.FC<MySelectProps> = ({
       { value: "45", label: "45'" },
       { value: "48", label: "48'" },
     ],
-    []
+    [t]
   );
 
   useEffect(() => {

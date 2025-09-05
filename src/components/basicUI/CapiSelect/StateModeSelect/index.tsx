@@ -2,6 +2,7 @@ import { getStateMode } from "@/services/ca/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -40,6 +41,8 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
   const [states, setStates] = useState<StateData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+    const t = useTranslations("MultiSelect");
+  
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
@@ -88,7 +91,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "" }, // Adding a null option
+          { key: "0", value: null, label: t("all") }, // Adding a null option
           ...states.map((state) => ({
             key: state.stateCode,
             value: state.stateCode,
