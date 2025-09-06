@@ -2291,16 +2291,21 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Tính chiều cao grid dựa trên dữ liệu đang hiển thị (pagedData)
   const gridHeight = useMemo(() => {
     const dataLen = pagedData.length;
-    if (dataLen === 1) {
-      return rowHeight * 2;
+
+    if (dataLen === 0) {
+      return rowHeight * 10;
     }
+
     const visibleRows = Math.min(
       dataLen,
       Math.max(1, Math.floor(maxRowsVisible))
     );
     const calculatedHeight = visibleRows * rowHeight;
-    const minHeight = maxRowsVisible >= 5 ? rowHeight * 3 : rowHeight * 1;
-    return Math.max(calculatedHeight, minHeight);
+
+    // Đảm bảo chiều cao tối thiểu để hiển thị đủ dữ liệu
+    const minHeight = Math.max(calculatedHeight, rowHeight * 2); // Ít nhất header + 1 row
+
+    return minHeight;
   }, [pagedData.length, maxRowsVisible, rowHeight]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
