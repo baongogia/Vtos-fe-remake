@@ -1,0 +1,137 @@
+@import "../../thiet_lap_edi/thiet_lap_gui_edi/custom.scss";
+
+.import-bapplie-page {
+  padding: 8px;
+  background: #f5fbff;
+}
+
+.ib-header-title {
+  font-weight: 700;
+  color: #1890ff;
+  margin-bottom: 6px;
+}
+
+// Ensure radio and buttons follow blue/white theme
+.ant-radio-wrapper {
+  .ant-radio-inner {
+    border-color: #5dc9ef;
+  }
+}
+
+.ant-btn-primary {
+  background-color: #1489cc;
+  border-color: #1489cc;
+
+  &:hover,
+  &:focus {
+    background-color: #5dc9ef;
+    border-color: #5dc9ef;
+  }
+}
+
+// Animated Import/Export toggle
+.edi-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: #e6f7ff;
+  border: 1px solid #5dc9ef;
+  border-radius: 10px;
+  height: 36px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(93, 201, 239, 0.25) inset;
+
+  .slider {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    background: linear-gradient(90deg, #5dc9ef, #1890ff);
+    border-radius: 8px;
+    transition: transform 250ms ease;
+    box-shadow: 0 4px 10px rgba(24, 144, 255, 0.25);
+  }
+
+  &[data-active="export"] .slider {
+    transform: translateX(100%);
+  }
+
+  .toggle-btn {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: #1677ff;
+    font-weight: 600;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .toggle-btn.active {
+    color: #ffffff;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .toggle-btn:focus-visible {
+    outline: 2px solid #1890ff;
+    outline-offset: 2px;
+  }
+}
+
+// Modern buttons for this page
+.import-bapplie-page {
+  .ant-btn {
+    height: 36px;
+    border-radius: 4px;
+    padding: 0 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    transition: transform 120ms ease, box-shadow 200ms ease,
+      background-color 150ms ease, color 150ms ease;
+  }
+
+  .ant-btn-primary {
+    background: linear-gradient(180deg, #5dc9ef 0%, #1890ff 100%);
+    border: none;
+    box-shadow: 0 6px 14px rgba(24, 144, 255, 0.25),
+      0 2px 4px rgba(93, 201, 239, 0.25);
+
+    &:hover,
+    &:focus {
+      filter: brightness(1.02);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(24, 144, 255, 0.28),
+        0 4px 8px rgba(93, 201, 239, 0.25);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(24, 144, 255, 0.22),
+        0 2px 4px rgba(93, 201, 239, 0.2) inset;
+    }
+  }
+
+  .ant-btn-default:not(.ant-btn-primary) {
+    background: #ffffff;
+    border: 1px solid #5dc9ef;
+    color: #1677ff;
+    box-shadow: 0 2px 6px rgba(93, 201, 239, 0.1);
+
+    &:hover {
+      background: #e6f7ff;
+      border-color: #1890ff;
+      color: #1890ff;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgba(93, 201, 239, 0.12) inset;
+    }
+  }
+}

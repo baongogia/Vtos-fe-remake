@@ -72,8 +72,8 @@ export default function FilterBooking(props: FilterProps) {
     { label: string; value: string }[]
   >([]);
   const [selectCargoTypeOptions, setSelectCargoTypeOptions] = useState<
-      { label: string; value: string }[]
-    >([]);
+    { label: string; value: string }[]
+  >([]);
   const [selectedShipName, setSelectedShipName] = useState<string>("");
   const selectedOpr = Form.useWatch("oprCD", filterForm);
 
@@ -113,15 +113,15 @@ export default function FilterBooking(props: FilterProps) {
       }
     }, []);
 
-    const fetchCargoTypeFilter = async () => {
-          try {
-            const searchFilter: any = [];
-            const resOpr = await getCargoTypeTableNew(searchFilter);
-            setSelectCargoTypeOptions(resOpr.data || []);
-          } catch (error) {
-            console.error("Error fetching filter data:", error);
-          }
-        };
+  const fetchCargoTypeFilter = async () => {
+    try {
+      const searchFilter: any = [];
+      const resOpr = await getCargoTypeTableNew(searchFilter);
+      setSelectCargoTypeOptions(resOpr.data || []);
+    } catch (error) {
+      console.error("Error fetching filter data:", error);
+    }
+  };
 
   useEffect(() => {
     fetchOperatorFilter();
@@ -202,11 +202,11 @@ export default function FilterBooking(props: FilterProps) {
           </Col>
 
           <Form.Item name="isAssignCntr" initialValue={true} style={{ width: "100%" }}>
-  <Radio.Group>
-    <Radio className="custom-radio" value={true}>{t("assign")}</Radio>
-    <Radio style={{ marginBottom: 6 }} className="custom-radio" value={false}>{t("notAssign")}</Radio>
-  </Radio.Group>
-</Form.Item>
+            <Radio.Group>
+              <Radio className="custom-radio" value={true}>{t("assign")}</Radio>
+              <Radio style={{ marginBottom: 6 }} className="custom-radio" value={false}>{t("notAssign")}</Radio>
+            </Radio.Group>
+          </Form.Item>
 
           <Col span={24}>
             <Form.Item name="bookingNo">
@@ -258,12 +258,12 @@ export default function FilterBooking(props: FilterProps) {
 
           <Col span={24}>
             <Form.Item name="cargoType">
-              <Cselect 
-                showSearch 
-                label={t("cargoType")} 
-                options={selectCargoTypeOptions} 
+              <Cselect
+                showSearch
+                label={t("cargoType")}
+                options={selectCargoTypeOptions}
                 allowClear
-                />
+              />
             </Form.Item>
           </Col>
 

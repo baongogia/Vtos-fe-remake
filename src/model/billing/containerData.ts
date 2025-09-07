@@ -107,3 +107,24 @@ export interface DeliveryOrderRequest {
   paymentType: string;
   listCont: ContainerAttachService[];
 }
+
+export interface ContainerDataGIAHAN {
+  id?: string;
+  unitKey: string;
+  orderNo: string;
+  cntrNo: string;
+  pinNo: string;
+  cjModeCD: string;
+  hanlenh?: string; // ISO date string
+  hanDien?: string; // ISO date string
+  giaHanDien?: string; // ISO date string
+  giaHanDienLanh?: string; // ISO date string
+}
+
+export interface OperationData {
+  tacNghiep: string; // Represents 'Tác nghiệp'
+  size20: number; // Represents '20'
+  size40: number; // Represents '40'
+  size45: number; // Represents '45'
+  total: number; // Represents 'Tổng'
+}

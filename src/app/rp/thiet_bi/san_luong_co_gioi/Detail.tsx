@@ -31,11 +31,15 @@ function Detail({
       } else {
         try {
           const response = await getMechanicalEquipment_Detail(
+            filter.timeCriteria,
             filter.fromDate,
             filter.toDate,
-            filter.jobType,
+            filter.mechanicalType,
+            filter.mechanicalValue,
+            filter.shift,
             filter.cntrNo,
-            filter.dMethodCD,
+            filter.workerCode,
+            filter.jobType || undefined,
             filter.containerClass,
             filter.shipKey
           );
@@ -47,8 +51,13 @@ function Detail({
             showSuccess(mes("successs"));
           }
         } catch (error: any) {
-          showError(error.response.data.message);
-        }
+          const msg =
+          error?.response?.data?.message ??
+          error?.response?.data ??
+          error?.message ??
+          JSON.stringify(error);
+        showError(msg);        
+      }
       }
     }, [filter, mes]);
   
@@ -60,14 +69,14 @@ function Detail({
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "device", headerName: t("Device"), editable: false }, // Thiết bị
+      { field: "thietBi", headerName: t("Device"), editable: false }, // Thiết bị
       {
-        field: "teamofworkers",
+        field: "workerCode",
         headerName: t("teamofworkers"), //Tổ đội Công nhân
         editable: false,
       },
       {
-        field: "dateFinish",
+        field: "fdate",
         headerName: t("plugDate"), //Ngày Hoàn Tất
         editable: false,
         valueFormatter: (params) => {
@@ -76,7 +85,7 @@ function Detail({
         },
       },
       {
-        field: "shipVOY",
+        field: "shipProfile",
         headerName: t("shipVOY"), //Tàu/Chuyến (B52/0001)
         editable: false,
       },
@@ -89,7 +98,7 @@ function Detail({
       { field: "isoSztp", headerName: t("isoSize"), editable: true }, //Kích cở Iso
       { field: "cntrClass", headerName: t("cntrClass"), editable: false }, //Hướng
       {
-        field: "status",
+        field: "fe",
         headerName: t("status"),
         editable: false,
         valueGetter: (params) => {
@@ -100,17 +109,17 @@ function Detail({
           return status || ""; // Trả về giá trị mặc định nếu không phải "F" hoặc "E"
         },
       },
-      { field: "typeWork", headerName: t("typeWork"), editable: false }, //Loại Công Việc
+      { field: "cYardJob", headerName: t("typeWork"), editable: false }, //Loại Công Việc
       { field: "note", headerName: t("note"), editable: true },
-      { field: "staff", headerName: t("Staff"), editable: true }, //Nhân viên
+      { field: "modifiedBy", headerName: t("Staff"), editable: true }, //Nhân viên
       {
-        field: "yardLocation",
+        field: "position",
         headerName: t("yardPosition"), //Vị trí
         editable: false,
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
+        // valueGetter: (params: any) => {
+        //   const { cBlock, cBay, cRow, cTier } = params.data;
+        //   return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        // },
       },
     ],
     [t]

@@ -10,6 +10,7 @@ type LayoutContentProps = {
   content2?: React.ReactNode; // Content for the right section
   content3?: React.ReactNode; // Content for the bottom section
   content4?: React.ReactNode; // Content for the bottest section
+  content5?: React.ReactNode; // Content for the bottest section
   option?: {
     sizeAdjust?: sizeArray; // Optional size adjustment
     floatButton?: boolean; // Optional full size adjustment
@@ -23,6 +24,7 @@ function LayoutContent({
   content2,
   content3,
   content4,
+  content5,
   option,
 }: LayoutContentProps) {
   let defaultLeft = 1.8;
@@ -337,6 +339,8 @@ function LayoutContent({
             gap: "12px",
             backgroundColor: "transparent",
             borderRadius: "10px",
+            height: "calc(100vh - 106px)",
+            overflow: "hidden",
           }}
         >
           <section
@@ -344,6 +348,11 @@ function LayoutContent({
               flex: 7,
               width: "70%",
               borderRadius: "10px",
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              minHeight: 0,
             }}
           >
             <section
@@ -354,6 +363,8 @@ function LayoutContent({
                 padding: "12px",
                 borderRadius: "10px",
                 border: "1px solid #e0e0e0",
+                height: "calc(50% + 8px)",
+                overflow: "hidden",
               }}
             >
               {content1}
@@ -365,8 +376,9 @@ function LayoutContent({
                 backgroundColor: "#fff",
                 padding: "12px",
                 border: "1px solid #e0e0e0",
-                marginTop: "12px",
                 borderRadius: "10px",
+                height: "calc((100% - 12px) / 4)",
+                overflow: "hidden",
               }}
             >
               {content2}
@@ -377,28 +389,51 @@ function LayoutContent({
                 width: "100%",
                 backgroundColor: "#fff",
                 padding: "12px",
-                marginTop: "12px",
                 border: "1px solid #e0e0e0",
                 borderRadius: "10px",
+                height: "calc((100% - 12px) / 4)",
+                overflow: "hidden",
               }}
             >
               {content3}
             </section>
           </section>
-
           <section
-            className="content4"
             style={{
               flex: 3,
               width: "30%",
-              height: "fit-content",
-              padding: "12px",
-              border: "1px solid #e0e0e0",
-              backgroundColor: "#fff",
+              height: "100%",
               borderRadius: "10px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              minHeight: 0,
             }}
           >
-            {content4}
+            <section
+              style={{
+                borderRadius: "10px",
+                border: "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                overflow: "hidden",
+                height: "calc((100% - 12px) / 2)",
+              }}
+              className="content4"
+            >
+              {content4}
+            </section>
+            <section
+              style={{
+                border: "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+                overflow: "hidden",
+                height: "calc((100% - 12px) / 2)",
+              }}
+              className="content5"
+            >
+              {content5}
+            </section>
           </section>
         </section>
       </CloseOpenModal>
@@ -412,7 +447,9 @@ function LayoutContent({
       >
         <section>
           <section
-            className="content1"
+            className={`content1 ${
+              option?.hideContent === 1 ? "hideContent" : ""
+            }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -440,7 +477,9 @@ function LayoutContent({
               }}
             >
               <section
-                className="content2"
+                className={`content2 ${
+                  option?.hideContent === 2 ? "hideContent" : ""
+                }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -452,7 +491,9 @@ function LayoutContent({
                 {content2}
               </section>
               <section
-                className="content3"
+                className={`content3 ${
+                  option?.hideContent === 3 ? "hideContent" : ""
+                }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -467,7 +508,9 @@ function LayoutContent({
             </section>
 
             <section
-              className="content4"
+              className={`content4 ${
+                option?.hideContent === 4 ? "hideContent" : ""
+              }`}
               style={{
                 flex: 3,
                 width: "30%",
@@ -1107,6 +1150,14 @@ function LayoutContent({
       </CloseOpenModal>
     );
   } else if (layoutType === 113) {
+    let content2Flex = 1; // Default 25% (1 out of 4 parts)
+    let content3Flex = 3; // Default 75% (3 out of 4 parts)
+
+    if (option?.sizeAdjust) {
+      content2Flex = option.sizeAdjust[0];
+      content3Flex = option.sizeAdjust[1];
+    }
+
     return (
       <CloseOpenModal
         layoutType={113}
@@ -1160,14 +1211,13 @@ function LayoutContent({
             }}
             className="layoutType113b"
           >
-            {/* Content2 - 25% of main area */}
+            {/* Content2 - Customizable with sizeAdjust */}
             <section
               className={`content2 ${
                 option?.hideContent === 2 ? "hideContent" : ""
               }`}
               style={{
-                flex: option?.hideContent === 2 ? 0 : 1,
-                minWidth: option?.hideContent === 2 ? 0 : "25%",
+                flex: option?.hideContent === 2 ? 0 : content2Flex,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",
@@ -1182,7 +1232,7 @@ function LayoutContent({
               {content2}
             </section>
 
-            {/* Content3 - 75% of main area */}
+            {/* Content3 - Customizable with sizeAdjust */}
             <section
               className={`content3 ${
                 option?.hideContent === 3 ? "hideContent" : ""
@@ -1192,8 +1242,8 @@ function LayoutContent({
                   option?.hideContent === 3
                     ? 0
                     : option?.hideContent === 2
-                    ? 1
-                    : 3,
+                    ? content2Flex + content3Flex
+                    : content3Flex,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",

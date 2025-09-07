@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import {
@@ -28,12 +30,33 @@ import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Checkbox, Input, message } from "antd";
+import { Col, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FaEllipsis } from "react-icons/fa6";
 import { useSelector } from "react-redux";
+import "./index.scss";
+import FilePreviewModal from "@/components/FilePreviewModal";
+
+type FileLike = {
+  name: string;
+  size: number;
+  type: string;
+  lastModified: number;
+} | null;
+
+interface FileInfo {
+  name: string;
+  size: number;
+  type: string;
+  lastModified: Date;
+  content?: string;
+}
 
 function PartnersList() {
   const t = useTranslations("PartnersList");
+  const m = useTranslations("EDISubmissionSetup");
   const mes = useTranslations("HandleNotion");
   const partnerGridRef = useRef<AgGridReact>(null);
   const partnerScheduleGridRef = useRef<AgGridReact>(null);
@@ -59,6 +82,11 @@ function PartnersList() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [duplicateMessageId, setDuplicateMessageId] = useState<string[]>([]);
+
+  const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
+  const [previewModalVisible, setPreviewModalVisible] = useState(false);
+  const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
+  const [pendingFileField, setPendingFileField] = useState<string>("");
 
   const fetchData = useCallback(async () => {
     try {
@@ -210,11 +238,6 @@ function PartnersList() {
       field: "relatedDateFormat",
       sortable: true,
       filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("operation"),
-      field: "chkStuffUnStuff",
       flex: 1,
     },
   ];
@@ -467,9 +490,7 @@ function PartnersList() {
               await addPartnersList(filteredRow);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -591,9 +612,7 @@ function PartnersList() {
               await addPartnerSchedulesList(filteredRow);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Cập nhật các hàng đã chỉnh sửa
@@ -783,6 +802,139 @@ function PartnersList() {
     );
   }, []);
 
+  const openNativeFilePicker = async (fieldKey: string) => {
+    try {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "*/*";
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (file) {
+          onFileChange(fieldKey, file);
+        } else {
+          message.info("Không có tệp nào được chọn");
+        }
+      };
+      input.click();
+    } catch (error) {
+      console.error("openNativeFilePicker error", error);
+      message.error("Không mở được hộp thoại chọn tệp");
+    }
+  };
+
+  const onFileChange = (fieldKey: string, file: File) => {
+    const msgKey = `file-read-${fieldKey}`;
+    message.loading({ content: "Đang đọc tệp...", key: msgKey, duration: 0 });
+
+    // Tạo fileInfo cơ bản trước
+    const basicFileInfo: FileInfo = {
+      name: file.name,
+      size: file.size,
+      type: file.type || "application/octet-stream",
+      lastModified: new Date(file.lastModified),
+    };
+
+    // Nếu là file text hoặc XML, đọc nội dung
+    if (
+      file.type.startsWith("text/") ||
+      file.type.includes("json") ||
+      file.type.includes("xml") ||
+      file.name.toLowerCase().endsWith(".xml") ||
+      file.name.toLowerCase().endsWith(".txt") ||
+      file.name.toLowerCase().endsWith(".json")
+    ) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const fileInfoWithContent: FileInfo = {
+          ...basicFileInfo,
+          content: e.target?.result as string,
+        };
+        setCurrentFileInfo(fileInfoWithContent);
+        setPendingFileField(fieldKey);
+        setPreviewModalVisible(true);
+        message.success({
+          content: "Đã đọc tệp văn bản",
+          key: msgKey,
+          duration: 1.5,
+        });
+      };
+      reader.onerror = () => {
+        setCurrentFileInfo(basicFileInfo);
+        setPendingFileField(fieldKey);
+        setPreviewModalVisible(true);
+        message.warning({
+          content: "Không đọc được nội dung, hiển thị thông tin cơ bản",
+          key: msgKey,
+          duration: 2,
+        });
+      };
+      reader.readAsText(file);
+    }
+    // Nếu là file hình ảnh, đọc dưới dạng DataURL
+    else if (
+      file.type.startsWith("image/") ||
+      file.name.toLowerCase().match(/\.(jpg|jpeg|png|gif|bmp|webp)$/)
+    ) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const fileInfoWithContent: FileInfo = {
+          ...basicFileInfo,
+          content: e.target?.result as string,
+        };
+        setCurrentFileInfo(fileInfoWithContent);
+        setPendingFileField(fieldKey);
+        setPreviewModalVisible(true);
+        message.success({
+          content: "Đã đọc hình ảnh",
+          key: msgKey,
+          duration: 1.5,
+        });
+      };
+      reader.onerror = () => {
+        setCurrentFileInfo(basicFileInfo);
+        setPendingFileField(fieldKey);
+        setPreviewModalVisible(true);
+        message.warning({
+          content: "Không đọc được hình ảnh, hiển thị thông tin cơ bản",
+          key: msgKey,
+          duration: 2,
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+    // Cho tất cả các file khác (PDF, DOC, v.v.)
+    else {
+      setCurrentFileInfo(basicFileInfo);
+      setPendingFileField(fieldKey);
+      setPreviewModalVisible(true);
+      message.success({ content: "Đã chọn tệp", key: msgKey, duration: 1.5 });
+    }
+  };
+
+  const handleConfirmFile = () => {
+    if (currentFileInfo && pendingFileField) {
+      setSelectedFiles((prev) => ({
+        ...prev,
+        [pendingFileField]: {
+          name: currentFileInfo.name,
+          size: currentFileInfo.size,
+          type: currentFileInfo.type,
+          lastModified: currentFileInfo.lastModified.getTime(),
+        },
+      }));
+      message.success("Đã chọn tệp thành công");
+    }
+    setPreviewModalVisible(false);
+    setCurrentFileInfo(null);
+    setPendingFileField("");
+  };
+
+  const handleCancelPreview = () => {
+    setPreviewModalVisible(false);
+    setCurrentFileInfo(null);
+    setPendingFileField("");
+  };
+
   useEffect(() => {
     // Apply custom CSS for tooltips
     const styleElement = document.createElement("style");
@@ -823,39 +975,162 @@ function PartnersList() {
   }
 
   return (
-    <>
+    <div className="partners-list">
       <LayoutContent
         layoutType={3}
         content1={
-          <>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              gridRef={partnerGridRef}
-              maxRowsVisible={8}
-              columnFlex={1}
-              onCellValueChanged={onCellValueChanged}
-              onSelectionChanged={() => {
-                onRowSelect();
-                onSelectionChanged();
+          <div
+            style={{
+              display: "flex",
+              gap: 12,
+            }}
+          >
+            <div
+              style={{
+                width: "80%",
+                backgroundColor: "white",
+                borderRadius: 10,
+                border: "1px solid #e0e0e0",
+                padding: 12,
               }}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+            >
+              <AgGridComponent
+                rowData={rowData}
+                columnDefs={columnDefs}
+                gridRef={partnerGridRef}
+                maxRowsVisible={8}
+                columnFlex={1}
+                onCellValueChanged={onCellValueChanged}
+                onSelectionChanged={() => {
+                  onRowSelect();
+                  onSelectionChanged();
+                }}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
+                showActionButtons={true}
+                actionButtonsProps={{
+                  onDelete: deletePartnerRow,
+                  onSave: onSavePartnersList,
+                  rowSelected: rowPartnerSelected,
+                  showAddRowsModal: true,
+                  modalInitialCount: 1,
+                  onModalOk: handleModalPartnersOk,
+                }}
+              />
+            </div>
+            <div
+              style={{
+                width: "20%",
+                backgroundColor: "white",
+                borderRadius: 10,
+                border: "1px solid #e0e0e0",
+                padding: 12,
+                overflow: "hidden",
               }}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onDelete: deletePartnerRow,
-                onSave: onSavePartnersList,
-                rowSelected: rowPartnerSelected,
-                showAddRowsModal: true,
-                modalInitialCount: 1,
-                onModalOk: handleModalPartnersOk,
-              }}
-            />
-          </>
+              className="form-section"
+            >
+              <Row gutter={[12, 20]} wrap>
+                <Col span={24}>
+                  <h3>{m("ftpInfo")}</h3>
+                </Col>
+                <Col span={24}>
+                  <CInputLabel label={m("ftpHost")} />
+                </Col>
+
+                <Col span={24}>
+                  <h3>{m("loginInfo")}</h3>
+                </Col>
+
+                <Col span={12}>
+                  <CInputLabel label={m("username")} />
+                </Col>
+                <Col span={12}>
+                  <CInputLabel label={m("password")} />
+                </Col>
+
+                <Col span={24}>
+                  <Radio.Group>
+                    <Radio
+                      className="custom-radio"
+                      style={{ fontWeight: 600 }}
+                      value="sftp"
+                    >
+                      {m("sftp")}
+                    </Radio>
+                  </Radio.Group>
+                </Col>
+
+                <Col span={24}>
+                  <Row
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      paddingLeft: 8,
+                      paddingRight: 8,
+                    }}
+                    gutter={[12, 12]}
+                    wrap
+                  >
+                    <Checkbox className="custom-checkbox">
+                      {m("secretKey")}
+                    </Checkbox>
+                    <Input
+                      placeholder=""
+                      style={{
+                        marginLeft: "8px",
+                        flex: 1,
+                        backgroundColor: "#f5f5f5",
+                        border: "1px solid #d9d9d9",
+                      }}
+                      disabled
+                    />
+                    <Button
+                      type="primary"
+                      icon={<FaEllipsis />}
+                      onClick={() => openNativeFilePicker("secretKey")}
+                      style={{ marginLeft: "8px" }}
+                    />
+                  </Row>
+                </Col>
+
+                <Col span={24}>
+                  <CInputLabel label={m("passPhrase")} />
+                </Col>
+                <Col span={24}>
+                  <CInputLabel label={m("folder")} />
+                </Col>
+                <div className="button-area">
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 24px",
+                    }}
+                    origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  >
+                    {m("reset")}
+                  </Cbutton>
+                  <Cbutton
+                    style={{
+                      display: "flex",
+                      textTransform: "uppercase",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      color: "white",
+                      padding: "0 24px",
+                    }}
+                    origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+                  >
+                    {m("save")}
+                  </Cbutton>
+                </div>
+              </Row>
+            </div>
+          </div>
         }
         content2={
           <>
@@ -886,7 +1161,13 @@ function PartnersList() {
           </>
         }
       />
-    </>
+      <FilePreviewModal
+        visible={previewModalVisible}
+        onCancel={handleCancelPreview}
+        onConfirm={handleConfirmFile}
+        fileInfo={currentFileInfo}
+      />
+    </div>
   );
 }
 

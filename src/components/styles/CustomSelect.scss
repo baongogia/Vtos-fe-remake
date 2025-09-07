@@ -25,7 +25,6 @@
   &.disabled {
     .floating-label {
       color: #4f575e;
-      background-color: transparent !important;
       &:after {
         content: "";
         position: absolute;

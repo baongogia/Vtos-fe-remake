@@ -2,13 +2,13 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { getItemId } from "@/utils/client/validationHelpers";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Card, Checkbox } from "antd";
+import { Card } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 type ContainerListProps = {
   rowData: any[];
@@ -25,41 +25,22 @@ export default function ContainerList({
   const t = useTranslations("EmptyContReleaseOrder");
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [cjModeCDOptions] = useState([
+    { label: "Hạ Bãi", value: "HBAI" },
+    { label: "Trả rỗng", value: "TRAR" },
+    { label: "Lấy nguyên ", value: "LAYN" },
+    { label: "Cấp rỗng", value: "CAPR" },
+  ]);
 
-  const [fe] = useState([
-    { label: "Full", value: "F" },
-    { label: "Empty", value: "E" },
-  ]);
-  const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: "Hàng nội" },
-    { value: "F", label: "Hàng ngoại" },
-  ]);
-  const [cargoOptions, setCargoOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const offsetRef = useRef<number>(0);
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      await fetchAllDropdownOptions(
-        {
-          setCargoOptions,
-        },
-        offsetRef,
-        {
-          terminal: true,
-          cargo: true,
-        }
-      );
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-  useEffect(() => {
-    fetchAllOptions();
-  }, []);
   // Giữ nguyên các trường cột như hiện có
   const columnDefs: ColDef[] = useMemo(
     () => [
+      {
+        field: "orderNo",
+        headerName: t("orderNo"),
+        headerClass: "header-with-asterisk",
+        sortable: true,
+      },
       {
         field: "cntrNo",
         headerClass: "header-with-asterisk",
@@ -76,176 +57,104 @@ export default function ContainerList({
         },
       },
       {
-        field: "blNo",
-        headerName: t("blNo"),
+        field: "pinNo",
+        headerName: t("pinNo"),
         headerClass: "header-with-asterisk",
         sortable: true,
       },
       {
-        field: "oprCd",
-        headerClass: "header-with-asterisk",
-        headerName: t("hangKhaiThac"),
-        editable: false,
-      },
-      {
-        field: "localSztp",
-        headerClass: "header-with-asterisk",
-        headerName: t("kichCoNoiBo"),
-        editable: false,
-      },
-      {
-        field: "isoSztp",
-        headerName: t("kichCoISO"),
-        editable: false,
-      },
-      {
-        field: "status",
-        headerName: t("hangRong"),
+        field: "cjModeCD",
+        headerName: t("cjModeCD"),
         headerClass: "header-with-asterisk",
         editable: false,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: fe,
+          values: cjModeCDOptions,
         },
         valueFormatter: (params) => {
-          const found = fe.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
-      },
-      {
-        field: "pod",
-        headerClass: "header-with-asterisk",
-        headerName: t("portOfDischarge"),
-        cellEditor: AntdSelectCellEditor,
-        editable: false,
-      },
-      {
-        field: "fpod",
-        headerClass: "header-with-asterisk",
-        headerName: t("portOfDestination"),
-        cellEditor: AntdSelectCellEditor,
-
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "cargoTypeCD",
-        headerClass: "header-with-asterisk",
-        headerName: t("cargoType"),
-        editable: false,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: cargoOptions,
-        },
-        valueFormatter: (params) => {
-          const found = cargoOptions.find(
+          const found = cjModeCDOptions.find(
             (item) => item.value === params.value
           );
           return found ? found.label : params.value;
         },
       },
       {
-        field: "cmdCd",
-        headerName: t("goods"),
+        field: "hanlenh",
         headerClass: "header-with-asterisk",
-        sortable: true,
-      },
-      {
-        field: "vgm",
-        headerName: "VGM",
-        cellEditor: "agCheckboxCellEditor",
-        cellStyle: { display: "flex", justifyContent: "center" },
-        cellRenderer: (params: any) => {
-          const checked = params.data.vgm;
-          const itemId = getItemId(params.data);
-          return (
-            <Checkbox
-              key={`vgm-${itemId}`}
-              checked={checked}
-              onChange={(e) => {
-                const newVal = e.target.checked;
-                // 1) cập nhật trực tiếp vào ag-grid row data
-                params.node.setDataValue("vgm", newVal);
-                setRowData(
-                  rowData.map((item) => {
-                    if (getItemId(item) === itemId) {
-                      return { ...item, vgm: newVal };
-                    }
-                    return item;
-                  })
-                );
-              }}
-            />
-          );
-        },
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "cmdWeight",
-        headerClass: "header-with-asterisk",
-        headerName: t("trongLuong"),
-        editable: false,
-        filter: true,
-        valueGetter: (params) => {
-          const value = params.data.cmdWeight;
-          return value ? parseFloat(value).toFixed(2) : "";
-        },
-      },
-      {
-        field: "temperature",
-        headerName: t("temperature"),
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "cTlhq",
-        headerName: "TLHQ",
-        valueFormatter: (params) => {
-          const value = params.data.cTlhq;
-          return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
-        },
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "classUnno",
-        headerName: t("dmgCode"),
-        editable: false,
-        filter: true,
-      },
-      { field: "transist", headerName: t("portTransfer"), editable: false },
-      {
-        field: "sealNo",
-        headerName: "Seal H/Tàu",
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "sealNo1",
-        headerName: "Seal H/Quan",
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "isLocal",
-        headerClass: "header-with-asterisk",
-        headerName: t("noiNgoai"),
-        editable: false,
-        filter: true,
-        cellEditor: AntdSelectCellEditor,
+        headerName: t("hanlenh"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
-          values: hangNoiNgoaiOptions,
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
         },
         valueFormatter: (params) => {
-          const found = hangNoiNgoaiOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "hanDien",
+        headerClass: "header-with-asterisk",
+        headerName: t("hanDien"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "hanDien",
+        headerClass: "header-with-asterisk",
+        headerName: t("hanDien"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "giaHanDien",
+        headerClass: "header-with-asterisk",
+        headerName: t("giaHanDien"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "giaHanDienLanh",
+        headerClass: "header-with-asterisk",
+        headerName: t("giaHanDienLanh"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
     ],
-    [cargoOptions, fe, hangNoiNgoaiOptions, rowData, setRowData, t]
+    [cjModeCDOptions, t]
   );
 
   const onSelectionChanged = useCallback(() => {

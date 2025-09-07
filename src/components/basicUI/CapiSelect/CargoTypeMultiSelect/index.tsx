@@ -3,6 +3,7 @@ import { getCargoTypes } from "@/services/om/api"; // Assuming you have a servic
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -44,6 +45,7 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
   maxTagCount,
   maxTagPlaceholder,
 }) => {
+  const t = useTranslations("MultiSelect");
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
@@ -125,7 +127,7 @@ const CcargoTypeMultiSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "" },
+          { key: "0", value: null, label: t("all") },
           ...cargoTypes.map((cargoType, index) => ({
             key: `${cargoType.cargoTypeCode}-${index}`,
             value: cargoType.cargoTypeCode,

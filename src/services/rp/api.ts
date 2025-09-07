@@ -925,24 +925,53 @@ export const getContainerThroughputReportOwnerVessel = (
 
 // Sản lượng cơ giới
 export const getMechanicalEquipment_Detail = (
+  timeCriteria: string,
   fromDate: string,
   toDate: string,
-  jobType: string,
+  mechanicalType: string,
+  mechanicalValue?: string,
+  shift?: string,
   cntrNo?: string,
-  dMethodCD?: string[],
+  workerCode?: string,
+  jobType?: string | string[],
   containerClass?: string[],
   shipKey?: string
 ) => {
-  let url = `/v1/report/san-luong-co-gioi/detail?`;
+  const params: string[] = [];
+  const push = (key: string, value: any) => {
+    if (value === undefined || value === null || value === "") return;
+    params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  };
+  let url = `/v1/report/san-luong-co-gioi/detail`;
+  url += `&timeCriteria=${timeCriteria}`;
   url += `&fromDate=${fromDate}`;
   url += `&toDate=${toDate}`;
-  url += `&jobType=${jobType}`;
+  url += `&mechanicalType=${mechanicalType}`;
+  if (mechanicalValue) {
+    url += `&mechanicalValue=${mechanicalValue}`;
+  }
+  if (shift) {
+    url += `&shift=${shift}`;
+  }
   if (cntrNo) {
     url += `&cntrNo=${cntrNo}`;
   }
-  if (dMethodCD !== undefined && dMethodCD.length > 0) {
-    url +=
-      (url ? "&" : "") + dMethodCD.map((id) => `dMethodCD=${id}`).join("&");
+  if (workerCode) {
+    url += `&workerCode=${workerCode}`;
+  }
+  if (jobType !== undefined && jobType !== null) {
+    if (Array.isArray(jobType)) {
+      jobType.forEach((j) => push("jobType", j));
+    } else if (typeof jobType === "string") {
+      // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
+      jobType
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((j) => push("jobType", j));
+    } else {
+      push("jobType", jobType);
+    }
   }
   if (containerClass !== undefined && containerClass.length > 0) {
     url +=

@@ -4,6 +4,7 @@ import { Select } from "antd";
 import type { SelectProps } from "antd";
 import { getBlock } from "@/services/om/api";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -51,6 +52,7 @@ const CBlockMultiSelect: React.FC<MySelectProps> = ({
     defaultValue || []
   );
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const t = useTranslations("MultiSelect");
 
   // Fetch data from API
   const fetchBlocks = async () => {
@@ -114,7 +116,7 @@ const CBlockMultiSelect: React.FC<MySelectProps> = ({
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         options={[
-          { key: "0", value: null, label: "" }, // "ALL"
+          { key: "0", value: null, label: t("all") }, // "ALL"
           ...blocks.map((block, index) => ({
             key: `${block.blockCode}-${index}`,
             value: block.blockName,

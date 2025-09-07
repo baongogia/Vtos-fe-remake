@@ -7,6 +7,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ContReport from "./ContReport";
 
 interface SumCont {
   sum20f: number;
@@ -28,19 +29,33 @@ function Detail({
   filter,
   onSubmit,
   activeTabKey,
-  setFullData,
+  // setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
+  // setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("GateInOut");
   const [isClient, setIsClient] = useState(false);
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-
+  const [fullData, setFullData] = useState<SumCont>({
+    sum20f: 0,
+    sum20e: 0,
+    sum40f: 0,
+    sum40e: 0,
+    sum45f: 0,
+    sum45e: 0,
+    sum20frf: 0,
+    sum20erf: 0,
+    sum40erf: 0,
+    sum40frf: 0,
+    totalContainers: 0,
+    totalTeu: 0,
+    totalWeight: 0,
+  });
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -50,7 +65,10 @@ function Detail({
         cellEditorParams: { maxLength: 11 },
         pinned: "left" as const,
       },
-      { headerName: t("orderNumber"), field: "eirNo", pinned: "left" as const },
+      {
+        headerName: t("orderNumber"), field: "eirNo",
+        pinned: "left" as const
+      },
       {
         headerName: t("shipSchedule"),
         field: "lichTrinhTau",
@@ -83,7 +101,7 @@ function Detail({
       { headerName: t("truckEnterGate"), field: "xeVaoCong" }, // thiếu 
       { headerName: t("truckExitGate"), field: "xeRaCong" }, // thiếu 
       { headerName: t("yardStorageDays"), field: "soNgayLuuBai" }, // thiếu  
-      { headerName: t("vehicle"), field: "isTruckBarge" }, 
+      { headerName: t("vehicle"), field: "isTruckBarge" },
       { headerName: t("truckOrBargeNumber"), field: "TruckNo" },
       { headerName: t("trailerNumber"), field: "trailersNumber" },
       { headerName: t("equipment"), field: "thietBi" }, // thiếu  
@@ -179,18 +197,22 @@ function Detail({
 
   return (
     <>
+      <ContReport
+        fullData={fullData}
+        hiddenItems={["20r", "40r", "45r"]}
+      />
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
-        maxRowsVisible={12}
+        maxRowsVisible={15}
         columnFlex={0}
         gridRef={gridRef}
         showSearch={true}
-        // inputSearchProps={{
-        //   id: "filter-text-box",
-        //   placeholder: t("search"),
-        //   onInput: onFilterTextBoxChanged,
-        // }}
+      // inputSearchProps={{
+      //   id: "filter-text-box",
+      //   placeholder: t("search"),
+      //   onInput: onFilterTextBoxChanged,
+      // }}
       />
     </>
   );

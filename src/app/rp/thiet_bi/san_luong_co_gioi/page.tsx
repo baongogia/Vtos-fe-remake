@@ -21,7 +21,6 @@ import TotalWork from "./TotalWork";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
-// Define the SharedDirectory interface
 function MechanicalEquipmentProductivity() {
   const t = useTranslations("MechanicalEquipmentProductivity");
   const [form] = Form.useForm();
@@ -34,7 +33,6 @@ function MechanicalEquipmentProductivity() {
   const [filter, setFilter] = useState<any>({});
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
-  // const [fullData, setFullData] = useState<any>({});
 
   const items: TabsProps["items"] = [
     {
@@ -45,66 +43,124 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          // setFullData={setFullData}
         />
       ),
     },
     {
       key: "2",
       label: t("Total"),
-      children: (
-        <Total
-          // filter={filter}
-          // onSubmit={submitCount}
-          // activeTabKey={activeTabKey}
-          shipKey={shipKey}
-        />
-      ),
+      children: <Total shipKey={shipKey} />,
     },
     {
       key: "3",
       label: t("TotalStaff"),
-      children: (
-        <TotalStaff
-          // filter={filter}
-          // onSubmit={submitCount}
-          // activeTabKey={activeTabKey}
-          shipKey={shipKey}
-        />
-      ),
+      children: <TotalStaff shipKey={shipKey} />,
     },
     {
       key: "4",
       label: t("TotalWork"),
-      children: (
-        <TotalWork
-          // filter={filter}
-          // onSubmit={submitCount}
-          // activeTabKey={activeTabKey}
-          shipKey={shipKey}
-        />
-      ),
+      children: <TotalWork shipKey={shipKey} />,
     },
   ];
 
   const onFinish = (values: any) => {
-    const { dateRange, ...filteredValues } = values;
-    const fromDate = dateRange ? dateRange[0].toISOString() : null;
-    const toDate = dateRange ? dateRange[1].toISOString() : null;
+    // values contains form fields, but we compute timeCriteria/fromDate/toDate/shift here
+    let timeCriteria: "MONTH_YEAR" | "DATE_RANGE" | "SHIFT" = "DATE_RANGE";
+    let fromDate: string | null = null;
+    let toDate: string | null = null;
+    let shift: string | undefined = undefined;
 
-    // Xác định jobType theo selectedRadio
+    // ---------- time range logic ----------
+    if (selectedRadioDate === "monthYear") {
+      timeCriteria = "MONTH_YEAR";
+      // month: numeric 1-12; year: may be dayjs or number/string
+      const monthVal = values.month ?? dayjs().month() + 1; // default current month (dayjs.month() is 0-index)
+      const yearVal = values.year ?? dayjs();
+
+      // get year number
+      let yearNumber: number;
+      if (dayjs.isDayjs(yearVal)) {
+        yearNumber = yearVal.year();
+      } else {
+        // try parse int
+        yearNumber = parseInt(yearVal, 10);
+        if (Number.isNaN(yearNumber)) yearNumber = dayjs().year();
+      }
+
+      const start = dayjs(`${yearNumber}-${String(monthVal).padStart(2, "0")}-01`).startOf("day");
+      const end = start.endOf("month").endOf("day");
+
+      fromDate = start.toISOString();
+      toDate = end.toISOString();
+      // shift not sent for monthYear
+      shift = undefined;
+    } else if (selectedRadioDate === "dateRange") {
+      timeCriteria = "DATE_RANGE";
+      const dr = values.dateRange;
+      if (dr && dr[0] && dr[1]) {
+        const start = dayjs(dr[0]).startOf("day");
+        const end = dayjs(dr[1]).endOf("day");
+        fromDate = start.toISOString();
+        toDate = end.toISOString();
+      } else {
+        // fallback to today
+        fromDate = dayjs().startOf("day").toISOString();
+        toDate = dayjs().endOf("day").toISOString();
+      }
+      shift = undefined;
+    } else if (selectedRadioDate === "caDateRange") {
+      timeCriteria = "SHIFT";
+      const dr = values.dateRange;
+      if (dr && dr[0] && dr[1]) {
+        const start = dayjs(dr[0]).startOf("day");
+        const end = dayjs(dr[1]).endOf("day");
+        fromDate = start.toISOString();
+        toDate = end.toISOString();
+      } else {
+        fromDate = dayjs().startOf("day").toISOString();
+        toDate = dayjs().endOf("day").toISOString();
+      }
+      // shift value is stored in form field named "caDateRange"
+      shift = values.caDateRange;
+    }
+
+    // ---------- mechanical type/value logic ----------
+    let mechanicalType: string | null = null;
+    let mechanicalValue: any = null;
+
+    if (selectedRadio === "cautau") {
+      mechanicalType = "CAU_TAU";
+      mechanicalValue = values.cautau ?? null;
+    } else if (selectedRadio === "xenang") {
+      mechanicalType = "XE_NANG";
+      mechanicalValue = values.xenang ?? null;
+    } else if (selectedRadio === "xedaukeo") {
+      mechanicalType = "XE_DAU_KEO";
+      mechanicalValue = values.xedaukeo ?? null;
+    }
+
+    // ---------- jobType logic (giữ nguyên như trước) ----------
     let jobType = null;
     if (selectedRadio === "cautau") jobType = "CT";
     if (selectedRadio === "xenang") jobType = "XN";
     if (selectedRadio === "xedaukeo") jobType = "XDK";
 
-    setFilter({
-      ...filteredValues,
+    // Build the filter object to send down
+    const { dateRange, month, year, caDateRange, cautau, xenang, xedaukeo, ...rest } = values;
+    const newFilter = {
+      ...rest,
+      shipKey: values.shipKey ?? undefined,
       fromDate,
       toDate,
-      jobType, // Thêm jobType vào filter
-    });
+      timeCriteria,
+      shift: shift, // will be undefined when not SHIFT
+      mechanicalType,
+      mechanicalValue,
+      jobType,
+    };
+    console.log("newFilter", newFilter);
 
+    setFilter(newFilter);
     setSubmitCount((prev) => prev + 1);
   };
 
@@ -114,10 +170,12 @@ function MechanicalEquipmentProductivity() {
   const handleRadioChangeDate = (value: any) => {
     setSelectedRadioDate(value);
   };
+
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
           <>
             <Form
@@ -129,207 +187,38 @@ function MechanicalEquipmentProductivity() {
                 fromDate: dayjs().startOf("day").toISOString(),
                 toDate: dayjs().endOf("day").toISOString(),
                 year: dayjs().utc(),
-                fromCaDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
-                toCaDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+                fromCaDate: dayjs().startOf("day"),
+                toCaDate: dayjs().endOf("day"),
+                month: dayjs().month() + 1,
               }}
             >
               <Row className="gutter-row" gutter={[12, 12]}>
-                <Col
-                  style={{
-                    // padding: 12,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "12px",
-                  }}
-                  span={4}
-                >
-                  <Form.Item name="shipKey" style={{ margin: 0 }}>
-                    <InputShip onSelectShip={handleSelectShip} />
-                  </Form.Item>
-                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                    <CInputLabel label={t("searchContainer")} />
-                  </Form.Item>
-                </Col>
-                <Col
-                  style={{
-                    // padding: 12,
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                  span={10}
-                >
-                  <Row gutter={12} className="container__rows">
-                    <Col
-                      className="gutter-row"
-                      span={1}
-                      style={{ alignContent: "center" }}
-                    >
-                      <Form.Item name="CT">
-                        <Radio
-                          checked={selectedRadio === "cautau"}
-                          onChange={() => handleRadioChange("cautau")}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={7}>
-                      <Form.Item name="cautau" style={{ margin: 0 }}>
-                        <Cselect
-                          label={t("crane")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          disabled={selectedRadio !== "cautau"}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={1}>
-                      <Form.Item name="XN">
-                        <Radio
-                          checked={selectedRadio === "xenang"}
-                          onChange={() => handleRadioChange("xenang")}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={7}>
-                      <Form.Item name="xenang" style={{ margin: 0 }}>
-                        <Cselect
-                          label={t("forklift")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          disabled={selectedRadio !== "xenang"}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={1}>
-                      <Form.Item name="XDK">
-                        <Radio
-                          checked={selectedRadio === "xedaukeo"}
-                          onChange={() => handleRadioChange("xedaukeo")}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={7}>
-                      <Form.Item name="xedaukeo" style={{ margin: 0 }}>
-                        <Cselect
-                          label={t("truck")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          disabled={selectedRadio !== "xedaukeo"}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  <Row gutter={12} className="container__rows">
-                    <Col span={8}>
-                      <Form.Item name="teamStaff" style={{ margin: 0 }}>
-                        <Cselect
-                          label={t("workTeam")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: null, label: "*" },
-                            { value: 1, label: "THUE NGOAI" },
-                            { value: 2, label: "HAI AN" },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="phuongan" style={{ margin: 0 }}>
-                        <Cselect
-                          label={t("plan")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: 1, label: t("month1") },
-                            { value: 2, label: t("month2") },
-                            { value: 3, label: t("month3") },
-                            { value: 4, label: t("month4") },
-                            { value: 5, label: t("month5") },
-                            { value: 6, label: t("month6") },
-                            { value: 7, label: t("month7") },
-                            { value: 8, label: t("month8") },
-                            { value: 9, label: t("month9") },
-                            { value: 10, label: t("month10") },
-                            { value: 11, label: t("month11") },
-                            { value: 12, label: t("month12") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="cntrClass" style={{ margin: 0 }}>
-                        <CntrClassSelect
-                          label={t("direction")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-                <Col
-                  span={10}
-                  style={{
-                    // padding: 12,
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                >
-                  <Row
-                    style={{ alignContent: "center", height: "36px" }}
-                    gutter={12}
+                <Col span={24} style={{ display: "flex", flexDirection: "column" }}>
+                  <div
+                    style={{
+                      alignContent: "center",
+                      height: "36px",
+                      width: "100%",
+                      display: "flex",
+                      justifyContent: "center"
+                    }}
                     className="container__rows"
                   >
-                    <Col
-                      style={{
-                        width: "26%",
-                        marginTop: "0px",
-                        alignContent: "center",
-                      }}
-                    >
-                      <Radio
-                        checked={selectedRadioDate === "monthYear"}
-                        onChange={() => handleRadioChangeDate("monthYear")}
-                      />
+                    <Col style={{ width: "100%", marginTop: 0, alignContent: "center" }}>
+                      <Radio checked={selectedRadioDate === "monthYear"} onChange={() => handleRadioChangeDate("monthYear")} />
                       <label>{t("selectMonthYear")}</label>
                     </Col>
 
-                    <Col style={{ width: "28%", alignContent: "center" }}>
-                      <Radio
-                        checked={selectedRadioDate === "dateRange"}
-                        onChange={() => handleRadioChangeDate("dateRange")}
-                      />
+                    <Col style={{ width: "100%", alignContent: "center" }}>
+                      <Radio checked={selectedRadioDate === "dateRange"} onChange={() => handleRadioChangeDate("dateRange")} />
                       <label>{t("selectDateRange")}</label>
                     </Col>
 
-                    <Col style={{ width: "28%", alignContent: "center" }}>
-                      <Radio
-                        checked={selectedRadioDate === "caDateRange"}
-                        onChange={() => handleRadioChangeDate("caDateRange")}
-                      />
+                    <Col style={{ width: "100%", alignContent: "center" }}>
+                      <Radio checked={selectedRadioDate === "caDateRange"} onChange={() => handleRadioChangeDate("caDateRange")} />
                       <label>{t("selectShiftDate")}</label>
                     </Col>
-                    <Col className="gutter-row" style={{ width: "18%" }}>
-                      <Button
-                        className="btn-query"
-                        type="default"
-                        htmlType="submit"
-                        style={{
-                          // padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          width: "100%",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                      </Button>
-                    </Col>
-                  </Row>
+                  </div>
 
                   <Row gutter={12} className="container__rows">
                     {selectedRadioDate === "monthYear" && (
@@ -340,90 +229,38 @@ function MechanicalEquipmentProductivity() {
                               label={t("selectMonth")}
                               style={{ width: "100%", height: "36px" }}
                               showSearch
-                              options={[
-                                { value: 1, label: "Tháng 1" },
-                                { value: 2, label: "Tháng 2" },
-                                { value: 3, label: "Tháng 3" },
-                                { value: 4, label: "Tháng 4" },
-                                { value: 5, label: "Tháng 5" },
-                                { value: 6, label: "Tháng 6" },
-                                { value: 7, label: "Tháng 7" },
-                                { value: 8, label: "Tháng 8" },
-                                { value: 9, label: "Tháng 9" },
-                                { value: 10, label: "Tháng 10" },
-                                { value: 11, label: "Tháng 11" },
-                                { value: 12, label: "Tháng 12" },
-                              ]}
+                              options={[...Array(12)].map((_, i) => ({ value: i + 1, label: `Tháng ${i + 1}` }))}
                             />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item name="year" style={{ margin: 0 }}>
-                            <CdatePicker
-                              placeholder="Năm"
-                              label={t("selectYear")}
-                              picker="year"
-                              style={{ width: "100%", height: "36px" }}
-                            />
+                            <CdatePicker placeholder="Năm" label={t("selectYear")} picker="year" style={{ width: "100%", height: "36px" }} />
                           </Form.Item>
                         </Col>
                       </>
                     )}
 
                     {selectedRadioDate === "dateRange" && (
-                      <>
-                        {/* <Col span={12}>
-                          <Form.Item name="fromDate" style={{ margin: 0 }}>
-                            <CdatePicker
-                              placeholder="Từ ngày"
-                              label="Từ ngày"
-                              showTime
-                              style={{ width: "100%", height: "36px" }}
-                              format="YYYY-MM-DD HH:mm:ss"
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                          <Form.Item name="toDate" style={{ margin: 0 }}>
-                            <CdatePicker
-                              placeholder="Đến ngày"
-                              showTime
-                              label="Đến ngày"
-                              defaultValue={dayjs()}
-                              style={{ width: "100%", height: "36px" }}
-                              format="YYYY-MM-DD HH:mm:ss"
-                            />
-                          </Form.Item>
-                        </Col> */}
-
-                        <Col span={24}>
-                          <Form.Item name="dateRange" style={{ margin: 0 }}>
-                            <CRangePicker
-                              placeholder={[t("fromDate"), t("toDate")]}
-                              className="input-field"
-                              showTime
-                              defaultValue={[
-                                dayjs().startOf("day"),
-                                dayjs().endOf("day"),
-                              ]}
-                              format="YYYY-MM-DD HH:mm:ss"
-                              onChange={(dates) => {
-                                if (dates && dates[0] && dates[1]) {
-                                  // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                                  const fromDate = dates[0].toISOString();
-                                  const toDate = dates[1].toISOString();
-                                  // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                  form.setFieldsValue({
-                                    fromDate,
-                                    toDate,
-                                  });
-                                }
-                              }}
-                              style={{ width: "100%", height: "36px" }}
-                            />
-                          </Form.Item>
-                        </Col>
-                      </>
+                      <Col span={24}>
+                        <Form.Item name="dateRange" style={{ margin: 0 }}>
+                          <CRangePicker
+                            placeholder={[t("fromDate"), t("toDate")]}
+                            className="input-field"
+                            showTime
+                            defaultValue={[dayjs().startOf("day"), dayjs().endOf("day")]}
+                            format="YYYY-MM-DD HH:mm:ss"
+                            onChange={(dates) => {
+                              if (dates && dates[0] && dates[1]) {
+                                const fromDate = dates[0].toISOString();
+                                const toDate = dates[1].toISOString();
+                                form.setFieldsValue({ fromDate, toDate });
+                              }
+                            }}
+                            style={{ width: "100%", height: "36px" }}
+                          />
+                        </Form.Item>
+                      </Col>
                     )}
 
                     {selectedRadioDate === "caDateRange" && (
@@ -435,9 +272,11 @@ function MechanicalEquipmentProductivity() {
                               style={{ width: "100%", height: "36px" }}
                               showSearch
                               options={[
-                                { value: 1, label: t("shift1") },
-                                { value: 2, label: t("shift2") },
-                                { value: 3, label: t("shift3") },
+                                { value: "00:00:00-04:59:59", label: t("shift1") },
+                                { value: "05:00:00-09:59:59", label: t("shift2") },
+                                { value: "10:00:00-15:59:59", label: t("shift3") },
+                                { value: "16:00:00-19:59:59", label: t("shift4") },
+                                { value: "20:00:00-23:59:59", label: t("shift5") },
                               ]}
                             />
                           </Form.Item>
@@ -447,22 +286,14 @@ function MechanicalEquipmentProductivity() {
                             <CRangePicker
                               placeholder={[t("fromDate"), t("toDate")]}
                               className="input-field"
-                              showTime
-                              defaultValue={[
-                                dayjs().startOf("day"),
-                                dayjs().endOf("day"),
-                              ]}
+                              // showTime
+                              defaultValue={[dayjs().startOf("day"), dayjs().endOf("day")]}
                               format="YYYY-MM-DD"
                               onChange={(dates) => {
                                 if (dates && dates[0] && dates[1]) {
-                                  // Lấy giá trị fromDate và toDate dưới dạng ISO string
                                   const fromDate = dates[0].toISOString();
                                   const toDate = dates[1].toISOString();
-                                  // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                  form.setFieldsValue({
-                                    fromDate,
-                                    toDate,
-                                  });
+                                  form.setFieldsValue({ fromDate, toDate });
                                 }
                               }}
                               style={{ width: "100%", height: "36px" }}
@@ -473,6 +304,105 @@ function MechanicalEquipmentProductivity() {
                     )}
                   </Row>
                 </Col>
+
+                <Col span={24}>
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
+                    <InputShip onSelectShip={handleSelectShip} />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                    <CInputLabel label={t("searchContainer")} />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Row gutter={12} className="container__rows">
+                    <Col className="gutter-row" span={1} style={{ alignContent: "center" }}>
+                      <Form.Item name="CT">
+                        <Radio checked={selectedRadio === "cautau"} onChange={() => handleRadioChange("cautau")} />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={7}>
+                      <Form.Item name="cautau" style={{ margin: 0 }}>
+                        <Cselect label={t("crane")} style={{ width: "100%", height: "36px" }} showSearch disabled={selectedRadio !== "cautau"} />
+                      </Form.Item>
+                    </Col>
+
+                    <Col className="gutter-row" span={1}>
+                      <Form.Item name="XN">
+                        <Radio checked={selectedRadio === "xenang"} onChange={() => handleRadioChange("xenang")} />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={7}>
+                      <Form.Item name="xenang" style={{ margin: 0 }}>
+                        <Cselect label={t("forklift")} style={{ width: "100%", height: "36px" }} showSearch disabled={selectedRadio !== "xenang"} />
+                      </Form.Item>
+                    </Col>
+
+                    <Col className="gutter-row" span={1}>
+                      <Form.Item name="XDK">
+                        <Radio checked={selectedRadio === "xedaukeo"} onChange={() => handleRadioChange("xedaukeo")} />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={7}>
+                      <Form.Item name="xedaukeo" style={{ margin: 0 }}>
+                        <Cselect label={t("truck")} style={{ width: "100%", height: "36px" }} showSearch disabled={selectedRadio !== "xedaukeo"} />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Col>
+                <Col span={24}>
+                  <Form.Item name="teamStaff" style={{ margin: 0 }}>
+                    <Cselect
+                      label={t("workTeam")}
+                      style={{ width: "100%", height: "36px" }}
+                      showSearch
+                      options={[
+                        { value: null, label: "*" },
+                        { value: 1, label: "THUE NGOAI" },
+                        { value: 2, label: "HAI AN" },
+                      ]}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item name="phuongan" style={{ margin: 0 }}>
+                    <Cselect
+                      label={t("plan")}
+                      style={{ width: "100%", height: "36px" }}
+                      showSearch
+                      options={[...Array(12)].map((_, i) => ({ value: i + 1, label: t(`month${i + 1}`) }))}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item name="cntrClass" style={{ margin: 0 }}>
+                    <CntrClassSelect label={t("direction")} style={{ width: "100%", height: "36px" }} showSearch />
+                  </Form.Item>
+                </Col>
+
+                <div style={{ textAlign: "center" }}>
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    htmlType="submit"
+                    style={{
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      width: "100%",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
+                </div>
               </Row>
             </Form>
           </>
@@ -486,7 +416,6 @@ function MechanicalEquipmentProductivity() {
               activeKey={activeTabKey}
               onChange={(key) => {
                 setActiveTabKey(key);
-                // setSubmitCount(0);
               }}
             />
           </div>

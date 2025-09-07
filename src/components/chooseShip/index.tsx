@@ -204,7 +204,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={8}
+              maxRowsVisible={11}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
               loading={loading}
@@ -223,7 +223,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
               rowData={rowDataTab2}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={8}
+              maxRowsVisible={11}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
               loading={loading}

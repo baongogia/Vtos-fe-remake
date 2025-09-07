@@ -1,0 +1,32 @@
+.partners-list {
+  .content1 {
+    background-color: transparent !important;
+    padding: 0 !important;
+    margin-top: 12px !important;
+  }
+}
+.button-area {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.form-section {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #5dc9ef, #1890ff);
+    border-radius: 8px 8px 0 0;
+  }
+}
