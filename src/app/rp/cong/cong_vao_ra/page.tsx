@@ -22,7 +22,6 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
@@ -41,8 +40,12 @@ function GateInOut() {
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const [orderOverdue, setOrderOverdue] = useState(false);
-  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(dayjs().startOf("day"));
-  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(dayjs().endOf("day"));
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     chkInCheck: false,
@@ -62,13 +65,14 @@ function GateInOut() {
     }));
   };
 
-  const handleStuffUnStuffChange = (key: "loadCargo" | "unloadCargo" | "exclude") => {
+  const handleStuffUnStuffChange = (
+    key: "loadCargo" | "unloadCargo" | "exclude"
+  ) => {
     setStuffUnStuff((prev) => ({
       ...prev,
       [key]: !prev[key], // Đảo trạng thái true/false
     }));
   };
-
 
   const items: TabsProps["items"] = [
     {
@@ -84,7 +88,7 @@ function GateInOut() {
             filter={filter}
             onSubmit={submitCount}
             activeTabKey={activeTabKey}
-          // setFullData={setFullData}
+            // setFullData={setFullData}
           />
         </>
       ),
@@ -92,11 +96,13 @@ function GateInOut() {
     {
       key: "2",
       label: t("Total"),
-      children: <Total
-        filter={filter}
-        onSubmit={submitCount}
-        activeTabKey={activeTabKey}
-      />,
+      children: (
+        <Total
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />
+      ),
     },
   ];
 
@@ -107,8 +113,9 @@ function GateInOut() {
   const toUtcStartOfDay = (d: dayjs.Dayjs) =>
     new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
   const toUtcEndOfDay = (d: dayjs.Dayjs) =>
-    new Date(Date.UTC(d.year(), d.month(), d.date(), 23, 59, 59, 999)).toISOString();
-
+    new Date(
+      Date.UTC(d.year(), d.month(), d.date(), 23, 59, 59, 999)
+    ).toISOString();
 
   const onFinish = (values: any) => {
     const { ...filteredValues } = values;
@@ -217,7 +224,11 @@ function GateInOut() {
               </Col>
               <Col span={24}>
                 <Form.Item name="operationCode">
-                  <CoperatorSelect className="full" label={t("operator")} isOpr />
+                  <CoperatorSelect
+                    className="full"
+                    label={t("operator")}
+                    isOpr
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -227,7 +238,9 @@ function GateInOut() {
               </Col>
               <Col span={12}>
                 <Form.Item name="isTruckBarge">
-                  <Cselect className="full" label={t("vehicle")}
+                  <Cselect
+                    className="full"
+                    label={t("vehicle")}
                     options={[
                       {
                         value: "0",
@@ -248,7 +261,9 @@ function GateInOut() {
               <Col span={24}>
                 <Form.Item name="cjModeCD">
                   {/* <CSolutionSelect className="full" label={t("plan")} /> */}
-                  <Cselect className="full" label={t("plan")}
+                  <Cselect
+                    className="full"
+                    label={t("plan")}
                     options={[
                       {
                         value: null,
@@ -277,7 +292,10 @@ function GateInOut() {
               </Col>
               <Col span={24}>
                 <Form.Item name="dMethodCD">
-                  <DeliveryMethodSelect className="full" label={t("deliveryMethod")} />
+                  <DeliveryMethodSelect
+                    className="full"
+                    label={t("deliveryMethod")}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -287,7 +305,9 @@ function GateInOut() {
               </Col>
               <Col span={12}>
                 <Form.Item name="paymentType">
-                  <Cselect className="full" label={t("paymentMethod")}
+                  <Cselect
+                    className="full"
+                    label={t("paymentMethod")}
                     allowClear
                     options={[
                       {
@@ -302,7 +322,8 @@ function GateInOut() {
                         value: "M",
                         label: t("payAfter"),
                       },
-                    ]} />
+                    ]}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -312,7 +333,9 @@ function GateInOut() {
               </Col>
               <Col span={12}>
                 <Form.Item name="isoSztp">
-                  <Cselect className="full" label={t("size")}
+                  <Cselect
+                    className="full"
+                    label={t("size")}
                     allowClear
                     options={[
                       {
@@ -327,7 +350,8 @@ function GateInOut() {
                         value: "45",
                         label: "45",
                       },
-                    ]} />
+                    ]}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -342,15 +366,27 @@ function GateInOut() {
               </Col>
               <Col span={12}>
                 <Form.Item name="transistCD">
-                  <CTransferPortSelect className="full" label={t("transshipmentPort")} />
+                  <CTransferPortSelect
+                    className="full"
+                    label={t("transshipmentPort")}
+                  />
                 </Form.Item>
               </Col>
               <Col span={12}>
                 <Form.Item name="terminalCD">
-                  <CDeliveryPortSelect className="full" label={t("deliveryPort")} />
+                  <CDeliveryPortSelect
+                    className="full"
+                    label={t("deliveryPort")}
+                  />
                 </Form.Item>
               </Col>
-              <div style={{ width: "100%", paddingLeft: "6px", paddingRight: "6px" }}>
+              <div
+                style={{
+                  width: "100%",
+                  paddingLeft: "6px",
+                  paddingRight: "6px",
+                }}
+              >
                 <Col
                   span={24}
                   style={{
@@ -378,7 +414,9 @@ function GateInOut() {
                         <Checkbox
                           className="custom-checkbox"
                           checked={stuffUnStuff.unloadCargo}
-                          onChange={() => handleStuffUnStuffChange("unloadCargo")}
+                          onChange={() =>
+                            handleStuffUnStuffChange("unloadCargo")
+                          }
                         >
                           {t("unloadCargo")}
                         </Checkbox>
