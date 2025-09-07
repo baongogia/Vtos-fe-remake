@@ -2302,7 +2302,7 @@ const ProductManifest: React.FC = () => {
               onLoadMore={handleLoadMore}
               hasMore={rowData.length < total} // Kiểm tra còn dữ liệu để load
               infiniteScrollThreshold={100} // Khoảng cách từ cuối để trigger (px)
-              total={total}
+              total={Math.max(total, rowData.length)}
               paginationPageSize={defaultPageSize}
               paginationCurrentPage={currentPage}
               onQuicksearch={handleQuicksearch}
