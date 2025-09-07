@@ -9,15 +9,42 @@ import {
 import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
 
 // Chuyển đổi mã
-export const getCodeConversion = (codeType: string) => {
-  return api.get(`/v1/edi/convert-code?codeType=${codeType}`);
+export const getCodeConversion = () => {
+  return api.get(`/v1/edi/convert-code`);
 };
 
 export const addCodeConversion = (data: dtoCodeConversion) => {
   return api.post("/v1/edi/convert-code", data);
 };
+
+// Bulk add for code conversion (expects payload array)
+export const addCodeConversionBulk = (
+  payload: Array<{
+    unitKey?: string;
+    operatorCode: string;
+    codeType: string;
+    vtos: string;
+    member?: string | null;
+  }>
+) => {
+  return api.post("/v1/edi/convert-code", { payload });
+};
 export const updateCodeConversion = (id: string, data: dtoCodeConversion) => {
   return api.put(`/v1/edi/convert-code/${id}`, data);
+};
+
+// Bulk update for code conversion (expects payload array)
+export const updateCodeConversionBulk = (
+  id: string,
+  payload: Array<{
+    unitKey?: string;
+    operatorCode: string;
+    codeType: string;
+    vtos: string;
+    member?: string | null;
+  }>
+) => {
+  return api.put(`/v1/edi/convert-code/${id}`, { payload });
 };
 
 export const deteleCodeConversion = (id: string) => {
@@ -100,3 +127,38 @@ export const deteleEDIFileName = (id: string) => {
 };
 
 // Thiet lap gui EDI
+
+export const getEdiConfig = () => {
+  return api.get(`/v1/edi/config`);
+};
+
+export const addEdiConfig = (data: any) => {
+  return api.post(`/v1/edi/config`, data);
+};
+
+// {
+//   "senderName": "",
+//   "senderEmail": "",
+//   "smtpServer": "",
+//   "smtpPort": "",
+//   "enableSsl": "",
+//   "authUsername": "",
+//   "authPassword": "",
+//   "useSecureAuth": "",
+//   "emailSubject": "",
+//   "emailBody": "",
+//   "intervalHours": "",
+//   "intervalMinutes": "",
+//   "scheduleStartHour": "",
+//   "queryCriteriaType": "",
+//   "gateinTimeoutEnabled": "",
+//   "gateinTimeoutMinutes": ""
+// }
+
+export const updateEdiConfig = (id: string, data: any) => {
+  return api.put(`/v1/edi/config/${id}`, data);
+};
+
+export const deteleEdiConfig = (id: string) => {
+  return api.delete(`/v1/edi/config/${id}`);
+};

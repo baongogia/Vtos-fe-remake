@@ -40,6 +40,7 @@ import { Tooltip } from "antd/lib";
 import { BsFiletypeXlsx } from "react-icons/bs";
 import { FiUpload } from "react-icons/fi";
 import FilterArrayModal from "./FilterArrayModal";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -248,6 +249,20 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Refs để track state real-time trong intervals
   const isDraggingFillRef = useRef(false);
   const isSelectingRef = useRef(false);
+
+  // Initialize usePasteHandler để xử lý paste và fill operations
+  const { handleFillChanges: pasteHandlerFillChanges } = usePasteHandler(
+    () => (isFiltered ? filteredData : rowData),
+    (newData) => {
+      if (isFiltered) {
+        setFilteredData(newData);
+      }
+      // Note: Không cần setRowData vì rowData là prop từ parent
+    },
+    gridRef,
+    () => {}, // onValuesChanged sẽ được xử lý bởi onFillChanges prop
+    onFillChanges // Kết nối với onFillChanges prop
+  );
 
   const getColumnOrder = useCallback(() => {
     return columnDefs
@@ -1676,8 +1691,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         setFilteredData(newRowData);
       }
 
-      if (onFillChanges && changes.length > 0) {
-        onFillChanges(changes);
+      if (changes.length > 0) {
+        // Sử dụng pasteHandlerFillChanges để xử lý fill changes
+        // Điều này sẽ gọi cả onValuesChanged và onFillChanges nếu có
+        pasteHandlerFillChanges(changes);
       }
 
       if (gridRef.current?.api) {
@@ -2473,8 +2490,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const gridHeight = useMemo(() => {
     const dataLen = pagedData.length;
 
+    // Chiều cao header (mặc định ~45px với theme Quartz nếu không truyền)
+    const headerPx = typeof headerHeight === "number" ? headerHeight : 45;
+
     if (dataLen === 0) {
-      return rowHeight * 10;
+      // Header + placeholder body
+      return headerPx + rowHeight * 9;
     }
 
     // Tính số dòng hiển thị dựa trên maxRowsVisible
@@ -2482,13 +2503,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       dataLen,
       Math.max(1, Math.floor(maxRowsVisible))
     );
-    const calculatedHeight = visibleRows * rowHeight;
 
-    // Đảm bảo chiều cao tối thiểu để hiển thị đủ dữ liệu
-    const minHeight = Math.max(calculatedHeight, rowHeight * 2); // Ít nhất header + 1 row
+    // Chiều cao phần body (các dòng)
+    const bodyHeight = Math.max(rowHeight, visibleRows * rowHeight);
 
-    return minHeight;
-  }, [pagedData.length, maxRowsVisible, rowHeight]);
+    // Tổng chiều cao = header + body
+    return headerPx + bodyHeight;
+  }, [pagedData.length, maxRowsVisible, rowHeight, headerHeight]);
 
   const firstQuicksearchRef = useRef(0); // Thêm dòng này
 
