@@ -5725,7 +5725,17 @@
     "good": "Good",
     "normal": "Normal",
     "minorDamage": "Minor Damage",
-    "severeDamage": "Severe Damage"
+    "severeDamage": "Severe Damage",
+    "layNguyen":"Pick up full",
+    "nhapGiaoThang":"Direct import delivery",
+    "haBai":"Yard in",
+    "xuatGiaoThang": "Direct export delivery",
+    "capRong":"Release empty",
+    "traRong":"Return empty",
+    "chuyenTau": "Transshipment",
+    "luuRong": "Empty storage",
+    "nhapTau": "Vessel discharge",
+    "xuatTau":"Vessel loading"
   },
   "StuffingUnstuffingReport": {
     "truyvan": "Query",
@@ -7976,7 +7986,11 @@
     "cau_hinh_cam_rut_dien_lanh": "Reefer Plug/Unplug Configuration",
     "cau_hinh_thoi_gian_luu_bai": "Storage Time Configuration",
     "manageEdo": "Manage EDO",
-    "quan_ly_edo": "EDO Management"
+    "quan_ly_edo": "EDO Management",
+    "phat_hanh_hoa_don": "Issue invoice",
+    "tao_hoa_don_tay": "Create manual invoice",
+    "title_group_4": "Invoice",
+    "title_group_5": "Tool"
   },
   "InputBarge": {
     "barge": "Barge",
