@@ -2556,7 +2556,8 @@
     "payerCode": "PayerCode",
     "domestic": "Domestic",
     "foreign": "Foreign",
-    "userCreate": "User Create"
+    "userCreate": "User Create",
+    "type": "Type Booking"
   },
   "VesselOperationChange": {
     "searchCont": "Search containers",
@@ -5726,16 +5727,16 @@
     "normal": "Normal",
     "minorDamage": "Minor Damage",
     "severeDamage": "Severe Damage",
-    "layNguyen":"Pick up full",
-    "nhapGiaoThang":"Direct import delivery",
-    "haBai":"Yard in",
+    "layNguyen": "Pick up full",
+    "nhapGiaoThang": "Direct import delivery",
+    "haBai": "Yard in",
     "xuatGiaoThang": "Direct export delivery",
-    "capRong":"Release empty",
-    "traRong":"Return empty",
+    "capRong": "Release empty",
+    "traRong": "Return empty",
     "chuyenTau": "Transshipment",
     "luuRong": "Empty storage",
     "nhapTau": "Vessel discharge",
-    "xuatTau":"Vessel loading"
+    "xuatTau": "Vessel loading"
   },
   "StuffingUnstuffingReport": {
     "truyvan": "Query",
@@ -8159,7 +8160,14 @@
     "oprCodeRequired": "Operator is required!",
     "localSztpRequired": "Local size is required!",
     "bookAmountRequired": "Booking quantity is required!",
-    "bookAmountMin": "Booking quantity must be at least 1!"
+    "bookAmountMin": "Booking quantity must be at least 1!",
+    "bookingDateRequired": "Booking Date Required",
+    "expDateRequired": "ExpDate Required",
+    "notAssignBooking": "Not Assign Booking",
+    "all": "All",
+    "type": "Type Booking",
+    "mount": "Quantily",
+    "congCu": "Tool"
   },
   "MeasureUnit": {
     "unitCode": "Code",
@@ -8299,6 +8307,6 @@
     "clearpreplan": "Clear preplan"
   },
   "MultiSelect": {
-    "all":"All"
+    "all": "All"
   }
 }

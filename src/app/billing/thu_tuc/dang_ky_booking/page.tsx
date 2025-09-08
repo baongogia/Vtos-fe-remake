@@ -1,39 +1,61 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Cbutton from "@/components/basicUI/Cbutton";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import ChooseShip from "@/components/modalChooseShip";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { ContainerItem } from "@/model/billing/booking";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  deleteBooking,
+  getBooking,
+  updateBooking,
+} from "@/services/billing/apti";
+import {
+  getCargoTypeTableNew,
+  getLocalSZPT,
+  getOperatorDropdown,
+  getSizeDropdown,
+} from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Card, Modal, Tooltip } from "antd";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BiDetail, BiPlus } from "react-icons/bi";
+import { useSelector } from "react-redux";
+import AssignBooking from "./assign";
+import ModalContPicker from "./chooseContModal";
+import FilterBooking from "./filter";
 import "./index.scss";
-import { useTranslations } from 'next-intl';
-import LayoutContent from '@/components/layoutContent';
-import { Card, Segmented } from 'antd';
-import { AgGridReact } from '@ag-grid-community/react';
-import { showError, showInfo, showSuccess, showWarning } from '@/hooks/useNotification';
-import AgGridComponent from '@/components/basicUI/cTableAG';
-import { CellValueChangedEvent, ColDef } from '@ag-grid-community/core';
-import FilterBooking from './filter';
-import AssignBooking from './assign';
-import NotAssignBooking from './notAssign';
-import { deleteBooking, getBooking, updateBooking } from '@/services/billing/apti';
-import dayjs from 'dayjs';
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from '@/utils/client/validationHelpers';
-import { clearAllItemErrors, selectAllItemErrors } from '@/lib/store/slices/validationErrorsSlice';
-import { useSelector } from 'react-redux';
-import { FilterOperationType } from '@chax-at/prisma-filter-common';
-import { buildQuicksearchParams } from '@/utils/client/buildQuicksearchParams/buildQuicksearchParams';
-import { ChangedValue } from '@/model/dtoUpdate';
-import { validateField } from '@/utils/client/validateTable/validateField ';
-import { store } from '@/lib/store';
-import ModalContPicker from './chooseContModal';
-import { ContainerItem } from '@/model/billing/booking';
-import { getCargoTypeTableNew, getLocalSZPT, getOperatorDropdown, getSizeDropdown } from '@/services/selectTableApi';
-import AntdSelectCellEditor from '@/utils/client/AntdSelectCellEditor';
-import ChooseShip from '@/components/modalChooseShip';
-import { selectShipData } from '@/lib/store/slices/shipDataSlice';
-
+import { GoPlusCircle } from "react-icons/go";
 
 export default function BookingRegistration() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("BookingRegistration");
   const gridRef = useRef<AgGridReact>(null);
-  const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [selectedFromDate, setSelectedFromDate] = useState("");
   const [selectedToDate, setSelectedToDate] = useState("");
@@ -44,10 +66,11 @@ export default function BookingRegistration() {
   const [selectedPol, setSelectedPol] = useState("");
   const [selectedPod, setSelectedPod] = useState("");
   const [selectedFpod, setSelectedFpod] = useState("");
-  const [selectedBookingType, setSelectedBookingType] = useState<boolean>(false);
+  const [selectedBookingType, setSelectedBookingType] = useState<
+    boolean | undefined
+  >(undefined);
   const [selectedCusName, setSelectedCusName] = useState("");
   const [selectedCargoType, setSelectedCargoType] = useState("");
-  const [activeSegment, setActiveSegment] = useState<'1' | '2' | '3'>('1');
   const [params, setParams] = useState<any | undefined>(undefined);
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -59,9 +82,13 @@ export default function BookingRegistration() {
   const [isModalPickerOpen, setIsModalPickerOpen] = useState(false);
   const [modalRow, setModalRow] = useState<any | null>(null);
   const [modalInitialCsv, setModalInitialCsv] = useState<string | null>(null);
-  const sizeOptionsMapRef = useRef<Record<string, { label: string; value: string }[]>>({});
+  const sizeOptionsMapRef = useRef<
+    Record<string, { label: string; value: string }[]>
+  >({});
   const [shipModalRow, setShipModalRow] = useState<any>(null); // lưu row node + data khi mở modal
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  const [isAssignBookingModalOpen, setIsAssignBookingModalOpen] =
+    useState(false);
   const { shipData } = useSelector(selectShipData);
   const [selectedShip, setSelectedShip] = useState<any>({
     shipCD: "",
@@ -82,7 +109,6 @@ export default function BookingRegistration() {
     { label: string; value: string }[]
   >([]);
 
-  
   const fetchOperatorFilter = async () => {
     try {
       const searchFilterOperator: any = [];
@@ -93,24 +119,35 @@ export default function BookingRegistration() {
     }
   };
 
-  const getSizeOptionsForOpr = useCallback(async (oprCD: string | undefined) => {
-    if (!oprCD) return [];
-    // trả ngay nếu cache đã có
-    if (sizeOptionsMapRef.current[oprCD]) return sizeOptionsMapRef.current[oprCD];
+  const getSizeOptionsForOpr = useCallback(
+    async (oprCD: string | undefined) => {
+      if (!oprCD) return [];
+      // trả ngay nếu cache đã có
+      if (sizeOptionsMapRef.current[oprCD])
+        return sizeOptionsMapRef.current[oprCD];
 
-    try {
-      const searchFilter: any[] = [{ key: "oprCD", type: FilterOperationType.Eq, value: oprCD }];
-      const resSize = await getSizeDropdown(searchFilter);
-      const sorted = (resSize?.data?.data || []).slice().sort((a: { label: string }, b: { label: string }) =>
-        a.label.localeCompare(b.label, "vi")
-      );
-      sizeOptionsMapRef.current = { ...sizeOptionsMapRef.current, [oprCD]: sorted };
-      return sorted;
-    } catch (err) {
-      console.error("fetch size for opr error", oprCD, err);
-      return [];
-    }
-  }, []);
+      try {
+        const searchFilter: any[] = [
+          { key: "oprCD", type: FilterOperationType.Eq, value: oprCD },
+        ];
+        const resSize = await getSizeDropdown(searchFilter);
+        const sorted = (resSize?.data?.data || [])
+          .slice()
+          .sort((a: { label: string }, b: { label: string }) =>
+            a.label.localeCompare(b.label, "vi")
+          );
+        sizeOptionsMapRef.current = {
+          ...sizeOptionsMapRef.current,
+          [oprCD]: sorted,
+        };
+        return sorted;
+      } catch (err) {
+        console.error("fetch size for opr error", oprCD, err);
+        return [];
+      }
+    },
+    []
+  );
 
   const getSizeValsForOpr = (opr?: string) => {
     if (!opr) return [];
@@ -284,8 +321,10 @@ export default function BookingRegistration() {
       // setDataValue chỉ cập nhật 1 field; nếu nhiều field dùng setData hoặc setDataValue nhiều lần
       rowNode.setDataValue("shipName", newValues.shipName);
       // nếu muốn cập nhật shipVoy field hiển thị cùng lúc:
-      if (newValues.shipVoy !== undefined) rowNode.setDataValue("shipVoy", newValues.shipVoy);
-      if (newValues.shipName !== undefined) rowNode.setDataValue("shipName", newValues.shipName);
+      if (newValues.shipVoy !== undefined)
+        rowNode.setDataValue("shipVoy", newValues.shipVoy);
+      if (newValues.shipName !== undefined)
+        rowNode.setDataValue("shipName", newValues.shipName);
 
       // Gọi hàm track thay đổi của bạn để lưu changedValues / editedRows
       // updateRowDataAndTrackChanges(itemId, id, changes)
@@ -320,14 +359,19 @@ export default function BookingRegistration() {
       if (!modalRow) return;
       const rowId = modalRow.id;
 
-      const origBooking: any[] = Array.isArray(modalRow.bookingContainers) ? [...modalRow.bookingContainers] : [];
+      const origBooking: any[] = Array.isArray(modalRow.bookingContainers)
+        ? [...modalRow.bookingContainers]
+        : [];
 
       // build map by assignedCont (or prefer cntrDetailId if bạn muốn)
       const map = new Map<string, any>();
       origBooking.forEach((b) => {
         const key = String(b.assignedCont ?? b.cntrNo ?? "");
         if (key) {
-          map.set(key, { ...b, isAddCont: typeof b.isAddCont === "boolean" ? b.isAddCont : true });
+          map.set(key, {
+            ...b,
+            isAddCont: typeof b.isAddCont === "boolean" ? b.isAddCont : true,
+          });
         }
       });
 
@@ -337,7 +381,11 @@ export default function BookingRegistration() {
 
         if (map.has(key)) {
           const existing = map.get(key);
-          map.set(key, { ...existing, isAddCont: !!ch.isAddCont, cntrDetailId: ch.cntrDetailId ?? existing.cntrDetailId });
+          map.set(key, {
+            ...existing,
+            isAddCont: !!ch.isAddCont,
+            cntrDetailId: ch.cntrDetailId ?? existing.cntrDetailId,
+          });
         } else {
           map.set(key, {
             cntrDetailId: ch.cntrDetailId ?? null,
@@ -349,7 +397,7 @@ export default function BookingRegistration() {
 
       // Rebuild arrays preserving original order, then append new ones
       const mergedAll: any[] = []; // all entries (not used for save anymore)
-      const mergedUI: any[] = [];  // entries to show on UI (only isAddCont=true)
+      const mergedUI: any[] = []; // entries to show on UI (only isAddCont=true)
       const seen = new Set<string>();
 
       origBooking.forEach((b) => {
@@ -374,7 +422,9 @@ export default function BookingRegistration() {
 
       // update UI state: bookingContainers trên UI => chỉ những cont đang được chọn (isAddCont = true)
       setRowData((prev) =>
-        prev.map((r) => (r.id !== rowId ? r : { ...r, bookingContainers: mergedUI }))
+        prev.map((r) =>
+          r.id !== rowId ? r : { ...r, bookingContainers: mergedUI }
+        )
       );
 
       // --- NEW: chỉ lưu những container thực sự thay đổi (được trả về từ ModalContPicker) ---
@@ -398,7 +448,10 @@ export default function BookingRegistration() {
           const entry = { id: rowId, data: { bookingContainers: changedList } };
           if (idx > -1) {
             const copy = [...prev];
-            copy[idx] = { ...copy[idx], data: { ...copy[idx].data, bookingContainers: changedList } };
+            copy[idx] = {
+              ...copy[idx],
+              data: { ...copy[idx].data, bookingContainers: changedList },
+            };
             return copy;
           }
           return [...prev, entry];
@@ -406,18 +459,25 @@ export default function BookingRegistration() {
 
         // update editedRows => lưu changedList để phần save gửi đúng payload
         setEditedRows((prev) => {
-          const filtered = prev.filter((r) => getItemId(r) !== getItemId(modalRow));
+          const filtered = prev.filter(
+            (r) => getItemId(r) !== getItemId(modalRow)
+          );
           return [...filtered, { ...modalRow, bookingContainers: changedList }];
         });
       } else {
         // nếu không có thay đổi (changedList rỗng), đảm bảo xóa entry cũ nếu có
         setChangedValues((prev: any[]) => prev.filter((p) => p.id !== rowId));
-        setEditedRows((prev) => prev.filter((r) => getItemId(r) !== getItemId(modalRow)));
+        setEditedRows((prev) =>
+          prev.filter((r) => getItemId(r) !== getItemId(modalRow))
+        );
       }
       // -------------------------------------------------------------------------
 
       // update localStorage/modalInitialCsv: chỉ lưu những cont đang hiển thị (isAddCont = true)
-      const assignedCsv = mergedUI.map((b: any) => String(b.assignedCont ?? b.cntrNo ?? "")).filter(Boolean).join(",");
+      const assignedCsv = mergedUI
+        .map((b: any) => String(b.assignedCont ?? b.cntrNo ?? ""))
+        .filter(Boolean)
+        .join(",");
       if (assignedCsv) {
         localStorage.setItem("assignedCont", assignedCsv);
       } else {
@@ -429,20 +489,126 @@ export default function BookingRegistration() {
     [modalRow, setRowData, setChangedValues, setEditedRows]
   );
 
-
   const closeModalPicker = () => {
     setIsModalPickerOpen(false);
     setModalRow(null);
     setModalInitialCsv(null);
   };
 
+  const handleOpenAssignBookingModal = () => {
+    setIsAssignBookingModalOpen(true);
+  };
+
+  const handleCloseAssignBookingModal = () => {
+    setIsAssignBookingModalOpen(false);
+  };
+
+  const handleAssignBookingSuccess = () => {
+    setIsAssignBookingModalOpen(false);
+    // Refresh data after successful booking creation
+    fetchData(
+      selectedFromDate,
+      selectedToDate,
+      params,
+      selectedBookingNo,
+      selectedOprCd,
+      selectedShipKey,
+      selectedLocalSztp,
+      selectedPol,
+      selectedPod,
+      selectedFpod,
+      selectedBookingType,
+      selectedCusName,
+      selectedCargoType
+    );
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "bookStatus", headerName: t("status"), editable: false },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: true, headerClass: "header-with-asterisk", },
+      {
+        field: "bookStatus",
+        headerName: t("status"),
+        editable: false,
+        width: 120,
+      },
+      {
+        field: "congcu",
+        width: 120,
+        filter: false,
+        headerName: t("congCu"),
+        editable: false,
+        pinned: "left",
+        cellRenderer: (params: any) => {
+          const containers = params.data?.bookingContainers || [];
+          const assignedList = (containers || [])
+            .map((c: any) => c.assignedCont)
+            .filter(Boolean);
+
+          const assignedTextWithBreaks = assignedList.length
+            ? assignedList.join("\n")
+            : "Chưa có container";
+
+          // Use a button / anchor that triggers modal open
+          return (
+            <div
+              style={{
+                display: "flex",
+                gap: 18,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <Tooltip title={"THÊM CONTAINER"}>
+                <GoPlusCircle
+                  size={20}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    // pass row's oprCD, localSztp, bookAmount to modal via modalRow state
+                    openAddContModalForRow(params.data);
+                  }}
+                />
+              </Tooltip>
+              <Tooltip
+                title={
+                  <div style={{ whiteSpace: "pre-line", fontSize: "12px" }}>
+                    {assignedTextWithBreaks}
+                  </div>
+                }
+                placement="top"
+                overlayStyle={{ maxWidth: "300px" }}
+              >
+                <BiDetail size={20} style={{ cursor: "pointer" }} />
+              </Tooltip>
+            </div>
+          );
+        },
+      },
+      {
+        field: "isAssignCntr",
+        headerName: t("type"),
+        width: 170,
+        editable: false,
+        valueFormatter: (params) => {
+          const value = params.data.isAssignCntr;
+          return value === "true" ? "Chỉ định" : "Không chỉ định";
+        },
+        valueParser: (params) => {
+          const val = params.newValue;
+          if (val === "Chỉ định") return "true";
+          if (val === "Không chỉ định") return "false";
+          return val;
+        },
+      },
+      {
+        field: "bookingNo",
+        width: 170,
+        headerName: t("bookingNo"),
+        editable: true,
+        headerClass: "header-with-asterisk",
+      },
       {
         field: "expDate",
+        width: 170,
         headerName: t("expDate"),
         editable: true,
         valueFormatter: (params) => {
@@ -452,13 +618,16 @@ export default function BookingRegistration() {
       },
       {
         field: "oprCD",
+        width: 170,
         headerName: t("oprCD"),
         editable: true,
         headerClass: "header-with-asterisk",
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: { values: selectOperatorOptions },
         valueFormatter: (params: any) => {
-          const found = selectOperatorOptions.find((item) => item.value === params.value);
+          const found = selectOperatorOptions.find(
+            (item) => item.value === params.value
+          );
           return found ? found.label : params.value;
         },
         cellStyle: (params) => {
@@ -468,6 +637,7 @@ export default function BookingRegistration() {
       },
       {
         field: "localSztp",
+        width: 170,
         headerName: t("localSztp"),
         editable: true,
         headerClass: "header-with-asterisk",
@@ -478,9 +648,15 @@ export default function BookingRegistration() {
 
           if (opr && !sizeOptionsMapRef.current[opr]) {
             // kick off fetch async and refresh when ready
-            getSizeOptionsForOpr(opr).then(() => {
-              params.api.refreshCells({ rowNodes: [params.node], columns: ["localSztp"], force: true });
-            }).catch(console.error);
+            getSizeOptionsForOpr(opr)
+              .then(() => {
+                params.api.refreshCells({
+                  rowNodes: [params.node],
+                  columns: ["localSztp"],
+                  force: true,
+                });
+              })
+              .catch(console.error);
           }
 
           return { values };
@@ -488,8 +664,10 @@ export default function BookingRegistration() {
         valueFormatter: (params: any) => {
           const opr = params.data?.oprCD;
           const vals = getSizeValsForOpr(opr);
-          const found = vals.find((v: any) => v.value === params.value || v.label === params.value);
-          return found ? found.label : (params.value ?? "");
+          const found = vals.find(
+            (v: any) => v.value === params.value || v.label === params.value
+          );
+          return found ? found.label : params.value ?? "";
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -497,21 +675,41 @@ export default function BookingRegistration() {
         },
       },
       {
-        field: "isoSztp", headerName: t("isoSztp"), editable: false,
+        field: "isoSztp",
+        width: 170,
+        headerName: t("isoSztp"),
+        editable: false,
         cellStyle: (params: any) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "isoSztp", params);
         },
       },
-      { field: "bookAmount", headerName: t("quantityRegis"), editable: true, headerClass: "header-with-asterisk", },
-      { field: "stackingAmount", headerName: t("quantityIssued"), editable: false },
+      {
+        field: "bookAmount",
+        width: 170,
+        headerName: t("quantityRegis"),
+        editable: true,
+        headerClass: "header-with-asterisk",
+      },
+      {
+        field: "stackingAmount",
+        width: 170,
+        headerName: t("quantityIssued"),
+        editable: false,
+      },
       {
         field: "bookingContainers",
+        width: 170,
         headerName: t("registedCont"),
         editable: false,
         valueGetter: (params: any) => {
           const containers = params.data?.bookingContainers;
-          if (!containers || !Array.isArray(containers) || containers.length === 0) return "";
+          if (
+            !containers ||
+            !Array.isArray(containers) ||
+            containers.length === 0
+          )
+            return "";
           return containers
             .map((c: any) => c.assignedCont)
             .filter(Boolean)
@@ -519,33 +717,21 @@ export default function BookingRegistration() {
         },
         cellRenderer: (params: any) => {
           const containers = params.data?.bookingContainers || [];
-          const assignedList = (containers || []).map((c: any) => c.assignedCont).filter(Boolean);
-          const assignedText = assignedList.length ? assignedList.join(", ") : "";
-
-          // When selectedBookingType is true (global), show link
-          if (selectedBookingType) {
-            // Use a button / anchor that triggers modal open
-            return (
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                <a
-                  style={{ cursor: "pointer", textDecoration: "underline" }}
-                  onClick={() => {
-                    // pass row's oprCD, localSztp, bookAmount to modal via modalRow state
-                    openAddContModalForRow(params.data);
-                  }}
-                >
-                  THÊM CONT
-                </a>
-                <span style={{ color: "#444", fontSize: 12 }}>{assignedText}</span>
-              </div>
-            );
-          }
+          const assignedList = (containers || [])
+            .map((c: any) => c.assignedCont)
+            .filter(Boolean);
+          const assignedText = assignedList.length
+            ? assignedList.join(", ")
+            : "";
 
           return <span>{assignedText}</span>;
         },
       },
       {
-        field: "cargoType", headerName: t("cargoType"), editable: true,
+        field: "cargoType",
+        width: 170,
+        headerName: t("cargoType"),
+        editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: selectCargoTypeOptions,
@@ -561,10 +747,13 @@ export default function BookingRegistration() {
           return itemErrorCellStyle(itemId, "cargoType", params);
         },
       },
-      { field: "cusName", headerName: t("owner"), editable: false },
-      { field: "note", headerName: t("note"), editable: true },
+      { field: "cusName", headerName: t("owner"), width: 170, editable: false },
+      { field: "note", headerName: t("note"), editable: true, width: 170 },
       {
-        field: "shipName", headerName: t("shipName"), editable: false,
+        field: "shipName",
+        width: 170,
+        headerName: t("shipName"),
+        editable: false,
         cellRenderer: (params: any) => {
           const value = params.value || "";
           return (
@@ -593,24 +782,38 @@ export default function BookingRegistration() {
           return itemErrorCellStyle(itemId, "shipName", params);
         },
       },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-      { field: "pol", headerName: t("pol"), editable: true },
-      { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fpod", headerName: t("fpod"), editable: true },
-      { field: "cmdCode", headerName: t("cargo"), editable: false },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "dgCd", headerName: t("dgCD"), editable: true },
-      { field: "createdBy", headerName: t("createdBy"), editable: false },
+      {
+        field: "shipVoy",
+        width: 170,
+        headerName: t("shipVoy"),
+        editable: false,
+      },
+      { field: "pol", width: 170, headerName: t("pol"), editable: true },
+      { field: "pod", width: 170, headerName: t("pod"), editable: true },
+      { field: "fpod", width: 170, headerName: t("fpod"), editable: true },
+      { field: "cmdCode", width: 170, headerName: t("cargo"), editable: false },
+      {
+        field: "temperature",
+        width: 170,
+        headerName: t("temperature"),
+        editable: true,
+      },
+      { field: "dgCd", width: 170, headerName: t("dgCD"), editable: true },
+      {
+        field: "createdBy",
+        width: 170,
+        headerName: t("createdBy"),
+        editable: false,
+      },
       // { field: "isAssignCntr", headerName: "isAssignCntr", hide: true },
     ],
     [
       t,
       itemErrorCellStyle,
-      selectedBookingType,
       selectOperatorOptions,
       selectCargoTypeOptions,
       getSizeOptionsForOpr,
-      handleOpenShipModal
+      handleOpenShipModal,
     ]
   );
 
@@ -658,7 +861,15 @@ export default function BookingRegistration() {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues: any) => {
         if (!id) return prevChangedValues;
@@ -743,12 +954,14 @@ export default function BookingRegistration() {
               const merged = { ...original, ...(row.data || {}) };
 
               // Chuẩn hóa bookingContainers từ merged
-              const bookingContainers = (merged.bookingContainers || []).map((b: any) => ({
-                // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
-                cntrDetailId: String(b.cntrDetailId) ?? "",
-                assignedCont: b.assignedCont ?? b.cntrNo ?? "",
-                isAddCont: b.isAddCont,
-              }));
+              const bookingContainers = (merged.bookingContainers || []).map(
+                (b: any) => ({
+                  // cntrDetailId: typeof b.cntrDetailId === "number" ? b.cntrDetailId : Number(b.cntrDetailId) || b.cntrDetailId,
+                  cntrDetailId: String(b.cntrDetailId) ?? "",
+                  assignedCont: b.assignedCont ?? b.cntrNo ?? "",
+                  isAddCont: b.isAddCont,
+                })
+              );
 
               // chuẩn hóa expDate -> ISO nếu có
               let expDateIso: string | null = null;
@@ -785,13 +998,17 @@ export default function BookingRegistration() {
             })
           );
 
-          showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+          showSuccess(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
         }
 
         // Sau khi save: cập nhật trạng thái UI giống trước
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -815,7 +1032,8 @@ export default function BookingRegistration() {
         );
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
-        const errorMessage = error.response?.data?.message || error.message || "Unknown error";
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
         showError(mes("save.error", { error: errorMessage }));
       }
     } else {
@@ -840,7 +1058,7 @@ export default function BookingRegistration() {
     selectedShipKey,
     selectedToDate,
     rowData,
-    selectedShip
+    selectedShip,
   ]);
 
   const deleteRow = useCallback(async () => {
@@ -915,7 +1133,7 @@ export default function BookingRegistration() {
     (
       searchText: string | "",
       selectedFilterColumns: any[],
-      filterValues: string | "",
+      filterValues: string | ""
     ) => {
       if (!searchText && !filterValues) {
         setParams(undefined);
@@ -975,11 +1193,25 @@ export default function BookingRegistration() {
     );
   }, []);
 
-  const segmentOptions = [
-    { label: t("query"), value: '1' },
-    { label: t("assign"), value: '2' },
-    { label: t("notAssign"), value: '3' },
-  ];
+  const buttonProps = {
+    return: (
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <Cbutton
+          origin={{
+            bgcolor: "white",
+            color: "rgb(13, 71, 161)",
+            hoverBgColor: "rgb(13, 71, 161)",
+            hoverColor: "#fff",
+            border: "1px solid rgb(13, 71, 161)",
+          }}
+          type="default"
+          onClick={handleOpenAssignBookingModal}
+        >
+          <BiPlus size={20} /> Tạo Booking
+        </Cbutton>
+      </div>
+    ),
+  };
 
   return (
     <div className="booking-registration-page">
@@ -987,12 +1219,12 @@ export default function BookingRegistration() {
         layoutType={5}
         option={{
           floatButton: true,
-          sizeAdjust: [3, 7]
+          sizeAdjust: [3, 7],
         }}
         content1={
           <Card
             className="order-info-card"
-            title="Thao tác booking"
+            title="Quản lý booking"
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
@@ -1008,36 +1240,21 @@ export default function BookingRegistration() {
               overflowY: "auto",
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <Segmented
-                options={segmentOptions}
-                value={activeSegment}
-                onChange={(val) => setActiveSegment(val as '1' | '2' | '3')}
-                style={{ width: '100%' }}
-              />
-
-              {activeSegment === '1' && (
-                <FilterBooking
-                  setSelectedFromDate={setSelectedFromDate}
-                  setSelectedToDate={setSelectedToDate}
-                  setSelectedBookingNo={setSelectedBookingNo}
-                  setSelectedOprCd={setSelectedOprCd}
-                  setSelectedShipKey={setSelectedShipKey}
-                  setSelectedLocalSztp={setSelectedLocalSztp}
-                  setSelectedPol={setSelectedPol}
-                  setSelectedPod={setSelectedPod}
-                  setSelectedFpod={setSelectedFpod}
-                  setSelectedBookingType={setSelectedBookingType}
-                  setSelectedCusName={setSelectedCusName}
-                  setSelectedCargoType={setSelectedCargoType}
-                  setFilterAction={setFilterAction}
-                />
-              )}
-
-              {activeSegment === '2' && <AssignBooking />}
-
-              {activeSegment === '3' && <NotAssignBooking />}
-            </div>
+            <FilterBooking
+              setSelectedFromDate={setSelectedFromDate}
+              setSelectedToDate={setSelectedToDate}
+              setSelectedBookingNo={setSelectedBookingNo}
+              setSelectedOprCd={setSelectedOprCd}
+              setSelectedShipKey={setSelectedShipKey}
+              setSelectedLocalSztp={setSelectedLocalSztp}
+              setSelectedPol={setSelectedPol}
+              setSelectedPod={setSelectedPod}
+              setSelectedFpod={setSelectedFpod}
+              setSelectedBookingType={setSelectedBookingType}
+              setSelectedCusName={setSelectedCusName}
+              setSelectedCargoType={setSelectedCargoType}
+              setFilterAction={setFilterAction}
+            />
           </Card>
         }
         content2={
@@ -1061,6 +1278,7 @@ export default function BookingRegistration() {
                 onDelete: deleteRow,
                 onSave: onSave,
                 hideAdd: true,
+                buttonProps: buttonProps,
                 rowSelected,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
@@ -1091,9 +1309,21 @@ export default function BookingRegistration() {
                 onSelectShip={(ship: any) => handleSelectShip(ship)}
               />
             )}
+
+            <Modal
+              title="Tạo Booking"
+              open={isAssignBookingModalOpen}
+              onCancel={handleCloseAssignBookingModal}
+              footer={null}
+              width={900}
+              style={{ top: 20 }}
+              bodyStyle={{ padding: "20px" }}
+            >
+              <AssignBooking onSuccess={handleAssignBookingSuccess} />
+            </Modal>
           </div>
         }
       />
     </div>
-  )
-};
+  );
+}

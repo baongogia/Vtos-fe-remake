@@ -3,7 +3,7 @@ import LayoutContent from "@/components/layoutContent";
 import React, { useRef, useState } from "react";
 import Filter, { FilterRef } from "./Filter";
 import "./index.scss";
-import OperationGrid from "./Operation";
+// import OperationGrid from "./Operation";
 import ContainerList from "./containerList";
 
 function Page() {
@@ -14,25 +14,23 @@ function Page() {
   return (
     <>
       <LayoutContent
-        layoutType={113}
+        layoutType={5}
         option={{
           sizeAdjust: [3, 7],
           floatButton: true,
         }}
         content1={
-          <div className="filter-container">
-            <Filter
-              ref={filterRef}
-              setContainerListData={setContainerListData}
-            />
-          </div>
-        }
-        content2={
           <>
-            <OperationGrid />
+            <div className="filter-container">
+              <Filter
+                ref={filterRef}
+                setContainerListData={setContainerListData}
+              />
+            </div>
+            {/* <OperationGrid /> */}
           </>
         }
-        content3={
+        content2={
           <>
             <ContainerList
               rowData={containerListData}

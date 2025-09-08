@@ -49,7 +49,6 @@ const InputCont: React.FC<InputContProps> = ({
   const prevSelectedRef = useRef<string[]>([]);
   const [selectedCount, setSelectedCount] = useState(0); // số container đang chọn trong modal
 
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
       showInfo(t("cannotEmpty"));
@@ -58,39 +57,36 @@ const InputCont: React.FC<InputContProps> = ({
     }
   };
 
-  const fetchDataCus = useCallback(
-    async (oprCd?: string, localSztp?: any) => {
-      try {
-        setLoading(true);
-        const searchFilter: any = [];
+  const fetchDataCus = useCallback(async (oprCd?: string, localSztp?: any) => {
+    try {
+      setLoading(true);
+      const searchFilter: any = [];
 
-        if (oprCd)
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.Contains,
-            value: oprCd,
-          });
-        if (localSztp)
-          searchFilter.push({
-            key: "localSztp",
-            type: FilterOperationType.Eq,
-            value: localSztp,
-          });
+      if (oprCd)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.Contains,
+          value: oprCd,
+        });
+      if (localSztp)
+        searchFilter.push({
+          key: "localSztp",
+          type: FilterOperationType.Eq,
+          value: localSztp,
+        });
 
-        const res = await getBookingContainer(searchFilter);
-        const allData = res?.data?.data || [];
-        setRowData(allData);
-      } catch (error: any) {
-        showError(error?.response?.data || error?.message || String(error));
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
+      const res = await getBookingContainer(searchFilter);
+      const allData = res?.data?.data || [];
+      setRowData(allData);
+    } catch (error: any) {
+      showError(error?.response?.data || error?.message || String(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-console.log("setSelectedSize", selectedSize);
+    console.log("setSelectedSize", selectedSize);
     fetchDataCus(selectedOpr, selectedSize);
   }, [fetchDataCus, selectedOpr, selectedSize]);
 
@@ -135,58 +131,55 @@ console.log("setSelectedSize", selectedSize);
   }, [isModalOpen, rowData, selectedQty]);
 
   // columnDefs: đặt checkboxSelection trên cột đầu để luôn có checkbox đầu dòng
-  const columnDefs = useMemo<ColDef[]>(
-    () => {
-      const baseCols: ColDef[] = [
-        {
-          headerName: t("cntrNo"),
-          field: "cntrNo",
-          editable: false,
-          sortable: true,
-          checkboxSelection: true,
-          headerCheckboxSelection: false, // tránh select-all
-          width: 200,
+  const columnDefs = useMemo<ColDef[]>(() => {
+    const baseCols: ColDef[] = [
+      {
+        headerName: t("cntrNo"),
+        field: "cntrNo",
+        editable: false,
+        sortable: true,
+        checkboxSelection: true,
+        headerCheckboxSelection: false, // tránh select-all
+        width: 200,
+      },
+      {
+        headerName: t("viTriBai"),
+        field: "viTriBai",
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("sealNo"),
+        field: "sealNo",
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: t("cmStatus"),
+        field: "contCondition",
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: "TLHQ",
+        field: "cTlhq",
+        sortable: true,
+        editable: false,
+        valueFormatter: (params) => {
+          const value = params.data.cTlhq;
+          return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
         },
-        {
-          headerName: t("viTriBai"),
-          field: "viTriBai",
-          sortable: true,
-          editable: false,
-        },
-        {
-          headerName: t("sealNo"),
-          field: "sealNo",
-          editable: false,
-          sortable: true,
-        },
-        {
-          headerName: t("cmStatus"),
-          field: "contCondition",
-          editable: false,
-          sortable: true,
-        },
-        {
-          headerName: "TLHQ",
-          field: "cTlhq",
-          sortable: true,
-          editable: false,
-          valueFormatter: (params) => {
-            const value = params.data.cTlhq;
-            return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
-          },
-        },
-        {
-          headerName: t("note"),
-          field: "note",
-          sortable: true,
-          editable: false,
-        },
-      ];
+      },
+      {
+        headerName: t("note"),
+        field: "note",
+        sortable: true,
+        editable: false,
+      },
+    ];
 
-      return baseCols;
-    },
-    [t]
-  );
+    return baseCols;
+  }, [t]);
 
   // Helper to get currently selected data
   const getSelectedData = useCallback(() => {
@@ -198,10 +191,11 @@ console.log("setSelectedSize", selectedSize);
   const mapToSimple = (row: any): SelectedContainer => {
     const cntrDetailId = String(
       row?.id ??
-      row?.containerId ??
-      row?.cntrId ??
-      row?.bookingContainerId ??
-      row?.uuid);
+        row?.containerId ??
+        row?.cntrId ??
+        row?.bookingContainerId ??
+        row?.uuid
+    );
     const assignedCont = String(row?.cntrNo ?? "");
     return { cntrDetailId, assignedCont };
   };
@@ -261,7 +255,10 @@ console.log("setSelectedSize", selectedSize);
     if (selectedQty === 1) {
       // single selection behavior: return array with one item and set input to "Đã chọn 1 container"
       const out = [mapToSimple(selectedData)];
-      localStorage.setItem("assignedCont", out.map((o) => o.assignedCont).join(","));
+      localStorage.setItem(
+        "assignedCont",
+        out.map((o) => o.assignedCont).join(",")
+      );
       setInputValue(`Đã chọn ${out.length} container`);
       if (onSelectCont) onSelectCont(out);
       setIsModalOpen(false);
@@ -273,7 +270,9 @@ console.log("setSelectedSize", selectedSize);
     if (!api) return;
     const node = event.node;
     if (!node) return;
-    const currentlySelected = api.getSelectedNodes().map((n: any) => n.data?.cntrNo);
+    const currentlySelected = api
+      .getSelectedNodes()
+      .map((n: any) => n.data?.cntrNo);
     const isSelected = node.isSelected();
     if (!isSelected) {
       if ((currentlySelected?.length || 0) >= selectedQty) {
@@ -341,7 +340,13 @@ console.log("setSelectedSize", selectedSize);
       />
       <Modal
         title={
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <div>{t("contList")}</div>
           </div>
         }
@@ -364,7 +369,15 @@ console.log("setSelectedSize", selectedSize);
         ]}
       >
         <div>
-          <div style={{ fontSize: 12, color: "#666", width: "100%", display: "flex", justifyContent: "end" }}>
+          <div
+            style={{
+              fontSize: 12,
+              color: "#666",
+              width: "100%",
+              display: "flex",
+              justifyContent: "end",
+            }}
+          >
             {`Đã chọn ${selectedCount} / ${selectedQty}`}
           </div>
 
@@ -372,7 +385,7 @@ console.log("setSelectedSize", selectedSize);
             rowData={rowData}
             columnDefs={columnDefs}
             gridRef={gridRef}
-            maxRowsVisible={8}
+            maxRowsVisible={12}
             rowSelection={selectedQty === 1 ? "single" : "multiple"}
             onRowDoubleClicked={handleDoubleClick}
             onSelectionChanged={onSelectionChanged}
