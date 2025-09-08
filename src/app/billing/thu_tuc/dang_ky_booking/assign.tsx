@@ -232,16 +232,15 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
           item.id === itemId ? { ...item, containers: arr } : item
         )
       );
+
+      // Update the form field for this specific item
+      form.setFieldsValue({
+        [`cntrNo_${itemId}`]: arr.map((i) => i.assignedCont).join(","),
+      });
     } else {
       // Fallback: for backward compatibility, but we don't need this anymore
       console.log("Global container selection (not used)");
     }
-
-    // set CSV for form display and structured array
-    form.setFieldsValue({
-      cntrNo: arr.map((i) => i.assignedCont).join(","),
-      bookingContainers: arr,
-    });
   };
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
@@ -797,6 +796,8 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                                 handleSelectCont(selectedCont, item.id)
                               }
                               disabled={!item.localSztp} // Disable if localSztp not selected
+                              key={`${item.id}_${item.localSztp}_${item.bookAmount}`} // Force re-render when item changes
+                              initialContainers={item.containers} // Pass current containers
                             />
                           </Form.Item>
                         </Col>

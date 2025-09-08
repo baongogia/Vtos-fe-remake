@@ -529,7 +529,7 @@ export default function BookingRegistration() {
         field: "bookStatus",
         headerName: t("status"),
         editable: false,
-        width: 120,
+        width: 150,
       },
       {
         field: "congcu",
@@ -590,12 +590,12 @@ export default function BookingRegistration() {
         editable: false,
         valueFormatter: (params) => {
           const value = params.data.isAssignCntr;
-          return value === "true" ? "Chỉ định" : "Không chỉ định";
+          return value === true ? "Chỉ định" : "Không chỉ định";
         },
         valueParser: (params) => {
           const val = params.newValue;
-          if (val === "Chỉ định") return "true";
-          if (val === "Không chỉ định") return "false";
+          if (val === "Chỉ định") return true;
+          if (val === "Không chỉ định") return false;
           return val;
         },
       },
@@ -618,7 +618,7 @@ export default function BookingRegistration() {
       },
       {
         field: "oprCD",
-        width: 170,
+        width: 200,
         headerName: t("oprCD"),
         editable: true,
         headerClass: "header-with-asterisk",
@@ -637,7 +637,7 @@ export default function BookingRegistration() {
       },
       {
         field: "localSztp",
-        width: 170,
+        width: 200,
         headerName: t("localSztp"),
         editable: true,
         headerClass: "header-with-asterisk",
@@ -676,7 +676,7 @@ export default function BookingRegistration() {
       },
       {
         field: "isoSztp",
-        width: 170,
+        width: 200,
         headerName: t("isoSztp"),
         editable: false,
         cellStyle: (params: any) => {
@@ -686,20 +686,20 @@ export default function BookingRegistration() {
       },
       {
         field: "bookAmount",
-        width: 170,
+        width: 200,
         headerName: t("quantityRegis"),
         editable: true,
         headerClass: "header-with-asterisk",
       },
       {
         field: "stackingAmount",
-        width: 170,
+        width: 200,
         headerName: t("quantityIssued"),
         editable: false,
       },
       {
         field: "bookingContainers",
-        width: 170,
+        width: 200,
         headerName: t("registedCont"),
         editable: false,
         valueGetter: (params: any) => {
@@ -729,7 +729,7 @@ export default function BookingRegistration() {
       },
       {
         field: "cargoType",
-        width: 170,
+        width: 200,
         headerName: t("cargoType"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
@@ -747,11 +747,11 @@ export default function BookingRegistration() {
           return itemErrorCellStyle(itemId, "cargoType", params);
         },
       },
-      { field: "cusName", headerName: t("owner"), width: 170, editable: false },
+      { field: "cusName", headerName: t("owner"), width: 200, editable: false },
       { field: "note", headerName: t("note"), editable: true, width: 170 },
       {
         field: "shipName",
-        width: 170,
+        width: 200,
         headerName: t("shipName"),
         editable: false,
         cellRenderer: (params: any) => {
@@ -784,24 +784,24 @@ export default function BookingRegistration() {
       },
       {
         field: "shipVoy",
-        width: 170,
+        width: 200,
         headerName: t("shipVoy"),
         editable: false,
       },
-      { field: "pol", width: 170, headerName: t("pol"), editable: true },
-      { field: "pod", width: 170, headerName: t("pod"), editable: true },
-      { field: "fpod", width: 170, headerName: t("fpod"), editable: true },
-      { field: "cmdCode", width: 170, headerName: t("cargo"), editable: false },
+      { field: "pol", width: 200, headerName: t("pol"), editable: true },
+      { field: "pod", width: 200, headerName: t("pod"), editable: true },
+      { field: "fpod", width: 200, headerName: t("fpod"), editable: true },
+      { field: "cmdCode", width: 200, headerName: t("cargo"), editable: false },
       {
         field: "temperature",
-        width: 170,
+        width: 200,
         headerName: t("temperature"),
         editable: true,
       },
-      { field: "dgCd", width: 170, headerName: t("dgCD"), editable: true },
+      { field: "dgCd", width: 200, headerName: t("dgCD"), editable: true },
       {
         field: "createdBy",
-        width: 170,
+        width: 200,
         headerName: t("createdBy"),
         editable: false,
       },

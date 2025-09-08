@@ -31,6 +31,7 @@ interface InputContProps extends InputProps {
   selectedOpr: string;
   selectedSize: string;
   selectedQty: number;
+  initialContainers?: SelectedContainer[]; // Add this prop to receive current containers
 }
 
 const InputCont: React.FC<InputContProps> = ({
@@ -39,6 +40,7 @@ const InputCont: React.FC<InputContProps> = ({
   selectedOpr,
   selectedSize,
   selectedQty,
+  initialContainers = [], // Add default value
 }) => {
   const t = useTranslations("InputCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -90,23 +92,25 @@ const InputCont: React.FC<InputContProps> = ({
     fetchDataCus(selectedOpr, selectedSize);
   }, [fetchDataCus, selectedOpr, selectedSize]);
 
+  // Initialize input value based on initialContainers
   useEffect(() => {
-    return () => {
-      localStorage.removeItem("assignedCont");
-    };
-  }, []);
+    if (initialContainers && initialContainers.length > 0) {
+      setInputValue(`Đã chọn ${initialContainers.length} container`);
+    } else {
+      setInputValue("");
+    }
+  }, [initialContainers]);
 
-  // When modal opens and rowData available, preselect rows from localStorage.cntrNo
+  // When modal opens and rowData available, preselect rows from initialContainers
   useEffect(() => {
     if (!isModalOpen) return;
     if (!gridRef.current?.api) return;
 
-    const csv = localStorage.getItem("assignedCont") || "";
-    const initial = csv
-      .split(",")
-      .map((s) => s.trim())
+    const initialCntrNos = (initialContainers || [])
+      .map((c) => c.assignedCont)
       .filter(Boolean);
-    if (initial.length === 0) {
+
+    if (initialCntrNos.length === 0) {
       prevSelectedRef.current = [];
       setSelectedCount(0);
       return;
@@ -116,19 +120,19 @@ const InputCont: React.FC<InputContProps> = ({
     gridRef.current.api.forEachNode((node: any) => {
       if (!node || !node.data) return;
       const cntr = String(node.data.cntrNo ?? "");
-      if (initial.includes(cntr)) {
+      if (initialCntrNos.includes(cntr)) {
         // but respect selectedQty limit: only select up to selectedQty
         // we will select only first selectedQty items from initial
-        node.setSelected(initial.indexOf(cntr) < selectedQty);
+        node.setSelected(initialCntrNos.indexOf(cntr) < selectedQty);
       } else {
         node.setSelected(false);
       }
     });
 
-    const allowed = initial.slice(0, selectedQty);
+    const allowed = initialCntrNos.slice(0, selectedQty);
     prevSelectedRef.current = allowed;
     setSelectedCount(allowed.length);
-  }, [isModalOpen, rowData, selectedQty]);
+  }, [isModalOpen, rowData, selectedQty, initialContainers]);
 
   // columnDefs: đặt checkboxSelection trên cột đầu để luôn có checkbox đầu dòng
   const columnDefs = useMemo<ColDef[]>(() => {
@@ -255,10 +259,6 @@ const InputCont: React.FC<InputContProps> = ({
     if (selectedQty === 1) {
       // single selection behavior: return array with one item and set input to "Đã chọn 1 container"
       const out = [mapToSimple(selectedData)];
-      localStorage.setItem(
-        "assignedCont",
-        out.map((o) => o.assignedCont).join(",")
-      );
       setInputValue(`Đã chọn ${out.length} container`);
       if (onSelectCont) onSelectCont(out);
       setIsModalOpen(false);
@@ -296,14 +296,10 @@ const InputCont: React.FC<InputContProps> = ({
     const chosen = selectedRows.slice(0, selectedQty);
     const mapped: SelectedContainer[] = chosen.map(mapToSimple);
 
-    // store container numbers as CSV string (backward compatibility)
-    const cntrNosCsv = mapped.map((c) => c.assignedCont).join(",");
-    localStorage.setItem("assignedCont", cntrNosCsv);
-
     // set input to "Đã chọn X container"
     setInputValue(`Đã chọn ${mapped.length} container`);
 
-    // Pass array of { id, cntrNo } to parent
+    // Pass array of { cntrDetailId, assignedCont } to parent
     if (onSelectCont) onSelectCont(mapped);
 
     setIsModalOpen(false);
