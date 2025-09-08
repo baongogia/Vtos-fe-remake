@@ -373,7 +373,7 @@ function GateInOut() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="terminalCD">
+                <Form.Item name="receiveDeliveryPort">
                   <CDeliveryPortSelect
                     className="full"
                     label={t("deliveryPort")}

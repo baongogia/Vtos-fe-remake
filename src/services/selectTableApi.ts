@@ -438,3 +438,11 @@ export const getAllJobType = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/dropdown/all-job-type${queryString}`);
 };
 
+// Phương án ràng buộc theo mechanicalType
+export const getJobTypeByMechanicalType = (
+  mechanicalType: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/dropdown/job-type-by-mechanical-type${queryString}&mechanicalType=${mechanicalType}`);
+};
