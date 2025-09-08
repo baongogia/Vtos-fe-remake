@@ -10,7 +10,7 @@ import {
 } from "react-icons/ai";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
-import { BsBookmark, BsCodeSlash } from "react-icons/bs";
+import { BsBookmark, BsCodeSlash, BsSendArrowUp } from "react-icons/bs";
 import {
   MdAccessTime,
   MdAttachMoney,
@@ -28,6 +28,8 @@ import {
   MdOutlineUpdate,
   MdOutlineEditNote,
 } from "react-icons/md";
+import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
+import { FaFileSignature, FaTools } from "react-icons/fa";
 
 interface GroupMapping {
   [key: string]: {
@@ -154,6 +156,14 @@ export default function SiderBilling() {
       icon: <MdAccessTime />,
       title: t("quan_ly_edo"),
     },
+    phat_hanh_hoa_don: {
+      icon: <BsSendArrowUp />,
+      title: t("phat_hanh_hoa_don"),
+    },
+    tao_hoa_don_tay: {
+      icon: <FaFileSignature />,
+      title: t("tao_hoa_don_tay"),
+    },
   };
   const groupMapping: GroupMapping = {
     danh_muc: {
@@ -169,6 +179,16 @@ export default function SiderBilling() {
     hop_dong_bieu_cuoc: {
       title: t("title_group_3"),
       icon: <BsBookmark />,
+      order: 3,
+    },
+    hoa_don: {
+      title: t("title_group_4"),
+      icon: <LiaFileInvoiceDollarSolid />,
+      order: 3,
+    },
+    cong_cu: {
+      title: t("title_group_5"),
+      icon: <FaTools />,
       order: 3,
     },
   };
