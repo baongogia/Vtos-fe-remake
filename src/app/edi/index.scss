@@ -94,6 +94,12 @@
     rgba(0, 212, 254, 0.15)
   );
 }
+
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}
 /*Title*/
 .title {
   position: absolute;

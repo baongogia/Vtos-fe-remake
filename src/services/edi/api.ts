@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
-import { dtoCodeConversion } from "@/model/edi/category/codeConversion";
 import {
   dtoPartnerSchedulesList,
   dtoPartnersList,
@@ -10,14 +9,13 @@ import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
 
 // Chuyển đổi mã
 export const getCodeConversion = () => {
-  return api.get(`/v1/edi/convert-code`);
+  return api.get(`/v1/edi/danh-muc/chuyen-doi-ma`);
 };
 
-export const addCodeConversion = (data: dtoCodeConversion) => {
-  return api.post("/v1/edi/convert-code", data);
+export const getCodeConversionByType = (codeType: string) => {
+  return api.get(`/v1/edi/danh-muc/chuyen-doi-ma/by-code-type/${codeType}`);
 };
 
-// Bulk add for code conversion (expects payload array)
 export const addCodeConversionBulk = (
   payload: Array<{
     unitKey?: string;
@@ -27,15 +25,10 @@ export const addCodeConversionBulk = (
     member?: string | null;
   }>
 ) => {
-  return api.post("/v1/edi/convert-code", { payload });
-};
-export const updateCodeConversion = (id: string, data: dtoCodeConversion) => {
-  return api.put(`/v1/edi/convert-code/${id}`, data);
+  return api.post("/v1/edi/danh-muc/chuyen-doi-ma", { payload });
 };
 
-// Bulk update for code conversion (expects payload array)
 export const updateCodeConversionBulk = (
-  id: string,
   payload: Array<{
     unitKey?: string;
     operatorCode: string;
@@ -44,11 +37,11 @@ export const updateCodeConversionBulk = (
     member?: string | null;
   }>
 ) => {
-  return api.put(`/v1/edi/convert-code/${id}`, { payload });
+  return api.put(`/v1/edi/danh-muc/chuyen-doi-ma`, { payload });
 };
 
 export const deteleCodeConversion = (id: string) => {
-  return api.delete(`/v1/edi/convert-code/${id}`);
+  return api.delete(`/v1/edi/danh-muc/chuyen-doi-ma/${id}`);
 };
 
 // Callsign by OPR
@@ -127,15 +120,23 @@ export const deteleEDIFileName = (id: string) => {
 };
 
 // Thiet lap gui EDI
-
 export const getEdiConfig = () => {
-  return api.get(`/v1/edi/config`);
+  return api.get(`/v1/edi/thiet-lap-gui-edi/cau-hinh`);
 };
 
 export const addEdiConfig = (data: any) => {
-  return api.post(`/v1/edi/config`, data);
+  return api.post(`/v1/edi/thiet-lap-gui-edi/cau-hinh`, data);
 };
 
+export const updateEdiConfig = (id: string, data: any) => {
+  return api.put(`/v1/edi/thiet-lap-gui-edi/cau-hinh/${id}`, data);
+};
+
+export const deteleEdiConfig = (id: string) => {
+  return api.delete(`/v1/edi/thiet-lap-gui-edi/cau-hinh/${id}`);
+};
+
+// payload
 // {
 //   "senderName": "",
 //   "senderEmail": "",
@@ -154,11 +155,3 @@ export const addEdiConfig = (data: any) => {
 //   "gateinTimeoutEnabled": "",
 //   "gateinTimeoutMinutes": ""
 // }
-
-export const updateEdiConfig = (id: string, data: any) => {
-  return api.put(`/v1/edi/config/${id}`, data);
-};
-
-export const deteleEdiConfig = (id: string) => {
-  return api.delete(`/v1/edi/config/${id}`);
-};
