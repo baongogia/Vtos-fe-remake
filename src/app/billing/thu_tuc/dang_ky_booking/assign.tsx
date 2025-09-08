@@ -46,14 +46,20 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
   const [selectCargoTypeOptions, setSelectCargoTypeOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [cont, setCont] = useState<ContainerItem[]>([]);
   const [selectedOpr, setSelectedOpr] = useState("");
 
   const [isAssignCntr, setIsAssignCntr] = useState<boolean>(true); // true = chỉ định, false = không chỉ định
 
-  // State for multiple booking items
+  // State for multiple booking items with their own containers
   const [bookingItems, setBookingItems] = useState([
-    { id: Date.now(), oprCode: "", localSztp: "", isoSztp: "", bookAmount: 1 },
+    {
+      id: Date.now(),
+      oprCode: "",
+      localSztp: "",
+      isoSztp: "",
+      bookAmount: 1,
+      containers: [] as ContainerItem[], // Add containers array for each booking item
+    },
   ]);
 
   // const [selectedCargoType, setSelectedCargoType] = useState("");
@@ -197,7 +203,10 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
     form.setFieldsValue(formValues);
   }, [bookingItems, form]);
 
-  const handleSelectCont = (selectedCont: ContainerItem[] | any) => {
+  const handleSelectCont = (
+    selectedCont: ContainerItem[] | any,
+    itemId?: number
+  ) => {
     // Normalize to ContainerItem[]
     let arr: ContainerItem[] = [];
     if (Array.isArray(selectedCont)) {
@@ -216,13 +225,23 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
       ];
     }
 
+    if (itemId) {
+      // Update specific booking item's containers
+      setBookingItems((prevItems) =>
+        prevItems.map((item) =>
+          item.id === itemId ? { ...item, containers: arr } : item
+        )
+      );
+    } else {
+      // Fallback: for backward compatibility, but we don't need this anymore
+      console.log("Global container selection (not used)");
+    }
+
     // set CSV for form display and structured array
     form.setFieldsValue({
       cntrNo: arr.map((i) => i.assignedCont).join(","),
       bookingContainers: arr,
     });
-
-    setCont(arr);
   };
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
@@ -238,6 +257,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
       localSztp: "",
       isoSztp: "",
       bookAmount: 1,
+      containers: [] as ContainerItem[], // Initialize with empty containers array
     };
     setBookingItems([...bookingItems, newItem]);
   };
@@ -351,19 +371,15 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
       if (!values.bookingNo) {
         throw new Error(t("bookingNoRequired") || "BookingNo is required");
       }
-      if (isAssignCntr && (!cont || cont.length === 0)) {
-        throw new Error(
-          t("cntrNoRequired") || "At least one container must be selected"
-        );
-      }
 
       // Create payloads for each booking item
       const bookingPayloads: CreateAssignBooking[] = bookingItems.map(
         (item) => {
           let cntrDetail: ContainerItem[] = [];
 
-          if (isAssignCntr && cont.length > 0) {
-            cntrDetail = cont.map((c) => ({
+          if (isAssignCntr && item.containers) {
+            // Use the specific booking item's containers
+            cntrDetail = item.containers.map((c) => ({
               cntrDetailId: String(c.cntrDetailId ?? 0),
               assignedCont: String(c.assignedCont ?? ""),
             }));
@@ -413,7 +429,6 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
 
       // reset UI
       form.resetFields();
-      setCont([]);
       setIsAssignCntr(true);
       setSelectedOpr("");
       setSelectSizeOptions([]);
@@ -424,6 +439,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
           localSztp: "",
           isoSztp: "",
           bookAmount: 1,
+          containers: [] as ContainerItem[], // Add containers array
         },
       ]);
       form.setFieldsValue({
@@ -568,6 +584,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                     ...item,
                     localSztp: "",
                     isoSztp: "",
+                    containers: [] as ContainerItem[], // Clear containers when operator changes
                   }));
                   setBookingItems(updatedItems);
                 }}
@@ -603,7 +620,10 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                     setIsAssignCntr(value === "assign");
                     // Clear container data when switching
                     if (value === "no-assign") {
-                      setCont([]);
+                      // Clear containers from all booking items
+                      setBookingItems((prevItems) =>
+                        prevItems.map((item) => ({ ...item, containers: [] }))
+                      );
                       form.setFieldsValue({
                         cntrNo: "",
                         bookingContainers: [],
@@ -768,13 +788,13 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                       </Col>
                       {isAssignCntr && (
                         <Col span={10}>
-                          <Form.Item name="cntrNo">
+                          <Form.Item name={`cntrNo_${item.id}`}>
                             <InputCont
-                              selectedOpr={item.oprCode}
+                              selectedOpr={selectedOpr} // Use global selectedOpr
                               selectedSize={item.localSztp}
                               selectedQty={item.bookAmount}
                               onSelectCont={(selectedCont: ContainerItem[]) =>
-                                handleSelectCont(selectedCont)
+                                handleSelectCont(selectedCont, item.id)
                               }
                               disabled={!item.localSztp} // Disable if localSztp not selected
                             />
