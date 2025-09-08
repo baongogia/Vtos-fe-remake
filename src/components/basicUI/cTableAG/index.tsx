@@ -166,6 +166,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
+  const [isDraggingCells, setIsDraggingCells] = useState(false); // Thêm state để track cell dragging
+  const [clickStartTime, setClickStartTime] = useState<number>(0); // Track click time
+  const [infiniteScrollDebounceTimer, setInfiniteScrollDebounceTimer] =
+    useState<NodeJS.Timeout | null>(null); // Debounce timer cho infinite scroll
   // Add state for filter modal
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedFilterColumns, setSelectedFilterColumns] = useState<string[]>(
@@ -202,8 +206,27 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     if (enableInfiniteScroll) {
       setMaxReachedPage(1);
       setIsLoadingMore(false);
+
+      // THÊM: Khi data thay đổi do infinite scroll, preserve current selection states
+      // chỉ reset các selection states khi thực sự cần thiết (không phải do load more)
+      if (!isLoadingMore && !isSelecting) {
+        // THÊM: && !isSelecting để tránh interrupt row selection
+        // Chỉ reset khi không phải đang load more và không đang selecting
+        // console.log(
+        //   "Resetting selection states due to data change (not load more)"
+        // );
+      } else if (isSelecting) {
+        // console.log("Skipping selection state reset - currently selecting");
+      }
     }
-  }, [rowData, filteredData, isFiltered, enableInfiniteScroll]);
+  }, [
+    rowData,
+    filteredData,
+    isFiltered,
+    enableInfiniteScroll,
+    isLoadingMore,
+    isSelecting,
+  ]); // THÊM isSelecting dependency
 
   // Fill handle states
   const [fillHandleVisible, setFillHandleVisible] = useState(false);
@@ -738,17 +761,20 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const handleMouseDown = (event: any) => {
     // Kiểm tra xem sự kiện có chứa thông tin về rowIndex và colField hay không
     if (event.rowIndex != null && event.colDef?.field) {
+      // Track click start time
+      setClickStartTime(Date.now());
+
       // Debug logging
-      console.log("handleMouseDown triggered", {
-        rowIndex: event.rowIndex,
-        field: event.colDef.field,
-        isDraggingFill: isDraggingFill,
-        isSelecting: isSelecting,
-      });
+      // console.log("handleMouseDown triggered", {
+      //   rowIndex: event.rowIndex,
+      //   field: event.colDef.field,
+      //   isDraggingFill: isDraggingFill,
+      //   isSelecting: isSelecting,
+      // });
 
       // Nếu đang drag fill, không xử lý mouse down
       if (isDraggingFill || isDraggingFillRef.current) {
-        console.log("Blocked handleMouseDown - currently dragging fill");
+        // console.log("Blocked handleMouseDown - currently dragging fill");
         return;
       }
 
@@ -761,7 +787,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       // Đánh dấu ô đầu tiên là đã chọn
       setSelectedCells(new Set([cellId]));
 
-      // Bật trạng thái đang chọn (isSelecting = true)
+      // Bật trạng thái đang chọn (isSelecting = true) - giữ nguyên như yêu cầu
       setIsSelecting(true);
       isSelectingRef.current = true;
 
@@ -801,152 +827,168 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       return; // Return sớm khi đang drag fill để tránh conflict
     }
 
-    // Nếu đang chọn và sự kiện có rowIndex và colField
-    if (isSelecting && event.rowIndex != null && event.colDef?.field) {
-      // Lấy thông tin về ô bắt đầu và ô hiện tại (ô cuối cùng trong quá trình di chuyển chuột)
-      const startRowIndex = startCell?.rowIndex ?? event.rowIndex;
-      const endRowIndex = event.rowIndex;
-      const startColField = startCell?.colField ?? event.colDef.field;
-      const endColField = event.colDef.field;
+    // Chỉ xử lý khi có startCell (đã mousedown) và event hợp lệ
+    if (startCell && event.rowIndex != null && event.colDef?.field) {
+      const currentCellId = `${event.rowIndex}-${event.colDef.field}`;
+      const startCellId = `${startCell.rowIndex}-${startCell.colField}`;
 
-      // Lấy danh sách các cột từ columnDefs để xác định thứ tự
-      const columnOrder = columnDefs
-        .map((col) => col.field) // Lấy `field` từ cột
-        .filter((field): field is string => !!field); // Bỏ qua các cột không hợp lệ
-
-      // Xác định vị trí của các cột bắt đầu và kết thúc
-      const startColIndex = columnOrder.indexOf(startColField);
-      const endColIndex = columnOrder.indexOf(endColField);
-
-      // Nếu không tìm thấy cột, thoát khỏi hàm
-      if (startColIndex === -1 || endColIndex === -1) return;
-
-      // Tạo tập hợp các ô đã chọn
-      const selectedCellsSet = new Set<string>();
-
-      // Duyệt qua tất cả các hàng và cột nằm trong vùng được chọn
-      for (
-        let rowIndex = Math.min(startRowIndex, endRowIndex);
-        rowIndex <= Math.max(startRowIndex, endRowIndex);
-        rowIndex++
-      ) {
-        for (
-          let colIndex = Math.min(startColIndex, endColIndex);
-          colIndex <= Math.max(startColIndex, endColIndex);
-          colIndex++
-        ) {
-          const colField = columnOrder[colIndex]; // Tên cột hiện tại
-          selectedCellsSet.add(`${rowIndex}-${colField}`); // Thêm ID ô vào tập hợp
-        }
+      // Nếu di chuyển đến cell khác từ cell ban đầu, bắt đầu cell dragging mode
+      if (currentCellId !== startCellId && !isDraggingCells) {
+        // console.log("Starting cell dragging mode");
+        setIsDraggingCells(true);
       }
 
-      // Cập nhật danh sách các ô đã chọn
-      setSelectedCells(selectedCellsSet);
+      // Nếu đang drag cells hoặc vừa bắt đầu drag
+      if (isDraggingCells || currentCellId !== startCellId) {
+        // Lấy thông tin về ô bắt đầu và ô hiện tại
+        const startRowIndex = startCell.rowIndex;
+        const endRowIndex = event.rowIndex;
+        const startColField = startCell.colField;
+        const endColField = event.colDef.field;
 
-      // Cập nhật bounds cho multi-selection để hỗ trợ drag-fill nhiều ô
-      const minRow = Math.min(startRowIndex, endRowIndex);
-      const maxRow = Math.max(startRowIndex, endRowIndex);
-      const minCol = Math.min(startColIndex, endColIndex);
-      const maxCol = Math.max(startColIndex, endColIndex);
-      setMultiSelectionBounds({
-        startRow: minRow,
-        endRow: maxRow,
-        startColIndex: minCol,
-        endColIndex: maxCol,
-      });
+        // Lấy danh sách các cột từ columnDefs để xác định thứ tự
+        const columnOrder = columnDefs
+          .map((col) => col.field) // Lấy `field` từ cột
+          .filter((field): field is string => !!field); // Bỏ qua các cột không hợp lệ
 
-      // Hiển thị fill handle cả khi chọn nhiều ô (đặt theo vị trí ô hiện tại)
-      showFillHandle(event);
+        // Xác định vị trí của các cột bắt đầu và kết thúc
+        const startColIndex = columnOrder.indexOf(startColField);
+        const endColIndex = columnOrder.indexOf(endColField);
+
+        // Nếu không tìm thấy cột, thoát khỏi hàm
+        if (startColIndex === -1 || endColIndex === -1) return;
+
+        // Tạo tập hợp các ô đã chọn
+        const selectedCellsSet = new Set<string>();
+
+        // Duyệt qua tất cả các hàng và cột nằm trong vùng được chọn
+        for (
+          let rowIndex = Math.min(startRowIndex, endRowIndex);
+          rowIndex <= Math.max(startRowIndex, endRowIndex);
+          rowIndex++
+        ) {
+          for (
+            let colIndex = Math.min(startColIndex, endColIndex);
+            colIndex <= Math.max(startColIndex, endColIndex);
+            colIndex++
+          ) {
+            const colField = columnOrder[colIndex]; // Tên cột hiện tại
+            selectedCellsSet.add(`${rowIndex}-${colField}`); // Thêm ID ô vào tập hợp
+          }
+        }
+
+        // Cập nhật danh sách các ô đã chọn
+        setSelectedCells(selectedCellsSet);
+
+        // Cập nhật bounds cho multi-selection để hỗ trợ drag-fill nhiều ô
+        const minRow = Math.min(startRowIndex, endRowIndex);
+        const maxRow = Math.max(startRowIndex, endRowIndex);
+        const minCol = Math.min(startColIndex, endColIndex);
+        const maxCol = Math.max(startColIndex, endColIndex);
+        setMultiSelectionBounds({
+          startRow: minRow,
+          endRow: maxRow,
+          startColIndex: minCol,
+          endColIndex: maxCol,
+        });
+
+        // Hiển thị fill handle cả khi chọn nhiều ô (đặt theo vị trí ô hiện tại)
+        showFillHandle(event);
+      }
     }
   };
 
-  // Hàm xử lý khi chuột được thả
   const handleMouseUp = () => {
-    console.log("handleMouseUp triggered", {
-      isDraggingFill: isDraggingFill,
-      isSelecting: isSelecting,
-    });
+    const clickDuration = Date.now() - clickStartTime;
+    const isQuickClick = clickDuration < 200 && !isDraggingCells; // Quick click under 200ms without dragging
+
+    // console.log("handleMouseUp triggered", {
+    //   isDraggingFill: isDraggingFill,
+    //   isSelecting: isSelecting,
+    //   isDraggingCells: isDraggingCells,
+    //   hasStartCell: !!startCell,
+    //   selectedCellsCount: selectedCells.size,
+    //   clickDuration: clickDuration,
+    //   isQuickClick: isQuickClick,
+    // });
 
     // Xử lý fill handle mouse up trước
     if (isDraggingFill) {
-      console.log("Processing fill mouse up");
+      // console.log("Processing fill mouse up");
       handleFillMouseUp();
       return; // Return sớm để tránh conflict với selection logic
     }
 
-    // Dừng auto-scroll khi kết thúc chọn
+    // Reset cell dragging state
+    if (isDraggingCells) {
+      // console.log("Resetting cell dragging state");
+      setIsDraggingCells(false);
+    }
+
+    // Reset selection state nếu đang active
     if (isSelecting) {
-      console.log("Stopping selection state");
+      // console.log("Resetting multi-cell selection state");
       stopAutoScroll();
 
-      // Delay việc tắt isSelecting để đảm bảo fill handle được hiển thị
+      // LUÔN LUÔN delay việc reset isSelecting để không interrupt row selection
+      // Bất kể quick click hay không, AG Grid cần thời gian để process row selection
+      const delay = isQuickClick ? 100 : 50; // Tăng delay cho quick click
       setTimeout(() => {
-        console.log("Clearing selection state");
+        // console.log(`Delayed reset isSelecting after ${delay}ms`);
         setIsSelecting(false);
         isSelectingRef.current = false;
 
-        // Clear attributes để interval dừng
+        // Clear attributes
         if (gridWrapperRef.current) {
           gridWrapperRef.current.removeAttribute("data-selecting");
         }
-
-        // Xóa thông tin về ô bắt đầu
-        setStartCell(null);
-      }, 10);
+      }, delay);
     }
 
-    // Đảm bảo fill handle vẫn hiển thị sau khi thả chuột (cho cả drag fill và selection)
-    if (selectedCells.size > 0) {
-      // Luôn hiển thị fill handle khi có ô được chọn
-      if (!fillHandleVisible) {
-        // Nếu có ô được chọn nhưng fill handle không hiển thị, hiển thị lại
-        const lastSelectedCell = Array.from(selectedCells)[0];
-        const [rowIndex, colField] = lastSelectedCell.split("-");
-        if (rowIndex && colField) {
-          // Tìm cell element tương ứng
-          const cellElement = gridWrapperRef.current?.querySelector(
-            `[row-index="${rowIndex}"] .ag-cell[col-id="${colField}"]`
-          );
-          if (cellElement && gridWrapperRef.current) {
-            const rect = cellElement.getBoundingClientRect();
-            const gridRect = gridWrapperRef.current.getBoundingClientRect();
-            setFillHandlePosition({
-              top: rect.bottom - gridRect.top - 5,
-              left: rect.right - gridRect.left - 5,
-            });
-            setFillHandleVisible(true);
-          }
-        }
-      }
-
-      // Cập nhật vị trí fill handle nếu cần thiết
-      if (fillSourceCell && fillSourceCell.rowIndex !== undefined) {
-        const cellElement = gridWrapperRef.current?.querySelector(
-          `[row-index="${fillSourceCell.rowIndex}"] .ag-cell[col-id="${fillSourceCell.colField}"]`
-        );
-        if (cellElement && gridWrapperRef.current) {
-          const rect = cellElement.getBoundingClientRect();
-          const gridRect = gridWrapperRef.current.getBoundingClientRect();
-          setFillHandlePosition({
-            top: rect.bottom - gridRect.top - 5,
-            left: rect.right - gridRect.left - 5,
-          });
-        }
+    // Delay việc clear startCell để preserve fill handle hiển thị
+    if (startCell) {
+      if (selectedCells.size > 1) {
+        // Multi-cell selection - delay clear để preserve fill handle
+        setTimeout(() => {
+          // console.log("Clearing start cell after multi-selection");
+          setStartCell(null);
+        }, 100);
+      } else {
+        // Single cell selection - delay ngắn hoặc ngay nếu là quick click
+        const delay = isQuickClick ? 10 : 50;
+        setTimeout(() => {
+          setStartCell(null);
+        }, delay);
       }
     }
+
+    // KHÔNG clear selectedCells ở đây - để cho AG Grid quản lý row selection
   };
 
   // Hàm xử lý khi người dùng click ra ngoài bảng
   const handleClickOutside = (event: MouseEvent) => {
-    // Nếu click không nằm trong vùng bảng
-    if (
-      gridWrapperRef.current &&
-      !gridWrapperRef.current.contains(event.target as Node)
-    ) {
-      console.log("Click outside detected - resetting states");
+    // THÊM: Không reset selection states khi đang loading more data
+    if (isLoadingMore) {
+      // console.log(
+      //   "Skipping click outside handling during infinite scroll loading"
+      // );
+      return;
+    }
 
-      // Reset tất cả states liên quan
-      setSelectedCells(new Set());
+    // Cải thiện detection: kiểm tra tất cả các AG Grid elements
+    const clickTarget = event.target as HTMLElement;
+    const isInsideGrid =
+      gridWrapperRef.current?.contains(clickTarget) ||
+      clickTarget?.closest?.(".ag-grid") ||
+      clickTarget?.closest?.(".ag-root-wrapper") ||
+      clickTarget?.closest?.(".ag-body-viewport") ||
+      clickTarget?.closest?.(".ag-row");
+
+    // Nếu click không nằm trong vùng bảng
+    if (gridWrapperRef.current && !isInsideGrid) {
+      // console.log("Click outside detected - resetting states");
+
+      // Reset chỉ CELL selection states, KHÔNG ảnh hưởng row selection
       setFillHandleVisible(false);
       setFillSourceCell(null);
       setFillSourceCellInfo(null);
@@ -954,7 +996,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       isSelectingRef.current = false;
       setIsDraggingFill(false);
       isDraggingFillRef.current = false;
+      setIsDraggingCells(false);
       setStartCell(null);
+
+      // QUAN TRỌNG: Không clear selectedCells ở đây để preserve cell selection
+      // setSelectedCells(new Set()); // <- COMMENT OUT để không clear AG Grid row selection
 
       // Clear attributes
       if (gridWrapperRef.current) {
@@ -1744,7 +1790,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         // Lấy danh sách các cột theo thứ tự trong columnDefs
         const columnDefs = gridApi.getColumnDefs();
         if (!columnDefs) {
-          console.error("Column definitions are undefined.");
+          // console.error("Column definitions are undefined.");
           return;
         }
 
@@ -1760,7 +1806,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           .map((colDef) => colDef.field as string);
 
         if (columnOrder.length === 0) {
-          console.warn("No valid column fields found in columnDefs");
+          // console.warn("No valid column fields found in columnDefs");
           return;
         }
 
@@ -1888,31 +1934,48 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       return;
     }
 
-    // Lấy viewport của grid
-    const gridViewport =
-      gridWrapperRef.current?.querySelector(".ag-body-viewport");
-    if (!gridViewport) return;
-
-    const { scrollTop, scrollHeight, clientHeight } = gridViewport;
-    const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-
-    // Kiểm tra xem có gần cuối không (dựa trên threshold)
-    if (distanceFromBottom <= infiniteScrollThreshold) {
-      // Tính trang tiếp theo dựa trên total
-      const totalPages = total ? Math.ceil(total / pageSize) : 1;
-      const nextPage = maxReachedPage + 1;
-
-      if (nextPage <= totalPages) {
-        setIsLoadingMore(true);
-        setMaxReachedPage(nextPage);
-        onLoadMore(nextPage, pageSize);
-
-        // Reset loading state sau 1 giây (có thể tùy chỉnh)
-        setTimeout(() => {
-          setIsLoadingMore(false);
-        }, 1000);
-      }
+    // THÊM: Không trigger infinite scroll khi đang trong cell/row selection operations
+    if (isSelecting || isDraggingCells || isDraggingFill) {
+      // console.log("Skipping infinite scroll during selection operations");
+      return;
     }
+
+    // THÊM: Debounce để tránh trigger quá nhiều lần
+    if (infiniteScrollDebounceTimer) {
+      clearTimeout(infiniteScrollDebounceTimer);
+    }
+
+    const timer = setTimeout(() => {
+      // Lấy viewport của grid
+      const gridViewport =
+        gridWrapperRef.current?.querySelector(".ag-body-viewport");
+      if (!gridViewport) return;
+
+      const { scrollTop, scrollHeight, clientHeight } = gridViewport;
+      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+
+      // Kiểm tra xem có gần cuối không (dựa trên threshold)
+      if (distanceFromBottom <= infiniteScrollThreshold) {
+        // Tính trang tiếp theo dựa trên total
+        const totalPages = total ? Math.ceil(total / pageSize) : 1;
+        const nextPage = maxReachedPage + 1;
+
+        if (nextPage <= totalPages) {
+          // console.log("Triggering infinite scroll load more:", nextPage);
+          setIsLoadingMore(true);
+          setMaxReachedPage(nextPage);
+          onLoadMore(nextPage, pageSize);
+
+          // Reset loading state sau 1 giây (có thể tùy chỉnh)
+          setTimeout(() => {
+            setIsLoadingMore(false);
+          }, 1000);
+        }
+      }
+      setInfiniteScrollDebounceTimer(null);
+    }, 150); // Debounce 150ms
+
+    setInfiniteScrollDebounceTimer(timer);
   }, [
     enableInfiniteScroll,
     onLoadMore,
@@ -1923,6 +1986,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     pageSize,
     maxReachedPage,
     gridRef,
+    isSelecting, // THÊM: Dependencies để check selection state
+    isDraggingCells,
+    isDraggingFill,
+    infiniteScrollDebounceTimer,
   ]);
 
   // Auto-reset mechanism để tránh bị stuck trong selection state
@@ -1932,7 +1999,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     if (isSelecting) {
       // Nếu isSelecting = true quá lâu (5 giây), tự động reset
       resetTimeout = setTimeout(() => {
-        console.log("Auto-resetting stuck selection state");
+        // console.log("Auto-resetting stuck selection state");
         setIsSelecting(false);
         isSelectingRef.current = false;
 
@@ -1952,15 +2019,35 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   }, [isSelecting]);
 
   useEffect(() => {
-    const documentMouseUpHandler = () => {
-      console.log("Document mouseup detected", {
-        isSelecting: isSelectingRef.current,
-        isDraggingFill: isDraggingFillRef.current,
-      });
+    const documentMouseUpHandler = (event: MouseEvent) => {
+      // console.log("Document mouseup detected", {
+      //   isSelecting: isSelectingRef.current,
+      //   isDraggingFill: isDraggingFillRef.current,
+      // });
 
-      // Force reset states nếu mouse up được detect
-      if (isSelectingRef.current && !isDraggingFillRef.current) {
-        console.log("Force resetting selection state on document mouseup");
+      // KHÔNG force reset khi có enableInfiniteScroll để tránh conflict với row selection
+      if (enableInfiniteScroll) {
+        // console.log(
+        //   "Skipping document mouseup reset - infinite scroll enabled"
+        // );
+        return;
+      }
+
+      // Chỉ force reset khi click outside grid và không phải đang drag fill
+      const target = event.target as HTMLElement;
+      const isInsideGrid =
+        gridWrapperRef.current?.contains(target) ||
+        target?.closest?.(".ag-grid") ||
+        target?.closest?.(".ag-root-wrapper");
+
+      if (
+        isSelectingRef.current &&
+        !isDraggingFillRef.current &&
+        !isInsideGrid
+      ) {
+        // console.log(
+        //   "Force resetting selection state on document mouseup - outside grid"
+        // );
         setTimeout(() => {
           setIsSelecting(false);
           isSelectingRef.current = false;
@@ -2014,6 +2101,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     fillTargetCells,
     handleScroll,
     autoScrollInterval,
+    enableInfiniteScroll, // THÊM: để check infinite scroll state
   ]);
 
   // Thêm global mouse move listener cho auto-scroll và fill handle drag
@@ -2038,8 +2126,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
     return () => {
       gridViewport.removeEventListener("scroll", handleInfiniteScroll);
+      // THÊM: Cleanup debounce timer khi component unmount
+      if (infiniteScrollDebounceTimer) {
+        clearTimeout(infiniteScrollDebounceTimer);
+        setInfiniteScrollDebounceTimer(null);
+      }
     };
-  }, [enableInfiniteScroll, handleInfiniteScroll]);
+  }, [enableInfiniteScroll, handleInfiniteScroll, infiniteScrollDebounceTimer]);
 
   // useEffect để đảm bảo fill handle luôn hiển thị khi có ô được chọn
   useEffect(() => {
@@ -2275,19 +2368,43 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   // Custom selection changed handler that preserves scroll position
   const handleSelectionChanged = useCallback(() => {
-    if (isSelecting || isDraggingFill) {
+    // console.log("🔵 handleSelectionChanged triggered:", {
+    //   isDraggingFill,
+    //   isDraggingCells,
+    //   isSelecting,
+    //   enableInfiniteScroll,
+    //   isLoadingMore,
+    // });
+
+    // Chỉ block khi đang drag fill hoặc đang actively drag cells
+    // Không block khi chỉ có isSelecting = true (single click)
+    if (isDraggingFill || isDraggingCells) {
+      // console.log("⛔ Blocking selection changed due to drag operation");
       return;
     }
 
     if (gridRef.current?.api) {
+      // const selectedRows = gridRef.current.api.getSelectedRows();
+      // console.log("✅ Selection changed - selected rows:", selectedRows.length);
+
       const viewport = gridRef.current.api.getVerticalPixelRange();
 
       // Chỉ gọi callback của parent khi không tương tác để tránh refresh data
-      if (onSelectionChanged) {
-        onSelectionChanged();
-      }
+      // THÊM: KHÔNG gọi parent callback khi enableInfiniteScroll để tránh data refresh conflict
+      if (onSelectionChanged && !enableInfiniteScroll) {
+        // console.log("🟢 Calling parent onSelectionChanged");
 
-      if (viewport) {
+        // Delay callback để AG Grid hoàn thành selection process trước
+        setTimeout(() => {
+          onSelectionChanged();
+        }, 10);
+      } else if (enableInfiniteScroll) {
+        // console.log(
+        //   "🚫 Skipping parent onSelectionChanged - infinite scroll enabled"
+        // );
+      } // SỬA: Không gọi ensureIndexVisible khi infinite scroll đang hoạt động
+      // để tránh conflict giữa selection và infinite loading
+      if (viewport && !enableInfiniteScroll && !isLoadingMore) {
         setTimeout(() => {
           if (gridRef.current?.api) {
             gridRef.current.api.ensureIndexVisible(
@@ -2307,8 +2424,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     selectedCells,
     fillHandleVisible,
     fillSourceCellInfo,
-    isSelecting,
     isDraggingFill,
+    isDraggingCells, // Thêm isDraggingCells vào dependencies
+    enableInfiniteScroll, // THÊM: Check infinite scroll state
+    isLoadingMore, // THÊM: Check loading state
   ]);
 
   // Add scroll position preservation for grid updates
@@ -2434,26 +2553,26 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   // Tính toán dữ liệu hiển thị theo trang
   // Debug state display
-  const debugState = useMemo(() => {
-    return {
-      isSelecting,
-      isDraggingFill,
-      selectedCellsCount: selectedCells.size,
-      fillHandleVisible,
-      hasStartCell: !!startCell,
-    };
-  }, [
-    isSelecting,
-    isDraggingFill,
-    selectedCells.size,
-    fillHandleVisible,
-    startCell,
-  ]);
+  // const debugState = useMemo(() => {
+  //   return {
+  //     isSelecting,
+  //     isDraggingFill,
+  //     selectedCellsCount: selectedCells.size,
+  //     fillHandleVisible,
+  //     hasStartCell: !!startCell,
+  //   };
+  // }, [
+  //   isSelecting,
+  //   isDraggingFill,
+  //   selectedCells.size,
+  //   fillHandleVisible,
+  //   startCell,
+  // ]);
 
   // Log state changes for debugging
-  useEffect(() => {
-    console.log("State changed:", debugState);
-  }, [debugState]);
+  // useEffect(() => {
+  //   // console.log("State changed:", debugState);
+  // }, [debugState]);
 
   const pagedData = useMemo(() => {
     const data = isFiltered ? filteredData : rowData;
@@ -2547,6 +2666,32 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     onQuicksearch,
     pageSize,
   ]);
+
+  // Wrapper function để debug row clicks
+  const handleRowClickWithDebug = useCallback(
+    (event: any) => {
+      // console.log("🟢 Row clicked:", {
+      //   data: event.data,
+      //   node: event.node,
+      //   rowIndex: event.rowIndex,
+      //   enableInfiniteScroll,
+      //   isSelecting,
+      //   isDraggingCells,
+      //   isDraggingFill,
+      // });
+
+      if (onRowClicked) {
+        onRowClicked(event);
+      }
+    },
+    [
+      onRowClicked,
+      enableInfiniteScroll,
+      isSelecting,
+      isDraggingCells,
+      isDraggingFill,
+    ]
+  );
 
   return (
     <div>
@@ -2669,7 +2814,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           animateRows={true}
           onFilterChanged={onFilterChanged}
           getRowClass={getRowClass}
-          onRowClicked={onRowClicked}
+          onRowClicked={handleRowClickWithDebug}
           sideBar={sideBar}
           onColumnHeaderClicked={onColumnHeaderClicked}
           onGridReady={(params) => {

@@ -49,27 +49,6 @@ interface TemplateOrderProps {
 const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
   ({ data = {} }, ref) => {
     const { userProfile } = useSelector((state: RootState) => state.auth);
-
-    // Hàm format date thành YYYY-MM-DD HH:mm:ss
-    const formatDateTime = (dateString?: string) => {
-      if (!dateString) return "";
-      try {
-        const date = new Date(dateString);
-        if (isNaN(date.getTime())) return dateString;
-
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        const hours = String(date.getHours()).padStart(2, "0");
-        const minutes = String(date.getMinutes()).padStart(2, "0");
-        const seconds = String(date.getSeconds()).padStart(2, "0");
-
-        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-      } catch {
-        return dateString;
-      }
-    };
-
     const {
       orderCode = "",
       issueDate = "",
@@ -141,13 +120,13 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <span className="label-bold">
               Ngày lệnh <em>(Issue Date):</em>
             </span>{" "}
-            <span className="value">{formatDateTime(issueDate)}</span>
+            <span className="value">{issueDate}</span>
           </div>
           <div className="info-row">
             <span className="label-bold">
               Hạn điện <em>(Plug exp. date):</em>
             </span>{" "}
-            <span className="value">{formatDateTime(expPluginDate)}</span>
+            <span className="value">{expPluginDate}</span>
           </div>
         </div>
 
@@ -218,9 +197,7 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Ngày đến/ đi:</span>{" "}
-                <span className="value">
-                  {etaEtd ? formatDateTime(etaEtd) : "---"}
-                </span>
+                <span className="value">{etaEtd ? etaEtd : "---"}</span>
               </div>
               <div className="field-sublabel">
                 <em>ETA / ETD:</em>
