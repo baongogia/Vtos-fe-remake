@@ -2290,7 +2290,7 @@ const ProductManifest: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={11}
+              maxRowsVisible={14}
               showExportExcel={true}
               exportFileName={
                 selectedShipData
