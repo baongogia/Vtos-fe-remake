@@ -442,7 +442,24 @@
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
-    "paymentMethod": "Hình thức thanh toán"
+    "paymentMethod": "Hình thức thanh toán",
+    "cusType": "Loại khách hàng",
+    "cusCD":"Mã khách hàng",
+    "cusName":"Tên khách hàng",
+    "vatCD": "Mã số thuế",
+    "httt": "Loại thanh toán",
+    "cre": "Thu ngay",
+    "cas": "Thu sau",
+    "moneyCredit": "HTTT",
+    "isOther": "Khác",
+    "isTrans": "Công ty vận tải",
+    "isLogis": "Công ty giao nhận",
+    "isAgency": "Đại lý",
+    "isOwner": "Chủ hàng",
+    "isOpr": "Hãng khai thác",
+    "isEdo": "Dùng EDO",
+    "emailDD": "Email (FWD)",
+    "shortName":"Tên viết tắt"
   },
   "Chassis": {
     "chassisID": "Mã Chassis",
@@ -7791,7 +7808,8 @@
     "phat_hanh_hoa_don": "Phát hành hóa đơn",
     "tao_hoa_don_tay": "Tạo hóa đơn tay",
     "title_group_4": "Hóa đơn",
-    "title_group_5": "Công cụ"
+    "title_group_5": "Công cụ",
+    "khach_hang": "Khách hàng"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",
