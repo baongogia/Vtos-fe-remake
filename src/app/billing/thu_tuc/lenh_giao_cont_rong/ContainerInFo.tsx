@@ -14,6 +14,7 @@ interface ContainerGridProps {
   excludedIds?: string[];
   bookingNumber?: string | null | undefined;
   services?: ContainerData[]; // Add services prop
+  currentContainerList?: ContainerData[]; // Thêm prop để kiểm tra container đã được thêm
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -22,15 +23,12 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   excludedIds = [],
   bookingNumber,
   services: externalServices,
+  currentContainerList = [],
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
 
   const [services, setServices] = useState<ContainerData[]>([]);
-
-  console.log("excludedIds", excludedIds);
-  console.log("services", services);
-
   // Use external services if provided, otherwise fetch data
   useEffect(() => {
     if (externalServices) {
@@ -72,6 +70,53 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
             }] đang bị giữ tại Cảng!`
           );
         }
+        return;
+      }
+
+      // Lọc ra những container đã được thêm vào containerList
+      const alreadyAddedContainers = selectedRows.filter((row: any) => {
+        return currentContainerList.some(
+          (existingContainer) =>
+            existingContainer.cntrNo === row.cntrNo ||
+            (existingContainer as any).cntrDetailId ===
+              (row as any).cntrDetailId
+        );
+      });
+
+      if (alreadyAddedContainers.length > 0) {
+        const alreadyAddedCntrNos = alreadyAddedContainers
+          .map((item: any) => item.cntrNo)
+          .join(", ");
+        showWarning(
+          `Các container [${alreadyAddedCntrNos}] đã được thêm vào danh sách!`
+        );
+
+        // Bỏ chọn những container đã được thêm
+        gridRef.current.api.forEachNode((node) => {
+          if (
+            alreadyAddedContainers.some(
+              (addedContainer: any) =>
+                (addedContainer as any).cntrDetailId ===
+                  (node.data as any).cntrDetailId ||
+                addedContainer.cntrNo === node.data.cntrNo
+            )
+          ) {
+            node.setSelected(false);
+          }
+        });
+
+        // Chỉ trả về những container chưa được thêm
+        const validSelectedRows = selectedRows.filter(
+          (row: any) =>
+            !alreadyAddedContainers.some(
+              (addedContainer: any) =>
+                (addedContainer as any).cntrDetailId ===
+                  (row as any).cntrDetailId ||
+                addedContainer.cntrNo === row.cntrNo
+            )
+        );
+
+        onSelectRows(validSelectedRows);
         return;
       }
 
@@ -127,14 +172,17 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   useEffect(() => {
     if (isVisible && gridRef.current?.api && excludedIds.length > 0) {
       gridRef.current.api.forEachNode((node) => {
-        if (excludedIds.includes(node.data.id)) {
+        if (excludedIds.includes(node.data.cntrDetailId)) {
           node.setSelected(false);
         }
       });
 
+      // Gọi onSelectRows sau khi cập nhật selection
       if (onSelectRows) {
-        const selectedRows = gridRef.current.api.getSelectedRows();
-        onSelectRows(selectedRows);
+        setTimeout(() => {
+          const selectedRows = gridRef.current?.api.getSelectedRows() || [];
+          onSelectRows(selectedRows);
+        }, 0);
       }
     }
   }, [excludedIds, isVisible, onSelectRows]);
@@ -143,19 +191,24 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   useEffect(() => {
     if (isVisible && gridRef.current?.api && services.length > 0) {
       gridRef.current.api.forEachNode((node) => {
-        // Chọn những dòng có checked = true
-        if (node.data.checked === true) {
+        // Chọn những dòng có checked = true và không nằm trong excludedIds
+        if (
+          node.data.checked === true &&
+          !excludedIds.includes(node.data.cntrDetailId)
+        ) {
           node.setSelected(true);
         }
       });
 
       // Gọi onSelectRows để cập nhật selectedContainers ở Filter
       if (onSelectRows) {
-        const selectedRows = gridRef.current.api.getSelectedRows();
-        onSelectRows(selectedRows);
+        setTimeout(() => {
+          const selectedRows = gridRef.current?.api.getSelectedRows() || [];
+          onSelectRows(selectedRows);
+        }, 0);
       }
     }
-  }, [isVisible, services, onSelectRows]);
+  }, [isVisible, services, onSelectRows, excludedIds]);
 
   if (!isVisible) return null;
 

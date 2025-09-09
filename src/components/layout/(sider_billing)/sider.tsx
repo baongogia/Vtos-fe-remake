@@ -30,6 +30,7 @@ import {
 } from "react-icons/md";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import { FaFileSignature, FaTools } from "react-icons/fa";
+import { CiUser } from "react-icons/ci";
 
 interface GroupMapping {
   [key: string]: {
@@ -163,6 +164,10 @@ export default function SiderBilling() {
     tao_hoa_don_tay: {
       icon: <FaFileSignature />,
       title: t("tao_hoa_don_tay"),
+    },
+    khach_hang: {
+      icon: <CiUser />,
+      title: t("khach_hang"),
     },
   };
   const groupMapping: GroupMapping = {

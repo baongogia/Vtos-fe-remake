@@ -54,11 +54,15 @@ const PaymentMethod: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [duplicateAccountCodes, setDuplicateAccountCodes] = useState<string[]>(
+    []
+  );
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const hinhThucThanhToan = [
     { value: "C", label: t("thuSau") },
     { value: "M", label: t("thuNgay") },
-  ]
+  ];
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -116,9 +120,9 @@ const PaymentMethod: React.FC = () => {
         field: keyof dtoPayment;
         label: string;
       }> = [
-          { field: "accountCode", label: t("accountCode") },
-          { field: "accountType", label: t("accountType") },
-        ];
+        { field: "accountCode", label: t("accountCode") },
+        { field: "accountType", label: t("accountType") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -132,11 +136,11 @@ const PaymentMethod: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -159,6 +163,9 @@ const PaymentMethod: React.FC = () => {
         headerName: t("accountCode"),
         editable: true,
         cellStyle: (params) => {
+          if (duplicateAccountCodes.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "accountCode", params);
         },
@@ -203,7 +210,7 @@ const PaymentMethod: React.FC = () => {
         },
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, duplicateAccountCodes]
   );
 
   useEffect(() => {
@@ -231,6 +238,12 @@ const PaymentMethod: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateAccountCodes, rowData, editedRows, changedValues]);
+
+  useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
       rowData.forEach((row) => {
@@ -248,8 +261,6 @@ const PaymentMethod: React.FC = () => {
       fetchDataCus();
     }
   }, [isClient]);
-
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -295,6 +306,16 @@ const PaymentMethod: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+        const allAccountCodes = rowData
+          .map((row) => row.accountCode)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allAccountCodes.filter(
+          (id, index) => allAccountCodes.indexOf(id) !== index
+        );
+
+        // Update duplicateAccountCodes with only duplicate IDs
+        setDuplicateAccountCodes(Array.from(new Set(duplicates)));
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -304,7 +325,7 @@ const PaymentMethod: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes]
+    [mes, rowData]
   );
 
   // Paste handler
@@ -364,6 +385,10 @@ const PaymentMethod: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      if (duplicateAccountCodes.length > 0) {
+        showError(mes("error.duplicateIDs"));
+        return;
+      }
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -464,6 +489,7 @@ const PaymentMethod: React.FC = () => {
         );
 
         setEditedRows([]);
+        setDuplicateAccountCodes([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus();
@@ -475,7 +501,14 @@ const PaymentMethod: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    validateRowData,
+    rowData,
+    duplicateAccountCodes,
+  ]);
 
   const handleModalOk = useCallback(
     (count: number) => {

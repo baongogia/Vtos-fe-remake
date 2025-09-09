@@ -15,6 +15,8 @@ export interface FilterProps {
   onPaymentTypeChange?: (type: string) => void;
   excludedIds?: string[];
   disabled?: boolean;
+  onClearExcludedIds?: () => void;
+  containerListData?: ContainerData[];
 }
 
 export interface FeeCalculationProps {

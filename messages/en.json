@@ -443,7 +443,24 @@
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
-    "paymentMethod": "Payment Method"
+    "paymentMethod": "Payment Method",
+    "cusType": "Customer Type",
+    "cusCD":"Customer Code",
+    "cusName":"Customer Name",
+    "vatCD": "Tax Code",
+    "httt": "Payment Type",
+    "cre": "Collect Immediately",
+    "cas": "Collect Later",
+    "moneyCredit": "Payment Method",
+    "isOther": "Other",
+    "isTrans": "Transport Company",
+    "isLogis": "Logistics Company",
+    "isAgency": "Agency",
+    "isOwner": "Cargo Owner",
+    "isOpr": "Operator",
+    "isEdo": "Use EDO",
+    "emailDD": "Email (FWD)",
+    "shortName": "Abbreviation"
   },
   "Chassis": {
     "chassisID": "ChassicID",
@@ -7991,7 +8008,8 @@
     "phat_hanh_hoa_don": "Issue invoice",
     "tao_hoa_don_tay": "Create manual invoice",
     "title_group_4": "Invoice",
-    "title_group_5": "Tool"
+    "title_group_5": "Tool",
+    "khach_hang": "Customer"
   },
   "InputBarge": {
     "barge": "Barge",

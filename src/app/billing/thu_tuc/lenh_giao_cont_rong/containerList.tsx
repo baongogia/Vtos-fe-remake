@@ -21,7 +21,6 @@ type ContainerListProps = {
 export default function ContainerList({
   rowData,
   setRowData,
-  onUpdateExcludedIds,
 }: ContainerListProps) {
   const t = useTranslations("EmptyContReleaseOrder");
   const gridRef = useRef<AgGridReact>(null);
@@ -57,7 +56,7 @@ export default function ContainerList({
   }, []);
   useEffect(() => {
     fetchAllOptions();
-  }, []);
+  }, [fetchAllOptions]);
   // Giữ nguyên các trường cột như hiện có
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -66,7 +65,7 @@ export default function ContainerList({
       {
         headerName: t("huong"),
         field: "cntrClass",
-        sortable: true,
+        sortable: false,
         editable: false,
         valueFormatter: (params) => {
           const value = params.data.cntrClass;
@@ -89,7 +88,7 @@ export default function ContainerList({
       {
         headerName: t("hangRong"),
         field: "status",
-        editable: true,
+        editable: false,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
@@ -103,8 +102,8 @@ export default function ContainerList({
       {
         headerName: t("noiNgoai"),
         field: "isLocal",
-        editable: false,
-        filter: true,
+        editable: true,
+        filter: false,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
@@ -120,7 +119,7 @@ export default function ContainerList({
         headerName: t("trongLuong"),
         field: "cmdWeight",
         editable: false,
-        filter: true,
+        filter: false,
         valueGetter: (params) => {
           const value = params.data.cmdWeight;
           return value ? parseFloat(value).toFixed(2) : "";
@@ -165,18 +164,39 @@ export default function ContainerList({
     if (!gridRef.current?.api) return;
     const selectedRows = gridRef.current.api.getSelectedRows();
     if (selectedRows.length === 0) return;
-    const remainingData = rowData.filter(
-      (item) => !selectedRows.some((selected) => selected.id === item.id)
+
+    // Tạo Set để lưu trữ các ID cần xóa (cả cntrDetailId và id)
+    const selectedCntrDetailIds = new Set(
+      selectedRows.map((row: any) => row.cntrDetailId).filter(Boolean)
     );
+    const selectedIds = new Set(
+      selectedRows.map((row: any) => row.id).filter(Boolean)
+    );
+
+    // Xóa những row được chọn dựa trên cntrDetailId hoặc id
+    const remainingData = rowData.filter((item) => {
+      const shouldKeepByCntrDetailId = !selectedCntrDetailIds.has(
+        item.cntrDetailId
+      );
+      const shouldKeepById = !selectedIds.has(item.cntrDetailId);
+      const shouldKeep = shouldKeepByCntrDetailId && shouldKeepById;
+
+      if (!shouldKeep) {
+        // console.log("Removing item:", item);
+      }
+      return shouldKeep;
+    });
+
     setRowData(remainingData);
     setRowSelected(0);
-    if (onUpdateExcludedIds) {
-      const deletedIds = selectedRows
-        .map((item: any) => item.id)
-        .filter(Boolean);
-      if (deletedIds.length) onUpdateExcludedIds(deletedIds);
-    }
-  }, [rowData, setRowData, onUpdateExcludedIds]);
+
+    // Không cần update excludedIds nữa vì container đã xóa có thể thêm lại
+    // if (onUpdateExcludedIds && selectedCntrDetailIds.size > 0) {
+    //   const excludedArray = Array.from(selectedCntrDetailIds);
+    //   // console.log("Adding to excludedIds:", excludedArray);
+    //   onUpdateExcludedIds(excludedArray);
+    // }
+  }, [rowData, setRowData]);
 
   return (
     <Card

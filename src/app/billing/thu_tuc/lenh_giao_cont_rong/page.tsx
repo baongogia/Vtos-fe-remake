@@ -174,6 +174,10 @@ export default function DeliveryOrderContainer() {
     }
   };
 
+  const handleClearExcludedIds = () => {
+    setExcludedIds([]);
+  };
+
   const handlePaymentComplete = (generatedOrderCode: string) => {
     setOrderCode(generatedOrderCode);
   };
@@ -365,9 +369,6 @@ export default function DeliveryOrderContainer() {
         <ContainerList
           rowData={containerListData}
           setRowData={setContainerListData}
-          onUpdateExcludedIds={(ids) =>
-            setExcludedIds((prev) => [...prev, ...ids])
-          }
           onPaymentComplete={handlePaymentComplete}
         />
       );
@@ -379,9 +380,6 @@ export default function DeliveryOrderContainer() {
           <ContainerList
             rowData={containerListData}
             setRowData={setContainerListData}
-            onUpdateExcludedIds={(ids) =>
-              setExcludedIds((prev) => [...prev, ...ids])
-            }
             onPaymentComplete={handlePaymentComplete}
           />
         );
@@ -495,6 +493,8 @@ export default function DeliveryOrderContainer() {
             excludedIds={excludedIds}
             setContainerListData={setContainerListData}
             onPaymentTypeChange={setPaymentType}
+            onClearExcludedIds={handleClearExcludedIds}
+            containerListData={containerListData}
           />
         </div>
       }

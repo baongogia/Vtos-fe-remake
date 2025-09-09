@@ -1,8 +1,41 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  createExchangeRate,
+  deleteExchangeRate,
+  getExchangeRate,
+  updateExchangeRate,
+} from "@/services/billing/apti";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -10,39 +43,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
-import usePasteHandler from "../../../../utils/client/usePasteHandler";
 import { useSelector } from "react-redux";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
-import {
-  getExchangeRate,
-  createExchangeRate,
-  updateExchangeRate,
-  deleteExchangeRate,
-} from "@/services/billing/apti";
-import dayjs from "dayjs";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
 
 const CurrencyRate: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -55,6 +57,10 @@ const CurrencyRate: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [duplicateCurrencyIds, setDuplicateCurrencyIds] = useState<string[]>(
+    []
+  );
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -109,6 +115,8 @@ const CurrencyRate: React.FC = () => {
         label: string;
       }> = [
         { field: "currencyId", label: t("currencyId") },
+        { field: "rate", label: t("rate") },
+        { field: "dateOfRate", label: t("dateOfRate") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -150,6 +158,9 @@ const CurrencyRate: React.FC = () => {
         headerName: t("currencyId"),
         editable: true,
         cellStyle: (params) => {
+          if (duplicateCurrencyIds.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "currencyId", params);
         },
@@ -163,28 +174,30 @@ const CurrencyRate: React.FC = () => {
       },
       {
         field: "dateOfRate",
+        headerClass: "header-with-asterisk",
         headerName: t("dateOfRate"),
         editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "dateOfRate", params);
-        },
-        valueFormatter: (params) => {
+        cellEditor: DatepickerCellEditor,
+        valueFormatter: (params: {
+          value: string | number | Date | dayjs.Dayjs | null | undefined;
+        }) => {
           const date = dayjs(params.value);
-          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
         },
       },
       {
         field: "rate",
+        headerClass: "header-with-asterisk",
         headerName: t("rate"),
         editable: true,
+        cellEditor: NumericCellEditor,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "rate", params);
         },
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, duplicateCurrencyIds]
   );
 
   useEffect(() => {
@@ -212,6 +225,12 @@ const CurrencyRate: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCurrencyIds, rowData, editedRows, changedValues]);
+
+  useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
       rowData.forEach((row) => {
@@ -229,8 +248,6 @@ const CurrencyRate: React.FC = () => {
       fetchDataCus();
     }
   }, [isClient]);
-
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -276,6 +293,16 @@ const CurrencyRate: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+        const allCurrencyIds = rowData
+          .map((row) => row.currencyId)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allCurrencyIds.filter(
+          (id, index) => allCurrencyIds.indexOf(id) !== index
+        );
+
+        // Update duplicateCurrencyIds with only duplicate IDs
+        setDuplicateCurrencyIds(Array.from(new Set(duplicates)));
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -285,7 +312,7 @@ const CurrencyRate: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes]
+    [mes, rowData]
   );
 
   // Paste handler
@@ -345,6 +372,11 @@ const CurrencyRate: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      if (duplicateCurrencyIds.length > 0) {
+        showError(mes("error.duplicateIDs"));
+        return;
+      }
+
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -446,6 +478,7 @@ const CurrencyRate: React.FC = () => {
 
         setEditedRows([]);
         setChangedValues([]);
+        setDuplicateCurrencyIds([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus();
       } catch (error: any) {
@@ -456,7 +489,14 @@ const CurrencyRate: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    validateRowData,
+    rowData,
+    duplicateCurrencyIds,
+  ]);
 
   const handleModalOk = useCallback(
     (count: number) => {
