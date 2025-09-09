@@ -406,3 +406,32 @@ export const getEmptyRequestList = (truckNo?: string, eirNo?: string) => {
   }
   return api.get(url);
 };
+
+//#region TRUCK
+export const getDevice = (
+  searchFilter: SearchFilter[] = [],
+  equType: string = "YT"
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/so/truck/device${queryString}`;
+  if (equType) {
+    url += `&equType=${equType}`;
+  }
+  return api.get(url);
+};
+
+export const getJobListTruck = (
+  searchFilter: SearchFilter[] = [],
+  jobType: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/truck/job-list${queryString}&jobType=${jobType}`);
+};
+
+export const getCurrentJob = (
+  searchFilter: SearchFilter[] = [],
+  equNo: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/so/truck/current-job${queryString}&equNo=${equNo}`);
+};
