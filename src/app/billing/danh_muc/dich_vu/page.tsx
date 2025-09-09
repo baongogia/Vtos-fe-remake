@@ -53,6 +53,8 @@ const Service: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [duplicateCjModeCD, setDuplicateCjModeCD] = useState<string[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -110,10 +112,10 @@ const Service: React.FC = () => {
         field: keyof dtoService;
         label: string;
       }> = [
-          { field: "cjModeCD", label: t("cjModeCD") },
-          { field: "cjModeName", label: t("cjModeName") },
-          { field: "cntrClass", label: t("cntrClass") },
-        ];
+        { field: "cjModeCD", label: t("cjModeCD") },
+        { field: "cjModeName", label: t("cjModeName") },
+        { field: "cntrClass", label: t("cntrClass") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -127,11 +129,11 @@ const Service: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -146,7 +148,6 @@ const Service: React.FC = () => {
     }
   }, [itemErrorsFromRedux]);
 
-
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -156,6 +157,9 @@ const Service: React.FC = () => {
         editable: true,
         flex: 1.2,
         cellStyle: (params) => {
+          if (duplicateCjModeCD.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cjModeCD", params);
         },
@@ -181,7 +185,7 @@ const Service: React.FC = () => {
       {
         field: "cntrClass",
         headerClass: "header-with-asterisk",
-        headerName: t("cntrClass"), 
+        headerName: t("cntrClass"),
         editable: true,
         flex: 1.1,
         cellStyle: (params) => {
@@ -194,7 +198,7 @@ const Service: React.FC = () => {
         headerName: t("isLoLo"),
         editable: true,
         cellStyle: { display: "flex", justifyContent: "center" },
-        cellEditor: "agCheckboxCellEditor", 
+        cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
       {
@@ -202,7 +206,7 @@ const Service: React.FC = () => {
         headerName: t("isShipSRV"),
         editable: true,
         cellStyle: { display: "flex", justifyContent: "center" },
-        cellEditor: "agCheckboxCellEditor", 
+        cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
       {
@@ -210,7 +214,7 @@ const Service: React.FC = () => {
         headerName: t("isYardSRV"),
         editable: true,
         cellStyle: { display: "flex", justifyContent: "center" },
-        cellEditor: "agCheckboxCellEditor", 
+        cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
       {
@@ -227,20 +231,20 @@ const Service: React.FC = () => {
         headerName: t("isNonContSrv"),
         editable: true,
         flex: 1.1,
-          cellStyle: { display: "flex", justifyContent: "center" },
-          cellEditor: "agCheckboxCellEditor", 
-          cellRenderer: "agCheckboxCellRenderer",
+        cellStyle: { display: "flex", justifyContent: "center" },
+        cellEditor: "agCheckboxCellEditor",
+        cellRenderer: "agCheckboxCellRenderer",
       },
       {
         field: "isClean",
         headerName: t("isClean"),
         editable: true,
         cellStyle: { display: "flex", justifyContent: "center" },
-        cellEditor: "agCheckboxCellEditor", 
+        cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, duplicateCjModeCD]
   );
 
   useEffect(() => {
@@ -268,6 +272,12 @@ const Service: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCjModeCD, rowData, editedRows, changedValues]);
+
+  useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
       rowData.forEach((row) => {
@@ -285,8 +295,6 @@ const Service: React.FC = () => {
       fetchDataCus();
     }
   }, [isClient]);
-
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -332,6 +340,16 @@ const Service: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+        const allCjModeCDs = rowData
+          .map((row) => row.cjModeCD)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allCjModeCDs.filter(
+          (id, index) => allCjModeCDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCjModeCD with only duplicate IDs
+        setDuplicateCjModeCD(Array.from(new Set(duplicates)));
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -341,7 +359,7 @@ const Service: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes]
+    [mes, rowData]
   );
 
   // Paste handler
@@ -401,6 +419,11 @@ const Service: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      if (duplicateCjModeCD.length > 0) {
+        showError(mes("error.duplicateIDs"));
+        return;
+      }
+
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -502,6 +525,7 @@ const Service: React.FC = () => {
 
         setEditedRows([]);
         setChangedValues([]);
+        setDuplicateCjModeCD([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus();
       } catch (error: any) {
@@ -512,7 +536,14 @@ const Service: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    validateRowData,
+    rowData,
+    duplicateCjModeCD,
+  ]);
 
   const handleModalOk = useCallback(
     (count: number) => {
