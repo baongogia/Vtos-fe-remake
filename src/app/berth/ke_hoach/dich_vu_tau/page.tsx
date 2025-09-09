@@ -31,11 +31,11 @@ import { getModeTable } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 // import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { 
+import {
   addNoticeVesselServiceDtl,
   updateNoticeVesselServiceDtl,
   deleteNoticeVesselServiceDtl,
-  getNoticeVesselServiceDtl
+  getNoticeVesselServiceDtl,
 } from "@/services/ca/api";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import dayjs from "dayjs";
@@ -53,7 +53,12 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import { useSelector } from "react-redux";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 function TrainService() {
@@ -76,12 +81,13 @@ function TrainService() {
   console.log(" TrainService ~ editedRows:", editedRows);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   console.log(" TrainService ~ changedValues:", changedValues);
-  
+
   // Add validation hooks (giống danh_sach_bitt)
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -95,7 +101,7 @@ function TrainService() {
       })
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
-  
+
   const fetchAllOptions = useCallback(async () => {
     try {
       const solu = await getModeTable();
@@ -204,7 +210,9 @@ function TrainService() {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -229,7 +237,7 @@ function TrainService() {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -241,7 +249,15 @@ function TrainService() {
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       setChangedValues((prevChangedValues) => {
         if (!id || event.data.unitKey) {
           return prevChangedValues;
@@ -395,7 +411,7 @@ function TrainService() {
           if (data.id && !data.unitKey) {
             await deleteNoticeVesselServiceDtl(data.id);
           }
-          
+
           const index = remainingRows.findIndex(
             (row) => getItemId(row) === getItemId(data)
           );
@@ -427,7 +443,9 @@ function TrainService() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      const newRows = editedRows.filter((row) => (row as any).unitKey !== undefined);
+      const newRows = editedRows.filter(
+        (row) => (row as any).unitKey !== undefined
+      );
 
       const formValues = serviceForm.getFieldsValue();
       const { roiCauRaPhao, filterDateRange } = formValues;
@@ -448,8 +466,8 @@ function TrainService() {
         }
 
         if (changedValues.length > 0) {
-          const updatedRows = editedRows.filter((row) => 
-            changedValues.some(change => change.id === (row as any).id)
+          const updatedRows = editedRows.filter((row) =>
+            changedValues.some((change) => change.id === (row as any).id)
           );
           allRowsToValidate = [...allRowsToValidate, ...updatedRows];
         }
@@ -463,15 +481,21 @@ function TrainService() {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => (invalidRow.unitKey && invalidRow.unitKey === (row as any).unitKey) || 
-                                (invalidRow.id && invalidRow.id === (row as any).id)
+                (invalidRow) =>
+                  (invalidRow.unitKey &&
+                    invalidRow.unitKey === (row as any).unitKey) ||
+                  (invalidRow.id && invalidRow.id === (row as any).id)
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
 
-          if (gridRef.current && gridRef.current.api && invalidRows.length > 0) {
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
             const firstInvalidRowIndex = rowData.findIndex(
               (row) => getItemId(row) === getItemId(invalidRows[0])
             );
@@ -483,7 +507,7 @@ function TrainService() {
             }
           }
 
-          return; 
+          return;
         }
 
         if (newRows.length > 0) {
@@ -500,9 +524,7 @@ function TrainService() {
             })
           );
 
-          showSuccess(
-            mes("success.rowsAdded", { count: newEntries.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
         }
 
         if (changedValues.length > 0) {
@@ -532,7 +554,7 @@ function TrainService() {
         setEditedRows([]);
         setChangedValues([]);
         store.dispatch(clearAllItemErrors());
-        
+
         await updateService(dichvutauCD, {
           ...formValues,
           shipKey: shipKey,
@@ -543,8 +565,8 @@ function TrainService() {
         });
 
         // Định dạng ngày
-      const formattedFromDate = dayjs(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
-      const formattedToDate = dayjs(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
+        const formattedFromDate = dayjs(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
+        const formattedToDate = dayjs(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
 
         // Hiển thị thông báo thành công
         if (roiCauRaPhaoBoolean && fromDate && toDate) {
@@ -552,7 +574,7 @@ function TrainService() {
             `Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`
           );
         }
-        
+
         fetchDataCus(); // Làm mới dữ liệu từ API
       } catch (error: any) {
         const errorMessage =
@@ -562,7 +584,17 @@ function TrainService() {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD, changedValues, shipKey, editedRows, validateRowData]);
+  }, [
+    rowData,
+    mes,
+    fetchDataCus,
+    serviceForm,
+    dichvutauCD,
+    changedValues,
+    shipKey,
+    editedRows,
+    validateRowData,
+  ]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering

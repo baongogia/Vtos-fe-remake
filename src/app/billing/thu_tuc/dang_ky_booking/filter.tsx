@@ -136,7 +136,7 @@ export default function FilterBooking(props: FilterProps) {
     filterForm.setFieldsValue({
       filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
     });
-  }, []);
+  }, [filterForm]);
 
   useEffect(() => {
     if (selectedOpr) {
@@ -164,7 +164,7 @@ export default function FilterBooking(props: FilterProps) {
     setSelectedPol(values.pol || "");
     setSelectedPod(values.pod || "");
     setSelectedFpod(values.fpod || "");
-    setSelectedBookingType(values.isAssignCntr || undefined);
+    setSelectedBookingType(values.isAssignCntr);
     if (setSelectedCusName) setSelectedCusName(values.cusName || "");
     if (setSelectedCargoType) setSelectedCargoType(values.cargoType || "");
     setFilterAction(true);

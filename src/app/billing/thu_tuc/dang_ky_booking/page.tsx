@@ -111,6 +111,8 @@ export default function BookingRegistration() {
     { label: string; value: string }[]
   >([]);
 
+  console.log("selectedBookingType", selectedBookingType);
+
   const fetchOperatorFilter = async () => {
     try {
       const searchFilterOperator: any = [];
@@ -211,6 +213,8 @@ export default function BookingRegistration() {
       cusName?: string,
       cargoType?: string
     ) => {
+      console.log("fetchData called with:", bookingType);
+
       try {
         const searchFilter: any = [];
         if (bookingNo)

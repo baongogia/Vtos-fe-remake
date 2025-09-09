@@ -415,9 +415,7 @@ const ModalContPicker: React.FC<ModalContProps> = ({
           setNodeIsAddCont(node, false);
         }
       });
-      showError(
-        t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`
-      );
+      showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
       const allowedSelectedNodes = api
         .getSelectedNodes()
         .map((n: any) => n.data?.cntrNo)
@@ -473,9 +471,7 @@ const ModalContPicker: React.FC<ModalContProps> = ({
     const isSelected = node.isSelected();
     if (!isSelected) {
       if ((currentlySelected?.length || 0) >= selectedQty) {
-        showError(
-          t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`
-        );
+        showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
         return;
       }
       node.setSelected(true);

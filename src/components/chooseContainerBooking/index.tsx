@@ -236,7 +236,7 @@ const InputCont: React.FC<InputContProps> = ({
       });
 
       // showError(t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`);
-      showError(t("maxSelectReached", { count: selectedQty }));
+      showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
 
       const allowedSelectedNodes = api
         .getSelectedNodes()
@@ -276,7 +276,7 @@ const InputCont: React.FC<InputContProps> = ({
     const isSelected = node.isSelected();
     if (!isSelected) {
       if ((currentlySelected?.length || 0) >= selectedQty) {
-        showError(t("maxSelectReached", { count: selectedQty }));
+        showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
         return;
       }
       node.setSelected(true);
