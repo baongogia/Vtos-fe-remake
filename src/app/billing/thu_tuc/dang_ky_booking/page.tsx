@@ -70,6 +70,7 @@ export default function BookingRegistration() {
   const [selectedBookingType, setSelectedBookingType] = useState<
     boolean | undefined
   >(undefined);
+  const isActionRef = useRef("");
   const [selectedCusName, setSelectedCusName] = useState("");
   const [selectedCargoType, setSelectedCargoType] = useState("");
   const [params, setParams] = useState<any | undefined>(undefined);
@@ -277,10 +278,12 @@ export default function BookingRegistration() {
         const res = await getBooking(searchFilter, fromDate, toDate, params);
         const allData = res.data.data;
         setRowData(allData);
-        if (!allData || allData.length === 0) {
-          showWarning(mes("nofind"));
-        } else {
-          showSuccess(mes("success.successLoaded"));
+        if (isActionRef.current !== "action") {
+          if (allData.length <= 0) {
+            showWarning(mes("nofind")); // Không tìm thấy
+          } else {
+            showSuccess(mes("successs")); // Tải dữ liệu thành công
+          }
         }
       } catch (error: any) {
         showError(error?.message || String(error));
@@ -506,6 +509,7 @@ export default function BookingRegistration() {
 
   const handleAssignBookingSuccess = () => {
     setIsAssignBookingModalOpen(false);
+    isActionRef.current = "";
     // Refresh data after successful booking creation
     fetchData(
       selectedFromDate,
@@ -1025,6 +1029,7 @@ export default function BookingRegistration() {
         );
         setEditedRows([]);
         setChangedValues([]);
+        isActionRef.current = "action";
         await fetchData(
           selectedFromDate,
           selectedToDate,
@@ -1111,6 +1116,7 @@ export default function BookingRegistration() {
             (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
           )
         );
+        isActionRef.current = "action";
         setRowData(remainingRows);
         showSuccess(mes("success.dataDeleted"));
       } catch (error: any) {
