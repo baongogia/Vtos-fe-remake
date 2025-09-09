@@ -1,3 +1,23 @@
+export interface dtoBookingNotAssign {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  bookStatus: string;
+  bookingNo: string;
+  localSztp: string;
+  isoSztp: string;
+  bookingDate: string;
+  expDate: string;
+  status: string | null;
+  bookAmount: number;
+  stackingAmount: number;
+  oprCd: string;
+  isAssignCntr: boolean;
+  temperature: number | null;
+  cmdCode: string | null;
+  portCode: string;
+  cntrDetail?: ContainerData[]; // Nếu có kiểu cụ thể, hãy thay thế 'any'
+}
 export interface ContainerData {
   id?: string;
   unitKey: string;

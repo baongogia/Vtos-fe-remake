@@ -26,7 +26,7 @@ import dayjs from "dayjs";
 import { showError, showInfo } from "@/hooks/useNotification";
 
 interface InputShipProps extends InputProps {
-  onSelectShip: (selectedShip: dtoVesselSchedule | null) => void;
+  onSelectShip?: (selectedShip: any) => void;
   disabled?: boolean;
   allowClear?: boolean;
 }

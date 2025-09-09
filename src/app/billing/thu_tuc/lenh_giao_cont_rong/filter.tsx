@@ -6,7 +6,10 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
 import { showWarning } from "@/hooks/useNotification";
-import { ContainerData } from "@/model/billing/containerData";
+import {
+  ContainerData,
+  dtoBookingNotAssign,
+} from "@/model/billing/containerData";
 import { getContainerDataBooking } from "@/services/billing/apti";
 import { getTransshipment } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -18,6 +21,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
+import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 
 // Add ref type
 export interface FilterRef {
@@ -30,7 +34,6 @@ export interface FilterRef {
 
 const Filter = forwardRef<FilterRef, FilterProps>(
   ({ disabled = false, setContainerListData, excludedIds }, ref) => {
-    const [refreshKey, setRefreshKey] = useState(0);
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -40,9 +43,19 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       ContainerData[]
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
-    const [containerItems, setContainerItems] = useState<ContainerData>();
     const [selectTransitOptions, setSelectTransitOptions] = useState<
       { label: string; value: string }[]
+    >([]);
+    const [containerServices, setContainerServices] = useState<ContainerData[]>(
+      []
+    );
+    const [isAssignCntr, setIsAssignCntr] = useState(true);
+    const [maxBookAmount, setMaxBookAmount] = useState<number>(1);
+    const [selectLocalSztpOptions, setSelectLocalSztpOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
+    const [dataBookingNotAssign, setDataBookingNotAssign] = useState<
+      dtoBookingNotAssign[]
     >([]);
 
     const handleSelectBarge = (barge: any) => {
@@ -103,7 +116,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
 
     // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
     const handleCreateNewOrder = () => {
-      setRefreshKey((prev) => prev + 1);
+      const bookingNumber = form.getFieldValue("bookingNumber");
+      fetchDataBooking(bookingNumber, "booking");
     };
 
     const handleContainerSelection = (containers: ContainerData[]) => {
@@ -116,8 +130,93 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }
     };
 
-    const handleContainerLoadingChange = (loading: boolean) => {
-      setContainerLoading(loading);
+    // Hàm xử lý khi bookAmount thay đổi
+    const handleBookAmountChange = (value: string | number | null) => {
+      if (value === null || value === undefined) return;
+
+      const currentBookAmount =
+        typeof value === "string" ? parseInt(value) : value;
+      if (isNaN(currentBookAmount)) return;
+
+      if (
+        !isAssignCntr &&
+        dataBookingNotAssign &&
+        dataBookingNotAssign.length > 0
+      ) {
+        const selectedLocalSztp = form.getFieldValue("localSztp");
+
+        // Lọc container theo localSztp đã chọn
+        const availableContainers = dataBookingNotAssign.filter(
+          (item: any) =>
+            !selectedLocalSztp || item.localSztp === selectedLocalSztp
+        );
+
+        if (availableContainers.length > 0) {
+          const dataAddList = {
+            unitKey: "",
+            cntrNo: "*",
+            bookingNo: availableContainers[0]?.bookingNo || "",
+            cntrClass: "2",
+            oprCd: availableContainers[0]?.oprCd || "",
+            localSztp: availableContainers[0]?.localSztp || "",
+            isoSztp: availableContainers[0]?.isoSztp || "",
+            status: "E",
+            sealNo: "",
+            isLocal: "",
+            cmdWeight: "",
+            cargoTypeCD: "MT",
+            note: "",
+            cTlhq: "0",
+          };
+
+          setContainerListData((prev) => {
+            // Lọc ra các container hiện tại không phải là dataAddList (có cntrNo khác "*")
+            const existingContainers = prev.filter(
+              (item) => item.cntrNo !== "*"
+            );
+
+            // Tạo danh sách dataAddList mới
+            const newDataAddList = [];
+            for (let i = 0; i < currentBookAmount; i++) {
+              newDataAddList.push({
+                ...dataAddList,
+                id: `${dataAddList.bookingNo}_${
+                  dataAddList.localSztp
+                }_${Date.now()}_${i}`,
+              });
+            }
+
+            // Kết hợp container hiện tại với dataAddList mới
+            return [...existingContainers, ...newDataAddList];
+          });
+        }
+      }
+    };
+
+    // Hàm xử lý khi localSztp thay đổi
+    const handleLocalSztpChange = (value: string) => {
+      console.log("Selected localSztp:", value);
+
+      // Reset book amount và container list khi thay đổi localSztp
+      form.setFieldsValue({ bookAmount: 0 });
+
+      // Lọc dataBookingNotAssign theo localSztp và set maxBookAmount
+      if (dataBookingNotAssign) {
+        const filteredContainers = dataBookingNotAssign.filter(
+          (item: any) => item.localSztp === value
+        );
+        const maxAmount =
+          filteredContainers[0].bookAmount -
+          filteredContainers[0].stackingAmount;
+        setMaxBookAmount(maxAmount);
+
+        const containerIdsToRemove = dataBookingNotAssign.map(
+          (item: any) => item.id
+        );
+        setContainerListData((prev) =>
+          prev.filter((item) => !containerIdsToRemove.includes(item.id))
+        );
+      }
     };
 
     // Expose form methods through ref
@@ -141,85 +240,141 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         form.resetFields();
         setShowBargeInput(false);
         setSelectedContainers([]);
-        setContainerItems(undefined);
+        setIsAssignCntr(true);
+        setMaxBookAmount(0);
+        setSelectLocalSztpOptions([]);
+        setDataBookingNotAssign([]);
       },
       handleCreateNewOrder,
     }));
-
-    const handleAddContainer = async () => {
+    const fetchDataBooking = async (bookingOrContNO: string, type: string) => {
+      // Fetch container data using the new function
       try {
-        const cntrNo = form.getFieldValue("containerNumber");
-        if (!cntrNo?.trim()) {
-          return;
-        }
         const searchFilter: any = [];
-        searchFilter.push({
-          key: "cntrNo",
-          type: FilterOperationType.Eq,
-          value: cntrNo.trim(),
-        });
+        if (type === "booking") {
+          searchFilter.push({
+            key: "bookingNo",
+            type: FilterOperationType.EqString,
+            value: bookingOrContNO.trim(),
+          });
+        }
+        if (type === "container") {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.Eq,
+            value: bookingOrContNO.trim(),
+          });
+        }
         const res = await getContainerDataBooking(searchFilter);
         const dataMain = res.data.data[0];
-        console.log("dataMain.cntrDetail", dataMain);
-
+        const dataBookingNotAssign = res.data.data;
         if (!dataMain) {
-          showWarning(
-            `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
-          );
+          showWarning("Không tìm thấy thông tin, vui lòng kiểm tra lại!");
           return;
         }
-        if (dataMain && Array.isArray(dataMain.cntrDetail)) {
-          // kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-          const allChecked =
-            dataMain.cntrDetail.length > 0 &&
-            dataMain.cntrDetail.every((item: any) => item.terHoldCHK === true);
-          if (allChecked) {
-            showWarning(
-              `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
-            );
-            return;
-          }
-          if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
-            showWarning(`Booking này đã hết số lượng đặt chỗ!`);
-            return;
-          }
+
+        // Kiểm tra terHoldCHK
+        if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
+          setContainerServices([]);
+          showWarning(`Booking này đã hết số lượng đặt chỗ!`);
+          return;
+        }
+        const now = new Date().toISOString();
+
+        const checkData = dataMain.expDate < now ? false : true;
+        if (!checkData) {
+          showWarning("Số booking đã hết hạn, vui lòng kiểm tra lại!");
+          setContainerServices([]);
+          return;
+        }
+
+        if (dataMain.bookStatus === "C") {
+          showWarning("Booking đã bị hủy, vui lòng kiểm tra lại!");
+          setContainerServices([]);
+          return;
         }
         if (
-          dataMain &&
-          Array.isArray(dataMain.cntrDetail) &&
-          dataMain.cntrDetail.length > 0
+          type === "container" &&
+          dataMain.cntrDetail &&
+          Array.isArray(dataMain.cntrDetail)
         ) {
-          setContainerItems(dataMain.cntrDetail[0]);
+          setContainerListData((prev) => {
+            // Nếu đã có trong services thì không thêm nữa
+            if (prev.some((item) => item.id === dataMain.cntrDetail[0].id))
+              return prev;
+            // Thêm vào đầu danh sách để dễ thấy, trạng thái check sẽ được xử lý ở useEffect dưới
+            return [{ ...dataMain.cntrDetail[0], checked: true }, ...prev];
+          });
+        }
+        // Lấy item đầu tiên để check isAssignCntr
+        const isAssignCntr = dataMain.isAssignCntr;
+        if (isAssignCntr && type !== "container") {
+          setIsAssignCntr(true);
+          setIsContainerModalVisible(true);
+          setContainerListData([]);
         } else {
-          showWarning(`Không tìm thấy thông tin container phù hợp!`);
+          setIsAssignCntr(false);
+          setDataBookingNotAssign(dataBookingNotAssign);
+          form.setFieldsValue({ localSztp: [], bookAmount: 0, oprCd: "" });
+          // Khi !isAssignCntr, lấy thông tin từ item đầu tiên
+          if (dataBookingNotAssign) {
+            // Set oprCd vào form
+            form.setFieldsValue({ oprCd: dataMain.oprCd });
+            // Tạo mảng selectLocalSztpOptions từ cntrDetail
+            if (dataBookingNotAssign && Array.isArray(dataBookingNotAssign)) {
+              const uniqueLocalSztp = Array.from(
+                new Set(dataBookingNotAssign.map((item: any) => item.localSztp))
+              ).map((localSztp) => ({
+                label: localSztp as string,
+                value: localSztp as string,
+              }));
+              setSelectLocalSztpOptions(uniqueLocalSztp);
+            }
+          }
+          return;
+        }
+
+        // Nếu có nhiều hơn 1 booking trong response, cộng dồn mảng cntrDetail
+        if (res.data.data.length > 1) {
+          const allCntrDetail = res.data.data.reduce(
+            (acc: any[], curr: any) => {
+              if (curr.cntrDetail && Array.isArray(curr.cntrDetail)) {
+                return [...acc, ...curr.cntrDetail];
+              }
+              return acc;
+            },
+            []
+          );
+          setContainerServices(allCntrDetail);
+        } else if (dataMain.cntrDetail) {
+          if (dataMain.cntrDetail.length === 0) {
+            showWarning("Không tìm thấy thông tin container trong booking!");
+            setContainerServices([]);
+            return;
+          }
+          setContainerServices(dataMain.cntrDetail);
         }
       } catch (error: any) {
         showWarning(`${error.response?.data?.message || error.message}`);
         console.error("Error fetching container data:", error);
       }
     };
-    const handleBookingEnter = () => {
-      const bookingNumber = form.getFieldValue("bookingNumber");
-      if (bookingNumber?.trim()) {
-        setIsContainerModalVisible(true);
+
+    const handleAddContainer = async () => {
+      const cntrNo = form.getFieldValue("containerNumber");
+      if (!cntrNo?.trim()) {
+        return;
       }
+      await fetchDataBooking(cntrNo, "container");
     };
 
-    // Khi containerItems thay đổi, tự động thêm vào selectedContainers, ContainerList và check dòng
-    useEffect(() => {
-      if (containerItems) {
-        setSelectedContainers((prev) => {
-          // Nếu đã có thì không thêm lại
-          if (prev.some((item) => item.id === containerItems.id)) return prev;
-          return [...prev, containerItems];
-        });
-        // Thêm vào ContainerList (danh sách ngoài modal) nếu chưa có
-        setContainerListData((prev) => {
-          if (prev.some((item) => item.id === containerItems.id)) return prev;
-          return [...prev, containerItems];
-        });
+    const handleBookingEnter = async () => {
+      const bookingNumber = form.getFieldValue("bookingNumber");
+      if (!bookingNumber?.trim()) {
+        return;
       }
-    }, [containerItems, setContainerListData]);
+      await fetchDataBooking(bookingNumber, "booking");
+    };
 
     return (
       <>
@@ -280,23 +435,78 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       </Form.Item>
                     </Col>
                   </>
-                  <Col span={12}>
-                    <Form.Item name="containerNumber">
-                      <CInputLabel
-                        label={t("containerNumber")}
-                        placeholder={t("containerNumberPlaceholder")}
-                        allowClear
-                        onPressEnter={handleAddContainer}
-                        suffix={
-                          <IoSearchOutline
-                            size={20}
-                            style={{ color: "#EFB008", cursor: "pointer" }}
-                            onClick={handleSearchContainer}
+                  {isAssignCntr && (
+                    <Col span={12}>
+                      <Form.Item name="containerNumber">
+                        <CInputLabel
+                          label={t("containerNumber")}
+                          placeholder={t("containerNumberPlaceholder")}
+                          allowClear
+                          onPressEnter={handleAddContainer}
+                          suffix={
+                            <IoSearchOutline
+                              size={20}
+                              style={{ color: "#EFB008", cursor: "pointer" }}
+                              onClick={handleSearchContainer}
+                            />
+                          }
+                        />
+                      </Form.Item>
+                    </Col>
+                  )}
+                  {!isAssignCntr && (
+                    <>
+                      <Col span={12}>
+                        <Form.Item name="oprCd">
+                          <CInputLabel label="OPR/SzType" disabled />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12}>
+                        <Form.Item name="localSztp">
+                          <Cselect
+                            showSearch
+                            label="Kích cỡ nội bộ"
+                            options={selectLocalSztpOptions}
+                            onChange={handleLocalSztpChange}
                           />
-                        }
-                      />
-                    </Form.Item>
-                  </Col>
+                        </Form.Item>
+                      </Col>
+                      <Col span={12}>
+                        <Form.Item
+                          name="bookAmount"
+                          rules={[
+                            {
+                              required: true,
+                              message: "Số lượng container là bắt buộc",
+                            },
+                            {
+                              type: "number",
+                              min: 0,
+                              max: maxBookAmount,
+                              message: `Số lượng container phải từ 0 đến ${maxBookAmount}`,
+                            },
+                          ]}
+                        >
+                          <CInputNumberLabel
+                            label={
+                              <>
+                                {"Số lượng cntr"}
+                                <span
+                                  style={{ color: "red", marginLeft: "4px" }}
+                                >
+                                  *
+                                </span>
+                              </>
+                            }
+                            defaultValue={0}
+                            min={0}
+                            max={maxBookAmount}
+                            onChange={handleBookAmountChange}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </>
+                  )}
                 </Row>
               </Col>
               <Col span={24}>
@@ -467,9 +677,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             bookingNumber={form.getFieldValue("bookingNumber")}
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
-            onLoadingChange={handleContainerLoadingChange}
-            containerItems={containerItems} // truyền containerItems vào
-            refreshKey={refreshKey}
+            services={containerServices}
           />
         </Modal>
       </>
