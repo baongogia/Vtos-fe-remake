@@ -444,8 +444,8 @@
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
     "paymentMethod": "Hình thức thanh toán",
     "cusType": "Loại khách hàng",
-    "cusCD":"Mã khách hàng",
-    "cusName":"Tên khách hàng",
+    "cusCD": "Mã khách hàng",
+    "cusName": "Tên khách hàng",
     "vatCD": "Mã số thuế",
     "httt": "Loại thanh toán",
     "cre": "Thu ngay",
@@ -459,7 +459,15 @@
     "isOpr": "Hãng khai thác",
     "isEdo": "Dùng EDO",
     "emailDD": "Email (FWD)",
-    "shortName":"Tên viết tắt"
+    "shortName": "Tên viết tắt",
+    "taxcode": "Mã số thuế",
+    "all": "Tất cả",
+    "opr": "Hãng khai thác",
+    "agency": "Đại lý",
+    "owner": "Chủ hàng",
+    "CRE": "Thu ngay",
+    "CAS": "Thu sau",
+    "query": "Nạp dữ liệu"
   },
   "Chassis": {
     "chassisID": "Mã Chassis",

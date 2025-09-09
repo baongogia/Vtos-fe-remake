@@ -445,8 +445,8 @@
     "addRowsPrompt": "Number of rows to add:",
     "paymentMethod": "Payment Method",
     "cusType": "Customer Type",
-    "cusCD":"Customer Code",
-    "cusName":"Customer Name",
+    "cusCD": "Customer Code",
+    "cusName": "Customer Name",
     "vatCD": "Tax Code",
     "httt": "Payment Type",
     "cre": "Collect Immediately",
@@ -460,7 +460,15 @@
     "isOpr": "Operator",
     "isEdo": "Use EDO",
     "emailDD": "Email (FWD)",
-    "shortName": "Abbreviation"
+    "shortName": "Abbreviation",
+    "taxcode": "Tax Code",
+    "all": "All",
+    "opr": "Operator",
+    "agency": "Agency",
+    "owner": "Owner",
+    "CRE": "Collect Immediately",
+    "CAS": "Collect Later",
+    "query": "Load Data"
   },
   "Chassis": {
     "chassisID": "ChassicID",
