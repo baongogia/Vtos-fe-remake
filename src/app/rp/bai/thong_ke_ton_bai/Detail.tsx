@@ -13,7 +13,7 @@ import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
 import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
-import CcheckBox from "@/components/basicUI/CcheckBox";
+// import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -21,7 +21,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import ContReport from "@/components/report/ContReport";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -34,14 +34,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 
 interface FormValues {
-  // blockArea: string,
-  // operationCd: string,
-  // contClass: string,
-  // shipK: string,
-  // carType: string,
-  // contCond: string,
-  // pod: string,
-  // portCd: string,
   dateTime: Date;
   storageDay?: number;
   shipKey?: string;
@@ -59,6 +51,7 @@ interface FormValues {
   contCondition?: string[];
   portCode?: string;
   fpod?: string;
+  receiveDeliveryPort?: string;
 }
 
 interface DetailProps {
@@ -71,14 +64,13 @@ interface DetailProps {
 function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+  // const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const t = useTranslations("YardInventoryStatistics_Detail");
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
   const [totalForm] = Form.useForm();
   const [fullData, setFullData] = useState<any>({ sumCont: {} });
-  // const [filter, setFilter] = useState<any>({});
 
   const fetchDataCus = async (
     dateTime: Date,
@@ -97,12 +89,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     isLocal?: string,
     contCondition?: string[],
     portCode?: string,
-    fpod?: string
+    fpod?: string,
+    receiveDeliveryPort?: string,
   ) => {
-    // if (!shipKey) {
-    //   showWarning(mes("warning.selectShipFirst"));
-    //   return;
-    // }
     try {
       const searchFilter: any = [];
       const res = await getYardInventoryStatisticsDetail(
@@ -123,19 +112,18 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         isLocal,
         contCondition,
         portCode,
-        fpod
+        fpod,
+        receiveDeliveryPort
       );
-      if (res.data && res.data.data.length > 0) {
-        setRowData(res.data.data);
-        setFullData(res.data.sumCont);
-        // showSuccess("Nạp dữ liệu thành công");
+      const allData = res.data.data;
+      setRowData(allData);
+      setFullData(res.data.sumCont);
+
+      if (allData.length === 0) {
+        showWarning(mes("nofind"));
       } else {
-        setRowData([]);
-        setFullData(res.data.sumCont);
-        // showWarning("Không tìm thấy dữ liệu");
-        console.error("🚨 API response is missing data:", res);
+        showSuccess(mes("successs"));
       }
-      console.log("fullData", fullData);
     } catch (error: any) {
       const msg =
         error?.response?.data?.message ??
@@ -159,27 +147,15 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   );
 
   const onFinish = (values: FormValues) => {
+    const contCondition = Array.isArray(values.contCondition)
+      ? values.contCondition
+      : form.getFieldValue("contCondition") ?? [];
+
     const dateTimeFormat = form.getFieldValue("dateTime");
     const dateTime = dateTimeFormat.toISOString();
+    const receiveDeliveryPort = values.fpod;
 
-    const storageDay = values.storageDay;
-    const shipKey = values.shipKey;
-    const block = values.block;
-    const area = values.area;
-    const transist = values.transist;
-    const terminalCode = values.terminalCode;
-    const isoSizeType = values.isoSizeType;
-    const cargoType = values.cargoType;
-    const containerClass = values.containerClass;
-    const operationCode = values.operationCode;
-    const fe = values.fe;
-    const cjModeCode = values.cjModeCode;
-    const isLocal = values.isLocal;
-    const contCondition = values.contCondition;
-    const portCode = values.portCode;
-    const fpod = values.fpod;
-
-    const newFilter = { ...values, dateTime };
+    const newFilter = { ...values, dateTime, contCondition, receiveDeliveryPort, };
     console.log(newFilter);
     if (JSON.stringify(newFilter) !== JSON.stringify(filter)) {
       console.log("🔍 Updating filter:", newFilter);
@@ -187,6 +163,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     } else {
       console.log("🚫 No filter change, skipping update");
     }
+
+    console.log("contConditionForApi", contCondition);
+
 
     totalForm.setFieldsValue({
       sum20f: fullData?.sumCont?.sum20f ?? 0,
@@ -200,25 +179,26 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
       totalWeight: fullData?.sumCont?.totalWeight ?? 0,
     });
 
-    fetchDataCus(
-      dateTime,
-      storageDay,
-      shipKey,
-      block,
-      area,
-      transist,
-      terminalCode,
-      isoSizeType,
-      cargoType,
-      containerClass,
-      operationCode,
-      fe,
-      cjModeCode,
-      isLocal,
-      contCondition,
-      portCode,
-      fpod
-    );
+    // fetchDataCus(
+    //   dateTime,
+    //   storageDay,
+    //   shipKey,
+    //   block,
+    //   area,
+    //   transist,
+    //   terminalCode,
+    //   isoSizeType,
+    //   cargoType,
+    //   containerClass,
+    //   operationCode,
+    //   fe,
+    //   cjModeCode,
+    //   isLocal,
+    //   contCondition,
+    //   portCode,
+    //   fpod,
+    //   receiveDeliveryPort,
+    // );
   };
   let prevFilter = {};
 
@@ -244,7 +224,8 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         filter.isLocal,
         filter.contCondition,
         filter.portCode,
-        filter.fpod
+        filter.fpod,
+        filter.receiveDeliveryPort,
       );
       prevFilter = filter;
     }
@@ -253,85 +234,85 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "cntrNo",
+        field: "containerNo",
         headerName: t("cntrNo"),
-        editable: true,
+        editable: false,
         cellEditorParams: { maxLength: 11 },
       },
-      { field: "oprCD", headerName: t("oprCD"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "sizeIso", headerName: t("sizeIso"), editable: true },
-      { field: "imVoy", headerName: t("imVoy"), editable: true },
-      { field: "exVoy", headerName: t("exVoy"), editable: true },
-      { field: "cntrClass", headerName: t("cntrClass"), editable: true },
-      { field: "cntrStatus", headerName: t("cntrStatus"), editable: true },
-      { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
-      { field: "solution", headerName: t("solution"), editable: true },
-      { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      { field: "loadingPort", headerName: t("loadingPort"), editable: true },
+      { field: "operationCode", headerName: t("oprCD"), editable: false },
+      { field: "localSizeType", headerName: t("size"), editable: false },
+      { field: "isoSizeType", headerName: t("sizeIso"), editable: false },
+      { field: "imVoy", headerName: t("imVoy"), editable: false },
+      { field: "exVoy", headerName: t("exVoy"), editable: false },
+      { field: "containerClass", headerName: t("cntrClass"), editable: false },
+      { field: "cmStatus", headerName: t("cntrStatus"), editable: false },
+      { field: "status", headerName: t("fullEmpty"), editable: false },
+      { field: "cjModeCode", headerName: t("solution"), editable: false },
+      { field: "yardPosition", headerName: t("yardPosition"), editable: false },
+      { field: "portCode", headerName: t("loadingPort"), editable: false },
       {
-        field: "dischargePort",
+        field: "pod",
         headerName: t("dischargePort"),
-        editable: true,
+        editable: false,
       },
       {
-        field: "destinationPort",
+        field: "fpod",
         headerName: t("destinationPort"),
-        editable: true,
+        editable: false,
       },
-      { field: "imYardDate", headerName: t("imYardDate"), editable: true },
-      { field: "exYardDate", headerName: t("exYardDate"), editable: true },
-      { field: "inGateDate", headerName: t("inGateDate"), editable: true },
-      { field: "outGateDate", headerName: t("outGateDate"), editable: true },
+      { field: "dateIn", headerName: t("imYardDate"), editable: false },
+      { field: "dateOut", headerName: t("exYardDate"), editable: false },
+      { field: "timeIn", headerName: t("inGateDate"), editable: false },
+      { field: "timeOut", headerName: t("outGateDate"), editable: false },
       {
-        field: "YardStorageDate",
+        field: "soNgayLuuBai",
         headerName: t("YardStorageDate"),
-        editable: true,
+        editable: false,
       },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cargo", headerName: t("cargo"), editable: true },
-      { field: "weight", headerName: t("weight"), editable: true },
-      { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "owner", headerName: t("owner"), editable: true },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "blNo", headerName: t("blNo"), editable: true },
-      { field: "sealNumber", headerName: t("sealNumber"), editable: true },
-      { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
-      { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
-      { field: "shellStatus", headerName: t("shellStatus"), editable: true },
+      { field: "cargoType", headerName: t("cargoType"), editable: false },
+      { field: "cmdCode", headerName: t("cargo"), editable: false },
+      { field: "cmdWeight", headerName: t("weight"), editable: false },
+      { field: "vgm", headerName: t("vgm"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: false },
+      { field: "class", headerName: t("class"), editable: false },
+      { field: "cusCode", headerName: t("owner"), editable: false },
+      { field: "bookingNo", headerName: t("bookingNo"), editable: false },
+      { field: "blNo", headerName: t("blNo"), editable: false },
+      { field: "sealNo", headerName: t("sealNumber"), editable: false },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: false },
+      { field: "contCondition", headerName: t("shellStatus"), editable: false },
       {
-        field: "liquidationCustomDutiy",
+        field: "thanhLyHaiQuan",
         headerName: t("liquidationCustomDutiy"),
-        editable: true,
+        editable: false,
       },
       {
-        field: "domesticOrForeign",
+        field: "isLocal",
         headerName: t("domesticOrForeign"),
-        editable: true,
+        editable: false,
       },
-      { field: "note", headerName: t("note"), editable: true },
-      { field: "transferPort", headerName: t("transferPort"), editable: true },
-      { field: "deliveryPort", headerName: t("deliveryPort"), editable: true },
-      { field: "commandNo", headerName: t("commandNo"), editable: true },
-      { field: "ventilation", headerName: t("ventilation"), editable: true },
+      { field: "note", headerName: t("note"), editable: false },
+      { field: "transist", headerName: t("transferPort"), editable: false },
+      { field: "terminalCode", headerName: t("deliveryPort"), editable: false },
+      { field: "eirNo", headerName: t("commandNo"), editable: false },
+      { field: "vent", headerName: t("ventilation"), editable: false },
       {
-        field: "dvtVentilation",
+        field: "ventUnit",
         headerName: t("dvtVentilation"),
-        editable: true,
+        editable: false,
       },
-      { field: "internalNote", headerName: t("internalNote"), editable: true },
+      { field: "specialWarnMsg", headerName: t("internalNote"), editable: false },
       {
-        field: "manufactureYear",
+        field: "ageDate",
         headerName: t("manufactureYear"),
-        editable: true,
+        editable: false,
       },
-      { field: "unNo", headerName: t("unNo"), editable: true },
+      { field: "unno", headerName: t("unNo"), editable: false },
       {
-        field: "declarationNum",
+        field: "soToKhaiHangXuat",
         headerName: t("declarationNum"),
-        editable: true,
+        editable: false,
       },
     ],
     [t]
@@ -342,20 +323,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
-  const handleCheckboxChange = (checkedValues: any) => {
-    if (checkedValues.includes("all")) {
-      setSelectedValues([
-        "all",
-        "good",
-        "normal",
-        "minorDamage",
-        "severeDamage",
-      ]);
-    } else {
-      setSelectedValues(checkedValues.filter((value: any) => value !== "all"));
-    }
-  };
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -424,50 +391,50 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                         style={{
                           display: "flex",
                           flexDirection: "column",
-                          // gap: "12px",
                           width: "100%",
                         }}
                       >
-                        <Radio.Group
-                          style={{
-                            display: "flex",
-                            // gap: "12px",
-                            width: "100%",
-                          }}
-                        >
-                          <Form.Item
-                            name=""
-                            style={{ width: "100%", textAlign: "center" }}
+                        {/* radio được quản lý bởi Form (name="dateMode") */}
+                        <Form.Item name="dateMode" initialValue="nowDate" style={{ margin: 0 }}>
+                          <Radio.Group
+                            style={{
+                              display: "flex",
+                              width: "100%",
+                              justifyContent: "space-around",
+                            }}
+                          // nếu muốn làm thêm khi chuyển radio thì xử lý ở onChange:
+                          // onChange={(e) => { if (e.target.value === 'nowDate') form.setFieldsValue({ dateTime: undefined }) }}
                           >
-                            <Radio
-                              value="nowDate"
-                              style={{ width: "max-content" }}
-                            >
+                            <Radio value="nowDate" style={{ width: "max-content" }}>
                               {t("nowDate")}
                             </Radio>
-                          </Form.Item>
-                          <Form.Item
-                            name="dateTime"
-                            style={{ width: "100%", textAlign: "center" }}
-                          >
-                            <Radio
-                              value="dateTime"
-                              style={{ width: "max-content" }}
-                            >
+                            <Radio value="dateTime" style={{ width: "max-content" }}>
                               {t("reportDate")}
                             </Radio>
-                          </Form.Item>
-                        </Radio.Group>
-                        <Form.Item name="dateTime">
-                          <CdatePicker
-                            allowClear
-                            style={{ width: "100%" }}
-                            showTime
-                            format="DD/MM/YYYY HH:mm:ss"
-                          />
+                          </Radio.Group>
+                        </Form.Item>
+
+                        {/* DatePicker sẽ được render lại khi dateMode thay đổi */}
+                        <Form.Item shouldUpdate={(prev, curr) => prev.dateMode !== curr.dateMode} style={{ margin: 0 }}>
+                          {() => {
+                            const mode = form.getFieldValue("dateMode");
+                            const disabled = mode === "nowDate";
+                            return (
+                              <Form.Item name="dateTime" style={{ marginTop: 8 }}>
+                                <CdatePicker
+                                  allowClear
+                                  style={{ width: "100%" }}
+                                  showTime
+                                  format="DD/MM/YYYY HH:mm:ss"
+                                  disabled={disabled}
+                                />
+                              </Form.Item>
+                            );
+                          }}
                         </Form.Item>
                       </div>
                     </Form.Item>
+
                     {/* </div> */}
                     <Col span={12}>
                       <Form.Item name="storageDay">
@@ -527,7 +494,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item name="yard">
+                      <Form.Item name="terminalCode">
                         <CYardSelect
                           label={t("yard")}
                           mode="multiple"
@@ -655,7 +622,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item name="terminalCode">
+                      <Form.Item name="receiveDeliveryPort">
                         <CDeliveryPortSelect
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("deliveryPort")}`}
@@ -692,51 +659,32 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                         }}
                       >
                         <h4>{t("shellStatus")}</h4>
-                        <Form.Item
-                          name="contCondition"
-                          style={{ display: "flex", gap: "12px" }}
-                        >
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
+                        <Form.Item name="contCondition" style={{ display: "flex", gap: "12px", margin: 0 }} initialValue={[]}>
+                          <Checkbox.Group
+                            style={{ display: "flex", gap: "2px" }}
+                            onChange={(checkedValues: string[]) => {
+                              const next = checkedValues.includes("all")
+                                ? ["all", "good", "normal", "minorDamage", "severeDamage"]
+                                : checkedValues.filter((v) => v !== "all");
+                              // cập nhật vào form — Form là nguồn truth
+                              form.setFieldsValue({ contCondition: next });
+                              // optional debug
+                              console.log("contCondition ->", next);
                             }}
                           >
-                            <Checkbox.Group
-                              style={{ display: "flex", gap: "2px" }}
-                              value={selectedValues}
-                              onChange={handleCheckboxChange}
-                            >
-                              <div
-                                style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                <CcheckBox value="all">{t("all")}</CcheckBox>
-                                <CcheckBox value="good">{t("good")}</CcheckBox>
-                                <CcheckBox value="normal">
-                                  {t("normal")}
-                                </CcheckBox>
-                              </div>
-                              <div
-                                style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  gap: "12px",
-                                }}
-                              >
-                                <CcheckBox value="minorDamage">
-                                  {t("minorDamage")}
-                                </CcheckBox>
-                                <CcheckBox value="severeDamage">
-                                  {t("severeDamage")}
-                                </CcheckBox>
-                              </div>
-                            </Checkbox.Group>
-                          </div>
+                            <div style={{ width: "100%", display: "flex", justifyContent: "space-between" }}>
+                              <Checkbox value="all">{t("all")}</Checkbox>
+                              <Checkbox value="good">{t("good")}</Checkbox>
+                              <Checkbox value="normal">{t("normal")}</Checkbox>
+                            </div>
+                            <div style={{ width: "100%", display: "flex", gap: "37px" }}>
+                              <Checkbox value="minorDamage">{t("minorDamage")}</Checkbox>
+                              <Checkbox value="severeDamage">{t("severeDamage")}</Checkbox>
+                            </div>
+                          </Checkbox.Group>
                         </Form.Item>
+
+
                       </div>
                     </Col>
 
@@ -778,7 +726,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   columnDefs={columnDefs}
                   // onCellValueChanged={onCellValueChanged}
                   gridRef={gridRef}
-                  maxRowsVisible={12}
+                  maxRowsVisible={15}
                   // columnFlex={1}
                   showSearch={true}
                   inputSearchProps={{
@@ -795,181 +743,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
             </div>
           </>
         }
-        // content2={
-        //   <Form
-        //     style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-        //     form={totalForm}
-        //   >
-        //     <div
-        //       className=""
-        //       style={{
-        //         display: "flex",
-        //         justifyContent: "space-between",
-        //         gap: "16px",
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           display: "flex",
-        //           flexDirection: "column",
-        //           alignItems: "center",
-        //           gap: "16px",
-        //         }}
-        //       >
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>20F:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum20f" initialValue={0} noStyle>
-        //                 {fullData?.sumCont?.sum20f || 22}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>20E:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum20e" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("sum20e") || 22}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //       </div>
-        //       <div
-        //         style={{
-        //           display: "flex",
-        //           flexDirection: "column",
-        //           alignItems: "center",
-        //           gap: "16px",
-        //         }}
-        //       >
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>40F:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum40f" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("sum40f") || 22}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>40E:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum40e" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("sum40e") || 0}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //       </div>
-        //       <div
-        //         style={{
-        //           display: "flex",
-        //           flexDirection: "column",
-        //           alignItems: "center",
-        //           gap: "16px",
-        //         }}
-        //       >
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>45F:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum45f" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("sum45f") || 0}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>45E:</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="sum45e" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("sum45e") || 0}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //       </div>
-        //       <div
-        //         style={{
-        //           display: "flex",
-        //           flexDirection: "column",
-        //           alignItems: "end",
-        //           justifyContent: "flex-start",
-        //           textAlign: "left",
-        //           gap: "16px",
-        //         }}
-        //       >
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>{t("totalcont")}</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item
-        //                 name="totalContainers"
-        //                 initialValue={0}
-        //                 noStyle
-        //               >
-        //                 {totalForm.getFieldValue("totalContainers") || 0}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //         <div style={{ display: "flex", gap: "12px" }}>
-        //           <span>
-        //             <b>{t("totalteu")}</b>
-        //           </span>
-        //           <span>
-        //             <b>
-        //               <Form.Item name="totalTeu" initialValue={0} noStyle>
-        //                 {totalForm.getFieldValue("totalTeu") || 0}
-        //               </Form.Item>
-        //             </b>
-        //           </span>
-        //         </div>
-        //       </div>
-        //     </div>
-        //     <div
-        //       style={{
-        //         display: "flex",
-        //         justifyContent: "center",
-        //         gap: "2px",
-        //       }}
-        //       className=""
-        //     >
-        //       <div style={{ display: "flex", gap: "12px" }}>
-        //         <span>
-        //           <b>{t("totalweight")}</b>
-        //         </span>
-        //         <span>
-        //           <b>
-        //             <Form.Item name="totalWeight" initialValue={0} noStyle>
-        //               {totalForm.getFieldValue("totalWeight") || 0}
-        //             </Form.Item>
-        //           </b>
-        //         </span>
-        //       </div>
-        //     </div>
-        //   </Form>
-        // }
       />
     </div>
   );

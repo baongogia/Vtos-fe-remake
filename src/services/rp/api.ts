@@ -183,16 +183,17 @@ export const getYardInventoryStatisticsDetail = (
   fe?: string,
   cjModeCode?: string,
   isLocal?: string,
-  contCondition?: string | string[],
+  contCondition?: string[],
   portCode?: string,
-  fpod?: string
+  fpod?: string,
+  receiveDeliveryPort?: string,
 ) => {
   const queryString = filterQueryString(searchFilter);
-  const params: string[] = [];
-  const push = (key: string, value: any) => {
-    if (value === undefined || value === null || value === "") return;
-    params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
-  };
+  // const params: string[] = [];
+  // const push = (key: string, value: any) => {
+  //   if (value === undefined || value === null || value === "") return;
+  //   params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  // };
   let url = `/v1/report/thong-ke-ton-bai/detail${queryString}`;
   if (dateTime !== undefined) {
     url += `&dateTime=${dateTime}`;
@@ -243,25 +244,32 @@ export const getYardInventoryStatisticsDetail = (
   //     (url ? "&" : "") +
   //     contCondition.map((id) => `contCondition=${id}`).join("&");
   // }
-  if (contCondition !== undefined && contCondition !== null) {
-    if (Array.isArray(contCondition)) {
-      contCondition.forEach((j) => push("contCondition", j));
-    } else if (typeof contCondition === "string") {
-      // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
-      contCondition
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .forEach((j) => push("contCondition", j));
-    } else {
-      push("contCondition", contCondition);
-    }
+  // if (contCondition !== undefined && contCondition !== null) {
+  //   if (Array.isArray(contCondition)) {
+  //     contCondition.forEach((j) => push("contCondition", j));
+  //   } else if (typeof contCondition === "string") {
+  //     // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
+  //     contCondition
+  //       .split(",")
+  //       .map((s) => s.trim())
+  //       .filter(Boolean)
+  //       .forEach((j) => push("contCondition", j));
+  //   } else {
+  //     push("contCondition", contCondition);
+  //   }
+  // }
+  if (contCondition !== undefined && contCondition.length > 0) {
+    url +=
+      (url ? "&" : "") + contCondition.map((id) => `contCondition=${id}`).join("&");
   }
   if (portCode !== undefined) {
     url += `&portCode=${portCode}`;
   }
   if (fpod !== undefined) {
     url += `&fpod=${fpod}`;
+  }
+  if (receiveDeliveryPort !== undefined) {
+    url += `&receiveDeliveryPort=${receiveDeliveryPort}`;
   }
   return api.get(url);
 };
@@ -944,7 +952,7 @@ export const getContainerThroughputReportOwnerVessel = (
 
 // Sản lượng cơ giới
 export const getMechanicalEquipment_Detail = (
-  searchFilter: SearchFilter[] = [],
+  // searchFilter: SearchFilter[] = [],
   timeCriteria: string,
   fromDate: string,
   toDate: string,
@@ -957,13 +965,13 @@ export const getMechanicalEquipment_Detail = (
   containerClass?: string[],
   shipKey?: string
 ) => {
-  const queryString = filterQueryString(searchFilter);
+  // const queryString = filterQueryString(searchFilter);
   const params: string[] = [];
   const push = (key: string, value: any) => {
     if (value === undefined || value === null || value === "") return;
     params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
   };
-  let url = `/v1/report/san-luong-co-gioi/detail${queryString}`;
+  let url = `/v1/report/san-luong-co-gioi/detail?`;
   url += `timeCriteria=${timeCriteria}`;
   url += `&fromDate=${fromDate}`;
   url += `&toDate=${toDate}`;
@@ -1006,7 +1014,7 @@ export const getMechanicalEquipment_Detail = (
 };
 
 export const getMechanicalEquipment_Total = (
-  searchFilter: SearchFilter[] = [],
+  // searchFilter: SearchFilter[] = [],
   timeCriteria: string,
   fromDate: string,
   toDate: string,
@@ -1019,13 +1027,133 @@ export const getMechanicalEquipment_Total = (
   containerClass?: string[],
   shipKey?: string
 ) => {
-  const queryString = filterQueryString(searchFilter);
+  // const queryString = filterQueryString(searchFilter);
   const params: string[] = [];
   const push = (key: string, value: any) => {
     if (value === undefined || value === null || value === "") return;
     params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
   };
-  let url = `/v1/report/san-luong-co-gioi${queryString}`;
+  let url = `/v1/report/san-luong-co-gioi?`;
+  url += `timeCriteria=${timeCriteria}`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  url += `&mechanicalType=${mechanicalType}`;
+  if (mechanicalValue) {
+    url += `&mechanicalValue=${mechanicalValue}`;
+  }
+  if (shift) {
+    url += `&shift=${shift}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (workerCode) {
+    url += `&workerCode=${workerCode}`;
+  }
+  if (jobType !== undefined && jobType !== null) {
+    if (Array.isArray(jobType)) {
+      jobType.forEach((j) => push("jobType", j));
+    } else if (typeof jobType === "string") {
+      // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
+      jobType
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((j) => push("jobType", j));
+    } else {
+      push("jobType", jobType);
+    }
+  }
+  if (containerClass !== undefined && containerClass.length > 0) {
+    url +=
+      (url ? "&" : "") +
+      containerClass.map((id) => `containerClass=${id}`).join("&");
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const getMechanicalEquipment_TotalStaff = (
+  timeCriteria: string,
+  fromDate: string,
+  toDate: string,
+  mechanicalType: string,
+  mechanicalValue?: string,
+  shift?: string,
+  cntrNo?: string,
+  workerCode?: string,
+  jobType?: string | string[],
+  containerClass?: string[],
+  shipKey?: string
+) => {
+  const params: string[] = [];
+  const push = (key: string, value: any) => {
+    if (value === undefined || value === null || value === "") return;
+    params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  };
+  let url = `/v1/report/san-luong-co-gioi/summary-by-staff?`;
+  url += `timeCriteria=${timeCriteria}`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  url += `&mechanicalType=${mechanicalType}`;
+  if (mechanicalValue) {
+    url += `&mechanicalValue=${mechanicalValue}`;
+  }
+  if (shift) {
+    url += `&shift=${shift}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (workerCode) {
+    url += `&workerCode=${workerCode}`;
+  }
+  if (jobType !== undefined && jobType !== null) {
+    if (Array.isArray(jobType)) {
+      jobType.forEach((j) => push("jobType", j));
+    } else if (typeof jobType === "string") {
+      // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
+      jobType
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((j) => push("jobType", j));
+    } else {
+      push("jobType", jobType);
+    }
+  }
+  if (containerClass !== undefined && containerClass.length > 0) {
+    url +=
+      (url ? "&" : "") +
+      containerClass.map((id) => `containerClass=${id}`).join("&");
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const getMechanicalEquipment_TotalWork = (
+  timeCriteria: string,
+  fromDate: string,
+  toDate: string,
+  mechanicalType: string,
+  mechanicalValue?: string,
+  shift?: string,
+  cntrNo?: string,
+  workerCode?: string,
+  jobType?: string | string[],
+  containerClass?: string[],
+  shipKey?: string
+) => {
+  const params: string[] = [];
+  const push = (key: string, value: any) => {
+    if (value === undefined || value === null || value === "") return;
+    params.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  };
+  let url = `/v1/report/san-luong-co-gioi/summary-by-job-type?`;
   url += `timeCriteria=${timeCriteria}`;
   url += `&fromDate=${fromDate}`;
   url += `&toDate=${toDate}`;

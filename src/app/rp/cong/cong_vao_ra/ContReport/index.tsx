@@ -14,10 +14,10 @@ interface ContReportProps {
     sum45f?: number;
     sum45e?: number;
     sum45r?: number;
-    sum20frf: number;
-    sum20erf: number;
-    sum40erf: number;
-    sum40frf: number;
+    sum20frf?: number;
+    sum20erf?: number;
+    sum40erf?: number;
+    sum40frf?: number;
     totalContainers?: number;
     totalTeu?: number;
     totalWeight?: number;

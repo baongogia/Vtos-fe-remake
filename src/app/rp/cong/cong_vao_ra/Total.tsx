@@ -2,7 +2,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Tooltip, Legend, ResponsiveContainer, PieChart, Pie } from "recharts";
+import { Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { useTranslations } from "next-intl";
@@ -10,15 +10,20 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { getGateInOut_Total } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { SumCont } from "./page";
+import ContReport from "./ContReport";
+
 
 function Total({
   filter,
   onSubmit,
   activeTabKey,
+  fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
+  fullData?: SumCont;
 }) {
   const t = useTranslations("GateInOut");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
@@ -29,7 +34,7 @@ function Total({
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("operator"), field: "hangKhaiThac" },
+      { headerName: t("operator"), field: "oprCD" },
       {
         headerName: t("enterGateOrBarge"),
         children: [
@@ -50,9 +55,9 @@ function Total({
       {
         headerName: t("exitGateOrBarge"),
         children: [
-          { headerName: "20E", field: "_20fo" },
-          { headerName: "40DC E", field: "_40fo_dc" },
-          { headerName: "40HC E", field: "_40fo_hc" },
+          { headerName: "20F", field: "_20fo" },
+          { headerName: "40DC F", field: "_40fo_dc" },
+          { headerName: "40HC F", field: "_40fo_hc" },
           { headerName: "45F", field: "_45fo" },
           { headerName: "20E", field: "_20eo" },
           { headerName: "40DC E", field: "_40eo_dc" },
@@ -60,8 +65,8 @@ function Total({
           { headerName: "45E", field: "_45eo" },
           { headerName: "20Ref", field: "_20foref" },
           { headerName: "40Ref", field: "_40foref" },
-          { headerName: t("unit"), field: "uniti" },
-          { headerName: t("TEUS"), field: "teusi" },
+          { headerName: t("unit"), field: "unito" },
+          { headerName: t("TEUS"), field: "teuso" },
         ],
       },
       {
@@ -80,7 +85,7 @@ function Total({
       showWarning(t("pleaseSelectDate"));
       return;
     }
-  
+
     try {
       const response = await getGateInOut_Total(
         filter.timeIn,
@@ -103,16 +108,14 @@ function Total({
         filter.chkStuffUnStuff,
         filter.shipKey,
       );
-  
-      let allData = response?.data?.data;
-      
-      // Nếu không phải mảng, gán giá trị mặc định là []
+
+      let allData = response?.data;
       if (!Array.isArray(allData)) {
         allData = [];
       }
-  
+
       setRowData(allData);
-  
+
       if (allData.length === 0) {
         showWarning(mes("nofind"));
       } else {
@@ -121,47 +124,52 @@ function Total({
     } catch (error: any) {
       showError(error.response?.data?.message || "Lỗi không xác định");
     }
-  }, [filter, mes]);
+  }, [filter, mes, t]);
 
-  
   useEffect(() => {
     if (onSubmit > 0 && activeTabKey === "2") {
       fetchData();
     }
   }, [onSubmit, fetchData, activeTabKey]);
 
+  // safe number conversion
+  const safeNum = (v: any) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
 
+  // compute totals reliably using numbers
   const totals = Array.isArray(rowData) && rowData.length > 0
-  ? rowData.reduce(
+    ? rowData.reduce(
       (acc, curr) => ({
-        _20fi: acc._20fi + (curr._20fi || 0),
-        _40fi_dc: acc._40fi_dc + (curr._40fi_dc || 0),
-        _40fi_hc: acc._40fi_hc + (curr._40fi_hc || 0),
-        _45fi: acc._45fi + (curr._45fi || 0),
-        _20ei: acc._20ei + (curr._20ei || 0),
-        _40ei_dc: acc._40ei_dc + (curr._40ei_dc || 0),
-        _40ei_hc: acc._40ei_hc + (curr._40ei_hc || 0),
-        _45ei: acc._45ei + (curr._45ei || 0),
-        _20firef: acc._20firef + (curr._20firef || 0),
-        _40firef: acc._40firef + (curr._40firef || 0),
-        uniti: acc.uniti + (curr.uniti || 0),
-        teusi: acc.teusi + (curr.teusi || 0),
+        _20fi: acc._20fi + safeNum(curr._20fi),
+        _40fi_dc: acc._40fi_dc + safeNum(curr._40fi_dc),
+        _40fi_hc: acc._40fi_hc + safeNum(curr._40fi_hc),
+        _45fi: acc._45fi + safeNum(curr._45fi),
+        _20ei: acc._20ei + safeNum(curr._20ei),
+        _40ei_dc: acc._40ei_dc + safeNum(curr._40ei_dc),
+        _40ei_hc: acc._40ei_hc + safeNum(curr._40ei_hc),
+        _45ei: acc._45ei + safeNum(curr._45ei),
+        _20firef: acc._20firef + safeNum(curr._20firef),
+        _40firef: acc._40firef + safeNum(curr._40firef),
+        uniti: acc.uniti + safeNum(curr.uniti),
+        teusi: acc.teusi + safeNum(curr.teusi),
 
-        _20fo: acc._20fo + (curr._20fo || 0),
-        _40fo_dc: acc._40fo_dc + (curr._40fo_dc || 0),
-        _40fo_hc: acc._40fo_hc + (curr._40fo_hc || 0),
-        _45fo: acc._45fo + (curr._45fo || 0),
-        _20eo: acc._20eo + (curr._20eo || 0),
-        _40eo_dc: acc._40eo_dc + (curr._40eo_dc || 0),
-        _40eo_hc: acc._40eo_hc + (curr._40eo_hc || 0),
-        _45eo: acc._45eo + (curr._45eo || 0),
-        _20foref: acc._20foref + (curr._20foref || 0),
-        _40foref: acc._40foref + (curr._40foref || 0),
-        unito: acc.unito + (curr.unito || 0),
-        teuso: acc.teuso + (curr.teuso || 0),
+        _20fo: acc._20fo + safeNum(curr._20fo),
+        _40fo_dc: acc._40fo_dc + safeNum(curr._40fo_dc),
+        _40fo_hc: acc._40fo_hc + safeNum(curr._40fo_hc),
+        _45fo: acc._45fo + safeNum(curr._45fo),
+        _20eo: acc._20eo + safeNum(curr._20eo),
+        _40eo_dc: acc._40eo_dc + safeNum(curr._40eo_dc),
+        _40eo_hc: acc._40eo_hc + safeNum(curr._40eo_hc),
+        _45eo: acc._45eo + safeNum(curr._45eo),
+        _20foref: acc._20foref + safeNum(curr._20foref),
+        _40foref: acc._40foref + safeNum(curr._40foref),
+        unito: acc.unito + safeNum(curr.unito),
+        teuso: acc.teuso + safeNum(curr.teuso),
 
-        unitio: acc.unitio + (curr.unitio || 0),
-        teusio: acc.teusio + (curr.teusio || 0),
+        unitio: acc.unitio + safeNum(curr.unitio),
+        teusio: acc.teusio + safeNum(curr.teusio),
       }),
       {
         _20fi: 0,
@@ -194,7 +202,7 @@ function Total({
         teusio: 0,
       }
     )
-  : {
+    : {
       _20fi: 0,
       _40fi_dc: 0,
       _40fi_hc: 0,
@@ -225,40 +233,34 @@ function Total({
       teusio: 0,
     };
 
-  const rowDataWithTotal = [
-  ...rowData,
-  {
-    hangKhaiThac: "Tổng",
-    ...totals,
-  },
-];
+  const totalItem = rowData.filter((item) => item.oprCD !== "Tổng");
+  const pinnedBottomRowData = useMemo(() => rowData.filter((row) => row.oprCD === "Tổng"), [rowData]);
 
+  // Prepare pie data with simple HEX fills (reliable)
+  const pieChartData = {
+    vaoCong: [
+      { name: "20F", value: safeNum(totals._20fi), fill: "#8884d8" },
+      { name: "40DC", value: safeNum(totals._40fi_dc), fill: "#82ca9d" },
+      { name: "40HC", value: safeNum(totals._40fi_hc), fill: "#ffc658" },
+      { name: "45F", value: safeNum(totals._45fi), fill: "#ff8042" },
+      { name: "20Ref", value: safeNum(totals._20firef), fill: "#8dd1e1" },
+      { name: "40Ref", value: safeNum(totals._40firef), fill: "#a4de6c" },
+    ],
+    raCong: [
+      { name: "20F", value: safeNum(totals._20fo), fill: "#8884d8" },
+      { name: "40DC", value: safeNum(totals._40fo_dc), fill: "#82ca9d" },
+      { name: "40HC", value: safeNum(totals._40fo_hc), fill: "#ffc658" },
+      { name: "45F", value: safeNum(totals._45fo), fill: "#ff8042" },
+      { name: "20Ref", value: safeNum(totals._20foref), fill: "#8dd1e1" },
+      { name: "40Ref", value: safeNum(totals._40foref), fill: "#a4de6c" },
+    ],
+    tongTEUSUnit: [
+      { name: "Tổng Unit", value: safeNum(totals.unitio), fill: "#FFA07A" },
+      { name: "Tổng TEUS", value: safeNum(totals.teusio), fill: "#20B2AA" },
+    ],
+  };
 
-const pieChartData = {
-  vaoCong: [
-    { name: "20F", value: totals._20fi, fill: "url(#gradientF20)" },
-    { name: "40DC", value: totals._40fi_dc, fill: "url(#gradient40DC)" },
-    { name: "40HC", value: totals._40fi_hc, fill: "url(#gradient40HC)" },
-    { name: "45F", value: totals._45fi, fill: "url(#gradient45F)" },
-    { name: "20Ref", value: totals._20firef, fill: "url(#gradient20Ref)" },
-    { name: "40Ref", value: totals._40firef, fill: "url(#gradient40Ref)" },
-  ],
-  raCong: [
-    { name: "20E", value: totals._20eo, fill: "url(#gradientF20)" },
-    { name: "40DC", value: totals._40eo_dc, fill: "url(#gradient40DC)" },
-    { name: "40HC", value: totals._40eo_hc, fill: "url(#gradient40HC)" },
-    { name: "45E", value: totals._45eo, fill: "url(#gradient45F)" },
-    { name: "20Ref", value: totals._20foref, fill: "url(#gradient20Ref)" },
-    { name: "40Ref", value: totals._40foref, fill: "url(#gradient40Ref)" },
-  ],
-  tongTEUSUnit: [
-    { name: "Tổng Unit", value: totals.unitio, fill: "url(#gradientUnit)" },
-    { name: "Tổng TEUS", value: totals.teusio, fill: "url(#gradientTEUS)" },
-  ],
-};
-
-  
-  const renderPieChart = (data: any, title: any) => (
+  const renderPieChart = (data: any[], title: string) => (
     <div style={{ width: "50%" }}>
       <ResponsiveContainer width="100%" height={350}>
         <PieChart>
@@ -270,7 +272,11 @@ const pieChartData = {
             outerRadius={120}
             stroke="#fff"
             label
-          />
+          >
+            {data.map((entry: any, idx: number) => (
+              <Cell key={`cell-${idx}`} fill={entry.fill} />
+            ))}
+          </Pie>
           <Tooltip />
           <Legend />
         </PieChart>
@@ -281,70 +287,65 @@ const pieChartData = {
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
   }, [t]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
-  if (!isClient) {
-    return null; // Tránh render trên server
-  }
+  if (!isClient) return null;
 
   return (
     <>
       {toggleViewMode === "chart" && Array.isArray(rowData) && rowData.length > 0 ? (
         <div style={{ position: "relative" }}>
-          {/* Chart */}
           <div style={{ display: "flex" }}>
-      {renderPieChart(pieChartData.vaoCong, "Vào Cổng")}
-      {renderPieChart(pieChartData.raCong, "Ra Cổng")}
-    </div>
-
-          {/* Biểu đồ Tổng TEUS và Unit */}
-          <div style={{ width: "100%" }}>
-      {renderPieChart(pieChartData.tongTEUSUnit, "Tổng Unit và TEUS")}
-    </div>
+            {renderPieChart(pieChartData.vaoCong, "Vào Cổng")}
+            {renderPieChart(pieChartData.raCong, "Ra Cổng")}
+          </div>
+          <div style={{ width: "100%", marginTop: 8 }}>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              {renderPieChart(pieChartData.tongTEUSUnit, "Tổng Unit và TEUS")}
+            </div>
+          </div>
         </div>
       ) : toggleViewMode === "doc" ? (
-        // Table
-        <AgGridComponent
-          rowData={rowDataWithTotal}
-          columnDefs={columnDefs}
-          maxRowsVisible={12}
-          columnFlex={0}
-          gridRef={gridRef}
-        />
+        <>
+          <AgGridComponent
+            rowData={totalItem}
+            columnDefs={columnDefs}
+            maxRowsVisible={12}
+            columnFlex={0}
+            gridRef={gridRef}
+            showSearch={true}
+            pinnedBottomRowData={pinnedBottomRowData}
+          />
+          <ContReport fullData={fullData} hiddenItems={["20r", "40r", "45r"]} />
+        </>
       ) : null}
-      {/* ToggleButton */}
+
       <div className="toggle-button-container">
         <div className="toggle-button gd">
           <div className="btn btn-rect" id="custom-switch">
             <input
               onClick={() => {
                 const newMode = toggleViewMode === "chart" ? "doc" : "chart";
-                console.log("Changing mode to: ", newMode);
                 setToggleViewMode(newMode);
               }}
               type="checkbox"
               className="checkbox"
             />
             <div className="knob">
-              <span>
-                {toggleViewMode === "chart" ? (
-                  <FaChartBar color="white" />
-                ) : (
-                  <GrDocumentText color="white" />
-                )}
-              </span>
+              <span>{toggleViewMode === "chart" ? <FaChartBar color="white" /> : <GrDocumentText color="white" />}</span>
             </div>
-            <div className="btn-bg"></div>
+            <div className="btn-bg" />
           </div>
         </div>
       </div>
     </>
   );
 }
+
 export default Total;

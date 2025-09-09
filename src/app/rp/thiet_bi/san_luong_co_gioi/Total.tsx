@@ -20,23 +20,24 @@ import { getMechanicalEquipment_Total } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
 import dayjs from "dayjs";
+import { SumCont } from "./page";
 function Total({
   filter,
   onSubmit,
   activeTabKey,
-  // setFullData,
+  fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  // setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
+  fullData?: SumCont;
 }) {
   const t = useTranslations("Output");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
-  const [fullData, setFullData] = useState<any>({ sumCont: {} });
+  // const [fullData, setFullData] = useState<any>({ sumCont: {} });
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
@@ -57,9 +58,9 @@ function Total({
           filter.containerClass,
           filter.shipKey
         );
-        const allData = response.data.data;
+        const allData = response.data;
         setRowData(allData);
-        setFullData(response.data.sumCont);
+        // setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
           showWarning(mes("nofind"));
@@ -413,80 +414,51 @@ function Total({
     },
   ];
 
-  const totalItem = rowData.filter((item) => item.thietbi !== "TỔNG");
+  const totalItem = rowData.filter((item) => item.thietBi !== "Tổng");
 
   const pinnedBottomRowData = useMemo(() => {
-    // Lọc dữ liệu có "thietbi" = "TỔNG" để pin vào đầu bảng
-    return rowData.filter((row) => row.thietbi === "TỔNG");
+    // Lọc dữ liệu có "thietbi" = "Tổng" để pin vào đầu bảng
+    return rowData.filter((row) => row.thietBi === "Tổng");
   }, [rowData]);
-  const convertData = (data: any) => {
-    const result = [
-      {
-        name: "Nhập tàu",
-        f20: data[0].iSf20,
-        f40: data[0].iSf40,
-        e20: data[0].iSe20,
-        e40: data[0].iSe40,
-      },
-      {
-        name: "Xuất tàu",
-        f20: data[0].eSf20,
-        f40: data[0].eSf40,
-        e20: data[0].eSe20,
-        e40: data[0].eSe40,
-      },
-      {
-        name: "Nhập Bãi",
-        f20: data[0].iYf20,
-        f40: data[0].iYf40,
-        e20: data[0].iYe20,
-        e40: data[0].iYe40,
-      },
-      {
-        name: "Xuất Bãi",
-        f20: data[0].eYf20,
-        f40: data[0].eYf40,
-        e20: data[0].eYe20,
-        e40: data[0].eYe40,
-      },
-      {
-        name: "Pv rút ruột",
-        f20: data[0].pGf20,
-        f40: data[0].pGf40,
-        e20: data[0].pGe20,
-        e40: data[0].pGe40,
-      },
-      {
-        name: "PV đóng hàng",
-        f20: data[0].pSf20,
-        f40: data[0].pSf40,
-        e20: data[0].pSe20,
-        e40: data[0].pSe40,
-      },
-      {
-        name: "Dọn dẹp",
-        f20: data[0].cf20,
-        f40: data[0].cf40,
-        e20: data[0].ce20,
-        e40: data[0].ce40,
-      },
-      {
-        name: "Chuyển giao",
-        f20: data[0].tFf20,
-        f40: data[0].tFf40,
-        e20: data[0].tFe20,
-        e40: data[0].tFe40,
-      },
-      {
-        name: "Kiểm hóa/Hun trùng/Giám định",
-        f20: data[0].iDEf20,
-        f40: data[0].iDEf40,
-        e20: data[0].iDEe20,
-        e40: data[0].iDEe40,
-      },
-    ];
 
-    return result;
+  const safeNum = (v: any) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const convertDataFromSingleRow = (row: any) => {
+    if (!row) return [];
+    return [
+      { name: "Nhập tàu", f20: safeNum(row.df2f), f40: safeNum(row.df4f), e20: safeNum(row.df2e), e40: safeNum(row.df4e) },
+      { name: "Xuất tàu", f20: safeNum(row.lo2f), f40: safeNum(row.lo4f), e20: safeNum(row.lo2e), e40: safeNum(row.lo4e) },
+      { name: "Nhập Bãi", f20: safeNum(row.gf2f), f40: safeNum(row.gf4f), e20: safeNum(row.gf2e), e40: safeNum(row.gf4e) },
+      { name: "Xuất Bãi", f20: safeNum(row.go2f), f40: safeNum(row.go4f), e20: safeNum(row.go2e), e40: safeNum(row.go4e) },
+      { name: "Pv rút ruột", f20: safeNum(row.rr2f), f40: safeNum(row.rr4f), e20: safeNum(row.rr2e), e40: safeNum(row.rr4e) },
+      { name: "PV đóng hàng", f20: safeNum(row.dh2f), f40: safeNum(row.dh4f), e20: safeNum(row.dh2e), e40: safeNum(row.dh4e) },
+      { name: "Dọn dẹp", f20: safeNum(row.dd2f), f40: safeNum(row.dd4f), e20: safeNum(row.dd2e), e40: safeNum(row.dd4e) },
+      { name: "Chuyển giao", f20: safeNum(row.dc2f), f40: safeNum(row.dc4f), e20: safeNum(row.dc2e), e40: safeNum(row.dc4e) },
+      { name: "Kiểm hóa/Hun trùng/Giám định", f20: safeNum(row.kh2f), f40: safeNum(row.kh4f), e20: safeNum(row.kh2e), e40: safeNum(row.kh4e) },
+    ];
+  };
+
+  const makeTotalRowFromRowData = (rows: any[]) => {
+    if (!rows || rows.length === 0) return undefined;
+    const keys = [
+      "df2f", "df4f", "df2e", "df4e",
+      "lo2f", "lo4f", "lo2e", "lo4e",
+      "gf2f", "gf4f", "gf2e", "gf4e",
+      "go2f", "go4f", "go2e", "go4e",
+      "rr2f", "rr4f", "rr2e", "rr4e",
+      "dh2f", "dh4f", "dh2e", "dh4e",
+      "dd2f", "dd4f", "dd2e", "dd4e",
+      "dc2f", "dc4f", "dc2e", "dc4e",
+      "kh2f", "kh4f", "kh2e", "kh4e",
+    ];
+    const total: any = {};
+    keys.forEach(k => {
+      total[k] = rows.reduce((s, r) => s + safeNum(r?.[k]), 0);
+    });
+    return total;
   };
 
   useEffect(() => {
@@ -502,18 +474,24 @@ function Total({
     );
   }, []);
 
-  const data = convertData(pinnedBottomRowData);
+  let chartData: any[] = [];
+  if (pinnedBottomRowData && pinnedBottomRowData.length > 0) {
+    chartData = convertDataFromSingleRow(pinnedBottomRowData[0]);
+  } else if (fullData && Object.keys(fullData).length > 0) {
+    // Nếu fullData chứa tổng (response.data.sumCont), dùng nó
+    chartData = convertDataFromSingleRow(fullData);
+  } else {
+    const totalRow = makeTotalRowFromRowData(rowData);
+    chartData = convertDataFromSingleRow(totalRow);
+  }
+
   return (
     <>
       {toggleViewMode === "chart" ? (
-        <>
-          <div style={{ position: "relative" }}>
-            {/* Chart */}
+        <div style={{ position: "relative" }}>
+          {chartData && chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={700}>
-              <BarChart
-                data={data}
-                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-              >
+              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
@@ -525,8 +503,10 @@ function Total({
                 <Bar dataKey="e40" fill="#ff8042" />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-        </>
+          ) : (
+            <div style={{ padding: 24, textAlign: "center" }}>{t("noDataToShow") || "Không có dữ liệu để hiển thị"}</div>
+          )}
+        </div>
       ) : toggleViewMode === "doc" ? (
         <>
           <AgGridComponent
@@ -553,7 +533,7 @@ function Total({
               }
               return "";
             }}
-            showSearch={false}
+            showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
               placeholder: ("Tìm kiếm..."),
