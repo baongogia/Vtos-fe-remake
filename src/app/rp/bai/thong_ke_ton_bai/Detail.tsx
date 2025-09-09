@@ -1,43 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CareaMultiSelect from "@/components/basicUI/CapiSelect/AreaMultiSelect";
+import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect";
+import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
+import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
+import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import ContReport from "@/components/report/ContReport";
+import { showError } from "@/hooks/useNotification";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Radio, Row, Tooltip } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
-import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
-import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
-import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
-import CareaMultiSelect from "@/components/basicUI/CapiSelect/AreaMultiSelect";
-import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect";
-import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
-import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
-import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
-import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { showError } from "@/hooks/useNotification";
-import ContReport from "@/components/report/ContReport";
-import dayjs from "dayjs";
-import Cselect from "@/components/basicUI/Cselect";
 
 interface FormValues {
   // blockArea: string,
@@ -131,13 +125,16 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         portCode,
         fpod
       );
-      if (res.data && res.data.data) {
+      if (res.data && res.data.data.length > 0) {
         setRowData(res.data.data);
+        setFullData(res.data.sumCont);
+        // showSuccess("Nạp dữ liệu thành công");
       } else {
+        setRowData([]);
+        setFullData(res.data.sumCont);
+        // showWarning("Không tìm thấy dữ liệu");
         console.error("🚨 API response is missing data:", res);
       }
-
-      setFullData(res.data.sumCont);
       console.log("fullData", fullData);
     } catch (error: any) {
       const msg =
@@ -150,16 +147,20 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   };
 
   const handleSelectShip = useCallback(
-    (selectedShip: dtoVesselSchedule) => {
-      console.log("🔍 handleSelectShip called with:", selectedShip);
-      form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    (selectedShip: dtoVesselSchedule | null) => {
+      if (selectedShip) {
+        form.setFieldsValue({ shipKey: selectedShip.shipKey });
+      } else {
+        // Clear shipKey when ship is cleared
+        form.setFieldsValue({ shipKey: undefined });
+      }
     },
     [form]
   );
 
   const onFinish = (values: FormValues) => {
     const dateTimeFormat = form.getFieldValue("dateTime");
-    const dateTime = dateTimeFormat.toISOString();;
+    const dateTime = dateTimeFormat.toISOString();
 
     const storageDay = values.storageDay;
     const shipKey = values.shipKey;
@@ -405,7 +406,6 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                     dateTime: dayjs(),
                   }}
                 >
-
                   {/* <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}> */}
                   <Row
                     style={{ display: "flex", justifyContent: "center" }}
@@ -479,7 +479,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                     </Col>
                     <Col span={12}>
                       <Form.Item name="shipKey">
-                        <InputShip onSelectShip={handleSelectShip} />
+                        <InputShip onSelectShip={handleSelectShip} allowClear />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
@@ -488,17 +488,17 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                           className="full"
                           label={t("solution")}
                           options={[
-                            { value: null, label: t("all"), },
-                            { value: "LAYN", label: t("layNguyen"), },
-                            { value: "NGTH", label: t("nhapGiaoThang"), },
-                            { value: "HBAI", label: t("haBai"), },
-                            { value: "XGTH", label: t("xuatGiaoThang"), },
-                            { value: "CAPR", label: t("capRong"), },
-                            { value: "TRAR", label: t("traRong"), },
-                            { value: "CTAU", label: t("chuyenTau"), },
-                            { value: "LURO", label: t("luuRong"), },
-                            { value: "NTAU", label: t("nhapTau"), },
-                            { value: "XTAU", label: t("xuatTau"), },
+                            { value: null, label: t("all") },
+                            { value: "LAYN", label: t("layNguyen") },
+                            { value: "NGTH", label: t("nhapGiaoThang") },
+                            { value: "HBAI", label: t("haBai") },
+                            { value: "XGTH", label: t("xuatGiaoThang") },
+                            { value: "CAPR", label: t("capRong") },
+                            { value: "TRAR", label: t("traRong") },
+                            { value: "CTAU", label: t("chuyenTau") },
+                            { value: "LURO", label: t("luuRong") },
+                            { value: "NTAU", label: t("nhapTau") },
+                            { value: "XTAU", label: t("xuatTau") },
                           ]}
                           allowClear
                         />
@@ -707,14 +707,26 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                               value={selectedValues}
                               onChange={handleCheckboxChange}
                             >
-                              <div style={{ width: "100%", display: "flex", justifyContent: "space-between" }}>
+                              <div
+                                style={{
+                                  width: "100%",
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                }}
+                              >
                                 <CcheckBox value="all">{t("all")}</CcheckBox>
                                 <CcheckBox value="good">{t("good")}</CcheckBox>
                                 <CcheckBox value="normal">
                                   {t("normal")}
                                 </CcheckBox>
                               </div>
-                              <div style={{ width: "100%", display: "flex", gap: "12px" }}>
+                              <div
+                                style={{
+                                  width: "100%",
+                                  display: "flex",
+                                  gap: "12px",
+                                }}
+                              >
                                 <CcheckBox value="minorDamage">
                                   {t("minorDamage")}
                                 </CcheckBox>
@@ -728,9 +740,14 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                       </div>
                     </Col>
 
-
-
-                    <div style={{ width: "100%", display: "flex", justifyContent: "center", marginTop: "12px" }}>
+                    <div
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        justifyContent: "center",
+                        marginTop: "12px",
+                      }}
+                    >
                       <Button
                         className="btn-query"
                         htmlType="submit"
@@ -753,7 +770,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 </Form>
               </div>
               {/* Table */}
-              <div style={{ position: "relative", height: "100%", width: "70%" }}>
+              <div
+                style={{ position: "relative", height: "100%", width: "70%" }}
+              >
                 <AgGridComponent
                   rowData={rowData}
                   columnDefs={columnDefs}
@@ -776,183 +795,183 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
             </div>
           </>
         }
-      // content2={
-      //   <Form
-      //     style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-      //     form={totalForm}
-      //   >
-      //     <div
-      //       className=""
-      //       style={{
-      //         display: "flex",
-      //         justifyContent: "space-between",
-      //         gap: "16px",
-      //       }}
-      //     >
-      //       <div
-      //         style={{
-      //           display: "flex",
-      //           flexDirection: "column",
-      //           alignItems: "center",
-      //           gap: "16px",
-      //         }}
-      //       >
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>20F:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum20f" initialValue={0} noStyle>
-      //                 {fullData?.sumCont?.sum20f || 22}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>20E:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum20e" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("sum20e") || 22}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //       </div>
-      //       <div
-      //         style={{
-      //           display: "flex",
-      //           flexDirection: "column",
-      //           alignItems: "center",
-      //           gap: "16px",
-      //         }}
-      //       >
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>40F:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum40f" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("sum40f") || 22}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>40E:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum40e" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("sum40e") || 0}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //       </div>
-      //       <div
-      //         style={{
-      //           display: "flex",
-      //           flexDirection: "column",
-      //           alignItems: "center",
-      //           gap: "16px",
-      //         }}
-      //       >
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>45F:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum45f" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("sum45f") || 0}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>45E:</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="sum45e" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("sum45e") || 0}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //       </div>
-      //       <div
-      //         style={{
-      //           display: "flex",
-      //           flexDirection: "column",
-      //           alignItems: "end",
-      //           justifyContent: "flex-start",
-      //           textAlign: "left",
-      //           gap: "16px",
-      //         }}
-      //       >
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>{t("totalcont")}</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item
-      //                 name="totalContainers"
-      //                 initialValue={0}
-      //                 noStyle
-      //               >
-      //                 {totalForm.getFieldValue("totalContainers") || 0}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //         <div style={{ display: "flex", gap: "12px" }}>
-      //           <span>
-      //             <b>{t("totalteu")}</b>
-      //           </span>
-      //           <span>
-      //             <b>
-      //               <Form.Item name="totalTeu" initialValue={0} noStyle>
-      //                 {totalForm.getFieldValue("totalTeu") || 0}
-      //               </Form.Item>
-      //             </b>
-      //           </span>
-      //         </div>
-      //       </div>
-      //     </div>
-      //     <div
-      //       style={{
-      //         display: "flex",
-      //         justifyContent: "center",
-      //         gap: "2px",
-      //       }}
-      //       className=""
-      //     >
-      //       <div style={{ display: "flex", gap: "12px" }}>
-      //         <span>
-      //           <b>{t("totalweight")}</b>
-      //         </span>
-      //         <span>
-      //           <b>
-      //             <Form.Item name="totalWeight" initialValue={0} noStyle>
-      //               {totalForm.getFieldValue("totalWeight") || 0}
-      //             </Form.Item>
-      //           </b>
-      //         </span>
-      //       </div>
-      //     </div>
-      //   </Form>
-      // }
+        // content2={
+        //   <Form
+        //     style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+        //     form={totalForm}
+        //   >
+        //     <div
+        //       className=""
+        //       style={{
+        //         display: "flex",
+        //         justifyContent: "space-between",
+        //         gap: "16px",
+        //       }}
+        //     >
+        //       <div
+        //         style={{
+        //           display: "flex",
+        //           flexDirection: "column",
+        //           alignItems: "center",
+        //           gap: "16px",
+        //         }}
+        //       >
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>20F:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum20f" initialValue={0} noStyle>
+        //                 {fullData?.sumCont?.sum20f || 22}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>20E:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum20e" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("sum20e") || 22}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //       </div>
+        //       <div
+        //         style={{
+        //           display: "flex",
+        //           flexDirection: "column",
+        //           alignItems: "center",
+        //           gap: "16px",
+        //         }}
+        //       >
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>40F:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum40f" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("sum40f") || 22}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>40E:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum40e" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("sum40e") || 0}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //       </div>
+        //       <div
+        //         style={{
+        //           display: "flex",
+        //           flexDirection: "column",
+        //           alignItems: "center",
+        //           gap: "16px",
+        //         }}
+        //       >
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>45F:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum45f" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("sum45f") || 0}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>45E:</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="sum45e" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("sum45e") || 0}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //       </div>
+        //       <div
+        //         style={{
+        //           display: "flex",
+        //           flexDirection: "column",
+        //           alignItems: "end",
+        //           justifyContent: "flex-start",
+        //           textAlign: "left",
+        //           gap: "16px",
+        //         }}
+        //       >
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>{t("totalcont")}</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item
+        //                 name="totalContainers"
+        //                 initialValue={0}
+        //                 noStyle
+        //               >
+        //                 {totalForm.getFieldValue("totalContainers") || 0}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //         <div style={{ display: "flex", gap: "12px" }}>
+        //           <span>
+        //             <b>{t("totalteu")}</b>
+        //           </span>
+        //           <span>
+        //             <b>
+        //               <Form.Item name="totalTeu" initialValue={0} noStyle>
+        //                 {totalForm.getFieldValue("totalTeu") || 0}
+        //               </Form.Item>
+        //             </b>
+        //           </span>
+        //         </div>
+        //       </div>
+        //     </div>
+        //     <div
+        //       style={{
+        //         display: "flex",
+        //         justifyContent: "center",
+        //         gap: "2px",
+        //       }}
+        //       className=""
+        //     >
+        //       <div style={{ display: "flex", gap: "12px" }}>
+        //         <span>
+        //           <b>{t("totalweight")}</b>
+        //         </span>
+        //         <span>
+        //           <b>
+        //             <Form.Item name="totalWeight" initialValue={0} noStyle>
+        //               {totalForm.getFieldValue("totalWeight") || 0}
+        //             </Form.Item>
+        //           </b>
+        //         </span>
+        //       </div>
+        //     </div>
+        //   </Form>
+        // }
       />
-    </div >
+    </div>
   );
 }
 export default Detail;

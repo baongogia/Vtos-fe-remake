@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
-import { Col, Form, Row, Button, Typography, Segmented } from "antd";
+import { Col, Form, Row, Button, Typography, Segmented, Modal } from "antd";
 import { PlusOutlined, MinusOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import {
@@ -34,6 +34,20 @@ interface AssignBookingProps {
 }
 
 export default function AssignBooking({ onSuccess }: AssignBookingProps) {
+  // Hàm confirm sử dụng Antd Modal.confirm, trả về Promise<boolean>
+  const showAntdConfirm = (message: string): Promise<boolean> => {
+    return new Promise((resolve) => {
+      Modal.confirm({
+        title: "Xác nhận lưu booking",
+        content: message,
+        okText: "Tiếp tục lưu",
+        cancelText: "Hủy",
+        centered: true,
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
+  };
   const t = useTranslations("BookingRegistration");
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
@@ -371,6 +385,22 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
         throw new Error(t("bookingNoRequired") || "BookingNo is required");
       }
 
+      // Check if isAssignCntr is true and any booking item has empty containers
+      if (isAssignCntr) {
+        const hasEmptyContainers = bookingItems.some(
+          (item) => !item.containers || item.containers.length === 0
+        );
+        if (hasEmptyContainers) {
+          const confirmContinue = await showAntdConfirm(
+            "Bạn chưa gán container cho một số booking. Bạn có muốn tiếp tục lưu không?"
+          );
+          if (!confirmContinue) {
+            setSaving(false);
+            return;
+          }
+        }
+      }
+
       // Create payloads for each booking item
       const bookingPayloads: CreateAssignBooking[] = bookingItems.map(
         (item) => {
@@ -683,7 +713,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                     }}
                   >
                     <Row gutter={[16, 16]}>
-                      <Col span={isAssignCntr ? 5 : 10}>
+                      <Col span={isAssignCntr ? 4 : 10}>
                         <Form.Item
                           name={`localSztp_${item.id}`}
                           rules={[
@@ -744,7 +774,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                         </Form.Item>
                       </Col>
 
-                      <Col span={3}>
+                      <Col span={4}>
                         <Form.Item
                           name={`bookAmount_${item.id}`}
                           rules={[
@@ -825,8 +855,8 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
           <Col span={24}>
             <Form.Item name="shipKey">
               <InputShip
-                onSelectShip={(selectedShip: dtoVesselSchedule) =>
-                  handleSelectShip(selectedShip)
+                onSelectShip={(selectedShip: dtoVesselSchedule | null) =>
+                  selectedShip ? handleSelectShip(selectedShip) : undefined
                 }
               />
             </Form.Item>

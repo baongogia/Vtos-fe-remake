@@ -2771,7 +2771,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         style={{
           position: "relative",
           height: `${gridHeight}px`,
-          minHeight: "160px",
+          minHeight: "260px",
           width: "100%",
           overflowY: pagedData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "hidden", // Để AG Grid tự quản lý scroll ngang

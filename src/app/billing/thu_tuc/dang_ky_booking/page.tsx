@@ -51,6 +51,7 @@ import ModalContPicker from "./chooseContModal";
 import FilterBooking from "./filter";
 import "./index.scss";
 import { GoPlusCircle } from "react-icons/go";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 
 export default function BookingRegistration() {
   const mes = useTranslations("HandleNotion");
@@ -558,16 +559,6 @@ export default function BookingRegistration() {
                 flexWrap: "wrap",
               }}
             >
-              <Tooltip title={"THÊM CONTAINER"}>
-                <GoPlusCircle
-                  size={20}
-                  style={{ cursor: "pointer" }}
-                  onClick={() => {
-                    // pass row's oprCD, localSztp, bookAmount to modal via modalRow state
-                    openAddContModalForRow(params.data);
-                  }}
-                />
-              </Tooltip>
               <Tooltip
                 title={
                   <div style={{ whiteSpace: "pre-line", fontSize: "12px" }}>
@@ -579,6 +570,20 @@ export default function BookingRegistration() {
               >
                 <BiDetail size={20} style={{ cursor: "pointer" }} />
               </Tooltip>
+              {params.data.isAssignCntr && (
+                <>
+                  <Tooltip title={"THÊM CONTAINER"}>
+                    <GoPlusCircle
+                      size={20}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => {
+                        // pass row's oprCD, localSztp, bookAmount to modal via modalRow state
+                        openAddContModalForRow(params.data);
+                      }}
+                    />
+                  </Tooltip>
+                </>
+              )}
             </div>
           );
         },
@@ -611,6 +616,11 @@ export default function BookingRegistration() {
         width: 170,
         headerName: t("expDate"),
         editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
@@ -1266,7 +1276,7 @@ export default function BookingRegistration() {
               onSelectionChanged={onSelectionChanged}
               onQuicksearch={handleQuicksearch}
               gridRef={gridRef}
-              maxRowsVisible={13}
+              maxRowsVisible={16}
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",
