@@ -12,16 +12,24 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Badge, Button, Card, Col, Input, Modal, Radio, Row, Tag } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   MdAutorenew,
   MdLocationOn,
   MdMoveToInbox,
   MdOutbox,
-  MdSelectAll,
+  // MdSelectAll,
 } from "react-icons/md";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { getCurrentJob, getDevice, getJobListTruck } from "@/services/so/api";
+import { showError } from "@/hooks/useNotification";
 
 type JobItem = {
   container: string;
@@ -32,83 +40,6 @@ type JobItem = {
   dropPosition: string;
   size?: 20 | 40;
 };
-
-const equipmentList: Equipment[] = [
-  { EQU_NO: "CP1", MKR_NAME: "DK CP1" },
-  { EQU_NO: "CP10", MKR_NAME: "DK CP10" },
-  { EQU_NO: "CP2", MKR_NAME: "DK CP2" },
-  { EQU_NO: "CP3", MKR_NAME: "DK CP3" },
-  { EQU_NO: "CP4", MKR_NAME: "DK CP4" },
-  { EQU_NO: "CP6", MKR_NAME: "DK CP6" },
-  { EQU_NO: "CP7", MKR_NAME: "DK CP7" },
-  { EQU_NO: "CP8", MKR_NAME: "DK CP8" },
-  { EQU_NO: "CP9", MKR_NAME: "DK CP9" },
-  { EQU_NO: "T22", MKR_NAME: "DK T22" },
-  { EQU_NO: "T24", MKR_NAME: "DK T24" },
-  { EQU_NO: "TB3", MKR_NAME: "DK TB3" },
-  { EQU_NO: "TB4", MKR_NAME: "DK TB4" },
-  { EQU_NO: "TB5", MKR_NAME: "DK TB5" },
-  { EQU_NO: "TB7", MKR_NAME: "DK TB7" },
-  { EQU_NO: "TL1", MKR_NAME: "DK TL1" },
-  { EQU_NO: "TL2", MKR_NAME: "DK TL2" },
-];
-
-const tableRows = [
-  {
-    containerNo: "SEKU5534867",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC01",
-    yardCrane: "",
-    liftPosition: "",
-  },
-  {
-    containerNo: "PCIU1234567",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC06",
-    yardCrane: "",
-    liftPosition: "",
-  },
-  {
-    containerNo: "MSCU6660000",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC05",
-    yardCrane: "",
-    liftPosition: "",
-  },
-  {
-    containerNo: "CAIU9288190",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC04",
-    yardCrane: "",
-    liftPosition: "",
-  },
-  {
-    containerNo: "MSCU7852345",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC03",
-    yardCrane: "",
-    liftPosition: "",
-  },
-  {
-    containerNo: "MSCU4789557",
-    truckNo: "",
-    jobType: "DS",
-    dropPosition: "",
-    quayCrane: "GC02",
-    yardCrane: "",
-    liftPosition: "",
-  },
-];
 
 const noneJobs: any = [
   {
@@ -184,7 +115,43 @@ export default function Trucker() {
   );
   const [searchEqu, setSearchEqu] = useState("");
   const [equipmentJobs, setEquipmentJobs] = useState<JobItem[]>(noneJobs);
-  const [radioFilterValue, setRadioFilterValue] = useState<string>("all");
+  const [radioFilterValue, setRadioFilterValue] = useState<string>("NTAU");
+  const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
+
+  const handleFetchDevice = useCallback(async () => {
+    try {
+      const searchFilters: any[] = [];
+      const response = await getDevice(searchFilters);
+      const listEquipment = response.data.data;
+      setEquipmentList(listEquipment);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+      showError(t("errorFetchingEquipmentData"));
+    }
+  }, [t]);
+
+  const handleFetchJobList = useCallback(
+    async (equNo: string, jobType: string) => {
+      try {
+        const searchFilters: any[] = [];
+        const response = await getJobListTruck(searchFilters, jobType);
+        const jobList = response.data.data;
+        setRows(jobList);
+
+        const resCurrent = await getCurrentJob(searchFilters, equNo);
+        const currentJob = resCurrent.data.data;
+        console.log(currentJob);
+      } catch (error) {
+        console.error("Error fetching job list:", error);
+        showError(t("errorFetchingJobData"));
+      }
+    },
+    [t]
+  );
+
+  useEffect(() => {
+    handleFetchDevice();
+  }, [handleFetchDevice]);
 
   const Pill: React.FC<{ color: string; label: string; value: string }> = ({
     color,
@@ -213,13 +180,13 @@ export default function Trucker() {
   };
 
   const handleCheck = (equipment: Equipment, idx: number) => {
-    setSelectedEquipmentId(equipment.EQU_NO);
-    setSelectedEquipment(equipment.MKR_NAME);
+    setSelectedEquipmentId(equipment.equNo);
+    setSelectedEquipment(equipment.mkrName);
     setIsTractorModalOpen(false);
     setEquipmentJobs(
       idx === 0 ? noneJobs : idx % 2 === 0 ? mockCont20Data : mockCont40Data
     );
-    setRows(tableRows);
+    handleFetchJobList(equipment.equNo, radioFilterValue);
   };
 
   const handleCancel = () => {
@@ -311,10 +278,70 @@ export default function Trucker() {
     );
   };
 
-  const columnDefs: ColDef[] = useMemo(
-    () => [
+  const getJobTypeMapping = (jobType: string) => {
+    switch (jobType) {
+      case "NTAU": // DS
+        return {
+          dropPosition: (params: any) => {
+            const { cBlock, cBay, cRow, cTier, cArea } = params.data;
+            return cBlock
+              ? `${cBlock}-${cBay}-${cRow}-${cTier}`
+              : cArea || "---";
+          },
+          liftPosition: () => "---",
+          quayCrane: (params: any) => params.data.equPre || "---",
+          yardCrane: () => "---",
+          jobTypeField: "jobTypeRf",
+        };
+      case "XTAU": // LO
+        return {
+          dropPosition: () => "---",
+          liftPosition: (params: any) => {
+            const { cBlock, cBay, cRow, cTier, cArea } = params.data;
+            return cBlock
+              ? `${cBlock}-${cBay}-${cRow}-${cTier}`
+              : cArea || "---";
+          },
+          quayCrane: (params: any) => params.data.equ || "---",
+          yardCrane: (params: any) => params.data.equPre || "---",
+          jobTypeField: "cYardJob",
+        };
+      case "DAOCHUYEN": // YO
+        return {
+          dropPosition: () => "---",
+          liftPosition: (params: any) => {
+            const { cOldBlock, cOldBay, cOldRow, cOldTier, cOldArea } =
+              params.data;
+            return cOldBlock
+              ? `${cOldBlock}-${cOldBay}-${cOldRow}-${cOldTier}`
+              : cOldArea || "---";
+          },
+          quayCrane: (params: any) => params.data.cMaLoaiPT1 || "---",
+          yardCrane: (params: any) => params.data.equPre || "---",
+          jobTypeField: "cYardJob",
+        };
+      default:
+        return {
+          dropPosition: (params: any) => {
+            const { cBlock, cBay, cRow, cTier, cArea } = params.data;
+            return cBlock
+              ? `${cBlock}-${cBay}-${cRow}-${cTier}`
+              : cArea || "---";
+          },
+          liftPosition: () => "---",
+          quayCrane: (params: any) => params.data.cMaLoaiPT1 || "---",
+          yardCrane: () => "---",
+          jobTypeField: "jobTypeRf",
+        };
+    }
+  };
+
+  const columnDefs: ColDef[] = useMemo(() => {
+    const mapping = getJobTypeMapping(radioFilterValue);
+
+    return [
       {
-        field: "containerNo",
+        field: "cntrNo",
         headerName: "Số Container",
       },
       {
@@ -322,31 +349,37 @@ export default function Trucker() {
         headerName: "Số xe",
       },
       {
-        field: "jobType",
+        field: mapping.jobTypeField,
         headerName: "Công việc",
       },
       {
         field: "dropPosition",
         headerName: "Vị trí hạ",
+        valueGetter: mapping.dropPosition,
       },
       {
-        field: "quayCrane",
+        field: "equPre",
         headerName: "Cẩu bờ",
+        valueGetter: mapping.quayCrane,
       },
       {
         field: "yardCrane",
         headerName: "Cẩu bãi",
+        valueGetter: mapping.yardCrane,
       },
       {
         field: "liftPosition",
         headerName: "Vị trí nâng",
+        valueGetter: mapping.liftPosition,
       },
-    ],
-    [t, itemErrorCellStyle, rows] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
-  );
+    ];
+  }, [radioFilterValue, t, itemErrorCellStyle, rows]);
 
   const onChangeRadioFilter = (val: string) => {
     setRadioFilterValue(val);
+    if (selectedEquipmentId) {
+      handleFetchJobList(selectedEquipmentId, val);
+    }
   };
 
   return (
@@ -362,65 +395,43 @@ export default function Trucker() {
               </Button>
               <div className="actions">
                 <Radio.Group
-                  onChange={(e) => {
-                    onChangeRadioFilter(e.target.value);
-                  }}
+                  onChange={(e) => onChangeRadioFilter(e.target.value)}
                   value={radioFilterValue}
-                  options={[
+                >
+                  {[
+                    // { value: "ALL", label: "Tất cả", icon: <MdSelectAll /> },
                     {
-                      value: "all",
-                      label: (
-                        <Button
-                          onClick={() => {
-                            onChangeRadioFilter("all");
-                          }}
-                          icon={<MdSelectAll />}
-                        >
-                          Tất cả
-                        </Button>
-                      ),
+                      value: "NTAU",
+                      label: t("import"),
+                      icon: <MdMoveToInbox />,
                     },
+                    { value: "XTAU", label: t("export"), icon: <MdOutbox /> },
                     {
-                      value: "import",
-                      label: (
-                        <Button
-                          onClick={() => {
-                            onChangeRadioFilter("import");
-                          }}
-                          icon={<MdMoveToInbox />}
-                        >
-                          {t("import")}
-                        </Button>
-                      ),
+                      value: "DAOCHUYEN",
+                      label: t("reHandling"),
+                      icon: <MdAutorenew />,
                     },
-                    {
-                      value: "export",
-                      label: (
-                        <Button
-                          onClick={() => {
-                            onChangeRadioFilter("export");
-                          }}
-                          icon={<MdOutbox />}
-                        >
-                          {t("export")}
-                        </Button>
-                      ),
-                    },
-                    {
-                      value: "reHandling",
-                      label: (
-                        <Button
-                          onClick={() => {
-                            onChangeRadioFilter("reHandling");
-                          }}
-                          icon={<MdAutorenew />}
-                        >
-                          {t("reHandling")}
-                        </Button>
-                      ),
-                    },
-                  ]}
-                />
+                  ].map((item) => (
+                    <Radio
+                      key={item.value}
+                      value={item.value}
+                      style={{ display: "inline-flex", alignItems: "center" }}
+                    >
+                      <span style={{ display: "none" }} />
+                      <Button
+                        type={
+                          radioFilterValue === item.value
+                            ? "primary"
+                            : "default"
+                        }
+                        icon={item.icon}
+                        onClick={() => onChangeRadioFilter(item.value)}
+                      >
+                        {item.label}
+                      </Button>
+                    </Radio>
+                  ))}
+                </Radio.Group>
               </div>
             </div>
           </Card>
@@ -445,7 +456,7 @@ export default function Trucker() {
                   rowData={rows}
                   columnDefs={columnDefs}
                   gridRef={gridRef}
-                  maxRowsVisible={4}
+                  maxRowsVisible={10}
                   columnFlex={1}
                   showExportExcel={false}
                   showActionButtons={false}
@@ -498,19 +509,19 @@ export default function Trucker() {
             .filter(
               (e) =>
                 !searchEqu ||
-                e.EQU_NO.toLowerCase().includes(searchEqu.toLowerCase()) ||
-                e.MKR_NAME.toLowerCase().includes(searchEqu.toLowerCase())
+                e.equNo.toLowerCase().includes(searchEqu.toLowerCase()) ||
+                e.mkrName.toLowerCase().includes(searchEqu.toLowerCase())
             )
             .map((equipment, idx) => {
-              const active = selectedEquipmentId === equipment.EQU_NO;
+              const active = selectedEquipmentId === equipment.equNo;
               return (
                 <button
-                  key={`${equipment.EQU_NO}-${idx}`}
+                  key={`${equipment.equNo}-${idx}`}
                   className={`equipment-item${active ? " active" : ""}`}
                   onClick={() => handleCheck(equipment, idx)}
                 >
-                  <span className="equ-name">{equipment.MKR_NAME}</span>
-                  <span className="equ-code">{equipment.EQU_NO}</span>
+                  <span className="equ-name">{equipment.mkrName}</span>
+                  <span className="equ-code">{equipment.equNo}</span>
                 </button>
               );
             })}

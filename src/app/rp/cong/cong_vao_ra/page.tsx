@@ -31,7 +31,25 @@ import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSel
 import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import dayjs from "dayjs";
-// import ContReport from "./ContReport";
+
+export interface SumCont {
+  sum20f?: number;
+  sum20e?: number;
+  sum20r?: number;
+  sum40f?: number;
+  sum40e?: number;
+  sum40r?: number;
+  sum45f?: number;
+  sum45e?: number;
+  sum45r?: number;
+  sum20frf?: number;
+  sum20erf?: number;
+  sum40erf?: number;
+  sum40frf?: number;
+  totalContainers?: number;
+  totalTeu?: number;
+  totalWeight?: number;
+}
 
 function GateInOut() {
   const t = useTranslations("GateInOut");
@@ -40,6 +58,8 @@ function GateInOut() {
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const [orderOverdue, setOrderOverdue] = useState(false);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
     dayjs().startOf("day")
   );
@@ -80,15 +100,11 @@ function GateInOut() {
       label: t("details"),
       children: (
         <>
-          {/* <ContReport
-            fullData={fullData}
-            hiddenItems={["20r", "40r", "45r"]}
-          /> */}
           <Details
             filter={filter}
             onSubmit={submitCount}
             activeTabKey={activeTabKey}
-            // setFullData={setFullData}
+            setFullData={setFullData}
           />
         </>
       ),
@@ -101,6 +117,7 @@ function GateInOut() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
+          fullData={fullData}
         />
       ),
     },
@@ -127,9 +144,9 @@ function GateInOut() {
 
     // Xây dựng mảng chkStuffUnStuff
     const chkStuffUnStuff: string[] = [];
-    if (stuffUnStuff.loadCargo) chkStuffUnStuff.push("Đóng Hàng");
-    if (stuffUnStuff.unloadCargo) chkStuffUnStuff.push("Rút Hàng");
-    if (stuffUnStuff.exclude) chkStuffUnStuff.push("Loại Trừ");
+    if (stuffUnStuff.loadCargo) chkStuffUnStuff.push("DONGHANG");
+    if (stuffUnStuff.unloadCargo) chkStuffUnStuff.push("RUTHANG");
+    if (stuffUnStuff.exclude) chkStuffUnStuff.push("LOAITRU");
 
     setFilter({
       ...filteredValues,
@@ -373,7 +390,7 @@ function GateInOut() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="terminalCD">
+                <Form.Item name="receiveDeliveryPort">
                   <CDeliveryPortSelect
                     className="full"
                     label={t("deliveryPort")}

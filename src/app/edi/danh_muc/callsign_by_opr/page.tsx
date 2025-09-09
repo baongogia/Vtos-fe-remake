@@ -1,23 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from '@/components/action-button';
-import AgGridComponent from '@/components/basicUI/cTableAG';
-import LayoutContent from '@/components/layoutContent';
-import { AgGridReact } from '@ag-grid-community/react';
+import ActionButtons from "@/components/action-button";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
-import { Col, Modal } from 'antd';
-import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import CoperatorSelect from '@/components/basicUI/CapiSelect/OperatorSelect';
+import { Col, Modal } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import {
   addCallsignByOPR,
   deteleCallsignByOPR,
   getCallsignByOPR,
   updateCallsignByOPR,
-} from '@/services/edi/api';
-import { dtoCallsignByOPR } from '@/model/edi/category/callSignByOPR';
-import { ChangedValue } from '@/model/dtoUpdate';
-import { showError, showInfo, showSuccess, showWarning } from '@/hooks/useNotification';
+} from "@/services/edi/api";
+import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 function CallsignByOPR() {
   const t = useTranslations("CallsignByOPR");
@@ -41,7 +46,7 @@ function CallsignByOPR() {
         setRowData(allData);
         setrowDataTemp(allData);
       } else {
-        console.error("🚨 API response is missing data:", res);
+        console.error("API response is missing data:", res);
       }
     } catch (error: any) {
       showError(error.response.data);
@@ -102,55 +107,48 @@ function CallsignByOPR() {
   ];
 
   // Khi giá trị cell thay đổi, cập nhật changedValues và editedRows
-  const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const { newValue } = event;
-      const id = event.data.id;
-      const fieldName: keyof dtoCallsignByOPR = event.colDef.field as any;
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const { newValue } = event;
+    const id = event.data.id;
+    const fieldName: keyof dtoCallsignByOPR = event.colDef.field as any;
 
-      setChangedValues((prevChangedValues) => {
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === id
-        );
+    setChangedValues((prevChangedValues) => {
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
 
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
-          ];
-        }
-      });
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
 
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
+    setEditedRows((prev) => {
+      const updatedRows = prev.filter((row) => row.id !== event.data.id);
+      updatedRows.push(event.data);
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
-        }
-        return updatedRows;
-      });
-    },
-    []
-  );
+      if (gridRef.current) {
+        gridRef.current.api.refreshCells({ force: true });
+      }
+      return updatedRows;
+    });
+  }, []);
 
   // Hàm onSave để lưu dữ liệu thay đổi
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       const newRows = editedRows.filter(
-        (row: any) => !rowDataTemp.some((existing) =>
-          existing.id === row.id
-        ));
+        (row: any) => !rowDataTemp.some((existing) => existing.id === row.id)
+      );
       const updatedRows = editedRows.filter((row) =>
         rowDataTemp.some((existing) => existing.id === row.id)
       );
@@ -177,7 +175,9 @@ function CallsignByOPR() {
             })
           );
           setChangedValues([]);
-          showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+          showSuccess(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
         }
 
         // Làm mới dữ liệu sau khi lưu

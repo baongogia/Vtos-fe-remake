@@ -146,7 +146,7 @@ const CheckInfoCard: React.FC<Props> = ({
         </Col>
         <Col xs={24} sm={12} md={12} lg={12} className="custom-col">
           <CcheckBox
-            checked={containerDetailSelected?.vgm === "1"}
+            checked={String(containerDetailSelected?.vgm) === "1"}
             onChange={(e: CheckboxChangeEvent) =>
               setContainerDetailSelected((prev: any) => {
                 if (!prev) return prev;

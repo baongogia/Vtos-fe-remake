@@ -1,6 +1,5 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Row, Col, Input, Radio, Checkbox, Button, message } from "antd";
 import { useTranslations } from "next-intl";
@@ -11,6 +10,7 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import { FaEllipsis } from "react-icons/fa6";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import Cselect from "@/components/basicUI/Cselect";
+import SubmissionTable from "./submissionTable";
 type FileLike = {
   name: string;
   size: number;
@@ -37,186 +37,6 @@ function EDISubmissionSetup() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-  // Row, Column data
-  const rowData = [
-    {
-      selected: true,
-      customerCode: "SML",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: true,
-      customerCode: "SML",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-    {
-      selected: false,
-      customerCode: "ONE",
-      description: "SML",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "khuonglv@gmail.com",
-      partnerType: "*",
-    },
-  ];
-
-  const columnDefs = [
-    {
-      headerName: t("select"),
-      field: "selected",
-      width: 100,
-      flex: 0.8,
-      cellStyle: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      },
-    },
-    {
-      headerName: t("customerCode"),
-      field: "customerCode",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("description"),
-      field: "description",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("email"),
-      field: "email",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("ccMail"),
-      field: "ccMail",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-    {
-      headerName: t("partnerType"),
-      field: "partnerType",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-  ];
 
   const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
@@ -402,16 +222,7 @@ function EDISubmissionSetup() {
               </Col>
             </Row>
 
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              maxRowsVisible={10}
-              columnFlex={1}
-              gridRef={React.createRef()}
-              showSearch={false}
-              showActionButtons={true}
-              actionButtonsProps={{}}
-            />
+            <SubmissionTable />
           </div>
         }
         content2={
