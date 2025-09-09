@@ -11,11 +11,11 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 dayjs.extend(customParseFormat);
 
 interface FormValues {
-  cusType?: string,
-  cusCD?: string,
-  cusName?: string,
-  vatCD?: string,
-  httt?: string,
+  cusType?: string;
+  cusCD?: string;
+  cusName?: string;
+  vatCD?: string;
+  httt?: string;
 }
 
 export interface FilterRef {
@@ -35,12 +35,22 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
 
   return (
     <>
-      <Form form={form} layout="vertical" className="order-form" onFinish={onFinish}>
+      <Form
+        form={form}
+        layout="vertical"
+        className="order-form"
+        onFinish={onFinish}
+        initialValues={{
+          cusType: "*",
+          httt: "*",
+        }}
+      >
         <Card
           className="order-info-card"
           title="Khách hàng"
           headStyle={{
-            background: "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
+            background:
+              "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
             textAlign: "center",
             textTransform: "uppercase",
             fontSize: "16px",
@@ -49,7 +59,6 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
             padding: "12px",
           }}
         >
-
           <Row gutter={[12, 12]} className="order-form-row">
             <Col span={24}>
               <Form.Item name="cusType">
@@ -59,20 +68,32 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
                   label={t("cusType")}
                   options={[
                     {
-                      value: null,
+                      value: "*",
                       label: t("all"),
                     },
                     {
-                      value: "opr",
+                      value: "isOpr",
                       label: t("opr"),
                     },
                     {
-                      value: "agency",
+                      value: "isAgency",
                       label: t("agency"),
                     },
                     {
-                      value: "owner",
+                      value: "isOwner",
                       label: t("owner"),
+                    },
+                    {
+                      value: "isLogis",
+                      label: t("isLogis"),
+                    },
+                    {
+                      value: "isTrans",
+                      label: t("isTrans"),
+                    },
+                    {
+                      value: "isOther",
+                      label: t("isOther"),
                     },
                   ]}
                   allowClear
@@ -90,8 +111,8 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item name="vatCD" style={{ margin: 0 }}>
-                <CInputLabel label={t("vatCD")} />
+              <Form.Item name="taxcode" style={{ margin: 0 }}>
+                <CInputLabel label={t("taxcode")} />
               </Form.Item>
             </Col>
             <Col span={24}>
@@ -102,7 +123,7 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
                   label={t("httt")}
                   options={[
                     {
-                      value: null,
+                      value: "*",
                       label: t("all"),
                     },
                     {
@@ -149,6 +170,6 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
       </Form>
     </>
   );
-};
+}
 
 export default Filter;

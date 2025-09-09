@@ -1,8 +1,43 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import {
+  dtoCustomer,
+  dtoCustomerBilling,
+} from "@/model/ca/danh_muc_chung/customer";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  addCustomer,
+  deteleCustomer,
+  getCustomer,
+  updateCustomer,
+} from "@/services/ca/api";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Checkbox } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -10,34 +45,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
 import { useSelector } from "react-redux";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { addCustomer, deteleCustomer, getCustomer, updateCustomer } from "@/services/ca/api";
-import { dtoCustomer, dtoCustomerBilling } from "@/model/ca/danh_muc_chung/customer";
-import { Checkbox } from "antd";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 interface Props {
   filter: any;
@@ -72,7 +80,6 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
-
   useEffect(() => {
     setRowData((prevRowData) =>
       prevRowData.map((row) => {
@@ -91,34 +98,21 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
       cusType?: string,
       cusCD?: string,
       cusName?: string,
-      vatCD?: string,
-      httt?: string,
+      taxcode?: string,
+      httt?: string
     ) => {
       try {
         setLoading(true);
         const searchFilter: any = [];
 
         // Thay vì truyền cusType trực tiếp -> kiểm tra và map sang field API cần
-        if (cusType === "opr") {
+        if (cusType !== "*" && cusType) {
           searchFilter.push({
-            key: "isOpr",
-            type: FilterOperationType.Eq,
-            value: true,
-          });
-        } else if (cusType === "agency") {
-          searchFilter.push({
-            key: "isAgency",
-            type: FilterOperationType.Eq,
-            value: true,
-          });
-        } else if (cusType === "owner") {
-          searchFilter.push({
-            key: "isOwner",
+            key: cusType,
             type: FilterOperationType.Eq,
             value: true,
           });
         }
-
         if (cusCD) {
           searchFilter.push({
             key: "cusCD",
@@ -133,16 +127,16 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
             value: cusName,
           });
         }
-        if (vatCD) {
+        if (taxcode) {
           searchFilter.push({
-            key: "vatCD",
+            key: "taxcode",
             type: FilterOperationType.IContains,
-            value: vatCD,
+            value: taxcode,
           });
         }
-        if (httt) {
+        if (httt !== "*" && httt) {
           searchFilter.push({
-            key: "httt",
+            key: "moneyCredit",
             type: FilterOperationType.IContains,
             value: httt,
           });
@@ -161,22 +155,16 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
     [mes]
   );
 
+  const fetchDataFilter = useCallback(() => {
+    const { cusType, cusCD, cusName, taxcode, httt } = filter;
+    fetchData(cusType, cusCD, cusName, taxcode, httt);
+  }, [filter, fetchData]);
 
   useEffect(() => {
     if (filterAction) {
-      fetchData(
-        filter.cusType,
-        filter.cusCD,
-        filter.cusName,
-        filter.vatCD,
-        filter.httt,
-      );
+      fetchDataFilter();
     }
-  }, [
-    filterAction,
-    filter,
-  ]);
-
+  }, [filterAction, filter]);
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -203,10 +191,10 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
         field: keyof dtoCustomer;
         label: string;
       }> = [
-          { field: "cusCD", label: t("noID") },
-          { field: "cusName", label: t("Customer Name") },
-          { field: "vatCD", label: t("VATCode") },
-        ];
+        { field: "cusCD", label: t("noID") },
+        { field: "cusName", label: t("Customer Name") },
+        // { field: "vatCD", label: t("VATCode") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -221,11 +209,11 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -291,6 +279,8 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
         field: "shortName",
         headerName: t("shortName"),
         editable: true,
+        flex: 2,
+        minWidth: 110,
       },
       {
         field: "address",
@@ -454,20 +444,38 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
           />
         ),
       },
+      // {
+      //   field: "moneyCredit",
+      //   headerName: t("paymentMethod"),
+      //   editable: true,
+      //   cellEditor: AntdSelectCellEditor,
+      //   filter: "agTextColumnFilter",
+      //   flex: 2,
+      //   minWidth: 210,
+      //   cellEditorParams: {
+      //     values: paymentTypeOptions,
+      //   },
+      // },
       {
         field: "moneyCredit",
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
-        filter: "agTextColumnFilter",
+        width: 200,
         flex: 2,
         minWidth: 210,
         cellEditorParams: {
           values: paymentTypeOptions,
         },
+        valueFormatter: (params) => {
+          const found = paymentTypeOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
     ],
-    [t, duplicateCusIDs, data, itemErrorCellStyle]
+    [t, duplicateCusIDs, data, itemErrorCellStyle, paymentTypeOptions]
   );
 
   useEffect(() => {
@@ -499,7 +507,6 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
     setIsClient(true);
   }, []);
 
-
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth;
@@ -514,7 +521,6 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -686,9 +692,12 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchData();
+        // fetchData();
+        fetchDataFilter();
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
+        console.log(error);
+
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         showError(mes("error.processingRows", { error: errorMessage }));
@@ -728,7 +737,7 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
             isAgency: false,
             isOpr: false,
             isEdo: false,
-            moneyCredit: "",
+            moneyCredit: "CRE",
           });
         }
 
@@ -754,7 +763,8 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction }) => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deteleCustomer(data.id);
-            fetchData();
+            // fetchData();
+            fetchDataFilter();
           }
           // Remove from `rowData` by `unitKey`
           const index = remainingRows.findIndex(
