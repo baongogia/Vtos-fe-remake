@@ -6,7 +6,7 @@ export interface dtoPayment {
     isError?: boolean;
     isSaved?: boolean;
     errorMessages?: string;
-    accountCode?: string;
+    accountCode: string;
     accountNo?: string;
     accountType?: string;
     accountName?: string;

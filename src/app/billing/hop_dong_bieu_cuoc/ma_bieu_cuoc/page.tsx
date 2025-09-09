@@ -40,7 +40,9 @@ import {
   getTariffCodes,
   createTariffCode,
   updateTariffCode,
+  getUnitCodes,
 } from "@/services/billing/apti";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const MaBieuCuocPage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -48,6 +50,9 @@ const MaBieuCuocPage: React.FC = () => {
   const t = useTranslations("RateCode");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+  const [unitCodeOptions, setUnitCodeOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [rowData, setRowData] = useState<dtoTariffCode[]>([]);
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -58,6 +63,8 @@ const MaBieuCuocPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
+  const [duplicateTariffCode, setDuplicateTariffCode] = useState<string[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -108,9 +115,28 @@ const MaBieuCuocPage: React.FC = () => {
     }
   };
 
+  // Fetch data from API
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const unitCode = await getUnitCodes();
+      const unitCodes =
+        unitCode.data?.data?.map((item: any) => ({
+          label: item.unitCode,
+          value: item.unitCode,
+        })) ?? [];
+      setUnitCodeOptions(unitCodes);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchDataCus(currentPage, pageSize);
   }, [currentPage, pageSize]);
+
+  useEffect(() => {
+    fetchAllOptions();
+  }, [fetchAllOptions]);
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -180,6 +206,9 @@ const MaBieuCuocPage: React.FC = () => {
         headerName: t("maBieuCuoc"),
         editable: true,
         cellStyle: (params) => {
+          if (duplicateTariffCode.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "tariffCode", params);
         },
@@ -206,9 +235,9 @@ const MaBieuCuocPage: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("donViHoaDon"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: ["BOX", "BOH", "BOD"],
+          values: unitCodeOptions,
         },
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -254,7 +283,7 @@ const MaBieuCuocPage: React.FC = () => {
         },
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, unitCodeOptions, duplicateTariffCode]
   );
 
   useEffect(() => {
@@ -282,6 +311,12 @@ const MaBieuCuocPage: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateTariffCode, rowData, editedRows, changedValues]);
+
+  useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
       rowData.forEach((row) => {
@@ -293,8 +328,6 @@ const MaBieuCuocPage: React.FC = () => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -340,6 +373,16 @@ const MaBieuCuocPage: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+        const allTariffCodes = rowData
+          .map((row) => row.tariffCode)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allTariffCodes.filter(
+          (id, index) => allTariffCodes.indexOf(id) !== index
+        );
+
+        // Update duplicateTariffCode with only duplicate IDs
+        setDuplicateTariffCode(Array.from(new Set(duplicates)));
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -349,7 +392,7 @@ const MaBieuCuocPage: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes]
+    [mes, rowData]
   );
 
   // Paste handler
@@ -409,6 +452,11 @@ const MaBieuCuocPage: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      if (duplicateTariffCode.length > 0) {
+        showError(mes("error.duplicateIDs"));
+        return;
+      }
+
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -510,6 +558,7 @@ const MaBieuCuocPage: React.FC = () => {
 
         setEditedRows([]);
         setChangedValues([]);
+        setDuplicateTariffCode([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus(currentPage, pageSize);
       } catch (error: any) {
@@ -520,7 +569,14 @@ const MaBieuCuocPage: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    validateRowData,
+    rowData,
+    duplicateTariffCode,
+  ]);
 
   const handleModalOk = useCallback(
     (count: number) => {
