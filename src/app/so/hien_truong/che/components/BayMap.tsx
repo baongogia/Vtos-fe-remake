@@ -464,7 +464,7 @@ const BayMap: React.FC<BayMapProps> = ({
                                 <span style={{ width: "20%" }}>
                                   {renderData.cntrClassCD === "1"
                                     ? "IM"
-                                    : renderData.cntrClassCD === "2"
+                                    : renderData.cntrClassCD === "3"
                                     ? "EX"
                                     : ""}
                                 </span>
