@@ -1,7 +1,38 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { dtoUnitCode } from "@/model/billing/unitCode";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  createUnitCode,
+  deleteUnitCode,
+  getUnitCodes,
+  updateUnitCode,
+} from "@/services/billing/apti";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -9,39 +40,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
-import usePasteHandler from "../../../../utils/client/usePasteHandler";
 import { useSelector } from "react-redux";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { dtoUnitCode } from "@/model/billing/unitCode";
-import {
-  deleteUnitCode,
-  getUnitCodes,
-  createUnitCode,
-  updateUnitCode,
-} from "@/services/billing/apti";
-import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
 
 const MeasureUnit: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -51,6 +51,7 @@ const MeasureUnit: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoUnitCode[]>([]);
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const [duplicateUnitCodes, setDuplicateUnitCodes] = useState<string[]>([]);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -58,6 +59,7 @@ const MeasureUnit: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const defaultPageSize = 20;
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -79,7 +81,7 @@ const MeasureUnit: React.FC = () => {
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
-    params?: any,
+    params?: any
   ) => {
     try {
       let offset = currentPage - 1;
@@ -107,11 +109,7 @@ const MeasureUnit: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchDataCus(
-      currentPage,
-      pageSize,
-      params
-    );
+    fetchDataCus(currentPage, pageSize, params);
   }, [params]);
 
   useEffect(() => {
@@ -133,8 +131,9 @@ const MeasureUnit: React.FC = () => {
         field: keyof dtoUnitCode;
         label: string;
       }> = [
-          { field: "unitCode", label: t("unitCode") },
-        ];
+        { field: "unitCode", label: t("unitCode") },
+        { field: "unitNM", label: t("unitNM") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -148,11 +147,11 @@ const MeasureUnit: React.FC = () => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -175,6 +174,9 @@ const MeasureUnit: React.FC = () => {
         headerName: t("unitCode"),
         editable: true,
         cellStyle: (params) => {
+          if (duplicateUnitCodes.includes(params.value)) {
+            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "unitCode", params);
         },
@@ -197,7 +199,7 @@ const MeasureUnit: React.FC = () => {
         },
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, duplicateUnitCodes]
   );
 
   useEffect(() => {
@@ -225,6 +227,12 @@ const MeasureUnit: React.FC = () => {
   }, [t]);
 
   useEffect(() => {
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateUnitCodes, rowData, editedRows, changedValues]);
+
+  useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
       rowData.forEach((row) => {
@@ -242,8 +250,6 @@ const MeasureUnit: React.FC = () => {
       fetchDataCus(currentPage, pageSize, params);
     }
   }, [isClient]);
-
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -289,6 +295,16 @@ const MeasureUnit: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+        const allUnitCodes = rowData
+          .map((row) => row.unitCode)
+          .filter((id) => id && id.trim() !== "");
+        const duplicates = allUnitCodes.filter(
+          (id, index) => allUnitCodes.indexOf(id) !== index
+        );
+
+        // Update duplicateUnitCodes with only duplicate IDs
+        setDuplicateUnitCodes(Array.from(new Set(duplicates)));
+
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -298,7 +314,7 @@ const MeasureUnit: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes]
+    [mes, rowData]
   );
 
   // Paste handler
@@ -358,6 +374,10 @@ const MeasureUnit: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      if (duplicateUnitCodes.length > 0) {
+        showError(mes("error.duplicateIDs"));
+        return;
+      }
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -459,6 +479,7 @@ const MeasureUnit: React.FC = () => {
 
         setEditedRows([]);
         setChangedValues([]);
+        setDuplicateUnitCodes([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus(currentPage, pageSize, params);
       } catch (error: any) {
@@ -469,7 +490,14 @@ const MeasureUnit: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, mes, changedValues, validateRowData, rowData]);
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    validateRowData,
+    rowData,
+    duplicateUnitCodes,
+  ]);
 
   const handleModalOk = useCallback(
     (count: number) => {
@@ -538,11 +566,7 @@ const MeasureUnit: React.FC = () => {
     ) => {
       if (!searchText && !filterValues) {
         setParams(undefined);
-        fetchDataCus(
-          currentPage,
-          paginationSize,
-          undefined,
-        );
+        fetchDataCus(currentPage, paginationSize, undefined);
         return;
       }
       const params = buildQuicksearchParams(
@@ -552,11 +576,7 @@ const MeasureUnit: React.FC = () => {
         columnDefs
       );
       setParams(params);
-      fetchDataCus(
-        currentPage,
-        paginationSize,
-        params,
-      );
+      fetchDataCus(currentPage, paginationSize, params);
     },
     []
   );
@@ -591,11 +611,7 @@ const MeasureUnit: React.FC = () => {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
-                fetchDataCus(
-                  currentPage,
-                  pageSize,
-                  params,
-                );
+                fetchDataCus(currentPage, pageSize, params);
               }}
               exportFileName="Đơn vị tính"
               showSearch={true}
