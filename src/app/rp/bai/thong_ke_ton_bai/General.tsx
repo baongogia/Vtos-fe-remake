@@ -29,7 +29,7 @@ import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getYardInventoryStatisticsTotal } from "@/services/rp/api";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -248,13 +248,22 @@ function General({ filter, activeTabKey }: DetailProps) {
         portCode || undefined,
         fpod || undefined,
       );
-      if (res.data && res.data?.data) {
-        setRowData(res.data.data);
+      const allData = res.data;
+
+      if (allData.length > 0) {
+        setRowData(allData);
+        showSuccess(mes("successs"));
       } else {
-        console.error("🚨 API response is missing data:", res);
+        setRowData([]);
+        showWarning(mes("nofind"));
       }
     } catch (error: any) {
-      showError(error.response?.data || "Error fetching data");
+      const msg =
+        error?.response?.data?.message ??
+        error?.response?.data ??
+        error?.message ??
+        JSON.stringify(error);
+      showError(msg);
     }
   }, [mes]);
 
@@ -467,52 +476,13 @@ function General({ filter, activeTabKey }: DetailProps) {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  // const onFilterTextBoxChanged = useCallback(() => {
+  //   gridRef.current!.api.setGridOption(
+  //     "quickFilterText",
+  //     (document.getElementById("filter-text-box") as HTMLInputElement).value
+  //   );
+  // }, []);
 
-  // const buttonProps = {
-  //   return: (
-  //     <div
-  //       className="button-container"
-  //       style={{
-  //         display: "flex",
-  //         justifyContent: "flex-start",
-  //         alignItems: "center",
-  //         flexGrow: 1,
-  //       }}
-  //     >
-  //       <div
-  //         style={{
-  //           display: "flex",
-  //           justifyContent: "flex-end",
-  //         }}
-  //         className=""
-  //       >
-  //         <Button
-  //           className="btn-query"
-  //           type="default"
-  //           htmlType="submit"
-  //           style={{
-  //             padding: "18px",
-  //             border: "1px solid #EFB008",
-  //             borderRadius: "4px",
-  //             fontWeight: "bold",
-  //             backgroundColor: "white",
-  //             color: "#EFB008",
-  //             whiteSpace: "nowrap",
-  //             flexShrink: 0,
-  //           }}
-  //         >
-  //           <AiOutlineLoading3Quarters size={20} /> {t("query")}
-  //         </Button>
-  //       </div>
-  //     </div>
-  //   ),
-  // };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -526,7 +496,7 @@ function General({ filter, activeTabKey }: DetailProps) {
           <>
             <Form
               form={form}
-              // onFinish={onFinish}
+            // onFinish={onFinish}
             >
               {toggleViewMode === "chart" ? (
                 <Row gutter={16}>
@@ -889,7 +859,6 @@ function General({ filter, activeTabKey }: DetailProps) {
                     }}
                     className=""
                   >
-                    {/* Button */}
                     <AgGridComponent
                       rowData={rowData}
                       columnDefs={columnDefs}
@@ -898,23 +867,14 @@ function General({ filter, activeTabKey }: DetailProps) {
                       // pinnedBottomRowData={pinnedBottomRowData}
                       sideBar={sideBar}
                       getRowStyle={getRowStyle}
-                      // columnFlex={1}
+                      columnFlex={0}
                       showSearch={true}
-                      inputSearchProps={{
-                        id: "filter-text-box",
-                        placeholder: t("search"),
-                        onInput: onFilterTextBoxChanged,
-                      }}
-                      showActionButtons={true}
-                      actionButtonsProps={{
-                        hideAdd: true,
-                        hideDelete: true,
-                        hideSave: true,
-                        hideDivider: true,
-                        showAddRowsModal: true,
-                        modalInitialCount: 1,
-                        // buttonProps: buttonProps,
-                      }}
+                      // inputSearchProps={{
+                      //   id: "filter-text-box",
+                      //   placeholder: t("search"),
+                      //   onInput: onFilterTextBoxChanged,
+                      // }}
+                      showActionButtons={false}
                     />
                   </div>
                 </>

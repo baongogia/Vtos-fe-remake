@@ -22,7 +22,7 @@ export interface Detail {
   reverseDate: Date;
 }
 
-interface SumCont {
+export interface SumCont {
   sum20f: number;
   sum20e: number;
   sum40f: number;

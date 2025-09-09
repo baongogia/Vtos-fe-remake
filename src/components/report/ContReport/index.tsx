@@ -77,7 +77,7 @@ const ContReport: React.FC<ContReportProps> = ({ fullData, hiddenItems }) => {
             <div className="cont-report__label">{t("totalcont")}</div>
             <div className="cont-report__value">
               <Form.Item name="totalContainers" initialValue={0} noStyle>
-                <span>{fullData?.totalContainers ?? 0}</span>
+                <span>{(fullData?.totalContainers ?? 0).toFixed(2)}</span>
               </Form.Item>
             </div>
           </div>
@@ -87,7 +87,7 @@ const ContReport: React.FC<ContReportProps> = ({ fullData, hiddenItems }) => {
             <div className="cont-report__label">{t("totalteu")}</div>
             <div className="cont-report__value">
               <Form.Item name="totalTeu" initialValue={0} noStyle>
-                <span>{fullData?.totalTeu ?? 0}</span>
+                <span>{(fullData?.totalTeu ?? 0).toFixed(2)}</span>
               </Form.Item>
             </div>
           </div>
@@ -97,7 +97,7 @@ const ContReport: React.FC<ContReportProps> = ({ fullData, hiddenItems }) => {
             <div className="cont-report__label">{t("totalweight")}</div>
             <div className="cont-report__value">
               <Form.Item name="totalWeight" initialValue={0} noStyle>
-                <span>{fullData?.totalWeight ?? 0}</span>
+                <span>{(fullData?.totalWeight ?? 0).toFixed(2)}</span>
               </Form.Item>
             </div>
           </div>

@@ -24,6 +24,21 @@ import { getWGroup } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getEquipment, getJobTypeByMechanicalType } from "@/services/selectTableApi";
 
+export interface SumCont {
+  sum20f?: number;
+    sum20e?: number;
+    sum20r?: number;
+    sum40f?: number;
+    sum40e?: number;
+    sum40r?: number;
+    sum45f?: number;
+    sum45e?: number;
+    sum45r?: number;
+    totalContainers?: number;
+    totalTeu?: number;
+    totalWeight?: number;
+}
+
 function MechanicalEquipmentProductivity() {
   const t = useTranslations("MechanicalEquipmentProductivity");
   const [form] = Form.useForm();
@@ -43,6 +58,8 @@ function MechanicalEquipmentProductivity() {
   const [xeDauKeoOptions, setXeDauKeoOptions] = useState<{ label: string; value: string }[]>([]);
   const [mechanicalType, setMechanicalType] = useState("");
   const [jobTypeOptions, setJobTypeOptions] = useState<{ label: string; value: string }[]>([]);
+  // const [fullData, setFullData] = useState<any>({ sumCont: {} });
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const items: TabsProps["items"] = [
     {
@@ -53,6 +70,7 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
+          setFullData={setFullData}
         />
       ),
     },
@@ -64,18 +82,33 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
+          fullData={fullData}
         />
       )
     },
     {
       key: "3",
       label: t("TotalStaff"),
-      children: <TotalStaff shipKey={shipKey} />,
+      children: (
+        <TotalStaff
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          fullData={fullData}
+        />
+      )
     },
     {
       key: "4",
       label: t("TotalWork"),
-      children: <TotalWork shipKey={shipKey} />,
+      children: (
+        <TotalWork
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          fullData={fullData}
+        />
+      )
     },
   ];
 
@@ -140,7 +173,7 @@ function MechanicalEquipmentProductivity() {
       try {
         const searchFilter: any = [];
         const res = await getJobTypeByMechanicalType(searchFilter, mechanicalType);
-        setJobTypeOptions(res.data.data);
+        setJobTypeOptions(res.data);
 
       } catch (error) {
         console.error("Error fetching filter data:", error);
@@ -295,7 +328,7 @@ function MechanicalEquipmentProductivity() {
                       display: "flex",
                       justifyContent: "space-between",
                     }}
-                    className="container__rows"
+                    // className="container__rows"
                   >
                     <Col
                       style={{
@@ -328,7 +361,7 @@ function MechanicalEquipmentProductivity() {
                     </Col>
                   </div>
 
-                  <Row gutter={12} className="container__rows">
+                  <Row gutter={12}>
                     {selectedRadioDate === "monthYear" && (
                       <>
                         <Col span={12}>
@@ -454,7 +487,7 @@ function MechanicalEquipmentProductivity() {
                 </Col>
 
                 <Col span={24}>
-                  <Row gutter={12} className="container__rows">
+                  <Row gutter={12}>
                     <Col
                       className="gutter-row"
                       span={1}
@@ -561,7 +594,7 @@ function MechanicalEquipmentProductivity() {
                   </Form.Item>
                 </Col>
 
-                <div style={{ textAlign: "center" }}>
+                <Col span={24} style={{ textAlign: "center" }}>
                   <Button
                     className="btn-query"
                     type="default"
@@ -569,7 +602,7 @@ function MechanicalEquipmentProductivity() {
                     style={{
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
-                      width: "100%",
+                      // width: "100%",
                       fontWeight: "bold",
                       backgroundColor: "white",
                       color: "#EFB008",
@@ -579,7 +612,7 @@ function MechanicalEquipmentProductivity() {
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
-                </div>
+                </Col>
               </Row>
             </Form>
           </>
