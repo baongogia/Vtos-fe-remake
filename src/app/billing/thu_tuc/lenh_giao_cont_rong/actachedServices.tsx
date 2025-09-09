@@ -148,7 +148,6 @@ export default function ActachedServices({
     const payload = {
       issueDate: dayjs().toISOString(),
       expDate: filterFormValues.cutoffTime.toISOString() || "",
-      retNote: "", //Hỏi be trường này ở mô
       do: filterFormValues.deliveryOrder || "",
       bookingNo: filterFormValues.bookingNumber || "",
       isTruckBarge: hasBargeInfo ? "B" : "T",

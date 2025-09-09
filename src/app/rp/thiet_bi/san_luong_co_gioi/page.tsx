@@ -4,7 +4,7 @@ import InputShip from "@/components/chooseShip";
 import { Button, Col, Form, Radio, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Detail from "./Detail";
 import Total from "./Total";
 import LayoutContent from "@/components/layoutContent";
@@ -20,6 +20,24 @@ import TotalStaff from "./TotalStaff";
 import TotalWork from "./TotalWork";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { getWGroup } from "@/services/ca/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { getEquipment, getJobTypeByMechanicalType } from "@/services/selectTableApi";
+
+export interface SumCont {
+  sum20f?: number;
+    sum20e?: number;
+    sum20r?: number;
+    sum40f?: number;
+    sum40e?: number;
+    sum40r?: number;
+    sum45f?: number;
+    sum45e?: number;
+    sum45r?: number;
+    totalContainers?: number;
+    totalTeu?: number;
+    totalWeight?: number;
+}
 
 function MechanicalEquipmentProductivity() {
   const t = useTranslations("MechanicalEquipmentProductivity");
@@ -33,6 +51,15 @@ function MechanicalEquipmentProductivity() {
   const [filter, setFilter] = useState<any>({});
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const [equType, setEquType] = useState("CT");
+  const [wGroupOptions, setWGroupOptions] = useState<{ label: string; value: string }[]>([]);
+  const [cauTauOptions, setCauTauOptions] = useState<{ label: string; value: string }[]>([]);
+  const [xeNangOptions, setXeNangOptions] = useState<{ label: string; value: string }[]>([]);
+  const [xeDauKeoOptions, setXeDauKeoOptions] = useState<{ label: string; value: string }[]>([]);
+  const [mechanicalType, setMechanicalType] = useState("");
+  const [jobTypeOptions, setJobTypeOptions] = useState<{ label: string; value: string }[]>([]);
+  // const [fullData, setFullData] = useState<any>({ sumCont: {} });
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const items: TabsProps["items"] = [
     {
@@ -43,25 +70,119 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
+          setFullData={setFullData}
         />
       ),
     },
     {
       key: "2",
       label: t("Total"),
-      children: <Total shipKey={shipKey} />,
+      children: (
+        <Total
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          fullData={fullData}
+        />
+      )
     },
     {
       key: "3",
       label: t("TotalStaff"),
-      children: <TotalStaff shipKey={shipKey} />,
+      children: (
+        <TotalStaff
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          fullData={fullData}
+        />
+      )
     },
     {
       key: "4",
       label: t("TotalWork"),
-      children: <TotalWork shipKey={shipKey} />,
+      children: (
+        <TotalWork
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          fullData={fullData}
+        />
+      )
     },
   ];
+
+  useEffect(() => {
+    const fetchFilter = async () => {
+      try {
+        const searchFilter: any = [];
+        const resOpr = await getWGroup(searchFilter);
+        const options = resOpr.data.data.map((item: any) => ({
+          label: item.wGroupName,
+          value: item.wGroupCD,
+        }));
+
+        setWGroupOptions(options);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    };
+
+    fetchFilter();
+  }, []);
+
+  const fetchFilterEquipment = useCallback(
+    async (
+      equType: any,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (equType)
+          searchFilter.push({
+            key: "equType1",
+            type: FilterOperationType.Eq,
+            value: equType,
+          });
+        const resOpr = await getEquipment(searchFilter);
+
+        const options = resOpr.data.data.map((item: any) => ({
+          label: item.equNo,
+          value: item.equNo,
+        }));
+        if (equType === "CT") {
+          setCauTauOptions(options);
+        } else if (equType === "RS") {
+          setXeNangOptions(options);
+        } else if (equType === "YT") {
+          setXeDauKeoOptions(options);
+        }
+
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    }, []);
+
+  useEffect(() => {
+    fetchFilterEquipment(equType);
+  }, [equType, fetchFilterEquipment]);
+
+  const fetchFilterJobType = useCallback(
+    async (
+      mechanicalType: any,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        const res = await getJobTypeByMechanicalType(searchFilter, mechanicalType);
+        setJobTypeOptions(res.data);
+
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      }
+    }, []);
+
+  useEffect(() => {
+    fetchFilterJobType(mechanicalType);
+  }, [mechanicalType, fetchFilterJobType]);
 
   const onFinish = (values: any) => {
     // values contains form fields, but we compute timeCriteria/fromDate/toDate/shift here
@@ -133,32 +254,32 @@ function MechanicalEquipmentProductivity() {
     if (selectedRadio === "cautau") {
       mechanicalType = "CAU_TAU";
       mechanicalValue = values.cautau ?? null;
+      setMechanicalType("CAU_TAU");
     } else if (selectedRadio === "xenang") {
       mechanicalType = "XE_NANG";
       mechanicalValue = values.xenang ?? null;
+      setMechanicalType("XE_NANG");
     } else if (selectedRadio === "xedaukeo") {
       mechanicalType = "XE_DAU_KEO";
       mechanicalValue = values.xedaukeo ?? null;
+      setMechanicalType("XE_DAU_KEO");
     }
 
-    // ---------- jobType logic (giữ nguyên như trước) ----------
-    let jobType = null;
-    if (selectedRadio === "cautau") jobType = "CT";
-    if (selectedRadio === "xenang") jobType = "XN";
-    if (selectedRadio === "xedaukeo") jobType = "XDK";
 
     // Build the filter object to send down
-    const { ...rest } = values;
+    // const { ...rest } = values;
     const newFilter = {
-      ...rest,
-      shipKey: values.shipKey ?? undefined,
+      // ...rest,
+      shipKey: shipKey ?? values.shipKey ?? undefined,
       fromDate,
       toDate,
       timeCriteria,
       shift: shift, // will be undefined when not SHIFT
       mechanicalType,
       mechanicalValue,
-      jobType,
+      jobType: values.jobType,
+      cntrNo: values.cntrNo,
+      workerCode: values.workerCode,
     };
     console.log("newFilter", newFilter);
 
@@ -201,17 +322,17 @@ function MechanicalEquipmentProductivity() {
                 >
                   <div
                     style={{
-                      alignContent: "center",
+                      // alignContent: "center",
                       height: "36px",
                       width: "100%",
                       display: "flex",
-                      justifyContent: "center",
+                      justifyContent: "space-between",
                     }}
-                    className="container__rows"
+                    // className="container__rows"
                   >
                     <Col
                       style={{
-                        width: "100%",
+                        width: "max-content",
                         marginTop: 0,
                         alignContent: "center",
                       }}
@@ -223,7 +344,7 @@ function MechanicalEquipmentProductivity() {
                       <label>{t("selectMonthYear")}</label>
                     </Col>
 
-                    <Col style={{ width: "100%", alignContent: "center" }}>
+                    <Col style={{ width: "max-content", alignContent: "center" }}>
                       <Radio
                         checked={selectedRadioDate === "dateRange"}
                         onChange={() => handleRadioChangeDate("dateRange")}
@@ -231,7 +352,7 @@ function MechanicalEquipmentProductivity() {
                       <label>{t("selectDateRange")}</label>
                     </Col>
 
-                    <Col style={{ width: "100%", alignContent: "center" }}>
+                    <Col style={{ width: "max-content", alignContent: "center" }}>
                       <Radio
                         checked={selectedRadioDate === "caDateRange"}
                         onChange={() => handleRadioChangeDate("caDateRange")}
@@ -240,7 +361,7 @@ function MechanicalEquipmentProductivity() {
                     </Col>
                   </div>
 
-                  <Row gutter={12} className="container__rows">
+                  <Row gutter={12}>
                     {selectedRadioDate === "monthYear" && (
                       <>
                         <Col span={12}>
@@ -366,16 +487,19 @@ function MechanicalEquipmentProductivity() {
                 </Col>
 
                 <Col span={24}>
-                  <Row gutter={12} className="container__rows">
+                  <Row gutter={12}>
                     <Col
                       className="gutter-row"
                       span={1}
                       style={{ alignContent: "center" }}
                     >
-                      <Form.Item name="CT">
+                      <Form.Item>
                         <Radio
                           checked={selectedRadio === "cautau"}
-                          onChange={() => handleRadioChange("cautau")}
+                          onChange={() => {
+                            handleRadioChange("cautau");
+                            setEquType("CT");
+                          }}
                         />
                       </Form.Item>
                     </Col>
@@ -386,15 +510,19 @@ function MechanicalEquipmentProductivity() {
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "cautau"}
+                          options={cauTauOptions}
                         />
                       </Form.Item>
                     </Col>
 
                     <Col className="gutter-row" span={1}>
-                      <Form.Item name="XN">
+                      <Form.Item>
                         <Radio
                           checked={selectedRadio === "xenang"}
-                          onChange={() => handleRadioChange("xenang")}
+                          onChange={() => {
+                            handleRadioChange("xenang");
+                            setEquType("RS");
+                          }}
                         />
                       </Form.Item>
                     </Col>
@@ -405,15 +533,19 @@ function MechanicalEquipmentProductivity() {
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "xenang"}
+                          options={xeNangOptions}
                         />
                       </Form.Item>
                     </Col>
 
                     <Col className="gutter-row" span={1}>
-                      <Form.Item name="XDK">
+                      <Form.Item>
                         <Radio
                           checked={selectedRadio === "xedaukeo"}
-                          onChange={() => handleRadioChange("xedaukeo")}
+                          onChange={() => {
+                            handleRadioChange("xedaukeo");
+                            setEquType("YT");
+                          }}
                         />
                       </Form.Item>
                     </Col>
@@ -424,42 +556,36 @@ function MechanicalEquipmentProductivity() {
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "xedaukeo"}
+                          options={xeDauKeoOptions}
                         />
                       </Form.Item>
                     </Col>
                   </Row>
                 </Col>
                 <Col span={24}>
-                  <Form.Item name="teamStaff" style={{ margin: 0 }}>
+                  <Form.Item name="workerCode" style={{ margin: 0 }}>
                     <Cselect
                       label={t("workTeam")}
                       style={{ width: "100%", height: "36px" }}
                       showSearch
-                      options={[
-                        { value: null, label: "*" },
-                        { value: 1, label: "THUE NGOAI" },
-                        { value: 2, label: "HAI AN" },
-                      ]}
+                      options={wGroupOptions}
                     />
                   </Form.Item>
                 </Col>
 
                 <Col span={24}>
-                  <Form.Item name="phuongan" style={{ margin: 0 }}>
+                  <Form.Item name="jobType" style={{ margin: 0 }}>
                     <Cselect
                       label={t("plan")}
                       style={{ width: "100%", height: "36px" }}
                       showSearch
-                      options={[...Array(12)].map((_, i) => ({
-                        value: i + 1,
-                        label: t(`month${i + 1}`),
-                      }))}
+                      options={jobTypeOptions}
                     />
                   </Form.Item>
                 </Col>
 
                 <Col span={24}>
-                  <Form.Item name="cntrClass" style={{ margin: 0 }}>
+                  <Form.Item name="containerClass" style={{ margin: 0 }}>
                     <CntrClassSelect
                       label={t("direction")}
                       style={{ width: "100%", height: "36px" }}
@@ -468,7 +594,7 @@ function MechanicalEquipmentProductivity() {
                   </Form.Item>
                 </Col>
 
-                <div style={{ textAlign: "center" }}>
+                <Col span={24} style={{ textAlign: "center" }}>
                   <Button
                     className="btn-query"
                     type="default"
@@ -476,7 +602,7 @@ function MechanicalEquipmentProductivity() {
                     style={{
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
-                      width: "100%",
+                      // width: "100%",
                       fontWeight: "bold",
                       backgroundColor: "white",
                       color: "#EFB008",
@@ -486,7 +612,7 @@ function MechanicalEquipmentProductivity() {
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
-                </div>
+                </Col>
               </Row>
             </Form>
           </>

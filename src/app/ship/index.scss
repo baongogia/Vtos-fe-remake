@@ -82,7 +82,11 @@
 .test {
   color: #264d90;
 }
-
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}
 .group-container {
   .button-gap {
     margin-right: 5px;

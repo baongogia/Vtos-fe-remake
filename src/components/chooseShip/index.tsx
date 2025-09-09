@@ -17,6 +17,7 @@ import React, {
 } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
 import { MdChangeCircle } from "react-icons/md";
+import { IoCloseCircle } from "react-icons/io5";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
@@ -25,11 +26,16 @@ import dayjs from "dayjs";
 import { showError, showInfo } from "@/hooks/useNotification";
 
 interface InputShipProps extends InputProps {
-  onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
+  onSelectShip?: (selectedShip: any) => void;
   disabled?: boolean;
+  allowClear?: boolean;
 }
 
-const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
+const InputShip: React.FC<InputShipProps> = ({
+  onSelectShip,
+  disabled,
+  allowClear = false,
+}) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
   const [inputValue, setInputValue] = useState("");
@@ -59,6 +65,15 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
       showInfo(t("cannotEmpty"));
     } else {
       setInputValue(e.target.value);
+    }
+  };
+
+  const handleClear = () => {
+    setInputValue("");
+    setSelectedShipData(null);
+    localStorage.removeItem("shipKey");
+    if (onSelectShip) {
+      onSelectShip(null);
     }
   };
 
@@ -264,7 +279,19 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
                 )}
               </div>
             </div>
-            <MdChangeCircle className="change-icon" />
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              {allowClear && (
+                <IoCloseCircle
+                  className="clear-icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleClear();
+                  }}
+                  style={{ color: "#ff4d4f", cursor: "pointer" }}
+                />
+              )}
+              <MdChangeCircle className="change-icon" />
+            </div>
           </div>
         ) : (
           <Input
@@ -275,13 +302,28 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
             onChange={handleInputChange}
             prefix={<AiOutlineEnvironment style={{ color: "#efb008" }} />}
             suffix={
-              <MdChangeCircle
-                size={20}
-                style={{ color: "#efb008" }}
-                onClick={showModal}
-              />
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+              >
+                {allowClear && inputValue && (
+                  <IoCloseCircle
+                    size={16}
+                    style={{ color: "#ff4d4f", cursor: "pointer" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleClear();
+                    }}
+                  />
+                )}
+                <MdChangeCircle
+                  size={20}
+                  style={{ color: "#efb008" }}
+                  onClick={showModal}
+                />
+              </div>
             }
             disabled={disabled}
+            allowClear={false} // Disable default allowClear to use custom implementation
           />
         )}
       </div>

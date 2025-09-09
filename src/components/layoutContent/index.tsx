@@ -215,6 +215,7 @@ function LayoutContent({
               height: "calc(100vh - 106px)",
               padding: "12px",
               borderRadius: "10px",
+              overflowY: "auto",
             }}
           >
             {content1}
@@ -227,7 +228,7 @@ function LayoutContent({
               height: "calc(100vh - 106px)",
               padding: "12px",
               borderRadius: "10px",
-              overflow: "auto",
+              overflowY: "auto",
             }}
           >
             <div className="feature">{/* Thêm xóa lưu ở đây */}</div>

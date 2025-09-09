@@ -4,11 +4,10 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Row } from "antd";
+import { Col, Form, Row } from "antd";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import { ModuleRegistry } from "@ag-grid-community/core";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
@@ -30,7 +29,7 @@ import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getYardInventoryStatisticsTotal } from "@/services/rp/api";
-import { showError, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -213,26 +212,24 @@ function General({ filter, activeTabKey }: DetailProps) {
     contCondition?: string[],
     portCode?: string,
     fpod?: string,
-    sidebarOpts?: typeof sidebarOptions
+    // sidebarOpts?: typeof sidebarOptions
   ) => {
-    if (!searchFilter.some((f: any) => f.key === "shipKey")) {
-        showWarning(mes("warning.selectShipFirst"));
-      return;
-    }
-    console.log("sidebarOpts", sidebarOpts);
-
+    // if (!searchFilter.some((f: any) => f.key === "shipKey")) {
+    //     showWarning(mes("warning.selectShipFirst"));
+    //   return;
+    // }
 
     try {
       const res = await getYardInventoryStatisticsTotal(
         searchFilter,
-        sidebarOpts?.blockArea || "",
-        sidebarOpts?.operationCd || "",
-        sidebarOpts?.contClass || "",
-        sidebarOpts?.shipK || "",
-        sidebarOpts?.carType || "",
-        sidebarOpts?.contCond || "",
-        sidebarOpts?.pod || "",
-        sidebarOpts?.portCd || "",
+        // sidebarOpts?.blockArea || "",
+        // sidebarOpts?.operationCd || "",
+        // sidebarOpts?.contClass || "",
+        // sidebarOpts?.shipK || "",
+        // sidebarOpts?.carType || "",
+        // sidebarOpts?.contCond || "",
+        // sidebarOpts?.pod || "",
+        // sidebarOpts?.portCd || "",
         dateTime,
         storageDay || undefined,
         shipKey || undefined,
@@ -251,17 +248,26 @@ function General({ filter, activeTabKey }: DetailProps) {
         portCode || undefined,
         fpod || undefined,
       );
-      if (res.data && res.data?.data) {
-        setRowData(res.data.data);
+      const allData = res.data;
+
+      if (allData.length > 0) {
+        setRowData(allData);
+        showSuccess(mes("successs"));
       } else {
-        console.error("🚨 API response is missing data:", res);
+        setRowData([]);
+        showWarning(mes("nofind"));
       }
     } catch (error: any) {
-      showError(error.response?.data || "Error fetching data");
+      const msg =
+        error?.response?.data?.message ??
+        error?.response?.data ??
+        error?.message ??
+        JSON.stringify(error);
+      showError(msg);
     }
   }, [mes]);
 
-  const onFinish = () => {
+  useEffect(() => {
     if (!filter) return;
 
     const searchFilter = Object.entries(filter)
@@ -288,10 +294,11 @@ function General({ filter, activeTabKey }: DetailProps) {
         filter.contCondition,
         filter.portCode,
         filter.fpod,
-        sidebarOptions,
+        // sidebarOptions,
       );
     }
-  };
+  }, [filter, activeTabKey, fetchDataCus, sidebarOptions]);
+
 
 
   const columnDefs: ColDef[] = useMemo(
@@ -303,12 +310,12 @@ function General({ filter, activeTabKey }: DetailProps) {
         // hide: sidebarOptions.blockArea !== "1"
       },
       { field: "operationCode", headerName: t("operator"), editable: false },
-      { field: "class", headerName: t("class"), editable: false },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
+      { field: "containerClass", headerName: t("class"), editable: false },
+      { field: "shipKey", headerName: t("shipVoy"), editable: false },
       { field: "cargoType", headerName: t("cargoType"), editable: false },
-      { field: "cntrStatus", headerName: t("cntrStatus"), editable: false },
+      { field: "contCondition", headerName: t("cntrStatus"), editable: false },
       { field: "pod", headerName: t("pod"), editable: false },
-      { field: "portcd", headerName: t("portcd"), editable: false }, // Cảng xếp
+      { field: "portCode", headerName: t("portcd"), editable: false }, // Cảng xếp
       {
         headerName: t("size"),
         children: [
@@ -320,44 +327,44 @@ function General({ filter, activeTabKey }: DetailProps) {
       {
         headerName: t("full"),
         children: [
-          { field: "f20", headerName: "20'", minWidth: 80 },
-          { field: "f40", headerName: "40'", minWidth: 80 },
-          { field: "f20rf", headerName: "20'RF", minWidth: 80 },
-          { field: "f40rf", headerName: "40'RF", minWidth: 80 },
+          { field: "dry20f", headerName: "20'", minWidth: 80 },
+          { field: "dry40f", headerName: "40'", minWidth: 80 },
+          { field: "reefer20f", headerName: "20'RF", minWidth: 80 },
+          { field: "reefer40f", headerName: "40'RF", minWidth: 80 },
         ],
       },
       {
         headerName: t("empty"),
         children: [
-          { field: "e20", headerName: "20'", minWidth: 80 },
-          { field: "e40", headerName: "40'", minWidth: 80 },
-          { field: "e20rf", headerName: "20'RF", minWidth: 80 },
-          { field: "e40rf", headerName: "40'RF", minWidth: 80 },
+          { field: "dry20e", headerName: "20'", minWidth: 80 },
+          { field: "dry40e", headerName: "40'", minWidth: 80 },
+          { field: "reefer20e", headerName: "20'RF", minWidth: 80 },
+          { field: "reefer40e", headerName: "40'RF", minWidth: 80 },
         ],
       },
       {
         headerName: t("fullTotal"),
         children: [
-          { field: "fullTotalBOX", headerName: "BOX", minWidth: 80 },
-          { field: "fullTotalTEUS", headerName: "TEUS", minWidth: 80 },
+          { field: "totalBoxFull", headerName: "BOX", minWidth: 80 },
+          { field: "totalTeuFull", headerName: "TEUS", minWidth: 80 },
         ],
       },
       {
         headerName: t("emptyTotal"),
         children: [
-          { field: "emptyTotalBOX", headerName: "BOX", minWidth: 80 },
-          { field: "emptyTotalTEUS", headerName: "TEUS", minWidth: 80 },
+          { field: "totalBoxEmpty", headerName: "BOX", minWidth: 80 },
+          { field: "totalTeuEmpty", headerName: "TEUS", minWidth: 80 },
         ],
       },
       {
         headerName: t("total"),
         children: [
-          { field: "totalBOX", headerName: "BOX", minWidth: 80 },
-          { field: "totalTEUS", headerName: "TEUS", minWidth: 80 },
+          { field: "totalBox", headerName: "BOX", minWidth: 80 },
+          { field: "totalTeu", headerName: "TEUS", minWidth: 80 },
         ],
       },
     ],
-    [t, sidebarOptions]
+    [t]
   );
 
   const rowDataWithTotal = useMemo(() => {
@@ -469,52 +476,13 @@ function General({ filter, activeTabKey }: DetailProps) {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  // const onFilterTextBoxChanged = useCallback(() => {
+  //   gridRef.current!.api.setGridOption(
+  //     "quickFilterText",
+  //     (document.getElementById("filter-text-box") as HTMLInputElement).value
+  //   );
+  // }, []);
 
-  const buttonProps = {
-    return: (
-      <div
-        className="button-container"
-        style={{
-          display: "flex",
-          justifyContent: "flex-start",
-          alignItems: "center",
-          flexGrow: 1,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-          }}
-          className=""
-        >
-          <Button
-            className="btn-query"
-            type="default"
-            htmlType="submit"
-            style={{
-              padding: "18px",
-              border: "1px solid #EFB008",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              backgroundColor: "white",
-              color: "#EFB008",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
-            <AiOutlineLoading3Quarters size={20} /> {t("query")}
-          </Button>
-        </div>
-      </div>
-    ),
-  };
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -528,7 +496,7 @@ function General({ filter, activeTabKey }: DetailProps) {
           <>
             <Form
               form={form}
-              onFinish={onFinish}
+            // onFinish={onFinish}
             >
               {toggleViewMode === "chart" ? (
                 <Row gutter={16}>
@@ -891,7 +859,6 @@ function General({ filter, activeTabKey }: DetailProps) {
                     }}
                     className=""
                   >
-                    {/* Button */}
                     <AgGridComponent
                       rowData={rowData}
                       columnDefs={columnDefs}
@@ -900,22 +867,14 @@ function General({ filter, activeTabKey }: DetailProps) {
                       // pinnedBottomRowData={pinnedBottomRowData}
                       sideBar={sideBar}
                       getRowStyle={getRowStyle}
-                      // columnFlex={1}
+                      columnFlex={0}
                       showSearch={true}
-                      inputSearchProps={{
-                        id: "filter-text-box",
-                        placeholder: t("search"),
-                        onInput: onFilterTextBoxChanged,
-                      }}
-                      showActionButtons={true}
-                      actionButtonsProps={{
-                        hideAdd: true,
-                        hideDelete: true,
-                        hideSave: true,
-                        showAddRowsModal: true,
-                        modalInitialCount: 1,
-                        buttonProps: buttonProps,
-                      }}
+                      // inputSearchProps={{
+                      //   id: "filter-text-box",
+                      //   placeholder: t("search"),
+                      //   onInput: onFilterTextBoxChanged,
+                      // }}
+                      showActionButtons={false}
                     />
                   </div>
                 </>

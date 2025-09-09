@@ -31,6 +31,7 @@ interface InputContProps extends InputProps {
   selectedOpr: string;
   selectedSize: string;
   selectedQty: number;
+  initialContainers?: SelectedContainer[]; // Add this prop to receive current containers
 }
 
 const InputCont: React.FC<InputContProps> = ({
@@ -39,6 +40,7 @@ const InputCont: React.FC<InputContProps> = ({
   selectedOpr,
   selectedSize,
   selectedQty,
+  initialContainers = [], // Add default value
 }) => {
   const t = useTranslations("InputCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -49,7 +51,6 @@ const InputCont: React.FC<InputContProps> = ({
   const prevSelectedRef = useRef<string[]>([]);
   const [selectedCount, setSelectedCount] = useState(0); // số container đang chọn trong modal
 
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
       showInfo(t("cannotEmpty"));
@@ -58,59 +59,58 @@ const InputCont: React.FC<InputContProps> = ({
     }
   };
 
-  const fetchDataCus = useCallback(
-    async (oprCd?: string, localSztp?: any) => {
-      try {
-        setLoading(true);
-        const searchFilter: any = [];
+  const fetchDataCus = useCallback(async (oprCd?: string, localSztp?: any) => {
+    try {
+      setLoading(true);
+      const searchFilter: any = [];
 
-        if (oprCd)
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.Contains,
-            value: oprCd,
-          });
-        if (localSztp)
-          searchFilter.push({
-            key: "localSztp",
-            type: FilterOperationType.Eq,
-            value: localSztp,
-          });
+      if (oprCd)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.Contains,
+          value: oprCd,
+        });
+      if (localSztp)
+        searchFilter.push({
+          key: "localSztp",
+          type: FilterOperationType.Eq,
+          value: localSztp,
+        });
 
-        const res = await getBookingContainer(searchFilter);
-        const allData = res?.data?.data || [];
-        setRowData(allData);
-      } catch (error: any) {
-        showError(error?.response?.data || error?.message || String(error));
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
+      const res = await getBookingContainer(searchFilter);
+      const allData = res?.data?.data || [];
+      setRowData(allData);
+    } catch (error: any) {
+      showError(error?.response?.data || error?.message || String(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-console.log("setSelectedSize", selectedSize);
+    console.log("setSelectedSize", selectedSize);
     fetchDataCus(selectedOpr, selectedSize);
   }, [fetchDataCus, selectedOpr, selectedSize]);
 
+  // Initialize input value based on initialContainers
   useEffect(() => {
-    return () => {
-      localStorage.removeItem("assignedCont");
-    };
-  }, []);
+    if (initialContainers && initialContainers.length > 0) {
+      setInputValue(`Đã chọn ${initialContainers.length} container`);
+    } else {
+      setInputValue("");
+    }
+  }, [initialContainers]);
 
-  // When modal opens and rowData available, preselect rows from localStorage.cntrNo
+  // When modal opens and rowData available, preselect rows from initialContainers
   useEffect(() => {
     if (!isModalOpen) return;
     if (!gridRef.current?.api) return;
 
-    const csv = localStorage.getItem("assignedCont") || "";
-    const initial = csv
-      .split(",")
-      .map((s) => s.trim())
+    const initialCntrNos = (initialContainers || [])
+      .map((c) => c.assignedCont)
       .filter(Boolean);
-    if (initial.length === 0) {
+
+    if (initialCntrNos.length === 0) {
       prevSelectedRef.current = [];
       setSelectedCount(0);
       return;
@@ -120,73 +120,70 @@ console.log("setSelectedSize", selectedSize);
     gridRef.current.api.forEachNode((node: any) => {
       if (!node || !node.data) return;
       const cntr = String(node.data.cntrNo ?? "");
-      if (initial.includes(cntr)) {
+      if (initialCntrNos.includes(cntr)) {
         // but respect selectedQty limit: only select up to selectedQty
         // we will select only first selectedQty items from initial
-        node.setSelected(initial.indexOf(cntr) < selectedQty);
+        node.setSelected(initialCntrNos.indexOf(cntr) < selectedQty);
       } else {
         node.setSelected(false);
       }
     });
 
-    const allowed = initial.slice(0, selectedQty);
+    const allowed = initialCntrNos.slice(0, selectedQty);
     prevSelectedRef.current = allowed;
     setSelectedCount(allowed.length);
-  }, [isModalOpen, rowData, selectedQty]);
+  }, [isModalOpen, rowData, selectedQty, initialContainers]);
 
   // columnDefs: đặt checkboxSelection trên cột đầu để luôn có checkbox đầu dòng
-  const columnDefs = useMemo<ColDef[]>(
-    () => {
-      const baseCols: ColDef[] = [
-        {
-          headerName: t("cntrNo"),
-          field: "cntrNo",
-          editable: false,
-          sortable: true,
-          checkboxSelection: true,
-          headerCheckboxSelection: false, // tránh select-all
-          width: 200,
+  const columnDefs = useMemo<ColDef[]>(() => {
+    const baseCols: ColDef[] = [
+      {
+        headerName: t("cntrNo"),
+        field: "cntrNo",
+        editable: false,
+        sortable: true,
+        checkboxSelection: true,
+        headerCheckboxSelection: false, // tránh select-all
+        width: 200,
+      },
+      {
+        headerName: t("viTriBai"),
+        field: "viTriBai",
+        sortable: true,
+        editable: false,
+      },
+      {
+        headerName: t("sealNo"),
+        field: "sealNo",
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: t("cmStatus"),
+        field: "contCondition",
+        editable: false,
+        sortable: true,
+      },
+      {
+        headerName: "TLHQ",
+        field: "cTlhq",
+        sortable: true,
+        editable: false,
+        valueFormatter: (params) => {
+          const value = params.data.cTlhq;
+          return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
         },
-        {
-          headerName: t("viTriBai"),
-          field: "viTriBai",
-          sortable: true,
-          editable: false,
-        },
-        {
-          headerName: t("sealNo"),
-          field: "sealNo",
-          editable: false,
-          sortable: true,
-        },
-        {
-          headerName: t("cmStatus"),
-          field: "contCondition",
-          editable: false,
-          sortable: true,
-        },
-        {
-          headerName: "TLHQ",
-          field: "cTlhq",
-          sortable: true,
-          editable: false,
-          valueFormatter: (params) => {
-            const value = params.data.cTlhq;
-            return value === "0" ? "Chưa thanh lý" : "Đã thanh lý";
-          },
-        },
-        {
-          headerName: t("note"),
-          field: "note",
-          sortable: true,
-          editable: false,
-        },
-      ];
+      },
+      {
+        headerName: t("note"),
+        field: "note",
+        sortable: true,
+        editable: false,
+      },
+    ];
 
-      return baseCols;
-    },
-    [t]
-  );
+    return baseCols;
+  }, [t]);
 
   // Helper to get currently selected data
   const getSelectedData = useCallback(() => {
@@ -198,10 +195,11 @@ console.log("setSelectedSize", selectedSize);
   const mapToSimple = (row: any): SelectedContainer => {
     const cntrDetailId = String(
       row?.id ??
-      row?.containerId ??
-      row?.cntrId ??
-      row?.bookingContainerId ??
-      row?.uuid);
+        row?.containerId ??
+        row?.cntrId ??
+        row?.bookingContainerId ??
+        row?.uuid
+    );
     const assignedCont = String(row?.cntrNo ?? "");
     return { cntrDetailId, assignedCont };
   };
@@ -238,7 +236,7 @@ console.log("setSelectedSize", selectedSize);
       });
 
       // showError(t("maxSelectReached") || `Chỉ được chọn tối đa ${selectedQty} cont.`);
-      showError(t("maxSelectReached", { count: selectedQty }));
+      showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
 
       const allowedSelectedNodes = api
         .getSelectedNodes()
@@ -261,7 +259,6 @@ console.log("setSelectedSize", selectedSize);
     if (selectedQty === 1) {
       // single selection behavior: return array with one item and set input to "Đã chọn 1 container"
       const out = [mapToSimple(selectedData)];
-      localStorage.setItem("assignedCont", out.map((o) => o.assignedCont).join(","));
       setInputValue(`Đã chọn ${out.length} container`);
       if (onSelectCont) onSelectCont(out);
       setIsModalOpen(false);
@@ -273,11 +270,13 @@ console.log("setSelectedSize", selectedSize);
     if (!api) return;
     const node = event.node;
     if (!node) return;
-    const currentlySelected = api.getSelectedNodes().map((n: any) => n.data?.cntrNo);
+    const currentlySelected = api
+      .getSelectedNodes()
+      .map((n: any) => n.data?.cntrNo);
     const isSelected = node.isSelected();
     if (!isSelected) {
       if ((currentlySelected?.length || 0) >= selectedQty) {
-        showError(t("maxSelectReached", { count: selectedQty }));
+        showError(`Chỉ được chọn tối đa ${selectedQty} cont.`);
         return;
       }
       node.setSelected(true);
@@ -297,14 +296,10 @@ console.log("setSelectedSize", selectedSize);
     const chosen = selectedRows.slice(0, selectedQty);
     const mapped: SelectedContainer[] = chosen.map(mapToSimple);
 
-    // store container numbers as CSV string (backward compatibility)
-    const cntrNosCsv = mapped.map((c) => c.assignedCont).join(",");
-    localStorage.setItem("assignedCont", cntrNosCsv);
-
     // set input to "Đã chọn X container"
     setInputValue(`Đã chọn ${mapped.length} container`);
 
-    // Pass array of { id, cntrNo } to parent
+    // Pass array of { cntrDetailId, assignedCont } to parent
     if (onSelectCont) onSelectCont(mapped);
 
     setIsModalOpen(false);
@@ -341,7 +336,13 @@ console.log("setSelectedSize", selectedSize);
       />
       <Modal
         title={
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <div>{t("contList")}</div>
           </div>
         }
@@ -364,7 +365,15 @@ console.log("setSelectedSize", selectedSize);
         ]}
       >
         <div>
-          <div style={{ fontSize: 12, color: "#666", width: "100%", display: "flex", justifyContent: "end" }}>
+          <div
+            style={{
+              fontSize: 12,
+              color: "#666",
+              width: "100%",
+              display: "flex",
+              justifyContent: "end",
+            }}
+          >
             {`Đã chọn ${selectedCount} / ${selectedQty}`}
           </div>
 
@@ -372,7 +381,7 @@ console.log("setSelectedSize", selectedSize);
             rowData={rowData}
             columnDefs={columnDefs}
             gridRef={gridRef}
-            maxRowsVisible={8}
+            maxRowsVisible={12}
             rowSelection={selectedQty === 1 ? "single" : "multiple"}
             onRowDoubleClicked={handleDoubleClick}
             onSelectionChanged={onSelectionChanged}

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -15,6 +14,7 @@ import {
   getCodeConversion,
   updateCodeConversionBulk,
 } from "@/services/edi/api";
+import { getCodeConversionByType } from "@/services/edi/api";
 import { dtoCodeConversion } from "@/model/edi/category/codeConversion";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -37,6 +37,84 @@ import { useSelector } from "react-redux";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { store } from "@/lib/store";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+
+// Sliding Tab Component
+const SlidingTab = ({
+  options,
+  value,
+  onChange,
+  style,
+}: {
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  style?: React.CSSProperties;
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const index = options.findIndex((option) => option.value === value);
+    if (index !== -1) {
+      setActiveIndex(index);
+    }
+  }, [value, options]);
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        backgroundColor: "#f5f5f5",
+        border: "1px solid #e6e6e6",
+        boxShadow: "0 0 1px 0 rgba(0, 0, 0, 0.1)",
+        borderRadius: "8px",
+        padding: "4px",
+        ...style,
+      }}
+    >
+      {/* Sliding Background */}
+      <div
+        style={{
+          position: "absolute",
+          top: "0px",
+          left: `${activeIndex * (100 / options.length)}%`,
+          width: `${100 / options.length}%`,
+          height: "calc(100%)",
+          backgroundColor: "rgb(7, 87, 161)",
+          borderRadius: "6px",
+          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+          zIndex: 1,
+        }}
+      />
+
+      {/* Tab Options */}
+      {options.map((option, index) => (
+        <button
+          key={option.value}
+          onClick={() => {
+            setActiveIndex(index);
+            onChange(option.value);
+          }}
+          style={{
+            flex: 1,
+            border: "none",
+            background: "transparent",
+            color: activeIndex === index ? "#fff" : "#666",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontSize: "16px",
+            fontWeight: activeIndex === index ? "500" : "400",
+            transition: "all 0.3s ease",
+            zIndex: 2,
+            position: "relative",
+          }}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 function CodeConversion() {
   const t = useTranslations("YardConfigure");
@@ -69,9 +147,11 @@ function CodeConversion() {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  const fetchData = async () => {
+  const fetchData = async (codeType?: string) => {
     try {
-      const res = await getCodeConversion();
+      const res = codeType
+        ? await getCodeConversionByType(codeType)
+        : await getCodeConversion();
       if (res.data && res.data.data) {
         const allData = res.data.data;
         setRowData(allData);
@@ -80,15 +160,16 @@ function CodeConversion() {
         console.error("API response is missing data:", res);
       }
     } catch (error: any) {
-      showError(error.response.data);
+      showError(error.response?.data || error.message);
     }
   };
 
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
+    console.log({ selectedNodes });
   }, []);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -151,9 +232,7 @@ function CodeConversion() {
   }, [itemErrorsFromRedux]);
 
   useEffect(() => {
-    if (codeTypeValue) {
-      fetchData();
-    }
+    fetchData(codeTypeValue || undefined);
   }, [codeTypeValue]);
 
   const columnDefs = [
@@ -577,7 +656,7 @@ function CodeConversion() {
             // Sử dụng ID của dòng đầu tiên để gọi API bulk update
             const firstId = changedValues[0]?.id;
             if (firstId) {
-              await updateCodeConversionBulk(firstId, payload);
+              await updateCodeConversionBulk(payload);
               showSuccess(
                 mes("success.customersUpdated", { count: payload.length })
               );
@@ -597,7 +676,7 @@ function CodeConversion() {
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
-        fetchData();
+        fetchData(codeTypeValue || undefined);
         store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
@@ -665,7 +744,7 @@ function CodeConversion() {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deteleCodeConversion(data.id);
-            fetchData();
+            fetchData(codeTypeValue || undefined);
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
           const index = remainingRows.findIndex(
@@ -690,7 +769,7 @@ function CodeConversion() {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, codeTypeValue]);
 
   if (!isClient) {
     return null;
@@ -701,12 +780,13 @@ function CodeConversion() {
       layoutType={1}
       content1={
         <div style={{ position: "relative" }}>
-          <Col style={{ position: "absolute", top: 0, left: 0, width: 320 }}>
+          <Col style={{ position: "absolute", top: 0, left: 0, width: 600 }}>
             <Form.Item name="codeType">
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                placeholder={t("codeType")}
+              <SlidingTab
+                style={{ width: "100%", height: 40 }}
+                value={codeTypeValue}
                 options={[
+                  { value: "", label: "Tất cả" },
                   { value: "Mã cảng", label: t("portCode") },
                   { value: "Kích cỡ", label: t("size") },
                   { value: "Hãng khai thác", label: t("operator") },
@@ -727,12 +807,12 @@ function CodeConversion() {
             columnFlex={1}
             showActionButtons={true}
             actionButtonsProps={{
-              onDelete: deleteRow,
               onSave: onSave,
+              onDelete: deleteRow,
+              onModalOk: handleModalOk,
               rowSelected,
               showAddRowsModal: true,
               modalInitialCount: 1,
-              onModalOk: handleModalOk,
             }}
           />
         </div>

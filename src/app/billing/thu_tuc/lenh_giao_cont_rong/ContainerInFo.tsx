@@ -3,10 +3,8 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerDataBooking } from "@/services/billing/apti";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
@@ -15,9 +13,7 @@ interface ContainerGridProps {
   onSelectRows?: (selectedRows: ContainerData[]) => void;
   excludedIds?: string[];
   bookingNumber?: string | null | undefined;
-  onLoadingChange?: (loading: boolean) => void;
-  containerItems?: ContainerData;
-  refreshKey?: number;
+  services?: ContainerData[]; // Add services prop
 }
 
 const ContainerGrid: React.FC<ContainerGridProps> = ({
@@ -25,110 +21,22 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   onSelectRows,
   excludedIds = [],
   bookingNumber,
-  onLoadingChange,
-  containerItems,
-  refreshKey,
+  services: externalServices,
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
 
   const [services, setServices] = useState<ContainerData[]>([]);
-  const [loading, setLoading] = useState(false);
 
-  const fetchContainerData = async () => {
-    if (!bookingNumber?.trim()) {
-      setServices([]);
-      return;
-    }
+  console.log("excludedIds", excludedIds);
+  console.log("services", services);
 
-    try {
-      setLoading(true);
-      onLoadingChange?.(true);
-      const searchFilter: any = [];
-      searchFilter.push({
-        key: "bookingNo",
-        type: FilterOperationType.EqString,
-        value: bookingNumber.trim(),
-      });
-      const res = await getContainerDataBooking(searchFilter);
-      const dataMain = res.data.data[0];
-      const cntrDetail = res.data.data[0]?.cntrDetail;
-
-      if (dataMain) {
-        if (!dataMain || !cntrDetail) {
-          setServices([]);
-          showWarning("Không tìm thấy thông tin container trong booking!");
-          return;
-        }
-      } else {
-        if (!dataMain || !cntrDetail) {
-          setServices([]);
-          showWarning(
-            "Không tìm thấy thông tin booking, vui lòng kiểm tra lại!"
-          );
-          return;
-        }
-      }
-
-      // Kiểm tra cntrDetail
-      if (!cntrDetail || cntrDetail.length === 0) {
-        console.warn("No cntrDetail found");
-        setServices([]);
-        showWarning("Không tìm thấy thông tin container trong booking!");
-        return;
-      }
-
-      // Kiểm tra terHoldCHK
-      const allChecked = cntrDetail.every(
-        (item: any) => item.terHoldCHK === true
-      );
-      if (allChecked) {
-        setServices([]);
-        showWarning(
-          `Toàn bộ container thuộc booking [${
-            bookingNumber?.trim() ?? ""
-          }] đang bị giữ tại Cảng!`
-        );
-        return;
-      }
-
-      if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
-        setServices([]);
-        showWarning(`Booking này đã hết số lượng đặt chỗ!`);
-        return;
-      }
-      const now = new Date().toISOString();
-
-      const checkData = dataMain.expDate < now ? false : true;
-      if (!checkData) {
-        showWarning("Số booking đã hết hạn, vui lòng kiểm tra lại!");
-        setServices([]);
-        return;
-      }
-
-      if (dataMain.bookStatus === "C") {
-        showWarning("Booking đã bị hủy, vui lòng kiểm tra lại!");
-        setServices([]);
-        return;
-      }
-      setServices(cntrDetail);
-    } catch (error: any) {
-      showWarning(`${error.response?.data?.message || error.message}`);
-      console.error(
-        "Error fetching container data:",
-        error.response?.data?.message
-      );
-      console.error("Error fetching container data:", error);
-      setServices([]);
-    } finally {
-      setLoading(false);
-      onLoadingChange?.(false);
-    }
-  };
-
+  // Use external services if provided, otherwise fetch data
   useEffect(() => {
-    fetchContainerData();
-  }, [bookingNumber, refreshKey]);
+    if (externalServices) {
+      setServices(externalServices);
+    }
+  }, [externalServices]);
 
   const onFilterTextBoxChanged = () => {
     gridRef.current!.api.setGridOption(
@@ -231,50 +139,29 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
     }
   }, [excludedIds, isVisible, onSelectRows]);
 
-  // Khi containerItems thay đổi, nếu chưa có thì thêm vào, nếu có thì chỉ check lên (và luôn check)
+  // Tự động chọn các container có check = true
   useEffect(() => {
-    if (isVisible && containerItems) {
-      setServices((prev) => {
-        // Nếu đã có trong services thì không thêm nữa
-        if (prev.some((item) => item.id === containerItems.id)) return prev;
-        // Thêm vào đầu danh sách để dễ thấy, trạng thái check sẽ được xử lý ở useEffect dưới
-        return [{ ...containerItems, checked: true }, ...prev];
-      });
-    }
-  }, [containerItems, isVisible]);
-
-  // Khi containerItems thay đổi hoặc services thay đổi, check dòng tương ứng (luôn check nếu có)
-  useEffect(() => {
-    if (
-      isVisible &&
-      gridRef.current?.api &&
-      containerItems &&
-      services.length > 0
-    ) {
+    if (isVisible && gridRef.current?.api && services.length > 0) {
       gridRef.current.api.forEachNode((node) => {
-        if (node.data.id === containerItems.id) {
+        // Chọn những dòng có checked = true
+        if (node.data.checked === true) {
           node.setSelected(true);
         }
       });
+
       // Gọi onSelectRows để cập nhật selectedContainers ở Filter
       if (onSelectRows) {
         const selectedRows = gridRef.current.api.getSelectedRows();
-        // Đảm bảo containerItems nằm trong selectedRows
-        if (!selectedRows.some((item) => item.id === containerItems.id)) {
-          onSelectRows([...selectedRows, containerItems]);
-        } else {
-          onSelectRows(selectedRows);
-        }
+        onSelectRows(selectedRows);
       }
     }
-  }, [containerItems, isVisible, services, onSelectRows]);
+  }, [isVisible, services, onSelectRows]);
 
   if (!isVisible) return null;
 
   return (
     <AgGridComponent
       gridRef={gridRef}
-      loading={loading}
       rowData={services}
       columnDefs={columnDefs}
       rowSelection="multiple"

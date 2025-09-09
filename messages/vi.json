@@ -2557,7 +2557,8 @@
     "quarter": "Quý",
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
-    "userCreate": "Người tạo"
+    "userCreate": "Người tạo",
+    "type": "Loại booking"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
@@ -5523,7 +5524,17 @@
     "search": "Tìm kiếm...",
     "totalcont": "Tổng số container",
     "totalteu": "Tổng TEU",
-    "totalweight": "Tổng trọng lượng"
+    "totalweight": "Tổng trọng lượng",
+    "layNguyen": "Lấy nguyên",
+    "nhapGiaoThang": "Nhập giao thẳng",
+    "haBai": "Hạ bãi",
+    "xuatGiaoThang": "Xuất giao thẳng",
+    "capRong": "Cấp rỗng",
+    "traRong": "Trả rỗng",
+    "chuyenTau": "Chuyển tàu",
+    "luuRong": "Lưu rỗng",
+    "nhapTau": "Nhập tàu",
+    "xuatTau": "Xuất tàu"
   },
   "YardInventoryStatistics_General": {
     "blockArea": "Block / Khu vực",
@@ -7776,7 +7787,11 @@
     "ty_gia_loai_tien": "Tỷ giá loại tiền",
     "cau_hinh_cam_rut_dien_lanh": "Cấu hình cắm rút điện lạnh",
     "cau_hinh_thoi_gian_luu_bai": "Cấu hình thời gian lưu bãi",
-    "quan_ly_edo": "Quản lý EDI Delivery Order (EDO)"
+    "quan_ly_edo": "Quản lý EDI Delivery Order (EDO)",
+    "phat_hanh_hoa_don": "Phát hành hóa đơn",
+    "tao_hoa_don_tay": "Tạo hóa đơn tay",
+    "title_group_4": "Hóa đơn",
+    "title_group_5": "Công cụ"
   },
   "FeeCalculationDeliveryOrder": {
     "FreightChargeNote": "Số phiếu tính cước",
@@ -8044,7 +8059,14 @@
     "oprCodeRequired": "Hãng khai thác là bắt buộc!",
     "localSztpRequired": "Kích cỡ nội bộ là bắt buộc!",
     "bookAmountRequired": "Số lượng đăng ký là bắt buộc!",
-    "bookAmountMin": "Số lượng đăng ký phải lớn hơn hoặc bằng 1!"
+    "bookAmountMin": "Số lượng đăng ký phải lớn hơn hoặc bằng 1!",
+    "bookingDateRequired": "Ngày tạo bắt buộc",
+    "expDateRequired": "Expiry date bắt buộc",
+    "notAssignBooking": "Booking không chỉ định",
+    "all": "Tất cả",
+    "type": "Loại Booking",
+    "mount": "Số lượng đăng ký",
+    "congCu": "Công cụ"
   },
   "MeasureUnit": {
     "unitCode": "Mã",
@@ -8197,6 +8219,6 @@
     "locationNameCode": "Mã địa điểm"
   },
   "MultiSelect": {
-    "all":"Tất cả"
+    "all": "Tất cả"
   }
 }

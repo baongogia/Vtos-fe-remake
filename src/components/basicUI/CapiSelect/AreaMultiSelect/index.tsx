@@ -62,7 +62,7 @@ const CareaMultiSelect: React.FC<MySelectProps> = ({
       const formattedData: AreaData[] = allData.map(
         (area: { area: string; staffCd: string }) => ({
           areaName: area.area || "",
-          areaCode: area.staffCd || "",
+          areaCode: area.area || "",
         })
       );
       setAreas(formattedData);
