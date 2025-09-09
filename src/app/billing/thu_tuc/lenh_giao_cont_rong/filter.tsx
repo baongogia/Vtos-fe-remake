@@ -33,7 +33,16 @@ export interface FilterRef {
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ disabled = false, setContainerListData, excludedIds }, ref) => {
+  (
+    {
+      disabled = false,
+      setContainerListData,
+      excludedIds,
+      onClearExcludedIds,
+      containerListData = [],
+    },
+    ref
+  ) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -81,6 +90,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     useEffect(() => {
       fetchFiter();
     }, []);
+
+    useEffect(() => {
+      setContainerListData([]);
+      // Clear excludedIds khi chuyển đổi isAssignCntr
+      onClearExcludedIds?.();
+    }, [isAssignCntr]);
 
     const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
       const checked = e.target.checked;
@@ -163,7 +178,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             status: "E",
             sealNo: "",
             isLocal: "",
-            cmdWeight: "",
+            cmdWeight: "0",
             cargoTypeCD: "MT",
             note: "",
             cTlhq: "0",
@@ -244,6 +259,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         setMaxBookAmount(0);
         setSelectLocalSztpOptions([]);
         setDataBookingNotAssign([]);
+        setContainerListData([]); // Clear container list khi reset
+        onClearExcludedIds?.(); // Clear excludedIds khi reset
       },
       handleCreateNewOrder,
     }));
@@ -299,19 +316,38 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           Array.isArray(dataMain.cntrDetail)
         ) {
           setContainerListData((prev) => {
-            // Nếu đã có trong services thì không thêm nữa
-            if (prev.some((item) => item.id === dataMain.cntrDetail[0].id))
+            const containerToAdd = dataMain.cntrDetail[0];
+
+            // Kiểm tra nếu container đã tồn tại trong danh sách (dùng cntrDetailId)
+            if (
+              prev.some(
+                (item: any) => item.cntrDetailId === containerToAdd.cntrDetailId
+              )
+            )
               return prev;
+
+            // Kiểm tra nếu container đã bị xóa (có trong excludedIds)
+            if (
+              excludedIds &&
+              excludedIds.includes((containerToAdd as any).cntrDetailId)
+            ) {
+              showWarning(
+                `Container [${containerToAdd.cntrNo}] đã bị xóa khỏi danh sách trước đó!`
+              );
+              return prev;
+            }
+
             // Thêm vào đầu danh sách để dễ thấy, trạng thái check sẽ được xử lý ở useEffect dưới
-            return [{ ...dataMain.cntrDetail[0], checked: true }, ...prev];
+            return [{ ...containerToAdd, checked: true }, ...prev];
           });
         }
         // Lấy item đầu tiên để check isAssignCntr
         const isAssignCntr = dataMain.isAssignCntr;
-        if (isAssignCntr && type !== "container") {
+        if (isAssignCntr) {
           setIsAssignCntr(true);
-          setIsContainerModalVisible(true);
-          setContainerListData([]);
+          if (type !== "container") {
+            setIsContainerModalVisible(true);
+          }
         } else {
           setIsAssignCntr(false);
           setDataBookingNotAssign(dataBookingNotAssign);
@@ -678,6 +714,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             isVisible={isContainerModalVisible}
             onSelectRows={handleContainerSelection}
             services={containerServices}
+            currentContainerList={containerListData}
           />
         </Modal>
       </>

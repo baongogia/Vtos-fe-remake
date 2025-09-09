@@ -21,7 +21,7 @@ import InputShip from "@/components/chooseShip";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import Cbutton from "@/components/basicUI/Cbutton";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { createAssignBooking } from "@/services/billing/apti";
 import type {
   CreateAssignBooking,
@@ -489,7 +489,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
         return;
       }
       console.error("createBooking error:", err);
-      showError(t("saveFailed") || "Lưu thất bại");
+      showWarning(`${err.response?.data?.message || err.message}`);
     } finally {
       setSaving(false);
     }
