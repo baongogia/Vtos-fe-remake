@@ -1,0 +1,232 @@
+.content-main {
+}
+.unload-cont-page {
+  .order-form-row {
+    .ant-form-item {
+      margin-bottom: 10px !important;
+    }
+  }
+}
+
+.order-info-card {
+  .ant-card-body {
+    padding: 24px 5px !important;
+  }
+}
+
+.unload-cont-page .order-info-card .ant-card-body,
+.order-info-card .ant-card-body {
+  padding: 6px 8px !important;
+  padding-top: 12px !important;
+}
+
+.displayNone {
+  position: absolute;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+
+  @media print {
+    position: static;
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+      forced-color-adjust: none !important;
+    }
+  }
+}
+
+.step-container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .step-header {
+    background: white;
+    padding: 20px 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    .ant-steps {
+      .ant-steps-item {
+        .ant-steps-item-title {
+          font-weight: 600;
+          font-size: 14px;
+          color: #666;
+        }
+
+        &.ant-steps-item-active {
+          .ant-steps-item-title {
+            color: #1890ff;
+          }
+
+          .ant-steps-item-icon {
+            background: linear-gradient(135deg, #1890ff, #096dd9);
+            border-color: #1890ff;
+          }
+        }
+
+        &.ant-steps-item-finish {
+          .ant-steps-item-title {
+            color: #52c41a;
+          }
+
+          .ant-steps-item-icon {
+            background: linear-gradient(135deg, #52c41a, #389e0d);
+            border-color: #52c41a;
+          }
+        }
+
+        &.ant-steps-item-wait {
+          .ant-steps-item-icon {
+            background: #c5c5c4;
+            border-color: #969695;
+          }
+        }
+
+        &.ant-steps-item-error {
+          .ant-steps-item-icon {
+            background: #faad14;
+            border-color: #faad14;
+          }
+          .ant-steps-item-title {
+            color: #faad14;
+            text-decoration: line-through;
+          }
+        }
+      }
+    }
+  }
+
+  .step-content {
+    overflow-y: auto;
+    background-color: white;
+
+    .confirmation-step {
+      text-align: center;
+      padding: 40px 20px;
+
+      h3 {
+        font-size: 24px;
+        color: #1890ff;
+        margin-bottom: 16px;
+        font-weight: 600;
+      }
+
+      p {
+        font-size: 16px;
+        color: #666;
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .step-navigation {
+    background: white;
+    padding: 16px 10px;
+
+    .navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .ant-btn {
+        min-width: 100px;
+        height: 40px;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        &.ant-btn-primary {
+          background: linear-gradient(135deg, #1890ff, #096dd9);
+          border: none;
+
+          &:hover {
+            background: linear-gradient(135deg, #40a9ff, #1890ff);
+          }
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+
+          &:hover {
+            transform: none;
+            box-shadow: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animation for step transitions
+.step-content {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.info-row {
+  display: contents;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 8px;
+  border-right: 0.5px solid #e8e8e8;
+  border-bottom: 0.5px solid #e8e8e8;
+}
+
+.info-item:nth-child(even) {
+  border-right: none;
+}
+
+.info-item:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.info-item:last-child {
+  border-right: none;
+}
+
+.value.total {
+  color: #1890ff;
+}
+.value {
+  font-size: 16px;
+  color: #1890ff;
+  font-weight: 500;
+}

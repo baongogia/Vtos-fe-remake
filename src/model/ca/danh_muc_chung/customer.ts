@@ -37,3 +37,46 @@ export interface dtoCustomer {
   cmStatus?: string | null;
   gnrlName?: string | null;
 }
+
+
+export interface dtoCustomerBilling {
+  id?: string;
+  unitKey?: string;
+  cusCD: string;
+  cusName?: string | null;
+  staffCD?: string | null;
+  vatCD?: string | null;
+  paymentType?: string | null;
+  phone?: string | null;
+  fax?: string | null;
+  address?: string | null;
+  email?: string | null;
+  accNo?: string | null;
+  bankName?: string | null;
+  isOpr: boolean | false;
+  isAgency: boolean | false;
+  limit?: number | null;
+  dayAmount?: number | null;
+  cusStatus?: string | null;
+  nameDD?: string | null;
+  jName?: string | null;
+  personalID?: string | null;
+  addDD?: string | null;
+  telDD?: string | null;
+  faxDD?: string | null;
+  emailDD?: string | null;
+  cCardID?: number | null;
+  isEdo: boolean;
+  isTrans: boolean;
+  isOwner: boolean;
+  isLogis: boolean;
+  isOther: boolean;
+  cHttChk?: string | null;
+  isActive: boolean;
+  cusCD2?: string | null;
+  shortName?: string | null;
+  discountCategory?: string | null;
+  cmStatus?: string | null;
+  gnrlName?: string | null;
+  moneyCredit?: string | null;
+}
