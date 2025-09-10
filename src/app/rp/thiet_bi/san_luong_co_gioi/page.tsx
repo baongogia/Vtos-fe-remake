@@ -22,21 +22,24 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getWGroup } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { getEquipment, getJobTypeByMechanicalType } from "@/services/selectTableApi";
+import {
+  getEquipment,
+  getJobTypeByMechanicalType,
+} from "@/services/selectTableApi";
 
 export interface SumCont {
   sum20f?: number;
-    sum20e?: number;
-    sum20r?: number;
-    sum40f?: number;
-    sum40e?: number;
-    sum40r?: number;
-    sum45f?: number;
-    sum45e?: number;
-    sum45r?: number;
-    totalContainers?: number;
-    totalTeu?: number;
-    totalWeight?: number;
+  sum20e?: number;
+  sum20r?: number;
+  sum40f?: number;
+  sum40e?: number;
+  sum40r?: number;
+  sum45f?: number;
+  sum45e?: number;
+  sum45r?: number;
+  totalContainers?: number;
+  totalTeu?: number;
+  totalWeight?: number;
 }
 
 function MechanicalEquipmentProductivity() {
@@ -52,12 +55,22 @@ function MechanicalEquipmentProductivity() {
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const [equType, setEquType] = useState("CT");
-  const [wGroupOptions, setWGroupOptions] = useState<{ label: string; value: string }[]>([]);
-  const [cauTauOptions, setCauTauOptions] = useState<{ label: string; value: string }[]>([]);
-  const [xeNangOptions, setXeNangOptions] = useState<{ label: string; value: string }[]>([]);
-  const [xeDauKeoOptions, setXeDauKeoOptions] = useState<{ label: string; value: string }[]>([]);
+  const [wGroupOptions, setWGroupOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [cauTauOptions, setCauTauOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [xeNangOptions, setXeNangOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [xeDauKeoOptions, setXeDauKeoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [mechanicalType, setMechanicalType] = useState("");
-  const [jobTypeOptions, setJobTypeOptions] = useState<{ label: string; value: string }[]>([]);
+  const [jobTypeOptions, setJobTypeOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   // const [fullData, setFullData] = useState<any>({ sumCont: {} });
   const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
@@ -84,7 +97,7 @@ function MechanicalEquipmentProductivity() {
           activeTabKey={activeTabKey}
           fullData={fullData}
         />
-      )
+      ),
     },
     {
       key: "3",
@@ -96,7 +109,7 @@ function MechanicalEquipmentProductivity() {
           activeTabKey={activeTabKey}
           fullData={fullData}
         />
-      )
+      ),
     },
     {
       key: "4",
@@ -108,7 +121,7 @@ function MechanicalEquipmentProductivity() {
           activeTabKey={activeTabKey}
           fullData={fullData}
         />
-      )
+      ),
     },
   ];
 
@@ -131,54 +144,49 @@ function MechanicalEquipmentProductivity() {
     fetchFilter();
   }, []);
 
-  const fetchFilterEquipment = useCallback(
-    async (
-      equType: any,
-    ) => {
-      try {
-        const searchFilter: any = [];
-        if (equType)
-          searchFilter.push({
-            key: "equType1",
-            type: FilterOperationType.Eq,
-            value: equType,
-          });
-        const resOpr = await getEquipment(searchFilter);
+  const fetchFilterEquipment = useCallback(async (equType: any) => {
+    try {
+      const searchFilter: any = [];
+      if (equType)
+        searchFilter.push({
+          key: "equType1",
+          type: FilterOperationType.Eq,
+          value: equType,
+        });
+      const resOpr = await getEquipment(searchFilter);
 
-        const options = resOpr.data.data.map((item: any) => ({
-          label: item.equNo,
-          value: item.equNo,
-        }));
-        if (equType === "CT") {
-          setCauTauOptions(options);
-        } else if (equType === "RS") {
-          setXeNangOptions(options);
-        } else if (equType === "YT") {
-          setXeDauKeoOptions(options);
-        }
-
-      } catch (error) {
-        console.error("Error fetching filter data:", error);
+      const options = resOpr.data.data.map((item: any) => ({
+        label: item.equNo,
+        value: item.equNo,
+      }));
+      if (equType === "CT") {
+        setCauTauOptions(options);
+      } else if (equType === "RS") {
+        setXeNangOptions(options);
+      } else if (equType === "YT") {
+        setXeDauKeoOptions(options);
       }
-    }, []);
+    } catch (error) {
+      console.error("Error fetching filter data:", error);
+    }
+  }, []);
 
   useEffect(() => {
     fetchFilterEquipment(equType);
   }, [equType, fetchFilterEquipment]);
 
-  const fetchFilterJobType = useCallback(
-    async (
-      mechanicalType: any,
-    ) => {
-      try {
-        const searchFilter: any = [];
-        const res = await getJobTypeByMechanicalType(searchFilter, mechanicalType);
-        setJobTypeOptions(res.data);
-
-      } catch (error) {
-        console.error("Error fetching filter data:", error);
-      }
-    }, []);
+  const fetchFilterJobType = useCallback(async (mechanicalType: any) => {
+    try {
+      const searchFilter: any = [];
+      const res = await getJobTypeByMechanicalType(
+        searchFilter,
+        mechanicalType
+      );
+      setJobTypeOptions(res.data);
+    } catch (error) {
+      console.error("Error fetching filter data:", error);
+    }
+  }, []);
 
   useEffect(() => {
     fetchFilterJobType(mechanicalType);
@@ -265,7 +273,6 @@ function MechanicalEquipmentProductivity() {
       setMechanicalType("XE_DAU_KEO");
     }
 
-
     // Build the filter object to send down
     // const { ...rest } = values;
     const newFilter = {
@@ -318,17 +325,15 @@ function MechanicalEquipmentProductivity() {
               <Row className="gutter-row" gutter={[12, 12]}>
                 <Col
                   span={24}
-                  style={{ display: "flex", flexDirection: "column" }}
+                  style={{ display: "flex", flexDirection: "column", gap: "12px" }}
                 >
                   <div
                     style={{
-                      // alignContent: "center",
                       height: "36px",
                       width: "100%",
                       display: "flex",
                       justifyContent: "space-between",
                     }}
-                    // className="container__rows"
                   >
                     <Col
                       style={{
@@ -344,7 +349,9 @@ function MechanicalEquipmentProductivity() {
                       <label>{t("selectMonthYear")}</label>
                     </Col>
 
-                    <Col style={{ width: "max-content", alignContent: "center" }}>
+                    <Col
+                      style={{ width: "max-content", alignContent: "center" }}
+                    >
                       <Radio
                         checked={selectedRadioDate === "dateRange"}
                         onChange={() => handleRadioChangeDate("dateRange")}
@@ -352,7 +359,9 @@ function MechanicalEquipmentProductivity() {
                       <label>{t("selectDateRange")}</label>
                     </Col>
 
-                    <Col style={{ width: "max-content", alignContent: "center" }}>
+                    <Col
+                      style={{ width: "max-content", alignContent: "center" }}
+                    >
                       <Radio
                         checked={selectedRadioDate === "caDateRange"}
                         onChange={() => handleRadioChangeDate("caDateRange")}
@@ -394,7 +403,8 @@ function MechanicalEquipmentProductivity() {
                       <Col span={24}>
                         <Form.Item name="dateRange" style={{ margin: 0 }}>
                           <CRangePicker
-                            placeholder={[t("fromDate"), t("toDate")]}
+                            label={[t("fromDate"), t("toDate")]}
+                            placeholder={["", ""]}
                             className="input-field"
                             showTime
                             defaultValue={[
@@ -451,7 +461,8 @@ function MechanicalEquipmentProductivity() {
                         <Col span={18}>
                           <Form.Item name="dateRange" style={{ margin: 0 }}>
                             <CRangePicker
-                              placeholder={[t("fromDate"), t("toDate")]}
+                              label={[t("fromDate"), t("toDate")]}
+                              placeholder={["", ""]}
                               className="input-field"
                               // showTime
                               defaultValue={[

@@ -35,7 +35,9 @@ function BargeImportExportContainerReport() {
   // Api tra ve thieu hoac sai !?
   const columnDefs = [
     {
-      headerName: t("in"), field: "in", editable: true,
+      headerName: t("in"),
+      field: "in",
+      editable: true,
       cellEditor: "agCheckboxCellEditor",
     },
     { headerName: t("containerNumber"), field: "containerNo" },
@@ -56,10 +58,12 @@ function BargeImportExportContainerReport() {
     { headerName: t("yardLocation"), field: "yardPosition" },
     { headerName: t("berthPosition"), field: "cXTier" },
     {
-      headerName: t("entryDate"), field: "dateIn",
+      headerName: t("entryDate"),
+      field: "dateIn",
     },
     {
-      headerName: t("exitDate"), field: "dateOut",
+      headerName: t("exitDate"),
+      field: "dateOut",
     },
     { headerName: t("equipment"), field: "cMaLoaiPT1" },
     { headerName: t("plan"), field: "cjModeOutCD" },
@@ -259,7 +263,8 @@ function BargeImportExportContainerReport() {
             <Col span={6}>
               <Form.Item style={{ margin: 0 }} name="dateRange">
                 <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
                   className="input-field"
                   disabled
                   onChange={(dates) => {
@@ -510,17 +515,20 @@ function BargeImportExportContainerReport() {
               display: "flex",
               justifyContent: "space-between",
               gap: "16px",
-            }}>
+            }}
+          >
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 gap: "16px",
-              }}>
-
+              }}
+            >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
+                <span>
+                  <b>20F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum20f" initialValue={0} noStyle>
@@ -530,7 +538,9 @@ function BargeImportExportContainerReport() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
+                <span>
+                  <b>20E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum20e" initialValue={0} noStyle>
@@ -546,9 +556,12 @@ function BargeImportExportContainerReport() {
                 flexDirection: "column",
                 alignItems: "center",
                 gap: "16px",
-              }}>
+              }}
+            >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
+                <span>
+                  <b>40F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum40f" initialValue={0} noStyle>
@@ -558,7 +571,9 @@ function BargeImportExportContainerReport() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
+                <span>
+                  <b>40E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum40e" initialValue={0} noStyle>
@@ -574,9 +589,12 @@ function BargeImportExportContainerReport() {
                 flexDirection: "column",
                 alignItems: "center",
                 gap: "16px",
-              }}>
+              }}
+            >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
+                <span>
+                  <b>45F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum45f" initialValue={0} noStyle>
@@ -586,7 +604,9 @@ function BargeImportExportContainerReport() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
+                <span>
+                  <b>45E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum45e" initialValue={0} noStyle>
@@ -602,9 +622,12 @@ function BargeImportExportContainerReport() {
                 flexDirection: "column",
                 alignItems: "center",
                 gap: "16px",
-              }}>
+              }}
+            >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>{t("totalContainers")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalContainers" initialValue={0} noStyle>
@@ -614,7 +637,9 @@ function BargeImportExportContainerReport() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>{t("totalTEU")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalTeu" initialValue={0} noStyle>
@@ -634,7 +659,9 @@ function BargeImportExportContainerReport() {
             className=""
           >
             <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalWeight")}:</b></span>
+              <span>
+                <b>{t("totalWeight")}:</b>
+              </span>
               <span>
                 <b>
                   <Form.Item name="totalWeight" initialValue={0} noStyle>

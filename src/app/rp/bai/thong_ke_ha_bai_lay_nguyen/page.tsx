@@ -18,13 +18,13 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { showError } from "@/hooks/useNotification";
 
 interface FormValues {
-  fromDate: string,
-  toDate: string,
-  isInOut: string,
-  operationCode?: string,
-  isLocal?: string,
-  containerClass?: string,
-  status?: string,
+  fromDate: string;
+  toDate: string;
+  isInOut: string;
+  operationCode?: string;
+  isLocal?: string;
+  containerClass?: string;
+  status?: string;
 }
 
 function YardDropOffOrPickupStatistics() {
@@ -44,7 +44,7 @@ function YardDropOffOrPickupStatistics() {
     operationCode?: string,
     isLocal?: string,
     containerClass?: string,
-    status?: string,
+    status?: string
   ) => {
     try {
       // const searchFilter: any = [];
@@ -56,11 +56,10 @@ function YardDropOffOrPickupStatistics() {
         operationCode,
         isLocal,
         containerClass,
-        status,
+        status
       );
       if (res.data && res.data.data) {
         setRowData(res.data.data);
-
       } else {
         console.error("🚨 API response is missing data:", res);
       }
@@ -83,7 +82,7 @@ function YardDropOffOrPickupStatistics() {
       values.operationCode,
       values.isLocal,
       values.containerClass,
-      values.status,
+      values.status
     );
   };
 
@@ -123,20 +122,20 @@ function YardDropOffOrPickupStatistics() {
     );
   }, []);
 
-
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Form
-          form={form}
-          onFinish={onFinish}
-        >
-          <Row style={{ display: "flex", alignItems: "center" }} gutter={[12, 12]}>
+        <Form form={form} onFinish={onFinish}>
+          <Row
+            style={{ display: "flex", alignItems: "center" }}
+            gutter={[12, 12]}
+          >
             <Col span={8}>
               <Form.Item name="">
                 <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
                   className="input-field"
                   onChange={(dates) => {
                     if (dates && dates[0] && dates[1]) {
@@ -166,7 +165,7 @@ function YardDropOffOrPickupStatistics() {
             <Col span={8}>
               <div style={{ display: "flex", gap: "12px", width: "100%" }}>
                 {/* <Col span={24}> */}
-                <div style={{ width: "80%" }} >
+                <div style={{ width: "80%" }}>
                   <Form.Item name="isInOut">
                     <div style={{ width: "100%", height: 36 }} className="">
                       <div
@@ -278,7 +277,7 @@ function YardDropOffOrPickupStatistics() {
             showSearch={false}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: "Tìm kiếm...",
               onInput: onFilterTextBoxChanged,
             }}
           />
@@ -292,7 +291,9 @@ function YardDropOffOrPickupStatistics() {
           <Row gutter={[12, 12]}>
             <Col span={8}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
+                <span>
+                  <b>20F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum20f" initialValue={0} noStyle>
@@ -304,7 +305,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={8}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
+                <span>
+                  <b>40F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum40f" initialValue={0} noStyle>
@@ -316,7 +319,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={6}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
+                <span>
+                  <b>45F:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum45f" initialValue={0} noStyle>
@@ -328,7 +333,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={2}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>{t("totalContainers")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalContainers" initialValue={0} noStyle>
@@ -340,7 +347,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={8}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
+                <span>
+                  <b>20E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum20e" initialValue={0} noStyle>
@@ -352,7 +361,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={8}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
+                <span>
+                  <b>40E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum40e" initialValue={0} noStyle>
@@ -364,7 +375,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={6}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
+                <span>
+                  <b>45E:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="sum45e" initialValue={0} noStyle>
@@ -376,7 +389,9 @@ function YardDropOffOrPickupStatistics() {
             </Col>
             <Col span={2}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>{t("totalTEU")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalTeu" initialValue={0} noStyle>
@@ -394,7 +409,9 @@ function YardDropOffOrPickupStatistics() {
               span={24}
             >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalWeight")}:</b></span>
+                <span>
+                  <b>{t("totalWeight")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalWeight" initialValue={0} noStyle>

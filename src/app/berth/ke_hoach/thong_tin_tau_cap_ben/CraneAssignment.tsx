@@ -428,7 +428,8 @@ export default function CraneAssignment({
                 </Form.Item>
                 <Form.Item name="">
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {

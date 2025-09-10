@@ -7,40 +7,45 @@ import Detail from "./Detail";
 import { useState } from "react";
 import General from "./General";
 import "./index.scss";
+import LayoutContent from "@/components/layoutContent";
 
 function YardInventoryStatistics() {
   const t = useTranslations("YardInventoryStatistics");
   const [filter, setFilter] = useState<any>({});
-  // const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
 
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("detail"),
-      children:
+      children: (
         <Detail
           filter={filter}
           setFilter={setFilter}
-          // onSubmit={submitCount}
           activeTabKey={activeTabKey}
-        />,
+        />
+      ),
     },
     {
       key: "2",
-      label: t("general"), // Translated key for "Đã đặt Trước"
-      children:
-        <General
-          filter={filter}
-          // onSubmit={submitCount}
-          activeTabKey={activeTabKey}
-        />,
+      label: t("general"),
+      children: <General filter={filter} activeTabKey={activeTabKey} />,
     },
   ];
   return (
-    <div className="statistics-container">
-      <Tabs items={items} tabBarStyle={{ paddingLeft: 12, paddingRight: 12, paddingTop: 12 }} onChange={setActiveTabKey} />
-    </div>
+    <>
+      <LayoutContent
+        layoutType={1}
+        content1={
+          <div
+            className="yardInventoryStatistics_page-area"
+            style={{ height: "100%" }}
+          >
+            <Tabs items={items} onChange={setActiveTabKey} />
+          </div>
+        }
+      />
+    </>
   );
 }
 

@@ -501,7 +501,8 @@ const YardOperationChange: React.FC = () => {
                   >
                     <CRangePicker
                       // label={t("fromDate")}
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       style={{ width: "100%", height: "36px" }}
                       disabled={!outGateDate.createdAt} // Disable nếu không check
                       onChange={(dates) => {
@@ -564,7 +565,7 @@ const YardOperationChange: React.FC = () => {
                 >
                   <Cbutton
                     origin={{
-                      bgcolor: "#FFF", 
+                      bgcolor: "#FFF",
                       color: "#5DC9EF",
                       hoverBgColor: "#5DC9EF",
                       hoverColor: "#fff",

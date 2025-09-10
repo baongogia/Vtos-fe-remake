@@ -11,7 +11,12 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
-import { getBay, getCMC, getCrane, getPrintCMC } from "@/services/ship-planning/api";
+import {
+  getBay,
+  getCMC,
+  getCrane,
+  getPrintCMC,
+} from "@/services/ship-planning/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -80,8 +85,7 @@ const CMC: React.FC = () => {
     pageStyle: `
     @media print {
       body {
-        zoom: ${"300%"
-      }; /* Điều chỉnh tỷ lệ */
+        zoom: ${"300%"}; /* Điều chỉnh tỷ lệ */
       }
       @page {
         size:  "641mm 678mm" };
@@ -326,7 +330,7 @@ const CMC: React.FC = () => {
     if (selectedIds.length > 0) {
       fetchPrintData(selectedIds); // Gọi API để lấy dữ liệu chi tiết
     }
-  }, [selectedIds])
+  }, [selectedIds]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -425,10 +429,8 @@ const CMC: React.FC = () => {
                   <Cselect
                     label={`${t("print")}`}
                     className="childSelect-field"
-                    options={[
-                      { value: "CMC", label: "CMC" },
-                    ]}
-                  // onChange={(value: any) => setPrintOption(value)}
+                    options={[{ value: "CMC", label: "CMC" }]}
+                    // onChange={(value: any) => setPrintOption(value)}
                   />
                   <Form.Item name="equCode">
                     <Cselect
@@ -441,7 +443,8 @@ const CMC: React.FC = () => {
                     />
                   </Form.Item>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                   />
                 </div>
@@ -554,8 +557,7 @@ const CMC: React.FC = () => {
                   justifyContent: "space-between",
                   marginBottom: "12px",
                 }}
-              >
-              </div>
+              ></div>
 
               <AgGridComponent
                 rowData={rowData}
@@ -566,24 +568,20 @@ const CMC: React.FC = () => {
                 rowSelection="multiple"
                 onSelectionChanged={onSelectionChanged}
                 showSearch={true}
-                  inputSearchProps={{
-                    id: "filter-text-box",
-                    placeholder: t("search"),
-                    onInput: onFilterTextBoxChanged,
-                  }}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: t("search"),
+                  onInput: onFilterTextBoxChanged,
+                }}
               />
             </>
           }
         />
       </div>
       <div className="displayNone">
-        <PrintAllTemplates
-          ref={componentRef}
-          blockData={dataPrint}
-        />
+        <PrintAllTemplates ref={componentRef} blockData={dataPrint} />
       </div>
     </>
-
   );
 };
 

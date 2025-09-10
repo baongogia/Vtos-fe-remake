@@ -241,7 +241,8 @@ const Filter = forwardRef<FilterRef, FilterPropsGiaHan>(
                         style={{ width: "100%" }}
                       >
                         <CRangePicker
-                          placeholder={[t("fromDate"), t("toDate")]}
+                          label={[t("fromDate"), t("toDate")]}
+                          placeholder={["", ""]}
                           style={{ width: "100%", height: "36px" }}
                           format={"DD/MM/YYYY HH:mm:ss"}
                           value={

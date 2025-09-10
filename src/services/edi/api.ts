@@ -155,3 +155,34 @@ export const deteleEdiConfig = (id: string) => {
 //   "gateinTimeoutEnabled": "",
 //   "gateinTimeoutMinutes": ""
 // }
+
+// Cau hinh EDI
+export const getEdiSystemConfig = (
+  quicksearchCols?: Array<string>,
+  quicksearch?: Array<string>
+) => {
+  return api.get(`/v1/edi/he-thong/cau-hinh-edi`, {
+    params: { quicksearchCols, quicksearch },
+  });
+};
+
+export const getEdiSystemConfigById = (id: string) => {
+  return api.get(`/v1/edi/he-thong/cau-hinh-edi/${id}`);
+};
+
+export const addEdiSystemConfig = (data: any) => {
+  return api.post(`/v1/edi/he-thong/cau-hinh-edi`, { payload: [data] });
+};
+
+export const updateEdiSystemConfig = (id: string, data: any) => {
+  return api.put(`/v1/edi/he-thong/cau-hinh-edi/${id}`, { payload: [data] });
+};
+
+export const deteleEdiSystemConfig = (id: string) => {
+  return api.delete(`/v1/edi/he-thong/cau-hinh-edi/${id}`);
+};
+
+// "unitKey": "1",
+// "templateName": "Template 01",
+// "messageType": "CODECO",
+// "queryContent": "SELECT * FROM dbo.Users",

@@ -276,7 +276,8 @@ function YardStorageReport() {
               <Col className="gutter-row" style={{ width: "20%" }}>
                 <Form.Item style={{ marginBottom: 12 }}>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {

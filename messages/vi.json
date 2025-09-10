@@ -4824,6 +4824,8 @@
     "filePath": "Địa chỉ tệp"
   },
   "ExportEDIByContainer": {
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "template": "Template",
     "receiver": "Người nhận",
     "sender": "Người gửi",
@@ -8246,5 +8248,36 @@
   },
   "MultiSelect": {
     "all": "Tất cả"
+  },
+  "EDIConfig": {
+    "operation": "Thao tác",
+    "ownerCode": "Mã chủ hàng",
+    "rowName": "Tên hàng",
+    "rowType": "Loại hàng",
+    "orderNo": "Số thứ tự",
+    "valueExpress": "Biểu thức giá trị",
+    "messageId": "Mã thông điệp",
+    "templateName": "Mẫu",
+    "queryContent": "Câu truy vấn",
+    "enterQueryContent": "Nội dung câu truy vấn ",
+    "queryUpdated": "Đã cập nhật câu truy vấn thành công",
+    "selectTemplateFirst": "Vui lòng chọn mẫu từ bảng bên trái trước khi lưu",
+    "rowname": "Tên hàng",
+    "noChanges": "Không có thay đổi để lưu",
+    "processingRows": "Lỗi xử lý hàng: {error}",
+    "invalidRowCount": "Số hàng không hợp lệ",
+    "rowsAdded": "Đã thêm thành công {count} hàng",
+    "rowsDeleted": "Đã xóa thành công các hàng đã chọn",
+    "customersUpdated": "Đã cập nhật thành công {count} hàng",
+    "rowsAddedAndUpdated": "Đã thêm {newCount} hàng và cập nhật {updateCount} hàng",
+    "deletingRows": "Lỗi xóa hàng: {error}",
+    "noRowsSelected": "Không có hàng nào được chọn",
+    "duplicateIDs": "Tìm thấy ID trùng lặp",
+    "templateAdded": "Đã thêm template thành công",
+    "templateUpdated": "Đã cập nhật template thành công",
+    "saveError": "Lỗi lưu template",
+    "duplicateTemplateNamesWarning": "Cảnh báo: Tìm thấy tên template trùng lặp: {names}",
+    "search": "Tìm kiếm",
+    "queryRequired": "Vui lòng nhập câu truy vấn trước khi lưu tên mẫu"
   }
 }

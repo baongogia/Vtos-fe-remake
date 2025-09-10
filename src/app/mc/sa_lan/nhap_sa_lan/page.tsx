@@ -142,7 +142,8 @@ function BargeImport() {
                   {t("orderDate")}
                 </div>
                 <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
                   style={{ width: "100%", height: 36 }}
                   onChange={handleDateChange}
                   className="input-field"

@@ -206,7 +206,8 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                 <div style={{ width: "22.75%" }}>
                   <Form.Item name="DateRange">
                     <CRangePicker
-                      // placeholder={[t("fromDate"), t("toDate")]}
+                      // label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       className="input-field"
                       style={{ width: "100%", height: "36px" }}
                     />
