@@ -3,20 +3,23 @@ export interface ContainerItem {
   assignedCont: string;
   isAddCont?: boolean;
 }
-export interface InfoContainerItem {
-  bookAmount: number;
-  isoSztp: string;
-  localSztp: string;
-  bookingContainers?: ContainerItem[];
-}
+// export interface InfoContainerItem {
+//   bookAmount: number;
+//   oprCode: string;
+//   isoSztp: string;
+//   localSztp: string;
+// }
 
 export interface CreateAssignBooking {
   isAssignCntr: boolean;
+  bookingContainers?: ContainerItem[];
   bookingDate: Date;
   expDate: Date;
   bookingNo: string;
+  bookAmount: number;
   oprCode: string;
-  infoCont: InfoContainerItem[];
+  isoSztp: string;
+  localSztp: string;
   shipName?: string;
   note?: string;
   shipCode?: string;

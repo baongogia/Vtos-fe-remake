@@ -26,7 +26,6 @@ import { createAssignBooking } from "@/services/billing/apti";
 import type {
   CreateAssignBooking,
   ContainerItem,
-  InfoContainerItem,
 } from "@/model/billing/booking";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
@@ -402,57 +401,59 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
         }
       }
 
-      // Create single payload with all booking items
-      const infoCont: InfoContainerItem[] = bookingItems.map((item) => {
-        let bookingContainers: ContainerItem[] = [];
+      // Create payloads for each booking item
+      const bookingPayloads: CreateAssignBooking[] = bookingItems.map(
+        (item) => {
+          let cntrDetail: ContainerItem[] = [];
 
-        if (isAssignCntr && item.containers) {
-          // Use the specific booking item's containers
-          bookingContainers = item.containers.map((c) => ({
-            cntrDetailId: String(c.cntrDetailId ?? 0),
-            assignedCont: String(c.assignedCont ?? ""),
-          }));
+          if (isAssignCntr && item.containers) {
+            // Use the specific booking item's containers
+            cntrDetail = item.containers.map((c) => ({
+              cntrDetailId: String(c.cntrDetailId ?? 0),
+              assignedCont: String(c.assignedCont ?? ""),
+            }));
+          }
+
+          const payload: CreateAssignBooking = {
+            bookingContainers: isAssignCntr ? cntrDetail : [],
+            isAssignCntr: isAssignCntr,
+            bookingDate: bookingDate,
+            expDate: expDate,
+            bookingNo: String(values.bookingNo ?? ""),
+            bookAmount: item.bookAmount,
+            oprCode: item.oprCode || selectedOpr,
+            isoSztp: item.isoSztp,
+            localSztp: item.localSztp,
+            note: values.note ?? "",
+            pol: values.pol ?? "",
+            pod: values.pod ?? "",
+            fpod: values.fpod ?? "",
+          };
+
+          if (selectedShip) {
+            if (selectedShip.vessel?.shipName)
+              payload.shipName = selectedShip.vessel.shipName;
+            if (selectedShip.shipCD) payload.shipCode = selectedShip.shipCD;
+            if (selectedShip.shipYear) payload.shipYear = selectedShip.shipYear;
+            if (selectedShip.shipVoy) payload.shipVoy = selectedShip.shipVoy;
+          }
+
+          if (values.cargoType) {
+            payload.cargoType = String(values.cargoType);
+          }
+
+          // Strip undefined
+          return stripUndefined(payload) as CreateAssignBooking;
         }
+      );
 
-        return {
-          bookAmount: item.bookAmount,
-          isoSztp: item.isoSztp,
-          localSztp: item.localSztp,
-          bookingContainers: isAssignCntr ? bookingContainers : undefined,
-        };
-      });
-
-      const payload: CreateAssignBooking = {
-        isAssignCntr: isAssignCntr,
-        bookingDate: bookingDate,
-        expDate: expDate,
-        bookingNo: String(values.bookingNo ?? ""),
-        oprCode: selectedOpr,
-        infoCont: infoCont,
-        note: values.note ?? "",
-        pol: values.pol ?? "",
-        pod: values.pod ?? "",
-        fpod: values.fpod ?? "",
-      };
-
-      if (selectedShip) {
-        if (selectedShip.vessel?.shipName)
-          payload.shipName = selectedShip.vessel.shipName;
-        if (selectedShip.shipCD) payload.shipCode = selectedShip.shipCD;
-        if (selectedShip.shipYear) payload.shipYear = selectedShip.shipYear;
-        if (selectedShip.shipVoy) payload.shipVoy = selectedShip.shipVoy;
-      }
-
-      if (values.cargoType) {
-        payload.cargoType = String(values.cargoType);
-      }
-
-      // Create booking with single API call
-      await createAssignBooking(stripUndefined(payload) as CreateAssignBooking);
+      // Create all bookings using Promise.all
+      await Promise.all(
+        bookingPayloads.map((payload) => createAssignBooking(payload))
+      );
 
       showSuccess(
-        t("saveSuccess") ||
-          `Lưu thành công booking với ${bookingItems.length} item(s)`
+        t("saveSuccess") || `Lưu thành công ${bookingItems.length} booking(s)`
       );
 
       // reset UI
