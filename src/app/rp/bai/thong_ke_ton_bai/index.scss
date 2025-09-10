@@ -25,9 +25,21 @@
 
   .ant-form-item .ant-form-item-control-input {
     display: flex;
-    align-items: start;
+    align-items: center;
     min-height: 32px;
   }
+}
+
+.ant-tabs {
+  height: 100% !important;
+}
+
+.ant-tabs .ant-tabs-content {
+  height: 100% !important;
+}
+
+.ant-tabs-tabpane .ant-tabs-tabpane-active {
+  height: 100% !important;
 }
 
 .yardInventoryStatistics_General-area {
@@ -118,15 +130,15 @@
   
   .toggle-button-container {
     position: absolute;
-    right: -25px;
-    top: -70px;
+    right: -4px;
+    top: -50px;
     scale: 0.9;
     box-sizing: border-box;
   }
   
   .toggle-button {
     position: relative;
-    margin: 20px;
+    // margin: 20px;
     border-radius: 4px;
   }
   
@@ -192,6 +204,8 @@
     transition: 0.3s ease all;
     z-index: 1;
   }
+
+ 
   
   #custom-switch {
     overflow: visible;
