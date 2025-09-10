@@ -222,7 +222,7 @@ export default function DeliveryOrderContainer() {
       issueDate: dayjs(f.issueDate).format("DD/MM/YYYY HH:mm"),
       expiryDate: f.expDate ? dayjs(f.expDate).format("DD/MM/YYYY HH:mm") : "",
       deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
+      billBookingNo: f.bookingNo || "",
       validTo: dayjs(f.expDate).format("DD/MM/YYYY HH:mm"),
       vesselName: f.shipName || "",
       voyageNo: f.imExVoy || "",
@@ -258,7 +258,7 @@ export default function DeliveryOrderContainer() {
 
     return {
       soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.blBkNo ? f.blBkNo : f.bookingNo || "",
+      soBillBooking: f.bookingNo || "",
       phuongAn: f.dMethodCd || "",
       kieuThanhToan: paymentLabel,
       hangKhaiThac: f.oprCode || "",
