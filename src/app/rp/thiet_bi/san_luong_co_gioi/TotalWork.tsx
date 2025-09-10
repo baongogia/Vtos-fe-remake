@@ -613,7 +613,7 @@ function TotalWork({
                 backgroundImage: "url('/assets/image/bg.png')",
               }; // Gán lớp CSS cho dòng "TỔNG"
             }
-            if (params.data.thietbi === "TỔNG") {
+            if (params.data.thietbi === "Tổng") {
               return {
                 display: "none",
               };

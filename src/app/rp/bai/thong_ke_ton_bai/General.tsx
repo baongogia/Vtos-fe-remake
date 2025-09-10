@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col, Form, Row } from "antd";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -18,8 +16,6 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -27,57 +23,14 @@ import {
 } from "recharts";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getYardInventoryStatisticsTotal } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
-  // FiltersToolPanelModule,
   MenuModule,
-  // SetFilterModule,
 ]);
-
-// export interface General {
-//   blockArea: string; // Khu vực
-//   oprID: string; // Mã operator
-//   class: string; // Lớp
-//   shipVoy: string; // Chuyến tàu
-//   cargoType: string; // Loại hàng hóa
-//   cntrStatus: string; // Trạng thái container
-//   pod: string; // Điểm đến (Port of Discharge)
-//   portcd: string; // Cảng xếp
-
-//   // Dữ liệu kích thước
-//   size20: number;
-//   size40: number;
-//   size45: number;
-
-//   // Dữ liệu full container
-//   f20: number;
-//   f40: number;
-//   f20rf: number;
-//   f40rf: number;
-
-//   // Dữ liệu empty container
-//   e20: number;
-//   e40: number;
-//   e20rf: number;
-//   e40rf: number;
-
-//   // Tổng cộng full container
-//   fullTotalBOX: number;
-//   fullTotalTEUS: number;
-
-//   // Tổng cộng empty container
-//   emptyTotalBOX: number;
-//   emptyTotalTEUS: number;
-
-//   totalBOX: number;
-//   totalTEUS: number;
-// }
-
 interface SidebarOptions {
   blockArea: string,
   operationCd: string,
@@ -121,7 +74,6 @@ function General({ filter, activeTabKey }: DetailProps) {
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
-  const [form] = Form.useForm();
 
   const [sidebarOptions, setSidebarOptions] = useState<SidebarOptions>(
     {
@@ -191,10 +143,7 @@ function General({ filter, activeTabKey }: DetailProps) {
     };
   }, [t, sidebarOptions]);
 
-
-
   const fetchDataCus = useCallback(async (
-    searchFilter: any[],
     dateTime: Date,
     storageDay?: number,
     shipKey?: string,
@@ -212,41 +161,28 @@ function General({ filter, activeTabKey }: DetailProps) {
     contCondition?: string[],
     portCode?: string,
     fpod?: string,
-    // sidebarOpts?: typeof sidebarOptions
   ) => {
-    // if (!searchFilter.some((f: any) => f.key === "shipKey")) {
-    //     showWarning(mes("warning.selectShipFirst"));
-    //   return;
-    // }
-
     try {
+      const searchFilter: any = [];
       const res = await getYardInventoryStatisticsTotal(
         searchFilter,
-        // sidebarOpts?.blockArea || "",
-        // sidebarOpts?.operationCd || "",
-        // sidebarOpts?.contClass || "",
-        // sidebarOpts?.shipK || "",
-        // sidebarOpts?.carType || "",
-        // sidebarOpts?.contCond || "",
-        // sidebarOpts?.pod || "",
-        // sidebarOpts?.portCd || "",
         dateTime,
-        storageDay || undefined,
-        shipKey || undefined,
-        block || undefined,
-        area || undefined,
-        transist || undefined,
-        terminalCode || undefined,
-        isoSizeType || undefined,
-        cargoType || undefined,
-        containerClass || undefined,
-        operationCode || undefined,
-        fe || undefined,
-        cjModeCode || undefined,
-        isLocal || undefined,
-        contCondition || undefined,
-        portCode || undefined,
-        fpod || undefined,
+        storageDay,
+        shipKey,
+        block,
+        area,
+        transist,
+        terminalCode,
+        isoSizeType,
+        cargoType,
+        containerClass,
+        operationCode,
+        fe,
+        cjModeCode,
+        isLocal,
+        contCondition,
+        portCode,
+        fpod,
       );
       const allData = res.data;
 
@@ -269,14 +205,10 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   useEffect(() => {
     if (!filter) return;
-
-    const searchFilter = Object.entries(filter)
-      .filter(([, value]) => value !== undefined && value !== "")
-      .map(([key, value]) => ({ key, type: FilterOperationType.IContains, value }));
+    console.log("filter", filter);
 
     if (activeTabKey === "2") {
       fetchDataCus(
-        searchFilter,
         filter.dateTime,
         filter.storageDay,
         filter.shipKey,
@@ -294,11 +226,9 @@ function General({ filter, activeTabKey }: DetailProps) {
         filter.contCondition,
         filter.portCode,
         filter.fpod,
-        // sidebarOptions,
       );
     }
   }, [filter, activeTabKey, fetchDataCus, sidebarOptions]);
-
 
 
   const columnDefs: ColDef[] = useMemo(
@@ -369,28 +299,32 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   const rowDataWithTotal = useMemo(() => {
     const totals = rowData.reduce(
-      (acc, curr) => {
-        acc.size20 += curr.size20;
-        acc.size40 += curr.size40;
-        acc.size45 += curr.size45;
+      (acc: any, curr: any) => {
+        // dùng Number(...) để phòng trường hợp string hoặc undefined
+        acc.size20 += Number(curr.size20 || 0);
+        acc.size40 += Number(curr.size40 || 0);
+        acc.size45 += Number(curr.size45 || 0);
 
-        acc.f20 += curr.f20;
-        acc.f40 += curr.f40;
-        acc.f20rf += curr.f20rf;
-        acc.f40rf += curr.f40rf;
+        // Full containers (the grid uses these field names)
+        acc.dry20f += Number(curr.dry20f || 0);
+        acc.dry40f += Number(curr.dry40f || 0);
+        acc.reefer20f += Number(curr.reefer20f || 0);
+        acc.reefer40f += Number(curr.reefer40f || 0);
 
-        acc.e20 += curr.e20;
-        acc.e40 += curr.e40;
-        acc.e20rf += curr.e20rf;
-        acc.e40rf += curr.e40rf;
+        // Empty containers
+        acc.dry20e += Number(curr.dry20e || 0);
+        acc.dry40e += Number(curr.dry40e || 0);
+        acc.reefer20e += Number(curr.reefer20e || 0);
+        acc.reefer40e += Number(curr.reefer40e || 0);
 
-        acc.fullTotalBOX += curr.fullTotalBOX;
-        acc.fullTotalTEUS += curr.fullTotalTEUS;
-        acc.emptyTotalBOX += curr.emptyTotalBOX;
-        acc.emptyTotalTEUS += curr.emptyTotalTEUS;
+        // Totals (use same names as you used in the grid's total columns)
+        acc.totalBoxFull += Number(curr.totalBoxFull || 0);
+        acc.totalTeuFull += Number(curr.totalTeuFull || 0);
+        acc.totalBoxEmpty += Number(curr.totalBoxEmpty || 0);
+        acc.totalTeuEmpty += Number(curr.totalTeuEmpty || 0);
 
-        acc.totalBOX += curr.totalBOX;
-        acc.totalTEUS += curr.totalTEUS;
+        acc.totalBox += Number(curr.totalBox || 0);
+        acc.totalTeu += Number(curr.totalTeu || 0);
 
         return acc;
       },
@@ -398,66 +332,82 @@ function General({ filter, activeTabKey }: DetailProps) {
         size20: 0,
         size40: 0,
         size45: 0,
-        f20: 0,
-        f40: 0,
-        f20rf: 0,
-        f40rf: 0,
-        e20: 0,
-        e20rf: 0,
-        e40: 0,
-        e40rf: 0,
-        fullTotalBOX: 0,
-        fullTotalTEUS: 0,
-        emptyTotalBOX: 0,
-        emptyTotalTEUS: 0,
-        totalBOX: 0,
-        totalTEUS: 0,
+        dry20f: 0,
+        dry40f: 0,
+        reefer20f: 0,
+        reefer40f: 0,
+        dry20e: 0,
+        dry40e: 0,
+        reefer20e: 0,
+        reefer40e: 0,
+        totalBoxFull: 0,
+        totalTeuFull: 0,
+        totalBoxEmpty: 0,
+        totalTeuEmpty: 0,
+        totalBox: 0,
+        totalTeu: 0,
       }
     );
 
-    return [
-      ...rowData,
-      {
-        blockArea: "",
-        oprID: "",
-        class: "",
-        shipVoy: "",
-        cargoType: "",
-        cntrStatus: "",
-        pod: "",
-        portcd: "",
-        size20: totals.size20,
-        size40: totals.size40,
-        size45: totals.size45,
-        f20: totals.f20,
-        f40: totals.f40,
-        f20rf: totals.f20rf,
-        f40rf: totals.f40rf,
-        e20: totals.e20,
-        e40: totals.e40,
-        e20rf: totals.e20rf,
-        e40rf: totals.e40rf,
-        fullTotalBOX: totals.fullTotalBOX,
-        fullTotalTEUS: totals.fullTotalTEUS,
-        emptyTotalBOX: totals.emptyTotalBOX,
-        emptyTotalTEUS: totals.emptyTotalTEUS,
-        totalBOX: totals.totalBOX,
-        totalTEUS: totals.totalTEUS,
-      },
-    ];
+    const totalsRow = {
+      blockArea: "Tổng",
+      operationCode: "",
+      containerClass: "",
+      shipKey: "",
+      cargoType: "",
+      contCondition: "",
+      pod: "",
+      portCode: "",
+      size20: totals.size20,
+      size40: totals.size40,
+      size45: totals.size45,
+
+      dry20f: totals.dry20f,
+      dry40f: totals.dry40f,
+      reefer20f: totals.reefer20f,
+      reefer40f: totals.reefer40f,
+
+      dry20e: totals.dry20e,
+      dry40e: totals.dry40e,
+      reefer20e: totals.reefer20e,
+      reefer40e: totals.reefer40e,
+
+      totalBoxFull: totals.totalBoxFull,
+      totalTeuFull: totals.totalTeuFull,
+      totalBoxEmpty: totals.totalBoxEmpty,
+      totalTeuEmpty: totals.totalTeuEmpty,
+
+      totalBox: totals.totalBox,
+      totalTeu: totals.totalTeu,
+    };
+
+    return [...rowData, totalsRow];
   }, [rowData]);
+
+  const totalsRow =
+    rowDataWithTotal && rowDataWithTotal.length
+      ? rowDataWithTotal[rowDataWithTotal.length - 1]
+      : null;
+
+  console.log("totalsRow", totalsRow);
+
+
+  const perBlockData =
+    rowDataWithTotal && rowDataWithTotal.length > 1
+      ? rowDataWithTotal.slice(0, rowDataWithTotal.length - 1)
+      : rowDataWithTotal || [];
 
   const getRowStyle = (params: any) => {
     if (params.node.rowPinned) {
       return {
         color: "red",
         fontWeight: "bold",
-        fontSize: "25px",
+        fontSize: "15px",
         backgroundImage: "url('/assets/image/bg.png')",
       };
     }
 
-    if (params.data.solution === "Tổng") {
+    if (params.data.blockArea === "Tổng") {
       return {
         display: "none",
       };
@@ -465,6 +415,10 @@ function General({ filter, activeTabKey }: DetailProps) {
 
     return {};
   };
+
+  const pinnedBottomRowData = useMemo(() => {
+    return rowDataWithTotal.filter((row) => row.blockArea === "Tổng");
+  }, [rowDataWithTotal]);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -476,13 +430,6 @@ function General({ filter, activeTabKey }: DetailProps) {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // const onFilterTextBoxChanged = useCallback(() => {
-  //   gridRef.current!.api.setGridOption(
-  //     "quickFilterText",
-  //     (document.getElementById("filter-text-box") as HTMLInputElement).value
-  //   );
-  // }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -490,430 +437,120 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   return (
     <div className="yardInventoryStatistics_General-area">
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <>
-            <Form
-              form={form}
-            // onFinish={onFinish}
-            >
-              {toggleViewMode === "chart" ? (
-                <Row gutter={16}>
-                  <Col span={8}>
-                    <div style={{ position: "relative" }}>
-                      <div style={{ width: "100%" }}>
-                        <ResponsiveContainer width="100%" height={450}>
-                          <PieChart>
-                            <defs>
-                              <linearGradient
-                                id="gradientF20"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8884d8" />
-                                <stop offset="100%" stopColor="#4A90E2" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40DC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#82ca9d" />
-                                <stop offset="100%" stopColor="#3AB795" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40HC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#ffc658" />
-                                <stop offset="100%" stopColor="#FFA500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient45F"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#d88484" />
-                                <stop offset="100%" stopColor="#FF4500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient20Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8dd1e1" />
-                                <stop offset="100%" stopColor="#00CED1" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#a4de6c" />
-                                <stop offset="100%" stopColor="#32CD32" />
-                              </linearGradient>
-                            </defs>
-                            <Pie
-                              dataKey="value"
-                              data={[
-                                {
-                                  name: "Total BOX",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .totalBOX,
-                                  fill: "url(#gradientF20)",
-                                },
-                                {
-                                  name: "Total TEUS",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .totalTEUS,
-                                  fill: "url(#gradient40DC)",
-                                },
-                              ]}
-                              cx="50%"
-                              cy="50%"
-                              outerRadius={120}
-                              fill="#8884d8"
-                              stroke="#fff"
-                              label
-                            ></Pie>
-                            <Tooltip />
-                            <Legend />
-                          </PieChart>
-                        </ResponsiveContainer>
-                        <h4 style={{ textAlign: "center" }}>Total Containers</h4>
-                      </div>
-                      {/* Chart */}
-                      <ResponsiveContainer width="100%" height={450}>
-                        <BarChart data={rowDataWithTotal}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="blockArea" />
-                          <YAxis />
-                          <Tooltip />
-                          <Legend />
-                          <Bar dataKey="size20" fill="#8884d8" name="Size 20" />
-                          <Bar dataKey="size40" fill="#82ca9d" name="Size 40" />
-                          <Bar dataKey="size45" fill="#ffc658" name="Size 45" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                      <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
-                    </div>
-                  </Col>
-                  <Col span={8}>
-                    <div style={{ position: "relative" }}>
-                      <div style={{ width: "100%" }}>
-                        <ResponsiveContainer width="100%" height={450}>
-                          <PieChart>
-                            <defs>
-                              <linearGradient
-                                id="gradientF20"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8884d8" />
-                                <stop offset="100%" stopColor="#4A90E2" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40DC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#82ca9d" />
-                                <stop offset="100%" stopColor="#3AB795" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40HC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#ffc658" />
-                                <stop offset="100%" stopColor="#FFA500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient45F"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#d88484" />
-                                <stop offset="100%" stopColor="#FF4500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient20Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8dd1e1" />
-                                <stop offset="100%" stopColor="#00CED1" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#a4de6c" />
-                                <stop offset="100%" stopColor="#32CD32" />
-                              </linearGradient>
-                            </defs>
-                            <Pie
-                              dataKey="value"
-                              data={[
-                                {
-                                  name: "Full BOX",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .fullTotalBOX,
-                                  fill: "url(#gradientF20)",
-                                },
-                                {
-                                  name: "Full TEUS",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .fullTotalTEUS,
-                                  fill: "url(#gradient40DC)",
-                                },
-                              ]}
-                              cx="50%"
-                              cy="50%"
-                              outerRadius={120}
-                              fill="#8884d8"
-                              stroke="#fff"
-                              label
-                            ></Pie>
-                            <Tooltip />
-                            <Legend />
-                          </PieChart>
-                        </ResponsiveContainer>
-                        <h4 style={{ textAlign: "center" }}>
-                          Full Containers Total
-                        </h4>
-                      </div>
-                      {/* Chart */}
-                      <ResponsiveContainer width="100%" height={450}>
-                        <BarChart data={rowDataWithTotal}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="blockArea" />
-                          <YAxis />
-                          <Tooltip />
-                          <Legend />
-                          <Bar dataKey="f20" fill="#8884d8" name="Full 20" />
-                          <Bar dataKey="f40" fill="#82ca9d" name="Full 40" />
-                          <Bar dataKey="f20rf" fill="#00CED1" name="Full 20RF" />
-                          <Bar dataKey="f40rf" fill="#FF4500" name="Full 40RF" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                      <h4 style={{ textAlign: "center" }}>Full Containers</h4>
-                    </div>
-                  </Col>
-                  <Col span={8}>
-                    <div style={{ position: "relative" }}>
-                      <div style={{ width: "100%" }}>
-                        <ResponsiveContainer width="100%" height={450}>
-                          <PieChart>
-                            <defs>
-                              <linearGradient
-                                id="gradientF20"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8884d8" />
-                                <stop offset="100%" stopColor="#4A90E2" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40DC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#82ca9d" />
-                                <stop offset="100%" stopColor="#3AB795" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40HC"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#ffc658" />
-                                <stop offset="100%" stopColor="#FFA500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient45F"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#d88484" />
-                                <stop offset="100%" stopColor="#FF4500" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient20Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#8dd1e1" />
-                                <stop offset="100%" stopColor="#00CED1" />
-                              </linearGradient>
-                              <linearGradient
-                                id="gradient40Ref"
-                                x1="0"
-                                y1="0"
-                                x2="1"
-                                y2="1"
-                              >
-                                <stop offset="0%" stopColor="#a4de6c" />
-                                <stop offset="100%" stopColor="#32CD32" />
-                              </linearGradient>
-                            </defs>
-                            <Pie
-                              dataKey="value"
-                              data={[
-                                {
-                                  name: "Empty BOX",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .emptyTotalBOX,
-                                  fill: "url(#gradientF20)",
-                                },
-                                {
-                                  name: "Empty TEUS",
-                                  value:
-                                    rowDataWithTotal[rowDataWithTotal.length - 1]
-                                      .emptyTotalTEUS,
-                                  fill: "url(#gradient40DC)",
-                                },
-                              ]}
-                              cx="50%"
-                              cy="50%"
-                              outerRadius={120}
-                              fill="#8884d8"
-                              stroke="#fff"
-                              label
-                            ></Pie>
-                            <Tooltip />
-                            <Legend />
-                          </PieChart>
-                        </ResponsiveContainer>
-                        <h4 style={{ textAlign: "center" }}>
-                          Empty Containers Total
-                        </h4>
-                      </div>
-                      {/* Chart */}
-                      <ResponsiveContainer width="100%" height={450}>
-                        <BarChart data={rowDataWithTotal}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="blockArea" />
-                          <YAxis />
-                          <Tooltip />
-                          <Legend />
-                          <Bar dataKey="e20" fill="#8884d8" name="Empty 20" />
-                          <Bar dataKey="e40" fill="#82ca9d" name="Empty 40" />
-                          <Bar dataKey="e20rf" fill="#00CED1" name="Empty 20RF" />
-                          <Bar dataKey="e40rf" fill="#FF4500" name="Empty 40RF" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                      <h4 style={{ textAlign: "center" }}>Empty Containers</h4>
-                    </div>
-                  </Col>
-                </Row>
-              ) : toggleViewMode === "doc" ? (
-                <>
-                  {/* Table */}
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                    className=""
-                  >
-                    <AgGridComponent
-                      rowData={rowData}
-                      columnDefs={columnDefs}
-                      gridRef={React.createRef()}
-                      maxRowsVisible={12}
-                      // pinnedBottomRowData={pinnedBottomRowData}
-                      sideBar={sideBar}
-                      getRowStyle={getRowStyle}
-                      columnFlex={0}
-                      showSearch={true}
-                      // inputSearchProps={{
-                      //   id: "filter-text-box",
-                      //   placeholder: t("search"),
-                      //   onInput: onFilterTextBoxChanged,
-                      // }}
-                      showActionButtons={false}
-                    />
-                  </div>
-                </>
-              ) : null}
-
-              {/* ToggleButton */}
-              <div className="toggle-button-container">
-                <div className="toggle-button gd">
-                  <div className="btn btn-rect" id="custom-switch">
-                    <input
-                      onClick={() => {
-                        const newMode =
-                          toggleViewMode === "chart" ? "doc" : "chart";
-                        console.log("Changing mode to: ", newMode);
-                        setToggleViewMode(newMode);
-                      }}
-                      // onChange={() => toggleSidebarOption(option as keyof typeof sidebarOptions)}
-
-                      type="checkbox"
-                      className="checkbox"
-                      aria-label="Toggle View Mode"
-                    />
-                    <div className="knob">
-                      <span>
-                        {toggleViewMode === "chart" ? (
-                          <FaChartBar color="white" />
-                        ) : (
-                          <GrDocumentText color="white" />
-                        )}
-                      </span>
-                    </div>
-                    <div className="btn-bg"></div>
-                  </div>
-                </div>
+      {/* <Form
+        form={form}
+      style={{height: "100%"}}
+      > */}
+        {toggleViewMode === "chart" ? (
+          <div style={{ position: "relative", height: "100%" }}>
+            <div style={{ display: "flex", height: "100%" }}>
+              <div style={{ width: "100%" }}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={perBlockData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="blockArea" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="dry20e" fill="#8884d8" name="Empty 20" />
+                    <Bar dataKey="dry40e" fill="#82ca9d" name="Empty 40" />
+                    <Bar dataKey="reefer20e" fill="#00CED1" name="Empty 20RF" />
+                    <Bar dataKey="reefer40e" fill="#FF4500" name="Empty 40RF" />
+                  </BarChart>
+                </ResponsiveContainer>
+                <h4 style={{ textAlign: "center" }}>Empty Containers</h4>
               </div>
-            </Form>
-          </>
-        }
-      />
+
+              <div style={{ width: "100%" }}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={perBlockData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="blockArea" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="dry20f" fill="#8884d8" name="Full 20" />
+                    <Bar dataKey="dry40f" fill="#82ca9d" name="Full 40" />
+                    <Bar dataKey="reefer20f" fill="#00CED1" name="Full 20RF" />
+                    <Bar dataKey="reefer40f" fill="#FF4500" name="Full 40RF" />
+                  </BarChart>
+                </ResponsiveContainer>
+                <h4 style={{ textAlign: "center" }}>Full Containers</h4>
+              </div>
+            </div>
+
+            <div style={{ width: "100%", marginTop: 8, alignItems: "center", display: "flex", flexDirection: "column" }}>
+              <div style={{ width: "50%" }}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={perBlockData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="blockArea" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="size20" fill="#8884d8" name="Size 20" />
+                    <Bar dataKey="size40" fill="#82ca9d" name="Size 40" />
+                    <Bar dataKey="size45" fill="#ffc658" name="Size 45" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
+            </div>
+          </div>
+        ) : toggleViewMode === "doc" ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+              }}
+            >
+              <AgGridComponent
+                rowData={rowDataWithTotal}
+                columnDefs={columnDefs}
+                gridRef={React.createRef()}
+                maxRowsVisible={12}
+                pinnedBottomRowData={pinnedBottomRowData}
+                sideBar={sideBar}
+                getRowStyle={getRowStyle}
+                columnFlex={0}
+                showSearch={true}
+                showActionButtons={false}
+              />
+            </div>
+        ) : null}
+
+        {/* ToggleButton */}
+        <div className="toggle-button-container">
+          <div className="toggle-button gd">
+            <div className="btn btn-rect" id="custom-switch">
+              <input
+                onClick={() => {
+                  const newMode =
+                    toggleViewMode === "chart" ? "doc" : "chart";
+                  console.log("Changing mode to: ", newMode);
+                  setToggleViewMode(newMode);
+                }}
+                // onChange={() => toggleSidebarOption(option as keyof typeof sidebarOptions)}
+
+                type="checkbox"
+                className="checkbox"
+                aria-label="Toggle View Mode"
+              />
+              <div className="knob">
+                <span>
+                  {toggleViewMode === "chart" ? (
+                    <FaChartBar color="white" />
+                  ) : (
+                    <GrDocumentText color="white" />
+                  )}
+                </span>
+              </div>
+              <div className="btn-bg"></div>
+            </div>
+          </div>
+        </div>
+      {/* </Form> */}
     </div>
   );
 }

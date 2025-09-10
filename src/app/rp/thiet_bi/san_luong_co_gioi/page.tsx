@@ -318,17 +318,15 @@ function MechanicalEquipmentProductivity() {
               <Row className="gutter-row" gutter={[12, 12]}>
                 <Col
                   span={24}
-                  style={{ display: "flex", flexDirection: "column" }}
+                  style={{ display: "flex", flexDirection: "column", gap: "12px" }}
                 >
                   <div
                     style={{
-                      // alignContent: "center",
                       height: "36px",
                       width: "100%",
                       display: "flex",
                       justifyContent: "space-between",
                     }}
-                    // className="container__rows"
                   >
                     <Col
                       style={{

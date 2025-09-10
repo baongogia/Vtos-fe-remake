@@ -481,7 +481,7 @@ function TotalStaff({
     <>
       {toggleViewMode === "chart" ? (
         <div style={{ position: "relative" }}>
-          {chartData && chartData.length > 0 ? (
+          {/* {chartData && chartData.length > 0 ? ( */}
             <ResponsiveContainer width="100%" height={700}>
               <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -495,9 +495,9 @@ function TotalStaff({
                 <Bar dataKey="e40" fill="#ff8042" />
               </BarChart>
             </ResponsiveContainer>
-          ) : (
+          {/* ) : (
             <div style={{ padding: 24, textAlign: "center" }}>{t("noDataToShow") || "Không có dữ liệu để hiển thị"}</div>
-          )}
+          )} */}
         </div>
       ) : toggleViewMode === "doc" ? (
         // Table
