@@ -1,6 +1,18 @@
+.yardInventoryStatistics_page-area {
+  .ant-tabs-tabpane {
+    height: 100% !important;
+  }
+}
 .yardInventoryStatistics_Detail-area {
   width: 100%;
   height: 100%;
+
+  .yardInventoryStatistics_General-area-chart {
+    max-height: 100% !important;
+    .recharts-wrapper {
+      max-height: 100% !important;
+    }
+  }
 
   .ant-form-item {
     margin-bottom: 0px;
@@ -50,7 +62,7 @@
     width: 100%;
     height: 36px;
   }
-  
+
   // Custom checkbox
   .custom-checkbox .ant-checkbox-inner {
     width: 20px;
@@ -61,21 +73,21 @@
     transition: all 0.3s;
     position: relative;
   }
-  
+
   .custom-checkbox .ant-checkbox-inner:hover {
     border-color: #1890ff;
   }
-  
+
   .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
     background-color: #5dc9ef;
     border-color: #40a9ff;
     position: relative;
   }
-  
+
   .custom-checkbox .ant-checkbox-checked::after {
     border: none;
   }
-  
+
   // Custom radio
   .custom-radio .ant-radio-inner {
     width: 20px;
@@ -85,16 +97,16 @@
     background-color: #e6f7ff;
     transition: all 0.3s ease-in-out;
   }
-  
+
   .custom-radio .ant-radio-inner:hover {
     border-color: #5dc9ef;
   }
-  
+
   .custom-radio .ant-radio-checked .ant-radio-inner {
     background-color: #5dc9ef;
     border-color: #5dc9ef;
   }
-  
+
   .custom-radio .ant-radio-checked .ant-radio-inner::after {
     content: "";
     display: block;
@@ -108,26 +120,26 @@
     transform: translate(-50%, -50%);
     transition: background-color 0.3s ease-in-out;
   }
-  
+
   .custom-radio .ant-radio:hover .ant-radio-inner {
     border-color: #5dc9ef;
     box-shadow: 0 0 5px rgba(24, 144, 255, 0.5);
   }
-  
+
   .custom-radio .ant-radio-disabled .ant-radio-inner {
     background-color: #f5f5f5;
     border-color: #d9d9d9;
   }
-  
+
   .custom-radio .ant-radio-disabled .ant-radio-inner::after {
     background-color: #d9d9d9;
   }
-  
+
   // custom switch Button
   .gd {
     display: grid;
   }
-  
+
   .toggle-button-container {
     position: absolute;
     right: -4px;
@@ -135,13 +147,13 @@
     scale: 0.9;
     box-sizing: border-box;
   }
-  
+
   .toggle-button {
     position: relative;
     // margin: 20px;
     border-radius: 4px;
   }
-  
+
   .toggle-button:before {
     counter-increment: button-counter;
     content: counter(button-counter);
@@ -153,7 +165,7 @@
     line-height: 1;
     padding: 5px;
   }
-  
+
   .knob,
   .btn-bg {
     position: absolute;
@@ -162,7 +174,7 @@
     bottom: 0;
     left: 0;
   }
-  
+
   .btn {
     position: relative;
     top: 50%;
@@ -171,16 +183,16 @@
     margin: -20px auto 0 auto;
     overflow: hidden;
   }
-  
+
   .btn.btn-pill,
   .btn.btn-pill > .btn-bg {
     border-radius: 100px;
   }
-  
+
   .btn.btn-rect {
     border-radius: 2px;
   }
-  
+
   .checkbox {
     position: relative;
     width: 100%;
@@ -191,11 +203,11 @@
     cursor: pointer;
     z-index: 3;
   }
-  
+
   .knob {
     z-index: 2;
   }
-  
+
   .btn-bg {
     width: 100%;
     background-color: #ebf7fc;
@@ -205,16 +217,14 @@
     z-index: 1;
   }
 
- 
-  
   #custom-switch {
     overflow: visible;
   }
-  
+
   #custom-switch .knob {
     perspective: 100px;
   }
-  
+
   #custom-switch .knob:before,
   #custom-switch .knob:after,
   #custom-switch .knob span {
@@ -222,7 +232,7 @@
     top: 4px;
     border-radius: 2px;
   }
-  
+
   #custom-switch .knob:before,
   #custom-switch .knob:after {
     width: 20px;
@@ -234,17 +244,17 @@
     line-height: 1;
     padding: 9px 4px;
   }
-  
+
   #custom-switch .knob:before {
     content: "CHART";
     left: 4px;
   }
-  
+
   #custom-switch .knob:after {
     content: "TABLE";
     right: 14px;
   }
-  
+
   #custom-switch .knob span {
     right: 8px;
     width: 42px;
@@ -258,15 +268,15 @@
     transition: 0.6s ease all;
     z-index: 1;
   }
-  
+
   #custom-switch .checkbox:checked + .knob span {
     transform: rotateY(-180deg);
     background-color: #f44336;
   }
-  
+
   #custom-switch .checkbox:checked ~ .btn-bg {
     background-color: #fcebeb;
-  }  
+  }
 }
 
 .statistics-container {

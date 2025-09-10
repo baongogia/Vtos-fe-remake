@@ -5030,6 +5030,8 @@
     "filePath": "File Path"
   },
   "ExportEDIByContainer": {
+    "fromDate": "From Date",
+    "toDate": "To Date",
     "template": "Template",
     "receiver": "Receiver",
     "sender": "Sender",
@@ -8334,5 +8336,36 @@
   },
   "MultiSelect": {
     "all": "All"
+  },
+  "EDIConfig": {
+    "operation": "Operation",
+    "ownerCode": "Owner Code",
+    "rowName": "Row Name",
+    "rowType": "Row Type",
+    "orderNo": "Order No",
+    "valueExpress": "Value Express",
+    "messageId": "Message ID",
+    "templateName": "Template Name",
+    "queryContent": "Query Content",
+    "enterQueryContent": "Enter your query content here...",
+    "queryUpdated": "Query updated successfully",
+    "selectTemplateFirst": "Please select a template from the left table before saving",
+    "rowname": "Row Name",
+    "noChanges": "No changes to save",
+    "processingRows": "Error processing rows: {error}",
+    "invalidRowCount": "Invalid row count",
+    "rowsAdded": "Successfully added {count} row(s)",
+    "rowsDeleted": "Successfully deleted selected row(s)",
+    "customersUpdated": "Successfully updated {count} row(s)",
+    "rowsAddedAndUpdated": "Successfully added {newCount} row(s) and updated {updateCount} row(s)",
+    "deletingRows": "Error deleting rows: {error}",
+    "noRowsSelected": "No rows selected",
+    "duplicateIDs": "Duplicate IDs found",
+    "templateAdded": "Template added successfully",
+    "templateUpdated": "Template updated successfully",
+    "saveError": "Failed to save template",
+    "duplicateTemplateNamesWarning": "Warning: Duplicate template names found: {names}",
+    "search": "Search",
+    "queryRequired": "Please enter query content before saving the template"
   }
 }

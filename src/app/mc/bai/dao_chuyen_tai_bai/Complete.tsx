@@ -102,7 +102,9 @@ const Complete: React.FC = () => {
   const columnDefs2: ColDef[] = useMemo(
     () => [
       {
-        field: "check", headerName: t("check"), editable: true,
+        field: "check",
+        headerName: t("check"),
+        editable: true,
         cellRenderer: "agCheckboxCellRenderer",
         valueGetter: (params) => !!params.data.check,
         valueSetter: (params) => {
@@ -148,7 +150,7 @@ const Complete: React.FC = () => {
         field: "completionDate",
         headerName: t("completionDate"),
         editable: true,
-      }
+      },
     ],
     [t]
   );
@@ -379,7 +381,8 @@ const Complete: React.FC = () => {
             <Col span={13}>
               <Form.Item style={{ margin: 0 }} name="">
                 <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
                   className="input-field"
                   style={{ width: "100%", height: "36px" }}
                   onChange={(dates) => {
@@ -471,7 +474,7 @@ const Complete: React.FC = () => {
           style={{
             padding: "12px",
             textAlign: "center",
-            fontSize: '15px',
+            fontSize: "15px",
           }}
           className="order-no"
         >

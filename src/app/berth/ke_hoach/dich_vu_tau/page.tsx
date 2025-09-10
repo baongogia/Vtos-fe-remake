@@ -626,7 +626,8 @@ function TrainService() {
           </Form.Item>
           <Form.Item name="filterDateRange" style={{ marginBottom: 0 }}>
             <CRangePicker
-              placeholder={[t("fromDate"), t("toDate")]}
+              label={[t("fromDate"), t("toDate")]}
+              placeholder={["", ""]}
               className="input-field"
               disabled={!createdAtCheck.createdAt}
               onChange={(dates) => {

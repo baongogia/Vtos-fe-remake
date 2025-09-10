@@ -45,44 +45,47 @@ function ViewDockPlan() {
   const [shipCD, setShipCD] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const fetchBPlanData = useCallback( async (
-    shipKeyFromForm: string,
-    fromDate: string,
-    toDate: string,
-    type?: string,
-    oprCD?: string
-  ) => {
-    try {
-    setLoading(true);
-      const searchFilter: any = [];
-      if (shipKeyFromForm)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: shipKeyFromForm,
-        });
-      if (type)
-        searchFilter.push({
-          key: "type",
-          type: FilterOperationType.IContains,
-          value: type,
-        });
-      if (oprCD)
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: oprCD,
-        });
-      const res = await getBerthPlan(searchFilter, fromDate, toDate);
-      const fetchedData = res.data.data;
-      setShipCD(fetchedData.shipCD);
-      console.log(shipCD);
+  const fetchBPlanData = useCallback(
+    async (
+      shipKeyFromForm: string,
+      fromDate: string,
+      toDate: string,
+      type?: string,
+      oprCD?: string
+    ) => {
+      try {
+        setLoading(true);
+        const searchFilter: any = [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (type)
+          searchFilter.push({
+            key: "type",
+            type: FilterOperationType.IContains,
+            value: type,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        const res = await getBerthPlan(searchFilter, fromDate, toDate);
+        const fetchedData = res.data.data;
+        setShipCD(fetchedData.shipCD);
+        console.log(shipCD);
 
-      setRowData(res.data.data);
-    } catch (error) {
-      console.log({ error });
-    }
-  }, []);
+        setRowData(res.data.data);
+      } catch (error) {
+        console.log({ error });
+      }
+    },
+    []
+  );
 
   // const onRowSelect = async () => {
   //   // Lấy dữ liệu dòng được chọn từ gridRef
@@ -378,7 +381,6 @@ function ViewDockPlan() {
     );
   }, []);
   console.log("loading", loading);
-  
 
   return (
     <LayoutContent
@@ -405,7 +407,8 @@ function ViewDockPlan() {
               <Col span={12}>
                 <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                     defaultValue={[
                       dayjs().startOf("day"),

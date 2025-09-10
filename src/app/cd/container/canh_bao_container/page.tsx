@@ -139,7 +139,12 @@ const ContainerAlert: React.FC = () => {
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:mm") : "";
         },
       },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true, cellEditorParams: { maxLength: 11 } },
+      {
+        field: "cntrNo",
+        headerName: t("containerNo"),
+        editable: true,
+        cellEditorParams: { maxLength: 11 },
+      },
       {
         field: "oprCD",
         headerName: t("operator"),
@@ -322,7 +327,8 @@ const ContainerAlert: React.FC = () => {
               <div style={{ width: "41%" }}>
                 <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                     disabled={!createdAtCheck.createdAt} // Disable nếu không check
                     onChange={(dates) => {

@@ -129,15 +129,11 @@ function ContainerThroughputReportPort() {
                 </Col>
               </Row>
               <Row gutter={12} style={{ margin: 0, width: "100%" }}>
-
-
                 <Col style={{ width: "40%", height: "36px" }}>
-                  <Form.Item
-                    name="filterDateRange"
-                    style={{ width: "100%" }}
-                  >
+                  <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                     <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       className="input-field"
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
@@ -185,14 +181,13 @@ function ContainerThroughputReportPort() {
                       style={{ width: "100%", height: "36px" }}
                       label={t("typeGoods")} //Loại hàng
                       options={[
-                        { value: null, label: t("all")},
+                        { value: null, label: t("all") },
                         { value: 1, label: "OOG" },
                         { value: 2, label: "Reefer" },
                       ]}
                     />
                   </Form.Item>
                 </Col>
-
               </Row>
               <div
                 style={{

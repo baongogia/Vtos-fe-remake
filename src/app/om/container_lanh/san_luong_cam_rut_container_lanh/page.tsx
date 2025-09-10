@@ -240,7 +240,8 @@ function ReportReeferContOutput() {
                 <Col className="gutter-row" style={{ width: "20%" }}>
                   <Form.Item name="filterDateRange">
                     <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {

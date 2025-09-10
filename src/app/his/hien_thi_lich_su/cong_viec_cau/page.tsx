@@ -54,7 +54,7 @@ export interface CraneWork {
 
 const CraneWork: React.FC = () => {
   const t = useTranslations("CraneWork"); // Use translations for CraneWork
-  const mes = useTranslations("HandleNotion")
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -215,7 +215,8 @@ const CraneWork: React.FC = () => {
               <Col span={7}>
                 <Form.Item name="DateRange">
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     style={{ width: "100%", height: 36 }}
                   />
                 </Form.Item>
@@ -251,8 +252,7 @@ const CraneWork: React.FC = () => {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

@@ -43,7 +43,12 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 interface FormValues {
   shipKey: string;
@@ -88,7 +93,8 @@ function PlugUnPlugReeferContainer() {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -181,7 +187,15 @@ function PlugUnPlugReeferContainer() {
       const fieldName: any = event.colDef.field;
       const newValue = event.newValue;
       const itemId = getItemId(event.data);
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
 
       setChangedValues((prevChangedValues) => {
         const existingIndex = prevChangedValues.findIndex(
@@ -351,9 +365,7 @@ function PlugUnPlugReeferContainer() {
           event.data.vent == null ||
           event.data.ventUnit == null)
       ) {
-        const confirm = window.confirm(
-          t("confirmEmpty")
-        );
+        const confirm = window.confirm(t("confirmEmpty"));
         if (!confirm) {
           setEditedRows((prev) =>
             prev.filter((row) => getItemId(row) !== itemId)
@@ -414,7 +426,9 @@ function PlugUnPlugReeferContainer() {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -523,7 +537,7 @@ function PlugUnPlugReeferContainer() {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -850,9 +864,7 @@ function PlugUnPlugReeferContainer() {
           })),
         };
         await addRFOO(payload);
-        showSuccess(
-          mes("success.rowsAdded", { count: newRows.length })
-        );
+        showSuccess(mes("success.rowsAdded", { count: newRows.length }));
       }
 
       // Lưu dòng đã cập nhật
@@ -1026,7 +1038,8 @@ function PlugUnPlugReeferContainer() {
                         style={{ width: "100%", height: "36px" }}
                       >
                         <CRangePicker
-                          placeholder={[t("fromDate"), t("toDate")]}
+                          label={[t("fromDate"), t("toDate")]}
+                          placeholder={["", ""]}
                           className="input-field"
                           disabled={isChecked ? true : false}
                           onChange={(dates) => {

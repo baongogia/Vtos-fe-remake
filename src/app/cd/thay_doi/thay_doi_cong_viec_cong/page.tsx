@@ -371,7 +371,8 @@ const VesselOperationChange: React.FC = () => {
                   >
                     <CRangePicker
                       // label={t("fromDate")}
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       style={{ width: "100%", height: "36px" }}
                       disabled={!outGateDate.createdAt} // Disable nếu không check
                       onChange={(dates) => {
@@ -433,7 +434,7 @@ const VesselOperationChange: React.FC = () => {
                     fontWeight: "bold",
                     float: "left",
                     display: "flex",
-                    height: "36px"
+                    height: "36px",
                   }}
                 >
                   <Cbutton

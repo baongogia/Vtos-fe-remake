@@ -1157,7 +1157,8 @@ const GateOperationChange: React.FC = () => {
                     <Col span={18}>
                       <Form.Item name="date" style={{ margin: 0 }}>
                         <CRangePicker
-                          placeholder={[t("fromDate"), t("toDate")]}
+                          label={[t("fromDate"), t("toDate")]}
+                          placeholder={["", ""]}
                           style={{ width: "100%", height: "36px" }}
                           onChange={(dates) => {
                             if (dates && dates[0] && dates[1]) {

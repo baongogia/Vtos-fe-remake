@@ -279,7 +279,11 @@ const Waiting: React.FC = () => {
           alignItems: "center",
         },
       },
-      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 }},
+      {
+        field: "cntrNo",
+        headerName: t("containerNumber"),
+        cellEditorParams: { maxLength: 11 },
+      },
       { field: "oprCD", headerName: t("oprCD") },
       { field: "size", headerName: t("size") },
       { field: "isoSize", headerName: t("isoSize") },
@@ -287,11 +291,10 @@ const Waiting: React.FC = () => {
       { field: "direction", headerName: t("direction") },
       { field: "cargoWeight", headerName: t("cargoWeight") },
       { field: "berthLocation", headerName: t("previousLocation") },
-      { field: "area", headerName: t("area") }
+      { field: "area", headerName: t("area") },
     ],
     [t]
   );
-
 
   useEffect(() => {
     if (gridRef.current) {
@@ -469,11 +472,7 @@ const Waiting: React.FC = () => {
               </Form.Item>
             </div>
             <div className="filterField">
-              <Form.Item
-                required={false}
-                name="fe"
-                style={{ margin: 0 }}
-              >
+              <Form.Item required={false} name="fe" style={{ margin: 0 }}>
                 <CFESelect
                   style={{ width: "100%", height: "36px" }}
                   label={`${t("destinationPort")}`}
@@ -503,7 +502,8 @@ const Waiting: React.FC = () => {
             <Col span={13}>
               <Form.Item style={{ margin: 0 }} name="">
                 <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
                   className="input-field"
                   style={{ width: "100%", height: "36px" }}
                   onChange={(dates) => {

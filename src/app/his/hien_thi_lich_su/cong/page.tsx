@@ -245,7 +245,8 @@ const Container: React.FC = () => {
               <Col span={7}>
                 <Form.Item name="DateRange">
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     style={{ width: "100%", height: 36 }}
                   />
                 </Form.Item>
@@ -281,8 +282,7 @@ const Container: React.FC = () => {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

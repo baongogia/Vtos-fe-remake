@@ -1,277 +1,265 @@
-// "use client";
-// import React, { useState } from "react";
-// import { Row, Col, Form, Input, Button, message, Card, Typography } from "antd";
-// import {
-//   FolderOpenOutlined,
-//   UploadOutlined,
-//   DeleteOutlined,
-//   SettingOutlined,
-// } from "@ant-design/icons";
-// import FilePreviewModal from "@/components/FilePreviewModal";
-// import "./index.scss";
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import { Card, Select, Input, Typography } from "antd";
+import { useTranslations } from "next-intl";
+import "./index.scss";
+import LayoutContent from "@/components/layoutContent";
+import { getEdiSystemConfig } from "@/services/edi/api";
+import TemplateDetails from "./TemplateDetails";
+import TemplateList from "./TemplateList";
+const { Option } = Select;
+const { TextArea } = Input;
+const { Title } = Typography;
 
-// const { Title } = Typography;
-
-// type FileLike = {
-//   name: string;
-//   size: number;
-//   type: string;
-//   lastModified: number;
-// } | null;
-
-// interface FileInfo {
-//   name: string;
-//   size: number;
-//   type: string;
-//   lastModified: Date;
-//   content?: string;
-// }
-
-// type SectionField = {
-//   key: string;
-//   label: string;
-// };
-
-// type sectionProps = {
-//   title: string;
-// };
-
-// const fields: SectionField[] = [
-//   { key: "import", label: "Import" },
-//   { key: "outboxAuto", label: "Outbox (Auto)" },
-//   { key: "outboxManual", label: "Outbox (Manual)" },
-//   { key: "sentOk", label: "SentOk" },
-//   { key: "logFile", label: "Log File" },
-// ];
-
-// function EDIConfiguration() {
-//   const [form] = Form.useForm();
-//   const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
-//   const [previewModalVisible, setPreviewModalVisible] = useState(false);
-//   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
-//   const [pendingFileField, setPendingFileField] = useState<string>("");
-//   const columns = ["Folder", "Maintain Folder", "Engine"];
-
-//   const openNativeFilePicker = async (fieldKey: string) => {
-//     try {
-//       const input = document.createElement("input");
-//       input.type = "file";
-//       input.accept = "*/*";
-//       input.onchange = () => {
-//         const file = input.files?.[0];
-//         if (file) {
-//           onFileChange(fieldKey, file);
-//         } else {
-//           message.info("Không có tệp nào được chọn");
-//         }
-//       };
-//       input.click();
-//     } catch (error) {
-//       console.error("openNativeFilePicker error", error);
-//       message.error("Không mở được hộp thoại chọn tệp");
-//     }
-//   };
-
-//   const onFileChange = (fieldKey: string, file: File) => {
-//     const msgKey = `file-read-${fieldKey}`;
-//     message.loading({ content: "Đang đọc tệp...", key: msgKey, duration: 0 });
-
-//     // Tạo fileInfo cơ bản trước
-//     const basicFileInfo: FileInfo = {
-//       name: file.name,
-//       size: file.size,
-//       type: file.type || "application/octet-stream",
-//       lastModified: new Date(file.lastModified),
-//     };
-
-//     // Nếu là file text hoặc XML, đọc nội dung
-//     if (
-//       file.type.startsWith("text/") ||
-//       file.type.includes("json") ||
-//       file.type.includes("xml") ||
-//       file.name.toLowerCase().endsWith(".xml") ||
-//       file.name.toLowerCase().endsWith(".txt") ||
-//       file.name.toLowerCase().endsWith(".json")
-//     ) {
-//       const reader = new FileReader();
-//       reader.onload = (e) => {
-//         const fileInfoWithContent: FileInfo = {
-//           ...basicFileInfo,
-//           content: e.target?.result as string,
-//         };
-//         setCurrentFileInfo(fileInfoWithContent);
-//         setPendingFileField(fieldKey);
-//         setPreviewModalVisible(true);
-//         message.success({
-//           content: "Đã đọc tệp văn bản",
-//           key: msgKey,
-//           duration: 1.5,
-//         });
-//       };
-//       reader.onerror = () => {
-//         setCurrentFileInfo(basicFileInfo);
-//         setPendingFileField(fieldKey);
-//         setPreviewModalVisible(true);
-//         message.warning({
-//           content: "Không đọc được nội dung, hiển thị thông tin cơ bản",
-//           key: msgKey,
-//           duration: 2,
-//         });
-//       };
-//       reader.readAsText(file);
-//     }
-//     // Nếu là file hình ảnh, đọc dưới dạng DataURL
-//     else if (
-//       file.type.startsWith("image/") ||
-//       file.name.toLowerCase().match(/\.(jpg|jpeg|png|gif|bmp|webp)$/)
-//     ) {
-//       const reader = new FileReader();
-//       reader.onload = (e) => {
-//         const fileInfoWithContent: FileInfo = {
-//           ...basicFileInfo,
-//           content: e.target?.result as string,
-//         };
-//         setCurrentFileInfo(fileInfoWithContent);
-//         setPendingFileField(fieldKey);
-//         setPreviewModalVisible(true);
-//         message.success({
-//           content: "Đã đọc hình ảnh",
-//           key: msgKey,
-//           duration: 1.5,
-//         });
-//       };
-//       reader.onerror = () => {
-//         setCurrentFileInfo(basicFileInfo);
-//         setPendingFileField(fieldKey);
-//         setPreviewModalVisible(true);
-//         message.warning({
-//           content: "Không đọc được hình ảnh, hiển thị thông tin cơ bản",
-//           key: msgKey,
-//           duration: 2,
-//         });
-//       };
-//       reader.readAsDataURL(file);
-//     }
-//     // Cho tất cả các file khác (PDF, DOC, v.v.)
-//     else {
-//       setCurrentFileInfo(basicFileInfo);
-//       setPendingFileField(fieldKey);
-//       setPreviewModalVisible(true);
-//       message.success({ content: "Đã chọn tệp", key: msgKey, duration: 1.5 });
-//     }
-//   };
-
-//   const handleConfirmFile = () => {
-//     if (currentFileInfo && pendingFileField) {
-//       setSelectedFiles((prev) => ({
-//         ...prev,
-//         [pendingFileField]: {
-//           name: currentFileInfo.name,
-//           size: currentFileInfo.size,
-//           type: currentFileInfo.type,
-//           lastModified: currentFileInfo.lastModified.getTime(),
-//         },
-//       }));
-//       form.setFieldsValue({ [pendingFileField]: currentFileInfo.name });
-//       message.success("Đã chọn tệp thành công");
-//     }
-//     setPreviewModalVisible(false);
-//     setCurrentFileInfo(null);
-//     setPendingFileField("");
-//   };
-
-//   const handleCancelPreview = () => {
-//     setPreviewModalVisible(false);
-//     setCurrentFileInfo(null);
-//     setPendingFileField("");
-//   };
-
-//   const onClear = (fieldKey: string) => {
-//     setSelectedFiles((prev) => ({ ...prev, [fieldKey]: null }));
-//     form.setFieldsValue({ [fieldKey]: "" });
-//   };
-
-//   const renderField = (field: SectionField) => (
-//     <Form.Item
-//       key={field.key}
-//       label={field.label}
-//       name={field.key}
-//       className="edi-config__item"
-//     >
-//       <div className="edi-config__input-group">
-//         <Input
-//           className="edi-config__input"
-//           size="large"
-//           placeholder="Chọn tệp hoặc nhập đường dẫn"
-//         />
-//         <Button
-//           type="text"
-//           icon={<FolderOpenOutlined />}
-//           className="edi-config__btn-browse"
-//           size="large"
-//           onClick={() => openNativeFilePicker(field.key)}
-//         />
-//         <Button
-//           type="text"
-//           icon={<DeleteOutlined />}
-//           className="edi-config__btn-clear"
-//           size="large"
-//           onClick={() => onClear(field.key)}
-//         />
-//       </div>
-//     </Form.Item>
-//   );
-
-//   const Section = ({ title }: sectionProps) => (
-//     <Card bordered={false} className="edi-config__card">
-//       <div className="edi-config__header">
-//         <SettingOutlined className="edi-config__header-icon" />
-//         <Title level={5} className="edi-config__header-title">
-//           {title}
-//         </Title>
-//       </div>
-//       <Form form={form} layout="vertical" className="edi-config__form">
-//         {fields.map((f) => renderField(f))}
-//       </Form>
-//       <div className="edi-config__actions">
-//         <Button
-//           type="primary"
-//           icon={<UploadOutlined />}
-//           className="edi-config__btn-primary"
-//           size="large"
-//         >
-//           Apply Changes
-//         </Button>
-//         <Button className="edi-config__btn-secondary" size="large">
-//           Reset
-//         </Button>
-//       </div>
-//     </Card>
-//   );
-
-//   return (
-//     <div className="edi-config">
-//       <Row gutter={[24, 24]} className="edi-config__row">
-//         {columns.map((title) => (
-//           <Col key={title} span={8} className="edi-config__col">
-//             <div className="edi-panel">
-//               <Section title={title} />
-//             </div>
-//           </Col>
-//         ))}
-//       </Row>
-
-//       <FilePreviewModal
-//         visible={previewModalVisible}
-//         onCancel={handleCancelPreview}
-//         onConfirm={handleConfirmFile}
-//         fileInfo={currentFileInfo}
-//       />
-//     </div>
-//   );
-// }
-
-// export default EDIConfiguration;
-export default function EDIConfiguration() {
-  return <div>EDIConfiguration</div>;
+interface TemplateData {
+  key?: string;
+  id?: number;
+  templateName: string;
 }
+
+interface TemplateDetailRow {
+  key: string;
+  unitKey: string;
+  id: string;
+  rowName: string;
+  rowType: string;
+  orderNo: number;
+  valueExpress: string;
+}
+
+interface EdiTemplateApiItem {
+  id?: number;
+  templateName?: string;
+  messageType?: string;
+  queryContent?: string;
+  ediTemplateDtls?: Array<{
+    id?: string | number;
+    rowType?: string;
+    rowName?: string;
+    orderNo?: number;
+    valueExpress?: string;
+  }>;
+  ediTemplate?: {
+    templateName?: string;
+  };
+}
+
+const CauHinhEDI: React.FC = () => {
+  const t = useTranslations("EDIConfig");
+  const [selectedMessage, setSelectedMessage] = useState<string>("");
+  const [queryContent, setQueryContent] = useState<string>("");
+  const [templateData, setTemplateData] = useState<TemplateData[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState<boolean>(false);
+  const [currentTemplateName, setCurrentTemplateName] = useState<string>("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [detailRows, setDetailRows] = useState<TemplateDetailRow[]>([]);
+  const [fullTemplateData, setFullTemplateData] = useState<
+    EdiTemplateApiItem[]
+  >([]);
+
+  const options = [
+    { value: "BAPLIE", label: "BAPLIE" },
+    { value: "CODECO", label: "CODECO" },
+    { value: "COARRI", label: "COARRI" },
+    { value: "DYNAMY", label: "DYNAMY" },
+    { value: "STIFF", label: "STIFF" },
+    { value: "DESTIM", label: "DESTIM" },
+    { value: "BOOKING", label: "BOOKING" },
+  ];
+
+  const fetchTemplates = async (messageType: string, preferredId?: string) => {
+    if (!messageType) {
+      setTemplateData([]);
+      setQueryContent("");
+      setDetailRows([]);
+      setFullTemplateData([]);
+      return;
+    }
+    try {
+      setIsLoadingTemplates(true);
+      const response = await getEdiSystemConfig(["messageType"], [messageType]);
+      const list = Array.isArray(response?.data?.data)
+        ? response.data.data
+        : response?.data || [];
+      const mapped: TemplateData[] = list.map(
+        (item: EdiTemplateApiItem, index: number) => ({
+          key: String(item?.id ?? index),
+          id: item?.id ?? index + 1,
+          templateName:
+            item?.ediTemplate?.templateName || item?.templateName || "",
+        })
+      );
+      setTemplateData(mapped);
+      setFullTemplateData(list);
+      // Keep preferred selected template if it still exists; otherwise fallback to first
+      const hasPreferred = preferredId
+        ? list.some(
+            (it: EdiTemplateApiItem) => String(it?.id ?? "") === preferredId
+          )
+        : false;
+      const target: EdiTemplateApiItem | undefined = hasPreferred
+        ? list.find(
+            (it: EdiTemplateApiItem) => String(it?.id ?? "") === preferredId
+          )
+        : list[0];
+
+      setCurrentTemplateName(
+        target?.ediTemplate?.templateName || target?.templateName || ""
+      );
+      setSelectedTemplateId(target?.id ? String(target.id) : "");
+      setQueryContent(target?.queryContent || "");
+      const details = (target?.ediTemplateDtls || []).map((d, idx) => ({
+        key: String(d?.id ?? idx),
+        unitKey: String(d?.id ?? idx),
+        id: String(d?.id ?? idx),
+        rowName: d?.rowName || "",
+        rowType: d?.rowType || "",
+        orderNo: d?.orderNo ?? 0,
+        valueExpress: d?.valueExpress || "",
+      }));
+      setDetailRows(details);
+    } catch (error) {
+      setTemplateData([]);
+      setQueryContent("");
+      setDetailRows([]);
+      setSelectedTemplateId("");
+      setFullTemplateData([]);
+      // eslint-disable-next-line no-console
+      console.error("Failed to fetch EDI templates:", error);
+    } finally {
+      setIsLoadingTemplates(false);
+    }
+  };
+
+  const onRowClicked = (params: {
+    data: { id?: number; templateName: string };
+  }) => {
+    const templateId = params?.data?.id;
+    const templateName = params?.data?.templateName;
+    setSelectedTemplateId(templateId ? String(templateId) : "");
+    setCurrentTemplateName(templateName || "");
+
+    // Tìm template tương ứng trong dữ liệu đã lưu trữ để lấy ediTemplateDtls và queryContent
+    const selectedTemplate = fullTemplateData.find(
+      (item: EdiTemplateApiItem) =>
+        item?.id === templateId ||
+        (item?.ediTemplate?.templateName || item?.templateName) === templateName
+    );
+
+    if (selectedTemplate) {
+      setQueryContent(selectedTemplate?.queryContent || "");
+      const details = (selectedTemplate?.ediTemplateDtls || []).map(
+        (d, idx) => ({
+          key: String(d?.id ?? idx),
+          unitKey: String(d?.id ?? idx),
+          id: String(d?.id ?? idx),
+          rowName: d?.rowName || "",
+          rowType: d?.rowType || "",
+          orderNo: d?.orderNo ?? 0,
+          valueExpress: d?.valueExpress || "",
+        })
+      );
+      setDetailRows(details);
+    }
+  };
+
+  useEffect(() => {
+    fetchTemplates(selectedMessage);
+  }, [selectedMessage]);
+
+  const detailsRef = useRef<{ save: () => void } | null>(null);
+
+  return (
+    <div className="cau-hinh-edi-container">
+      <LayoutContent
+        layoutType={2}
+        option={{
+          sizeAdjust: [2.5, 7.5],
+          floatButton: false,
+        }}
+        content1={
+          <div className="left-panel-content">
+            {/* Dropdown Section */}
+            <Card className="dropdown-card" size="small">
+              <Title level={5} className="card-title">
+                {t("messageId")}
+              </Title>
+              <Select
+                value={selectedMessage}
+                onChange={setSelectedMessage}
+                style={{
+                  width: "100%",
+                  boxShadow: "0 1px 1px 0 rgba(0, 0, 0, 0.1)",
+                  borderRadius: 8,
+                }}
+                placeholder={t("messageId")}
+                size="middle"
+              >
+                {options.map((option) => (
+                  <Option key={option.value} value={option.value}>
+                    {option.label}
+                  </Option>
+                ))}
+              </Select>
+            </Card>
+
+            {/* Table Master Section */}
+            <TemplateList
+              templateData={templateData}
+              setTemplateData={setTemplateData}
+              isLoadingTemplates={isLoadingTemplates}
+              messageType={selectedMessage}
+              onRowClicked={onRowClicked}
+              queryContent={queryContent}
+              onDataChanged={() => {
+                if (selectedMessage) {
+                  fetchTemplates(selectedMessage, selectedTemplateId);
+                }
+              }}
+            />
+          </div>
+        }
+        content2={
+          <div className="right-panel-content">
+            <div className="query-section" style={{ marginBottom: "12px" }}>
+              <Title level={5} className="card-title">
+                {t("queryContent")}
+              </Title>
+              <TextArea
+                value={queryContent}
+                onChange={(e) => setQueryContent(e.target.value)}
+                onBlur={() => detailsRef.current?.save()}
+                placeholder={t("enterQueryContent")}
+                rows={3}
+                className="query-textarea"
+              />
+            </div>
+
+            {/* Table Details Section */}
+            <div className="table-details-section">
+              <div className="details-table-wrapper">
+                <TemplateDetails
+                  ref={detailsRef}
+                  initialRows={detailRows}
+                  enableSelfFetch={false}
+                  templateId={selectedTemplateId}
+                  templateName={currentTemplateName}
+                  messageType={selectedMessage}
+                  queryContent={queryContent}
+                  onQueryContentChange={setQueryContent}
+                  onDataChanged={() => {
+                    if (selectedMessage) {
+                      fetchTemplates(selectedMessage, selectedTemplateId);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        }
+      />
+    </div>
+  );
+};
+
+export default CauHinhEDI;

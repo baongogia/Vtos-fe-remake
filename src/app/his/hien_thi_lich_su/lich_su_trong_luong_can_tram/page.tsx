@@ -136,7 +136,6 @@ const WeightStationHistory: React.FC = () => {
     );
   }, []);
 
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -174,7 +173,8 @@ const WeightStationHistory: React.FC = () => {
                 <Col span={7}>
                   <Form.Item name="DateRange">
                     <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       style={{ width: "100%", height: 36 }}
                     />
                   </Form.Item>
@@ -211,8 +211,7 @@ const WeightStationHistory: React.FC = () => {
                 justifyContent: "space-between",
                 marginBottom: "12px",
               }}
-            >
-            </div>
+            ></div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

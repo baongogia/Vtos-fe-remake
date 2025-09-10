@@ -18,21 +18,18 @@ function YardInventoryStatistics() {
     {
       key: "1",
       label: t("detail"),
-      children:
+      children: (
         <Detail
           filter={filter}
           setFilter={setFilter}
           activeTabKey={activeTabKey}
-        />,
+        />
+      ),
     },
     {
       key: "2",
-      label: t("general"), 
-      children:
-        <General
-          filter={filter}
-          activeTabKey={activeTabKey}
-        />,
+      label: t("general"),
+      children: <General filter={filter} activeTabKey={activeTabKey} />,
     },
   ];
   return (
@@ -40,8 +37,11 @@ function YardInventoryStatistics() {
       <LayoutContent
         layoutType={1}
         content1={
-          <div style={{height: "100%"}}>
-            <Tabs items={items}  onChange={setActiveTabKey} />
+          <div
+            className="yardInventoryStatistics_page-area"
+            style={{ height: "100%" }}
+          >
+            <Tabs items={items} onChange={setActiveTabKey} />
           </div>
         }
       />

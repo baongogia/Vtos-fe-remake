@@ -60,7 +60,6 @@ function InternalYardRelocation() {
       isoSizeType: values.isoSizeType,
       status: values.status,
       equPre: values.equPre,
-      
     });
     setSubmitCount((prev) => prev + 1);
   };
@@ -81,7 +80,8 @@ function InternalYardRelocation() {
               <Col className="gutter-row" style={{ width: "20%" }}>
                 <Form.Item name="dateRange" style={{ margin: 0 }}>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
@@ -193,17 +193,20 @@ function InternalYardRelocation() {
                 display: "flex",
                 justifyContent: "space-between",
                 gap: "16px",
-              }}>
+              }}
+            >
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}>
-
+                }}
+              >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>20F:</b></span>
+                  <span>
+                    <b>20F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum20f" noStyle>
@@ -213,7 +216,9 @@ function InternalYardRelocation() {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>20E:</b></span>
+                  <span>
+                    <b>20E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum20e" noStyle>
@@ -229,9 +234,12 @@ function InternalYardRelocation() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}>
+                }}
+              >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>40F:</b></span>
+                  <span>
+                    <b>40F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum40f" noStyle>
@@ -241,7 +249,9 @@ function InternalYardRelocation() {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>40E:</b></span>
+                  <span>
+                    <b>40E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum40e" noStyle>
@@ -257,9 +267,12 @@ function InternalYardRelocation() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}>
+                }}
+              >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>45F:</b></span>
+                  <span>
+                    <b>45F:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum45f" noStyle>
@@ -269,7 +282,9 @@ function InternalYardRelocation() {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>45E:</b></span>
+                  <span>
+                    <b>45E:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="sum45e" noStyle>
@@ -285,9 +300,12 @@ function InternalYardRelocation() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}>
+                }}
+              >
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{d("totalcont")}:</b></span>
+                  <span>
+                    <b>{d("totalcont")}:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="totalContainers" noStyle>
@@ -297,7 +315,9 @@ function InternalYardRelocation() {
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{d("totalteu")}:</b></span>
+                  <span>
+                    <b>{d("totalteu")}:</b>
+                  </span>
                   <span>
                     <b>
                       <Form.Item name="totalTeu" noStyle>
@@ -317,7 +337,9 @@ function InternalYardRelocation() {
               className=""
             >
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{d("totalweight")}:</b></span>
+                <span>
+                  <b>{d("totalweight")}:</b>
+                </span>
                 <span>
                   <b>
                     <Form.Item name="totalWeight" noStyle>

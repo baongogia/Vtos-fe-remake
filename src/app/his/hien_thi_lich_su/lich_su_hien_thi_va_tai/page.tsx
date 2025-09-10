@@ -196,7 +196,8 @@ const DisplaynDownloadHistory: React.FC = () => {
                 <div style={{ width: "15%" }}>
                   <Form.Item name="DateRange">
                     <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
+                      label={[t("fromDate"), t("toDate")]}
+                      placeholder={["", ""]}
                       className="input-field"
                       style={{ height: "36px" }}
                     />

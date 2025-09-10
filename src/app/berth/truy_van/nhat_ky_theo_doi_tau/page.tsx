@@ -38,7 +38,13 @@ function LogFollowUp() {
   const [loading, setLoading] = useState(false);
 
   const fetchData = useCallback(
-    async (shipKeyFromForm?: string, ata?: string, oprCD?: string, fromDate?: string, toDate?: string) => {
+    async (
+      shipKeyFromForm?: string,
+      ata?: string,
+      oprCD?: string,
+      fromDate?: string,
+      toDate?: string
+    ) => {
       try {
         setLoading(true);
         const searchFilter: any = [];
@@ -273,7 +279,8 @@ function LogFollowUp() {
               <Col span={6} className="form-col-date">
                 <Form.Item name="date" style={{ margin: 0 }}>
                   <CRangePicker
-                    placeholder={[t("fromDate"), t("toDate")]}
+                    label={[t("fromDate"), t("toDate")]}
+                    placeholder={["", ""]}
                     style={{ width: "100%", height: "36px" }}
                     defaultValue={[
                       dayjs().startOf("day"),

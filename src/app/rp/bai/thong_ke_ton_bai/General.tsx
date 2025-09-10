@@ -5,7 +5,13 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import "./index.scss";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import { ModuleRegistry } from "@ag-grid-community/core";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
@@ -32,34 +38,34 @@ ModuleRegistry.registerModules([
   MenuModule,
 ]);
 interface SidebarOptions {
-  blockArea: string,
-  operationCd: string,
-  contClass: string,
-  shipK: string,
-  carType: string,
-  contCond: string,
-  pod: string,
-  portCd: string,
+  blockArea: string;
+  operationCd: string;
+  contClass: string;
+  shipK: string;
+  carType: string;
+  contCond: string;
+  pod: string;
+  portCd: string;
 }
 
 interface FormValues {
-  dateTime: Date,
-  storageDay?: number,
-  shipKey?: string,
-  block?: string[],
-  area?: string[],
-  transist?: string,
-  terminalCode?: string,
-  isoSizeType?: string[],
-  cargoType?: string[],
-  containerClass?: string,
-  operationCode?: string,
-  fe?: string,
-  cjModeCode?: string,
-  isLocal?: string,
-  contCondition?: string[],
-  portCode?: string,
-  fpod?: string,
+  dateTime: Date;
+  storageDay?: number;
+  shipKey?: string;
+  block?: string[];
+  area?: string[];
+  transist?: string;
+  terminalCode?: string;
+  isoSizeType?: string[];
+  cargoType?: string[];
+  containerClass?: string;
+  operationCode?: string;
+  fe?: string;
+  cjModeCode?: string;
+  isLocal?: string;
+  contCondition?: string[];
+  portCode?: string;
+  fpod?: string;
 }
 
 interface DetailProps {
@@ -75,18 +81,16 @@ function General({ filter, activeTabKey }: DetailProps) {
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
 
-  const [sidebarOptions, setSidebarOptions] = useState<SidebarOptions>(
-    {
-      blockArea: "0",
-      operationCd: "1",
-      contClass: "1",
-      shipK: "1",
-      carType: "1",
-      contCond: "1",
-      pod: "1",
-      portCd: "1",
-    }
-  );
+  const [sidebarOptions, setSidebarOptions] = useState<SidebarOptions>({
+    blockArea: "0",
+    operationCd: "1",
+    contClass: "1",
+    shipK: "1",
+    carType: "1",
+    contCond: "1",
+    pod: "1",
+    portCd: "1",
+  });
 
   const sideBar = useMemo(() => {
     return {
@@ -127,7 +131,8 @@ function General({ filter, activeTabKey }: DetailProps) {
                   if (colId in updatedOptions) {
                     // Cập nhật giá trị trong sidebarOptions theo trạng thái hide của cột
                     if (colId in updatedOptions) {
-                      updatedOptions[colId as keyof SidebarOptions] = columnState.hide ? "0" : "1";
+                      updatedOptions[colId as keyof SidebarOptions] =
+                        columnState.hide ? "0" : "1";
                     }
                   }
                 });
@@ -135,73 +140,75 @@ function General({ filter, activeTabKey }: DetailProps) {
                 console.log("Updated Sidebar Options:", updatedOptions); // Debug log
                 return updatedOptions; // Trả về object mới để React cập nhật state
               });
-            }
-
+            },
           },
         },
       ],
     };
   }, [t, sidebarOptions]);
 
-  const fetchDataCus = useCallback(async (
-    dateTime: Date,
-    storageDay?: number,
-    shipKey?: string,
-    block?: string[],
-    area?: string[],
-    transist?: string,
-    terminalCode?: string,
-    isoSizeType?: string[],
-    cargoType?: string[],
-    containerClass?: string,
-    operationCode?: string,
-    fe?: string,
-    cjModeCode?: string,
-    isLocal?: string,
-    contCondition?: string[],
-    portCode?: string,
-    fpod?: string,
-  ) => {
-    try {
-      const searchFilter: any = [];
-      const res = await getYardInventoryStatisticsTotal(
-        searchFilter,
-        dateTime,
-        storageDay,
-        shipKey,
-        block,
-        area,
-        transist,
-        terminalCode,
-        isoSizeType,
-        cargoType,
-        containerClass,
-        operationCode,
-        fe,
-        cjModeCode,
-        isLocal,
-        contCondition,
-        portCode,
-        fpod,
-      );
-      const allData = res.data;
+  const fetchDataCus = useCallback(
+    async (
+      dateTime: Date,
+      storageDay?: number,
+      shipKey?: string,
+      block?: string[],
+      area?: string[],
+      transist?: string,
+      terminalCode?: string,
+      isoSizeType?: string[],
+      cargoType?: string[],
+      containerClass?: string,
+      operationCode?: string,
+      fe?: string,
+      cjModeCode?: string,
+      isLocal?: string,
+      contCondition?: string[],
+      portCode?: string,
+      fpod?: string
+    ) => {
+      try {
+        const searchFilter: any = [];
+        const res = await getYardInventoryStatisticsTotal(
+          searchFilter,
+          dateTime,
+          storageDay,
+          shipKey,
+          block,
+          area,
+          transist,
+          terminalCode,
+          isoSizeType,
+          cargoType,
+          containerClass,
+          operationCode,
+          fe,
+          cjModeCode,
+          isLocal,
+          contCondition,
+          portCode,
+          fpod
+        );
+        const allData = res.data;
 
-      if (allData.length > 0) {
-        setRowData(allData);
-        showSuccess(mes("successs"));
-      } else {
-        setRowData([]);
-        showWarning(mes("nofind"));
+        if (allData.length > 0) {
+          setRowData(allData);
+          showSuccess(mes("successs"));
+        } else {
+          setRowData([]);
+          showWarning(mes("nofind"));
+        }
+      } catch (error: any) {
+        const msg =
+          error?.response?.data?.message ??
+          error?.response?.data ??
+          error?.message ??
+          JSON.stringify(error);
+        showError(msg);
       }
-    } catch (error: any) {
-      const msg =
-        error?.response?.data?.message ??
-        error?.response?.data ??
-        error?.message ??
-        JSON.stringify(error);
-      showError(msg);
-    }
-  }, [mes]);
+    },
+    [mes]
+  );
 
   useEffect(() => {
     if (!filter) return;
@@ -225,11 +232,10 @@ function General({ filter, activeTabKey }: DetailProps) {
         filter.isLocal,
         filter.contCondition,
         filter.portCode,
-        filter.fpod,
+        filter.fpod
       );
     }
   }, [filter, activeTabKey, fetchDataCus, sidebarOptions]);
-
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -391,7 +397,6 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   console.log("totalsRow", totalsRow);
 
-
   const perBlockData =
     rowDataWithTotal && rowDataWithTotal.length > 1
       ? rowDataWithTotal.slice(0, rowDataWithTotal.length - 1)
@@ -430,7 +435,6 @@ function General({ filter, activeTabKey }: DetailProps) {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -441,115 +445,135 @@ function General({ filter, activeTabKey }: DetailProps) {
         form={form}
       style={{height: "100%"}}
       > */}
-        {toggleViewMode === "chart" ? (
-          <div style={{ position: "relative", height: "100%" }}>
-            <div style={{ display: "flex", height: "100%" }}>
-              <div style={{ width: "100%" }}>
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={perBlockData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="blockArea" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="dry20e" fill="#8884d8" name="Empty 20" />
-                    <Bar dataKey="dry40e" fill="#82ca9d" name="Empty 40" />
-                    <Bar dataKey="reefer20e" fill="#00CED1" name="Empty 20RF" />
-                    <Bar dataKey="reefer40e" fill="#FF4500" name="Empty 40RF" />
-                  </BarChart>
-                </ResponsiveContainer>
-                <h4 style={{ textAlign: "center" }}>Empty Containers</h4>
-              </div>
-
-              <div style={{ width: "100%" }}>
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={perBlockData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="blockArea" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="dry20f" fill="#8884d8" name="Full 20" />
-                    <Bar dataKey="dry40f" fill="#82ca9d" name="Full 40" />
-                    <Bar dataKey="reefer20f" fill="#00CED1" name="Full 20RF" />
-                    <Bar dataKey="reefer40f" fill="#FF4500" name="Full 40RF" />
-                  </BarChart>
-                </ResponsiveContainer>
-                <h4 style={{ textAlign: "center" }}>Full Containers</h4>
-              </div>
+      {toggleViewMode === "chart" ? (
+        <div
+          style={{
+            position: "relative",
+            height: "50%",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+          }}
+        >
+          <div style={{ display: "flex", height: "100%" }}>
+            <div style={{ width: "100%" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={perBlockData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="blockArea" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="dry20e" fill="#8884d8" name="Empty 20" />
+                  <Bar dataKey="dry40e" fill="#82ca9d" name="Empty 40" />
+                  <Bar dataKey="reefer20e" fill="#00CED1" name="Empty 20RF" />
+                  <Bar dataKey="reefer40e" fill="#FF4500" name="Empty 40RF" />
+                </BarChart>
+              </ResponsiveContainer>
+              <h4 style={{ textAlign: "center" }}>Empty Containers</h4>
             </div>
 
-            <div style={{ width: "100%", marginTop: 8, alignItems: "center", display: "flex", flexDirection: "column" }}>
-              <div style={{ width: "50%" }}>
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={perBlockData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="blockArea" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="size20" fill="#8884d8" name="Size 20" />
-                    <Bar dataKey="size40" fill="#82ca9d" name="Size 40" />
-                    <Bar dataKey="size45" fill="#ffc658" name="Size 45" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-              <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
+            <div style={{ width: "100%" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={perBlockData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="blockArea" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="dry20f" fill="#8884d8" name="Full 20" />
+                  <Bar dataKey="dry40f" fill="#82ca9d" name="Full 40" />
+                  <Bar dataKey="reefer20f" fill="#00CED1" name="Full 20RF" />
+                  <Bar dataKey="reefer40f" fill="#FF4500" name="Full 40RF" />
+                </BarChart>
+              </ResponsiveContainer>
+              <h4 style={{ textAlign: "center" }}>Full Containers</h4>
             </div>
           </div>
-        ) : toggleViewMode === "doc" ? (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-              }}
-            >
-              <AgGridComponent
-                rowData={rowDataWithTotal}
-                columnDefs={columnDefs}
-                gridRef={React.createRef()}
-                maxRowsVisible={12}
-                pinnedBottomRowData={pinnedBottomRowData}
-                sideBar={sideBar}
-                getRowStyle={getRowStyle}
-                columnFlex={0}
-                showSearch={true}
-                showActionButtons={false}
-              />
-            </div>
-        ) : null}
 
-        {/* ToggleButton */}
-        <div className="toggle-button-container">
-          <div className="toggle-button gd">
-            <div className="btn btn-rect" id="custom-switch">
-              <input
-                onClick={() => {
-                  const newMode =
-                    toggleViewMode === "chart" ? "doc" : "chart";
-                  console.log("Changing mode to: ", newMode);
-                  setToggleViewMode(newMode);
-                }}
-                // onChange={() => toggleSidebarOption(option as keyof typeof sidebarOptions)}
-
-                type="checkbox"
-                className="checkbox"
-                aria-label="Toggle View Mode"
-              />
-              <div className="knob">
-                <span>
-                  {toggleViewMode === "chart" ? (
-                    <FaChartBar color="white" />
-                  ) : (
-                    <GrDocumentText color="white" />
-                  )}
-                </span>
-              </div>
-              <div className="btn-bg"></div>
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              marginTop: 12,
+              alignItems: "center",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div style={{ width: "50%", height: "100%" }}>
+              <ResponsiveContainer
+                className="yardInventoryStatistics_General-area-chart"
+                width="100%"
+                height="100%"
+              >
+                <BarChart data={perBlockData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="blockArea" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="size20" fill="#8884d8" name="Size 20" />
+                  <Bar dataKey="size40" fill="#82ca9d" name="Size 40" />
+                  <Bar dataKey="size45" fill="#ffc658" name="Size 45" />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+            <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
           </div>
         </div>
+      ) : toggleViewMode === "doc" ? (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+          }}
+        >
+          <AgGridComponent
+            rowData={rowDataWithTotal}
+            columnDefs={columnDefs}
+            gridRef={React.createRef()}
+            maxRowsVisible={12}
+            pinnedBottomRowData={pinnedBottomRowData}
+            sideBar={sideBar}
+            getRowStyle={getRowStyle}
+            columnFlex={0}
+            showSearch={true}
+            showActionButtons={false}
+          />
+        </div>
+      ) : null}
+
+      {/* ToggleButton */}
+      <div className="toggle-button-container">
+        <div className="toggle-button gd">
+          <div className="btn btn-rect" id="custom-switch">
+            <input
+              onClick={() => {
+                const newMode = toggleViewMode === "chart" ? "doc" : "chart";
+                console.log("Changing mode to: ", newMode);
+                setToggleViewMode(newMode);
+              }}
+              // onChange={() => toggleSidebarOption(option as keyof typeof sidebarOptions)}
+
+              type="checkbox"
+              className="checkbox"
+              aria-label="Toggle View Mode"
+            />
+            <div className="knob">
+              <span>
+                {toggleViewMode === "chart" ? (
+                  <FaChartBar color="white" />
+                ) : (
+                  <GrDocumentText color="white" />
+                )}
+              </span>
+            </div>
+            <div className="btn-bg"></div>
+          </div>
+        </div>
+      </div>
       {/* </Form> */}
     </div>
   );

@@ -98,7 +98,8 @@ const Filter = forwardRef<FilterRef, object>((_, ref) => {
                     >
                       <CRangePicker
                         // label={t("fromDate")}
-                        placeholder={[t("fromDate"), t("toDate")]}
+                        label={[t("fromDate"), t("toDate")]}
+                        placeholder={["", ""]}
                         style={{ width: "100%", height: "36px" }}
                         onChange={(dates) => {
                           if (dates?.[0] && dates[1]) {
