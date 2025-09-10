@@ -210,10 +210,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
 
     // Hàm xử lý khi localSztp thay đổi
     const handleLocalSztpChange = (value: string) => {
-      console.log("Selected localSztp:", value);
-
       // Reset book amount và container list khi thay đổi localSztp
       form.setFieldsValue({ bookAmount: 0 });
+      setContainerListData([]);
 
       // Lọc dataBookingNotAssign theo localSztp và set maxBookAmount
       if (dataBookingNotAssign) {
@@ -526,7 +525,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                           <CInputNumberLabel
                             label={
                               <>
-                                {"Số lượng cntr"}
+                                {"Số lượng đăng ký"}
                                 <span
                                   style={{ color: "red", marginLeft: "4px" }}
                                 >
@@ -539,6 +538,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                             max={maxBookAmount}
                             onChange={handleBookAmountChange}
                           />
+                          <div
+                            style={{
+                              fontSize: "12px",
+                              color: "#666",
+                              marginTop: "4px",
+                              fontStyle: "italic",
+                            }}
+                          >
+                            Số lượng tối đa: {maxBookAmount}
+                          </div>
                         </Form.Item>
                       </Col>
                     </>
