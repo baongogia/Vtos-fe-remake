@@ -100,7 +100,7 @@ export default function page() {
     if (filter) {
       for (const key in filter) {
         let valueItem = filter[key];
-        if (filter[key]) {
+        if (filter[key] && valueItem !== "1") {
           listFilter.push({
             key,
             value: valueItem,
