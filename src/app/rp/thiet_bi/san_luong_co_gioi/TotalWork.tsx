@@ -24,7 +24,7 @@ function TotalWork({
   fullData?: SumCont;
 }) {
   const t = useTranslations("OutputWork");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
@@ -49,7 +49,15 @@ function TotalWork({
             filter.shipKey
           );
           const allData = response.data;
-          setRowData(allData);
+          const rows = Array.isArray(allData)
+          ? allData
+          : Array.isArray(allData?.rows)
+            ? allData.rows
+            : Array.isArray(allData?.data)
+              ? allData.data
+              : []; // fallback an toàn
+              
+        setRowData(rows);
   
           if (allData.length === 0) {
             showWarning(mes("nofind"));
@@ -189,14 +197,37 @@ function TotalWork({
     },
   ];
 
-  const totalItem = rowData.filter((item) => item.jobType !== "Tổng");
+  const safeRowData = Array.isArray(rowData) ? rowData : [];
 
-  const pinnedBottomRowData = useMemo(() => {
-    // Lọc dữ liệu có "thietbi" = "TỔNG" để pin vào đầu bảng
-    return rowData.filter((row) => row.jobType === "Tổng");
-  }, [rowData]);
+  const totalItem = useMemo(() => safeRowData.filter((item) => item?.jobType !== "Tổng"), [safeRowData]);
+
+  const pinnedBottomRowData = useMemo(
+    () => safeRowData.filter((row) => row?.jobType === "Tổng"),
+    [safeRowData]
+  );
 
   const row = pinnedBottomRowData && pinnedBottomRowData.length > 0 ? pinnedBottomRowData[0] : null;
+
+  // đặt vào trong component TotalStaff (trước khi dùng)
+const safeNum = (v: any): number => {
+  if (v === null || v === undefined) return 0;
+  // nếu là string, loại bỏ dấu phẩy phân hàng nghìn và trim
+  if (typeof v === "string") {
+    const cleaned = v.replace(/,/g, "").trim();
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+  const pieGoodsData = [
+    { name: "20",  value: safeNum(row?.c20f), fill: "url(#gradientF20)" },
+    { name: "20HC", value: safeNum(row?.c20fhc), fill: "url(#gradient40DC)" },
+    { name: "40",  value: safeNum(row?.c40f), fill: "url(#gradient40HC)" },
+    { name: "40HC", value: safeNum(row?.c40fhc), fill: "url(#gradient45F)" },
+    { name: "45",  value: safeNum(row?.c45f), fill: "url(#gradient20Ref)" },
+  ];
 
   useEffect(() => {
     if (onSubmit > 3 && activeTabKey === "4") {
@@ -285,33 +316,7 @@ function TotalWork({
                     </defs>
                     <Pie
                       dataKey="value"
-                      data={[
-                        {
-                          name: "20",
-                          value: row?.c20f || 0,
-                          fill: "url(#gradientF20)",
-                        },
-                        {
-                          name: "20HC",
-                          value: row?.c20fhc || 0,
-                          fill: "url(#gradient40DC)",
-                        },
-                        {
-                          name: "40",
-                          value: row?.c40f || 0,
-                          fill: "url(#gradient40HC)",
-                        },
-                        {
-                          name: "40HC",
-                          value: row?.c40fhc || 0,
-                          fill: "url(#gradient45F)",
-                        },
-                        {
-                          name: "45",
-                          value: row?.c45f || 0,
-                          fill: "url(#gradient20Ref)",
-                        },
-                      ]}
+                      data={pieGoodsData}
                       cx="50%"
                       cy="50%"
                       outerRadius={120}
@@ -397,27 +402,27 @@ function TotalWork({
                       data={[
                         {
                           name: "20",
-                          value: row?.c20e || 0,
+                          value: safeNum(row?.c20e),
                           fill: "url(#gradientF20)",
                         },
                         {
                           name: "20HC",
-                          value: row?.c20ehc || 0,
+                          value: safeNum(row?.c20ehc),
                           fill: "url(#gradient40DC)",
                         },
                         {
                           name: "40",
-                          value: row?.c40e || 0,
+                          value: safeNum(row?.c40e),
                           fill: "url(#gradient40HC)",
                         },
                         {
                           name: "40HC",
-                          value: row?.c40ehc || 0,
+                          value: safeNum(row?.c40ehc),
                           fill: "url(#gradient45F)",
                         },
                         {
                           name: "45",
-                          value: row?.c45e || 0,
+                          value: safeNum(row?.c45e),
                           fill: "url(#gradient20Ref)",
                         },
                       ]}
@@ -467,12 +472,12 @@ function TotalWork({
                       data={[
                         {
                           name: "Tổng Hàng BOX",
-                          value: row?.boxf || 0,
+                          value: safeNum(row?.boxf),
                           fill: "url(#gradientUnit)",
                         },
                         {
                           name: "Tổng Hàng TEUS",
-                          value: row?.teusf || 0,
+                          value: safeNum(row?.teusf),
                           fill: "url(#gradientTEUS)",
                         },
                       ]}
@@ -519,12 +524,12 @@ function TotalWork({
                       data={[
                         {
                           name: "Tổng Vỏ BOX",
-                          value: row?.boxe || 0,
+                          value: safeNum(row?.boxe),
                           fill: "url(#gradientUnit)",
                         },
                         {
                           name: "Tổng Vỏ TEUS",
-                          value: row?.teuse || 0,
+                          value: safeNum(row?.teuse),
                           fill: "url(#gradientTEUS)",
                         },
                       ]}
@@ -571,12 +576,12 @@ function TotalWork({
                       data={[
                         {
                           name: "Tổng BOX",
-                          value: row?.boxfe || 0,
+                          value: safeNum(row?.boxfe),
                           fill: "url(#gradientUnit)",
                         },
                         {
                           name: "Tổng TEUS",
-                          value: row?.teusfe || 0,
+                          value: safeNum(row?.teusfe),
                           fill: "url(#gradientTEUS)",
                         },
                       ]}

@@ -449,13 +449,13 @@ function General({ filter, activeTabKey }: DetailProps) {
         <div
           style={{
             position: "relative",
-            height: "50%",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
             gap: 12,
           }}
         >
-          <div style={{ display: "flex", height: "100%" }}>
+          <div style={{ display: "flex", height: "50%" }}>
             <div style={{ width: "100%" }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={perBlockData}>
